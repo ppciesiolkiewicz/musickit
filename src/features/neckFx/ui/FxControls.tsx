@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import {
-  A3_BUTTONS, A3_LAYOUT, A3_MARKERS, AMOUNT_MAX, BEAT_EFFECTS, DEFAULT_FX, EFFECTS, EFFECT_WORDS, FILTERS, LOOK_EFFECTS, MOOD_EFFECTS, TEST_EFFECTS, readFx,
+  AMOUNT_MAX, BEAT_EFFECTS, DEFAULT_FX, EFFECTS, EFFECT_WORDS, FILTERS, LOOK_EFFECTS, MOOD_EFFECTS, TEST_EFFECTS, readFx,
   type BeatEffect, type FxSettings,
 } from "../model/fx";
 
@@ -29,8 +29,6 @@ export function useFx(): [FxSettings, (part: Partial<FxSettings>) => void] {
 
 const input = "rounded border border-slate-700 bg-slate-950 px-2 py-1 text-sm text-slate-200";
 const field = "flex items-center gap-1.5 text-slate-300";
-const btn = "rounded-md bg-slate-800 px-3 py-1 text-sm text-slate-200 transition-colors hover:bg-slate-700 disabled:opacity-40";
-const cap = (w: string) => w[0].toUpperCase() + w.slice(1);
 const isMood = (e: string): e is (typeof MOOD_EFFECTS)[number] => (MOOD_EFFECTS as readonly string[]).includes(e);
 const isBeat = (e: string): e is BeatEffect => (BEAT_EFFECTS as readonly string[]).includes(e);
 
@@ -45,10 +43,9 @@ function Amount({ label, title, value, onChange, disabled }: { label: string; ti
   );
 }
 
-/** Markers, Buttons, Covering, the look effects (mood effects with their Strength and Beat, and Hide markers), the test effects, for a page that shows NeckView, and where the A3 layout puts each marker. */
+/** Markers, Buttons, Covering, the look effects (mood effects with their Strength and Beat, and Hide markers) and the test effects, for a page that shows NeckView. Where the stickers go: LayoutControls. */
 export default function FxControls({ fx, set }: { fx: FxSettings; set: (part: Partial<FxSettings>) => void }) {
   const tick = (e: (typeof EFFECTS)[number], on: boolean) => set({ effects: on ? EFFECTS.filter((x) => x === e || fx.effects.includes(x)) : fx.effects.filter((x) => x !== e) });
-  const isA3 = fx.markers === A3_MARKERS && fx.buttons === A3_BUTTONS;
   return (
     <div className="flex flex-col gap-2 text-sm">
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -113,24 +110,6 @@ export default function FxControls({ fx, set }: { fx: FxSettings; set: (part: Pa
         </label>
       ))}
     </fieldset>
-    <details className="text-slate-300">
-      <summary className="cursor-pointer text-slate-400">Where each marker goes</summary>
-      <div className="mt-2 flex flex-col gap-2">
-        <p className="text-xs text-slate-400">
-          The A3 layout uses the <a href="/riff/neck-markers-frets-a3.pdf" target="_blank" rel="noreferrer" className="text-sky-400 underline">fret markers</a> sheet.
-          Cut out the markers below and stick each one where it says. Fret markers go on the edge of the fretboard nearest you, centred in their fret space.
-        </p>
-        <ul className="grid gap-x-6 gap-y-0.5 text-xs sm:grid-cols-2">
-          {A3_LAYOUT.map((m) => (
-            <li key={m.id}><span className="font-mono text-slate-100">{m.id}</span> · {m.mm} mm · {m.where}{m.filter ? ` · turns on ${cap(m.filter)}` : ""}</li>
-          ))}
-        </ul>
-        <div className="flex items-center gap-2">
-          <button type="button" onClick={() => set({ markers: A3_MARKERS, buttons: A3_BUTTONS })} disabled={isA3} className={btn}>Use the A3 layout</button>
-          <span className="text-xs text-slate-500">{isA3 ? "Markers and Buttons are set to this layout." : "Fills Markers and Buttons with this layout."}</span>
-        </div>
-      </div>
-    </details>
     </div>
   );
 }

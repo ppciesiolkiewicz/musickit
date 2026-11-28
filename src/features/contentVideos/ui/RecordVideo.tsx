@@ -12,7 +12,7 @@ import { ToolClockListener } from "@/components/practice/toolClock";
 import { NoAutoScroll } from "@/components/practice/bringIntoView";
 import { CONTROLS_TOOLS, ToolControls } from "@/components/practice/toolControls";
 import type { PlanTool } from "@/features/plan/model/tools";
-import { CvControls, FxControls, NeckCvView, NeckView, useCv, useFx } from "@/features/neckFx";
+import { CvControls, FxControls, LayoutControls, NeckCvView, NeckView, layoutOf, useCv, useFx } from "@/features/neckFx";
 import { saveContentVideo } from "../client/api";
 import { startFaceCam, type FaceCam } from "../client/faceCam";
 import { FACE_CORNERS, FACE_SIZES, readFaceLook, type FaceLook } from "../model/faceCircle";
@@ -670,6 +670,7 @@ export default function RecordVideo({ target, videos, children, drawn, tempo, ol
               <input type="checkbox" checked={readCv} onChange={(e) => { setReadCv(e.target.checked); if (e.target.checked) setReadNeck(false); }} className="accent-sky-500" /> Read the neck (OpenCV)
             </label>
           </div>
+          {(readNeck || readCv) && <LayoutControls fx={fx} set={setFx} />}
           {readNeck && <FxControls fx={fx} set={setFx} />}
           {readCv && <CvControls cv={cvFx} set={setCvFx} hasKey={!!kit?.key} />}
         </fieldset>
@@ -686,7 +687,7 @@ export default function RecordVideo({ target, videos, children, drawn, tempo, ol
         {/* Read the neck not while recording: its hand model would compete with the recorder and the tool's beat. The OpenCV
             reader runs on: while the tool or the click runs it draws the kit's notes, timed, not what it hears */}
         {camera && readNeck && phase !== "recording" && <NeckView video={liveVideo} fx={fx} live fit="cover" />}
-        {camera && readCv && <NeckCvView video={liveVideo} markers={fx.markers} cv={cvFx} keyOf={kit?.key} live notes={liveNotes} clock={liveNotes ? liveClock : undefined} fit="cover" />}
+        {camera && readCv && <NeckCvView video={liveVideo} markers={fx.markers} covers={layoutOf(fx.layout).covers} cv={cvFx} keyOf={kit?.key} live notes={liveNotes} clock={liveNotes ? liveClock : undefined} fit="cover" />}
         {/* one tree for every place and every view, so changing either never restarts the tool */}
         <ToolBox look={look} unsetBox={unsetBox} narrow={narrow} shown={toolShown} frame={frame}
           onBox={(box) => setLookState((l) => ({ ...l, box }))} onLetGo={() => setLookState((l) => { store(LOOK_KEY, l); return l; })}>
@@ -709,7 +710,7 @@ export default function RecordVideo({ target, videos, children, drawn, tempo, ol
             <video key={url} ref={setTakeVideo} src={url} controls playsInline className="absolute inset-0 h-full w-full object-cover"
               onLoadedMetadata={(e) => { const { videoWidth, videoHeight } = e.currentTarget; if (videoWidth && videoHeight) setShown((s) => (s && s.url === url ? { ...s, take: { ...s.take, width: videoWidth, height: videoHeight } } : s)); }} />
             {readNeck && <NeckView key={url} video={takeVideo} fx={fx} notes={notes} fit="cover" onRead={onNeckRead} bare={exporting !== null} />}
-            {readCv && <NeckCvView key={url} video={takeVideo} markers={fx.markers} cv={cvFx} keyOf={kit?.key} notes={notes} fit="cover" bare={exporting !== null} />}
+            {readCv && <NeckCvView key={url} video={takeVideo} markers={fx.markers} covers={layoutOf(fx.layout).covers} cv={cvFx} keyOf={kit?.key} notes={notes} fit="cover" bare={exporting !== null} />}
             {kitView
               ? <ViewOverTake video={takeVideo} clock={clock} view={kitView} look={look} hidden={!toolShown} />
               : take.overlay && draw && <ToolOverVideo video={takeVideo} overlay={{ ...take.overlay, look }} draw={draw} hidden={!toolShown} />}

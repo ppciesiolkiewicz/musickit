@@ -124,6 +124,15 @@ export interface Axis {
   /** each marker seen: its id, mm from the nut to its centre, s of its centre, how far across it is from the axis, half its
    * size in px along, its printed size */
   marks: { id: number; x: number; s: number; off: number; half: number; mm: number }[];
+  /** more places along the axis known from the picture (the fret covers' ends, `model/cvCovers.ts`): board mm → s */
+  anchors?: { x: number; s: number }[];
+}
+
+/** The axis refitted on its markers and `anchors` too; unchanged when the fit fails. */
+export function withAnchors(ax: Axis, anchors: { x: number; s: number }[]): Axis {
+  const all = [...ax.marks, ...anchors];
+  const pm = projFit(all.map((a) => a.x), all.map((a) => a.s));
+  return pm ? { ...ax, pm, anchors } : ax;
 }
 export function axisOf(seen: Seen[], board: BoardMarker[]): Axis | null {
   const on = seen.flatMap((m) => { const b = board.find((q) => q.id === m.id); return b ? [{ m, b, c: centre(m.corners) }] : []; });
@@ -261,7 +270,8 @@ export function readStrip(ax: Axis, st: Strip, gray: ArrayLike<number>, gy: Arra
   };
   const full = profile(0.12, 0.88), upper = profile(0.08, 0.38), lower = profile(0.62, 0.92);
   const frets = Array.from({ length: TOP_WIRE + 1 }, (_, f) => f), mm = frets.map(wireMm);
-  const markX = ax.marks.map((m) => m.x), markS = ax.marks.map((m) => m.s);
+  const known = [...ax.marks, ...(ax.anchors ?? [])];
+  const markX = known.map((m) => m.x), markS = known.map((m) => m.s);
   let p = ax.pm;
   for (let pass = 0; pass < 3; pass++) {
     const obs: { x: number; s: number }[] = [];

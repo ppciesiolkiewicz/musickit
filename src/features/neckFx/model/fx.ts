@@ -1,4 +1,5 @@
 import { SCALE_MM, distOf, fretAt, type Grid, type Pt } from "./grid";
+import { buttonsOf, isLayoutId, layoutOf, markersOf, type LayoutId } from "./layouts";
 
 /**
  * Effects drawn over the neck, for testing: what each one is, where a fret is on the screen, a grid steadied over frames,
@@ -46,6 +47,8 @@ export const FILTER_CSS: Record<Filter, string> = {
 };
 
 export interface FxSettings {
+  /** where the stickers are (`model/layouts.ts`): the fret covers the OpenCV reader reads and the drawing of the neck */
+  layout: LayoutId;
   /** "id@fret, …": see `parsePlaced` */
   markers: string;
   /** "id=filter, …": covering that marker turns the filter on */
@@ -60,28 +63,14 @@ export interface FxSettings {
   /** a colour picked for an effect ("#rrggbb"), or null to follow the mood (Hand glow: the last note) */
   colour: Record<BeatEffect, string | null>;
 }
-/**
- * The layout on the test guitar (a Strat), from the fret sheet (`public/riff/neck-markers-frets-a3.pdf`): 30 mm on the
- * headstock just past the nut (the truss-rod nut between them), one marker in each of fret spaces 1, 3, 5, 7 and 9, 40 mm on
- * the body above the neck, level with fret 19, and two 40 mm buttons under the picking hand. `fret` is the fret space (0 is
- * the nut); `mm` is the black square's side, as printed under the marker; `gap` how far a headstock marker's near edge is
- * past the nut, in mm.
- */
-export const A3_LAYOUT: { id: number; mm: number; fret: number | null; gap?: number; where: string; filter?: Filter }[] = [
-  { id: 56, mm: 30, fret: 0, gap: 8, where: "headstock, its edge about 8 mm past the nut, beyond the truss-rod nut" },
-  { id: 62, mm: 24, fret: 1, where: "fret 1" },
-  { id: 70, mm: 24, fret: 3, where: "fret 3, by the dot" },
-  { id: 87, mm: 20, fret: 5, where: "fret 5, by the dot" },
-  { id: 97, mm: 18, fret: 7, where: "fret 7, by the dot" },
-  { id: 107, mm: 16, fret: 9, where: "fret 9, by the dot" },
-  { id: 51, mm: 40, fret: 19, where: "body above the neck, level with fret 19" },
-  { id: 52, mm: 40, fret: null, where: "body, under your picking hand", filter: "mono" },
-  { id: 53, mm: 40, fret: null, where: "body, under your picking hand", filter: "neon" },
-];
-export const A3_MARKERS = A3_LAYOUT.flatMap((m) => (m.fret === null ? [] : [`${m.id}@${m.fret}${m.fret === 0 ? `/${m.mm}${m.gap ? `+${m.gap}` : ""}` : ""}`])).join(", ");
-export const A3_BUTTONS = A3_LAYOUT.flatMap((m) => (m.filter ? [`${m.id}=${m.filter}`] : [])).join(", ");
+/** The A3 layout's markers (see `model/layouts.ts`), and as typed in Markers and Buttons. */
+export const A3_LAYOUT = layoutOf("a3").markers;
+export const A3_MARKERS = markersOf(layoutOf("a3"));
+export const A3_BUTTONS = buttonsOf(layoutOf("a3"));
+/** The layout stuck on the test Strat now: the default. */
+const NOW = layoutOf("covers");
 
-export const DEFAULT_FX: FxSettings = { markers: A3_MARKERS, buttons: A3_BUTTONS, mode: "hold", effects: ["mood", "heat", "sparks", "hide"],
+export const DEFAULT_FX: FxSettings = { layout: NOW.id, markers: markersOf(NOW), buttons: buttonsOf(NOW), mode: "hold", effects: ["mood", "heat", "sparks", "hide"],
   strength: { mood: 1, heat: 1, glow: 1, sparks: 1, bump: 1 },
   beat: { mood: 1, heat: 1, glow: 1 },
   colour: { mood: null, heat: null, glow: null },
@@ -97,6 +86,7 @@ function amounts<K extends string>(v: unknown, fallback: Record<K, number>): Rec
 export function readFx(v: unknown): FxSettings {
   const o = (v && typeof v === "object" ? v : {}) as Partial<Record<keyof FxSettings, unknown>>;
   return {
+    layout: isLayoutId(o.layout) ? o.layout : DEFAULT_FX.layout,
     markers: typeof o.markers === "string" ? o.markers : DEFAULT_FX.markers,
     buttons: typeof o.buttons === "string" ? o.buttons : DEFAULT_FX.buttons,
     mode: o.mode === "toggle" ? "toggle" : "hold",
@@ -148,10 +138,7 @@ export const pxPerMm = (g: Grid) => 1 / Math.abs(g.a) / SCALE_MM;
 /** How wide the fretboard is at a fret (mm): a Strat's 42 mm at the nut to about 56 mm at fret 22. */
 export const neckWidthMm = (fret: number) => 42 + (14 * Math.min(22, Math.max(0, fret))) / 22;
 
-/** Each A3 layout marker's printed size (mm), by id. */
-export const MARKER_MM = new Map(A3_LAYOUT.map((m) => [m.id, m.mm] as const));
-/** A3 layout markers level with a fret but not on the board (51, on the body): the OpenCV reader leaves them out. */
-export const OFF_BOARD: ReadonlySet<number> = new Set(A3_LAYOUT.filter((m) => m.fret !== null && m.fret > 0 && m.where.startsWith("body")).map((m) => m.id));
+export { MARKER_MM, OFF_BOARD } from "./layouts";
 
 /**
  * How many frame units a millimetre is across the neck, from how wide the markers seen look across it (`n`, a unit vector)

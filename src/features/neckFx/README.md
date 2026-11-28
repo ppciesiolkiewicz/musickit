@@ -79,6 +79,15 @@ How it reads: `ui/NeckCvView.tsx` draws; `client/cv.ts` loads OpenCV.js (the
   looked for near where each string sits on a real board (7.5% in from each edge, evenly between). Each string is a fraction of
   the way across, fitted along the neck through most of what was found (`ransacLine`) and kept within 5% of where it sits, so a
   hand or a marker can't pull it across the board.
+- **The fret covers** (`model/cvCovers.ts`, when the layout has them): the strip is warped in colour too; a column is covered
+  when most of the board across it is magenta, cyan or dark blue/violet, and runs of covered columns are matched in order to the
+  layout's covers by where the wires found put them (a run that fits no cover is left out). A cover runs wire to wire, so its
+  two ends (1.25 mm in from each wire) go into the perspective fit with the markers and the wires are read again: the fit
+  holds toward the nut and the body, past the markers. Its bands say which edge the low E string is on (cyan or not, in the
+  middle four sixths across the cover, against its order as stuck); the covers vote, and the strings are ordered by it instead
+  of by which is higher on the screen. Columns under a cover are skipped when looking for strings (its band edges look like
+  strings). The status line lists the covers seen. On the photo of the test Strat (neck upright, markers 97 and 107 only),
+  covers 1, 5, 8 and 12 were found (3 was lost to glare) and all four put the low E on the far edge from the markers.
 - A frame bigger than 1280 on its long side (Continuity Camera sends 1920 wide, whatever is asked) is read scaled down to it:
   the reader's sizes in px are tuned for that, and it reads faster.
 - About 55 to 70 ms a frame at 1280 × 720, so it reads about 15 frames a second; the wires are eased between reads and kept
@@ -149,10 +158,21 @@ second after its markers drop out.
 Warm, Cold, Invert, Blur. A marker counts as covered once it has been missing 0.2 s while another marker is still seen
 (`coveredNow`). **Covering**: Hold keeps the filter on while covered; Toggle flips it on each new cover.
 
-**The A3 layout** (`A3_LAYOUT`, the default Markers and Buttons), as stuck on the test Strat from the fret sheet: 56 (30 mm)
+**Stickers** (`model/layouts.ts`, `ui/LayoutControls.tsx`, shown with either reader): which set of stickers is on the guitar.
+Picking a layout fills Markers and Buttons with its markers and draws it on a small neck (nut on the left, high E edge at the
+top; markers, fret covers as stuck, dots), with where each sticker goes under it. Kept in `musickit.neckFx` as `layout`.
+
+- **Fret covers** (the default, as on the test Strat since 2026-11-29): 56 (30 mm) on the headstock, its edge about 20 mm past
+  the nut, with a 12 mm magenta dot beside it on the high E side; covers in fret spaces 1, 3, 5, 8 and 12, every second one
+  turned round (1, 5 and 12 turned: from the low E edge magenta, blue, cyan, violet, cyan, magenta; 3 and 8 as printed:
+  magenta, cyan, violet, cyan, blue, magenta); 97 (18 mm) at fret 7 and 107 (16 mm) at fret 9, by the dots on the high E edge;
+  a 15 mm magenta dot on the fret 15 inlay and a 12 mm blue one on fret 17; 51 (40 mm) on the body as below. No buttons.
+- **A3 markers**: as below.
+
+**The A3 layout** (`A3_LAYOUT`), as stuck on the test Strat from the fret sheet: 56 (30 mm)
 on the headstock, its edge about 8 mm past the nut (the truss-rod nut between them); 62 and 70 (24 mm) in fret spaces 1 and 3,
 87 (20 mm) in 5, 97 (18 mm) in 7, 107 (16 mm) in 9; 51 (40 mm) on the body above the neck, level with fret 19; and two buttons under the picking hand, 52 Mono and 53 Neon.
-**Where each marker goes** under the controls lists it, and **Use the A3 layout** puts it back in Markers and Buttons.
+Pick **A3 markers** under **Stickers** to put it back in Markers and Buttons.
 
 Settings are kept in this browser under `musickit.neckFx`, shared by both pages.
 
@@ -164,6 +184,9 @@ Settings are kept in this browser under `musickit.neckFx`, shared by both pages.
 | `model/mood.ts` | Pure. The mood: energy, key, tension, its colour and video filter; the beat. |
 | `model/fx.ts` | Pure. Effects and filters, settings, buttons, where a wire or fret space is on screen, the eased grid, the fretting hand. |
 | `model/cvFrets.ts` | Pure. The OpenCV reader's maths: the axis, the perspective fit, the board's edges, the wires and the strings from a strip; where a point is on the neck and where a heard note was played. |
+| `model/layouts.ts` | Pure. The sticker layouts: markers, fret covers (which are turned) and dots; each as Markers and Buttons; every marker's printed size and the ones off the board. |
+| `model/cvCovers.ts` | Pure. The fret covers in a colour strip: matched to the layout's, their ends along the neck, which edge the low E string is on. |
+| `ui/LayoutControls.tsx` | React. Stickers: pick a layout, the neck drawing (`NeckDiagram`), where each sticker goes. |
 | `client/cv.ts` | Browser. Loads OpenCV.js; finds and follows the markers, turns the frame into the strip, calls `readStrip`. |
 | `model/cvFx.ts` | Pure. The OpenCV reader's settings, which frets are numbered, Neck fire's heat and flicker, Pick pulse's notes on screen and their chord; the chord layers: the chords sounding at a time, the notes coming next, a note's name or degree, the outline round a chord's places. |
 | `client/hands.ts` | Browser. MediaPipe's Hand Landmarker, loaded once for both readers. |
@@ -171,7 +194,7 @@ Settings are kept in this browser under `musickit.neckFx`, shared by both pages.
 | `ui/CvControls.tsx` | React. Fret numbers, Strings, Notes under fingers, Neck fire and its Strength, Pick pulse, Chord shapes, Fingers, Coming next and Labels; `useCv` keeps them. |
 | `client/listen.ts` | Browser. Picks and their notes from a stream's sound, and how loud it is. |
 | `ui/NeckView.tsx` | React. The canvas over a video: reads markers and hands each new frame, draws every animation frame. |
-| `ui/FxControls.tsx` | React. Markers, Buttons, Covering, Effects (the mood effects with Strength and Beat, and Hide markers) and Test effects; `useFx` keeps them. |
+| `ui/FxControls.tsx` | React. Markers, Buttons, Covering, Effects (the mood effects with Strength and Beat, and Hide markers) and Test effects; `useFx` keeps them (and the layout). |
 | `js-aruco2.d.ts` | Types for the untyped js-aruco2. |
 
 Tests: `tsx --test src/features/neckFx/model/*.test.ts` (the cached tsx).

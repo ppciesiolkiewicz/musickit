@@ -1,4 +1,6 @@
-import { axisOf, keepMarkers, meet, readStrip, stringsOf, stripOf, toFrame, STRIP_HALF, type BoardMarker, type Carry, type Neck, type Seen } from "../model/cvFrets";
+import { axisOf, keepMarkers, meet, readStrip, stringsOf, stripOf, toFrame, withAnchors, STRIP_HALF, type BoardMarker, type Carry, type Neck, type Seen } from "../model/cvFrets";
+import { readCovers } from "../model/cvCovers";
+import type { Cover } from "../model/layouts";
 import type { Pt } from "../model/grid";
 
 /**
@@ -35,9 +37,10 @@ function loadCv(): Promise<{ cv: Cv }> {
   return loading;
 }
 
-/** A frame read: the markers seen (and which were followed, not found), and the neck: its wires and strings. */
-export interface CvRead { markers: Seen[]; followed: number[]; neck: Neck | null; ms: number }
-export interface CvReader { read(img: ImageData, board: BoardMarker[]): CvRead; close(): void }
+/** A frame read: the markers seen (and which were followed, not found), the fret covers seen (their frets), and the neck: its
+ * wires and strings. */
+export interface CvRead { markers: Seen[]; followed: number[]; covers: number[]; neck: Neck | null; ms: number }
+export interface CvReader { read(img: ImageData, board: BoardMarker[], covers?: Cover[]): CvRead; close(): void }
 
 export async function loadCvReader(): Promise<CvReader> {
   const { cv } = await loadCv();
@@ -52,7 +55,7 @@ export async function loadCvReader(): Promise<CvReader> {
   const det = new cv.aruco_ArucoDetector(cv.getPredefinedDictionary(cv.DICT_ARUCO_MIP_36h12), p, new cv.aruco_RefineParameters(10, 3, true));
   const rgba = new cv.Mat(), gray = new cv.Mat(), prev = new cv.Mat(), med = new cv.Mat(), ids = new cv.Mat();
   const corners = new cv.MatVector(), rejected = new cv.MatVector();
-  const strip = new cv.Mat(), blur = new cv.Mat(), blurF = new cv.Mat(), gy = new cv.Mat(), valid = new cv.Mat();
+  const strip = new cv.Mat(), stripRgba = new cv.Mat(), blur = new cv.Mat(), blurF = new cv.Mat(), gy = new cv.Mat(), valid = new cv.Mat();
   const kernel = cv.Mat.ones(9, 9, cv.CV_8U);
   const crit = new cv.TermCriteria(cv.TERM_CRITERIA_EPS | cv.TERM_CRITERIA_COUNT, 30, 0.01);
   let last = new Map<number, { corners: Pt[]; age: number }>();
@@ -75,7 +78,7 @@ export async function loadCvReader(): Promise<CvReader> {
   };
 
   return {
-    read(img, board) {
+    read(img, board, covers = []) {
       const t0 = performance.now();
       const fresh = cv.matFromImageData(img);
       fresh.copyTo(rgba); fresh.delete();
@@ -103,6 +106,7 @@ export async function loadCvReader(): Promise<CvReader> {
       const markers = [...next].map(([id, l]) => ({ id, corners: l.corners }));
 
       let neck: Neck | null = null;
+      const coverFrets: number[] = [];
       const ax = axisOf(markers, board), st = ax && stripOf(ax);
       if (ax && st) {
         const size = new cv.Size(st.len, 2 * STRIP_HALF);
@@ -111,32 +115,49 @@ export async function loadCvReader(): Promise<CvReader> {
         // where the strip is off the frame: no edges there
         const full = new cv.Mat(gray.rows, gray.cols, cv.CV_8U, new cv.Scalar(255));
         cv.warpAffine(full, valid, M, size, cv.INTER_NEAREST | cv.WARP_INVERSE_MAP, cv.BORDER_CONSTANT, new cv.Scalar(0));
-        full.delete(); M.delete();
+        full.delete();
         cv.erode(valid, valid, kernel);
         cv.GaussianBlur(strip, blur, new cv.Size(0, 0), 2);
         blur.convertTo(blurF, cv.CV_32F);
         cv.Sobel(blurF, gy, cv.CV_32F, 0, 1, 5);
         const g = gy.data32F as Float32Array, v = valid.data as Uint8Array;
         for (let i = 0; i < g.length; i++) if (!v[i]) g[i] = 0;
-        const read = readStrip(ax, st, strip.data as Uint8Array, g, carry);
+        let read = readStrip(ax, st, strip.data as Uint8Array, g, carry);
+        // the fret covers: their ends are more places along the neck, so the wires are read again with them, and their bands
+        // say which edge the low E string is on
+        let lowE: "top" | "bottom" | null = null;
+        const coverCols: [number, number][] = [];
+        if (read && covers.length) {
+          cv.warpAffine(rgba, stripRgba, M, size, cv.INTER_LINEAR | cv.WARP_INVERSE_MAP, cv.BORDER_CONSTANT, new cv.Scalar());
+          const rgb = stripRgba.data as Uint8Array, colsOf = (w: { top: Pt; bottom: Pt }[]) => w.map((x) => (x.top.x + x.bottom.x) / 2);
+          let found = readCovers(st, rgb, carry, colsOf(read), covers);
+          if (found.anchors.length >= 2) {
+            const again = readStrip(withAnchors(ax, found.anchors), st, strip.data as Uint8Array, g, carry);
+            if (again) { read = again; found = readCovers(st, rgb, carry, colsOf(again), covers); }
+          }
+          lowE = found.lowE;
+          for (const c of found.seen) { coverCols.push([c.from, c.to]); coverFrets.push(c.fret); }
+        }
+        M.delete();
         if (read) {
-          const nearMark = (c: number) => ax.marks.some((m) => Math.abs(c + st.start - m.s) < m.half + 4);
+          const nearMark = (c: number) => ax.marks.some((m) => Math.abs(c + st.start - m.s) < m.half + 4) || coverCols.some(([a, b]) => c >= a - 3 && c <= b + 3);
           const lines = stringsOf(st, strip.data as Uint8Array, read, carry, nearMark);
           const first = read[0], last = read[read.length - 1];
           const strings = lines.map(([m, q]) => {
             const on = (w: { top: Pt; bottom: Pt }) => meet({ x: 0, y: q }, { x: 1, y: m + q }, w.top, w.bottom) ?? w.top;
             return { a: toFrame(st, on(first)), b: toFrame(st, on(last)) };
           });
-          // low E first: the string higher on the screen (a right-handed player, filmed from the front)
+          // low E first: where the covers' bands put it, else the string higher on the screen (a right-handed player, filmed
+          // from the front)
           const y = (l: { a: Pt; b: Pt }) => l.a.y + l.b.y;
-          if (strings.length === 6 && y(strings[0]) > y(strings[5])) strings.reverse();
+          if (strings.length === 6 && (lowE ? lowE === "bottom" : y(strings[0]) > y(strings[5]))) strings.reverse();
           neck = { wires: read.map((w) => ({ top: toFrame(st, w.top), bottom: toFrame(st, w.bottom) })), strings };
         }
       }
-      return { markers, followed, neck, ms: performance.now() - t0 };
+      return { markers, followed, covers: coverFrets, neck, ms: performance.now() - t0 };
     },
     close() {
-      for (const m of [rgba, gray, prev, med, ids, corners, rejected, strip, blur, blurF, gy, valid, kernel, det, p]) m.delete();
+      for (const m of [rgba, gray, prev, med, ids, corners, rejected, strip, stripRgba, blur, blurF, gy, valid, kernel, det, p]) m.delete();
     },
   };
 }

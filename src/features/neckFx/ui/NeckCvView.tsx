@@ -6,6 +6,7 @@ import { boardMarkers, guessPlace, midiAt, onWire, placeOnNeck, spotOf, type Boa
 import { PULSE_S, STRING_WORDS, chordOf, chordsAt, comingAt, flicker, heatAt, noteLabel, numbered, pulsesAt, roundedHull, type CvSettings, type TakeNote } from "../model/cvFx";
 import { MARKER_MM, OFF_BOARD, noteHue, noteName } from "../model/fx";
 import { parsePlaced, type Pt } from "../model/grid";
+import type { Cover } from "../model/layouts";
 import { loadCvReader, type CvReader } from "../client/cv";
 import { loadHands } from "../client/hands";
 import { listenForPicks } from "../client/listen";
@@ -69,12 +70,15 @@ function tongue(hue: number): HTMLCanvasElement {
  * On a take, also the layers `cv` ticks: Chord shapes (notes played together joined in one shape, the chord's name over it,
  * instead of Pick pulse's name above the board), Coming next (the next notes' places as faint rings) and Fingers (each note's
  * finger beside it). Every note's label is its name or, with `keyOf`, its number in the key (`cv.labels`). A note heard (live: from `video`'s stream; a take: `notes` at their times) is placed by the fingers
- * and lights its spot and string. Markers come from `markers` (each one's size from Markers or the A3 layout).
+ * and lights its spot and string. Markers come from `markers` (each one's size from Markers or the layouts); `covers` are
+ * the layout's fret covers, read for more places along the neck and for which edge the low E string is on.
  */
-export default function NeckCvView({ video, markers, cv, keyOf, live = false, notes, clock, fit = "contain", bare = false }: {
+export default function NeckCvView({ video, markers, covers = [], cv, keyOf, live = false, notes, clock, fit = "contain", bare = false }: {
   video: HTMLVideoElement | null;
   /** "id@fret, …" (the Markers setting) */
   markers: string;
+  /** the layout's fret covers (`model/layouts.ts`) */
+  covers?: Cover[];
   cv: CvSettings;
   /** the page's key, for labels as numbers in the key */
   keyOf?: { tonic: number; scale: string };
@@ -95,6 +99,8 @@ export default function NeckCvView({ video, markers, cv, keyOf, live = false, no
     const list = parsePlaced(markers);
     placed.current = boardMarkers(list, (id) => list.find((p) => p.id === id)?.mm ?? MARKER_MM.get(id), OFF_BOARD);
   }, [markers]);
+  const coversRef = useRef(covers);
+  useEffect(() => { coversRef.current = covers; }, [covers]);
   const settings = useRef(cv);
   useEffect(() => { settings.current = cv; }, [cv]);
   const keyRef = useRef(keyOf);
@@ -180,7 +186,7 @@ export default function NeckCvView({ video, markers, cv, keyOf, live = false, no
           const rw = Math.round(w * k), rh = Math.round(h * k);
           if (scratch.width !== rw || scratch.height !== rh) { scratch.width = rw; scratch.height = rh; }
           sctx.drawImage(video, 0, 0, rw, rh);
-          const read = r.read(sctx.getImageData(0, 0, rw, rh), placed.current);
+          const read = r.read(sctx.getImageData(0, 0, rw, rh), placed.current, coversRef.current);
           seen = read.markers.map((m) => ({ corners: m.corners, followed: read.followed.includes(m.id) }));
           if (read.neck) { neck = easeNeck(neck, read.neck); neckAt = now; }
           else if (now - neckAt > KEEP) neck = null;
@@ -219,7 +225,7 @@ export default function NeckCvView({ video, markers, cv, keyOf, live = false, no
           }
           while (heard.length && now - heard[0].at > RING) heard.shift();
           const ids = read.markers.map((m) => m.id).sort((a, b) => a - b);
-          setStatus(`OpenCV · ${w} × ${h} · Markers: ${ids.length ? ids.join(", ") : "none"} · ${read.neck ? "Frets found" : ids.length >= 2 ? "No frets: the board's edges weren't found" : "No frets: under two fret markers seen"} · ${Math.round(read.ms)} ms a frame`);
+          setStatus(`OpenCV · ${w} × ${h} · Markers: ${ids.length ? ids.join(", ") : "none"} · ${coversRef.current.length ? `Covers: ${read.covers.length ? read.covers.join(", ") : "none"} · ` : ""}${read.neck ? "Frets found" : ids.length >= 2 ? "No frets: the board's edges weren't found" : "No frets: under two fret markers seen"} · ${Math.round(read.ms)} ms a frame`);
         }
         energy *= Math.exp(-0.5 * dt);
 
