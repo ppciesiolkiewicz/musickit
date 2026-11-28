@@ -25,7 +25,7 @@ export const augmentedChords: CourseArticle = {
 
     { type: "exercise", title: "2. One note up", lines: [
       "Press a chord box below to hear it, then play each pair on your guitar. From the G chord to Gaug only the D string moves, from open to the 1st fret. From the C chord to Caug the G string does the same.",
-      "Then press the Intervals button under the chord boxes. The 5 turns into ♯5, and the root and the 3 stay put.",
+      "Now look inside: press the Intervals button under the chord boxes. The 5 turns into ♯5, while the root and the 3 stay put.",
     ], tool: { type: "chord-shapes", chords: ["G", "Gaug", "C", "Caug"], frets: [null, "3 2 1 0 0 3 | 3 2 1 0 0 4", null, "x 3 2 1 1 0 | x 3 2 1 1 0"] }, after: [
       "Practice until you can tell each pair apart with your eyes closed.",
     ] },

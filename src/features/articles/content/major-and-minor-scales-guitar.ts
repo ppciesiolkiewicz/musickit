@@ -43,7 +43,7 @@ export const majorAndMinorScalesGuitar: Article = {
 
     { type: "exercise", title: "1. The 1st, 4th and 5th in minor and major", lines: [
       "Each island holds {{1}}, {{4}} and {{5}}: A, D and E, the 1st, 4th and 5th notes of the scale, or Do, Fa and Sol.",
-      "Press the Island 1 button under the A minor neck to hear Do, Fa, Sol and the Do above. Then press the Island 2 button.",
+      "Press the Island 1 button under the A minor fret diagram to hear Do, Fa, Sol and the Do above. Then press the Island 2 button.",
       "Play each island on your guitar, slowly, and sing along on the note names.",
     ], tool: { type: "scale-neck", scale: "natural-minor-aeolian", key: "a", islands: { notes: ["1", "4", "5"], count: 2 } },
     between: [
@@ -56,8 +56,8 @@ export const majorAndMinorScalesGuitar: Article = {
 
     { type: "exercise", title: "2. ♭7, 1 and 2 against 7, 1 and 2", lines: [
       "In A minor, each island is {{b7}}, {{1}} and {{2}}: G under the root, A, and B above it. In A major the 7th is {{7}}, G♯, one fret under A.",
-      "Press the Island 1 button under the A minor neck to hear it rising from A: A, B, G and the A above. Then play it on your guitar.",
-      "Then press the Island 1 button under the A major neck and play it: A, B, G♯ and the A above.",
+      "Press the Island 1 button under the A minor fret diagram to hear it rising from A: A, B, G and the A above. Then play it on your guitar.",
+      "Now the major one: press the Island 1 button under the A major fret diagram and play it: A, B, G♯ and the A above.",
       "Listen for the last step up to A: two frets in minor, one in major.",
     ], tool: { type: "scale-neck", scale: "natural-minor-aeolian", key: "a", islands: { notes: ["b7", "1", "2"], count: 2 } },
     beside: { type: "scale-neck", scale: "major-ionian", key: "a", islands: { notes: ["7", "1", "2"], count: 2 } }, after: [
@@ -78,7 +78,7 @@ export const majorAndMinorScalesGuitar: Article = {
 
     { type: "exercise", title: "4. Islands in the pentatonic", lines: [
       "In A minor pentatonic, each island is {{b7}}, {{1}} and {{b3}}: G, A and C.",
-      "Press the Island 1 button under the A minor pentatonic neck to hear it rising from A: A, C, G and the A above. Then play it on your guitar and sing along on the note names.",
+      "Press the Island 1 button under the A minor pentatonic fret diagram to hear it rising from A: A, C, G and the A above. Then play it on your guitar and sing along on the note names.",
     ], tool: { type: "scale-neck", scale: "minor-pentatonic", key: "a", islands: { notes: ["b7", "1", "b3"], count: 2 } },
     between: [
       "In A major pentatonic, each island is {{6}}, {{1}} and {{2}}: F♯, A and B. Press the Island 1 button under the fret diagram below and play it: A, B, F♯ and the A above.",
@@ -87,7 +87,7 @@ export const majorAndMinorScalesGuitar: Article = {
 
     { type: "exercise", title: "5. From one A to the next", lines: [
       "Now add the notes above, up to the next A. Each island holds the whole A minor pentatonic scale under one hand, from A to the A above.",
-      "Press the Island 1 button under the A minor pentatonic neck to hear it, then play it on your guitar. Then do the same with Island 2.",
+      "Press the Island 1 button under the A minor pentatonic fret diagram to hear it, and play it on your guitar. Island 2 works the same way.",
     ], tool: { type: "scale-neck", scale: "minor-pentatonic", key: "a", islands: { notes: ["1", "b3", "4", "5", "b7", "8"], count: 2 } },
     between: [
       "The same in A major pentatonic: A, B, C♯, E, F♯ and the A above.",

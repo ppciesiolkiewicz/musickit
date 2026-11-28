@@ -103,7 +103,7 @@ export const cagedSystemGuitar: Article = {
 
     { type: "h2", text: "Make it your own" },
     { type: "list", items: [
-      "Pick one place on the neck and play the C chord, then the Am chord in the same frets, until the change is easy. Then try the next shape up.",
+      "Pick one place on the neck and play the C chord, then the Am chord in the same frets. Once the change is easy, try the next shape up.",
       "Strum a slow C, Am, C, Am in one place on the neck, then move the same change to the next shape up.",
       "Take a chord that isn't in the Chord selector, like the F chord, through its five shapes. The [CAGED explorer](/theory/caged) shows any chord, with the arpeggio and scale around each shape.",
     ] },

@@ -10,6 +10,10 @@ Add an entry here in the same commit that raises a version, newest first: the ve
 
 ## Prompt
 
+### 28 (2026-11-28)
+
+- "Then" once in a while, never twice in a row: the next step joins with "now", "next", a short lead-in, or nothing.
+
 ### 27 (2026-11-28)
 
 - New and beginner text names three notes or so, one chord's worth; a whole key or scale spelled out in letters goes on the picture, never in the sentence.
@@ -167,6 +171,12 @@ Add an entry here in the same commit that raises a version, newest first: the ve
 Everything before the prompt had a version.
 
 ## Teaching
+
+### 19 (2026-11-28)
+
+- `teaching-voice`: vary how steps join. "Then" never twice in a row, nor a line starting "Then" after one ending with "then".
+- `review-teaching-text`: flags "Then" twice in a row.
+- `course-article` and `exercise-example` change only their version.
 
 ### 18 (2026-11-28)
 

@@ -32,7 +32,7 @@ export const scaleDegreesGuitarAnyKey: Article = {
 
     { type: "exercise", title: "2. Do Re Do in E minor", lines: [
       "Now the E minor scale. Do is E and Re is F♯. Island 1 sits on the same frets as Island 1 in A minor, one string lower.",
-      "Press the Island 1 button below, then play it and sing Do, Re. Then play the first island of A minor above and this one, one after the other.",
+      "Press the Island 1 button below, and play it while you sing Do, Re. Now play the first island of A minor above and this one, one after the other.",
       "Listen for the climb: the same in both keys, only the starting note has moved.",
     ], tool: { type: "scale-neck", scale: "natural-minor-aeolian", key: "e", islands: { notes: ["1", "2"] } } },
 

@@ -25,7 +25,7 @@ export const doMiSolNeck: CourseArticle = {
 
     { type: "exercise", title: "2. A tune from three notes", lines: [
       "On the fret diagram above, three of them sit side by side on the D, G and B strings. Play the D string at the 5th fret, the G string at the 4th fret, then the B string at the 3rd fret: Do, Mi, Sol.",
-      "Then play it back down, Sol, Mi, Do, and make up a little tune from the three.",
+      "Come back down, Sol, Mi, Do, and make up a little tune from the three.",
     ] },
 
     { type: "exercise", title: "3. Now in C: C, E and G", lines: [

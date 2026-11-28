@@ -25,7 +25,7 @@ export const diminishedChords: CourseArticle = {
 
     { type: "exercise", title: "2. One fret down", lines: [
       "Press a chord box below to hear it, then play the Am chord and Adim on your guitar. On the D string the E drops one fret to E♭.",
-      "Then press the Intervals button under the chord boxes. The 5 turns into ♭5.",
+      "Press the Intervals button under the chord boxes to see what changed: the 5 turns into ♭5.",
     ], tool: { type: "chord-shapes", chords: ["Am", "Adim"], frets: [null, "x 0 1 2 1 x | x 0 1 3 2 x"] }, after: [
       "Practice until you can tell them apart with your eyes closed: listen for the one note that drops.",
     ] },
@@ -42,7 +42,7 @@ export const diminishedChords: CourseArticle = {
       "Here are the four kinds of triad on one root: D, Dm, Ddim and Daug. Press the Intervals button under the chord boxes: the 3 or ♭3 says major or minor, and the 5 stays, drops to ♭5 or rises to ♯5.",
       "Press a chord box below to hear it. Go from the D chord to Daug and from Dm to Ddim, then press the four in any order.",
     ], tool: { type: "chord-shapes", chords: ["D", "Dm", "Ddim", "Daug"], frets: [null, null, "x x 0 1 3 1 | x x 0 1 3 2", "x x 0 3 3 2 | x x 0 2 3 1"] }, after: [
-      "Then look away, press a box without choosing, and name the triad before you look. Listen to the 3rd first, then to the 5th.",
+      "Now the ear test: look away, press a box without choosing, and name the triad before you look. Listen to the 3rd first, then to the 5th.",
       "Practice until you can hear which way the 5th moved.",
     ] },
 

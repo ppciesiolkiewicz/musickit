@@ -54,7 +54,7 @@ export const intervalsAndSolfege: Article = {
 
     { type: "exercise", title: "2. Sing Me, Mi and Sol from Do", lines: [
       "Press the Start button below: the piano plays Do and then the note to sing, and the mic starts.",
-      "Sing the second note back on \"oo\" and hold it until Yes shows. Then press the Next button below for another one.",
+      "Sing the second note back on \"oo\" and hold it until Yes shows. Press the Next button below for another one.",
       "Listen for the gap between Me and Mi: next door on the piano, and a different feeling.",
     ], tool: { type: "interval-singer", key: "c", keys: ["c", "f", "a"], voice: "tenor", intervals: [3, 4, 7], play: "both", picker: false }, after: [
       "_Don't reach for high notes: sing only where your voice feels easy._",

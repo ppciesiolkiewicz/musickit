@@ -45,7 +45,7 @@ export const comping: CourseArticle = {
 
     { type: "exercise", title: "4. Comp with a band", lines: [
       "Press the Play button below to start the backing track: drums and bass, and the chord boxes light as the bars go by. You're the only one playing the chords.",
-      "Comp in any of the three rhythms above. Then mix them: the Charleston for a few bars, then 2 and 4.",
+      "Comp in any of the three rhythms above. Or mix them: the Charleston for a few bars, then 2 and 4.",
     ], tool: { type: "backing-track", chords: ["Dm7", "G7", "Cmaj7", "Cmaj7"], key: "c", style: "swing", bpm: 80, parts: { drums: "always", bass: "on" } }, after: [
       "Listen for the gaps: when your chords stay short, the drums and bass carry the beat and you add the colour on top.",
     ] },

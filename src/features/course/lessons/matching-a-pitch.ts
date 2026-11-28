@@ -32,7 +32,7 @@ export const matchingAPitch: CourseArticle = {
 
     { type: "exercise", title: "3. Hear two notes, sing them back", lines: [
       "Press the Start button below: the piano plays Do and then a second note, and the mic starts.",
-      "Sing the second note back on \"oo\" and hold it until Yes shows. Then press the Next button below for another one.",
+      "Sing the second note back on \"oo\" and hold it until Yes shows. Press the Next button below for another one.",
       "If you land under the note, sing Do first and slide up to it slowly.",
     ], tool: { type: "interval-singer", level: "new", key: "g", voice: "tenor", play: "both", picker: false } },
 

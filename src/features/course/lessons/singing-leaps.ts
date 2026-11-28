@@ -39,7 +39,7 @@ export const singingLeaps: CourseArticle = {
 
     { type: "exercise", title: "3. Up to the octave", lines: [
       "Press the Start button below: Do sounds, the mic starts, and the leap to sing shows by name: P4 for a 4th, P5 for a 5th, P8 for the octave.",
-      "Hear the note in your head, then sing it on \"oo\" and hold it until Yes shows. Then press the Next button below for another one.",
+      "Hear the note in your head, then sing it on \"oo\" and hold it until Yes shows. Press the Next button below for another one.",
       "For the octave, think of Sol on the way up and go past it to the high Do.",
       "Practice until the octave lands as surely as the 5th.",
     ], tool: { type: "interval-singer", key: "g", voice: "tenor", intervals: [5, 7, 12], dir: "up", play: "do", picker: false }, after: [

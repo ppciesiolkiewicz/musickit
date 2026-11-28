@@ -62,7 +62,7 @@ export const scaleDegreeFeelings: Article = {
 
     { type: "exercise", title: "3. Mi and Sol from any Do", lines: [
       "Press the Start button below: the piano plays Do and then the note to sing, and the mic starts. Each time, Do is C, F or A.",
-      "Sing the second note back on \"oo\" and hold it until Yes shows. Then press the Next button below for another one.",
+      "Sing the second note back on \"oo\" and hold it until Yes shows. Press the Next button below for another one.",
       "Do moves every time, but Mi and Sol keep their feeling.",
     ], tool: { type: "interval-singer", key: "c", keys: ["c", "f", "a"], voice: "tenor", intervals: [4, 7], play: "both", picker: false } },
 

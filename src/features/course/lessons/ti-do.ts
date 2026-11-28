@@ -20,7 +20,7 @@ export const tiDo: CourseArticle = {
     { type: "exercise", title: "1. Stop on Ti", lines: [
       "Press the Start microphone button below to start the mic. Then press the Play button beside the drone to hear Do, the note G.",
       "Sing Do, Re, Mi and back down to Do. Sing it on the note names.",
-      "Then go one note under Do to the ringed Ti, and stop. Hold Ti for a breath, then step up to Do.",
+      "Now dip one note under Do to the ringed Ti, and stop. Hold Ti for a breath, then step up to Do.",
     ], tool: { type: "staff", scale: "major-ionian", key: "g", voice: "tenor", under: true, highlight: ["7"], drone: true }, after: [
       "Practice until you can feel Ti lean up to Do before you sing it.",
     ] },
@@ -40,7 +40,7 @@ export const tiDo: CourseArticle = {
     ] },
 
     { type: "exercise", title: "4. Sing Ti over D7", lines: [
-      "Press the Play button below to start the backing track: the G, C and D7 chords, then G again, round and round. Then press the Start microphone button on the staff below.",
+      "Press the Play button below to start the backing track: the G, C and D7 chords, then G again, round and round. Next, press the Start microphone button on the staff below.",
       "Sing Do on \"oo\" over the G and C chords. When D7 comes, step down to Ti, and step back up to Do as the G chord comes round.",
       "If you come in late, wait on Do and catch the next D7.",
     ], tool: { type: "backing-track", key: "g", numerals: ["I", "IV", "V7", "I"], style: "ballad", bpm: 60, parts: { drums: "on", bass: "off", keys: "always" } },

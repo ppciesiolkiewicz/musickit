@@ -25,7 +25,7 @@ export const pitchMatchingExercises: Article = {
 
     { type: "exercise", title: "1. One note, dead centre", lines: [
       "Press the Start microphone button below to start the mic. Then press the Play button beside the drone to hear Do.",
-      "Sing the low Do on \"oo\" and hold it. Then slide a little sharp on purpose and back, then a little flat and back.",
+      "Sing the low Do on \"oo\" and hold it. Now slide a little sharp on purpose and back, and a little flat and back.",
       "Practice until you can land on the low Do and hold it without the line drifting.",
     ], tool: { type: "staff", scale: "major-ionian", key: "d", voice: "tenor", enable: ["1"], others: "hidden", drone: true } },
 

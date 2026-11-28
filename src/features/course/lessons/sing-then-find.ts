@@ -22,7 +22,7 @@ export const singThenFind: CourseArticle = {
       "Once that feels easy, press the Chords button to mute the chords too, and sing the tune a cappella.",
     ], tool: { type: "melody-singer", pick: { stage: "mi", index: 1 }, key: "g", voice: "tenor", bpm: 40 }, between: [
       "Now find it. Every dot on the fret diagram below is a note of G major, and the ringed dots are G, your Do. Play the open G string: that's Do.",
-      "Sing Mi, then climb the G string one dot at a time until the note you play matches your voice. Then find Re the same way, and come home to Do.",
+      "Sing Mi and climb the G string one dot at a time until the note you play matches your voice. Find Re the same way, and come home to Do.",
     ], beside: { type: "scale-neck", scale: "major-ionian", key: "g", placement: { by: "open" }, highlight: ["1"] }, parts: [
       { title: "Check it", lines: [
         "Press the Play button below to hear the tune and see it in the tab, then play along.",
@@ -32,8 +32,8 @@ export const singThenFind: CourseArticle = {
 
     { type: "exercise", title: "2. Down from Sol", lines: [
       "This tune starts on Sol and steps down to Do. Tap its first note below to hear it.",
-      "Then press the Play button below to hear the tune: the mic starts with it. Sing along on the note names.",
-      "Then press the Tune button below to mute the tune, and sing it over the chords alone. Once that feels easy, press the Chords button to mute the chords too, and sing it a cappella.",
+      "Press the Play button below to hear the whole tune: the mic starts with it. Sing along on the note names.",
+      "Once it's in your ear, press the Tune button below to mute the tune, and sing it over the chords alone. Once that feels easy, press the Chords button to mute the chords too, and sing it a cappella.",
     ], tool: { type: "melody-singer", pick: { stage: "sol", index: 0 }, key: "g", voice: "tenor", bpm: 40 }, between: [
       "Play the open G string for Do, then sing Sol. Climb from Do, up the G string and on to the B string, until the note you play matches Sol.",
       "From Sol, find each note on the way down by ear. Practice until you can find the tune without the tab.",

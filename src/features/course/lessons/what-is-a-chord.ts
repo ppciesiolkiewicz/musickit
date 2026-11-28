@@ -14,16 +14,16 @@ export const whatIsAChord: CourseArticle = {
     { type: "p", text: "Where the 3rd and the 5th come from is a later step, in the section [Chords from the scale](/course/5/chords-from-scale)." },
 
     { type: "exercise", title: "1. Three notes on six strings", lines: [
-      "Press a chord box below to hear it, then play it on your guitar.",
-      "Then press the Intervals button under the chord box. The finger numbers turn into R for the root, 3 for the 3rd and 5 for the 5th.",
-      "The G chord sounds six strings but holds only three notes, so some of them come twice. Count how many times the root turns up.",
+      "Press a chord box below to hear it, and play it along on your guitar.",
+      "Time for an X-ray: press the Intervals button under that chord box. The finger numbers turn into R for the root, 3 for the 3rd and 5 for the 5th.",
+      "Six strings ring, but only three notes live in there, so some turn up twice. How many roots can you spot in the G chord?",
     ], tool: { type: "chord-shapes", chords: ["G", "C", "D"] }, after: [
       "Practice until you can point at the root of each chord before you press the Intervals button.",
     ] },
 
     { type: "exercise", title: "2. The Em chord on three strings", lines: [
       "The Em chord's notes are E, G and B. The top three strings of your guitar are tuned to G, B and E, so they make the Em chord with no fingers at all.",
-      "Press the chord box below to hear it. Then strum only the top three strings, and then all six strings of the full Em chord.",
+      "Press the chord box below to hear it. Now strum only the top three strings, and after that all six strings of the full Em chord.",
       "Listen for the same chord: the full one just sounds bigger and lower.",
     ], tool: { type: "chord-shapes", chords: ["Em", "Em"], frets: ["x x x 0 0 0", null] } },
 

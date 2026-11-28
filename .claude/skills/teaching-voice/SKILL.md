@@ -1,6 +1,6 @@
 ---
 name: teaching-voice
-version: 18
+version: 19
 description: How musickit plan and block text sounds - plain, short, practical English for seed exercises and plans, the AI plan prompt's writing rules, glossary meanings, about lines and captions, and the exercises inside articles. Use whenever writing or editing that text, alone or from the exercise-example, course-article and review-teaching-text skills; the prose of a /learn article or a course section is article-voice, which loads this first. Its "Words about the app" section is also the house wording for interface copy (buttons, tour steps, notices, flow text), read alongside design:ux-copy.
 ---
 
@@ -54,6 +54,7 @@ It uses the same chordKit code the app draws with, so the text and the picture a
 ## Sentences
 
 - Plain, natural English. Short sentences. Two steps that belong together share one sentence ("Find it on the A string, then on the B string, and hop between the two."). Never chain more than two steps. Never write a string of two-word orders.
+- **Vary how steps join.** "Then" once in a while, never twice in a row: not "…, then play it. Then press…", and not a line starting "Then" after one that ends with "then". Join the next step with "now", "next", "once it's in your ear", a short lead-in ("Time for an X-ray: press…", "Now the ear test:"), or nothing at all.
 - Say exactly what to do: "play {{6}}, then {{1}}", not "resolve it to Do". A target says when: "land on C when Cm7 comes round".
 - **No mental shortcuts.** The short name a teacher or a player would say is written out the first time a text uses it. "Play position 1" is "play position 1 of the A minor pentatonic scale"; "the pentatonic" is "the A minor pentatonic scale"; "play the shape up and down" says where it starts, which way it goes and where it turns ("start on the ringed {{1}} on the low E string, play both dots on each string up to the high e string, then come back down the same way"). After that the short form is enough in the same exercise. Test each step by asking what a learner who has never heard the short name would do.
 - **No shorthand the learner must unpack.** A name the learner hasn't been shown is shorthand too: say what they see or do, not the label a teacher would use for it ("the neck with the notes of the A minor pentatonic scale", not "position 1"). What to sing on gets its own clause with its own verb: "Sing along on the note names.", "then sing it on \"la\"" — never hung inside another instruction ("Make up a tune from {{1}}, {{2}} and {{3}} on \"la\""). The moment to move on is the feel itself, spelled out: "once the names come without thinking", never "once you know it".

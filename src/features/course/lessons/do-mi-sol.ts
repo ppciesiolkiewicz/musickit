@@ -19,14 +19,14 @@ export const doMiSol: CourseArticle = {
     { type: "exercise", title: "1. Skip through the chord", lines: [
       "Press the Start microphone button below to start the mic. Then press the Play button beside the drone to hear Do.",
       "Sing Do, Mi, Sol, then back down Mi, Do. Sing it on the note names, and hold each note until your line settles on it.",
-      "Then skip straight from Do to Sol and back, missing out Mi.",
+      "Next, leave Mi out: skip straight from Do to Sol and back.",
     ], tool: { type: "staff", scale: "major-ionian", key: "g", voice: "tenor", notes: ["1", "3", "5"], highlight: ["1"], labels: "solfege", drone: true }, after: [
       "_Don't reach for high notes: start from the low Do when the high one feels tight._",
     ] },
 
     { type: "exercise", title: "2. Copy the skip", lines: [
       "Press the Start button below: the piano plays Do and then the note to sing, and the mic starts. It's Mi or Sol.",
-      "Sing the second note back on \"oo\" and hold it until Yes shows. Then press the Next button below for another one.",
+      "Sing the second note back on \"oo\" and hold it until Yes shows. Press the Next button below for another one.",
       "Practice until you can tell Mi from Sol before you sing it.",
     ], tool: { type: "interval-singer", key: "g", voice: "tenor", intervals: [4, 7], play: "both", picker: false } },
 

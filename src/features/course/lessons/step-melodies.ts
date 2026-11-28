@@ -19,13 +19,13 @@ export const stepMelodies: CourseArticle = {
     { type: "exercise", title: "1. Do, Re and Mi", lines: [
       "Press the Start microphone button below to start the mic. Then press the Play button beside the drone to hear Do.",
       "Sing Do, step up to Re, then back to Do. Sing it on the note names.",
-      "Then add Mi, the ringed note: Do, Re, Mi, Re, Do. Practice until each step up feels the same size.",
+      "Now add Mi, the ringed note: Do, Re, Mi, Re, Do. Practice until each step up feels the same size.",
     ], tool: { type: "staff", scale: "major-ionian", key: "g", voice: "tenor", notes: ["1", "2", "3"], highlight: ["3"], labels: "solfege", drone: true } },
 
     { type: "exercise", title: "2. A tune from Mi", lines: [
       "This tune starts on Mi and steps down to Do. Tap its first note below to hear it.",
-      "Then press the Play button below to hear the tune: the mic starts with it. Sing along on the note names.",
-      "Then press the Tune button below to mute the tune, and sing it over the chords alone.",
+      "Press the Play button below to hear the whole tune: the mic starts with it. Sing along on the note names.",
+      "Once it's in your ear, press the Tune button below to mute the tune, and sing it over the chords alone.",
       "Once the names come without thinking, sing it again on \"la\".",
     ], tool: { type: "melody-singer", pick: { stage: "mi", index: 3 }, key: "g", voice: "tenor", bpm: 40 } },
 

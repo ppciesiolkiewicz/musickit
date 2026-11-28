@@ -32,7 +32,7 @@ export const breathAndHoldingANote: CourseArticle = {
     { type: "exercise", title: "3. One breath, one note", lines: [
       "Press the Start microphone button below to start the mic. Then press the Play button beside the drone to hear G, your Do.",
       "Breathe in low, then hold the low Do on \"oo\" for as long as it feels easy. Stop before you run out, and breathe.",
-      "Then hold Mi the same way, then Sol. Watch your line at the end of each note: it should stay as flat as at the start.",
+      "Hold Mi the same way, and Sol after it. Watch your line at the end of each note: it should stay as flat as at the start.",
     ], tool: { type: "staff", scale: "major-ionian", key: "g", voice: "tenor", notes: ["1", "3", "5"], drone: true }, after: [
       "_Don't push to the end of your air: stop while the note still feels easy._",
     ] },
