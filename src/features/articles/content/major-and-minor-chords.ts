@@ -43,7 +43,7 @@ export const majorAndMinorChords: Article = {
     ] },
 
     { type: "h2", text: "Major and minor scales" },
-    { type: "p", text: "Scales work the same way. From the same root, the minor scale is the major scale with three notes a fret lower: the 3rd, the 6th and the 7th. C major is C, D, E, F, G, A and B. C minor is C, D, E♭, F, G, A♭ and B♭." },
+    { type: "p", text: "Scales work the same way. From the same root, the minor scale is the major scale with three notes a fret lower: the 3rd, the 6th and the 7th. The staff below shows it in C." },
 
     { type: "exercise", title: "4. C major and C minor from one root", lines: [
       "Tap up the staff below from {{1}} to the high {{1}}: that's C major. The ringed notes are {{3}}, {{6}} and {{7}}.",
@@ -57,7 +57,7 @@ export const majorAndMinorChords: Article = {
     { type: "guide", slug: "major-and-minor-scales-guitar", text: "Want both scales on the guitar? This guide puts A major and A minor side by side on the whole neck." },
 
     { type: "h2", text: "Major key or minor key" },
-    { type: "p", text: "A song in a minor key can use exactly the notes of a major key. G major is G, A, B, C, D, E and F♯, and E minor uses the same seven notes. What tells them apart is the chord the music comes to rest on: the G chord in G major, the Em chord in E minor." },
+    { type: "p", text: "A song in a minor key can use exactly the notes of a major key: E minor uses the same seven notes as G major. What tells them apart is the chord the music comes to rest on: the G chord in G major, the Em chord in E minor." },
 
     { type: "exercise", title: "5. Where does it rest?", lines: [
       "Press the Play button below to start the backing track in G major. Listen for the chord where the music comes to rest, and call out \"home\" each time it comes round. Home is the G chord, a major chord.",

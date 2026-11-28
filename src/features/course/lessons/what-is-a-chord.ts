@@ -9,8 +9,9 @@ export const whatIsAChord: CourseArticle = {
     { type: "p", text: "Once you can see those three notes, a chord stops being a finger shape to remember. You'll know why the Em chord can be played on three open strings, and why one finger turns a major chord into a minor one." },
 
     { type: "h2", text: "Root, 3rd and 5th" },
-    { type: "p", text: "Every chord starts from one note, the root, and is named after it: G is the root of the G chord. Then you skip a note of the key and take the next, twice. The key of G major has seven notes, G, A, B, C, D, E and F♯: from G, skip A and take B, skip C and take D." },
-    { type: "p", text: "G, B and D: the root, the 3rd and the 5th. That's the G chord." },
+    { type: "p", text: "Every chord is named after one note, its root: G is the root of the G chord." },
+    { type: "p", text: "The other two notes are the 3rd and the 5th. In the G chord they're B and D. So the G chord is G, B and D." },
+    { type: "p", text: "Where the 3rd and the 5th come from is a later step, in the section [Chords from the scale](/course/5/chords-from-scale)." },
 
     { type: "exercise", title: "1. Three notes on six strings", lines: [
       "Press a chord box below to hear it, then play it on your guitar.",

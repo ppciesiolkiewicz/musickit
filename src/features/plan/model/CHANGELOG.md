@@ -10,6 +10,10 @@ Add an entry here in the same commit that raises a version, newest first: the ve
 
 ## Prompt
 
+### 27 (2026-11-28)
+
+- New and beginner text names three notes or so, one chord's worth; a whole key or scale spelled out in letters goes on the picture, never in the sentence.
+
 ### 26 (2026-11-28)
 
 - A button is called a button: "Press the Play button below", "the Island 1 button", never the bare label ("Press Island 1").
@@ -163,6 +167,12 @@ Add an entry here in the same commit that raises a version, newest first: the ve
 Everything before the prompt had a version.
 
 ## Teaching
+
+### 18 (2026-11-28)
+
+- `teaching-voice`: few note names in a paragraph. For new and beginner learners, three notes or so; a whole key or scale spelled out goes on the picture; two such lists never share a paragraph; how a thing is built can wait for the section that teaches it. `scripts/dense-text.py` lists crowded paragraphs, and with `--like` finds paragraphs close to a flagged one (Ollama `nomic-embed-text`).
+- `review-teaching-text`: runs `scripts/dense-text.py` on the text it reviews.
+- `course-article` and `exercise-example` change only their version.
 
 ### 17 (2026-11-28)
 

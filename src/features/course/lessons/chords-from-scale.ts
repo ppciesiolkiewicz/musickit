@@ -9,7 +9,7 @@ export const chordsFromScale: CourseArticle = {
     { type: "p", text: "Do that from each of the seven notes of G major and you get all seven chords of the key, the same ones you play in position 1. Once you see how, you can work out the chords of any key." },
 
     { type: "exercise", title: "1. Every other note", lines: [
-      "The piano below shows G major: G, A, B, C, D, E and F♯. Tap {{1}}, {{3}} and {{5}}, one after the other: G, B and D. That's the G chord, Do–Mi–Sol.",
+      "The piano below shows G major. Tap {{1}}, {{3}} and {{5}}, one after the other: G, B and D. That's the G chord, Do–Mi–Sol.",
       "Now start one note higher. Tap {{2}}, {{4}} and {{6}}: A, C and E, the Am chord.",
       "Then start on {{4}}: C, E and G, the C chord, Fa–La–Do. Then on {{5}}: D, F♯ and A, the D chord, Sol–Ti–Re.",
     ], tool: { type: "piano-keys", key: "g", scale: "major-ionian" }, after: [

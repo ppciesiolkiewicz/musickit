@@ -65,7 +65,8 @@ export const majorAndMinorScalesGuitar: Article = {
     ] },
 
     { type: "h2", text: "The pentatonic scale" },
-    { type: "p", text: "A pentatonic scale keeps five of the seven notes. A minor pentatonic is {{1}}, {{b3}}, {{4}}, {{5}} and {{b7}}: A, C, D, E and G. A major pentatonic is {{1}}, {{2}}, {{3}}, {{5}} and {{6}}: A, B, C♯, E and F♯." },
+    { type: "p", text: "A pentatonic scale keeps five of the seven notes. A minor pentatonic is {{1}}, {{b3}}, {{4}}, {{5}} and {{b7}}." },
+    { type: "p", text: "A major pentatonic is {{1}}, {{2}}, {{3}}, {{5}} and {{6}}." },
 
     { type: "exercise", title: "3. A minor and A major pentatonic", lines: [
       "Here is each one up to fret 12, A minor pentatonic on top. Tap any dot to hear it.",

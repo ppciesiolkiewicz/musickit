@@ -1,6 +1,6 @@
 ---
 name: teaching-voice
-version: 17
+version: 18
 description: How musickit plan and block text sounds - plain, short, practical English for seed exercises and plans, the AI plan prompt's writing rules, glossary meanings, about lines and captions, and the exercises inside articles. Use whenever writing or editing that text, alone or from the exercise-example, course-article and review-teaching-text skills; the prose of a /learn article or a course section is article-voice, which loads this first. Its "Words about the app" section is also the house wording for interface copy (buttons, tour steps, notices, flow text), read alongside design:ux-copy.
 ---
 
@@ -34,6 +34,7 @@ The same voice speaks to four levels (new, beginner, intermediate, advanced), an
 
 - **New and beginner: one new thing at a time.** One idea per exercise, one tool per step, steps of a sentence or two. The why, when there is one, is a single plain sentence; no theory past it and no name the learner hasn't met.
 - **Few notes on the screen at once.** A new or beginner learner sees only the notes the drill plays: show those and hide or fade the rest (`enable` with `others`, `hide`, `mute`). A whole scale across the neck, every position, or a second tool beside the first is for intermediate and up. If the text has to say which of many notes to look at, the picture shows too many.
+- **Few note names in a paragraph.** For new and beginner learners a paragraph names three notes or so, one chord's worth ("So the G chord is G, B and D."). A whole key or scale spelled out in letters (G, A, B, C, D, E and F♯) goes on the picture, not in the sentence; two such lists never share a paragraph at any level. How a thing is built (skip a note, take the next) can wait for the section that teaches it: say what it is now and link there. `python3 scripts/dense-text.py` lists the crowded paragraphs.
 - **Intermediate: build on what they know.** The whole position can be on the screen with the drill's notes ringed, two ideas can share an exercise, and the why can point at a shape or a sound they already have.
 - **Advanced: say less.** A short name the course has already taught can stand alone, and a step can leave the learner to pick their own notes, keys or positions.
 

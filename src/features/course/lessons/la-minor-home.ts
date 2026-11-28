@@ -7,7 +7,7 @@ export const laMinorHome: CourseArticle = {
   sings: true,
   blocks: [
     { type: "p", text: "Sing down from Do: Do, Ti, La. Stop on La and it feels like home too, only darker. La is the minor home." },
-    { type: "p", text: "In G major, La is E. So E minor uses the same seven notes as G major: E, F♯, G, A, B, C and D. It's called the relative minor of G major: same notes, a different home." },
+    { type: "p", text: "In G major, La is E. So E minor uses the same seven notes as G major, with E as home. It's called the relative minor of G major: same notes, a different home." },
     { type: "p", text: "That's why the Em and G chords sit so well together. The Em chord is La, Do and Mi. The G chord is Do, Mi and Sol." },
 
     { type: "exercise", title: "1. Two home chords", lines: [
