@@ -94,7 +94,7 @@ export default function CourseIndex() {
           </div>
         </div>
         {layout === "stage" && !filter && (
-          <nav aria-label="Jump to a stage" className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
+          <nav aria-label="Jump to a stage" className="flex flex-wrap gap-1.5">
             {COURSE.map((s) => (
               <a key={s.slug} href={`#stage-${s.slug}`} className="inline-flex shrink-0 items-center gap-2 rounded-full border border-slate-700 py-1 pl-1 pr-3 text-xs text-slate-300 transition hover:border-slate-500 hover:text-white">
                 <span className="grid h-5 min-w-5 place-items-center rounded-full px-1 text-[10px] font-bold text-slate-950" style={{ background: stageColour(s.slug) }}>{s.label}</span>
