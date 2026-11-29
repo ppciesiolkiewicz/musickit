@@ -10,6 +10,7 @@ import MyNotes from "@/components/course/MyNotes";
 import SectionVersions from "@/features/devtools/SectionVersions";
 import { LEGACY_STAGES } from "@/features/course/legacy";
 import { isWritten } from "@/features/course/model";
+import { AUTHOR } from "@/features/articles/author";
 import { ALL_SECTIONS, findSection, nextSection, sectionHref, stageColour } from "@/features/course/course";
 
 type Params = { stage: string; section: string };
@@ -40,6 +41,8 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
     title: `${r.section.title} · Stage ${r.stage.label} Guitar Course · attunr`,
     description,
     alternates: { canonical: sectionHref(r.stage.slug, r.section.slug) },
+    // a section written in the /learn style ends on Pio's card: its author is Pio, not the brand the layout names
+    ...(r.section.article ? { authors: [{ name: AUTHOR.name, url: AUTHOR.path }] } : {}),
     // a planned section is only its title and a line on what it will teach: kept out of search until it is written
     ...(isWritten(r.section) ? {} : { robots: { index: false, follow: true } }),
   };

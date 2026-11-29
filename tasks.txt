@@ -528,6 +528,25 @@ https://roastmy.dev/r/8ffcc2ac-f27b-4d31-bfcd-1b8d92e7efb7
   design:ux-copy and teaching-voice as usual.
 - A free roast is public (listed in their Roastery, indexable). A re-test after fixes costs a credit.
 
+NEW25: [NEW 2026-11-29] Show Google a real person made the course pages, instead of video placeholders (feedback)
+- Decided: no "not filmed yet" placeholders or caption stand-ins for missing videos. Google can't watch a video, so a
+  placeholder proves nothing; a script-made caption looks like the auto-generated filler its spam rules target; and
+  visitors read "not filmed yet" in every section as unfinished.
+- 1, do first (about an hour, reuses /learn): an author box on every course section. /learn articles end with an "About
+  the author" panel (AUTHOR in ArticleView.tsx); course sections have none, and their HTML says
+  <meta name="author" content="attunr">, a brand, not a person. Reuse the panel, and add structured data: author as
+  Person linking to /about, plus BreadcrumbList and LearningResource.
+- 2, whenever at the guitar anyway: real phone photos of the author playing, one per section or per stage (hands on the
+  neck, the shape from the lesson), with alt text Google can read. Much quicker than videos.
+- 3, ongoing: first-hand lines in the author's own voice ("when I learned this, I…"). Sections are already in "I"
+  (article-voice); this is the first-hand experience Google's guidelines ask for.
+- 4, as videos get recorded (ContentVideos series): each real video just makes its page better; add a VideoObject
+  with a real thumbnail then.
+- /course is public (src/lib/publicPaths.ts), so the sections are indexable.
+[2026-11-29 done] 1 in part: article-style course sections end on the /learn author card without its join line
+(`JoinCard join={false}` in SectionBody.tsx) and their <meta name="author"> is Pio. Left: the JSON-LD (Person,
+BreadcrumbList, LearningResource) on the section page; old block-style sections get nothing until rewritten.
+
 TaskSeries Notes: the note creator and reader, outside the NEW series (moved out 2026-11-16)
 Notes1: (was NEW2) Melodies should be bigger by default in notes (also when notes are being edited).
 Today a melody's staff is drawn at scale 1 in a note and only grows in full screen (SingAlong: `size = full ? scale : 1`).

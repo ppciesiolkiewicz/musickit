@@ -153,10 +153,14 @@ function Block({ block, lines, root }: { block: ArticleBlock; /** the block's li
   }
 }
 
-/** The ending of every article (and of /learn): Pio's note (`AUTHOR`) and a link to /about, then one line and the home page's main button. The words are here, not in the articles. */
-export function JoinCard({ about = true }: { about?: boolean }) {
+/**
+ * The ending of every article (and of /learn): Pio's note (`AUTHOR`) and a link to /about, then one line and the home page's
+ * main button. A course section shows only the note (`join={false}`): the course shell ends on its own sign-up offer. The words
+ * are here, not in the articles.
+ */
+export function JoinCard({ about = true, join = true }: { about?: boolean; join?: boolean }) {
   return (
-    <aside aria-label={about ? "About the author and joining attunr" : "Join attunr"} className="metal-panel mt-6 flex flex-col gap-4 rounded-2xl border border-sky-500/30 bg-sky-500/5 p-5">
+    <aside aria-label={about && join ? "About the author and joining attunr" : about ? "About the author" : "Join attunr"} className="metal-panel mt-6 flex flex-col gap-4 rounded-2xl border border-sky-500/30 bg-sky-500/5 p-5">
       {about && (
         <>
           <div className="flex items-center gap-4">
@@ -168,10 +172,12 @@ export function JoinCard({ about = true }: { about?: boolean }) {
           <p><Link href={AUTHOR.path} className="text-sky-300 underline-offset-2 hover:underline">More about me</Link></p>
         </>
       )}
-      <div className={`flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between ${about ? "border-t border-slate-800 pt-4" : ""}`}>
-        <p className="font-medium text-slate-100">Join attunr for more interactive exercises and a curated practice plan for every day.</p>
-        <Link href="/plan" className="shrink-0 rounded-lg bg-sky-500 px-4 py-2 font-semibold text-slate-950 transition hover:bg-sky-400">Start your plan</Link>
-      </div>
+      {join && (
+        <div className={`flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between ${about ? "border-t border-slate-800 pt-4" : ""}`}>
+          <p className="font-medium text-slate-100">Join attunr for more interactive exercises and a curated practice plan for every day.</p>
+          <Link href="/plan" className="shrink-0 rounded-lg bg-sky-500 px-4 py-2 font-semibold text-slate-950 transition hover:bg-sky-400">Start your plan</Link>
+        </div>
+      )}
     </aside>
   );
 }
