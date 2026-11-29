@@ -19,6 +19,7 @@ import { articleLabels, type Article, type ArticleBlock } from "../model";
 import ArticleCard from "./ArticleCard";
 import ChordChain, { CagedChain } from "./ChordChain";
 import ChordFinder from "./ChordFinder";
+import KeyChart from "./KeyChart";
 import { ArticleLabels, LabelSwitch } from "./ArticleLabels";
 import NamesChart from "./NamesChart";
 import NamesNeck from "./NamesNeck";
@@ -95,6 +96,8 @@ function Block({ block, lines, root }: { block: ArticleBlock; /** the block's li
     }
     case "chord-finder":
       return <ChordFinder />;
+    case "key-chart":
+      return <KeyChart tonic={block.tonic} minor={block.minor} />;
     case "chord-chain":
       return <ChordChain chords={block.chords} />;
     case "figure":

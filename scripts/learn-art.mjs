@@ -241,6 +241,26 @@ ${knob(730, "teal")}${knob(850, "sky")}
 <linearGradient id="box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${P.inlay}"/><stop offset="1" stop-color="${P.deep}"/></linearGradient>`);
 }
 
+// 12. Chords in a key: seven chord tiles in a row (major warm, minor cool, the diminished one rose), the 5th lit with
+// small circles round it, its extensions.
+function keyChords() {
+  const hues = ["amber", "sky", "sky", "amber", "amber", "sky", "rose"];
+  const w = 120, gap = 22, x0 = (W - (7 * w + 6 * gap)) / 2, y0 = 150, h = 150, lit = 4;
+  let tiles = "";
+  hues.forEach((c, i) => {
+    const x = x0 + i * (w + gap), on = i === lit;
+    tiles += `<rect x="${r(x)}" y="${y0}" width="${w}" height="${h}" rx="18" fill="${on ? C[c] : P.panel}" fill-opacity="${on ? 0.22 : 0.8}" stroke="${C[c]}" stroke-opacity="${on ? 1 : 0.55}" stroke-width="${on ? 4 : 2.5}" ${on ? 'filter="url(#glow)"' : ""}/>`;
+    tiles += `<circle cx="${r(x + w / 2)}" cy="${y0 + 62}" r="${on ? 26 : 20}" fill="${C[c]}" fill-opacity="${on ? 1 : 0.6}"/>`;
+    tiles += `<rect x="${r(x + w / 2 - 26)}" y="${y0 + 108}" width="52" height="8" rx="4" fill="${P.dim}"/>`;
+  });
+  const cx = x0 + lit * (w + gap) + w / 2, cy = y0 + 62;
+  const sats = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([dx, dy], i) => {
+    const sx = cx + dx * 120, sy = cy + dy * 150 + (dy < 0 ? -10 : 70);
+    return `<line x1="${r(cx)}" y1="${cy}" x2="${r(sx)}" y2="${r(sy)}" stroke="${C.amber}" stroke-opacity=".35" stroke-width="2.5"/><circle cx="${r(sx)}" cy="${r(sy)}" r="16" fill="${P.deep}" stroke="${C.amber}" stroke-width="3" ${i === 3 ? 'stroke-dasharray="6 5"' : ""}/>`;
+  }).join("");
+  return base([[300, 200, 200, "sky", 0.22], [860, 240, 220, "amber", 0.26], [1060, 420, 160, "rose", 0.16]], `${sats}${tiles}`);
+}
+
 const ART = {
   "pitch-matching-exercises": pitch,
   "vocal-warm-ups": warmUps,
@@ -253,6 +273,7 @@ const ART = {
   "movable-chord-shapes": movable,
   "caged-system-guitar": caged,
   "major-and-minor-chords": majorMinor,
+  "chords-in-a-key": keyChords,
 };
 for (const [suffix, pal] of [["", DARK], ["-light", LIGHT]]) {
   ({ C, P } = pal);

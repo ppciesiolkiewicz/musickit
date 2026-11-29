@@ -39,6 +39,11 @@ export type ArticleBlock =
   /** a search box: type a major or minor barre chord, see easier chords for it as chord boxes (`ui/ChordFinder.tsx`, `alternatives.ts`) */
   | { type: "chord-finder" }
   /**
+   * the chords of a key as a chart (`ui/KeyChart.tsx`): a Key selector and Major or Minor, the key's seven chords in a row with
+   * their numbers, and the sus and extension chords of the one pointed at (`ChordBubble`); `tonic` and `minor`, the key it opens on
+   */
+  | { type: "key-chart"; tonic?: string; minor?: true }
+  /**
    * chord boxes in a row with an arrow between each, for one chord moving up the neck through its shapes (`ui/ChordChain.tsx`):
    * each with its exact frets, as `chord-shapes` writes them, and a caption under it ("A shape")
    */

@@ -1,0 +1,36 @@
+{
+  "slug": "chords-in-a-key",
+  "query": "how to find chords in a key",
+  "persona": "guitarist",
+  "written": "2026-11-29",
+  "model": "claude-opus-5-5",
+  "versions": {
+    "agents": 3,
+    "teaching": 22,
+    "voice": 8
+  },
+  "notes": [
+    "Let's add key chord chart to /learn - how to find chords that fit into the key? (2026-11-29)",
+    "Show extensions on hover (2026-11-29)",
+    "(possibly reuse the bubble compomnent) (2026-11-29)"
+  ],
+  "blocks": [
+    "guitar-intermediate-cadd9-g-dsus4-em",
+    "theory-only-first-week-major-key-or-minor-key-by-ear",
+    "guitar-theory-intermediate-which-numeral"
+  ],
+  "calculator": [
+    "npm run -s theory -- scale G major (I G, ii Am, iii Bm, IV C, V D, vi Em, vii° F♯dim)",
+    "npm run -s theory -- scale E minor (i Em, ii° F♯dim, ♭III G, iv Am, v Bm, ♭VI C, ♭VII D: the same chords as G major)",
+    "npm run -s theory -- scale C major (I C, ii Dm, iii Em, IV F, V G, vi Am, vii° Bdim)",
+    "npm run -s theory -- fit Am F C G (C major: vi IV I V; A minor: i ♭VI ♭III ♭VII)",
+    "npm run -s theory -- fit G C D Em (G major: I IV V vi; E minor: ♭III ♭VI ♭VII i)"
+  ],
+  "sources": [
+    "/admin/dev/search"
+  ],
+  "open": [
+    "Search volume for the query not checked yet.",
+    "Next in the CAGED series (not written): finding the chords of the key inside one CAGED position on the neck."
+  ]
+}
