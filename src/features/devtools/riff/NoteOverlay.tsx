@@ -85,11 +85,16 @@ function TabWindow({ notes, t, from, to, grid }: { notes: Timed[]; t: number; fr
 /** The riff as tab moving right to left past a fixed line; a note is under the line while it sounds. */
 const SlidingTab = ({ notes, t, grid }: { notes: Timed[]; t: number; grid: BarGrid }) => <TabWindow notes={notes} t={t} from={t - BEHIND} to={t + AHEAD} grid={grid} />;
 
-/** One window (1, 1½ or 2 bars) at a time, standing still, with the line moving across it; the next replaces it when the line reaches its end. The count-in shows the first. */
+/**
+ * One window (1, 1½ or 2 bars) at a time, standing still, with the line moving across it; the next replaces it when the line
+ * reaches its end. The count-in shows the first. Drawn with a little room either side, so a note on the window's first beat
+ * sits clear of the faded edge instead of under it.
+ */
 function BarByBar({ notes, t, grid }: { notes: Timed[]; t: number; grid: BarGrid }) {
   const bar = Math.max(0, Math.floor((t - grid.start) / grid.len));
   const from = grid.start + bar * grid.len;
-  return <TabWindow notes={notes} t={t} from={from} to={from + grid.len} grid={grid} />;
+  const room = grid.beat * 0.6;
+  return <TabWindow notes={notes} t={t} from={from - room} to={from + grid.len + room} grid={grid} />;
 }
 
 /**

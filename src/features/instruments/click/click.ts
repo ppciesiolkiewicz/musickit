@@ -91,11 +91,22 @@ export class ClickTrack {
     return 60 / this.params.bpm;
   }
 
-  /** Index of the beat sounding now (0 = the first click) and how far into it (0 to 1), or null when stopped. */
+  /**
+   * The audio-clock time of the sound leaving the speakers now. `currentTime` runs ahead of them by the output latency (tens of
+   * ms, a few hundred on Bluetooth), so a beat drawn on it leads the click you hear.
+   */
+  private heard(): number {
+    const ts = this.ctx.getOutputTimestamp?.();
+    if (ts?.contextTime !== undefined && ts.performanceTime) return ts.contextTime + (performance.now() - ts.performanceTime) / 1000;
+    return this.ctx.currentTime - (this.ctx.outputLatency || 0) - (this.ctx.baseLatency || 0);
+  }
+
+  /** Index of the beat sounding now, as heard (0 = the first click), and how far into it (0 to 1), or null when stopped. */
   beat(): { beat: number; index: number; phase: number } | null {
-    if (!this.playing || this.ctx.currentTime < this.startAt) return null;
-    const index = beatIndexAt(this.ctx.currentTime, this.anchor, this.params.bpm);
-    const phase = Math.min(1, Math.max(0, ((this.ctx.currentTime - this.anchor) * this.params.bpm) / 60 - index));
+    const now = this.heard();
+    if (!this.playing || now < this.startAt) return null;
+    const index = beatIndexAt(now, this.anchor, this.params.bpm);
+    const phase = Math.min(1, Math.max(0, ((now - this.anchor) * this.params.bpm) / 60 - index));
     return index < 0 ? null : { beat: beatOf(index, this.params.beatsPerBar), index, phase };
   }
 

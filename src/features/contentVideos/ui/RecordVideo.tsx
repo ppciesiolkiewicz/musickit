@@ -73,6 +73,11 @@ const group = "flex min-w-0 flex-col gap-2 rounded-lg border border-slate-800 p-
 const legend = "px-1 text-xs font-medium uppercase tracking-wide text-slate-500";
 /** Show the take at `t` seconds, paused. */
 const seek = (v: HTMLVideoElement, t: number) => { v.currentTime = t; v.pause(); };
+/**
+ * The audio-clock time of the click being heard now: `currentTime` less the output latency, the same lag a take's downbeat
+ * is moved by. Views drawn on `currentTime` run ahead of the click by that much (a few hundred ms on Bluetooth).
+ */
+const heardTime = () => { const ctx = getAudioContext(); return ctx.currentTime - (ctx.outputLatency || ctx.baseLatency || 0); };
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 export interface RecordFor {
@@ -195,7 +200,7 @@ export default function RecordVideo({ target, videos, children, drawn, tempo, ol
   // a kit view's beat over the camera: the click's while recording to it, else the tool's
   const liveBeat = useCallback(() => {
     const g = grid.current;
-    return g ? (getAudioContext().currentTime - g.anchor) / g.period - g.countIn * 4 : beat.current;
+    return g ? (heardTime() - g.anchor) / g.period - g.countIn * 4 : beat.current;
   }, []);
   // the take's clock (its overlay's, else the click's grid) and the kit's notes timed onto it, for the neck readers and the log
   const clock = useMemo(() => takeClock(take?.overlay, take?.click), [take?.overlay, take?.click]);
@@ -286,7 +291,7 @@ export default function RecordVideo({ target, videos, children, drawn, tempo, ol
     const frame = () => {
       const g = grid.current;
       // beats from beat 1: negative in the count-in
-      setBeatNow(g ? { beat: (getAudioContext().currentTime - g.anchor) / g.period - g.countIn * 4, bars: g.bars, countIn: g.countIn } : null);
+      setBeatNow(g ? { beat: (heardTime() - g.anchor) / g.period - g.countIn * 4, bars: g.bars, countIn: g.countIn } : null);
       id = requestAnimationFrame(frame);
     };
     id = requestAnimationFrame(frame);
