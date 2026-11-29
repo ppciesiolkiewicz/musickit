@@ -146,7 +146,7 @@ export default function ThemeSwitcher({ className = "", autoOpen = false }: { cl
             </InfoTip>
             {LEVELS.map((l) => (
               <button key={l} type="button" aria-pressed={level === l} onClick={() => setLevel(l)} title={`${LEVEL_LABEL[l]} on every page`}
-                className={`rounded-full border px-3 py-1 ${level === l ? "border-[#18181b] bg-[#fff] font-semibold text-[#18181b]" : "border-[#e4e4e7] bg-[#f0f0f2] text-[#3f3f46] hover:text-[#18181b]"}`}>
+                className={`no-chrome rounded-full border px-3 py-1 ${level === l ? "border-[#18181b] bg-[#fff] font-semibold text-[#18181b]" : "border-[#e4e4e7] bg-[#f0f0f2] text-[#3f3f46] hover:text-[#18181b]"}`}>
                 {LEVEL_LABEL[l]}
               </button>
             ))}
