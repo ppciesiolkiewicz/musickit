@@ -20,7 +20,7 @@ const NOT_YET = "Not yet";
 const WHY: Record<string, string> = {
   "guitar-scales": "Every solo and melody uses the notes of a scale. Knowing where they sit on the neck lets you find notes that fit a song without hunting for them.",
   "guitar-basic-chords": "Most songs need only a handful of open chords, like Em, C and G. Once the changes come in time, you can play along with whole songs.",
-  "guitar-barre-chords": "One barre shape moves up and down the neck to any key, so a few shapes give you chords that open chords can't reach, like F and Bm.",
+  "guitar-barre-chords": "Barre chords are hard to play at first, but the same finger shape moves up and down the neck. One shape gives you F, G, A and every other major chord.",
   "guitar-extended-chords": "7th, sus and add9 chords give a song more colour than plain major and minor chords. Blues, soul, pop and jazz use them all the time.",
   "guitar-caged": "The five shapes join up across the whole neck, so you can play any chord or scale anywhere, not only near the nut.",
   "guitar-techniques": "Hammer-ons, pull-offs, slides and bends join notes without picking each one. Your lines get smoother and quicker, and a bend lets one note rise in pitch.",
