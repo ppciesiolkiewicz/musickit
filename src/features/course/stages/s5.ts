@@ -10,7 +10,7 @@ export const STAGE_5: CourseStage = {
   slug: "9", label: "9", title: "Modes",
   intro: "Change one note of the scale and the mood changes. Modes in E and G, and the harmonic minor that explains B7.",
   sections: [
-    section("modes", ["Aeolian, Dorian, Phrygian, Mixolydian", "Four modes"], "modes", "Aeolian, Dorian, Phrygian and Mixolydian: one scale, each started from a different note.", [
+    section("modes", ["Aeolian, Dorian, Phrygian, Mixolydian", "Four modes"], "modes", "Aeolian is the natural minor you know. Dorian, Phrygian and Mixolydian each change one note of a scale you know.", [
       text(
         "E minor as you've played it is called E Aeolian, the natural minor. Raise its 6th (C → C♯) and it becomes E Dorian: still minor, but warmer and jazzier, the sound of a lot of funk and Santana. Lower its 2nd (F♯ → F) and it becomes E Phrygian: dark, Spanish, metal.",
         "On the major side, G with its 7th lowered (F♯ → F) is G Mixolydian: bluesy, rock-and-roll major. In every case one note changes and the rest of position 1 stays exactly as you know it.",
@@ -34,7 +34,7 @@ export const STAGE_5: CourseStage = {
     section("lydian-locrian", "Lydian & Locrian", "modes", "Lydian and Locrian, the brightest and the darkest modes.", [
         text(
           "The last two modes. G Lydian is G major with a raised 4th, C♯: dreamy and floating, the sound of film scores. F♯ Locrian is the darkest mode, with both a ♭2 and a ♭5; it's rarely home, but it's the scale over a m7♭5 chord.",
-          "Same seven notes as every other mode of the key; only the home note changes.",
+          "Like the modes before them, each keeps its root and changes notes of a scale on that root. F♯ Locrian is F♯ natural minor with two notes lowered: G♯ → G and C♯ → C.",
         ),
         task("Over a G drone, play G major then G Lydian. Stop on C, then C♯, and hear the 4th lift."),
         links([{ href: "/theory/scales", label: "Scales and modes" }]),
@@ -63,7 +63,7 @@ export const STAGE_5: CourseStage = {
     ]),
     section("melodic-minor", "Melodic minor", "modes", "Melodic minor: minor below, major above, the root of jazz minor sounds.", [
         text(
-          "Melodic minor raises both the 6th and the 7th of natural minor: E F♯ G A B C♯ D♯. It's a minor chord on top of a major scale's top half, and the root of most jazz minor sounds.",
+          "Melodic minor raises both the 6th and the 7th of natural minor: E F♯ G A B C♯ D♯. It's minor at the bottom, with the ♭3 (G), and major at the top, with the same 6th and 7th as E major (C♯ and D♯). It's the root of most jazz minor sounds.",
           "Classical players use it only going up; jazz players use it both ways.",
         ),
         neck("E melodic minor in position 1.", 0, 4, toneDots(E, [0, 2, 3, 5, 7, 9, 11], 0, 4)),

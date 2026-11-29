@@ -93,7 +93,7 @@ export const STAGES_0: CourseStage[] = [
       ]),
       section("e-a-dm", "E, A & Dm", "open-chords", "Three more open chords, E, A and Dm, for the eight most songs need.", [
         text(
-          "Three more open chords and you have all eight that most songs need. E is Am's shape moved up a string; A is three fingers in a row on the 2nd fret; Dm is D's little cousin, a darker sound on the top four strings.",
+          "Three more open chords and you have all eight that most songs need. E is Am's shape moved one string down, onto the A, D and G strings; A is three fingers in a row on the 2nd fret; Dm is D's little cousin, a darker sound on the top four strings.",
           "Open chords ring out with open strings and need no barre, which is why they turn up in almost every pop, rock and folk song.",
         ),
         chords("E, A and Dm. Tap to hear.", ["E", "A", "Dm"]),

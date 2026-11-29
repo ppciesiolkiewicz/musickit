@@ -16,11 +16,11 @@ export const STAGE_3: CourseStage = {
   sections: [
     section("six-chords", "6 chords", "colour", "6 chords: the sweet, old-fashioned sound of the 6th added to a chord.", [
       text(
-        "Add the 6th note of the scale to a chord and it turns sweet and old-fashioned: the sound of swing, bossa nova and the last chord of a lot of 50s songs. In position 1 it's often one finger off the chord you know: G6 is G with the high e left open, C6 is C with the G string's A added on top.",
+        "Add the 6th note of the scale to a chord and it turns sweet and old-fashioned: the sound of swing, bossa nova and the last chord of a lot of 50s songs. In position 1 it's often one finger off the chord you know: G6 is G with the high e left open. The open C6 is C with the open G string swapped for its 2nd fret, A. There the 6th takes the 5th's place, so the notes are C, E and A: the same three as an Am chord with C in the bass.",
         "The 6th is La in the chord's own solfège. Labels below: R, 3 (or ♭3), 5 and 6.",
       ),
       neck("G6: 3 2 0 0 0 0. The open high e is the 6th (E).", 0, 3, shape(G, [3, 2, 0, 0, 0, 0])),
-      neck("C6: x 3 2 2 1 0. The G string's 2nd fret adds the 6th (A).", 0, 3, shape(C, [null, 3, 2, 2, 1, 0])),
+      neck("C6: x 3 2 2 1 0. The G string's 2nd fret is the 6th (A). It takes the place of the 5th (G), so this shape has no 5th.", 0, 3, shape(C, [null, 3, 2, 2, 1, 0])),
       neck("Em6: 0 2 2 0 2 0. The B string's 2nd fret is the 6th (C♯), the note from E Dorian (stage 9).", 0, 3, shape(E, [0, 2, 2, 0, 2, 0])),
       neck("D6: x x 0 2 0 2. Open B string as the 6th.", 0, 3, shape(D, [null, null, 0, 2, 0, 2])),
       task("Play G G6 G G6, then end a G C D G loop on G6 instead of G. Hear how it sounds finished, but with a smile."),
@@ -40,8 +40,8 @@ export const STAGE_3: CourseStage = {
         ),
         chords("The blues 7ths in position 1. Tap to hear.", ["E7", "A7", "B7", "D7"]),
         songs(
-          { title: "Hound Dog", artist: "Elvis Presley (12-bar blues in E)", chords: ["E7", "A7", "B7"], progression: "E7 ×4 · A7 ×2 E7 ×2 · B7 A7 E7 ×2" },
-          { title: "12-bar blues in A", artist: "the blues form (Johnny B. Goode and many more)", chords: ["A7", "D7", "E7"], progression: "A7 ×4 · D7 ×2 A7 ×2 · E7 D7 A7 E7" },
+          { title: "Hound Dog", artist: "Elvis Presley", chords: ["E7", "A7", "B7"], progression: "E7 ×4 · A7 ×2 E7 ×2 · B7 A7 E7 ×2", note: "a 12-bar blues; the record is in C, here it is in E" },
+          { title: "Johnny B. Goode", artist: "Chuck Berry", chords: ["A7", "D7", "E7"], progression: "A7 ×4 · D7 ×2 A7 ×2 · E7 ×2 A7 ×2", note: "a 12-bar blues; the record is in B♭, here it is in A" },
         ),
       ]),
     section("blues-solo", "Soloing over a 12-bar", "soloing", "Soloing over a 12-bar blues with the pentatonic, aiming at each chord's notes.", [
