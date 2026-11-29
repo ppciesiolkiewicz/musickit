@@ -10,35 +10,35 @@ export interface Topic {
   label: string;
   /** one short line on what it covers */
   desc: string;
-  /** what the topic is about, in plain words, for the (i) beside its name */
-  about: string;
+  /** why it is worth practicing, for the (i) beside its name */
+  why: string;
   lines: readonly [string, string, string, string];
 }
 
 const NOT_YET = "Not yet";
-/** What each topic is about, shown by the (i) beside its name: a sentence or two, the topic's words said plainly. */
-const ABOUT: Record<string, string> = {
-  "guitar-scales": "A scale is the set of notes melodies and solos are made from. On guitar you learn each one as positions: a few frets where your hand reaches every note.",
-  "guitar-basic-chords": "Open chords are the first chords most players learn, like Em, C and G, played near the nut with some strings ringing open.",
-  "guitar-barre-chords": "In a barre chord one finger presses several strings across a fret. With no open strings, the shape moves up and down the neck to any key.",
-  "guitar-extended-chords": "Chords with notes added on top of the basic three, for more colour: 7th chords like G7, sus and add9 chords, then 9ths and 13ths.",
-  "guitar-caged": "CAGED maps the neck with five open chord shapes: C, A, G, E and D. Each shape moves up the neck, and together they cover every fret.",
-  "guitar-techniques": "Ways to sound notes without picking each one: a hammer-on taps a finger down, a pull-off flicks it off, a slide glides along the string, a bend pushes it to raise the note.",
-  "voice-pitch": "Singing the same note you hear, so your voice and the sound blend into one.",
-  "voice-intervals": "An interval is the distance between two notes. This is about how far you can jump from one note to the next and still land in tune.",
-  "voice-melodies": "Singing whole tunes: ones you know, new ones you learn by ear, and in the end tunes you read from the staff.",
-  "voice-breath-range": "How long and steady you hold a note on one breath, and your range: your notes from the lowest you sing with ease to the highest.",
-  "voice-runs": "A run is a quick string of notes sung on one breath, each note clear, as in many pop and soul songs.",
-  "voice-harmony": "Harmony is a second line that fits the chords while another part has the tune. Improvising is making up your own tune as you sing.",
-  "theory-basics": "Keeping a steady beat, and knowing the names of the notes, A to G.",
-  "theory-ear": "Hearing what goes on in music: whether it sounds major (bright) or minor (darker), where the home note is, and when the chord changes.",
-  "theory-scales-keys": "A key is the set of notes a song uses, named after its home note. This is about which scales you know and how keys relate to each other.",
-  "theory-building-chords": "How a chord is made: which notes stack up to make it major, minor, a 7th chord, diminished and so on.",
-  "theory-progressions": "A progression is the order a song's chords come in. Each style has its usual ones: pop, folk, blues and jazz.",
-  "theory-modes": "A mode plays a major scale's notes from another starting note, so a different note is home and the mood changes. Harmonic and melodic minor are minor scales with a note or two raised.",
+/** Why a topic is worth practicing, shown by the (i) beside its name: what it lets the player do, in a sentence or two. */
+const WHY: Record<string, string> = {
+  "guitar-scales": "Scales are the notes melodies and solos are made from. Knowing their positions on the neck lets you find notes that fit any song.",
+  "guitar-basic-chords": "Most songs need only a handful of open chords, like Em, C and G. Once the changes come in time, you can play along with whole songs.",
+  "guitar-barre-chords": "One barre shape moves up and down the neck to any key, so a few shapes give you chords that open chords can't reach, like F and Bm.",
+  "guitar-extended-chords": "A note added on top of a chord changes its colour. Blues, soul, pop and jazz songs use these chords all the time.",
+  "guitar-caged": "The five shapes join up across the whole neck, so you can play any chord or scale anywhere, not only near the nut.",
+  "guitar-techniques": "Hammer-ons, pull-offs, slides and bends join notes without picking each one. Your lines get smoother and quicker, and a bend lets one note rise in pitch.",
+  "voice-pitch": "Singing in tune is what the rest of your singing stands on. Practice trains your ear to hear when your note is right on, and when it is a little off.",
+  "voice-intervals": "Tunes move in steps and jumps. Knowing how each jump feels lets you land the next note in tune, instead of sliding around to find it.",
+  "voice-melodies": "Learning tunes by ear, and later from the staff, is how you pick up new songs quickly and sing them in tune.",
+  "voice-breath-range": "Steady breath lets you hold a note to its end without a wobble. Singing gently near the edges of your range makes more songs fit your voice.",
+  "voice-runs": "Runs are the quick strings of notes in pop and soul singing. Practicing them slowly first trains your voice to move fast and still hit each note.",
+  "voice-harmony": "Holding your own line while other notes sound lets you sing with other people. Making up a tune over chords is how you start to improvise.",
+  "theory-basics": "A steady beat keeps you in time with a backing track or other players, and the note names let you follow any chart or lesson.",
+  "theory-ear": "Hearing major and minor, the home note and the chord changes lets you work out songs by ear and play along without a chart.",
+  "theory-scales-keys": "Knowing the notes of a key tells you which notes and chords fit a song, and how to move it to a key that suits you.",
+  "theory-building-chords": "Knowing what a chord is made of lets you find it anywhere on the neck, and use its notes in a melody or a solo.",
+  "theory-progressions": "Most songs reuse a few chord orders. Knowing the usual ones of each style helps you guess the next chord, learn songs faster and write your own.",
+  "theory-modes": "Each mode gives the same notes a different mood. Knowing them lets you pick the sound you want for a solo or a song, on purpose.",
 };
 
-const topic = (area: Area, id: string, label: string, desc: string, a: string, b: string, c: string): Topic => ({ id, area, label, desc, about: ABOUT[id] ?? "", lines: [NOT_YET, a, b, c] });
+const topic = (area: Area, id: string, label: string, desc: string, a: string, b: string, c: string): Topic => ({ id, area, label, desc, why: WHY[id] ?? "", lines: [NOT_YET, a, b, c] });
 
 /** Every topic, six per area, in the order the questionnaire shows them. */
 export const TOPICS: Topic[] = [

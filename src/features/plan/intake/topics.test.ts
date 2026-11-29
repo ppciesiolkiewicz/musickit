@@ -35,9 +35,9 @@ test("topicById", () => {
   assert.equal(topicById("nope"), undefined);
 });
 
-test("every topic says what it is about, in a sentence or two", () => {
+test("every topic says why it is worth practicing, in a sentence or two", () => {
   for (const t of TOPICS) {
-    assert.ok(t.about.length > 0, t.id);
-    assert.ok(t.about.split(/[.:]\s/).length <= 4 && t.about.length <= 200, t.id);
+    assert.ok(t.why.length > 0, t.id);
+    assert.ok(t.why.split(/[.:]\s/).length <= 4 && t.why.length <= 200, t.id);
   }
 });

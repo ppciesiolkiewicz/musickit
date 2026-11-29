@@ -21,11 +21,11 @@ function Meter({ rung, fill }: { rung: Rung | undefined; fill?: string }) {
   );
 }
 
-/** The (i) beside a topic's name: what the topic is about, in a sentence or two (`Topic.about`). */
-function About({ topic }: { topic: Topic }) {
+/** The (i) beside a topic's name: why it is worth practicing, in a sentence or two (`Topic.why`). */
+function Why({ topic }: { topic: Topic }) {
   return (
-    <InfoTip label={`What ${topic.label} is about`} align="center">
-      <p>{topic.about}</p>
+    <InfoTip label={`Why practice ${topic.label}`} align="center">
+      <p>{topic.why}</p>
     </InfoTip>
   );
 }
@@ -118,7 +118,7 @@ export default function TopicStep({ area, topics, onTopics }: { area: Area; topi
                   >
                     <span id={`topic-${t.id}`} className="text-sm font-medium text-slate-100">{t.label}</span>
                   </button>
-                  <About topic={t} />
+                  <Why topic={t} />
                   <span aria-hidden className="pointer-events-none ml-auto flex items-center gap-3">
                     {!open && <span className="text-xs text-slate-500">No answer yet</span>}
                     <Icon name="chevron-down" size={14} className={`shrink-0 text-slate-500 ${open ? "rotate-180" : ""}`} />
