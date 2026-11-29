@@ -172,6 +172,10 @@ Everything before the prompt had a version.
 
 ## Teaching
 
+### 22 (2026-11-29)
+
+- `teaching-voice`: one solfège rule for minor. Do is always the home note of the key, major or minor; a minor key is Do Re Me Fa Sol Le Te (♭3 Me, ♭6 Le, ♭7 Te). La is the 6th note of a major key, never a minor home: relative keys are "the same notes, a different home note". A chord's notes inside a key are named from the key's Do; counted from the chord's own root they are degree numbers (R, ♭3, 5), never solfège.
+
 ### 21 (2026-11-29)
 
 - `course-article`: a section written or rewritten whole records the model that wrote it, `model` in its lessons file ("claude-fable-5-2"), shown in development as a tag beside its versions.

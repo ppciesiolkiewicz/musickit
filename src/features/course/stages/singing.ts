@@ -31,7 +31,7 @@ export const STAGE_SINGING: CourseStage = {
     section("home-note", "Do: the home note", "three-views", "Hearing Do, the home note of a key, over a drone, singing it, and feeling every other note lean back to it.", homeNote),
     section("step-melodies", ["Step melodies: Do–Re–Mi", "Step melodies"], "melody", "Short tunes that move one note at a time, from Do up to Sol and home, sung first and then played.", stepMelodies),
     section("do-mi-sol", "Do–Mi–Sol", "melody", "The three notes of the major chord as a tune: leaping between Do, Mi and Sol by ear and with your voice.", doMiSol),
-    section("la-minor-home", "La: the minor home", "three-views", "The same notes heard from La instead of Do: the relative minor, and how the home note changes the mood.", laMinorHome),
+    section("la-minor-home", "The relative minor", "three-views", "The same seven notes with a different home note: G major and E minor are relative keys, and the new home note changes the mood.", laMinorHome),
     section("major-and-minor-scales", "Major and minor scales from one root", "three-views", "The major and minor scales from the same home note, sung and played: minor lowers the 3rd, 6th and 7th by a half step, and that turns bright into dark.", majorAndMinorScales),
     section("sing-then-find", "Sing it, then find it", "melody", "Sing a short phrase, then find it on the neck starting from Do, so your ear leads your fingers.", singThenFind),
     section("ti-do", ["Ti–Do: the pull of the 7th", "Ti–Do"], "three-views", "Ti, the note a half step under Do: singing it home, and finding it in the D and D7 chords that lead home to G.", tiDo),

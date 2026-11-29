@@ -6,7 +6,7 @@ export const chordsInPopRock: CourseArticle = {
   versions: { agents: 3, teaching: 14, voice: 6 },
   blocks: [
     { type: "p", text: "Pop and rock mostly don't need colour chords. They lean on a few plain chords of the key, in a few orders, played with a lot of conviction." },
-    { type: "p", text: "Learn those orders by their numbers and you'll hear them in song after song. The 1st, 4th and 5th chords are in the [1 → 4 → 5 → 1](/course/5/one-four-five) section. Pop adds one more: the minor chord on the 6th note, the relative minor (see the [La: the minor home](/course/3/la-minor-home) section)." },
+    { type: "p", text: "Learn those orders by their numbers and you'll hear them in song after song. The 1st, 4th and 5th chords are in the [1 → 4 → 5 → 1](/course/5/one-four-five) section. Pop adds one more: the minor chord on the 6th note, the relative minor (see the [relative minor](/course/3/la-minor-home) section)." },
 
     { type: "h2", text: "Before you start" },
     { type: "list", items: [

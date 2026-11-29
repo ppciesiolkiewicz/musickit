@@ -1,6 +1,6 @@
 ---
 name: teaching-voice
-version: 21
+version: 22
 description: How musickit plan and block text sounds - plain, short, practical English for seed exercises and plans, the AI plan prompt's writing rules, glossary meanings, about lines and captions, and the exercises inside articles. Use whenever writing or editing that text, alone or from the exercise-example, course-article and review-teaching-text skills; the prose of a /learn article or a course section is article-voice, which loads this first. Its "Words about the app" section is also the house wording for interface copy (buttons, tour steps, notices, flow text), read alongside design:ux-copy.
 ---
 
@@ -76,7 +76,10 @@ It uses the same chordKit code the app draws with, so the text and the picture a
   - The thing a drill practises gets one word, the same in every step and heading of the exercise: "the crossing" for the way from one position to the next (not "the way across" in one step and "the slide" in the next), "the tune", "the run". Where it is a word a learner may not know, add it to `GLOSSARY` so the app explains it.
 - Use note symbols: ♯ ♭ (C♯, B♭). Use "3rd", "5th", "♭7" in prose (exercise JSON writes degrees as `{{b7}}`). In chord names, write the chord the way the app does (Am7, G7, Cmaj7).
 - A chord in exercise text is a chord token, written by its number in the major key as a Roman numeral: `{{chord:I}}`, `{{chord:ii7}}`, `{{chord:V7}}`. The app draws it as the chord's name in the key the tools are in, and pointing at it opens a card with its number, its root and its chord box. So a chord is never a bare letter in a block that moves key, and never a bare number ("A chord's number is a shortcut too", above). The block needs a key move (`moves` with `"key": "any"`) for the token to be filled in a title or heading.
-- Solfège is Do Re Mi Fa Sol La Ti, capitalised. Do is always the home note.
+- Solfège is Do Re Mi Fa Sol La Ti, capitalised. **Do is always the home note of the key, major or minor.**
+  - A minor key is Do Re Me Fa Sol Le Te. The lowered names match the degree numbers: ♭3 is Me, ♭6 is Le, ♭7 is Te.
+  - La is the 6th note of a major key, never the home note of a minor key. E minor and G major are relative keys, "the same notes, a different home note": the link is taught that way, not as a second set of names.
+  - A chord's notes inside a key are named from the key's Do, not from the chord's root: in E minor the Am chord is Fa, Le and Do. Counted from the chord's own root they are degree numbers (R, ♭3, 5), never solfège.
 - Put guitar fingers with frets: "play frets 1 to 4 with fingers 1, 2, 3 and 4", never "play fingers 1 2 3 4".
 - A singing step says what to sing on, in these exact words, which the app explains with an (i): "on the note names" while learning the notes, else a sound ("on \"ah\"", "on \"oo\"", "on \"ee\"", "on \"la\""). Don't explain the phrase in the text. For a beginner, and for any high note, pick "oo", "ee" or a hum; keep "ah" for low and middle notes.
 - **A tune is learned in stages, each one said.** Not "once you can hum the tune before it plays, sing it first": say each stage and the button that makes it. Sing along with the tune a few times; then press Tune to mute the tune and sing it over the chords alone; then press Chords to mute them too and sing it a cappella. "A cappella" is an explained word (singing with nothing playing under the voice), so it is only for the stage with every sound off.

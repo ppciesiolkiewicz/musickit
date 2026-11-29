@@ -196,7 +196,7 @@ export const STAGES_0: CourseStage[] = [
         task("Play G, then C, then D, then G on the guitar (low E 3rd fret, A 3rd fret, open D, open G). Say Do, Fa, Sol, Do as you play them."),
         links([], [{ href: "/theory/ears?set=5,7,12", label: "Ear: 4th, 5th and octave", note: "name the interval you hear" }]),
       ]),
-      section("la-minor-home", "La: the minor home", "three-views", "The same notes heard from La instead of Do: the relative minor, and how the home note changes the mood.", laMinorHome),
+      section("la-minor-home", "The relative minor", "three-views", "The same seven notes with a different home note: G major and E minor are relative keys, and the new home note changes the mood.", laMinorHome),
       section("major-or-minor", "Major or minor?", "three-views", "Telling major from minor by ear: one note, the 3rd, makes the difference.", [
         text(
           "Major sounds bright and settled, minor sounds dark or sad. The note that decides is the 3rd, one fret lower in a minor chord, as you saw in the section What a chord is. Here you learn to hear it.",

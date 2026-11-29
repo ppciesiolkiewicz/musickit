@@ -74,10 +74,10 @@ export const STAGE_2: CourseStage = {
       text(
         "Position 2 has its own arpeggios. Bm's sits right inside the barre shape. G's comes from the E-shaped G barre at the 3rd fret, which is CAGED's E shape (stage 8 has the full story).",
       ),
-      neck("Bm arpeggio in position 2, from the root on the A string.", 2, 5, toneDots(B, MINOR_TRIAD, 2, 5, { solfege: true }), {
+      neck("Bm arpeggio in position 2, from the root on the A string.", 2, 5, toneDots(B, MINOR_TRIAD, 2, 5), {
         paths: [path(PATH.amber, [1, 2], [1, 5], [2, 4], [3, 4], [4, 3], [5, 2])],
       }),
-      neck("G arpeggio from the E shape at the 3rd fret.", 2, 5, toneDots(G, MAJOR_TRIAD, 2, 5, { solfege: true }), {
+      neck("G arpeggio from the E shape at the 3rd fret.", 2, 5, toneDots(G, MAJOR_TRIAD, 2, 5), {
         paths: [path(PATH.sky, [0, 3], [1, 2], [1, 5], [2, 5], [3, 4], [4, 3], [5, 3])],
       }),
       task("Play the Bm arpeggio, then Em's from stage 5, back and forth: the 5 to the 1 of E minor, one note at a time."),

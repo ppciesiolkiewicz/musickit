@@ -17,7 +17,7 @@ export const STAGE_3: CourseStage = {
     section("six-chords", "6 chords", "colour", "6 chords: the sweet, old-fashioned sound of the 6th added to a chord.", [
       text(
         "Add the 6th note of the scale to a chord and it turns sweet and old-fashioned: the sound of swing, bossa nova and the last chord of a lot of 50s songs. In position 1 it's often one finger off the chord you know: G6 is G with the high e left open. The open C6 is C with the open G string swapped for its 2nd fret, A. There the 6th takes the 5th's place, so the notes are C, E and A: the same three as an Am chord with C in the bass.",
-        "The 6th is La in the chord's own solfège. Labels below: R, 3 (or ♭3), 5 and 6.",
+        "The labels below count from each chord's root: R, 3 (or ♭3), 5 and 6.",
       ),
       neck("G6: 3 2 0 0 0 0. The open high e is the 6th (E).", 0, 3, shape(G, [3, 2, 0, 0, 0, 0])),
       neck("C6: x 3 2 2 1 0. The G string's 2nd fret is the 6th (A). It takes the place of the 5th (G), so this shape has no 5th.", 0, 3, shape(C, [null, 3, 2, 2, 1, 0])),
@@ -27,8 +27,8 @@ export const STAGE_3: CourseStage = {
     ]),
     section("sevenths", "maj7 & 7", "colour", "maj7 and dominant 7 chords: dreamy and bluesy colours from one added note.", [
       text(
-        "Seventh chords add the 7th note above the root. There are two kinds you'll meet here. A maj7 adds the note one fret below the root (Ti): dreamy, soft. A 7 (dominant 7th) adds the note two frets below (Te): bluesy, restless, it wants to move on.",
-        "In the key of G, only D gets a dominant 7th naturally (D7, the 5 chord); G and C get maj7s; Em and Am get minor 7ths (m7), which add the same Te to a minor chord. B7 is the borrowed one you met in stage 5.",
+        "Seventh chords add the 7th note above the root. There are two kinds you'll meet here. A maj7 adds the note one fret below the root, the 7: dreamy, soft. A 7 (dominant 7th) adds the note two frets below, the ♭7: bluesy, restless, it wants to move on.",
+        "In the key of G, only D gets a dominant 7th naturally (D7, the 5 chord); G and C get maj7s; Em and Am get minor 7ths (m7), which add the same ♭7 to a minor chord. B7 is the borrowed one you met in stage 5.",
       ),
       chords("The 7th chords of the key in position 1, plus B7.", ["Gmaj7", "Cmaj7", "D7", "Em7", "Am7", "B7"]),
       task("Play Gmaj7 Cmaj7 Gmaj7 Cmaj7, then Em7 Am7 D7 Gmaj7. Compare with the plain chords: same changes, new colour."),

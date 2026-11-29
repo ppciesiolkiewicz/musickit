@@ -69,7 +69,7 @@ export const STAGE_1: CourseStage = {
     section("arpeggios", "Arpeggios", "arpeggios", "Arpeggios in position 1: a chord's notes played one at a time.", [
       text(
         "An arpeggio is a chord played one note at a time. In position 1 the arpeggio of Em is just Em's own notes, low to high: E G B, E G B, E. Follow the arrows, say the names, then let the notes ring together.",
-        "Each note is labelled twice: by its role in the chord (R, ♭3, 5) and in solfège from the chord's root (Do, Me, Sol). Major chords have Mi instead of Me: the 3rd again, one fret higher.",
+        "Each note is labelled by its role in the chord, counted from the chord's root: R, ♭3 and 5. Major chords have a 3 instead of the ♭3: the 3rd again, one fret higher.",
       ),
       neck("Em arpeggio, low to high: Do Me Sol, Do Me Sol, Do.", 0, 3, toneDots(E, MINOR_TRIAD, 0, 3, { solfege: true }), {
         paths: [path(PATH.amber, [0, 0], [0, 3], [1, 2], [2, 2], [3, 0], [4, 0], [5, 0])],
