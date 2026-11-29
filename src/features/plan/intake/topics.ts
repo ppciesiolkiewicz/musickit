@@ -22,7 +22,7 @@ const WHY: Record<string, string> = {
   "guitar-basic-chords": "Most songs need only a handful of open chords, like Em, C and G. Once the changes come in time, you can play along with whole songs.",
   "guitar-barre-chords": "Barre chords are hard to play at first, but the same finger shape moves up and down the neck. One shape gives you F, G, A and every other major chord.",
   "guitar-extended-chords": "7th, sus and add9 chords give a song more colour than plain major and minor chords. Blues, soul, pop and jazz use them all the time.",
-  "guitar-caged": "The five shapes join up across the whole neck, so you can play any chord or scale anywhere, not only near the nut.",
+  "guitar-caged": "CAGED takes the open chord shapes C, A, G, E and D and moves them up the neck, so you can play any chord anywhere. The five shapes join up and cover every fret.",
   "guitar-techniques": "Hammer-ons, pull-offs, slides and bends join notes without picking each one. Your lines get smoother and quicker, and a bend lets one note rise in pitch.",
   "voice-pitch": "Every song needs you to sing in tune. Practice trains your ear to hear when your note is right on, and when it is a little off.",
   "voice-intervals": "Tunes move in steps and jumps. Knowing how each jump feels lets you land the next note in tune, instead of sliding around to find it.",
