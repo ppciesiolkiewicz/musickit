@@ -5,7 +5,7 @@ import Icon from "@/components/Icon";
 import { HUE_TONES, InfoTip, hueClass, type Hue } from "@/components/ui";
 import type { Area } from "../../model/concepts";
 import type { PlanAnswers } from "../answers";
-import { topicTerms, topicsFor, type Rung, type Topic } from "../topics";
+import { topicsFor, type Rung, type Topic } from "../topics";
 
 const RUNGS: Rung[] = [0, 1, 2, 3];
 
@@ -21,20 +21,11 @@ function Meter({ rung, fill }: { rung: Rung | undefined; fill?: string }) {
   );
 }
 
-/** The (i) beside a topic's name: what each music word in its name, description and lines means (`topicTerms`). */
-function Words({ topic }: { topic: Topic }) {
-  const terms = topicTerms(topic);
-  if (terms.length === 0) return null;
+/** The (i) beside a topic's name: what the topic is about, in a sentence or two (`Topic.about`). */
+function About({ topic }: { topic: Topic }) {
   return (
-    <InfoTip label={`What the words in ${topic.label} mean`} align="center">
-      <dl className="flex flex-col gap-1.5">
-        {terms.map((term) => (
-          <div key={term.id}>
-            <dt className="inline font-medium text-slate-100">{term.label}: </dt>
-            <dd className="inline">{term.short}</dd>
-          </div>
-        ))}
-      </dl>
+    <InfoTip label={`What ${topic.label} is about`} align="center">
+      <p>{topic.about}</p>
     </InfoTip>
   );
 }
@@ -127,7 +118,7 @@ export default function TopicStep({ area, topics, onTopics }: { area: Area; topi
                   >
                     <span id={`topic-${t.id}`} className="text-sm font-medium text-slate-100">{t.label}</span>
                   </button>
-                  <Words topic={t} />
+                  <About topic={t} />
                   <span aria-hidden className="pointer-events-none ml-auto flex items-center gap-3">
                     {!open && <span className="text-xs text-slate-500">No answer yet</span>}
                     <Icon name="chevron-down" size={14} className={`shrink-0 text-slate-500 ${open ? "rotate-180" : ""}`} />

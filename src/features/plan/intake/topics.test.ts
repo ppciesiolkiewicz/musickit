@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { AREAS } from "../model/concepts";
-import { TOPICS, topicById, topicsFor, topicTerms } from "./topics";
+import { TOPICS, topicById, topicsFor } from "./topics";
 
 const IDS = [
   "guitar-scales", "guitar-basic-chords", "guitar-barre-chords", "guitar-extended-chords", "guitar-caged", "guitar-techniques",
@@ -35,11 +35,9 @@ test("topicById", () => {
   assert.equal(topicById("nope"), undefined);
 });
 
-test("every topic's (i) explains at least one word, each once", () => {
+test("every topic says what it is about, in a sentence or two", () => {
   for (const t of TOPICS) {
-    const ids = topicTerms(t).map((x) => x.id);
-    assert.ok(ids.length > 0, t.id);
-    assert.equal(new Set(ids).size, ids.length, t.id);
+    assert.ok(t.about.length > 0, t.id);
+    assert.ok(t.about.split(/[.:]\s/).length <= 4 && t.about.length <= 200, t.id);
   }
-  assert.deepEqual(topicTerms(topicById("guitar-techniques")!).map((x) => x.id), ["hammer-on", "pull-off", "bend", "slide", "string-skipping"]);
 });

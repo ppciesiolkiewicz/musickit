@@ -1,4 +1,3 @@
-import { explain, type Term } from "@/features/course/glossary";
 import type { Area } from "../model/concepts";
 
 /** Which of a topic's four lines the student picked: 0 is "Not yet", 3 the most able. */
@@ -11,11 +10,35 @@ export interface Topic {
   label: string;
   /** one short line on what it covers */
   desc: string;
+  /** what the topic is about, in plain words, for the (i) beside its name */
+  about: string;
   lines: readonly [string, string, string, string];
 }
 
 const NOT_YET = "Not yet";
-const topic = (area: Area, id: string, label: string, desc: string, a: string, b: string, c: string): Topic => ({ id, area, label, desc, lines: [NOT_YET, a, b, c] });
+/** What each topic is about, shown by the (i) beside its name: a sentence or two, the topic's words said plainly. */
+const ABOUT: Record<string, string> = {
+  "guitar-scales": "A scale is the set of notes melodies and solos are made from. On guitar you learn each one as positions: a few frets where your hand reaches every note.",
+  "guitar-basic-chords": "Open chords are the first chords most players learn, like Em, C and G, played near the nut with some strings ringing open.",
+  "guitar-barre-chords": "In a barre chord one finger presses several strings across a fret. With no open strings, the shape moves up and down the neck to any key.",
+  "guitar-extended-chords": "Chords with notes added on top of the basic three, for more colour: 7th chords like G7, sus and add9 chords, then 9ths and 13ths.",
+  "guitar-caged": "CAGED maps the neck with five open chord shapes: C, A, G, E and D. Each shape moves up the neck, and together they cover every fret.",
+  "guitar-techniques": "Ways to sound notes without picking each one: a hammer-on taps a finger down, a pull-off flicks it off, a slide glides along the string, a bend pushes it to raise the note.",
+  "voice-pitch": "Singing the same note you hear, so your voice and the sound blend into one.",
+  "voice-intervals": "An interval is the distance between two notes. This is about how far you can jump from one note to the next and still land in tune.",
+  "voice-melodies": "Singing whole tunes: ones you know, new ones you learn by ear, and in the end tunes you read from the staff.",
+  "voice-breath-range": "How long and steady you hold a note on one breath, and your range: your notes from the lowest you sing with ease to the highest.",
+  "voice-runs": "A run is a quick string of notes sung on one breath, each note clear, as in many pop and soul songs.",
+  "voice-harmony": "Harmony is a second line that fits the chords while another part has the tune. Improvising is making up your own tune as you sing.",
+  "theory-basics": "Keeping a steady beat, and knowing the names of the notes, A to G.",
+  "theory-ear": "Hearing what goes on in music: whether it sounds major (bright) or minor (darker), where the home note is, and when the chord changes.",
+  "theory-scales-keys": "A key is the set of notes a song uses, named after its home note. This is about which scales you know and how keys relate to each other.",
+  "theory-building-chords": "How a chord is made: which notes stack up to make it major, minor, a 7th chord, diminished and so on.",
+  "theory-progressions": "A progression is the order a song's chords come in. Each style has its usual ones: pop, folk, blues and jazz.",
+  "theory-modes": "A mode plays a major scale's notes from another starting note, so a different note is home and the mood changes. Harmonic and melodic minor are minor scales with a note or two raised.",
+};
+
+const topic = (area: Area, id: string, label: string, desc: string, a: string, b: string, c: string): Topic => ({ id, area, label, desc, about: ABOUT[id] ?? "", lines: [NOT_YET, a, b, c] });
 
 /** Every topic, six per area, in the order the questionnaire shows them. */
 export const TOPICS: Topic[] = [
@@ -64,8 +87,3 @@ export const topicById = (id: string): Topic | undefined => TOPICS.find((t) => t
 /** One area's topics, in screen order. */
 export const topicsFor = (area: Area): Topic[] => TOPICS.filter((t) => t.area === area);
 
-/** The glossary words in a topic's name, description and lines, in the order they first appear: what its (i) explains. */
-export function topicTerms(t: Topic): Term[] {
-  const found = explain([t.label, t.desc, ...t.lines]).flat().flatMap((p) => (typeof p === "string" ? [] : [p.term]));
-  return found.filter((term, i) => found.findIndex((x) => x.id === term.id) === i);
-}
