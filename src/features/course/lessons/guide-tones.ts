@@ -31,7 +31,7 @@ export const guideTones: CourseArticle = {
       "The second line starts on C, the 7th of Dm7. C falls a half step to B, the 3rd of G7, and B stays as the 7th of Cmaj7.",
       "Listen for the bar where your note stays and the chord changes under it.",
     ], beside: { type: "guitar-play-along", shape: { shape: "chord-steps", chords: [held("Dm7", "b7"), held("G7", "3"), held("Cmaj7", "7"), held("Cmaj7", "7")] }, bpm: 60, view: "tab" }, after: [
-      "Practice until you can play each line without the tab. Then sing it on \"oo\" as you play: two slow tunes that spell out the whole ii–V–I.",
+      "Practice until you can play each line without the tab: two slow tunes that spell out the whole ii–V–I.",
     ] },
 
     { type: "exercise", title: "3. Shell, then a line", lines: [
@@ -50,7 +50,7 @@ export const guideTones: CourseArticle = {
     { type: "h2", text: "Make it your own" },
     { type: "list", items: [
       "Play the two lines over the ii–V–i in A minor from [ii–V–I](/course/11/ii-v-i): Bm7♭5, E7 and Am7. Find the 3rd and 7th of each chord first.",
-      "Play one line on the guitar and sing the other on \"oo\".",
+      "Play both lines at once, as two-note chords: F and C over Dm7, then F and B, then E and B.",
       "Take the changes of Autumn Leaves from [Jazz standards](/course/11/jazz-standards) and find a guide-tone line through the first four chords.",
     ] },
     { type: "p", text: "Soon you'll hear the changes as two quiet lines moving under the tune, and you'll know where to land before the chord arrives." },

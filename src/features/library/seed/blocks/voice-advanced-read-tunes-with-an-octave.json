@@ -21,8 +21,8 @@
     ],
     "why": "A wide leap lands near a note you already hear: an octave is the same note higher or lower, a 7th is one step short of it and a 9th or 10th is the Re or Mi you know an octave up, so think the near note and the leap has a place to land.",
     "learnBefore": [
-      "/course/6/sight-singing",
-      "/course/6/singing-leaps"
+      "/course/singing/sight-singing",
+      "/course/singing/singing-leaps"
     ],
     "cells": [
       {

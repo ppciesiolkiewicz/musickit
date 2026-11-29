@@ -41,7 +41,7 @@ export const fretboardBigPicture: CourseArticle = {
       "Listen for the last note: after {{5}}, the high {{1}} sounds like arriving home.",
     ], tool: { type: "scale-neck", scale: "major-ionian", key: "g", islands: { notes: ["1", "4", "5"], count: 2 } }, after: [
       "Island 2 is the same path in another place on the neck: the same three notes, and the same sound.",
-      "Practice until you can hum the path before you press the button.",
+      "Practice until you can hear the path in your head before you press the button.",
     ] },
 
     { type: "exercise", title: "2. The path as three chords", lines: [

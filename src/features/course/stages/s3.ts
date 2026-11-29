@@ -76,7 +76,7 @@ export const STAGE_3: CourseStage = {
         task("Play Gmaj7, G7 and Em7 in a random order with your eyes closed, then name each by its sound."),
         links([], [{ href: "/theory/ears?kind=chord", label: "Chord quality with 7ths" }]),
       ]),
-    section("ti-do", ["Ti–Do: the pull of the 7th", "Ti–Do"], "three-views", "Ti, the note a half step under Do: singing it home, and finding it in the D and D7 chords that lead home to G.", tiDo),
+    section("ti-do", ["Ti–Do: the pull of the 7th", "Ti–Do"], "three-views", "Ti, the note a half step under Do: hearing it lean home, and finding it in the D and D7 chords that lead home to G.", tiDo),
     section("colour-paths", ["The same paths with colour", "Paths with colour"], "paths", "The 1, 4, 5 paths again, with 7th-chord colour on top.", [
       text(
         "The 1 → 4 → 5 → 1 path from stage 5 hasn't changed: the roots still go G → C → D → G. Only the colour on top is new. Play Gmaj7 → Cmaj7 → D7 → G and the 7ths make a little tune of their own on the top strings.",
@@ -90,7 +90,7 @@ export const STAGE_3: CourseStage = {
         legend: [{ label: "roots: 1 4 5 1", colour: PATH.amber }, { label: "7ths: F♯ B C", colour: PATH.sky }],
       }),
       chords("The colour version of 1 → 4 → 5 → 1.", ["Gmaj7", "Cmaj7", "D7", "G"]),
-      task("Play the loop slowly and sing the top note of each chord: F♯, B, C, B. Then the plain G C D G for comparison."),
+      task("Play the loop slowly and listen for the 7th of each chord: F♯, B, C, and the B it lands on. Then the plain G C D G for comparison."),
     ]),
     section("augmented-chords", "Augmented chords", "colour", "Augmented chords: a major chord with its 5th raised a half step, tense and floating, leading into the next chord.", augmentedChords),
     section("diminished-chords", "Diminished chords", "colour", "Diminished chords: a minor chord with its 5th lowered a half step, and the four triads on one root told apart.", diminishedChords),

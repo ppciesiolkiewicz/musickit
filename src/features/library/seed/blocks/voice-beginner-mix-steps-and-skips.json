@@ -20,8 +20,8 @@
     ],
     "why": "A skip jumps over one note of the scale and a step takes the next one, so when you hear which of the two comes next you can sing a tune that uses both without stopping between them.",
     "learnBefore": [
-      "/course/3/step-melodies",
-      "/course/3/do-mi-sol"
+      "/course/singing/step-melodies",
+      "/course/singing/do-mi-sol"
     ],
     "cells": [
       {

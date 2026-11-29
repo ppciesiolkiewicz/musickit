@@ -10,8 +10,6 @@ import { homeNote } from "../lessons/home-note";
 import { doMiSol } from "../lessons/do-mi-sol";
 import { laMinorHome } from "../lessons/la-minor-home";
 import { majorAndMinorScales } from "../lessons/major-and-minor-scales";
-import { matchingAPitch } from "../lessons/matching-a-pitch";
-import { breathAndHoldingANote } from "../lessons/breath-and-holding-a-note";
 import { doMiSolNeck } from "../lessons/do-mi-sol-neck";
 import { spider } from "../lessons/spider";
 import { stepMelodies } from "../lessons/step-melodies";
@@ -156,18 +154,18 @@ export const STAGES_0: CourseStage[] = [
         neck("The same scale on the guitar, in the open position.", 0, 4, toneDots(G, MAJOR_SEMIS, 0, 4, { style: "number" })),
         links([{ href: "/theory/piano", label: "Piano", note: "play notes on a keyboard and see them on the neck" }]),
       ]),
-      section("solfege", "Introduction to solfège", "three-views", "Do re mi fa sol la ti: names for the notes of a key that move with the key, so a tune can be sung anywhere.", [
+      section("solfege", "Introduction to solfège", "three-views", "Do re mi fa sol la ti: names for the notes of a key that move with the key, so a tune keeps its names in any key.", [
         text(
           "Do re mi fa sol la ti do: the names singers use for the steps of a major scale. In movable do, Do is always the home note of the key, so in G major Do is G, and in C major Do is C.",
           "That's what makes solfège useful on the guitar: shapes move, and so do the names. Do–Fa–Sol is the same sound and the same shape in every key. This course labels notes with their degree (1, 4, 5) and their solfège name (Do, Fa, Sol) side by side.",
         ),
         visual({ kind: "piano", caption: "G major named in solfège: G is Do.", keys: pianoKeys(G, [55, 57, 59, 60, 62, 64, 66, 67], { solfege: true }) }),
-        task("Sing do re mi fa sol la ti do along with the piano, then without it. Then sing it down."),
+        task("Tap the keys from Do up to the next Do, saying each name aloud as it sounds. Then come back down, and say the names once more with no piano."),
       ]),
-      section("home-note", "Do: the home note", "three-views", "Hearing Do, the home note of a key, over a drone, singing it, and feeling every other note lean back to it.", homeNote),
-      section("do-re-mi", ["The major scale as do-re-mi", "Major scale in solfège"], "three-views", "G major in the open position, played and sung as Do Re Mi.", [
+      section("home-note", "Do: the home note", "three-views", "Hearing Do, the home note of a key, over a drone, and how every other note leans back to it.", homeNote),
+      section("do-re-mi", ["The major scale as do-re-mi", "Major scale in solfège"], "three-views", "G major in the open position, played and named as Do Re Mi.", [
         text(
-          "Here is G major in the open position, each note with its number and its solfège name. Play the arrow path from the open G string up to the G on the high e, singing along: Do Re Mi Fa Sol La Ti Do.",
+          "Here is G major in the open position, each note with its number and its solfège name. Play the arrow path from the open G string up to the G on the high e, saying the names as you go: Do Re Mi Fa Sol La Ti Do.",
           "Notice the small steps: Mi–Fa (B to C) and Ti–Do (F♯ to G) are one fret apart. Every other step is two frets, or the next string.",
         ),
         neck("G major in position 1, frets 0–3. The arrows climb one octave: Do to Do.", 0, 3, toneDots(G, MAJOR_SEMIS, 0, 3, { style: "number", solfege: true }), {
@@ -185,10 +183,9 @@ export const STAGES_0: CourseStage[] = [
           "One letter up always moves from a line to the space above it, or from a space to the line above. A half step looks the same as a whole step: B to C and F♯ to G are one fret apart on the guitar, but on the staff they are one step like all the others.",
         ),
         task("Play G major from the open G string up to the G on the high e, as in the do-re-mi path, saying each letter. Point to each note on the staff as you play it. Keep going until you can find a note on the staff without counting up from the bottom line."),
-        links([], [{ href: "/theory/singing", label: "Singing", note: "sing the scale and watch your pitch on the staff" }]),
       ]),
-      section("step-melodies", ["Step melodies: Do–Re–Mi", "Step melodies"], "melody", "Short tunes that move one note at a time, from Do up to Sol and home, sung first and then played.", stepMelodies),
-      section("do-mi-sol", "Do–Mi–Sol", "melody", "The three notes of the major chord as a tune: leaping between Do, Mi and Sol by ear and with your voice.", doMiSol),
+      section("step-melodies", ["Step melodies: Do–Re–Mi", "Step melodies"], "melody", "Short tunes that move one note at a time, from Do up to Sol and home, played on the guitar from tab and then without it.", stepMelodies),
+      section("do-mi-sol", "Do–Mi–Sol", "melody", "The three notes of the major chord as a tune: skipping between Do, Mi and Sol on the guitar, and telling Mi from Sol by ear.", doMiSol),
       section("intervals", "Intervals", "three-views", "The distance between two notes: half steps, whole steps and the octave, and how they add up to the scale.", intervals),
       section("hearing-do-fa-sol", "Hearing do, fa, sol", "three-views", "Hearing the 1, 4 and 5 of a key by ear, the notes most songs are built on.", [
         text(
@@ -196,7 +193,7 @@ export const STAGES_0: CourseStage[] = [
           "Fa sounds like it wants to move; Sol sounds like it wants to go home to Do. Learn to hear that pull and you'll hear chord changes coming in songs.",
         ),
         visual({ kind: "piano", caption: "Do, Fa, Sol in G major: G, C and D. Tap them and listen to which one wants to go home.", keys: pianoKeys(G, [55, 60, 62, 67], { solfege: true }) }),
-        task("Play G, then C, then D, then G on the guitar (low E 3rd fret, A 3rd fret, open D, open G). Sing Do Fa Sol Do with them."),
+        task("Play G, then C, then D, then G on the guitar (low E 3rd fret, A 3rd fret, open D, open G). Say Do, Fa, Sol, Do as you play them."),
         links([], [{ href: "/theory/ears?set=5,7,12", label: "Ear: 4th, 5th and octave", note: "name the interval you hear" }]),
       ]),
       section("la-minor-home", "La: the minor home", "three-views", "The same notes heard from La instead of Do: the relative minor, and how the home note changes the mood.", laMinorHome),
@@ -208,9 +205,7 @@ export const STAGES_0: CourseStage[] = [
         task("Play E then Em, A then Am, D then Dm. Say \"bright\" or \"dark\" before each chord rings out, then check."),
         links([], [{ href: "/theory/ears?kind=chord", label: "Major or minor?", note: "listen for the 3rd: bright is major, dark is minor; the 7th chords can wait" }]),
       ]),
-      section("major-and-minor-scales", "Major and minor scales from one root", "three-views", "The major and minor scales from the same home note: minor lowers the 3rd, 6th and 7th by a half step, and that turns bright into dark.", majorAndMinorScales),
-      section("matching-a-pitch", "Matching a pitch", "three-views", "Hearing a note and singing it back on pitch, with the tuner or a guitar string to check against.", matchingAPitch),
-      section("breath-and-holding-a-note", "Breath & holding a note", "three-views", "Breathing low and steady, and holding one note without wobble or running out of air.", breathAndHoldingANote),
+      section("major-and-minor-scales", "Major and minor scales from one root", "three-views", "The major and minor scales from the same home note, on the piano and on the neck: minor lowers the 3rd, 6th and 7th by a half step, and that turns bright into dark.", majorAndMinorScales),
     ],
   },
   {
@@ -226,7 +221,7 @@ export const STAGES_0: CourseStage[] = [
         melody({ title: "When the Saints Go Marching In", origin: "traditional", position: 0, notes: tune("C4 E4 F4 G4:4 C4 E4 F4 G4:4 C4 E4 F4 G4:2 E4:2 C4:2 E4:2 D4:4") }),
         task("Play Ode to Joy slowly from the tab until you don't need to look for each note. Then try to find the start of another tune you know by ear."),
       ]),
-      section("sing-then-find", "Sing it, then find it", "melody", "Sing a short phrase, then find it on the neck starting from Do, so your ear leads your fingers.", singThenFind),
+      section("sing-then-find", "Hear it, then find it", "melody", "Listen to a short tune, then find it on the neck starting from Do, so your ear leads your fingers.", singThenFind),
       section("do-mi-sol-neck", "Do–Mi–Sol on the neck", "melody", "The major chord's three notes played as a melody in position 1, in G and in C.", doMiSolNeck),
       section("legato", ["Hammer-ons, pull-offs & trills", "Hammer-ons & pull-offs"], "technique", "Sounding notes with the fretting hand alone: hammer-ons, pull-offs and trills for smooth, connected lines.", legato),
     ],

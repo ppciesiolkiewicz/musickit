@@ -33,7 +33,6 @@ export const chordsFromScale: CourseArticle = {
 
     { type: "h2", text: "Make it your own" },
     { type: "list", items: [
-      "Sing the three notes of each chord on the note names as you strum it: Do Mi Sol for the G chord, Re Fa La for the Am chord.",
       "Pick a song from [First songs](/course/2/first-songs) and find each of its chords in the row of G major.",
       "Try it in C major: C, D, E, F, G, A and B. Stack every other note from C, and check your chords on the [chords of a key](/theory/caged) page.",
     ] },

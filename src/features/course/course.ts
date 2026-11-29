@@ -8,8 +8,17 @@ import { STAGE_4 } from "./stages/s4";
 import { STAGE_5 } from "./stages/s5";
 import { STAGE_6 } from "./stages/s6";
 import { STAGE_7 } from "./stages/s7";
+import { STAGE_SINGING } from "./stages/singing";
+import { devOnly } from "../devtools/gate";
 
-export const COURSE: CourseStage[] = [...STAGES_0, STAGE_1, STAGE_2, STAGE_3, STAGE_4, STAGE_5, STAGE_6, STAGE_7];
+/** The guitar course: every stage a production build has. */
+export const GUITAR_COURSE: CourseStage[] = [...STAGES_0, STAGE_1, STAGE_2, STAGE_3, STAGE_4, STAGE_5, STAGE_6, STAGE_7];
+
+/**
+ * The singing course is stowed away: its one stage is part of the course in development and in tests, and left out of a
+ * production build, where it has no page, no index entry, no sitemap line and no link from a plan or a glossary note (`stowed.ts`).
+ */
+export const COURSE: CourseStage[] = devOnly() ? [...GUITAR_COURSE, STAGE_SINGING] : GUITAR_COURSE;
 
 export interface SectionRef { stage: CourseStage; section: CourseSection }
 

@@ -172,6 +172,10 @@ Everything before the prompt had a version.
 
 ## Teaching
 
+### 20 (2026-11-29)
+
+- The guitar course has no singing: a section in stages 0 to 11 never asks the player to sing or hum and uses no singing tool; the player plays the note, says its name or hears it in their head. The sung sections are stowed in the singing course (`stages/singing.ts`, `/course/singing`), drawn only outside a production build.
+
 ### 19 (2026-11-28)
 
 - `teaching-voice`: vary how steps join. "Then" never twice in a row, nor a line starting "Then" after one ending with "then".

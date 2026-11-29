@@ -20,7 +20,7 @@ export const STAGE_6: CourseStage = {
     ]),
     section("rising-sun", "House of the Rising Sun", "melody", "House of the Rising Sun, picked as arpeggios in A minor.", [
         text(
-          "A traditional tune in A minor: Am C D F · Am C E. Pick each chord as an arpeggio in 6/8, one note at a time, and hum the tune over it.",
+          "A traditional tune in A minor: Am C D F · Am C E. Pick each chord as an arpeggio in 6/8, one note at a time.",
           "The E at the end of the line is the V chord of A minor, borrowed from harmonic minor: it pulls you back to Am.",
         ),
         chords("The chords, in position 1.", ["Am", "C", "D", "F", "E"]),

@@ -1,5 +1,6 @@
 /**
- * Words a player may not know yet, each with a one-line meaning and the course article that explains it.
+ * Words a player may not know yet, each with a one-line meaning and the course article that explains it. A singing word
+ * points into the stowed singing course (`stowed.ts`), so its note has a link only in development.
  * Text anywhere (an AI plan's sections, for one) is scanned with `explain()`, so the AI never has to mark them up.
  */
 export interface Term {
@@ -31,15 +32,15 @@ export const GLOSSARY: Term[] = [
   { id: "interval", label: "Interval", forms: ["interval"], short: "The distance between two notes, named by counting the letter names from one to the other: C to E is a 3rd.", href: "/course/3/intervals" },
   { id: "solfege", label: "Solfège", forms: ["solfège", "solfege"], short: "Do, Re, Mi, Fa, Sol, La, Ti: names for the notes of a key. Do is always home, so the names work in any key.", href: "/course/3/solfege" },
   { id: "on-the-note-names", label: "On the note names", forms: ["on the note names"], short: "Sing each note's name as its word: Do, Re, Mi. The names help you remember how each note sounds.", href: "/course/3/solfege" },
-  { id: "sing-on", label: "Sing it on a sound", forms: ['on "ah"', 'on "oo"', 'on "ee"', 'on "la"'], short: "Sing every note on this one sound, with no words, so you hear only the pitch. \"oo\" and \"ee\" are the easiest on high notes.", href: "/course/3/matching-a-pitch",
+  { id: "sing-on", label: "Sing it on a sound", forms: ['on "ah"', 'on "oo"', 'on "ee"', 'on "la"'], short: "Sing every note on this one sound, with no words, so you hear only the pitch. \"oo\" and \"ee\" are the easiest on high notes.", href: "/course/singing/matching-a-pitch",
     each: {
       'on "ah"': '"ah" as in "father" (/ɑː/), with your mouth open tall. One "ah" for each note: "ah ah ah".',
       'on "oo"': '"oo" as in "moon" (/uː/), with your lips round. One "oo" for each note: "oo oo oo".',
       'on "ee"': '"ee" as in "see" (/iː/), with your lips a little wide. One "ee" for each note: "ee ee ee".',
       'on "la"': '"la" as in "lark" (/lɑː/): your tongue taps behind your top teeth at the start of each note: "la la la".',
     } },
-  { id: "high-notes", label: "Reaching for high notes", forms: ["reach for high notes", "reach for a high note", "reaching for high notes", "reaching for a high note"], short: "Pushing your voice up to a note that feels tight. Stop below that note and sing where your voice feels easy: your range grows from there.", href: "/course/9/stretching-your-range" },
-  { id: "vocal-break", label: "The break", forms: ["vocal break", "break in your voice"], short: "The place in your range where your voice wants to flip from its full, low sound to a lighter one. A slow, quiet slide across it makes it smoother.", href: "/course/9/stretching-your-range" },
+  { id: "high-notes", label: "Reaching for high notes", forms: ["reach for high notes", "reach for a high note", "reaching for high notes", "reaching for a high note"], short: "Pushing your voice up to a note that feels tight. Stop below that note and sing where your voice feels easy: your range grows from there.", href: "/course/singing/stretching-your-range" },
+  { id: "vocal-break", label: "The break", forms: ["vocal break", "break in your voice"], short: "The place in your range where your voice wants to flip from its full, low sound to a lighter one. A slow, quiet slide across it makes it smoother.", href: "/course/singing/stretching-your-range" },
   { id: "staff", label: "Staff", forms: ["staff"], short: "The five lines music is written on: a note sits higher on it the higher it sounds. While you sing, your pitch shows on it as a line.", href: "/course/3/staff" },
   { id: "tab", label: "Tab", forms: ["tab", "tablature"], notAfter: ["new", "browser", "this", "that"], short: "Guitar notation: six lines for the strings, low E at the bottom, and a number on a line for the fret to press. 0 means the open string.", href: "/course/1/tab-and-chord-boxes" },
   { id: "low-e-string", label: "Low E string", forms: ["low E string", "low E strings", "low E"], exact: true, every: true, short: "String 6: the thickest string, with the lowest note. It's at the top as you hold the guitar.", href: "/course/1/tab-and-chord-boxes" },
@@ -61,13 +62,13 @@ export const GLOSSARY: Term[] = [
   { id: "whole-step", label: "Whole step", forms: ["whole step", "whole tone"], short: "Two half steps: two frets apart.", href: "/course/3/intervals" },
   { id: "step", label: "Step", forms: ["step"], short: "A move to the very next note of the scale, up or down: Do to Re, or Mi to Fa.", href: "/course/3/step-melodies" },
   { id: "skip", label: "Skip", forms: ["skip"], short: "A move that jumps over one note of the scale: Do to Mi, or Re to Fa. A skip is a 3rd.", href: "/course/3/do-mi-sol" },
-  { id: "leap", label: "Leap", forms: ["leap", "leaping"], short: "A jump bigger than a skip, such as Do up to Fa, Sol or the high Do. Hear the landing note before you sing it.", href: "/course/6/singing-leaps" },
-  { id: "harmony", label: "Harmony", forms: ["harmony"], short: "A second line sung or played with the tune, on notes that fit the chords under it.", href: "/course/6/harmony-line" },
-  { id: "sight-singing", label: "Sight-singing", forms: ["sight-singing", "sight-sing"], short: "Reading a tune from the staff and singing it before you've heard it.", href: "/course/6/sight-singing" },
+  { id: "leap", label: "Leap", forms: ["leap", "leaping"], short: "A jump bigger than a skip, such as Do up to Fa, Sol or the high Do. Hear the landing note before you sing it.", href: "/course/singing/singing-leaps" },
+  { id: "harmony", label: "Harmony", forms: ["harmony"], short: "A second line sung or played with the tune, on notes that fit the chords under it.", href: "/course/singing/harmony-line" },
+  { id: "sight-singing", label: "Sight-singing", forms: ["sight-singing", "sight-sing"], short: "Reading a tune from the staff and singing it before you've heard it.", href: "/course/singing/sight-singing" },
   { id: "key", label: "Key", forms: ["key"], short: "The notes a piece uses, named after its home note: in G major, G is Do and the scale starts there.", href: "/course/3/do-re-mi" },
   { id: "major", label: "Major", forms: ["major"], short: "The bright sound: a scale or chord with a major 3rd, four frets, above the root.", href: "/course/3/major-or-minor", article: "/learn/major-and-minor-chords" },
   { id: "minor", label: "Minor", forms: ["minor"], short: "The darker sound: a scale or chord with a minor 3rd, three frets, above the root.", href: "/course/3/major-or-minor", article: "/learn/major-and-minor-chords" },
-  { id: "pitch", label: "Pitch", forms: ["pitch"], short: "How high or low a note sounds.", href: "/course/3/matching-a-pitch" },
+  { id: "pitch", label: "Pitch", forms: ["pitch"], short: "How high or low a note sounds.", href: "/course/3/piano-and-guitar" },
   { id: "tempo", label: "Tempo", forms: ["tempo", "bpm"], short: "How fast the beat goes, counted in beats per minute (bpm).", href: "/course/1/steady-beat" },
   { id: "count-in", label: "Count-in", forms: ["count-in"], short: "A bar of clicks before the music starts, so you come in on beat 1.", href: "/course/1/steady-beat" },
   { id: "strum", label: "Strum", forms: ["strum", "strumming", "strummed"], short: "Brushing the pick or your fingers across the strings, down or up, so they ring together.", href: "/course/2/all-downstrums" },
@@ -80,7 +81,7 @@ export const GLOSSARY: Term[] = [
   { id: "bar", label: "Bar", forms: ["bar"], short: "A group of beats, usually four, counted \"1 2 3 4\" and then again.", href: "/course/1/steady-beat" },
   { id: "spider", label: "Spider", forms: ["spider"], short: "A finger drill: one finger per fret, walking across all six strings.", href: "/course/1/spider" },
   { id: "muscle-memory", label: "Muscle memory", forms: ["muscle memory"], short: "What your hands learn from repeating a move slowly and the same way each time: after enough repeats they make it without you thinking about it.", href: "/course/1/spider" },
-  { id: "a-cappella", label: "A cappella", forms: ["a cappella", "a capella", "acapella"], short: "Singing with nothing playing under your voice: no tune, no chords, no drone. You keep the key and the beat by yourself.", href: "/course/3/step-melodies" },
+  { id: "a-cappella", label: "A cappella", forms: ["a cappella", "a capella", "acapella"], short: "Singing with nothing playing under your voice: no tune, no chords, no drone. You keep the key and the beat by yourself.", href: "/course/singing/step-melodies" },
   { id: "alternate-picking", label: "Alternate picking", forms: ["alternate picking"], short: "Picking down, up, down, up, never two the same way in a row.", href: "/course/1/spider" },
   { id: "hammer-on", label: "Hammer-on", forms: ["hammer-on"], short: "Sounding a higher note by tapping a finger down on the string, without picking.", href: "/course/4/legato" },
   { id: "pull-off", label: "Pull-off", forms: ["pull-off"], short: "Sounding a lower note by flicking a finger off the string, without picking.", href: "/course/4/legato" },
@@ -122,8 +123,8 @@ export const GLOSSARY: Term[] = [
   { id: "string-skipping", label: "String skipping", forms: ["string skipping"], short: "Picking one string, then jumping over the next to land on the one after it, without sounding the string in between.", href: "/course/8/string-skipping" },
   { id: "relative-key", label: "Relative keys", forms: ["relative key", "relative major", "relative minor"], short: "A major key and a minor key with the same notes: C major and A minor, G major and E minor. The minor key's home is La.", href: "/course/3/la-minor-home" },
   { id: "one-four-five", label: "1st, 4th and 5th chords", forms: ["1-4-5", "I-IV-V"], short: "The chords built on the 1st, 4th and 5th notes of a key: in G major, G, C and D. Most songs use these three.", href: "/course/5/one-four-five" },
-  { id: "vocal-run", label: "Run", forms: ["vocal run", "short run", "slow run", "fast run"], short: "A quick string of scale notes sung on one breath, each note clear.", href: "/course/6/vocal-runs" },
-  { id: "range", label: "Range", forms: ["vocal range", "your range", "my range", "their range"], short: "Your notes from the lowest you sing with ease to the highest. Singing near its edges without pushing makes it grow.", href: "/course/9/stretching-your-range" },
+  { id: "vocal-run", label: "Run", forms: ["vocal run", "short run", "slow run", "fast run"], short: "A quick string of scale notes sung on one breath, each note clear.", href: "/course/singing/vocal-runs" },
+  { id: "range", label: "Range", forms: ["vocal range", "your range", "my range", "their range"], short: "Your notes from the lowest you sing with ease to the highest. Singing near its edges without pushing makes it grow.", href: "/course/singing/stretching-your-range" },
   { id: "guide-tones", label: "Guide tones", forms: ["guide tone"], short: "The 3rd and 7th of a chord: the two notes that say what it is and lead smoothly into the next chord.", href: "/course/11/guide-tones" },
 ];
 

@@ -6,7 +6,7 @@ export const doMiSolNeck: CourseArticle = {
   versions: { agents: 2, teaching: 13, voice: 5 },
   labels: "solfege",
   blocks: [
-    { type: "p", text: "Do, Mi and Sol are the three notes of the major chord, the ones the [Do–Mi–Sol](/course/3/do-mi-sol) section sings. This section plays them one at a time on the guitar, low on the neck." },
+    { type: "p", text: "Do, Mi and Sol are the three notes of the major chord, the ones the [Do–Mi–Sol](/course/3/do-mi-sol) section skips between. This section plays them one at a time on the guitar, low on the neck." },
     { type: "p", text: "It's the same three notes your G and C chords hold, just picked one by one. Once your fingers know where they are, you'll find them under every melody and solo that uses that chord." },
 
     { type: "h2", text: "Before you start" },
@@ -18,7 +18,7 @@ export const doMiSolNeck: CourseArticle = {
     { type: "exercise", title: "1. G, B and D low on the neck", lines: [
       "In G major, Do is G, Mi is B and Sol is D. Every dot on this fret diagram is one of the three, and the ringed dots are G, your Do.",
       "Start on the ringed G on the low E string, 3rd fret. Play every dot string by string up to the G on the high e string, 3rd fret, then come back down the same way.",
-      "Sing along on the note names: Do, Mi or Sol for each note as you play it.",
+      "Say the note name as you play each one: Do, Mi or Sol.",
     ], tool: { type: "scale-neck", scale: "major-ionian", key: "g", placement: { by: "open" }, enable: ["1", "3", "5"], others: "hidden", highlight: ["1"] }, after: [
       "Practice until you can play up and down without looking for the next note.",
     ] },
@@ -39,7 +39,7 @@ export const doMiSolNeck: CourseArticle = {
     { type: "h2", text: "Make it your own" },
     { type: "list", items: [
       "Hold the G chord and pick it one string at a time, saying Do, Mi or Sol for each note.",
-      "Sing Do, Mi, Sol first, then find it on the neck from any G.",
+      "Pick any G on the neck and find Mi and Sol from it by ear.",
       "Play the tune from exercise 2 starting on Sol: Sol, Mi, Do, Mi, Sol.",
     ] },
     { type: "p", text: "First the notes near Do get easy to find. Then the ones further away come too." },

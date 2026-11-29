@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { eachLine, keepTogether, type Piece } from "@/features/course/glossary";
+import { isStowed } from "@/features/course/stowed";
 import { TERM_FIGURES } from "./termFigures";
 
 /** Loaded when a note with a picture first opens, so a page of text doesn't carry the sound engine. */
@@ -107,7 +108,7 @@ function Term({ piece, link }: { piece: Exclude<Piece, string>; link: boolean })
               <span>{piece.term.short}</span>
               {line && <span className="text-slate-200">{line}</span>}
               {TERM_FIGURES[piece.term.id] && <TermFigure id={piece.term.id} />}
-              {link ? <Link href={piece.term.href} target="_blank" rel="noopener" className="text-sky-300 hover:underline">Read the article →</Link>
+              {link && !isStowed(piece.term.href) ? <Link href={piece.term.href} target="_blank" rel="noopener" className="text-sky-300 hover:underline">Read the article →</Link>
                 : piece.term.article && <Link href={piece.term.article} className="text-sky-300 hover:underline">Read the article →</Link>}
             </span>
           </span>,

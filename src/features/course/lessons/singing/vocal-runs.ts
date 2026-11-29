@@ -1,4 +1,4 @@
-import type { CourseArticle } from "../model";
+import type { CourseArticle } from "../../model";
 
 /** Course section `vocal-runs`, written in the /learn articles' style. */
 export const vocalRuns: CourseArticle = {

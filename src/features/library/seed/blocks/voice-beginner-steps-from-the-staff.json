@@ -20,7 +20,7 @@
     ],
     "why": "On the staff a step is the move from a line to the space next to it, so a tune that moves only by step can be read one small move at a time from its first note.",
     "learnBefore": [
-      "/course/6/sight-singing",
+      "/course/singing/sight-singing",
       "/course/3/staff"
     ],
     "cells": [

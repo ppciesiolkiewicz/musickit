@@ -35,7 +35,7 @@ export const chordsInFolk: CourseArticle = {
       { name: "Verse", bars: ["G", "C", "G", "D7"] },
       { name: "Chorus", bars: ["C", "G", "D7", "G"] },
     ], form: ["Verse", "Verse", "Chorus", "Verse"], parts: { drums: "on", bass: "on" } }, after: [
-      "Practice until you get through the whole song without stopping. Then hum a tune of your own over it.",
+      "Practice until you get through the whole song without stopping.",
     ] },
 
     { type: "h2", text: "Make it your own" },

@@ -20,8 +20,8 @@
     ],
     "why": "Singing a tune before you hear it makes your ear find every step from the one before, so the check afterwards shows which leaps you already know by their look on the staff.",
     "learnBefore": [
-      "/course/6/sight-singing",
-      "/course/6/singing-leaps"
+      "/course/singing/sight-singing",
+      "/course/singing/singing-leaps"
     ],
     "cells": [
       {

@@ -19,7 +19,7 @@ export const diminishedChords: CourseArticle = {
     ], tool: { type: "staff", scale: "natural-minor-aeolian", key: "a", voice: "tenor", notes: ["1", "b3", "5"], mic: false },
     between: [
       "Now tap {{1}}, {{b3}} and {{b5}} on this staff: A diminished. Only the top note moved, down a half step from E to the ringed E♭.",
-      "Go between the two staffs until you can hum the lowered note before you tap it.",
+      "Go between the two staffs until you can hear the lowered note in your head before you tap it.",
     ],
     beside: { type: "staff", scale: "locrian", key: "a", voice: "tenor", notes: ["1", "b3", "b5"], highlight: ["b5"], mic: false } },
 

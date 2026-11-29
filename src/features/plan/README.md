@@ -443,11 +443,12 @@ progress log copies the exercise's `steps` onto each rating. A concept stands at
 that level does (`at`), and a topic's level is reached when every concept with a step there is solid there.
 `solidSteps(outcome)` lists the solid step refs by the outcome's rule; nothing calls it. The composer (NEW7) takes its solid steps from `solidRatedAt(entries)` (`model/daySteps.ts`: a step is solid when its newest rating that counts for it, by `reachIndex`, has 4 or 5 stars) and hands them to `reach()`; `/admin/content/path` shows the player in the browser by the same two (`entryProgress`, `playerReach` in `devtools/model/stepProgress.ts`).
 
-### Course sections to write
+### Course pages of the voice tracks
 
-Empty `section()` stubs added so concept links resolve: matching-a-pitch and breath-and-holding-a-note (stage 3),
-augmented-chords, diminished-chords, chords-in-pop-rock, chords-in-folk (stage 7), singing-leaps, sight-singing,
-harmony-line, vocal-runs (stage 6), fast-runs, stretching-your-range, improvising-a-melody (stage 9).
+The guitar course has no singing (2026-11-29). The voice tracks' course pages are the sections of the stowed singing course,
+`/course/singing/<slug>` (`course/stages/singing.ts`): part of the course in development and in tests, left out of a
+production build. There the catalogue has no entry for them, so `checkLink` drops a voice exercise's `learnBefore` to one,
+and a voice player's exercise shows no "Learn before" link.
 
 ## Progress
 

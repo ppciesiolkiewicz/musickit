@@ -20,8 +20,8 @@
     ],
     "why": "Every tune in the book ends on Do, so its last note tells you where home is and how far from home the tune starts, and those two things tell you what to listen for before you sing.",
     "learnBefore": [
-      "/course/6/singing-leaps",
-      "/course/3/step-melodies"
+      "/course/singing/singing-leaps",
+      "/course/singing/step-melodies"
     ],
     "cells": [
       {

@@ -21,7 +21,6 @@ export const howThisCourseWorks: CourseArticle = {
     { type: "p", text: "Then the course turns to why it all works: where the notes are, how chords are built, where a solo finds its notes." },
     { type: "p", text: "Here's the catch: the neck holds a lot, and what you're expected to know is very little. [The fretboard: the big picture](/course/0/fretboard-big-picture) is the next page, and it shows you how little." },
     { type: "p", text: "The course stays in one place on the neck, the first four frets, until that place makes sense. Only then does it move up the neck." },
-    { type: "p", text: "You'll sing along the way, too. Not to become a singer: a note you can sing is a note you can hear, and a note you can hear is easier to find with your fingers." },
 
     { type: "h2", text: "How to practice" },
     { type: "list", items: [

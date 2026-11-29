@@ -1,4 +1,4 @@
-import type { CourseArticle } from "../model";
+import type { CourseArticle } from "../../model";
 
 /** Course section `fast-runs`, written in the /learn articles' style. */
 export const fastRuns: CourseArticle = {
@@ -6,7 +6,7 @@ export const fastRuns: CourseArticle = {
   versions: { agents: 3, teaching: 14, voice: 6 },
   sings: true,
   blocks: [
-    { type: "p", text: "A run is a quick string of scale notes sung on one vowel. The [Runs](/course/6/vocal-runs) section keeps them short and slow. This section takes them further: over the pentatonic notes, past the high Do, through the whole scale, and then faster." },
+    { type: "p", text: "A run is a quick string of scale notes sung on one vowel. The [Runs](/course/singing/vocal-runs) section keeps them short and slow. This section takes them further: over the pentatonic notes, past the high Do, through the whole scale, and then faster." },
     { type: "p", text: "A fast run is a slow run you no longer have to think about. So every run here starts at 40 bpm, and the speed comes last." },
 
     { type: "h2", text: "Before you start" },

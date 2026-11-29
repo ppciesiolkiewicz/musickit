@@ -1,6 +1,6 @@
 ---
 name: course-article
-version: 19
+version: 20
 description: Write or rewrite a section (article) of the course at /course - one file per section in src/features/course/lessons, written like a /learn article with live tools and exercises - fill in planned sections, keep the learning path (/admin/content/path) that points at it true, or edit an old section still written with course blocks. Use when asked to write a course article, lesson or section, fill a planned section, or point a glossary word at a new article.
 ---
 
@@ -10,9 +10,15 @@ A course section is one page at `/course/<stage>/<section>`. It is written the w
 
 Load **article-voice** first (it loads **teaching-voice**). The prose is article-voice; each exercise's title and lines are teaching-voice text, as in a seed exercise.
 
+## The guitar course has no singing
+
+The course at `/course` is a guitar course. A section in stages 0 to 11 never asks the player to sing or hum, opens no mic for a voice and uses no singing tool (`melody-singer`, `interval-singer`, `string-singer`, `run-singer`, `lip-roll`, `breathwork`, `voice-hill`, `vowel-guide`). Where an ear drill would have been sung, the player plays the note, says its name, or hears it in their head: "Practice until you can hear Do in your head during the wait." `course.test.ts` checks it.
+
+The sung sections are stowed in the singing course: one stage, `src/features/course/stages/singing.ts`, its files in `src/features/course/lessons/singing/`, at `/course/singing/<slug>`. It is part of the course in development and in tests, and left out of a production build (`COURSE` in `course.ts`, `stowed.ts`), so nothing public links to it: a voice exercise's `learnBefore` and a singing word's glossary note point there and draw no link in production. A singing section is written or changed there, by the rest of this skill, with `sings: true`.
+
 ## The file
 
-- One file per section, `src/features/course/lessons/<slug>.ts`, exporting a `CourseArticle` (`model.ts`): `updated`, `versions`, `blocks` (the articles' `ArticleBlock`s: `p`, `h2`, `list`, `care`, `exercise` with its tool, `row`, `guide`, …), `sings` when a tool uses the mic, optional `labels` and `frets`. The stage file imports it and passes it as `section(...)`'s last argument, with `[]` for the blocks. The page draws it with the articles' `ArticleBody` (`src/features/articles/ui/ArticleView.tsx`); `src/features/articles/README.md` says what each block draws.
+- One file per section, `src/features/course/lessons/<slug>.ts`, exporting a `CourseArticle` (`model.ts`): `updated`, `versions`, `blocks` (the articles' `ArticleBlock`s: `p`, `h2`, `list`, `care`, `exercise` with its tool, `row`, `guide`, …), `sings` when a tool listens to the player's voice (the singing course only; `steady-beat` sets it for the mic that hears strums), optional `labels` and `frets`. The stage file imports it and passes it as `section(...)`'s last argument, with `[]` for the blocks. The page draws it with the articles' `ArticleBody` (`src/features/articles/ui/ArticleView.tsx`); `src/features/articles/README.md` says what each block draws.
 - Model it on the articles in `src/features/articles/content/` and the sections already in `src/features/course/lessons/`.
 - `updated` is the day and the time, Sydney: `TZ=Australia/Sydney date "+%Y-%m-%dT%H:%M"`, set when the section is written or rewritten.
 - `versions` is the rules the section was written to, as a seed file records them: `{ agents, teaching, voice }`, the numbers now in `DOC_VERSIONS` (`src/features/library/seed/versions.ts`) and `ARTICLE_VOICE_VERSION` (`src/features/articles/model.ts`). Set them when the section is written or rewritten whole, never by hand for a small edit. The rules are still changing: a section behind them is found by its `versions` (in development the top of its page shows them, and hovering one lists the files it stands for) and rewritten.

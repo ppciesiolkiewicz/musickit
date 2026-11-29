@@ -6,7 +6,7 @@ export const intervals: CourseArticle = {
   versions: { agents: 3, teaching: 16, voice: 7 },
   frets: 12,
   blocks: [
-    { type: "p", text: "An interval is how far one note is from another. Do up to Mi is one interval and Do up to Sol is another: each jump has a size, and each size has a name. The [Do–Mi–Sol](/course/3/do-mi-sol) section sings both." },
+    { type: "p", text: "An interval is how far one note is from another. Do up to Mi is one interval and Do up to Sol is another: each jump has a size, and each size has a name. The [Do–Mi–Sol](/course/3/do-mi-sol) section plays both." },
     { type: "p", text: "On the guitar an interval is a shape under your fingers. Learn a few of them and you stop counting frets: your hand knows where the next note is." },
 
     { type: "h2", text: "Before you start" },
@@ -38,7 +38,7 @@ export const intervals: CourseArticle = {
     { type: "exercise", title: "3. Name it by ear", lines: [
       "Press the Start button below to hear two notes. Hear the first one as Do, and pick the name of the second: P4, P5 or P8.",
       "The game writes a 4th as P4, a 5th as P5 and an octave as P8, with the solfège under each answer.",
-      "If two answers sound alike, press the Replay button below and sing both notes before you pick.",
+      "If two answers sound alike, press the Replay button below and play both notes on your guitar before you pick.",
     ], tool: { type: "interval-ears", set: [5, 7, 12], dir: "up" }, after: [
       "Practice until you can tell the 4th from the 5th without guessing.",
     ] },
@@ -49,7 +49,7 @@ export const intervals: CourseArticle = {
     { type: "list", items: [
       "Start from the open low E string: the 5th and the octave are the same shapes, one string lower.",
       "Try both shapes from a note on the G string. The B string is tuned differently, so the upper note sits one fret further up.",
-      "Sing Do, then Sol, then the Do above, and check each one against your guitar.",
+      "Play Do, then guess where Sol and the Do above sit before you look at your hand.",
     ] },
     { type: "p", text: "First you count frets. After a while the 5th and the octave are just where your fingers go, and you hear them coming in the songs you play." },
   ],

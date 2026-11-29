@@ -1,4 +1,4 @@
-import type { CourseArticle } from "../model";
+import type { CourseArticle } from "../../model";
 
 /** Course section `sight-singing`, written in the /learn articles' style. */
 export const sightSinging: CourseArticle = {
@@ -6,7 +6,7 @@ export const sightSinging: CourseArticle = {
   versions: { agents: 3, teaching: 14, voice: 6 },
   sings: true,
   blocks: [
-    { type: "p", text: "Sight-singing is reading a tune from the staff and singing it before you've heard it. Once you can sing the leaps in the [Singing leaps](/course/6/singing-leaps) section, you can sing most of what the staff shows you." },
+    { type: "p", text: "Sight-singing is reading a tune from the staff and singing it before you've heard it. Once you can sing the leaps in the [Singing leaps](/course/singing/singing-leaps) section, you can sing most of what the staff shows you." },
     { type: "p", text: "You don't read every note by name. You find the first note, then read each move: a step to the next line or space, a skip over one, a leap further. The [staff](/course/3/staff) section shows where each note sits." },
 
     { type: "h2", text: "Before you start" },

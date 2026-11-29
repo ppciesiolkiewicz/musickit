@@ -1,8 +1,4 @@
 import { section, type CourseStage } from "../model";
-import { singingLeaps } from "../lessons/singing-leaps";
-import { sightSinging } from "../lessons/sight-singing";
-import { harmonyLine } from "../lessons/harmony-line";
-import { vocalRuns } from "../lessons/vocal-runs";
 import { A, B, G, MAJOR_SEMIS, PATH, chords, links, neck, path, songs, task, text, toneDot, toneDots } from "../build";
 
 const MAJOR_TRIAD = [0, 4, 7], MINOR_TRIAD = [0, 3, 7];
@@ -104,12 +100,8 @@ export const STAGE_2: CourseStage = {
           "Every interval has a sound you can learn the way you learn a voice: the 4th of Here Comes the Bride, the 5th of Star Wars, the minor 3rd of Greensleeves. Name each by its degree and its solfège, and you hear the key, not just two notes.",
           "Go slowly: two or three new intervals at a time, then all of them.",
         ),
-        task("Sing do, then each note of the major scale up from it, naming the degree. Then let the ear game play them and name them."),
+        task("Play Do, then each note of the major scale up from it, and name the degree each time. Then let the ear game play them and name them."),
         links([], [{ href: "/theory/ears?level=6", label: "Ear: all intervals" }]),
       ]),
-    section("singing-leaps", "Singing leaps", "three-views", "Singing leaps of a 4th, 5th and octave cleanly, hearing the target note before you sing it.", singingLeaps),
-    section("sight-singing", "Sight-singing melodies", "melody", "Reading a short melody as do-re-mi and singing it first time.", sightSinging),
-    section("harmony-line", ["A harmony line over chords", "A harmony line"], "three-views", "Singing a second line with a tune: a held note under it, a 3rd above it, then a line over the chords of a song.", harmonyLine),
-    section("vocal-runs", "Runs", "technique", "Singing a quick run of scale notes clearly, slow first and then faster.", vocalRuns),
   ],
 };

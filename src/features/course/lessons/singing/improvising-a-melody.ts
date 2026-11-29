@@ -1,4 +1,4 @@
-import type { CourseArticle } from "../model";
+import type { CourseArticle } from "../../model";
 
 /** Course section `improvising-a-melody`, written in the /learn articles' style. */
 export const improvisingAMelody: CourseArticle = {
@@ -6,7 +6,7 @@ export const improvisingAMelody: CourseArticle = {
   versions: { agents: 3, teaching: 14, voice: 6 },
   sings: true,
   blocks: [
-    { type: "p", text: "A tune of your own needs two things: notes that skip through the home chord, as in the [Do–Mi–Sol](/course/3/do-mi-sol) section, and a line of your own over chords, as in the [A harmony line](/course/6/harmony-line) section. This section puts the two together." },
+    { type: "p", text: "A tune of your own needs two things: notes that skip through the home chord, as in the [Do–Mi–Sol](/course/singing/do-mi-sol) section, and a line of your own over chords, as in the [A harmony line](/course/singing/harmony-line) section. This section puts the two together." },
     { type: "p", text: "The trick is where your notes land. A chord tone sounds right over its chord, so if each phrase lands on one, the notes in between can go almost anywhere." },
 
     { type: "h2", text: "Before you start" },

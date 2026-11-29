@@ -19,7 +19,7 @@ export const augmentedChords: CourseArticle = {
     ], tool: { type: "staff", scale: "major-ionian", key: "c", voice: "tenor", notes: ["1", "3", "5"], mic: false },
     between: [
       "Now tap {{1}}, {{3}} and {{#5}} on this staff: C augmented. Only the top note moved, up a half step from G to the ringed G♯.",
-      "Go between the two staffs until you can hum the raised note before you tap it.",
+      "Go between the two staffs until you can hear the raised note in your head before you tap it.",
     ],
     beside: { type: "staff", scale: "major-ionian", key: "c", voice: "tenor", notes: ["1", "3", "#5"], highlight: ["#5"], mic: false } },
 
