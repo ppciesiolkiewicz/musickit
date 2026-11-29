@@ -330,7 +330,7 @@ export default function RecordVideo({ target, videos, children, drawn, tempo, ol
     setPhase("starting");
     try {
       stream.current = await navigator.mediaDevices.getUserMedia({
-        video: { width: { ideal: 1280 }, height: { ideal: 720 }, ...(id ? { deviceId: { exact: id } } : {}) },
+        video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 60 }, ...(id ? { deviceId: { exact: id } } : {}) },
         audio: false,
       });
     } catch (e) {
@@ -364,7 +364,7 @@ export default function RecordVideo({ target, videos, children, drawn, tempo, ol
     const guitar = stream.current?.getVideoTracks()[0]?.getSettings().deviceId;
     if (guitar && guitar === id) { setProblem("The face camera is the same camera as the Camera list. Pick another face camera."); return; }
     try {
-      faceStream.current = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, deviceId: { exact: id } }, audio: false });
+      faceStream.current = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 60 }, deviceId: { exact: id } }, audio: false });
       setFaceOpen(true);
     } catch (e) {
       if (e instanceof Error && e.name === "OverconstrainedError") { pickFace(""); setProblem("The face camera isn't connected. Face camera is back on None."); return; }
