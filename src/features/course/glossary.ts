@@ -116,6 +116,14 @@ export const GLOSSARY: Term[] = [
   { id: "shell", label: "Shell voicing", forms: ["shell voicing", "shell chord"], short: "A chord played with only its root, 3rd and 7th.", href: "/course/11/shells" },
   { id: "ii-v-i", label: "ii–V–I", forms: ["ii–V–I", "ii-V-I", "2-5-1"], short: "The 2, 5 and 1 chords of a key in a row: the core move of jazz.", href: "/course/11/ii-v-i" },
   { id: "comp", label: "Comp", forms: ["comp", "comping", "comped"], short: "To play chords behind a soloist or singer: short, rhythmic, leaving them room.", href: "/course/11/comping" },
+  { id: "open-chord", label: "Open chord", forms: ["open chord"], short: "A chord near the nut with some strings ringing open, no finger on them: Em, Am, C, D and G are open chords.", href: "/course/2/em-and-am" },
+  { id: "seventh-chord", label: "7th chord", forms: ["7th chord", "seventh chord"], short: "A three-note chord with one more note on top, the 7th from the root: G7, Cmaj7 and Am7 are 7th chords.", href: "/course/7/sevenths" },
+  { id: "extended-chord", label: "9th and 13th chords", forms: ["9ths and 13ths", "9th chord", "13th chord"], short: "A 7th chord with more notes on top: the 9th is the 2nd an octave up, the 13th is the 6th an octave up.", href: "/course/11/extended" },
+  { id: "string-skipping", label: "String skipping", forms: ["string skipping"], short: "Picking one string, then jumping over the next to land on the one after it, without sounding the string in between.", href: "/course/8/string-skipping" },
+  { id: "relative-key", label: "Relative keys", forms: ["relative key", "relative major", "relative minor"], short: "A major key and a minor key with the same notes: C major and A minor, G major and E minor. The minor key's home is La.", href: "/course/3/la-minor-home" },
+  { id: "one-four-five", label: "1st, 4th and 5th chords", forms: ["1-4-5", "I-IV-V"], short: "The chords built on the 1st, 4th and 5th notes of a key: in G major, G, C and D. Most songs use these three.", href: "/course/5/one-four-five" },
+  { id: "vocal-run", label: "Run", forms: ["vocal run", "short run", "slow run", "fast run"], short: "A quick string of scale notes sung on one breath, each note clear.", href: "/course/6/vocal-runs" },
+  { id: "range", label: "Range", forms: ["vocal range", "your range", "my range", "their range"], short: "Your notes from the lowest you sing with ease to the highest. Singing near its edges without pushing makes it grow.", href: "/course/9/stretching-your-range" },
   { id: "guide-tones", label: "Guide tones", forms: ["guide tone"], short: "The 3rd and 7th of a chord: the two notes that say what it is and lead smoothly into the next chord.", href: "/course/11/guide-tones" },
 ];
 

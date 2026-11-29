@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import Icon from "@/components/Icon";
-import { HUE_TONES, hueClass, type Hue } from "@/components/ui";
+import { HUE_TONES, InfoTip, hueClass, type Hue } from "@/components/ui";
 import type { Area } from "../../model/concepts";
 import type { PlanAnswers } from "../answers";
-import { topicsFor, type Rung } from "../topics";
+import { topicTerms, topicsFor, type Rung, type Topic } from "../topics";
 
 const RUNGS: Rung[] = [0, 1, 2, 3];
 
@@ -18,6 +18,24 @@ function Meter({ rung, fill }: { rung: Rung | undefined; fill?: string }) {
     <span aria-hidden className="flex shrink-0 items-end gap-0.5">
       {[0, 1, 2, 3].map((n) => <span key={n} className={`w-1 rounded-sm ${rung !== undefined && n <= rung ? fill : "bg-slate-700"}`} style={{ height: 5 + n * 3 }} />)}
     </span>
+  );
+}
+
+/** The (i) beside a topic's name: what each music word in its name, description and lines means (`topicTerms`). */
+function Words({ topic }: { topic: Topic }) {
+  const terms = topicTerms(topic);
+  if (terms.length === 0) return null;
+  return (
+    <InfoTip label={`What the words in ${topic.label} mean`} align="center">
+      <dl className="flex flex-col gap-1.5">
+        {terms.map((term) => (
+          <div key={term.id}>
+            <dt className="inline font-medium text-slate-100">{term.label}: </dt>
+            <dd className="inline">{term.short}</dd>
+          </div>
+        ))}
+      </dl>
+    </InfoTip>
   );
 }
 
@@ -98,17 +116,23 @@ export default function TopicStep({ area, topics, onTopics }: { area: Area; topi
             const open = t.id === openId;
             return (
               <li key={t.id} ref={(el) => { rows.current[t.id] = el; }} className={`rounded-xl border transition-colors ${open ? "border-sky-400/50 bg-slate-900/80" : "border-slate-800 bg-slate-900/40"}`}>
-                <button
-                  type="button"
-                  aria-expanded={open}
-                  aria-controls={`topic-${t.id}-lines`}
-                  onClick={() => toggle(t.id)}
-                  className="flex w-full cursor-pointer items-center gap-3 rounded-xl py-2.5 pl-3 pr-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400"
-                >
-                  <span id={`topic-${t.id}`} className="min-w-0 flex-1 text-sm font-medium text-slate-100">{t.label}</span>
-                  {!open && <span className="text-xs text-slate-500">No answer yet</span>}
-                  <Icon name="chevron-down" size={14} className={`shrink-0 text-slate-500 ${open ? "rotate-180" : ""}`} />
-                </button>
+                {/* the whole head opens the topic; the (i) beside the name only opens its note */}
+                <div onClick={(e) => e.target === e.currentTarget && toggle(t.id)} className="flex w-full cursor-pointer items-center gap-2 py-2.5 pl-3 pr-3">
+                  <button
+                    type="button"
+                    aria-expanded={open}
+                    aria-controls={`topic-${t.id}-lines`}
+                    onClick={() => toggle(t.id)}
+                    className="cursor-pointer rounded text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400"
+                  >
+                    <span id={`topic-${t.id}`} className="text-sm font-medium text-slate-100">{t.label}</span>
+                  </button>
+                  <Words topic={t} />
+                  <span aria-hidden className="pointer-events-none ml-auto flex items-center gap-3">
+                    {!open && <span className="text-xs text-slate-500">No answer yet</span>}
+                    <Icon name="chevron-down" size={14} className={`shrink-0 text-slate-500 ${open ? "rotate-180" : ""}`} />
+                  </span>
+                </div>
                 {open && (
                   <div id={`topic-${t.id}-lines`} className="px-3 pb-3">
                     <p className="mb-2 text-sm text-slate-400">{t.desc}</p>

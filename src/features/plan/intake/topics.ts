@@ -1,3 +1,4 @@
+import { explain, type Term } from "@/features/course/glossary";
 import type { Area } from "../model/concepts";
 
 /** Which of a topic's four lines the student picked: 0 is "Not yet", 3 the most able. */
@@ -62,3 +63,9 @@ export const topicById = (id: string): Topic | undefined => TOPICS.find((t) => t
 
 /** One area's topics, in screen order. */
 export const topicsFor = (area: Area): Topic[] => TOPICS.filter((t) => t.area === area);
+
+/** The glossary words in a topic's name, description and lines, in the order they first appear: what its (i) explains. */
+export function topicTerms(t: Topic): Term[] {
+  const found = explain([t.label, t.desc, ...t.lines]).flat().flatMap((p) => (typeof p === "string" ? [] : [p.term]));
+  return found.filter((term, i) => found.findIndex((x) => x.id === term.id) === i);
+}

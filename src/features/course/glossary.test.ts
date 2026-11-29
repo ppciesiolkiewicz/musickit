@@ -44,7 +44,13 @@ describe("glossary", () => {
     assert.deepEqual(terms(explain(["Strum the minor chord at a slow tempo after the count-in, then bend, slide and trill in a short phrase."])[0]),
       ["strum:Strum", "minor:minor", "chord:chord", "tempo:tempo", "count-in:count-in", "bend:bend", "slide:slide", "trill:trill", "phrase:phrase"]);
     assert.deepEqual(terms(explain(["A half step, then a whole-step bend in A harmonic minor, string skipping at 90 bpm."])[0]),
-      ["half-step:half step", "whole-step:whole-step", "bend:bend", "harmonic-minor:harmonic minor", "tempo:bpm"]);
+      ["half-step:half step", "whole-step:whole-step", "bend:bend", "harmonic-minor:harmonic minor", "string-skipping:string skipping", "tempo:bpm"]);
+  });
+
+  it("finds the words the plan questionnaire uses", () => {
+    assert.deepEqual(terms(explain(["Open chords, then 7th chords, 9ths and 13ths, the 1-4-5 and relative keys."])[0]),
+      ["open-chord:Open chords", "seventh-chord:7th chords", "extended-chord:9ths and 13ths", "one-four-five:1-4-5", "relative-key:relative keys"]);
+    assert.deepEqual(terms(explain(["Slow runs stretch your range; I run out of breath."])[0]), ["vocal-run:Slow runs", "range:your range"]);
   });
 
   it("finds a string by its short name and in the plural", () => {
