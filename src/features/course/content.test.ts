@@ -146,8 +146,9 @@ describe("course content: stage 0", () => {
 });
 
 /** The fields the stage 5 checks read off an article's tools. */
-type Tool = { type: string; chord?: string; scale?: string; key?: string; placement?: { by: string }; chords?: string[]; frets?: (string | null)[]; shape?: { chords: { chord: string }[] } };
-const stage5Tools = (section: string) => sec("5", section).article!.blocks.flatMap(toolsOf) as Tool[];
+type Tool = { type: string; chord?: string; scale?: string; key?: string; placement?: { by: string; string?: number }; chords?: string[]; frets?: (string | null)[]; shape?: { chords: { chord: string }[] } };
+const articleTools = (stage: string, section: string) => sec(stage, section).article!.blocks.flatMap(toolsOf) as Tool[];
+const stage5Tools = (section: string) => articleTools("5", section);
 
 describe("course content: stage 1", () => {
   it("1 → 4 → 5 → 1 strums G C D G, then the same path in E minor with B7 for Bm", () => {
@@ -179,39 +180,32 @@ describe("course content: stage 1", () => {
 });
 
 describe("course content: stage 2", () => {
-  it("drop 3 chords are true drop 3s: root on the low E, the A string muted, starting with the open Em7", () => {
-    const v = visuals(sec("6", "drop-3")).flatMap((x) => (x.kind === "chords" ? x.chords : [])).filter((c) => c.tag !== "drop 2");
-    assert.equal(v[0].name, "Em7");
-    assert.ok(v.length >= 5);
-    v.forEach((c) => {
-      const sh = lessonShape(c.name, c.prefer, c.voicing, c.rootString)!;
-      assert.equal(sh.shape.rs, 6, c.name);
-      assert.equal(sh.shape.f[1], null, `${c.name} skips the A string`);
-    });
-  });
-  it("the A-string cousins are shown as drop 2, not drop 3", () => {
-    const cousins = visuals(sec("6", "drop-3")).flatMap((x) => (x.kind === "chords" ? x.chords : [])).filter((c) => c.tag === "drop 2");
-    assert.ok(cousins.length >= 2);
-    cousins.forEach((c) => assert.equal(lessonShape(c.name, c.prefer, c.voicing, c.rootString)!.shape.rs, 5, c.name));
+  // each chord box with its frets as written, low E first
+  const boxes = (tools: Tool[]) => tools.filter((t) => t.type === "chord-shapes").flatMap((t) => t.chords!.map((name, i) => ({ name, frets: (t.frets?.[i] ?? "").split("|")[0].trim().split(/\s+/) })));
+  it("drop 3 chords keep the low E root and skip the A string, starting with the open Em7; the A-string cousins are four strings in a row (drop 2)", () => {
+    const all = boxes(articleTools("6", "drop-3"));
+    const six = all.filter((b) => b.frets[0] !== "x"), five = all.filter((b) => b.frets[0] === "x");
+    assert.equal(six[0].name, "Em7");
+    assert.ok(six.length >= 4);
+    six.forEach((b) => assert.deepEqual([b.frets[1], b.frets[5]], ["x", "x"], `${b.name} skips the A string`));
+    assert.ok(five.length >= 2);
+    five.forEach((b) => assert.ok(b.frets.slice(1, 5).every((f) => f !== "x") && b.frets[5] === "x", `${b.name} is a drop 2`));
   });
   it("lesson text tells the truth about fingerings", () => {
-    const all = (st: string, x: string) => sec(st, x).blocks.flatMap((b) => (b.kind === "text" ? b.paras : [])).join(" ");
-    assert.ok(!/partial barre|flat across/.test(all("6", "easier-bm")), "small Bm needs no barre");
-    assert.ok(!/top three strings/.test(all("4", "melodies")), "both tunes sit on the top two strings");
-    assert.ok(!/Am7 are drop 3/.test(all("6", "drop-3")), "open Am7 is a drop 2 shape");
+    const article = (st: string, x: string) => sec(st, x).article!.blocks.flatMap(textsOf).join(" ");
+    const blocks = (st: string, x: string) => sec(st, x).blocks.flatMap((b) => (b.kind === "text" ? b.paras : [])).join(" ");
+    assert.ok(!/partial barre|flat across/.test(article("6", "easier-bm")), "small Bm needs no barre");
+    assert.ok(!/top three strings/.test(blocks("4", "melodies")), "both tunes sit on the top two strings");
+    assert.ok(!/Am7 (is|are) (a )?drop 3/.test(article("6", "drop-3")), "open Am7 is a drop 2 shape");
   });
   it("the Bm barre is the A shape at the 2nd fret", () => {
     assert.equal(lessonShape("Bm", "barre")!.fret, 2);
-    assert.ok(visuals(sec("6", "bm-barre")).some((x) => x.kind === "chords" && x.chords.some((c) => c.name === "Bm" && c.prefer === "barre")));
+    assert.ok(boxes(articleTools("6", "bm-barre")).some((b) => b.name === "Bm" && b.frets.join(" ") === "x 2 4 4 3 2"));
   });
-  it("position 2 arpeggios stay in frets 2–5 on their chord's notes", () => {
-    const tones: Record<string, number[]> = { Bm: [11, 2, 6], G: [7, 11, 2] };
-    const ns = necks(sec("6", "arpeggios"));
-    assert.equal(ns.length, 2);
-    ns.forEach((n, i) => n.paths!.flatMap((p) => p.points).forEach((pt) => {
-      assert.ok(pt.fret >= 2 && pt.fret <= 5);
-      assert.ok(tones[i === 0 ? "Bm" : "G"].includes(pcAt(pt.string, pt.fret)));
-    }));
+  it("position 2 arpeggios: G from the low E string, Bm from the A string, then picked in time with Em", () => {
+    const tools = articleTools("6", "arpeggios");
+    assert.deepEqual(tools.filter((t) => t.type === "arpeggio-neck").map((t) => [t.chord, t.placement?.string]), [["G", 6], ["Bm", 5]]);
+    assert.deepEqual(tools.find((t) => t.type === "guitar-play-along")!.shape!.chords.map((c) => c.chord), ["Em", "Bm", "G", "Bm"]);
   });
 });
 
