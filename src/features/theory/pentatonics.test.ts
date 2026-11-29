@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { PENTATONICS, findPentatonic, pentatonicContext, pentatonicSteps, samePentatonicNotes } from "./pentatonics";
+import { PENTATONICS, findPentatonic, pentatonicContext, pentatonicSteps, samePentatonicNotes, scaleTitle } from "./pentatonics";
 import { boxesFor, pentatonicPositions } from "../../lib/chordKit/scalePositions";
 
 const P = (slug: string) => findPentatonic(slug)!;
@@ -75,5 +75,17 @@ describe("pentatonic scales", () => {
         }
       });
     }
+  });
+});
+
+describe("scaleTitle", () => {
+  it("names Ionian and Aeolian the way people search for them", () => {
+    assert.equal(scaleTitle("major-ionian", 0), "C major");
+    assert.equal(scaleTitle("natural-minor-aeolian", 9), "A minor");
+  });
+  it("names the other modes and the pentatonics by their own names", () => {
+    assert.equal(scaleTitle("dorian", 9), "A Dorian");
+    assert.equal(scaleTitle("minor-pentatonic", 9), "A minor pentatonic");
+    assert.equal(scaleTitle("no-such-scale", 0), null);
   });
 });

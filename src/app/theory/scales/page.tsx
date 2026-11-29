@@ -7,8 +7,8 @@ import { keyOr } from "@/features/theory/keySlug";
 import { SCALES_TOUR } from "@/features/guide/tours/scales";
 
 export const metadata: Metadata = {
-  title: "Guitar Scales & Modes Explorer: 21 Modes & Pentatonics · attunr",
-  description: "Explore 21 modes, pentatonics, and exotic scales side by side in any key. Compare scale degrees, notes, step formulas, fretboard boxes, and relative keys.",
+  title: "Scale explorer: guitar scales and modes in every key · attunr",
+  description: "Start here: pick a key and compare 21 modes, pentatonic and exotic scales side by side. Open any scale to see its notes, chords and positions on the neck.",
   alternates: { canonical: "/theory/scales" },
 };
 

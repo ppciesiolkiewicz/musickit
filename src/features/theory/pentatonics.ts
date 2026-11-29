@@ -1,5 +1,5 @@
-import { FAMILIES, MAJOR, makeKeyContext, shortModeName, type KeyContext } from "./theory";
-import { degreeLabels } from "./scales";
+import { FAMILIES, MAJOR, makeKeyContext, modeAlias, shortModeName, type KeyContext } from "./theory";
+import { degreeLabels, findModePage } from "./scales";
 
 /**
  * Five-note scales. Each one is a mode of the major scale with two notes left out (its "host"): major pentatonic is Ionian
@@ -186,3 +186,16 @@ export function samePentatonicNotes(tonicPc: number, scale: PentatonicScale): { 
     return [];
   });
 }
+
+/** The name a scale page goes by in its heading and its search title: "A Dorian", "E minor pentatonic". Ionian and Aeolian go by the names people search for, "C major" and "A minor". Null when the slug is no scale page. */
+export function scaleTitle(slug: string, tonicPc: number): string | null {
+  const pent = findPentatonic(slug);
+  if (pent) return pentatonicContext(tonicPc, pent).title;
+  const page = findModePage(slug);
+  if (!page) return null;
+  const ctx = makeKeyContext(tonicPc, page.familyIndex, page.modeIndex);
+  return `${ctx.names[0]} ${modeAlias(page.familyIndex, page.modeIndex)?.toLowerCase() ?? ctx.modeName}`;
+}
+
+/** A scale page's title in the browser tab and in search results, from its `scaleTitle`. */
+export const scaleTabTitle = (name: string): string => `${name} scale on guitar · Scale explorer · attunr`;
