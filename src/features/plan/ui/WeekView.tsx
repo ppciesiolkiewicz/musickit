@@ -190,6 +190,8 @@ export function DayPanel({ plan, day, heading, timerLabel, autoStart, onRate, ra
     if (missing.length) setAsking({ missing, next: page + 1 });
     else turn(page + 1);
   };
+  // every exercise on the open page is done (and the day isn't being edited or read back): the notice that leads to the next page
+  const pageDone = pages.length > 1 && !readOnly && Array.from({ length: at.count }, (_, k) => at.start + k).every((i) => plan.done[doneKey(day, i)]);
   const focused = useInView(cards, `${day}:${page}`);
   // the day timer is counting (not paused, day not over): the card it counts for shows its time ticking, rated or not,
   // past its planned time or not (the timer counts every second to the card in view)
@@ -272,7 +274,22 @@ export function DayPanel({ plan, day, heading, timerLabel, autoStart, onRate, ra
             );
           })}
         </ol>
-        {(pages.length > 1 || finish) && (
+        {pageDone && page < pages.length - 1 ? (
+          // every exercise on this page is done: say so, with the way to the next part inside the notice
+          <div role="status" className="mt-6 flex flex-col gap-3 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+            <div className="flex items-start gap-3">
+              <Icon name="check" size={20} className="mt-0.5 shrink-0 text-emerald-300" />
+              <div>
+                <p className="font-semibold text-slate-50">{at.label} done</p>
+                <p className="text-sm text-slate-300">Up next: {pages[page + 1].label}, {pages[page + 1].count === 1 ? "1 exercise" : `${pages[page + 1].count} exercises`}, {pages[page + 1].minutes} min.</p>
+              </div>
+            </div>
+            <button type="button" onClick={next} className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-sky-500 px-5 py-2.5 text-base font-semibold text-slate-950 hover:bg-sky-400">
+              Next: {pages[page + 1].label}
+              <Icon name="chevron-right" size={16} />
+            </button>
+          </div>
+        ) : (pages.length > 1 || finish) && (
           <div className="mt-6 flex items-center justify-between gap-3">
             {page > 0 ? (
               <button type="button" onClick={() => turn(page - 1)} className="rounded-md border border-slate-700 px-3 py-1.5 text-sm text-slate-300 hover:border-slate-500">
@@ -280,8 +297,9 @@ export function DayPanel({ plan, day, heading, timerLabel, autoStart, onRate, ra
               </button>
             ) : <span />}
             {page < pages.length - 1 ? (
-              <button type="button" onClick={next} className="rounded-md border border-slate-500 bg-slate-800 px-3 py-1.5 text-sm text-slate-100 hover:border-slate-300">
+              <button type="button" onClick={next} className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-sky-400">
                 Next: {pages[page + 1].label}
+                <Icon name="chevron-right" size={14} />
               </button>
             ) : finish && (
               // the last page's Next: Finish day, in the same place
