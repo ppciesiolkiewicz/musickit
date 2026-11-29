@@ -12,6 +12,7 @@ import { ToolClockListener } from "@/components/practice/toolClock";
 import { NoAutoScroll } from "@/components/practice/bringIntoView";
 import { CONTROLS_TOOLS, ToolControls } from "@/components/practice/toolControls";
 import type { PlanTool } from "@/features/plan/model/tools";
+import FrameRate from "./FrameRate";
 import { CvControls, FxControls, LayoutControls, NeckCvView, NeckView, layoutOf, useCv, useFx } from "@/features/neckFx";
 import { saveContentVideo } from "../client/api";
 import { startFaceCam, type FaceCam } from "../client/faceCam";
@@ -700,6 +701,7 @@ export default function RecordVideo({ target, videos, children, drawn, tempo, ol
           {kitView && <LiveView view={kitView} read={liveBeat} />}
         </ToolBox>
       </div>
+      {camera && <FrameRate video={liveVideo} name="Camera" />}
 
       {take && phase !== "recording" && (
         <section className="flex flex-col gap-3 rounded-xl border border-slate-800 p-3">
@@ -720,6 +722,7 @@ export default function RecordVideo({ target, videos, children, drawn, tempo, ol
               ? <ViewOverTake video={takeVideo} clock={clock} view={kitView} look={look} hidden={!toolShown} />
               : take.overlay && draw && <ToolOverVideo video={takeVideo} overlay={{ ...take.overlay, look }} draw={draw} hidden={!toolShown} />}
           </div>
+          <FrameRate video={takeVideo} name="Video" />
           <p className="text-xs text-slate-400">{take.burned ? "Exported with overlay: players see this take with the tool and the effects in the picture." : overlayWords(take, drawn, bpm)}</p>
           {!take.saved && (
             <div className="flex flex-wrap items-center gap-2">
