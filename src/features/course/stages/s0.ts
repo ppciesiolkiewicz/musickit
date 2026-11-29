@@ -47,7 +47,7 @@ export const STAGES_0: CourseStage[] = [
           paths: [path(PATH.amber, [0, 5], [1, 0]), path(PATH.amber, [1, 5], [2, 0]), path(PATH.amber, [2, 5], [3, 0]), path(PATH.sky, [3, 4], [4, 0]), path(PATH.amber, [4, 5], [5, 0])],
           legend: [{ label: "5th fret = next open string", colour: PATH.amber }, { label: "G string: 4th fret", colour: PATH.sky }],
         }),
-        links([{ href: "/theory/tunings", label: "Tunings", note: "standard tuning and the others you'll meet" }]),
+        links([{ href: "/theory/tunings", label: "Tunings", note: "standard tuning and the others you'll meet" }], [{ href: "/tuner", label: "Tuner", note: "tune the low E with the mic" }]),
       ]),
       section("tab-and-chord-boxes", "Tab & chord boxes", "basics", "How to read tab and chord boxes, the two pictures every guitar lesson uses.", [
         text(
@@ -73,7 +73,7 @@ export const STAGES_0: CourseStage[] = [
   },
   {
     slug: "2", label: "2", title: "First open chords",
-    intro: "Five open chords, clean changes between them, and three strumming patterns to play them with.",
+    intro: "Eight open chords, clean changes between them, and three strumming patterns to play them with.",
     sections: [
       section("em-and-am", "Em & Am", "open-chords", "Your first two chords, Em and Am, and how to press so every string rings.", [
         text(
@@ -97,7 +97,7 @@ export const STAGES_0: CourseStage[] = [
           "Open chords ring out with open strings and need no barre, which is why they turn up in almost every pop, rock and folk song.",
         ),
         chords("E, A and Dm. Tap to hear.", ["E", "A", "Dm"]),
-        task("One minute each: D ↔ A, A ↔ E, Dm ↔ Am. Then D A G D, four strums each."),
+        task("Set a timer for one minute and change back and forth between two chords, a minute for each pair: D ↔ A, A ↔ E, Dm ↔ Am. The next section makes a daily drill of this. Now play D A G D, four strums each."),
         songs({ title: "Bad Moon Rising", artist: "Creedence Clearwater Revival", chords: ["D", "A", "G"], progression: "D A G D" }),
       ]),
       section("one-minute-changes", "One-minute changes", "open-chords", "A one-minute timer drill for changing between two chords cleanly.", [
@@ -148,7 +148,7 @@ export const STAGES_0: CourseStage[] = [
       section("piano-and-guitar", "Piano ↔ guitar", "three-views", "The same notes laid out on a piano and folded onto the guitar neck.", [
         text(
           "A piano lays every note out in one line, left to right. A guitar folds that line onto six strings: the same note turns up in several places, and moving one fret is moving one key.",
-          "Below is the G major scale both ways, each note numbered and coloured the same. The piano shows why it sounds the way it does (whole steps and two half steps, at 3–4 and 7–1); the guitar shows where your fingers go.",
+          "Below is the G major scale both ways, each note numbered and coloured the same. A half step is one fret, or one piano key to the very next one; a whole step is two. The piano shows why the scale sounds the way it does (whole steps and two half steps, at 3–4 and 7–1); the guitar shows where your fingers go.",
         ),
         visual({ kind: "piano", caption: "G major on the piano, G3 to G4. Tap a key to hear it.", keys: pianoKeys(G, [55, 57, 59, 60, 62, 64, 66, 67], { style: "number" }) }),
         neck("The same scale on the guitar, in the open position.", 0, 4, toneDots(G, MAJOR_SEMIS, 0, 4, { style: "number" })),
@@ -199,11 +199,11 @@ export const STAGES_0: CourseStage[] = [
       section("la-minor-home", "La: the minor home", "three-views", "The same notes heard from La instead of Do: the relative minor, and how the home note changes the mood.", laMinorHome),
       section("major-or-minor", "Major or minor?", "three-views", "Telling major from minor by ear: one note, the 3rd, makes the difference.", [
         text(
-          "Major sounds bright and settled, minor sounds dark or sad. The difference is one note: the 3rd. G major has B; G minor lowers it to B♭. That's all it takes to change the mood.",
+          "Major sounds bright and settled, minor sounds dark or sad. The note that decides is the 3rd, one fret lower in a minor chord, as you saw in the section What a chord is. Here you learn to hear it.",
           "Play G then Em, C then Am, D then Dm, and listen for the change. Then try it with your eyes closed while someone else plays.",
         ),
         task("Play E then Em, A then Am, D then Dm. Say \"bright\" or \"dark\" before each chord rings out, then check."),
-        links([], [{ href: "/theory/ears?kind=chord", label: "Major or minor?", note: "listen for the 3rd: bright is major, dark is minor; the 7th chords can wait" }]),
+        links([{ href: "/course/2/what-is-a-chord", label: "What a chord is", note: "the 3rd, and the one fret that makes a chord minor" }], [{ href: "/theory/ears?kind=chord", label: "Major or minor?", note: "listen for the 3rd: bright is major, dark is minor; the 7th chords can wait" }]),
       ]),
       section("major-and-minor-scales", "Major and minor scales from one root", "three-views", "The major and minor scales from the same home note, on the piano and on the neck: minor lowers the 3rd, 6th and 7th by a half step, and that turns bright into dark.", majorAndMinorScales),
     ],

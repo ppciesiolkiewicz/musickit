@@ -5,12 +5,12 @@ const PENT = [0, 3, 5, 7, 10];
 
 export const STAGE_6: CourseStage = {
   slug: "10", label: "10", title: "Other keys",
-  intro: "Everything so far was in E minor and G major. Move it to other keys, with the circle of fifths as the map.",
+  intro: "Most of the course so far stayed close to E minor and G major. Move it all to other keys, with the circle of fifths as the map.",
   sections: [
     section("moving-keys", ["Moving it all to Am/C, Dm/F", "Moving keys"], "keys", "Moving every shape from E minor to A minor/C and D minor/F.", [
       text(
-        "In stage 5 you moved the E minor scale up three frets and got G minor. Every shape in this course moves the same way. Slide the position 1 pentatonic up five frets and it's A minor pentatonic, the most famous box in rock and blues. Slide it up ten and it's D minor.",
-        "Chords move too, as long as nothing relies on open strings: that's what barres and drop 3 shapes are for. And some keys have their own open position: A minor / C major uses Am, Dm, Em, C, G and F (Fmaj7 until the barre comes), so the stage 5 ideas work there as well.",
+        "In stage 5 you moved the E minor scale up three frets and got G minor. Every shape in this course moves the same way. Slide the position 1 pentatonic up five frets and it's A minor pentatonic, the most famous position in rock and blues. Slide it up ten and it's D minor.",
+        "Chords move too, as long as nothing relies on open strings: that's what barres and drop 3 shapes are for. And some keys have their own open position: A minor / C major uses Am, Dm, Em, C, G and F (the barre from stage 6, or the easier Fmaj7 in the chord boxes below), so the stage 5 ideas work there as well.",
       ),
       neck("The position 1 E minor pentatonic shape (frets 0–3)…", 0, 3, toneDots(E, PENT, 0, 3)),
       neck("…moved up five frets is A minor pentatonic (frets 5–8).", 4, 9, toneDots(A, PENT, 5, 8), { window: { from: 5, to: 8 } }),
@@ -37,10 +37,10 @@ export const STAGE_6: CourseStage = {
     ]),
     section("cheatsheet", "Your own cheatsheet", "keys", "Building your own cheatsheet of the shapes you actually use.", [
         text(
-          "You now know more shapes than you can keep in your head at once. Pick the ones you actually use: your favourite voicing of each chord, the scale boxes you solo with, the progressions you love. Put them on one page.",
+          "You now know more shapes than you can keep in your head at once. Pick the ones you actually use: your favourite voicing of each chord, the scale positions you solo with, the progressions you love. Put them on one page.",
           "A cheatsheet you made yourself is one you'll look at.",
         ),
-        task("Build a sheet with one key: its chords, one shape for each, and its pentatonic box. Print it or keep it open while you play."),
+        task("Build a sheet with one key: its chords, one shape for each, and its pentatonic position. Print it or keep it open while you play."),
       ]),
   ],
 };

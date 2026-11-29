@@ -43,11 +43,10 @@ export const STAGE_2: CourseStage = {
         links([{ href: "/theory/chords?q=F", label: "F: open-ish and barre" }], [{ href: "/theory/notes?strings=E,A&naturals=0", label: "Every note on E and A", note: "the roots of every barre chord" }]),
       ]),
     section("barre-songs", "Songs with barres", "barre-drop3", "Songs that need a barre chord or two.", [
-        text("These songs need F or Bm, and some a barre in a new key. Play them slowly with all downstrums; it's fine to drop the barre for a beat to keep time."),
+        text("These songs need the F barre, or barres in a new key: B and Cm. Play them slowly with all downstrums; it's fine to drop the barre for a beat to keep time."),
         songs(
           { title: "Let It Be", artist: "The Beatles", chords: ["C", "G", "Am", "F"], progression: "C G Am F · C G F C" },
           { title: "Creep", artist: "Radiohead", chords: ["G", "B", "C", "Cm"], progression: "G B C Cm" },
-          { title: "Hotel California", artist: "Eagles", chords: ["Bm", "F♯7", "A", "E7", "G", "D", "Em"], progression: "Bm F♯7 A E7 G D Em F♯7" },
         ),
         task("One minute each: C ↔ F, G ↔ Bm, Am ↔ F."),
       ]),
@@ -86,7 +85,7 @@ export const STAGE_2: CourseStage = {
     section("joining", ["Joining positions 1 and 2", "Joining positions"], "caged", "Running the G major scale from position 1 into position 2.", [
       text(
         "Positions 1 and 2 overlap on frets 2 and 3, so the G major scale runs straight from one into the other. Follow the arrows: start in the open position on the D string, slide your hand up, and finish in position 2.",
-        "This is how the neck stops being separate boxes: the same notes, reached from a different spot. Stage 8 does the same with the other three positions.",
+        "This is how the neck stops being separate positions: the same notes, reached from a different spot. Stage 8 does the same with the other three positions.",
       ),
       neck("G major across positions 1 and 2. Position 2 (frets 2–5) is shaded.", 0, 5, toneDots(G, MAJOR_SEMIS, 0, 5), {
         window: { from: 2, to: 5 },

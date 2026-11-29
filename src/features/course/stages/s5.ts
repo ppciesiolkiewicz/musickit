@@ -29,7 +29,7 @@ export const STAGE_5: CourseStage = {
       neck("E Phrygian: the ringed ♭2 (F) replaces F♯.", 0, 3, marked(PHRYGIAN, "♭2")),
       chords("Hear Dorian: Em7 to A (the C♯ is A's 3rd). Hear Phrygian: Em to F.", ["Em7", "A", "Em", "Fmaj7"]),
       task("Loop Em7 A. Solo with E Dorian and lean on the C♯ when the A comes. Then loop Em Fmaj7 and use E Phrygian."),
-      links([{ href: "/theory/scales", label: "Scales explorer", note: "every mode, its chords and its boxes" }]),
+      links([{ href: "/theory/scales", label: "Scales explorer", note: "every mode, its chords and its positions" }]),
     ]),
     section("lydian-locrian", "Lydian & Locrian", "modes", "Lydian and Locrian, the brightest and the darkest modes.", [
         text(

@@ -18,7 +18,8 @@ export const chordsInPopRock: CourseArticle = {
       "The G chord is the 1st chord of G major, built on G. The D chord is the 5th chord, built on D. The Em chord is the 6th, built on E, and the C chord is the 4th, built on C.",
       "Press each chord box below in that order: 1st, 5th, 6th, 4th. Listen for the one minor chord.",
     ], tool: { type: "chord-shapes", chords: ["G", "D", "Em", "C"] }, after: [
-      "That's the pop loop. Let It Be by the Beatles goes round it in C (C, G, Am, F), and With or Without You by U2 in D (D, A, Bm, G).",
+      "That's the pop loop, and you've played it before: Zombie by The Cranberries, from [First songs](/course/2/first-songs), goes round the same four chords, starting on the Em chord. Here it gets its name and its numbers.",
+      "Let It Be by the Beatles goes round it in C (C, G, Am, F), and With or Without You by U2 in D (D, A, Bm, G).",
     ] },
 
     { type: "exercise", title: "2. Strum the pop loop", lines: [
@@ -47,7 +48,7 @@ export const chordsInPopRock: CourseArticle = {
 
     { type: "h2", text: "Make it your own" },
     { type: "list", items: [
-      "Start the pop loop on the Em chord: Em, C, G, D. Same four chords, but now it sounds minor.",
+      "Start the pop loop on the Em chord, as Zombie does: Em, C, G, D. Same four chords, but now it sounds minor.",
       "Play the pop loop in C: C, G, Am and F. The F chord is a barre from [stage 6](/course/6/barres-every-key), or play Fmaj7 in its place.",
       "Swap the D chord in the rock loop for Dsus4 on its last bar, then back to D.",
     ] },

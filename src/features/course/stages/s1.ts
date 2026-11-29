@@ -21,7 +21,7 @@ export const STAGE_1: CourseStage = {
   sections: [
     section("chords", "Chords", "caged", "The chords of E minor and G major in position 1, the first four frets.", [
       text(
-        "Position 1 is the first four frets, open strings included. Everything in this stage happens here, in one key: E minor, and its relative major, G. They share the same seven notes, E F♯ G A B C D, and the same chords.",
+        "Position 1 is the first shape of a scale on the neck. In E minor it sits on the first four frets, open strings included; in another key the same shape sits higher up. Everything in this stage happens here, in one key: E minor, and its relative major, G. They share the same seven notes, E F♯ G A B C D, and the same chords.",
         "The chords of the key that live in position 1 are the ones you already know: Em, Am, C, D and G. The sixth, Bm, needs a barre, so for now B7 stands in for it. B7 is an open chord and pulls back to Em even harder than Bm does (stage 9 explains why).",
       ),
       chords("The chords of E minor / G major that live in position 1.", ["Em", "Am", "C", "D", "G", "B7"]),
@@ -59,7 +59,7 @@ export const STAGE_1: CourseStage = {
     ]),
     section("power-chords", "Power chords", "fifths", "Power chords: root and 5th, the sound of rock, moved anywhere on the neck.", [
         text(
-          "A power chord is just the root and its 5th, often with the octave on top: no 3rd, so it's neither major nor minor. That makes it the sound of rock, and it works under any melody.",
+          "A power chord is the 5th from the last section, root and 5th, often with the octave on top. It is the sound of rock.",
           "The shape never changes. Root on the low E or A string, 5th two frets up on the next string, octave beside it. Slide it to any fret and it names the chord by its root: E5 open, G5 at the 3rd fret, A5 at the 5th.",
         ),
         chords("One shape, three chords: G5, A5 and C5. Tap to hear.", [{ name: "G5", prefer: "power" }, { name: "A5", prefer: "power" }, { name: "C5", prefer: "power" }]),
@@ -69,7 +69,7 @@ export const STAGE_1: CourseStage = {
     section("arpeggios", "Arpeggios", "arpeggios", "Arpeggios in position 1: a chord's notes played one at a time.", [
       text(
         "An arpeggio is a chord played one note at a time. In position 1 the arpeggio of Em is just Em's own notes, low to high: E G B, E G B, E. Follow the arrows, say the names, then let the notes ring together.",
-        "Each note is labelled twice: by its role in the chord (R, ♭3, 5) and in solfège from the chord's root (Do, Me, Sol). Major chords have Mi instead of Me; that one note is the whole difference between happy and sad.",
+        "Each note is labelled twice: by its role in the chord (R, ♭3, 5) and in solfège from the chord's root (Do, Me, Sol). Major chords have Mi instead of Me: the 3rd again, one fret higher.",
       ),
       neck("Em arpeggio, low to high: Do Me Sol, Do Me Sol, Do.", 0, 3, toneDots(E, MINOR_TRIAD, 0, 3, { solfege: true }), {
         paths: [path(PATH.amber, [0, 0], [0, 3], [1, 2], [2, 2], [3, 0], [4, 0], [5, 0])],

@@ -61,12 +61,16 @@ export const STAGE_3: CourseStage = {
       task("Play D Dsus4 D Dsus2 D with the island strum, moving only one finger. Then G Cadd9 G Cadd9."),
     ]),
     section("colour-songs", "Songs with colour chords", "colour", "Songs that use 6, 7, sus and add9 chords.", [
-        text("Songs where the colour chords carry the sound. Each needs only one finger moved from a chord you know."),
+        text(
+          "Songs where the colour chords carry the sound. The first two need only one finger moved from a chord you know.",
+          "Hotel California is the long one: seven chords, two of them 7th chords, and the Bm barre from stage 6. E7 is from the 12-bar blues. F♯7 is the same shape moved up two frets, with your first finger as a barre at the 2nd fret.",
+        ),
         songs(
           { title: "Good Riddance (Time of Your Life)", artist: "Green Day", chords: ["G", "Cadd9", "D", "Em", "C"], progression: "G Cadd9 D · Em D C G" },
           { title: "Free Fallin'", artist: "Tom Petty", chords: ["D", "Dsus4", "A"], progression: "D Dsus4 D A" },
+          { title: "Hotel California", artist: "Eagles", chords: ["Bm", "F♯7", "A", "E7", "G", "D", "Em"], progression: "Bm F♯7 A E7 G D Em F♯7" },
         ),
-        task("One minute each: C ↔ Fmaj7, Em ↔ B7, G ↔ Cadd9."),
+        task("One minute each: D ↔ Dsus4, Em ↔ B7, G ↔ Cadd9."),
       ]),
     section("hearing-sevenths", "Hearing 7th chords", "three-views", "Telling maj7, 7 and m7 chords apart by ear.", [
         text(

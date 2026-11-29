@@ -1,5 +1,5 @@
 import { section, type CourseStage } from "../model";
-import { chords, links, songs, task, text } from "../build";
+import { G, chords, links, neck, songs, task, text, toneDot } from "../build";
 import { iiVI } from "../lessons/ii-v-i";
 import { comping } from "../lessons/comping";
 import { guideTones } from "../lessons/guide-tones";
@@ -24,7 +24,10 @@ export const STAGE_7: CourseStage = {
           "Add them on the top strings and keep the shell underneath.",
         ),
         chords("9th chords. Tap to hear.", ["G9", "D9", "Am9"]),
-        task("Play Am9 D9 Gmaj7. Then play D7 in place of D9 and hear what the 9th adds. For a 13th, keep D7 and add B, the 6th, on the top string."),
+        neck("G13: 3 x 3 4 5 x. The G7 shell (root, ♭7 and 3rd) with the 13th, E, on the B string at the 5th fret. Mute the A string.", 2, 6, [
+          toneDot(0, 3, G), toneDot(2, 3, G), toneDot(3, 4, G), { ...toneDot(4, 5, G), label: "13" },
+        ]),
+        task("Play Am9 D9 Gmaj7. Then play D7 in place of D9 and hear what the 9th adds. Now the 13th: play the G7 shell, add E on the B string for G13, and go on to Cmaj7."),
         links([{ href: "/theory/chords?q=jazz", label: "Jazz voicings" }]),
       ]),
     section("jazz-standards", "Jazz standards", "colour", "Jazz standards built from ii–V–I, to play with shells.", [

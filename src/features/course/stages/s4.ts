@@ -14,22 +14,22 @@ export const STAGE_4: CourseStage = {
     section("d-c-a-shapes", "D, C and A shapes", "caged", "The D, C and A shapes of CAGED, filling in the rest of the neck.", [
       text(
         "Positions 1 and 2 were two of the five CAGED shapes of G: the G shape (open position) and the E shape (from the 3rd fret). Three more fill the rest of the neck, each named after the open chord it looks like: D, C and A. After the A shape comes the G shape again, twelve frets up.",
-        "Each box holds the same seven notes of G major. Learn where the roots (the big dots) sit in each one, and the rest of the box hangs off them.",
+        "Each position holds the same seven notes of G major. Learn where the roots (the big dots) sit in each one, and the rest of the position hangs off them.",
       ),
       neck("The D shape of G (frets 4–8): root on the D string, 5th fret.", 3, 9, toneDots(G, MAJOR_SEMIS, 4, 8), { window: { from: 4, to: 8 } }),
       neck("The C shape of G (frets 7–10): root on the A string, 10th fret, reaching back.", 6, 11, toneDots(G, MAJOR_SEMIS, 7, 10), { window: { from: 7, to: 10 } }),
       neck("The A shape of G (frets 9–13): the A-shape barre at the 10th fret.", 8, 14, toneDots(G, MAJOR_SEMIS, 9, 13), { window: { from: 9, to: 13 } }),
-      task("Play G major up and down in each box, starting and ending on a root. Then find the G chord inside each box."),
+      task("Play G major up and down in each position, starting and ending on a root. Then find the G chord inside each position."),
       links([{ href: "/theory/caged", label: "CAGED explorer", note: "the five shapes of any chord, joined across the neck" }]),
     ]),
-    section("pentatonic-boxes", ["The pentatonic in five boxes", "Pentatonic positions"], "caged", "The pentatonic scale in five boxes that tile the whole neck.", [
+    section("pentatonic-boxes", ["The pentatonic in five positions", "Pentatonic positions"], "caged", "The pentatonic scale in five positions that tile the whole neck.", [
         text(
-          "The five pentatonic boxes tile the neck, one inside each CAGED shape. Box 1 is the one you know at the nut; the others take over as you climb, each sharing its top notes with the next one's bottom.",
+          "The five pentatonic positions tile the neck, one inside each CAGED shape. Position 1 is the one you know at the nut; the others take over as you climb, each sharing its top notes with the next one's bottom.",
           "Join them with slides along one string and you can solo from the nut to the 15th fret without stopping.",
         ),
-        neck("E minor / G major pentatonic over the whole neck. Position 1 is shaded; the other four boxes join on either side.", 0, 15, toneDots(E, [0, 3, 5, 7, 10], 0, 15), { window: { from: 0, to: 3 } }),
-        task("Play box 1, slide up on the G string into box 2, and come back down. Then the same from box 2 to box 3."),
-        links([{ href: "/theory/scales/natural-minor-aeolian", label: "Pentatonic boxes on the scale page" }]),
+        neck("E minor / G major pentatonic over the whole neck. Position 1 is shaded; the other four positions join on either side.", 0, 15, toneDots(E, [0, 3, 5, 7, 10], 0, 15), { window: { from: 0, to: 3 } }),
+        task("Play position 1, slide up on the G string into position 2, and come back down. Then the same from position 2 to position 3."),
+        links([{ href: "/theory/scales/natural-minor-aeolian", label: "Pentatonic positions on the scale page" }]),
       ]),
     section("one-arpeggio", ["One arpeggio through all five shapes", "Arpeggio in five shapes"], "arpeggios", "One arpeggio, G B D, followed through all five CAGED shapes.", [
       text(
@@ -73,7 +73,7 @@ export const STAGE_4: CourseStage = {
     section("chords-in-position", ["Chords inside a position", "Chords in a position"], "triads", "Every chord of the key as a triad on the top three strings inside one scale position, and as a double stop, so chords and a solo share one hand position.", [
       text(
         "Every chord of a key sits inside each of its scale positions. On the top three strings a chord is a triad, so inside one position you can strike a chord in the middle of a solo without moving your hand.",
-        "In A minor, position 1 at the 5th fret holds Am, Dm, F and G as triads on the G, B and high e strings. The dots below are labelled by their place in the key, with A, the key's root, as R.",
+        "In A minor, position 1 sits at the 5th fret: the shape you know from the nut in E minor, five frets up. It holds Am, Dm, F and G as triads on the G, B and high e strings. The dots below are labelled by their place in the key, with A, the key's root, as R.",
       ),
       neck("Am (amber) straight across the 5th fret, and G (sky) two frets up, both inside position 1.", 3, 9, at(A, [[3, 5], [4, 5], [5, 5], [3, 7], [4, 8], [5, 7]]), {
         window: { from: 4, to: 8 },
@@ -106,7 +106,7 @@ export const STAGE_4: CourseStage = {
         links([], [{ href: "/theory/notes?mode=every&naturals=0&strings=E,A,D,G,B,e", label: "Find every C, every F♯ …" }]),
       ]),
     section("greensleeves", "Greensleeves", "melody", "Greensleeves, a 16th-century tune played up the neck.", [
-        text("A 16th-century tune that lives up the neck. Read it through the box at the 8th fret: the tab stays in one place, and each note sits under a finger."),
+        text("A 16th-century tune that lives up the neck. Read it in the position at the 8th fret: the tab stays in one place, and each note sits under a finger."),
         melody({ title: "Greensleeves", origin: "traditional English (16th century)", position: 8, notes: tune("A4 C5:2 D5 E5:1.5 F5:0.5 E5 D5:2 B4 G4:1.5 A4:0.5 B4 C5:2 A4 A4:1.5 G#4:0.5 A4 B4:2 G#4 E4:2") }),
       ]),
     section("string-skipping", "String skipping", "technique", "Down and up picking across the strings, then jumping over a string and landing on the right one, for wide melodies and arpeggios.", stringSkipping),

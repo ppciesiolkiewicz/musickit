@@ -9,7 +9,7 @@ export const howThisCourseWorks: CourseArticle = {
     { type: "p", text: "It's practice, not a game. There are no points and nothing to win. You play a little on most days, and what felt hard last week starts to feel easy." },
 
     { type: "h2", text: "Part one: your hands" },
-    { type: "p", text: "Your fingers need time to get used to the strings: pressing hard enough, landing in the right place, changing chords without stopping. Reading can't do that for them. So the first two stages are short on ideas and long on playing." },
+    { type: "p", text: "Your fingers need time to get used to the strings: pressing hard enough, landing in the right place, changing chords without stopping. Reading can't do that for them. So the first two stages keep the reading short and leave most of the time for playing." },
     { type: "list", items: [
       "**Guitar basics.** Tuning, the two pictures every lesson uses, and a steady beat. It starts with [Strings & tuning](/course/1/strings-and-tuning).",
       "**First open chords.** The open chords most songs need, clean changes between them and three strumming patterns. It starts with [Em & Am](/course/2/em-and-am).",
