@@ -18,24 +18,24 @@ export interface Topic {
 const NOT_YET = "Not yet";
 /** Why a topic is worth practicing, shown by the (i) beside its name: what it lets the player do, in a sentence or two. */
 const WHY: Record<string, string> = {
-  "guitar-scales": "Scales are the notes melodies and solos are made from. Knowing their positions on the neck lets you find notes that fit any song.",
+  "guitar-scales": "Every solo and melody uses the notes of a scale. Knowing where they sit on the neck lets you find notes that fit a song without hunting for them.",
   "guitar-basic-chords": "Most songs need only a handful of open chords, like Em, C and G. Once the changes come in time, you can play along with whole songs.",
   "guitar-barre-chords": "One barre shape moves up and down the neck to any key, so a few shapes give you chords that open chords can't reach, like F and Bm.",
-  "guitar-extended-chords": "A note added on top of a chord changes its colour. Blues, soul, pop and jazz songs use these chords all the time.",
+  "guitar-extended-chords": "7th, sus and add9 chords give a song more colour than plain major and minor chords. Blues, soul, pop and jazz use them all the time.",
   "guitar-caged": "The five shapes join up across the whole neck, so you can play any chord or scale anywhere, not only near the nut.",
   "guitar-techniques": "Hammer-ons, pull-offs, slides and bends join notes without picking each one. Your lines get smoother and quicker, and a bend lets one note rise in pitch.",
-  "voice-pitch": "Singing in tune is what the rest of your singing stands on. Practice trains your ear to hear when your note is right on, and when it is a little off.",
+  "voice-pitch": "Every song needs you to sing in tune. Practice trains your ear to hear when your note is right on, and when it is a little off.",
   "voice-intervals": "Tunes move in steps and jumps. Knowing how each jump feels lets you land the next note in tune, instead of sliding around to find it.",
   "voice-melodies": "Learning tunes by ear, and later from the staff, is how you pick up new songs quickly and sing them in tune.",
   "voice-breath-range": "Steady breath lets you hold a note to its end without a wobble. Singing gently near the edges of your range makes more songs fit your voice.",
-  "voice-runs": "Runs are the quick strings of notes in pop and soul singing. Practicing them slowly first trains your voice to move fast and still hit each note.",
+  "voice-runs": "Pop and soul songs are full of quick runs. Practicing them slowly first trains your voice to move fast and still hit each note.",
   "voice-harmony": "Holding your own line while other notes sound lets you sing with other people. Making up a tune over chords is how you start to improvise.",
   "theory-basics": "A steady beat keeps you in time with a backing track or other players, and the note names let you follow any chart or lesson.",
   "theory-ear": "Hearing major and minor, the home note and the chord changes lets you work out songs by ear and play along without a chart.",
   "theory-scales-keys": "Knowing the notes of a key tells you which notes and chords fit a song, and how to move it to a key that suits you.",
   "theory-building-chords": "Knowing what a chord is made of lets you find it anywhere on the neck, and use its notes in a melody or a solo.",
   "theory-progressions": "Most songs reuse a few chord orders. Knowing the usual ones of each style helps you guess the next chord, learn songs faster and write your own.",
-  "theory-modes": "Each mode gives the same notes a different mood. Knowing them lets you pick the sound you want for a solo or a song, on purpose.",
+  "theory-modes": "Modes change a song's mood while keeping most of its notes. Knowing them lets you pick the sound you want for a solo or a song.",
 };
 
 const topic = (area: Area, id: string, label: string, desc: string, a: string, b: string, c: string): Topic => ({ id, area, label, desc, why: WHY[id] ?? "", lines: [NOT_YET, a, b, c] });
