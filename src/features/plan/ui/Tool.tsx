@@ -60,7 +60,10 @@ export function Tool({ tool, voice, input }: { tool: PlanTool; voice?: Voice; in
   useCoverage({}, { kind: "tool", id: tool.type });
   return (
     <CoverageTool type={tool.type}>
-      <ToolView tool={tool} voice={voice} input={input} />
+      {/* a tool is pressed and dragged, never read as text: no selection inside it (a typed field keeps its own). `contents`: no box, the host's layout is unchanged */}
+      <div className="contents select-none [&_input]:select-text [&_textarea]:select-text">
+        <ToolView tool={tool} voice={voice} input={input} />
+      </div>
     </CoverageTool>
   );
 }
