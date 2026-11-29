@@ -1,11 +1,12 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { ALL_SECTIONS, COURSE, GUITAR_COURSE, byTopic, findSection, nextSection, prevSection } from "./course";
+import { ALL_SECTIONS, COURSE, GUITAR_COURSE, byTopic, courseName, findSection, nextSection, prevSection } from "./course";
 import { TOPICS, pcAt } from "./model";
-import { SINGING_STAGE, isStowed } from "./stowed";
+import { isIndexed } from "./indexed";
+import { DOC_VERSIONS } from "../library/seed/versions";
 
 describe("course structure", () => {
-  it("stages run 0–11 with the stowed singing stage after them, and the course opens on how it works", () => {
+  it("stages run 0–11 with the singing stage after them, and the course opens on how it works", () => {
     assert.deepEqual(COURSE[0].sections.map((x) => x.slug), ["how-this-course-works", "fretboard-big-picture"]);
     assert.deepEqual(GUITAR_COURSE.map((s) => s.slug), ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"]);
     assert.deepEqual(COURSE.map((s) => s.slug), [...GUITAR_COURSE.map((s) => s.slug), "singing"]);
@@ -47,7 +48,8 @@ describe("course structure", () => {
   });
   it("next and previous cross stage boundaries and stop at the ends", () => {
     assert.equal(nextSection("1", "spider")?.section.slug, "em-and-am");
-    assert.equal(nextSection("11", "guide-tones")?.stage.slug, "singing");
+    assert.equal(nextSection("11", "guide-tones"), undefined);
+    assert.equal(prevSection("singing", "matching-a-pitch"), undefined);
     assert.equal(nextSection("singing", "improvising-a-melody"), undefined);
     assert.equal(prevSection("0", "how-this-course-works"), undefined);
     assert.equal(prevSection("1", "strings-and-tuning")?.section.slug, "fretboard-big-picture");
@@ -72,12 +74,17 @@ describe("course structure", () => {
       assert.doesNotMatch(JSON.stringify(x.article?.blocks ?? []), /"type":"(melody-singer|interval-singer|string-singer|run-singer|lip-roll|breathwork|voice-hill|vowel-guide)"/, at);
     }));
   });
-  it("the singing stage is left out of a production build, and its links are not drawn there", () => {
-    assert.ok(COURSE.some((s) => s.slug === SINGING_STAGE));
-    assert.ok(!GUITAR_COURSE.some((s) => s.slug === SINGING_STAGE));
-    assert.equal(isStowed("/course/singing/singing-leaps", false), true);
-    assert.equal(isStowed("/course/singing/singing-leaps", true), false);
-    assert.equal(isStowed("/course/3/home-note", false), false);
+  it("the singing stage is its own course, in progress: only its sections written to the current rules are indexed", () => {
+    const singing = COURSE.find((s) => s.slug === "singing")!;
+    assert.equal(singing.inProgress, true);
+    assert.equal(courseName(singing), "Singing Course");
+    assert.equal(courseName(GUITAR_COURSE[0]), "Guitar Course");
+    const at = (teaching: number) => ({ ...singing.sections[0], blocks: [], article: { ...singing.sections[0].article!, versions: { ...singing.sections[0].article!.versions, teaching } } });
+    assert.equal(isIndexed(singing, at(DOC_VERSIONS.teaching)), true);
+    assert.equal(isIndexed(singing, at(DOC_VERSIONS.teaching - 1)), false);
+    // a guitar section is indexed once written, whatever rules it was written to
+    const old = GUITAR_COURSE.flatMap((s) => s.sections.map((x) => ({ s, x }))).find(({ x }) => x.article && x.article.versions.teaching < DOC_VERSIONS.teaching)!;
+    assert.equal(isIndexed(old.s, old.x), true);
   });
   it("pcAt reads pitch classes off the neck (string 0 = low E)", () => {
     assert.equal(pcAt(0, 3), 7);

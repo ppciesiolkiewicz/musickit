@@ -89,6 +89,13 @@ export interface CourseStage {
   title: string;
   intro: string;
   sections: CourseSection[];
+  /** what the stage teaches, for the page title ("Singing Course"); absent: guitar */
+  instrument?: "voice";
+  /**
+   * The stage is still being written: its pages and the course index say so, and only its sections written to the current
+   * teaching rules are indexed (`isIndexed` in course.ts), so an unchecked page doesn't reach Google before it is reviewed.
+   */
+  inProgress?: boolean;
 }
 
 /** Pitch class of a fretted note, string 0 = low E. */

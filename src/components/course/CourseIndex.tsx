@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import Icon from "@/components/Icon";
 import { DISPLAY } from "@/components/landing/Display";
-import { ALL_SECTIONS, COURSE, byTopic, sectionHref, stageColour, type SectionRef } from "@/features/course/course";
+import { ALL_SECTIONS, COURSE, IN_PROGRESS, byTopic, sectionHref, stageColour, type SectionRef } from "@/features/course/course";
 import { isWritten } from "@/features/course/model";
 import { noteKey } from "@/features/course/notes";
 import { useAllNotes, useCourseLayout } from "./useCourseNotes";
@@ -125,6 +125,7 @@ export default function CourseIndex() {
                       <p className="text-xs font-medium uppercase tracking-[0.2em]" style={{ color: colour }}>Stage {stage.label} · {stage.sections.length} sections</p>
                       <h2 id={`s-${stage.slug}`} className="mt-1 text-2xl text-slate-50 sm:text-3xl" style={DISPLAY}>{stage.title}</h2>
                       <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-400">{stage.intro}</p>
+                      {stage.inProgress && <p className="mt-1.5 text-sm text-amber-300">{IN_PROGRESS}</p>}
                     </div>
                     {first && (
                       <Link href={sectionHref(stage.slug, first.slug)} className="pointer-events-auto inline-flex shrink-0 items-center gap-1 rounded-xl border border-slate-600 px-3 py-1.5 text-sm text-slate-100 transition hover:border-slate-400 hover:bg-slate-800/40">

@@ -14,7 +14,7 @@ Load **article-voice** first (it loads **teaching-voice**). The prose is article
 
 The course at `/course` is a guitar course. A section in stages 0 to 11 never asks the player to sing or hum, opens no mic for a voice and uses no singing tool (`melody-singer`, `interval-singer`, `string-singer`, `run-singer`, `lip-roll`, `breathwork`, `voice-hill`, `vowel-guide`). Where an ear drill would have been sung, the player plays the note, says its name, or hears it in their head: "Practice until you can hear Do in your head during the wait." `course.test.ts` checks it.
 
-The sung sections are stowed in the singing course: one stage, `src/features/course/stages/singing.ts`, its files in `src/features/course/lessons/singing/`, at `/course/singing/<slug>`. It is part of the course in development and in tests, and left out of a production build (`COURSE` in `course.ts`, `stowed.ts`), so nothing public links to it: a voice exercise's `learnBefore` and a singing word's glossary note point there and draw no link in production. A singing section is written or changed there, by the rest of this skill, with `sings: true`.
+The sung sections are in the singing course: one stage, `src/features/course/stages/singing.ts`, its files in `src/features/course/lessons/singing/`, at `/course/singing/<slug>`. It is public and marked in progress (`inProgress`): its pages and the course index say so, and only its sections written to the current teaching version are indexed (`isIndexed` in `course/indexed.ts`); the rest stay noindex and out of the sitemap until rewritten and checked. Its section slugs are its addresses: rename one only with a redirect. A singing section is written or changed there, by the rest of this skill, with `sings: true`.
 
 ## The file
 

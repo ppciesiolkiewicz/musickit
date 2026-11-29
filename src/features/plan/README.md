@@ -445,10 +445,9 @@ that level does (`at`), and a topic's level is reached when every concept with a
 
 ### Course pages of the voice tracks
 
-The guitar course has no singing (2026-11-29). The voice tracks' course pages are the sections of the stowed singing course,
-`/course/singing/<slug>` (`course/stages/singing.ts`): part of the course in development and in tests, left out of a
-production build. There the catalogue has no entry for them, so `checkLink` drops a voice exercise's `learnBefore` to one,
-and a voice player's exercise shows no "Learn before" link.
+The guitar course has no singing (2026-11-29). The voice tracks' course pages are the sections of the singing course,
+`/course/singing/<slug>` (`course/stages/singing.ts`), a public stage marked in progress, so a voice exercise's
+`learnBefore` links there like any other course page.
 
 ## Progress
 

@@ -17,12 +17,13 @@ import { stretchingYourRange } from "../lessons/singing/stretching-your-range";
 import { improvisingAMelody } from "../lessons/singing/improvising-a-melody";
 
 /**
- * The singing course, stowed away: every section that is sung, taken out of the guitar course on 2026-11-29. It is one
- * stage at `/course/singing`, drawn only in development (`course.ts`), so a production build has no page, link or
- * sitemap entry for it. Seven of its sections share a slug with the guitar section that took their place in stages 3, 4 and 7.
+ * The singing course: every section that is sung, taken out of the guitar course on 2026-11-29. It is one stage at
+ * `/course/singing`, public and marked in progress: only its sections written to the current teaching rules are indexed
+ * (`isIndexed` in course.ts). Seven of its sections share a slug with the guitar section that took their place in stages 3, 4
+ * and 7. The section slugs are its addresses: rename one only with a redirect.
  */
 export const STAGE_SINGING: CourseStage = {
-  slug: "singing", label: "S", title: "Singing",
+  slug: "singing", label: "S", title: "Singing", instrument: "voice", inProgress: true,
   intro: "The singing course: your voice on pitch, the notes of the key sung from Do, then leaps, harmony lines, runs and range.",
   sections: [
     section("matching-a-pitch", "Matching a pitch", "three-views", "Hearing a note and singing it back on pitch, with the tuner or a guitar string to check against.", matchingAPitch),

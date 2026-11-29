@@ -9,16 +9,18 @@ import { STAGE_5 } from "./stages/s5";
 import { STAGE_6 } from "./stages/s6";
 import { STAGE_7 } from "./stages/s7";
 import { STAGE_SINGING } from "./stages/singing";
-import { devOnly } from "../devtools/gate";
 
-/** The guitar course: every stage a production build has. */
+/** The guitar course: stages 0 to 11. */
 export const GUITAR_COURSE: CourseStage[] = [...STAGES_0, STAGE_1, STAGE_2, STAGE_3, STAGE_4, STAGE_5, STAGE_6, STAGE_7];
 
-/**
- * The singing course is stowed away: its one stage is part of the course in development and in tests, and left out of a
- * production build, where it has no page, no index entry, no sitemap line and no link from a plan or a glossary note (`stowed.ts`).
- */
-export const COURSE: CourseStage[] = devOnly() ? [...GUITAR_COURSE, STAGE_SINGING] : GUITAR_COURSE;
+/** The guitar course, then the singing course: one stage of its own, still being written (`inProgress`). */
+export const COURSE: CourseStage[] = [...GUITAR_COURSE, STAGE_SINGING];
+
+/** The line a stage still being written shows on its pages and in the course index; never in the page title or description. */
+export const IN_PROGRESS = "In progress: new sections are added as they're written.";
+
+/** The course a stage belongs to, as the page title names it. */
+export const courseName = (stage: CourseStage): string => (stage.instrument === "voice" ? "Singing Course" : "Guitar Course");
 
 export interface SectionRef { stage: CourseStage; section: CourseSection }
 
@@ -31,15 +33,18 @@ export function findSection(stage: string, section: string): SectionRef | undefi
   return ALL_SECTIONS[indexOf(stage, section)];
 }
 
+/** The same course on both sides: the guitar course ends at its last section rather than running on into the singing course. */
+const sameCourse = (a: SectionRef | undefined, b: SectionRef | undefined) => a && b && a.stage.instrument === b.stage.instrument ? b : undefined;
+
 /** The section after this one, crossing into the next stage after a stage's last section. */
 export function nextSection(stage: string, section: string): SectionRef | undefined {
   const i = indexOf(stage, section);
-  return i < 0 ? undefined : ALL_SECTIONS[i + 1];
+  return i < 0 ? undefined : sameCourse(ALL_SECTIONS[i], ALL_SECTIONS[i + 1]);
 }
 
 export function prevSection(stage: string, section: string): SectionRef | undefined {
   const i = indexOf(stage, section);
-  return i <= 0 ? undefined : ALL_SECTIONS[i - 1];
+  return i <= 0 ? undefined : sameCourse(ALL_SECTIONS[i], ALL_SECTIONS[i - 1]);
 }
 
 export const findStage = (stage: string): CourseStage | undefined => COURSE.find((s) => s.slug === stage);

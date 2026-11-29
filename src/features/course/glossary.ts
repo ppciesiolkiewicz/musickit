@@ -1,6 +1,6 @@
 /**
  * Words a player may not know yet, each with a one-line meaning and the course article that explains it. A singing word
- * points into the stowed singing course (`stowed.ts`), so its note has a link only in development.
+ * points into the singing course (`stages/singing.ts`).
  * Text anywhere (an AI plan's sections, for one) is scanned with `explain()`, so the AI never has to mark them up.
  */
 export interface Term {

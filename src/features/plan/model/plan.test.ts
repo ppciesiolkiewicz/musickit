@@ -589,7 +589,7 @@ describe("the interface the prompt lists", () => {
   });
   it("links are a few templates, not a line per page", () => {
     const lines = linkResources(entries);
-    // pages, scales, and a line per course stage: the twelve guitar stages and, outside a production build, the stowed singing stage
+    // pages, scales, and a line per course stage: the twelve guitar stages and the singing stage
     assert.ok(lines.length < 16);
     assert.ok(lines.some((l) => l.startsWith("- /theory/scales/{scale}/{key}") && l.includes("dorian")));
     assert.ok(lines.some((l) => l.includes("/theory/ears")));

@@ -7,7 +7,7 @@ import { MODE_PAGES } from "@/features/theory/scales";
 import { PENTATONICS } from "@/features/theory/pentatonics";
 import { scaleHref } from "@/features/theory/keySlug";
 import { ALL_SECTIONS, sectionHref } from "@/features/course/course";
-import { isWritten } from "@/features/course/model";
+import { isIndexed } from "@/features/course/indexed";
 
 /**
  * The day each page's words last changed, YYYY-MM-DD. Change it in the same commit as a real change to what the page says,
@@ -42,8 +42,8 @@ const toolDay = (t: string) => (CHANGED as Record<string, string>)[t] ?? CHANGED
 
 const day = (d: string) => new Date(`${d}T00:00:00Z`);
 
-/** The course's written sections with their day; a planned one is only its title and a line, so it isn't listed (and is noindex). */
-const sections = ALL_SECTIONS.filter((r) => isWritten(r.section)).map((r) => ({ href: sectionHref(r.stage.slug, r.section.slug), day: r.section.article?.updated.slice(0, 10) ?? CHANGED.course }));
+/** The course's indexed sections with their day; a planned or not yet checked one isn't listed (and is noindex). */
+const sections = ALL_SECTIONS.filter((r) => isIndexed(r.stage, r.section)).map((r) => ({ href: sectionHref(r.stage.slug, r.section.slug), day: r.section.article?.updated.slice(0, 10) ?? CHANGED.course }));
 
 /** The pages a visitor can open without logging in: the site's pages, the articles, the open tools and every scale page. The rest of the app needs a login, so it isn't listed. */
 export default function sitemap(): MetadataRoute.Sitemap {

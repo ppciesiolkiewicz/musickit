@@ -88,7 +88,7 @@ const OLD_COURSES: Record<string, string | undefined> = {
   "find-every-note": course("8", "every-note"),
   "string-skipping": course("8", "string-skipping"),
   "shells-comping": course("11", "comping"),
-  "guitar-melodies-advanced": course("singing", "scarborough-fair"),
+  "guitar-melodies-advanced": course("9", "scarborough-fair"),
   "matching-a-pitch": course("singing", "matching-a-pitch"),
   "do-re-mi-steps": course("singing", "step-melodies"),
   "breath-holding-note": course("singing", "breath-and-holding-a-note"),

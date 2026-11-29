@@ -9,9 +9,9 @@ import SectionBody from "@/components/course/SectionBody";
 import MyNotes from "@/components/course/MyNotes";
 import SectionVersions from "@/features/devtools/SectionVersions";
 import { LEGACY_STAGES } from "@/features/course/legacy";
-import { isWritten } from "@/features/course/model";
 import { AUTHOR } from "@/features/articles/author";
-import { ALL_SECTIONS, findSection, nextSection, sectionHref, stageColour } from "@/features/course/course";
+import { ALL_SECTIONS, IN_PROGRESS, courseName, findSection, nextSection, sectionHref, stageColour } from "@/features/course/course";
+import { isIndexed } from "@/features/course/indexed";
 
 type Params = { stage: string; section: string };
 
@@ -38,13 +38,13 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const rawDesc = r.section.about || `${r.section.title}: ${r.stage.intro}`;
   const description = rawDesc.length > 160 ? `${rawDesc.slice(0, 157)}...` : rawDesc;
   return {
-    title: `${r.section.title} · Stage ${r.stage.label} Guitar Course · attunr`,
+    title: r.stage.instrument ? `${r.section.title} · ${courseName(r.stage)} · attunr` : `${r.section.title} · Stage ${r.stage.label} ${courseName(r.stage)} · attunr`,
     description,
     alternates: { canonical: sectionHref(r.stage.slug, r.section.slug) },
     // a section written in the /learn style ends on Pio's card: its author is Pio, not the brand the layout names
     ...(r.section.article ? { authors: [{ name: AUTHOR.name, url: AUTHOR.path }] } : {}),
-    // a planned section is only its title and a line on what it will teach: kept out of search until it is written
-    ...(isWritten(r.section) ? {} : { robots: { index: false, follow: true } }),
+    // a planned section, or one in a stage still being written that isn't yet checked against the current rules: kept out of search
+    ...(isIndexed(r.stage, r.section) ? {} : { robots: { index: false, follow: true } }),
   };
 }
 
@@ -64,6 +64,7 @@ export default async function CourseSectionPage({ params }: { params: Promise<Pa
       <div>
         <Eyebrow tone="text-slate-400"><span style={{ color: stageColour(stage.slug) }}>Stage {stage.label} · {stage.title}</span></Eyebrow>
         <h1 className="text-3xl leading-tight text-slate-50 text-balance sm:text-5xl" style={DISPLAY}>{section.title}</h1>
+        {stage.inProgress && <p className="mt-2 text-sm text-amber-300">{IN_PROGRESS}</p>}
       </div>
     </div>
   );
