@@ -145,7 +145,9 @@ describe("course content: stage 0", () => {
   });
 });
 
-const pathPcs = (pts: { string: number; fret: number }[]) => pts.map((p) => pcAt(p.string, p.fret));
+/** The fields the stage 5 checks read off an article's tools. */
+type Tool = { type: string; chord?: string; scale?: string; key?: string; placement?: { by: string }; chords?: string[]; frets?: (string | null)[]; shape?: { chords: { chord: string }[] } };
+const stage5Tools = (section: string) => sec("5", section).article!.blocks.flatMap(toolsOf) as Tool[];
 
 describe("course content: stage 1", () => {
   it("1 → 4 → 5 → 1 strums G C D G, then the same path in E minor with B7 for Bm", () => {
@@ -154,25 +156,25 @@ describe("course content: stage 1", () => {
     assert.deepEqual(strums, [["G", "C", "D", "G"], ["Em", "Am", "B7", "Em"]]);
     assert.ok(tools.some((t) => t.type === "circle-of-fifths" && t.key === "g"));
   });
-  it("the Em arpeggio path climbs E G B E G B E, all chord tones", () => {
-    const em = necks(sec("5", "arpeggios"))[0].paths![0].points;
-    assert.deepEqual(em.map((p) => [p.string, p.fret]), [[0, 0], [0, 3], [1, 2], [2, 2], [3, 0], [4, 0], [5, 0]]);
-    pathPcs(em).forEach((pc) => assert.ok([4, 7, 11].includes(pc)));
+  it("arpeggios: Em, Am and G next to the open strings, then picked in time inside the chord shapes", () => {
+    const tools = stage5Tools("arpeggios");
+    assert.deepEqual(tools.filter((t) => t.type === "arpeggio-neck").map((t) => [t.chord, t.placement?.by]), [["Em", "open"], ["Am", "open"], ["G", "open"]]);
+    assert.deepEqual(tools.find((t) => t.type === "guitar-play-along")!.shape!.chords.map((c) => c.chord), ["Em", "Am", "G", "Em"]);
   });
-  it("move it: the 3–6 neck is G natural minor", () => {
-    const n = necks(sec("5", "move-it")).find((x) => x.from >= 3)!;
-    const gm = new Set([7, 9, 10, 0, 2, 3, 5]);
-    n.dots.forEach((d) => { assert.ok(gm.has(pcAt(d.string, d.fret))); assert.ok(d.fret >= 3 && d.fret <= 6); });
+  it("move it: the whole G minor scale, and Gm as the Em shape three frets up", () => {
+    const tools = stage5Tools("move-it");
+    assert.ok(tools.some((t) => t.type === "scale-neck" && t.scale === "natural-minor-aeolian" && t.key === "g"));
+    const shapes = tools.find((t) => t.type === "chord-shapes")!;
+    assert.deepEqual(shapes.chords, ["Em", "Gm"]);
+    assert.match(shapes.frets![1]!, /^3 5 5 3 3 3 \|/);
   });
-  it("E minor pentatonic has only its five notes", () => {
-    const pent = new Set([4, 7, 9, 11, 2]);
-    pcs(sec("5", "pentatonic")).forEach((pc) => assert.ok(pent.has(pc), String(pc)));
+  it("E minor pentatonic is drawn in E next to the open strings", () => {
+    const tools = stage5Tools("pentatonic");
+    assert.ok(tools.some((t) => t.type === "scale-neck" && t.scale === "minor-pentatonic" && t.key === "e" && t.placement?.by === "open"));
   });
   it("position 1 chords are the open chords of the key plus B7", () => {
-    assert.deepEqual(chordNames(sec("5", "chords")), ["Em", "Am", "C", "D", "G", "B7"]);
-  });
-  it("every path in position 1 stays in frets 0–3 except where a neck says otherwise", () => {
-    ["arpeggios", "one-four-five", "triads"].forEach((x) => necks(sec("5", x)).forEach((n) => assert.ok(n.to <= 4, x)));
+    const tools = stage5Tools("chords");
+    assert.deepEqual(tools.find((t) => t.type === "chord-shapes")!.chords, ["Em", "Am", "C", "D", "G", "B7"]);
   });
 });
 
