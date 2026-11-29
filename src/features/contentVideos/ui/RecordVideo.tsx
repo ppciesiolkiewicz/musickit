@@ -176,7 +176,7 @@ export default function RecordVideo({ target, videos, children, drawn, tempo, ol
   // optional, for testing: the neck read from printed markers, with effects drawn over the camera (not while recording)
   const [readNeck, setReadNeck] = useState(false);
   // or the OpenCV reader instead: frets and their numbers (NeckCvView); one reader at a time
-  const [readCv, setReadCv] = useState(false);
+  const [readCv, setReadCv] = useState(true);
   const [cvFx, setCvFx] = useCv();
   const [fx, setFx] = useFx();
   const takeUrl = useRef("");
@@ -566,15 +566,6 @@ export default function RecordVideo({ target, videos, children, drawn, tempo, ol
   const camera = phase === "ready" || phase === "recording";
   return (
     <div className="flex flex-col gap-3 text-sm">
-      <div className="flex flex-wrap items-center gap-2">
-        {phase === "off" && <button type="button" onClick={() => void startCamera()} className={btn}>Start camera</button>}
-        {phase === "starting" && <span className="text-slate-400">Starting the camera…</span>}
-        {phase === "ready" && <button type="button" onClick={() => void record()} disabled={sending || exporting !== null} className={rec}><span className="size-2 rounded-full bg-white" />{take ? "Record again" : "Record"} <kbd className="rounded bg-rose-900/80 px-1 text-xs font-normal">R</kbd></button>}
-        {phase === "recording" && <button type="button" onClick={() => recorder.current?.stop()} className={rec}><span className="size-2 bg-white" />Stop <kbd className="rounded bg-rose-900/80 px-1 text-xs font-normal">R</kbd></button>}
-        {phase === "recording" && <span className="font-mono tabular-nums text-rose-300">{clockTime(seconds)}</span>}
-        {phase === "ready" && <button type="button" onClick={() => { stopCamera(); setPhase("off"); }} className={btn}>Close camera</button>}
-        {previous && phase !== "recording" && <button type="button" onClick={undo} disabled={sending || exporting !== null} className={btn} title={`Recorded ${new Date(previous.at).toLocaleTimeString()}, ${clockTime(previous.seconds)}`}>Back to the previous take</button>}
-      </div>
       <div className="grid max-w-5xl gap-3 md:grid-cols-2">
         {phase !== "recording" && (
           <fieldset className={group}>
@@ -674,6 +665,15 @@ export default function RecordVideo({ target, videos, children, drawn, tempo, ol
           {readNeck && <FxControls fx={fx} set={setFx} />}
           {readCv && <CvControls cv={cvFx} set={setCvFx} hasKey={!!kit?.key} />}
         </fieldset>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        {phase === "off" && <button type="button" onClick={() => void startCamera()} className={btn}>Start camera</button>}
+        {phase === "starting" && <span className="text-slate-400">Starting the camera…</span>}
+        {phase === "ready" && <button type="button" onClick={() => void record()} disabled={sending || exporting !== null} className={rec}><span className="size-2 rounded-full bg-white" />{take ? "Record again" : "Record"} <kbd className="rounded bg-rose-900/80 px-1 text-xs font-normal">R</kbd></button>}
+        {phase === "recording" && <button type="button" onClick={() => recorder.current?.stop()} className={rec}><span className="size-2 bg-white" />Stop <kbd className="rounded bg-rose-900/80 px-1 text-xs font-normal">R</kbd></button>}
+        {phase === "recording" && <span className="font-mono tabular-nums text-rose-300">{clockTime(seconds)}</span>}
+        {phase === "ready" && <button type="button" onClick={() => { stopCamera(); setPhase("off"); }} className={btn}>Close camera</button>}
+        {previous && phase !== "recording" && <button type="button" onClick={undo} disabled={sending || exporting !== null} className={btn} title={`Recorded ${new Date(previous.at).toLocaleTimeString()}, ${clockTime(previous.seconds)}`}>Back to the previous take</button>}
       </div>
       {phase === "ready" && take && !take.saved && !previous && <p className="text-xs text-slate-500">A new recording replaces the take below.</p>}
       {problem && <p role="alert" className="text-rose-400">{problem}</p>}
