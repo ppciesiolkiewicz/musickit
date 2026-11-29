@@ -1,8 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { ALL_SECTIONS, COURSE, GUITAR_COURSE, byTopic, courseName, findSection, nextSection, prevSection } from "./course";
+import { ALL_SECTIONS, COURSE, GUITAR_COURSE, byTopic, courseName, findSection, isIndexed, nextSection, prevSection } from "./course";
 import { TOPICS, pcAt } from "./model";
-import { isIndexed } from "./indexed";
 import { DOC_VERSIONS } from "../library/seed/versions";
 
 describe("course structure", () => {
@@ -74,14 +73,15 @@ describe("course structure", () => {
       assert.doesNotMatch(JSON.stringify(x.article?.blocks ?? []), /"type":"(melody-singer|interval-singer|string-singer|run-singer|lip-roll|breathwork|voice-hill|vowel-guide)"/, at);
     }));
   });
-  it("the singing stage is its own course, in progress: only its sections written to the current rules are indexed", () => {
+  it("the singing stage is its own course, in progress: only its sections rewritten since are indexed", () => {
     const singing = COURSE.find((s) => s.slug === "singing")!;
     assert.equal(singing.inProgress, true);
     assert.equal(courseName(singing), "Singing Course");
     assert.equal(courseName(GUITAR_COURSE[0]), "Guitar Course");
     const at = (teaching: number) => ({ ...singing.sections[0], blocks: [], article: { ...singing.sections[0].article!, versions: { ...singing.sections[0].article!.versions, teaching } } });
-    assert.equal(isIndexed(singing, at(DOC_VERSIONS.teaching)), true);
-    assert.equal(isIndexed(singing, at(DOC_VERSIONS.teaching - 1)), false);
+    assert.equal(isIndexed(singing, at(singing.indexFrom!)), true);
+    assert.equal(isIndexed(singing, at(singing.indexFrom! + 3)), true);
+    assert.equal(isIndexed(singing, at(singing.indexFrom! - 1)), false);
     // a guitar section is indexed once written, whatever rules it was written to
     const old = GUITAR_COURSE.flatMap((s) => s.sections.map((x) => ({ s, x }))).find(({ x }) => x.article && x.article.versions.teaching < DOC_VERSIONS.teaching)!;
     assert.equal(isIndexed(old.s, old.x), true);

@@ -71,6 +71,8 @@ export interface CourseArticle {
   updated: string;
   /** the versions it was written to: AGENTS.md and the teaching skills (`DOC_VERSIONS`), and the `article-voice` skill (`ARTICLE_VOICE_VERSION`) */
   versions: { agents: number; teaching: number; voice: number };
+  /** the model that last wrote or rewrote the section whole, by its id ("claude-fable-5-2"); absent: not recorded. Shown in development as a tag beside the versions. */
+  model?: string;
   blocks: ArticleBlock[];
   /** the page listens to the mic: the mic note and the Your voice picker */
   sings?: boolean;
@@ -91,11 +93,13 @@ export interface CourseStage {
   sections: CourseSection[];
   /** what the stage teaches, for the page title ("Singing Course"); absent: guitar */
   instrument?: "voice";
-  /**
-   * The stage is still being written: its pages and the course index say so, and only its sections written to the current
-   * teaching rules are indexed (`isIndexed` in course.ts), so an unchecked page doesn't reach Google before it is reviewed.
-   */
+  /** The stage is still being written: its pages and the course index say so. */
   inProgress?: boolean;
+  /**
+   * Only sections written to this teaching version or later are indexed (`isIndexed` in course.ts), so a page written
+   * before the stage was checked doesn't reach Google until it is rewritten. Absent: every written section is indexed.
+   */
+  indexFrom?: number;
 }
 
 /** Pitch class of a fretted note, string 0 = low E. */

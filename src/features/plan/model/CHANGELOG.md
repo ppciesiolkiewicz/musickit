@@ -172,6 +172,10 @@ Everything before the prompt had a version.
 
 ## Teaching
 
+### 21 (2026-11-29)
+
+- `course-article`: a section written or rewritten whole records the model that wrote it, `model` in its lessons file ("claude-fable-5-2"), shown in development as a tag beside its versions.
+
 ### 20 (2026-11-29)
 
 - The guitar course has no singing: a section in stages 0 to 11 never asks the player to sing or hum and uses no singing tool; the player plays the note, says its name or hears it in their head. The sung sections are stowed in the singing course (`stages/singing.ts`, `/course/singing`), drawn only outside a production build.

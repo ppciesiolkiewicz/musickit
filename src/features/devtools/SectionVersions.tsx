@@ -22,7 +22,7 @@ export const articleParts = (v: Written): VersionPart[] => [
 export default function SectionVersions({ section, compact = false }: { section: CourseSection; compact?: boolean }) {
   if (!devUi()) return null;
   const { article, slug, blocks } = section;
-  if (article) return <VersionLine id={compact ? undefined : slug} idTitle={RECORDED_IN.lesson(slug)} parts={articleParts(article.versions)} recordedIn={RECORDED_IN.lesson(slug)} />;
+  if (article) return <VersionLine id={compact ? undefined : slug} idTitle={RECORDED_IN.lesson(slug)} parts={articleParts(article.versions)} recordedIn={RECORDED_IN.lesson(slug)} model={article.model} />;
   const kind = blocks.length ? "course blocks" : "planned";
   const why = blocks.length
     ? "Not recorded: this section is still course blocks in src/features/course/stages, written before versions were kept"

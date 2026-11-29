@@ -6,8 +6,7 @@ import { OPEN_TOOLS } from "@/lib/publicPaths";
 import { MODE_PAGES } from "@/features/theory/scales";
 import { PENTATONICS } from "@/features/theory/pentatonics";
 import { scaleHref } from "@/features/theory/keySlug";
-import { ALL_SECTIONS, sectionHref } from "@/features/course/course";
-import { isIndexed } from "@/features/course/indexed";
+import { ALL_SECTIONS, isIndexed, sectionHref } from "@/features/course/course";
 
 /**
  * The day each page's words last changed, YYYY-MM-DD. Change it in the same commit as a real change to what the page says,

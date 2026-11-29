@@ -1,5 +1,5 @@
 import { degreeColour } from "../theory/scales";
-import { TOPICS, type CourseSection, type CourseStage, type TopicId } from "./model";
+import { TOPICS, isWritten, type CourseSection, type CourseStage, type TopicId } from "./model";
 import { STAGES_0 } from "./stages/s0";
 import { STAGE_1 } from "./stages/s1";
 import { STAGE_2 } from "./stages/s2";
@@ -18,6 +18,13 @@ export const COURSE: CourseStage[] = [...GUITAR_COURSE, STAGE_SINGING];
 
 /** The line a stage still being written shows on its pages and in the course index; never in the page title or description. */
 export const IN_PROGRESS = "In progress: new sections are added as they're written.";
+
+/**
+ * A section search engines may list: a written one, and in a stage with `indexFrom` only one written to that teaching
+ * version or later (checked with review-teaching-text), since a weak page once indexed is slow to lose its first impression.
+ */
+export const isIndexed = (stage: CourseStage, section: CourseSection): boolean =>
+  isWritten(section) && (stage.indexFrom === undefined || (section.article?.versions.teaching ?? 0) >= stage.indexFrom);
 
 /** The course a stage belongs to, as the page title names it. */
 export const courseName = (stage: CourseStage): string => (stage.instrument === "voice" ? "Singing Course" : "Guitar Course");

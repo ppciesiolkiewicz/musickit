@@ -10,8 +10,7 @@ import MyNotes from "@/components/course/MyNotes";
 import SectionVersions from "@/features/devtools/SectionVersions";
 import { LEGACY_STAGES } from "@/features/course/legacy";
 import { AUTHOR } from "@/features/articles/author";
-import { ALL_SECTIONS, IN_PROGRESS, courseName, findSection, nextSection, sectionHref, stageColour } from "@/features/course/course";
-import { isIndexed } from "@/features/course/indexed";
+import { ALL_SECTIONS, IN_PROGRESS, courseName, findSection, isIndexed, nextSection, sectionHref, stageColour } from "@/features/course/course";
 
 type Params = { stage: string; section: string };
 
