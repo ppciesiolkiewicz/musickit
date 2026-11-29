@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { AMOUNT_MAX } from "../model/fx";
-import { DEFAULT_CV, NUMBERS, NUMBER_WORDS, readCv, type CvSettings, type Numbers } from "../model/cvFx";
+import { DEFAULT_CV, NUMBERS, NUMBER_WORDS, SEES, SEE_WORDS, readCv, type CvSettings, type Numbers, type See } from "../model/cvFx";
 
 /** Kept in this browser, shared by both pages with Read the neck (OpenCV). */
 const KEY = "musickit.neckCv";
@@ -30,7 +30,7 @@ const field = "flex items-center gap-1.5 text-slate-300";
 
 /**
  * Fret numbers, Strings, Notes under fingers, Neck fire with its Strength, Pick pulse, the take's layers (Chord shapes,
- * Fingers, Coming next) and Labels, for a page that shows NeckCvView. `hasKey`: the page gives a key, so notes can be numbered in it.
+ * Fingers, Coming next), Labels and What OpenCV sees, for a page that shows NeckCvView. `hasKey`: the page gives a key, so notes can be numbered in it.
  */
 export default function CvControls({ cv, set, hasKey = false }: { cv: CvSettings; set: (part: Partial<CvSettings>) => void; hasKey?: boolean }) {
   return (
@@ -73,6 +73,12 @@ export default function CvControls({ cv, set, hasKey = false }: { cv: CvSettings
         <select value={hasKey ? cv.labels : "name"} onChange={(e) => set({ labels: e.target.value as CvSettings["labels"] })} className={input}>
           <option value="name">Note names</option>
           <option value="degree" disabled={!hasKey}>Numbers in the key</option>
+        </select>
+      </label>
+      <label className={field} title="For checking why markers, wires or covers aren't found. Marker search shows the black-and-white picture the markers are looked for in, in place of the camera. The others show the board as the reader straightens it, along the bottom, with the board's edges it found in blue.">
+        What OpenCV sees
+        <select value={cv.see} onChange={(e) => set({ see: e.target.value as See })} className={input}>
+          {SEES.map((x) => <option key={x} value={x}>{SEE_WORDS[x]}</option>)}
         </select>
       </label>
     </div>

@@ -7,7 +7,7 @@ import { PULSE_S, STRING_WORDS, chordOf, chordsAt, comingAt, flicker, heatAt, no
 import { MARKER_MM, OFF_BOARD, noteHue, noteName } from "../model/fx";
 import { parsePlaced, type Pt } from "../model/grid";
 import type { Cover } from "../model/layouts";
-import { loadCvReader, type CvReader } from "../client/cv";
+import { loadCvReader, type CvReader, type CvView } from "../client/cv";
 import { loadHands } from "../client/hands";
 import { listenForPicks } from "../client/listen";
 
@@ -142,6 +142,12 @@ export default function NeckCvView({ video, markers, covers = [], cv, keyOf, liv
     const sctx = scratch.getContext("2d", { willReadFrequently: true })!;
     // all in read units (the frame scaled to READ_SIDE): drawn scaled up by 1 / k
     let k = 1;
+    // What OpenCV sees: the last picture asked for, put on its own canvas to be drawn scaled
+    let view: CvView | null = null;
+    const viewCanvas = document.createElement("canvas");
+    // when each of the last second's frames was read, and how long the hand model took on the last one
+    const readAt: number[] = [];
+    let handMs = 0;
     let seen: { corners: Pt[]; followed: boolean }[] = [];
     let neck: Neck | null = null, neckAt = -Infinity;
     let fingers: (Place & { at: Pt })[] = [], handFret: number | null = null;
@@ -186,17 +192,25 @@ export default function NeckCvView({ video, markers, covers = [], cv, keyOf, liv
           const rw = Math.round(w * k), rh = Math.round(h * k);
           if (scratch.width !== rw || scratch.height !== rh) { scratch.width = rw; scratch.height = rh; }
           sctx.drawImage(video, 0, 0, rw, rh);
-          const read = r.read(sctx.getImageData(0, 0, rw, rh), placed.current, coversRef.current);
+          const read = r.read(sctx.getImageData(0, 0, rw, rh), placed.current, coversRef.current, set.see);
+          view = read.view;
+          if (view) {
+            if (viewCanvas.width !== view.img.width || viewCanvas.height !== view.img.height) { viewCanvas.width = view.img.width; viewCanvas.height = view.img.height; }
+            viewCanvas.getContext("2d")!.putImageData(view.img, 0, 0);
+          }
+          readAt.push(now);
+          while (readAt.length && now - readAt[0] > 1) readAt.shift();
           seen = read.markers.map((m) => ({ corners: m.corners, followed: read.followed.includes(m.id) }));
           if (read.neck) { neck = easeNeck(neck, read.neck); neckAt = now; }
           else if (now - neckAt > KEEP) neck = null;
 
           // the fingertips on the board: the hand with most of them is the fretting hand
-          fingers = []; handFret = null;
+          fingers = []; handFret = null; handMs = 0;
           if (wantHands && hand && neck) {
-            const n = neck;
+            const n = neck, h0 = performance.now();
             const hands = hand.detectForVideo(video, performance.now()).landmarks.map((lm) =>
               TIPS.flatMap((t) => { const at = { x: lm[t].x * rw, y: lm[t].y * rh }, p = placeOnNeck(n, at); return p ? [{ ...p, at }] : []; }));
+            handMs = performance.now() - h0;
             fingers = hands.sort((a, b) => b.length - a.length)[0] ?? [];
             if (fingers.length) handFret = [...fingers.map((f) => f.fret)].sort((a, b) => a - b)[Math.floor(fingers.length / 2)];
           }
@@ -225,7 +239,7 @@ export default function NeckCvView({ video, markers, covers = [], cv, keyOf, liv
           }
           while (heard.length && now - heard[0].at > RING) heard.shift();
           const ids = read.markers.map((m) => m.id).sort((a, b) => a - b);
-          setStatus(`OpenCV · ${w} × ${h} · Markers: ${ids.length ? ids.join(", ") : "none"} · ${coversRef.current.length ? `Covers: ${read.covers.length ? read.covers.join(", ") : "none"} · ` : ""}${read.neck ? "Frets found" : ids.length >= 2 ? "No frets: the board's edges weren't found" : "No frets: under two fret markers seen"} · ${Math.round(read.ms)} ms a frame`);
+          setStatus(`OpenCV · ${w} × ${h} · Markers: ${ids.length ? ids.join(", ") : "none"} · ${coversRef.current.length ? `Covers: ${read.covers.length ? read.covers.join(", ") : "none"} · ` : ""}${read.neck ? "Frets found" : ids.length >= 2 ? "No frets: the board's edges weren't found" : "No frets: under two fret markers seen"} · ${readAt.length} frames a second · OpenCV ${Math.round(read.ms)} ms${handMs ? `, hands ${Math.round(handMs)} ms` : ""} a frame`);
         }
         energy *= Math.exp(-0.5 * dt);
 
@@ -234,6 +248,8 @@ export default function NeckCvView({ video, markers, covers = [], cv, keyOf, liv
         ctx.clearRect(0, 0, w, h);
         ctx.setTransform(1 / k, 0, 0, 1 / k, 0, 0);
         ctx.lineCap = "round"; ctx.lineJoin = "round";
+        // the marker search's picture is the whole frame: drawn in place of the video, the rest over it
+        if (set.see === "markers" && view?.at === "frame") ctx.drawImage(viewCanvas, 0, 0);
         for (const m of seen) {
           ctx.strokeStyle = m.followed ? "rgba(251,146,60,0.8)" : "rgba(232,121,249,0.8)"; ctx.lineWidth = 1.5;
           ctx.beginPath(); m.corners.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); ctx.closePath(); ctx.stroke();
@@ -252,6 +268,16 @@ export default function NeckCvView({ video, markers, covers = [], cv, keyOf, liv
             ctx.beginPath(); ctx.arc(e.x, e.y, e.size * (0.4 + fade), 0, Math.PI * 2); ctx.fill();
           }
           ctx.restore();
+        }
+        // the straightened board: along the bottom, the full width, with the board's edges found in it
+        if (set.see !== "markers" && set.see !== "off" && view?.at === "strip") {
+          const sw = w * 0.96, sk = sw / view.img.width, sh = view.img.height * sk, x0 = w * 0.02, y0 = h - sh - w * 0.02;
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.drawImage(viewCanvas, x0, y0, sw, sh);
+          ctx.strokeStyle = "rgba(56,189,248,0.9)"; ctx.lineWidth = 2;
+          for (const [m, q] of view.edges) { ctx.beginPath(); ctx.moveTo(x0, y0 + q * sk); ctx.lineTo(x0 + sw, y0 + (m * view.img.width + q) * sk); ctx.stroke(); }
+          ctx.strokeStyle = "rgba(255,255,255,0.6)"; ctx.lineWidth = 1; ctx.strokeRect(x0, y0, sw, sh);
+          ctx.setTransform(1 / k, 0, 0, 1 / k, 0, 0);
         }
         if (!neck) return;
         const n = neck, W = n.wires;

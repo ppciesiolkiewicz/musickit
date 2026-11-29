@@ -20,6 +20,21 @@ export function tint(r: number, g: number, b: number): 0 | 1 | 2 | 3 {
   if (h >= 215 && h < 290) return 3;
   return 0;
 }
+/** The covers' colours as drawn by What OpenCV sees, by `tint`: none, magenta, cyan, dark blue or violet. */
+const TINT_RGB: [number, number, number][] = [[0, 0, 0], [255, 40, 220], [40, 230, 255], [90, 70, 255]];
+/**
+ * A colour picture of what `tint` reads (RGBA, four bytes a pixel): each pixel read as a cover colour drawn in that colour at
+ * full strength, the rest as a dim grey of itself, so what counts stands out.
+ */
+export function tintPicture<T extends Uint8ClampedArray>(rgba: ArrayLike<number>, out: T): T {
+  for (let i = 0; i + 3 < rgba.length; i += 4) {
+    const r = rgba[i], g = rgba[i + 1], b = rgba[i + 2], t = tint(r, g, b);
+    if (t) [out[i], out[i + 1], out[i + 2]] = TINT_RGB[t];
+    else out[i] = out[i + 1] = out[i + 2] = Math.round((r + g + b) / 3 * 0.35);
+    out[i + 3] = 255;
+  }
+  return out;
+}
 const CYAN: ReadonlySet<StickerColour> = new Set(["Cyan"]);
 
 /** How far a cover's end is in from its wire's centre (mm): the cover is cut a wire's width short of the space. */

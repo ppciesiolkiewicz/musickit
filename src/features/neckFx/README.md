@@ -58,6 +58,14 @@ and what its own controls (`ui/CvControls.tsx`, kept under `musickit.neckCv`; `m
   key** (`noteLabel`, the app's `degreeLabel`: counted in the page's mode, ♭ and ♯ for a note outside it) when the page gives a
   key (`keyOf`, from the kit); with no key that choice is greyed out, the list reads Note names (its hint says why) and names are shown. The status line keeps the name.
 
+- **What OpenCV sees** (Off by default): for checking why markers, wires or covers aren't found. **Marker search** draws, in
+  place of the camera, the black-and-white picture the markers are looked for in (the blurred frame through an adaptive
+  threshold, window 15, the middle of the detector's sizes). The others draw the strip (the board as the reader straightens
+  it) along the bottom of the picture, with the board's edges it found in blue: **Straightened board** (grey, what the wires
+  and strings are read from), **Wire edges** (the up-down edge strength the wires are snapped to, scaled to each frame) and
+  **Cover colours** (each pixel `tint` reads as magenta, cyan or dark blue in that colour, the rest dim grey;
+  `tintPicture`). The strip shows whenever two fret markers are seen, even when no frets are found.
+
 Live, only what can be known is drawn: the notes heard, named through Labels; no shapes, fingers or coming notes. Unless the page gives `clock` with `notes` (the recorder does, from its kit: the click's grid while recording to it, else the tool's beat, in seconds): while `clock` reads a time, the camera is drawn as a take is, with the notes at their times on their strings and frets (Pick pulse, Chord shapes, Coming next, Fingers), and the notes heard are dropped. This runs while a take records, so the player sees each note land on the neck in time with the riff; when `clock` reads null (the tool and the click stopped) the notes heard come back.
 
 How it reads: `ui/NeckCvView.tsx` draws; `client/cv.ts` loads OpenCV.js (the
@@ -90,6 +98,8 @@ How it reads: `ui/NeckCvView.tsx` draws; `client/cv.ts` loads OpenCV.js (the
   covers 1, 5, 8 and 12 were found (3 was lost to glare) and all four put the low E on the far edge from the markers.
 - A frame bigger than 1280 on its long side (Continuity Camera sends 1920 wide, whatever is asked) is read scaled down to it:
   the reader's sizes in px are tuned for that, and it reads faster.
+- The status line gives how many frames were read in the last second and the last frame's time in OpenCV and in the hand
+  model (both run in the drawing loop, so a slow read slows the drawing too).
 - About 55 to 70 ms a frame at 1280 × 720, so it reads about 15 frames a second; the wires are eased between reads and kept
   half a second once the markers are gone.
 
@@ -191,7 +201,7 @@ Settings are kept in this browser under `musickit.neckFx`, shared by both pages.
 | `model/cvFx.ts` | Pure. The OpenCV reader's settings, which frets are numbered, Neck fire's heat and flicker, Pick pulse's notes on screen and their chord; the chord layers: the chords sounding at a time, the notes coming next, a note's name or degree, the outline round a chord's places. |
 | `client/hands.ts` | Browser. MediaPipe's Hand Landmarker, loaded once for both readers. |
 | `ui/NeckCvView.tsx` | React. The OpenCV reader's canvas over a video: wires, numbers, strings, notes under fingers, Neck fire, Pick pulse; on a take, Chord shapes, Coming next and Fingers. |
-| `ui/CvControls.tsx` | React. Fret numbers, Strings, Notes under fingers, Neck fire and its Strength, Pick pulse, Chord shapes, Fingers, Coming next and Labels; `useCv` keeps them. |
+| `ui/CvControls.tsx` | React. Fret numbers, Strings, Notes under fingers, Neck fire and its Strength, Pick pulse, Chord shapes, Fingers, Coming next, Labels and What OpenCV sees; `useCv` keeps them. |
 | `client/listen.ts` | Browser. Picks and their notes from a stream's sound, and how loud it is. |
 | `ui/NeckView.tsx` | React. The canvas over a video: reads markers and hands each new frame, draws every animation frame. |
 | `ui/FxControls.tsx` | React. Markers, Buttons, Covering, Effects (the mood effects with Strength and Beat, and Hide markers) and Test effects; `useFx` keeps them (and the layout). |

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { matchRuns, readCovers, tint } from "./cvCovers";
+import { matchRuns, readCovers, tint, tintPicture } from "./cvCovers";
 import { STRIP_HALF, wireMm, type Carry, type Strip } from "./cvFrets";
 import { COVER_BANDS, LAYOUTS, MARKER_MM, OFF_BOARD, STICKER_HEX, bandsFromLowE, buttonsOf, layoutOf, markersOf, type Cover } from "./layouts";
 import { A3_BUTTONS, A3_MARKERS, DEFAULT_FX, readFx } from "./fx";
@@ -87,4 +87,11 @@ test("with no cover in view nothing is read", () => {
   const { st, rgba, carry, wireCols } = paint([], "top");
   const read = readCovers(st, rgba, carry, wireCols, covers);
   assert.deepEqual(read, { seen: [], lowE: null, anchors: [] });
+});
+
+test("tintPicture draws cover colours bright and the rest dim grey", () => {
+  const out = tintPicture([255, 0, 255, 255, 0, 255, 255, 255, 120, 120, 120, 255], new Uint8ClampedArray(12));
+  assert.deepEqual([...out.slice(0, 4)], [255, 40, 220, 255]);
+  assert.deepEqual([...out.slice(4, 8)], [40, 230, 255, 255]);
+  assert.deepEqual([...out.slice(8, 12)], [42, 42, 42, 255]);
 });

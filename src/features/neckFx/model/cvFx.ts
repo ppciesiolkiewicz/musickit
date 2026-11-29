@@ -14,6 +14,12 @@ export const DOT_FRETS = [3, 5, 7, 9, 12, 15, 17, 19, 21];
 /** The fret spaces numbered for a setting. */
 export const numbered = (n: Numbers): number[] => (n === "off" ? [] : n === "dots" ? DOT_FRETS : Array.from({ length: 22 }, (_, i) => i + 1));
 
+/** What OpenCV sees, drawn for checking the reader: off, the black-and-white picture the marker search looks in (the whole
+ * frame), or the straightened board (the strip) as grey, as its up-down edges (the wires) or as the covers' colours. */
+export const SEES = ["off", "markers", "strip", "edges", "colours"] as const;
+export type See = (typeof SEES)[number];
+export const SEE_WORDS: Record<See, string> = { off: "Off", markers: "Marker search", strip: "Straightened board", edges: "Wire edges", colours: "Cover colours" };
+
 export interface CvSettings {
   /** which fret spaces get their number above and below the board */
   numbers: Numbers;
@@ -35,8 +41,10 @@ export interface CvSettings {
   next: boolean;
   /** note names, or degrees in the key */
   labels: "name" | "degree";
+  /** what OpenCV sees, drawn for checking the reader */
+  see: See;
 }
-export const DEFAULT_CV: CvSettings = { numbers: "dots", strings: true, notes: true, fire: true, fireStrength: 1, pulse: true, chords: true, fingers: false, next: true, labels: "name" };
+export const DEFAULT_CV: CvSettings = { numbers: "dots", strings: true, notes: true, fire: true, fireStrength: 1, pulse: true, chords: true, fingers: false, next: true, labels: "name", see: "off" };
 
 /** Settings read back from storage: anything unreadable falls back to the default. */
 export function readCv(v: unknown): CvSettings {
@@ -51,6 +59,7 @@ export function readCv(v: unknown): CvSettings {
     chords: flag(o.chords, DEFAULT_CV.chords),
     fingers: flag(o.fingers, DEFAULT_CV.fingers),
     next: flag(o.next, DEFAULT_CV.next),
+    see: SEES.includes(o.see as See) ? (o.see as See) : DEFAULT_CV.see,
     labels: o.labels === "name" || o.labels === "degree" ? o.labels : DEFAULT_CV.labels,
     fireStrength: typeof o.fireStrength === "number" && Number.isFinite(o.fireStrength) ? Math.min(AMOUNT_MAX, Math.max(0, o.fireStrength)) : DEFAULT_CV.fireStrength,
   };

@@ -1,5 +1,6 @@
 import { axisOf, keepMarkers, meet, readStrip, stringsOf, stripOf, toFrame, withAnchors, STRIP_HALF, type BoardMarker, type Carry, type Neck, type Seen } from "../model/cvFrets";
-import { readCovers } from "../model/cvCovers";
+import { readCovers, tintPicture } from "../model/cvCovers";
+import type { See } from "../model/cvFx";
 import type { Cover } from "../model/layouts";
 import type { Pt } from "../model/grid";
 
@@ -39,8 +40,17 @@ function loadCv(): Promise<{ cv: Cv }> {
 
 /** A frame read: the markers seen (and which were followed, not found), the fret covers seen (their frets), and the neck: its
  * wires and strings. */
-export interface CvRead { markers: Seen[]; followed: number[]; covers: number[]; neck: Neck | null; ms: number }
-export interface CvReader { read(img: ImageData, board: BoardMarker[], covers?: Cover[]): CvRead; close(): void }
+export interface CvRead { markers: Seen[]; followed: number[]; covers: number[]; neck: Neck | null; ms: number; view: CvView | null }
+/** What OpenCV sees, when asked: a picture the size of the frame read, or of the strip (the straightened board), with the
+ * board's edges found in it (strip rows at a column: `m·c + q`). */
+export interface CvView { img: ImageData; at: "frame" | "strip"; edges: [number, number][] }
+export interface CvReader { read(img: ImageData, board: BoardMarker[], covers?: Cover[], see?: See): CvRead; close(): void }
+
+/** The pixels of a one- or four-channel 8-bit Mat as a picture of their own (the Mat is reused frame to frame). */
+function pictureOf(cv: Cv, m: Cv, tmp: Cv): ImageData {
+  if (m.channels() === 1) { cv.cvtColor(m, tmp, cv.COLOR_GRAY2RGBA); m = tmp; }
+  return new ImageData(new Uint8ClampedArray(m.data), m.cols, m.rows);
+}
 
 export async function loadCvReader(): Promise<CvReader> {
   const { cv } = await loadCv();
@@ -56,6 +66,7 @@ export async function loadCvReader(): Promise<CvReader> {
   const rgba = new cv.Mat(), gray = new cv.Mat(), prev = new cv.Mat(), med = new cv.Mat(), ids = new cv.Mat();
   const corners = new cv.MatVector(), rejected = new cv.MatVector();
   const strip = new cv.Mat(), stripRgba = new cv.Mat(), blur = new cv.Mat(), blurF = new cv.Mat(), gy = new cv.Mat(), valid = new cv.Mat();
+  const shown = new cv.Mat(), shownRgba = new cv.Mat();
   const kernel = cv.Mat.ones(9, 9, cv.CV_8U);
   const crit = new cv.TermCriteria(cv.TERM_CRITERIA_EPS | cv.TERM_CRITERIA_COUNT, 30, 0.01);
   let last = new Map<number, { corners: Pt[]; age: number }>();
@@ -78,7 +89,7 @@ export async function loadCvReader(): Promise<CvReader> {
   };
 
   return {
-    read(img, board, covers = []) {
+    read(img, board, covers = [], see = "off") {
       const t0 = performance.now();
       const fresh = cv.matFromImageData(img);
       fresh.copyTo(rgba); fresh.delete();
@@ -86,6 +97,12 @@ export async function loadCvReader(): Promise<CvReader> {
       // the median blur wipes the strings off the markers
       cv.medianBlur(gray, med, 5);
       det.detectMarkers(med, corners, ids, rejected);
+      let view: CvView | null = null;
+      // the detector thresholds at several window sizes; the middle one shows what it looks in
+      if (see === "markers") {
+        cv.adaptiveThreshold(med, shown, 255, cv.ADAPTIVE_THRESH_MEAN_C, cv.THRESH_BINARY, 15, 7);
+        view = { img: pictureOf(cv, shown, shownRgba), at: "frame", edges: [] };
+      }
       const raw: Seen[] = [];
       for (let i = 0; i < ids.rows; i++) {
         const one = corners.get(i), c = one.data32F;
@@ -127,8 +144,11 @@ export async function loadCvReader(): Promise<CvReader> {
         // say which edge the low E string is on
         let lowE: "top" | "bottom" | null = null;
         const coverCols: [number, number][] = [];
-        if (read && covers.length) {
+        if ((read && covers.length) || see === "colours") {
           cv.warpAffine(rgba, stripRgba, M, size, cv.INTER_LINEAR | cv.WARP_INVERSE_MAP, cv.BORDER_CONSTANT, new cv.Scalar());
+          if (see === "colours") view = { img: new ImageData(tintPicture(stripRgba.data as Uint8Array, new Uint8ClampedArray(stripRgba.data.length)), st.len, 2 * STRIP_HALF), at: "strip", edges: [] };
+        }
+        if (read && covers.length) {
           const rgb = stripRgba.data as Uint8Array, colsOf = (w: { top: Pt; bottom: Pt }[]) => w.map((x) => (x.top.x + x.bottom.x) / 2);
           let found = readCovers(st, rgb, carry, colsOf(read), covers);
           if (found.anchors.length >= 2) {
@@ -139,6 +159,14 @@ export async function loadCvReader(): Promise<CvReader> {
           for (const c of found.seen) { coverCols.push([c.from, c.to]); coverFrets.push(c.fret); }
         }
         M.delete();
+        if (see === "strip") view = { img: pictureOf(cv, strip, shownRgba), at: "strip", edges: [] };
+        if (see === "edges") {
+          // scaled so the edges stronger than 98% of a sample are white
+          const mags = Float32Array.from({ length: Math.ceil(g.length / 16) }, (_, i) => Math.abs(g[16 * i])).sort(), peak = mags[Math.floor(mags.length * 0.98)] || 1;
+          cv.convertScaleAbs(gy, shown, 255 / peak);
+          view = { img: pictureOf(cv, shown, shownRgba), at: "strip", edges: [] };
+        }
+        if (view?.at === "strip" && read && carry.top && carry.bottom) view.edges = [carry.top, carry.bottom];
         if (read) {
           const nearMark = (c: number) => ax.marks.some((m) => Math.abs(c + st.start - m.s) < m.half + 4) || coverCols.some(([a, b]) => c >= a - 3 && c <= b + 3);
           const lines = stringsOf(st, strip.data as Uint8Array, read, carry, nearMark);
@@ -154,10 +182,10 @@ export async function loadCvReader(): Promise<CvReader> {
           neck = { wires: read.map((w) => ({ top: toFrame(st, w.top), bottom: toFrame(st, w.bottom) })), strings };
         }
       }
-      return { markers, followed, covers: coverFrets, neck, ms: performance.now() - t0 };
+      return { markers, followed, covers: coverFrets, neck, ms: performance.now() - t0, view };
     },
     close() {
-      for (const m of [rgba, gray, prev, med, ids, corners, rejected, strip, stripRgba, blur, blurF, gy, valid, kernel, det, p]) m.delete();
+      for (const m of [rgba, gray, prev, med, ids, corners, rejected, strip, stripRgba, blur, blurF, gy, valid, shown, shownRgba, kernel, det, p]) m.delete();
     },
   };
 }
