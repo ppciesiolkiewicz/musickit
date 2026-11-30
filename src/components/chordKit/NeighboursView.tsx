@@ -10,6 +10,7 @@ import { OPEN_MIDI } from "@/lib/chordKit/shapeTools";
 import { strumShape, strum } from "@/lib/chordKit/playback";
 import { DEFAULT_KEY_PC } from "@/features/theory/theory";
 import { Chip, ChipRow, Info } from "@/components/ui";
+import { Tier } from "@/features/guide/Tier";
 
 const KEYS = ["C", "D♭", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"];
 const COLOUR: Record<string, string> = { I: "#f8fafc", IV: "#38bdf8", V: "#f59e0b", ii: "#a78bfa", vi: "#34d399", iii: "#f472b6" };
@@ -42,7 +43,7 @@ function Bubble({ n, selected, onSelect, onMakeI }: { n: Neighbour; selected: bo
           </div>
         </>
       ) : <span className="py-6 text-xs text-slate-500">off the neck here</span>}
-      {onMakeI && n.box && <button type="button" onClick={onMakeI} className="text-xs text-sky-300 hover:underline">make this I →</button>}
+      {onMakeI && n.box && <Tier min="standard"><button type="button" onClick={onMakeI} className="text-xs text-sky-300 hover:underline">make this I →</button></Tier>}
     </div>
   );
 }
@@ -97,6 +98,8 @@ export default function NeighboursView() {
           <Bubble key={n.roman} n={n} selected={n.roman === selected.roman} onSelect={() => setSel(n.roman)} onMakeI={n.roman === "IV" || n.roman === "V" ? () => makeI(n) : undefined} />
         ))}
       </div>
+      {/* Advanced: the triads of the chord picked, kept while they are listed */}
+      <Tier min="advanced" force={triads}>
       <div className="mt-3">
         <Chip on={triads} onClick={() => setTriads((v) => !v)}>Triads of {selected.name} in this region</Chip>
         {triads && (
@@ -113,6 +116,7 @@ export default function NeighboursView() {
           ) : <p className="mt-2 text-xs text-slate-500">No closed triad of {selected.name} fits inside these frets.</p>
         )}
       </div>
+      </Tier>
       <p className="mt-3 text-sm text-slate-300"><b className="text-slate-100">Try this:</b> play I–IV–V–I in this region, then press → and play it again in the next region. Five regions, one key, and you never jump more than a couple of frets.</p>
     </section>
   );

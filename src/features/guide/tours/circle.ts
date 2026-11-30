@@ -15,7 +15,13 @@ export const CIRCLE_TOUR: TourStep[] = [
   {
     target: "circle-key",
     title: "The key you picked",
-    text: "Its key signature and its chords. Click a chord to hear it, or jump to a nearby key with the buttons below.",
+    text: "Its key signature and its chords. Click a chord to hear it.",
+  },
+  {
+    target: "circle-jumps",
+    title: "Nearby keys",
+    text: "Jump to a nearby key with these buttons.",
+    minLevel: "standard",
   },
   {
     target: "circle-read",

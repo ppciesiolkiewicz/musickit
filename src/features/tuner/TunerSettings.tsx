@@ -76,7 +76,7 @@ function A4Presets({ value, onChange }: { value: number; onChange: (hz: number) 
  */
 export default function TunerSettings({ choice, onChange, compact, trailing, aside, noA4 }: {
   choice: TunerChoice; onChange: (c: TunerChoice) => void; compact?: boolean; trailing?: ReactNode; aside?: ReactNode;
-  /** leaves out the reference pitch group of the full form (the tuner page at Simple) */
+  /** leaves out the reference pitch (A4): the host shows it at the Advanced view, or while it is not 440 Hz */
   noA4?: boolean;
 }) {
   const { instrument, tuning } = resolveChoice(choice);
@@ -101,10 +101,10 @@ export default function TunerSettings({ choice, onChange, compact, trailing, asi
           {tuningSelect}
           {trailing}
         </div>
-        <div className="flex w-full items-center gap-2">
-          {a4}
+        {(!noA4 || !!aside) && <div className="flex w-full items-center gap-2">
+          {!noA4 && a4}
           {aside}
-        </div>
+        </div>}
       </div>
     );
   }

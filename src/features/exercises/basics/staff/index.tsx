@@ -8,7 +8,7 @@ import InputChip from "@/components/InputChip";
 import SingingStaff from "@/components/theory/singing/SingingStaff";
 import { getSharedPiano, wakeAudio } from "@/features/sound";
 import { ToolSettings } from "@/features/settings";
-import { IN_TUNE_CENTS, VOICES, buildLadder, clefFor, hzToMidi, spellName, withNotesUnder } from "@/features/theory/singing";
+import { VOICES, buildLadder, clefFor, hzToMidi, spellName, withNotesUnder } from "@/features/theory/singing";
 import { createSmoother, type Pitch } from "@/features/tuner/pitch";
 import type { ExternalInput } from "@/features/tuner";
 import { labelSemi, noteLabel, staffLabelSystem, type LabelSystem, type SingingLabels } from "@/features/theory/labels";
@@ -125,10 +125,9 @@ export function View({ slug, pc, voice: own, notes, under = false, enable, highl
   }, []);
   const [setting] = useLabelSystem();
   const system = staffLabelSystem(labels, micButton, setting);
-  // the settings are a Standard control; hidden, the accuracy is the default one (the stored setting returns with them)
+  // the settings are a Standard control; hidden, the saved accuracy and labels still hold and only the volume shows
   const settings = useLevelAtLeast("standard");
-  const [storedCents] = useAccuracy();
-  const cents = settings ? storedCents : IN_TUNE_CENTS;
+  const [cents] = useAccuracy();
   const { status } = useMicPitch(micOn && micButton && !external, undefined, onPitch);
   const listening = external ? external.listening : micOn;
   // the host's pitch comes smoothed: drawn as it is
@@ -199,13 +198,13 @@ export function View({ slug, pc, voice: own, notes, under = false, enable, highl
         {status === "denied" && <span>microphone blocked in the browser</span>}
         <span className="ml-auto" />
         {/* labels written into the exercise don't follow the setting, so there is nothing to pick */}
-        {settings && (
+        {settings ? (
           <span data-tour="staff-settings">
             <Hint title="Settings" description="How the notes are named, how close counts as on the note, and the volume.">
               <ToolSettings labels={labels ? undefined : system} omit={micButton ? ["note"] : []} accuracy={micButton} />
             </Hint>
           </span>
-        )}
+        ) : <ToolSettings />}
       </div>
       <div className="flex flex-wrap items-center gap-1.5">
         <Badge>{ladder.title}</Badge>

@@ -9,6 +9,7 @@ import { strum } from "@/lib/chordKit/playback";
 import ChordShapeCarousel from "./ChordShapeCarousel";
 import ChordShapesModal from "./ChordShapesModal";
 import { Chip, Info } from "@/components/ui";
+import { Tier } from "@/features/guide/Tier";
 
 const STACK_LABELS = ["root", "3rd", "5th", "7th", "9th", "11th", "13th"];
 
@@ -31,10 +32,12 @@ export default function ScaleChords({ ctx, className = "" }: { ctx: KeyContext; 
       <section id="chords" className={`metal-panel rounded-2xl border border-slate-800 bg-slate-900/40 p-2.5 ${className}`}>
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <h2 className="text-sm font-medium text-slate-100">Every chord in {ctx.names[0]} {ctx.modeName}</h2>
+          <Tier min="advanced" force={extended}>
           <span className="ml-auto flex flex-wrap items-center gap-1.5">
             <Chip on={extended} onClick={() => setExtended((v) => !v)}>Show 9 · 11 · 13</Chip>
             <Info label="What are 9, 11 and 13?">Keep stacking every other note of the scale above the 7th and you get the 9th, 11th and 13th. They are the same notes as the 2nd, 4th and 6th, one octave up. Jazz and funk chords use them for colour.</Info>
           </span>
+          </Tier>
         </div>
 
         {/* two rows side by side on wide screens, so the shape sits next to its notes instead of across the page */}
@@ -64,9 +67,11 @@ export default function ScaleChords({ ctx, className = "" }: { ctx: KeyContext; 
                       ))}
                     </span>
                   </button>
+                  <Tier min="standard">
                   <span className="flex gap-3 px-3 text-xs">
                     <button type="button" onClick={() => setModalDegree(c.degree)} className="text-sky-300 hover:underline">More ways to play {c.seventhName} on guitar →</button>
                   </span>
+                  </Tier>
                 </div>
                 <ChordShapeCarousel ctx={ctx} degree={c.degree} />
               </li>

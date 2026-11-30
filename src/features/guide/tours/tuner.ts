@@ -1,6 +1,6 @@
 import type { TourStep } from "../tour";
 
-/** The tuner page tour. The reference pitch is Standard only, so Simple skips that step. */
+/** The tuner page tour. The reference pitch is an Advanced control, so Simple and Standard skip that step. */
 export const TUNER_TOUR: TourStep[] = [
   {
     target: "tuner-meter",
@@ -24,6 +24,7 @@ export const TUNER_TOUR: TourStep[] = [
   },
   {
     target: "tuner-a4",
+    minLevel: "advanced",
     title: "Reference pitch",
     text: "Leave A4 at 440 Hz unless you play with others who tune to a different pitch.",
   },

@@ -12,6 +12,7 @@ import {
 import { RICH_SHAPES, STRING_NAMES, STRING_ORDER, STRING_SHORT, rootFretFor } from "@/lib/chordKit/shapeTools";
 import { strumShape, silence } from "@/lib/chordKit/playback";
 import { NumberField, Slider, Chip, ChipRow, Info } from "@/components/ui";
+import { Tier, useLevelAtLeast } from "@/features/guide/Tier";
 
 const DIFF_ORDER = { easy: 0, medium: 1, hard: 2 } as const;
 
@@ -28,7 +29,7 @@ export default function ProgressionsTab({ initialSel = 0, labels = true }: { ini
 
   return (
     <div className="flex flex-col gap-5">
-      {labels && <div className="metal-panel rounded-2xl border border-slate-800 bg-slate-900/40 p-2.5"><LabelsRow /></div>}
+      {labels && <Tier min="standard"><div className="metal-panel rounded-2xl border border-slate-800 bg-slate-900/40 p-2.5"><LabelsRow /></div></Tier>}
       {groups.map((g) => (
         <div key={g.heading + g.idx[0]} className="flex flex-col gap-2">
           <h3 className="text-sm font-medium text-slate-200">{g.heading} <span className="font-normal text-slate-500">· {g.sub}</span></h3>
@@ -70,11 +71,15 @@ export default function ProgressionsTab({ initialSel = 0, labels = true }: { ini
 
 function Detail({ D }: { D: ResolvedProgression }) {
   const [off, setOff] = useState<string[]>(() => D.uniq.filter((u) => !D.loopKeys.has(u.key)).map((u) => u.key));
+  // Standard: which chords are drawn on the necks, kept once the choice differs from the one the progression opens with
+  const showOnNeck = useLevelAtLeast("standard", D.uniq.some((u) => off.includes(u.key) === D.loopKeys.has(u.key)));
   const [focus, setFocus] = useState<number | null>(null);
   const [playingKey, setPlayingKey] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
   const [bpm, setBpm] = useState(80);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Advanced: the tempo typed as a number beside the slider; below it the number is only shown
+  const exactTempo = useLevelAtLeast("advanced");
 
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); silence(); }, []);
 
@@ -129,19 +134,21 @@ function Detail({ D }: { D: ResolvedProgression }) {
         <label className="flex items-center gap-2 text-xs text-slate-400">
           Tempo<Info label="About tempo">Each chord lasts two beats at this speed. Only the main sections play; side trips are skipped. Chords marked ×2 repeat.</Info>
           <Slider min={50} max={140} value={bpm} onChange={(v) => setBpm(v)} aria-label="Tempo" />
-          <span className="flex w-16 items-baseline gap-1 whitespace-nowrap"><NumberField value={bpm} min={50} max={140} onCommit={setBpm} aria-label="Tempo in beats per minute" className="w-9 py-0.5 text-slate-200" />bpm</span>
+          {exactTempo
+            ? <span className="flex w-16 items-baseline gap-1 whitespace-nowrap"><NumberField value={bpm} min={50} max={140} onCommit={setBpm} aria-label="Tempo in beats per minute" className="w-9 py-0.5 text-slate-200" />bpm</span>
+            : <span className="w-16 whitespace-nowrap tabular-nums text-slate-200">{bpm} <span className="text-slate-400">bpm</span></span>}
         </label>
       </div>
 
-      <ChipRow label="Show on neck" info="Choose which chords are drawn in the neck diagrams below. Side-trip chords start off so the pictures stay readable. At least one chord must stay on.">
+      {showOnNeck && <ChipRow label="Show on neck" info="Choose which chords are drawn in the neck diagrams below. Side-trip chords start off so the pictures stay readable. At least one chord must stay on.">
         {D.uniq.map((u, i) => (
           <Chip key={u.key} on={!off.includes(u.key)} onClick={() => toggle(u.key)}>
             <span className="inline-block h-2 w-2 rounded-full" style={{ background: HUES[NECK_HUES[i % 4]].hub }} />
             {u.roman} {u.name}
           </Chip>
         ))}
-      </ChipRow>
-      {D.hasSections && off.length > 0 && <p className="-mt-3 text-xs text-slate-500">Side-trip chords start switched off so the neck diagrams stay clear. Tap them to add them.</p>}
+      </ChipRow>}
+      {showOnNeck && D.hasSections && off.length > 0 && <p className="-mt-3 text-xs text-slate-500">Side-trip chords start switched off so the neck diagrams stay clear. Tap them to add them.</p>}
 
       {D.hasSections && (
         <div>

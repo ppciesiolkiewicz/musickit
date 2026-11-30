@@ -2,7 +2,7 @@ import { parseNotesStore } from "@/features/course/notes";
 import { sanitiseKey } from "@/features/creator/model/key";
 import { isRollCents } from "@/features/exercises/basics/rollAccuracy";
 import { readLevel, readOverrides } from "@/features/guide/levelStorage";
-import type { Level } from "@/features/guide/levels";
+import { isLevel, type Level } from "@/features/guide/levels";
 import { parseBlock } from "@/features/plan/model/config";
 import { fitPlanState, sanitiseState } from "@/features/plan/model/state";
 
@@ -34,6 +34,10 @@ export interface Records {
 export interface About {
   level: Level;
   levelPages: Record<string, Level>;
+  /** the player picked the view by hand, so the plan's answers no longer move it */
+  levelPicked: boolean;
+  /** the highest view the app has offered after practice days, taken or not; null when none */
+  levelOffered: Level | null;
 }
 
 const obj = (v: unknown): Record<string, unknown> => (typeof v === "object" && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
@@ -62,6 +66,8 @@ export function parseDoc(kind: DocKind, raw: unknown): unknown {
       return {
         level: readLevel(typeof a.level === "string" ? a.level : null),
         levelPages: readOverrides(JSON.stringify(obj(a.levelPages))),
+        levelPicked: a.levelPicked === true,
+        levelOffered: isLevel(a.levelOffered) ? a.levelOffered : null,
       } satisfies About;
     }
   }

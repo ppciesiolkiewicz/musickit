@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { DEFAULT_DRONE, DRONE_MAX_OCTAVE, DRONE_MAX_RATE, DRONE_MIN_OCTAVE, DRONE_MIN_RATE, FILTERS, MOD_TARGETS, NOTE_NAMES, WAVES, droneCutoff, droneName, type DroneParams } from "./drone";
 import DroneScope from "./DroneScope";
 import { Select, hueAt, hueClass, type Hue } from "@/components/ui";
+import { useLevelAtLeast } from "@/features/guide/Tier";
 const ibtn = "grid h-8 min-w-8 place-items-center rounded-lg border border-slate-700 bg-slate-900 px-1.5 text-xs text-slate-200 transition hover:border-slate-500 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400";
 const on = "!border-sky-400 !bg-sky-500/20 !text-sky-100";
 
@@ -39,6 +40,11 @@ const MOD_NAMES: Record<(typeof MOD_TARGETS)[number], string> = { off: "Off", fi
 const RATE_SPAN = Math.log(DRONE_MAX_RATE / DRONE_MIN_RATE);
 const rateToSlider = (r: number) => Math.log(r / DRONE_MIN_RATE) / RATE_SPAN;
 const sliderToRate = (v: number) => Math.round(DRONE_MIN_RATE * Math.exp(v * RATE_SPAN) * 100) / 100;
+
+/** the settings each view level adds, to keep a group in view while one of its settings is not the default */
+const TIMBRE_KEYS = ["wave", "sub", "fifth", "upper", "detune"] as const;
+const SHAPE_KEYS = ["filter", "tone", "resonance", "mod", "modWave", "modRate", "modDepth"] as const;
+const changed = (p: DroneParams, keys: readonly (keyof DroneParams)[]) => keys.some((k) => p[k] !== DEFAULT_DRONE[k]);
 
 const isDefault = (p: DroneParams) => (Object.keys(DEFAULT_DRONE) as (keyof DroneParams)[]).every((k) => p[k] === DEFAULT_DRONE[k]);
 
@@ -81,8 +87,12 @@ function Head({ title, dot, children }: { title: string; dot: string; children?:
  * It owns no audio and has no play button: the host starts and stops the drone (the page with its own button in `header`, the looper
  * from the stage circle). `header` sits on the first row, Reset at its end. `playing` makes the pictures move; `analyser` adds the
  * live wave. The layout follows the width it is given (container queries), so a narrow looper window stacks the sections.
+ * By view: Simple has the note, the octave and the volume; Standard adds the waveform and the other Sound sliders; Advanced the
+ * Filter and Modulation. A group stays in view while one of its settings is not the default (Reset puts them all back).
  */
 export default function DroneControls({ value, onChange, playing = false, analyser = null, header }: { value: DroneParams; onChange: (patch: Partial<DroneParams>) => void; playing?: boolean; analyser?: AnalyserNode | null; header?: ReactNode }) {
+  const timbre = useLevelAtLeast("standard", changed(value, TIMBRE_KEYS));
+  const shape = useLevelAtLeast("advanced", changed(value, SHAPE_KEYS));
   return (
     <div className="@container flex min-w-0 flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
@@ -92,7 +102,7 @@ export default function DroneControls({ value, onChange, playing = false, analys
 
       <section className={`${card} ${NOTE_CARD[noteHue(value.root)]}`}>
         <Head title="Note" dot={NOTE_DOT[noteHue(value.root)]}>
-          <Select value={value.wave} onChange={(wave) => onChange({ wave })} aria-label="Waveform" options={WAVES.map((w) => ({ value: w, label: waveName(w) }))} />
+          {timbre && <Select value={value.wave} onChange={(wave) => onChange({ wave })} aria-label="Waveform" options={WAVES.map((w) => ({ value: w, label: waveName(w) }))} />}
         </Head>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <div role="group" aria-label="Note" className="grid grid-cols-6 gap-1 @lg:grid-cols-12">
@@ -109,12 +119,12 @@ export default function DroneControls({ value, onChange, playing = false, analys
         <DroneScope value={value} playing={playing} analyser={analyser} hue={noteHue(value.root)} />
       </section>
 
-      <div className="grid gap-3 @xl:grid-cols-2">
+      <div className={`grid gap-3 ${shape ? "@xl:grid-cols-2" : ""}`}>
         <section className={`${card} ${GROUP.sound.card}`}>
           <Head title="Sound" dot={GROUP.sound.dot} />
-          <Sliders value={value} onChange={onChange} items={SOUND} accent={GROUP.sound.accent} />
+          <Sliders value={value} onChange={onChange} items={timbre ? SOUND : SOUND.slice(0, 1)} accent={GROUP.sound.accent} />
         </section>
-        <div className="flex min-w-0 flex-col gap-3">
+        {shape && <div className="flex min-w-0 flex-col gap-3">
           <section className={`${card} ${GROUP.filter.card}`}>
             <Head title="Filter" dot={GROUP.filter.dot}>
               <Select value={value.filter} onChange={(filter) => onChange({ filter })} aria-label="Filter type" options={FILTERS.map((f) => ({ value: f, label: FILTER_NAMES[f] }))} />
@@ -139,7 +149,7 @@ export default function DroneControls({ value, onChange, playing = false, analys
               <Sliders value={value} onChange={onChange} items={[{ key: "modDepth", label: "Depth", max: 1, step: 0.01 }]} accent={GROUP.mod.accent} />
             </fieldset>
           </section>
-        </div>
+        </div>}
       </div>
     </div>
   );

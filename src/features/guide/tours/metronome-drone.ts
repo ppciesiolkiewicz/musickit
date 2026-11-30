@@ -1,6 +1,6 @@
 import type { TourStep } from "../tour";
 
-/** The metronome and drone page tour. */
+/** The metronome and drone page tour. The loops card is a Standard control, so Simple skips its step. */
 export const METRONOME_DRONE_TOUR: TourStep[] = [
   {
     target: "jam-all",
@@ -24,6 +24,7 @@ export const METRONOME_DRONE_TOUR: TourStep[] = [
   },
   {
     target: "jam-loops",
+    minLevel: "standard",
     title: "Loops",
     text: "Record a few bars of your own playing and it plays round with the rest.",
   },

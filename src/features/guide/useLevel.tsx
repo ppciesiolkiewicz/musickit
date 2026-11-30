@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useContext, useSyncExternalStore } from "react";
-import { DEFAULT_LEVEL, effectiveLevel, resolveLevel, stepDown, stepUp, type Level } from "./levels";
+import { DEFAULT_LEVEL, effectiveLevel, higher, levelAfterAnswers, resolveLevel, stepDown, stepUp, type Level, type Skill } from "./levels";
 import { userDoc } from "@/features/userData/client/useUserDoc";
 import { LevelPinContext, PageIdContext } from "./pageContext";
 
@@ -12,8 +12,22 @@ import { LevelPinContext, PageIdContext } from "./pageContext";
  */
 const about = userDoc("about");
 
+/** The player's own pick: it holds on every page, and the plan's answers no longer move it. */
 function setGlobalLevel(l: Level) {
-  about.update((a) => ({ ...a, level: l, levelPages: {} }));
+  about.update((a) => ({ ...a, level: l, levelPages: {}, levelPicked: true }));
+}
+
+/** The plan's answers were saved: the view rises to the player's strongest area, unless they picked one by hand. */
+export function raiseLevelForSkills(skills: Skill[]) {
+  about.update((a) => {
+    const level = levelAfterAnswers(a.level, a.levelPicked, skills);
+    return level === a.level ? a : { ...a, level, levelPages: {} };
+  });
+}
+
+/** A view was offered (taken or not): it is not offered again. */
+export function markLevelOffered(l: Level) {
+  about.update((a) => ({ ...a, levelOffered: a.levelOffered ? higher(a.levelOffered, l) : l }));
 }
 
 function setOverride(pageId: string, l: Level) {
@@ -25,6 +39,18 @@ const getGlobal = () => about.get().level;
 const getServerGlobal = () => DEFAULT_LEVEL;
 const getOverrides = () => about.get().levelPages;
 const getServerOverrides = (): Record<string, Level> => EMPTY;
+const getOffered = () => about.get().levelOffered;
+const getServerOffered = (): Level | null => null;
+const getLoaded = () => about.loaded();
+const getServerLoaded = () => false;
+
+/** The global view with what the offer needs: the highest view already offered, and whether the stored view has loaded. */
+export function useLevelOffer(): { global: Level; offered: Level | null; loaded: boolean } {
+  const global = useSyncExternalStore(about.subscribe, getGlobal, getServerGlobal);
+  const offered = useSyncExternalStore(about.subscribe, getOffered, getServerOffered);
+  const loaded = useSyncExternalStore(about.subscribe, getLoaded, getServerLoaded);
+  return { global, offered, loaded };
+}
 const EMPTY: Record<string, Level> = {};
 
 /**

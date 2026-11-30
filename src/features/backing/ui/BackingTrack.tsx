@@ -5,6 +5,7 @@ import { Scale } from "@tonaljs/tonal";
 import Icon, { type IconName } from "@/components/Icon";
 import { useAudioFocus } from "@/features/sound";
 import { useSpaceKey } from "@/components/practice/toolKeys";
+import { useLevelAtLeast } from "@/features/guide/Tier";
 import { Button, Field, HUE_TONES, KeyCap, NumberField, Select, Slider, type Hue, type SelectGroup } from "@/components/ui";
 import type { Band, BandSnapshot } from "../audio/band";
 import type { Part } from "../model/arrange";
@@ -92,7 +93,7 @@ export function useBandPosition(band: Band, playing: boolean) {
  */
 export default function BackingTrack() {
   const { band, snap } = useBand();
-  return <BackingPlayer band={band} snap={snap} />;
+  return <BackingPlayer band={band} snap={snap} tiered />;
 }
 
 /**
@@ -101,10 +102,13 @@ export default function BackingTrack() {
  * `group` when an exercise step started it. Space plays and stops (`useSpaceKey`: the player on screen takes it when a page has several). `scale`: the
  * key and its scale's notes under the chords (the page shows them; a plan exercise says what to play in its own text).
  * `parts`: the mixer rows shown, each "on" or "off" (the student mutes and unmutes it) or "always" (no mute button); a part
- * left out has no row and the host keeps it muted. Absent: every part, all switchable.
+ * left out has no row and the host keeps it muted. Absent: every part, all switchable. `tiered` (the page): the mixer is a
+ * Standard control, in view below that only while a part is muted, so it can be unmuted; a host that sets the band up itself
+ * (a plan's tool, whose text may name the mixer) always shows it.
  */
-export function BackingPlayer({ band, snap, group, scale: showScale = true, parts }: { band: Band; snap: BandSnapshot; group?: string; scale?: boolean; parts?: Partial<Record<Part, "on" | "off" | "always">> }) {
+export function BackingPlayer({ band, snap, group, scale: showScale = true, parts, tiered = false }: { band: Band; snap: BandSnapshot; group?: string; scale?: boolean; parts?: Partial<Record<Part, "on" | "off" | "always">>; tiered?: boolean }) {
   const { settings, playing, arrangement } = snap;
+  const showMixer = useLevelAtLeast("standard", !tiered || Object.values(settings.levels).some((l) => l.muted));
   const focus = useAudioFocus(playing, () => band.stop(), group);
   const style = findStyle(settings.style);
   const pos = useBandPosition(band, playing);
@@ -184,7 +188,7 @@ export function BackingPlayer({ band, snap, group, scale: showScale = true, part
         </div>}
       </section>
 
-      <BandMixer band={band} settings={settings} parts={parts} />
+      {showMixer && <BandMixer band={band} settings={settings} parts={parts} />}
     </div>
   );
 }

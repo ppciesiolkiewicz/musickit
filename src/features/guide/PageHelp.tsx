@@ -23,7 +23,7 @@ export function TourIcon({ size = 12 }: { size?: number }) {
 
 /**
  * The page's help cluster for the title row: the tour button (wobbling until it is first clicked) and the hints "?"
- * (which shows only inside a HintProvider). The Simple / Standard switch lives in the theme picker. With `nudge`, a note
+ * (which shows only inside a HintProvider). The View switch is its own component (`ViewSwitch`). With `nudge`, a note
  * beside the button points at it too, until the button is first pressed.
  */
 export default function PageHelp({ pageId, tour = [], nudge = false }: { pageId: string; tour?: TourStep[]; nudge?: boolean }) {

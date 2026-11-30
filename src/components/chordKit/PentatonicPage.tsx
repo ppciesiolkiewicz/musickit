@@ -19,6 +19,7 @@ import { extraCells, pentatonicPositions, type ExtraNote } from "@/lib/chordKit/
 import { generateMelody, melodyTiming } from "@/lib/chordKit/melody";
 import { scaleHref } from "@/features/theory/keySlug";
 import { Info } from "@/components/ui";
+import { Tier, useLevelAtLeast } from "@/features/guide/Tier";
 
 /** The pentatonic one octave up from the root nearest middle C and back, one MIDI note per step. */
 export function pentatonicLineMidi(p: PentatonicContext): number[] {
@@ -112,11 +113,13 @@ export default function PentatonicPage({ slug, initialKey, syncUrl = true }: { s
   const hovers = p.tones.map((t) => hoverLabel(system, { name: t.name, semi: t.semis, degreeText: t.label }));
 
   const [pocket, onPocket] = usePocketStatus();
+  // the play-along tools are a Standard part of the page; they stay while one of them plays or the mic listens
+  const showPocket = useLevelAtLeast("standard", !!pocket && (pocket.playing.length > 0 || pocket.heard));
   return (
     <HeardNoteProvider>
-    <SettingsPanel side={syncUrl} name={keyAndScaleName(tonicPc, syncUrl ? slug : undefined)} summary={<ScaleFacts pocket={pocket} />}
-      settings={<SettingsSection title="Settings" first><KeyRow tonicPc={tonicPc} onTonic={setTonicPc} scale={syncUrl ? { slug } : undefined} /><LabelsRow /></SettingsSection>}
-      tools={<PocketSection keyPc={tonicPc} side={syncUrl} onStatus={onPocket} lines={<InputSection />} />}>
+    <SettingsPanel side={syncUrl} name={keyAndScaleName(tonicPc, syncUrl ? slug : undefined)} summary={<ScaleFacts pocket={showPocket ? pocket : null} />}
+      settings={<SettingsSection title="Settings" first><KeyRow tonicPc={tonicPc} onTonic={setTonicPc} scale={syncUrl ? { slug } : undefined} /><Tier min="standard"><LabelsRow /></Tier></SettingsSection>}
+      tools={showPocket ? <PocketSection keyPc={tonicPc} side={syncUrl} onStatus={onPocket} lines={<InputSection />} /> : undefined}>
       <ColourKey>
         Colour shows the job a note does in the key, not how high it is. A pentatonic keeps the numbers of the seven-note scale it is cut from, so its 5th is the blue 5th even though it is the 4th note it plays. The 1st degree (home) is white, the 3rd amber, the 5th blue and the 7th rose; the 2nd, 4th and 6th are teal, lime and violet. A flattened or raised note keeps the colour of its degree.
       </ColourKey>
@@ -143,7 +146,7 @@ export default function PentatonicPage({ slug, initialKey, syncUrl = true }: { s
               );
             })}
             <button type="button" onClick={playScale} aria-pressed={playing} className="cursor-pointer ml-2 rounded-full border border-emerald-500 bg-emerald-500/15 px-3 py-1 text-xs text-emerald-100 hover:bg-emerald-500/25">{playing ? "■ Stop" : "▶ Play scale"}</button>
-            <TuneButton onPlay={playTune} title="A short tune made from this scale, new every time" className="rounded-full border border-emerald-500 bg-emerald-500/15 px-3 py-1 text-xs text-emerald-100 hover:bg-emerald-500/25" />
+            <Tier min="standard"><TuneButton onPlay={playTune} title="A short tune made from this scale, new every time" className="rounded-full border border-emerald-500 bg-emerald-500/15 px-3 py-1 text-xs text-emerald-100 hover:bg-emerald-500/25" /></Tier>
           </div>
           <KeySignature ctx={host} />
           <p className="text-xs text-slate-400">

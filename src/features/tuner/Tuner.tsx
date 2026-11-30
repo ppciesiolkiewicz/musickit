@@ -36,14 +36,13 @@ export interface ExternalInput {
  */
 export default function Tuner({ external, guide = false }: {
   external?: ExternalInput;
-  /** on the tuner page: the setup is the page's settings panel; the reference pitch is a Standard control, and while it is hidden the tuner reads at A4 = 440 Hz */
+  /** on the tuner page: the setup is the page's settings panel, and the reference pitch is an Advanced control there (in view below that only while it is not 440 Hz, so it can be put back) */
   guide?: boolean;
 } = {}) {
   const [status, setStatus] = useState<MicStatus>("off");
   const [error, setError] = useState<string | null>(null);
-  const [saved, setChoice] = useTunerChoice(STORE, fromQuery);
-  const showA4 = useLevelAtLeast("standard", !guide);
-  const choice = showA4 ? saved : { ...saved, a4: DEFAULT_CHOICE.a4 };
+  const [choice, setChoice] = useTunerChoice(STORE, fromQuery);
+  const showA4 = useLevelAtLeast("advanced", !guide || choice.a4 !== DEFAULT_CHOICE.a4);
   const inputId = useSyncExternalStore(subscribeDeviceChoice, readDeviceChoice, serverDeviceChoice).input?.id ?? "";
   const mic = useRef<TunerInput | null>(null);
   // a press while the permission prompt is open: the newest wins
@@ -141,8 +140,7 @@ export default function Tuner({ external, guide = false }: {
       </section>
   );
   const setup = <>
-    {/* hidden, a change keeps the saved A4 for when it shows again */}
-    <TunerSettings choice={choice} onChange={(c) => setChoice(showA4 ? c : { ...c, a4: saved.a4 })} noA4={!showA4} />
+    <TunerSettings choice={choice} onChange={setChoice} noA4={!showA4} />
     {!external && <div data-tour="tuner-input" className="flex flex-col items-start gap-1.5">
       <span className={label}>Input</span>
       <InputChip quiet status={status} mic={{ on: running, onToggle: running ? stop : () => void start() }} />

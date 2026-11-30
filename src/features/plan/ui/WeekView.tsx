@@ -1,5 +1,6 @@
 "use client";
 
+import { useLevelAtLeast } from "@/features/guide/Tier";
 import { dayPages, pageOf, sectionStarts } from "../model/sections";
 import { shownTitle } from "../model/moves";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
@@ -210,12 +211,14 @@ export function DayPanel({ plan, day, heading, timerLabel, autoStart, onRate, ra
     return JSON.stringify(kept[i]) === JSON.stringify(asks) && was.ids === ids ? was : { ids, asks: { ...kept, [i]: asks } };
   }), [ids]);
   const videos = useDayVideos(d.exercises, drawn);
+  // changing the day's exercises is for a player who knows the tools: the Advanced view
+  const canEdit = useLevelAtLeast("advanced");
   return (
     <>
       <div data-tour={readOnly ? undefined : "plan-day"} className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         {heading}
         <span className="text-xs text-slate-400">{d.exercises.length} exercises · {total} min</span>
-        {onEdit && !editing && (
+        {onEdit && !editing && canEdit && (
           <button type="button" disabled={editLocked} onClick={() => {
             // the timer is put away: it neither starts again by itself nor keeps the seconds of the old order when it comes back
             setAuto(false);

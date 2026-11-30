@@ -19,6 +19,7 @@ import InstrumentEdit from "./InstrumentEdit";
 import { useFold } from "./fold";
 import { CONTROLLER_ICON, generatorDetail, type Inst } from "./instrumentView";
 import { Slider, Modal, btnBaseSm as btn, btnSm as btnPlain, ibtn, sbtn, Select } from "@/components/ui";
+import { useLevelAtLeast } from "@/features/guide/Tier";
 
 /** The key of a channel choice in a select or radio group. */
 const chKey = (mode: InputMode, pair: number) => `${mode}:${pair}`;
@@ -310,11 +311,14 @@ function Accordion({ title, icon, open, onToggle, grow = false, children }: { ti
 export default function Mixer({ engine, snap, openSeqs, onToggleSequencer, openPianos, onTogglePiano, align = "rows", onAlign, fill = false }: { align?: MixerAlign; onAlign?: (a: MixerAlign) => void; fill?: boolean; engine: LooperEngine; snap: LooperSnapshot; openSeqs: string[]; onToggleSequencer: (id: string) => void; openPianos: string[]; onTogglePiano: (id: string) => void }) {
   const { inputs, devices } = snap;
   const [sections, toggleSection] = useSections();
+  // Simple: the inputs and the master strip. Standard adds the buses; the strip layout switch and the connection picture are Advanced.
+  const standard = useLevelAtLeast("standard");
+  const advanced = useLevelAtLeast("advanced");
   return (
     <section className={`flex flex-col gap-1.5 rounded-xl border border-slate-800 bg-slate-900/40 p-1.5 ${fill ? "h-full overflow-auto" : ""}`} aria-label="Input mixer">
       <div className="flex items-center gap-2">
         <h2 className="flex items-center gap-1.5 px-1 text-sm font-medium text-slate-100"><Icon name="sliders-horizontal" className="text-slate-400" />Mixer</h2>
-        {onAlign && (
+        {onAlign && advanced && (
           <button type="button" className={`${ibtn} ml-auto`} onClick={() => onAlign(align === "rows" ? "columns" : "rows")} title={align === "rows" ? "Strips side by side" : "Strips stacked"} aria-label={align === "rows" ? "Strips side by side" : "Strips stacked"} aria-pressed={align === "columns"}><Icon name={align === "rows" ? "columns-3" : "rows-3"} /></button>
         )}
       </div>
@@ -328,12 +332,16 @@ export default function Mixer({ engine, snap, openSeqs, onToggleSequencer, openP
           ))}
         </ul>
       </Accordion>
-      <Accordion title="Buses and master" icon="plug" open={sections.buses} onToggle={() => toggleSection("buses")}>
-        <Buses engine={engine} snap={snap} />
-      </Accordion>
-      <Accordion title="How it is connected" icon="audio-lines" open={sections.flow} onToggle={() => toggleSection("flow")} grow={fill}>
+      {standard ? (
+        <Accordion title="Buses and master" icon="plug" open={sections.buses} onToggle={() => toggleSection("buses")}>
+          <Buses engine={engine} snap={snap} />
+        </Accordion>
+      ) : (
+        <ul><MasterStrip engine={engine} snap={snap} /></ul>
+      )}
+      {advanced && <Accordion title="How it is connected" icon="audio-lines" open={sections.flow} onToggle={() => toggleSection("flow")} grow={fill}>
         <div className={fill ? "min-h-0 flex-1" : ""}><SignalFlow snap={snap} engine={engine} fill={fill} /></div>
-      </Accordion>
+      </Accordion>}
     </section>
   );
 }
@@ -346,6 +354,12 @@ export function InputStrip({ engine, inp, devices, sequencerOpen, onToggleSequen
   const [editOpen, toggleEdit] = useFold(`in:${inp.id}:instrument`, false);
   const grp = inp.kind === "sequencer" && seq && seq.dest !== "record" ? groups.find((g) => g.id === seq.groupId) : undefined;
   const state = inp.live ? "recording" : inp.muted ? "muted" : "silenced by solo";
+  // By view. Simple: the name, level, gain, play or open its keys, mute, remove, Connect. Standard: the sequencer window, hearing the
+  // input and solo (each in view while it is on) and the effects. Advanced: what an instrument is played with, its sound generator,
+  // the device and its channels.
+  const standard = useLevelAtLeast("standard");
+  const advanced = useLevelAtLeast("advanced");
+  const showEdit = advanced || editOpen;
   return (
     <li data-patch-id={stripPatchId(inp)} style={grp ? { borderLeft: `4px solid ${grp.colour}`, background: `${grp.colour}12` } : undefined} className={`flex flex-col gap-1 rounded-lg border bg-slate-950/50 px-2 py-1.5 ${inp.live ? "border-slate-800" : "border-slate-800/60 opacity-80"}`}>
       <div className="flex flex-wrap items-center gap-1.5">
@@ -358,17 +372,17 @@ export function InputStrip({ engine, inp, devices, sequencerOpen, onToggleSequen
         <Slider min={0} max={MAX_INPUT_GAIN} step={0.01} value={inp.volume} onChange={(v) => engine.do({ type: "input.set", id: inp.id, patch: { volume: v } })} className="w-24" aria-label={`Gain of ${inp.name}`} title={`Gain ${Math.round(inp.volume * 100)}%`} />
         <span className="flex-1" aria-hidden />
         {inp.kind === "sequencer" && seq && <button type="button" className={`${ibtn} ${seq.playing ? "!border-emerald-500/70 !bg-emerald-500/15 !text-emerald-200" : ""}`} aria-pressed={seq.playing} onClick={() => engine.do({ type: "sequencer.playing", id: seq.id, on: !seq.playing })} title={seq.playing ? "Stop on the next beat" : "Start on the next beat"} aria-label={seq.playing ? `Stop ${inp.name}` : `Start ${inp.name}`}><Icon name={seq.playing ? "square" : "play"} fill /></button>}
-        {inp.kind === "sequencer" && <button type="button" className={`${ibtn} ${sequencerOpen ? "!border-sky-400 !text-sky-200" : ""}`} aria-pressed={sequencerOpen} onClick={onToggleSequencer} title={sequencerOpen ? "Close the sequencer" : "Open the sequencer"} aria-label={sequencerOpen ? "Close the sequencer" : "Open the sequencer"}><Icon name="sliders-horizontal" /></button>}
+        {inp.kind === "sequencer" && (standard || sequencerOpen) && <button type="button" className={`${ibtn} ${sequencerOpen ? "!border-sky-400 !text-sky-200" : ""}`} aria-pressed={sequencerOpen} onClick={onToggleSequencer} title={sequencerOpen ? "Close the sequencer" : "Open the sequencer"} aria-label={sequencerOpen ? "Close the sequencer" : "Open the sequencer"}><Icon name="sliders-horizontal" /></button>}
         {inp.kind === "instrument" && <button type="button" className={`${ibtn} ${pianoOpen ? "!border-sky-400 !text-sky-200" : ""}`} aria-pressed={pianoOpen} onClick={onTogglePiano} title={pianoOpen ? `Close ${inp.name}` : `Play ${inp.name}`} aria-label={pianoOpen ? `Close ${inp.name}` : `Play ${inp.name}`}><Icon name="keyboard" /></button>}
-        {inst && <button type="button" className={ibtn} aria-pressed={editOpen} onClick={toggleEdit} title={editOpen ? "Done" : "What you play with"} aria-label={editOpen ? `Done editing ${inp.name}` : `Edit ${inp.name}`}><Icon name="pencil" /></button>}
-        {isDevice && inp.connected && <button type="button" className={`${ibtn} ${inp.monitor ? "!border-sky-400 !text-sky-200" : ""}`} aria-pressed={inp.monitor} onClick={() => engine.do({ type: "input.set", id: inp.id, patch: { monitor: !inp.monitor } })} title="Hear this input while it is recorded" aria-label={`Hear ${inp.name}`}><Icon name="headphones" /></button>}
+        {inst && showEdit && <button type="button" className={ibtn} aria-pressed={editOpen} onClick={toggleEdit} title={editOpen ? "Done" : "What you play with"} aria-label={editOpen ? `Done editing ${inp.name}` : `Edit ${inp.name}`}><Icon name="pencil" /></button>}
+        {isDevice && inp.connected && (standard || inp.monitor) && <button type="button" className={`${ibtn} ${inp.monitor ? "!border-sky-400 !text-sky-200" : ""}`} aria-pressed={inp.monitor} onClick={() => engine.do({ type: "input.set", id: inp.id, patch: { monitor: !inp.monitor } })} title="Hear this input while it is recorded" aria-label={`Hear ${inp.name}`}><Icon name="headphones" /></button>}
         <button type="button" className={`${ibtn} ${inp.muted ? "!border-amber-400 !text-amber-200" : ""}`} aria-pressed={inp.muted} onClick={() => engine.do({ type: "input.set", id: inp.id, patch: { muted: !inp.muted } })} title={inp.muted ? "Unmute" : "Mute"} aria-label={`Mute ${inp.name}`}>M</button>
-        <button type="button" className={`${ibtn} ${inp.solo ? "!border-sky-400 !text-sky-200" : ""}`} aria-pressed={inp.solo} onClick={() => engine.do({ type: "input.set", id: inp.id, patch: { solo: !inp.solo } })} title="Solo" aria-label={`Solo ${inp.name}`}>S</button>
+        {(standard || inp.solo) && <button type="button" className={`${ibtn} ${inp.solo ? "!border-sky-400 !text-sky-200" : ""}`} aria-pressed={inp.solo} onClick={() => engine.do({ type: "input.set", id: inp.id, patch: { solo: !inp.solo } })} title="Solo" aria-label={`Solo ${inp.name}`}>S</button>}
         <button type="button" className={ibtn} onClick={() => (inp.kind === "sequencer" && inp.sourceId ? engine.do({ type: "sequencer.remove", id: inp.sourceId }) : inp.kind === "device" ? engine.do({ type: "input.remove", id: inp.id }) : m.remove(inp.id))} aria-label={`Remove ${inp.name}`} title="Remove this input"><Icon name="x" /></button>
       </div>
       {isDevice && inp.computerMic && inp.muted && <p className="px-1 text-[11px] text-amber-200/80">Computer mic: starts muted so it does not pick up the speakers. Press M to use it (headphones help).</p>}
       {inst && editOpen && <InstrumentEdit engine={engine} inst={inst} />}
-      {inst && (
+      {inst && advanced && (
         <div role="group" aria-label={`Sound generator of ${inp.name}`} className="flex flex-wrap items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-900/60 px-2 py-1">
           <Icon name="audio-lines" size={14} className="shrink-0 text-sky-300" />
           <span className="text-[10px] font-medium uppercase tracking-wide text-slate-400">Sound generator</span>
@@ -385,7 +399,7 @@ export function InputStrip({ engine, inp, devices, sequencerOpen, onToggleSequen
           <button type="button" className={`${btnPlain} ml-auto`} onClick={() => void m.connect(inp.id)} title="The browser will ask for microphone access">Connect</button>
         </div>
       )}
-      {isDevice && inp.connected && (
+      {isDevice && inp.connected && advanced && (
         <div className="grid gap-1.5 sm:grid-cols-[1fr_auto]">
           <Select size="sm" value={inp.deviceId} onChange={(id) => void m.setDevice(inp.id, id)} aria-label="Audio device" options={[{ value: "", label: "System default input" }, ...devices.map((d) => ({ value: d.id, label: d.label }))]} />
           <Select
@@ -398,8 +412,8 @@ export function InputStrip({ engine, inp, devices, sequencerOpen, onToggleSequen
           />
         </div>
       )}
-      <EffectStack effects={inp.effects} onOpen={() => setFxOpen(true)} onBypass={(fx) => engine.do({ type: "fx.bypass", target: { input: inp.id }, id: fx, bypass: !inp.effects.find((e) => e.id === fx)?.bypass })} onMove={(fx, d) => engine.do({ type: "fx.move", target: { input: inp.id }, id: fx, dir: d })} />
-      {fxOpen && (
+      {standard && <EffectStack effects={inp.effects} onOpen={() => setFxOpen(true)} onBypass={(fx) => engine.do({ type: "fx.bypass", target: { input: inp.id }, id: fx, bypass: !inp.effects.find((e) => e.id === fx)?.bypass })} onMove={(fx, d) => engine.do({ type: "fx.move", target: { input: inp.id }, id: fx, dir: d })} />}
+      {fxOpen && standard && (
         <EffectsModal
           title={<span className="flex items-center gap-2"><Icon name={isDevice ? "mic" : "music"} size={16} />{inp.name}: effects</span>}
           effects={inp.effects}
@@ -460,12 +474,14 @@ function MasterFeeds({ snap }: { snap: LooperSnapshot }) {
 
 /** The master bus as one strip: Looping (every group) and whatever is sent to it end here; small blocks show what. */
 export function MasterStrip({ engine, snap }: { engine: LooperEngine; snap: LooperSnapshot }) {
+  // what plays into the master is shown from Standard (Simple has no buses to tell apart)
+  const feeds = useLevelAtLeast("standard");
   return (
   <li data-patch-id="master" className="flex flex-wrap items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-950/60 px-2 py-1.5">
     <Icon name="audio-lines" size={14} className="text-slate-300" />
     <span className="w-32 truncate px-1.5 text-sm font-medium text-slate-100">Master bus</span>
     <MasterControls engine={engine} snap={snap} />
-    <MasterFeeds snap={snap} />
+    {feeds && <MasterFeeds snap={snap} />}
   </li>
   );
 }

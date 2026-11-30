@@ -86,6 +86,8 @@ function Neck({ slug, pc, positions: wanted, placement, cross: crossProp, add, e
   const places = useMemo(() => new Map(positions.map((p) => [p.number, octaves(p)])), [positions]);
   const upper = useMemo(() => [...places.values()].flatMap((all) => all.slice(1)).sort((a, b) => a.from - b.from), [places]);
   const [higher, setHigher] = useState(false);
+  // a Standard control, kept at Simple while it is on, so it can be switched off
+  const canHigher = useLevelAtLeast("standard", higher);
   const [pickedUpper, setPickedUpper] = useState<string[]>([]);
   const framed = useMemo((): ScalePosition[] => path
     ? [path.lower, path.upper]
@@ -187,7 +189,7 @@ function Neck({ slug, pc, positions: wanted, placement, cross: crossProp, add, e
               );
             })}
             {/* the copies higher up sit after a rule, so the five positions keep their places */}
-            {upper.length > 0 && <span aria-hidden className="mx-1 h-12 w-px self-center bg-slate-700" />}
+            {upper.length > 0 && canHigher && <span aria-hidden className="mx-1 h-12 w-px self-center bg-slate-700" />}
             {higher && upper.map((p) => {
               const on = pickedUpper.includes(placeKey(p));
               return (
@@ -203,7 +205,7 @@ function Neck({ slug, pc, positions: wanted, placement, cross: crossProp, add, e
                 </Hint>
               );
             })}
-            {upper.length > 0 && (
+            {upper.length > 0 && canHigher && (
               <Hint title="Higher up the neck" description="Adds the positions that fit again an octave up to this row.">
               <button
                 type="button" data-tour="position-neck-higher" aria-pressed={higher}

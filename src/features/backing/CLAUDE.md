@@ -22,6 +22,6 @@ Drums, bass and chords played from a chord progression (`/theory/backing`). Layo
 - Sound quality: notes are scheduled, never time-stretched; sampled keys go through `scheduleNote` in `@/features/sound`.
 
 ## Imports
-`@/features/sound` (public index), `@/features/instruments/model` (the drum machine), `@/components/ui`, `@/components/Icon`, `@tonaljs/tonal`. Nothing imports the backing feature's internals: use `index.ts`, or `model.ts` from pure code (no audio, no React).
+`@/features/sound` (public index), `@/features/instruments/model` (the drum machine), `@/components/ui`, `@/components/Icon`, `@/features/guide/Tier` (the view level: on the page, `BackingPlayer`'s `tiered`, the mixer is a Standard control; a host that sets the band up itself always shows it), `@tonaljs/tonal`. Nothing imports the backing feature's internals: use `index.ts`, or `model.ts` from pure code (no audio, no React).
 
 Run `npx tsx --test src/features/backing/*/*.test.ts`, `npx tsc --noEmit` and lint before committing.

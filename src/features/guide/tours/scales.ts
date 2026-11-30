@@ -26,5 +26,6 @@ export const SCALES_TOUR: TourStep[] = [
     target: "scales-compare",
     title: "Compare",
     text: "Compare modes: the notes they share and what each one adds.",
+    minLevel: "advanced",
   },
 ];

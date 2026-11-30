@@ -14,8 +14,14 @@ export const TRIADS_TOUR: TourStep[] = [
   },
   {
     target: "scale-criteria",
-    title: "Triad and strings",
-    text: "Pick major, minor or another type, and the sets of three strings to show it on.",
+    title: "Triad",
+    text: "Pick major, minor or another type.",
+  },
+  {
+    target: "triads-strings",
+    title: "Strings",
+    text: "Pick the sets of three strings to show the triad on.",
+    minLevel: "standard",
   },
   {
     target: "triads-essential",

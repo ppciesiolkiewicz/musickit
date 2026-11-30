@@ -6,6 +6,8 @@ import MasterControls from "./MasterOutput";
 import type { LooperEngine, LooperSnapshot } from "@/lib/looper/engine";
 import { getMidiInputs, onMidiDevicesChanged, requestMidiAccess, setMidiInputFilter } from "@/features/sound/keyboard/midi";
 import { Slider, Modal, btn, Select } from "@/components/ui";
+import { useLevelAtLeast } from "@/features/guide/Tier";
+import ViewSwitch from "@/features/guide/ViewSwitch";
 const MIDI_KEY = "musickit.looper.midi";
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
@@ -20,11 +22,14 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
 /** Everything about where sound comes from: audio interface, piano, MIDI keyboard and timing. */
 export default function LooperSettings({ engine, snap, getLevel, onClose }: { engine: LooperEngine; snap: LooperSnapshot; getLevel: () => number; onClose: () => void }) {
   const ready = snap.status === "ready";
+  // Advanced: the latency fix, and the pair of output channels (in view while it is not the main pair)
+  const advanced = useLevelAtLeast("advanced");
   return (
     <Modal title="Looper settings" onClose={onClose}>
       <div className="flex flex-col gap-3">
         {!ready && <p className="rounded-lg border border-dashed border-slate-700 p-2.5 text-xs text-slate-400">The audio engine is starting. Settings apply once it is running.</p>}
 
+        <ViewSwitch look="row" />
         <Group title="Inputs">
           <p className="text-xs text-slate-400">Add, remove, mute and solo inputs, and choose the audio interface, in the mixer on the looper page. Each input has its own channel choice, gain and level.</p>
         </Group>
@@ -50,7 +55,7 @@ export default function LooperSettings({ engine, snap, getLevel, onClose }: { en
               options={[{ value: "", label: "System default" }, ...snap.outputs.map((o) => ({ value: o.id, label: o.label }))]}
             />
           </label>
-          {snap.outputChannels > 2 && (
+          {snap.outputChannels > 2 && (advanced || snap.outputPair !== 0) && (
             <label className="flex items-center gap-2 text-xs text-slate-400">
               Output channels
               <Select
@@ -83,12 +88,12 @@ export default function LooperSettings({ engine, snap, getLevel, onClose }: { en
               ]}
             />
           </label>
-          <label className="flex items-center gap-2 text-xs text-slate-400">
+          {advanced && <label className="flex items-center gap-2 text-xs text-slate-400">
             Latency fix
             <Slider min={0} max={250} step={1} value={snap.latencyMs} onChange={(v) => engine.setLatencyMs(v)} className="flex-1" aria-label="Latency compensation in milliseconds" />
             <span className="w-14 tabular-nums">{snap.latencyMs} ms</span>
-          </label>
-          <p className="text-xs text-slate-500">Applies to microphones and audio interfaces, not to the keyboard. If new takes sound late against the loop, raise it until they line up.</p>
+          </label>}
+          {advanced && <p className="text-xs text-slate-500">Applies to microphones and audio interfaces, not to the keyboard. If new takes sound late against the loop, raise it until they line up.</p>}
         </Group>
       </div>
     </Modal>

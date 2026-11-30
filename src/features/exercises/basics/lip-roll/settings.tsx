@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { Chip, DropdownSection, SettingsRow } from "@/components/ui";
+import { Tier } from "@/features/guide/Tier";
 import { PlayAheadRow } from "@/features/settings";
 import { RollAccuracy } from "../warmUpBar";
 import { LIP_ROLL_PLAYS, LIP_ROLL_SPEEDS, type LipRollPlay, type LipRollSpeed } from "./glide";
@@ -44,8 +45,9 @@ export function LipRollSettings({ shape, onShape, play, onPlay, speed, onSpeed, 
       {onShape && row("Slide", LIP_ROLL_SHAPES.map((x) => <Chip key={x.id} on={x.id === shape} onClick={() => onShape(x.id)} title={x.title}>{x.label}</Chip>))}
       {row("Tone", LIP_ROLL_PLAYS.map((m) => <Chip key={m} on={m === play} onClick={() => onPlay(m)} title={PLAY_CHIPS[m].title}>{PLAY_CHIPS[m].label}</Chip>))}
       {shape !== "hold" && row("Speed", LIP_ROLL_SPEEDS.map((s) => <Chip key={s} on={s === speed} onClick={() => onSpeed(s)}>{SPEED_CHIPS[s]}</Chip>))}
-      <RollAccuracy look={look} />
-      <PlayAheadRow look={look} />
+      {/* Tone and Speed show in every view; the accuracy is a Standard row, the play-ahead an Advanced one */}
+      <Tier min="standard"><RollAccuracy look={look} /></Tier>
+      <Tier min="advanced"><PlayAheadRow look={look} /></Tier>
     </>
   );
 }

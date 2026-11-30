@@ -1,6 +1,6 @@
 import type { TourStep } from "../tour";
 
-/** The arpeggios page tour. The octaves picker is Standard only; the tour does not point at it. */
+/** The arpeggios page tour. The octaves picker is Advanced only; the tour does not point at it. */
 export const ARPEGGIOS_TOUR: TourStep[] = [
   {
     target: "lesson",

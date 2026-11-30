@@ -19,7 +19,7 @@ import { scaleHref } from "@/features/theory/keySlug";
 import { Chip, Info, Select } from "@/components/ui";
 import { DegreeLegend } from "@/components/theory/DegreeLegend";
 import usePhone from "@/components/usePhone";
-import { useLevelAtLeast } from "@/features/guide/Tier";
+import { Tier, useLevelAtLeast } from "@/features/guide/Tier";
 
 const KINDS = [
   { id: "triad", label: "Scale triad" },
@@ -197,8 +197,8 @@ export function ArpeggioOnGuitar({ ctx, degree, type, neck, positions: showPosit
         <h2 className="text-sm font-medium text-slate-100">{arp.title}</h2>
         <span className="text-xs text-slate-400">{arp.notes.map((n) => `${n.name} (${n.role})`).join(" · ")}</span>
         <span className="ml-auto flex items-center gap-2">
-          <Chip on={overlay} onClick={() => setOverlay((v) => !v)}>Overlay the scale</Chip>
-          <Chip on={badges} onClick={() => setBadges((v) => !v)}>Degree badges</Chip>
+          <Tier min="standard" force={!overlay}><Chip on={overlay} onClick={() => setOverlay((v) => !v)}>Overlay the scale</Chip></Tier>
+          <Tier min="advanced"><Chip on={badges} onClick={() => setBadges((v) => !v)}>Degree badges</Chip></Tier>
           <button type="button" onClick={() => strum(arpeggioMidi(arp), { gapMs: 230, holdMs: 700 })} className="cursor-pointer rounded-full border border-emerald-500 bg-emerald-500/15 px-3 py-1 text-xs text-emerald-100 hover:bg-emerald-500/25">▶ Play arpeggio</button>
         </span>
       </div>
@@ -228,7 +228,7 @@ export function ArpeggioOnGuitar({ ctx, degree, type, neck, positions: showPosit
  */
 export default function ArpeggiosExplorer({ initialTonic = DEFAULT_KEY_PC, initialFamily = 0, initialMode = 0, side = false, guide = false }: {
   initialTonic?: number; initialFamily?: number; initialMode?: number; side?: boolean;
-  /** on the arpeggios page: the octaves picker is a Standard control, and while it is hidden Play climbs one octave */
+  /** on the arpeggios page: the octaves picker is an Advanced control, and while it is hidden Play climbs one octave */
   guide?: boolean;
 } = {}) {
   const [tonicPc, setTonicPc] = useState(initialTonic);
@@ -240,7 +240,7 @@ export default function ArpeggiosExplorer({ initialTonic = DEFAULT_KEY_PC, initi
   const [labelSystem] = useLabelSystem();
   const [badges, setBadges] = useState(true);
   const [chosenOctaves, setOctaves] = useState(1);
-  const showOctaves = useLevelAtLeast("standard", !guide);
+  const showOctaves = useLevelAtLeast("advanced", !guide);
   const octaves = showOctaves ? chosenOctaves : 1;
   const [focus, setFocus] = useState<string | null>(null);
 
@@ -261,6 +261,8 @@ export default function ArpeggiosExplorer({ initialTonic = DEFAULT_KEY_PC, initi
   const pickMode = (f: number, m: number) => { setFam(f); setMode(m); setDegree(0); };
   // the scale as one picker on the key row of the side column
   const [pocket, onPocket] = usePocketStatus();
+  // the play-along tools are a Standard part of the page; they stay while one of them plays or the mic listens
+  const showPocket = useLevelAtLeast("standard", !!pocket && (pocket.playing.length > 0 || pocket.heard));
   const modeSelect = (
     <Select size="sm" className="mr-1" value={`${fam}:${mode}`} aria-label="Scale"
       onChange={(v) => { const [f, m] = v.split(":").map(Number); pickMode(f, m); }}
@@ -275,15 +277,18 @@ export default function ArpeggiosExplorer({ initialTonic = DEFAULT_KEY_PC, initi
     </SettingsRow>
     <SettingsRow label="Type" info="The first three buttons use the chord the scale itself builds on that note: a triad (3 notes), a 7th chord (4) or a 9th chord (5), with every note inside the scale. The rest ignore the scale and put any chord type you choose on the same root. For example, a D major arpeggio over C major, where D is the 2nd note and the scale would give you D minor. Notes that are not in the scale get a dashed red outline, so you can see which notes fit and which clash.">
       {KINDS.map((k) => <Chip key={k.id} on={kind === k.id} onClick={() => setKind(k.id)}>{k.label}</Chip>)}
-      <span className="mx-1 h-4 w-px bg-slate-700" aria-hidden />
-      {ARP_QUALITIES.map((q) => <Chip key={q.id} on={kind === q.id} onClick={() => setKind(q.id)}>{q.label}</Chip>)}
+      {/* any chord type on the same root: Standard, kept while one is picked */}
+      <Tier min="standard" force={ARP_QUALITIES.some((q) => q.id === kind)}>
+        <span className="mx-1 h-4 w-px bg-slate-700" aria-hidden />
+        {ARP_QUALITIES.map((q) => <Chip key={q.id} on={kind === q.id} onClick={() => setKind(q.id)}>{q.label}</Chip>)}
+      </Tier>
     </SettingsRow>
   </>;
 
   const labelsExtra = <>
-          <RootSelect />
+          <Tier min="advanced"><RootSelect /></Tier>
           <Chip on={overlay} onClick={() => setOverlay((v) => !v)}>Overlay the scale</Chip>
-          <Chip on={badges} onClick={() => setBadges((v) => !v)}>Degree badges</Chip>
+          <Tier min="advanced"><Chip on={badges} onClick={() => setBadges((v) => !v)}>Degree badges</Chip></Tier>
         </>;
   // embedded, the family and mode are chip rows of their own; in the column the scale is one picker on the key row
   const modeRows = <>
@@ -296,13 +301,14 @@ export default function ArpeggiosExplorer({ initialTonic = DEFAULT_KEY_PC, initi
   </>;
   return (
     <HeardNoteProvider>
-    <SettingsPanel side={side} criteria={criteria} name={keyAndScaleName(tonicPc, undefined, side ? ctx.modeName : undefined)} summary={<ScaleFacts pocket={pocket} />}
+    <SettingsPanel side={side} criteria={criteria} name={keyAndScaleName(tonicPc, undefined, side ? ctx.modeName : undefined)} summary={<ScaleFacts pocket={showPocket ? pocket : null} />}
       settings={<SettingsSection title="Settings" first>
         <KeyRow tonicPc={tonicPc} onTonic={setTonicPc} scale={side ? { picker: modeSelect } : undefined} />
         {!side && modeRows}
-        <LabelsRow extra={labelsExtra} />
+        {/* kept while the scale overlay is off: its chip is the only way to bring the scale back */}
+        <Tier min="standard" force={!overlay}><LabelsRow extra={labelsExtra} /></Tier>
       </SettingsSection>}
-      tools={<PocketSection keyPc={tonicPc} side={side} onStatus={onPocket} lines={<InputSection />} />}>
+      tools={showPocket ? <PocketSection keyPc={tonicPc} side={side} onStatus={onPocket} lines={<InputSection />} /> : undefined}>
       <p className="px-1 text-xs text-slate-400">
         Scale: <b className="text-slate-200">{ctx.names[0]} {ctx.modeName}</b> · {ctx.names.join(" ")}
         {page && <> · <Link className="text-sky-300 hover:underline" href={scaleHref(page.slug, tonicPc)}>mode page</Link></>}

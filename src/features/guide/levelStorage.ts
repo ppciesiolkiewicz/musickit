@@ -2,6 +2,10 @@ import { DEFAULT_LEVEL, isLevel, type Level } from "./levels";
 
 export const GLOBAL_KEY = "musickit.level";
 export const PAGE_KEY = "musickit.level.page";
+/** "1" once the player has picked a view by hand */
+export const PICKED_KEY = "musickit.level.picked";
+/** the highest view the app has offered */
+export const OFFERED_KEY = "musickit.level.offered";
 
 export function readLevel(raw: string | null): Level {
   return isLevel(raw) ? raw : DEFAULT_LEVEL;

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { useLevelAtLeast } from "@/features/guide/Tier";
 import PracticeBand from "../band/PracticeBand";
 import type { BandConfig } from "../band/config";
 import { PART_TONE, PartCard } from "../band/views/PartCard";
@@ -27,6 +28,7 @@ function read(key: string): unknown {
 /**
  * The metronome-drone page's band: the `full` PracticeBand on a rig with a following click, and under it the loops (a `LoopDeck`
  * following the same rig). One save, `musickit.jam`: the rig's and the loops' settings beside it (`jam/page.ts`).
+ * The loops card is a Standard control; below that it is in view only while a loop holds sound or records (Play all plays them).
  */
 export default function JamPage() {
   // made before the rig, so the rig's restore and save can reach it
@@ -40,15 +42,17 @@ export default function JamPage() {
   };
   // names show only once the microphone is allowed; this never asks
   useEffect(() => void deck.refreshDevices(), [deck]);
+  const inUse = useSyncExternalStore(deck.subscribe, deck.snapshot, deck.snapshot).loops.some((l) => l.state !== "empty");
+  const showLoops = useLevelAtLeast("standard", inUse);
 
   return (
     <div className="flex min-w-0 flex-col gap-5 sm:gap-8">
       <PracticeBand view="full" rig={band} ready={ready} storageKey={KEY} config={CONFIG} />
-      <div className="px-1 sm:px-2 lg:px-4">
+      {showLoops && <div className="px-1 sm:px-2 lg:px-4">
         <PartCard tone={PART_TONE.loops} label="Loops" tour="jam-loops">
           <Loops deck={deck} ready={ready} />
         </PartCard>
-      </div>
+      </div>}
     </div>
   );
 }

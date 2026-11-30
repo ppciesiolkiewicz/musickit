@@ -1,6 +1,6 @@
 import type { TourStep } from "../tour";
 
-/** The backing tracks page tour. */
+/** The backing tracks page tour. The mixer is a Standard control, so Simple skips its step. */
 export const BACKING_TOUR: TourStep[] = [
   {
     target: "backing-play",
@@ -19,6 +19,7 @@ export const BACKING_TOUR: TourStep[] = [
   },
   {
     target: "backing-band",
+    minLevel: "standard",
     title: "The backing track",
     text: "Turn the drums, bass or keys down, or mute one to play that part yourself.",
   },

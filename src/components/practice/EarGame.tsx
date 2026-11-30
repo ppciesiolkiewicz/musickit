@@ -11,6 +11,7 @@ import { GameChoice, SetupTag, Stage, Stat, btn, btnBig, panel, writeQuery } fro
 import { useToolKeys } from "./toolKeys";
 import { Hint, KeyCap, SettingsPanel, SettingsSection } from "@/components/ui";
 import { useCoverage } from "@/features/guide/useCoverage";
+import { Tier } from "@/features/guide/Tier";
 import { Volume, VolumeRow } from "@/features/settings";
 import { DIRECTIONS } from "./DirectionChips";
 import { solfegeOfSemis } from "@/features/theory/labels";
@@ -171,7 +172,7 @@ export default function EarGame({ initial, syncUrl = true, bare = false, stages 
         <EarGameSettings settings={s} onChange={update} />
         <VolumeRow />
       </div>
-      <p className="text-xs text-slate-400">These settings are in the page address. Copy the link to give a student the same set-up.</p>
+      <Tier min="advanced"><p className="text-xs text-slate-400">These settings are in the page address. Copy the link to give a student the same set-up.</p></Tier>
     </SettingsSection>
   );
 
@@ -234,7 +235,7 @@ export default function EarGame({ initial, syncUrl = true, bare = false, stages 
       </Stage>}
 
       {Object.keys(score).length > 0 && (
-        <section className={panel}>
+        <Tier min="advanced"><section className={panel}>
           <h2 className="mb-3 text-xs font-medium uppercase tracking-[0.2em] text-slate-400">How you are doing</h2>
           <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {Object.entries(score).map(([a, v]) => (
@@ -245,7 +246,7 @@ export default function EarGame({ initial, syncUrl = true, bare = false, stages 
               </li>
             ))}
           </ul>
-        </section>
+        </section></Tier>
       )}
     </div>
   );

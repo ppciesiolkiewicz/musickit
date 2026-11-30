@@ -1,5 +1,7 @@
 "use client";
 
+import { Tier } from "@/features/guide/Tier";
+import ViewSwitch from "@/features/guide/ViewSwitch";
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -33,7 +35,7 @@ export default function GivenPlan({ id }: { id: string }) {
     return () => clearInterval(t);
   }, []);
   // a teacher's week is the student's own practice plan, not one to pass on: no Share plan (it would offer them the Teacher upgrade)
-  return <LiveGivenPlan id={id} date={date} controls={(plan) => <><PhoneLabels />{!plan.teacher && <><SharePlan planId={plan.id} /><RemoveShared plan={plan} /></>}</>} />;
+  return <LiveGivenPlan id={id} date={date} controls={(plan) => <><Tier min="standard"><PhoneLabels /></Tier><ViewSwitch />{!plan.teacher && <><Tier min="standard"><SharePlan planId={plan.id} /></Tier><RemoveShared plan={plan} /></>}</>} />;
 }
 
 /** The words of the controls that take a shared plan off "Plans shared with you" and put it back. */
@@ -106,7 +108,7 @@ export function LiveGivenPlan({ id, date, controls }: { id: string; date: string
       onTime={saveTime}
       onEdit={(next) => setPlan(() => next)}
       controls={plan && controls(plan)}
-      corner={<CornerLabels />}
+      corner={<Tier min="standard"><CornerLabels /></Tier>}
     />
   );
 }

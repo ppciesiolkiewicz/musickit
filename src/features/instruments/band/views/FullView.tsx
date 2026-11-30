@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import Icon from "@/components/Icon";
 import { NumberField } from "@/components/ui";
+import { useLevelAtLeast } from "@/features/guide/Tier";
 import DroneControls from "../../drone/DroneControls";
 import { NOTE_NAMES, droneName } from "../../drone/drone";
 import StepGrid, { PatternBar } from "../../sequencer/StepGrid";
@@ -19,10 +20,12 @@ import type { ViewProps } from "./types";
  * tempo. Each part starts and stops on its own, on the next beat, so they always line up; Play all starts whatever follows the rig too
  * (the page's loops), and Space toggles it outside text fields. The bass plays in the drone's key. Nothing sounds until a person presses
  * play (the browser needs that). `ready` is the host's (the rig's and its loops' audio); without it, the rig's.
+ * At the Simple view a drums or bass card is its play button, the groove and its level; the pattern bar and the step grid are Standard.
  */
 export default function FullView({ band, config, show, ready: hostReady }: ViewProps & { ready?: () => Promise<void> }) {
   const { rig, snap, start, toggle } = band;
   const ready = hostReady ?? band.ready;
+  const patterns = useLevelAtLeast("standard") && show.patterns;
   const has = (p: (typeof config.parts)[number]) => config.parts.includes(p);
   const parts = JAM_PARTS.filter(has);
   /** the metronome's own play: pressed to hear it, so it unmutes too */
@@ -133,7 +136,7 @@ export default function FullView({ band, config, show, ready: hostReady }: ViewP
         const trailing = show.levels ? <PartLevel name={inst.name.toLowerCase()} volume={v.volume} muted={v.muted} onVolume={(volume) => rig.setLevel(p, { volume })} onMute={(muted) => rig.setLevel(p, { muted })} /> : null;
         return (
           <PartCard key={p} tone={PART_TONE[p]} label={inst.name} tour={p === "drums" ? "jam-band" : undefined}>
-            {show.patterns ? (
+            {patterns ? (
               <>
                 <PatternBar instrument={inst} cells={v.state.cells} bars={v.state.bars} onPreset={(id) => rig.loadPreset(p, id)} onBars={(b) => rig.setBars(p, b)} onClear={() => rig.clear(p)} leading={leading} trailing={trailing} />
                 <StepGrid instrument={inst} cells={v.state.cells} steps={v.steps} beatsPerBar={BEATS_PER_BAR} musicKey={p === "bass" ? drone.state.drone.root : undefined} position={() => rig.position(p)} onStep={(l, s, val) => rig.setStep(p, l, s, val)} fit />

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Icon from "./Icon";
 import { AppInputChannels } from "./InputChannels";
+import { useLevelAtLeast } from "@/features/guide/Tier";
 import { canChooseOutput, cleanDeviceName, findDevice, listAudioDevices, readDeviceChoice, revealDevices, serverDeviceChoice, setDeviceChoice, subscribeDeviceChoice, type AudioDevice } from "@/features/sound";
 
 const subscribeNever = () => () => {};
@@ -55,6 +56,10 @@ export function AudioDevicesPanel({ inputs = true, outputs: withOutputs = true, 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [outputsOpen, setOutputsOpen] = useState(withOutputs !== "collapsed");
+  // Advanced: the channel of a two-input device, and the output folded into the input chip's list (the nav's menu keeps its Output).
+  // Each stays in view while it is set to something other than the default, so it can be put back.
+  const showChannels = useLevelAtLeast("advanced", choice.channel !== "both");
+  const showFoldedOutput = useLevelAtLeast("advanced", !!choice.output);
 
   const refresh = useCallback(() => listAudioDevices().then(setList), []);
 
@@ -93,10 +98,10 @@ export function AudioDevicesPanel({ inputs = true, outputs: withOutputs = true, 
           <div className="flex flex-col gap-2">
             <DeviceList icon="mic" title="Input" hint="what the page hears" items={list.inputs} chosen={input} onPick={(d) => setDeviceChoice({ input: d })} />
             {/* which channel of a two-input device is heard, with each one's level */}
-            <AppInputChannels className="px-1" />
+            {showChannels && <AppInputChannels className="px-1" />}
           </div>
         )}
-        {!withOutputs ? null : !outputsOpen ? (
+        {!withOutputs || (withOutputs === "collapsed" && !showFoldedOutput) ? null : !outputsOpen ? (
           <button
             type="button"
             aria-expanded={false}

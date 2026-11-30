@@ -6,6 +6,7 @@ import { FAMILIES, modeSteps } from "@/features/theory/theory";
 import { MODE_PAGES, degreeLabels, type ModePage } from "@/features/theory/scales";
 import { PENTATONICS, pentatonicContext, pentatonicSteps, type PentatonicScale } from "@/features/theory/pentatonics";
 import { Chip, Select } from "@/components/ui";
+import { useLevelAtLeast } from "@/features/guide/Tier";
 
 /** A scale to compare with: its shape from the root, a degree label per note ("♭3") and its step pattern. */
 export interface CompareChoice {
@@ -153,11 +154,13 @@ export default function WheelCompare({ steps, degrees, wheelDegrees, labels, hov
     onCompare?.(all.find((c) => c.id === id) ?? null);
   };
   const hovered = all.find((c) => c.id === hover);
+  // comparing is a Standard part of the wheel; it stays while a comparison is showing (a tap keeps one on a touch screen)
+  const showCompare = useLevelAtLeast("standard", hover !== null);
 
   return (
     <figure className="relative flex flex-col items-center gap-2 self-center justify-self-center">
       <ScaleWheel steps={steps} degrees={wheelDegrees} labels={hovered ? degrees : labels} hoverLabels={hovered ? labels : hoverLabels} compare={hovered?.steps} compareLabels={hovered?.degrees} active={active} onNote={onNote} size={220} />
-      <figcaption className="flex max-w-68 flex-col items-center gap-1.5 text-center text-[11px] text-slate-500">
+      {showCompare && <figcaption className="flex max-w-68 flex-col items-center gap-1.5 text-center text-[11px] text-slate-500">
         {/* two fixed lines, kept in place while hidden, so the pills never jump */}
         <span className={`flex flex-col items-start gap-0.5 ${hovered ? "" : "invisible"}`} aria-hidden={!hovered}>
           <span className="flex items-center gap-1.5"><LegendMark kind="shared" /> in both</span>
@@ -185,7 +188,7 @@ export default function WheelCompare({ steps, degrees, wheelDegrees, labels, hov
             />
           </span>
         </span>
-      </figcaption>
+      </figcaption>}
       {/* what differs, floating over whatever is below so the page never jumps */}
       {hovered && (
         <div role="status" className="pointer-events-none absolute left-1/2 top-full z-30 mt-2 w-68 -translate-x-1/2 rounded-xl border border-slate-700 bg-slate-900/95 p-3 text-left text-xs text-slate-300 shadow-2xl shadow-black/40 backdrop-blur">

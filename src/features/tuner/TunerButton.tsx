@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { inSelectMenu } from "@/components/ui";
-import { readHz, resolveChoice } from "./choice";
+import { useLevelAtLeast } from "@/features/guide/Tier";
+import { DEFAULT_CHOICE, readHz, resolveChoice } from "./choice";
 import { usePitch } from "./usePitch";
 import TunerMeter from "./TunerMeter";
 import TunerSettings from "./TunerSettings";
@@ -28,6 +29,8 @@ export default function TunerButton({ className = "" }: { className?: string }) 
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [choice, setChoice] = useTunerChoice("musickit.tuner");
+  // the reference pitch is an Advanced control, in view below that only while it is not 440 Hz
+  const showA4 = useLevelAtLeast("advanced", choice.a4 !== DEFAULT_CHOICE.a4);
   const box = useRef<HTMLDivElement>(null);
   const stop = useRef<(() => void) | null>(null);
   const analyser = useRef<(() => AnalyserNode | null) | null>(null);
@@ -95,7 +98,7 @@ export default function TunerButton({ className = "" }: { className?: string }) 
       {open && (
         // the app's own panel, like the audio devices menu, so it follows the style
         <div role="dialog" aria-label="Tuner" className="fixed inset-x-3 top-16 z-3000 flex max-h-[calc(100dvh-5rem)] flex-col items-center gap-2 overflow-y-auto rounded-2xl border border-slate-700 bg-slate-900 p-3 text-slate-200 shadow-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80">
-          <TunerSettings choice={choice} onChange={setChoice} compact />
+          <TunerSettings choice={choice} onChange={setChoice} compact noA4={!showA4} />
           <TunerMeter size="compact" hz={hz} read={read} idle={running ? "Play a string" : "Play a string"} />
           <button type="button" onClick={running ? () => stop.current?.() : () => void start()}
             className={`inline-flex min-w-36 items-center justify-center gap-2 rounded-full border px-5 py-2 text-sm font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400 ${running ? "border-rose-500/70 bg-rose-500/15 text-rose-100 hover:bg-rose-500/25" : "border-emerald-500/70 bg-emerald-500/15 text-emerald-100 hover:bg-emerald-500/25"}`}>

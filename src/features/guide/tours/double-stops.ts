@@ -14,8 +14,14 @@ export const DOUBLE_STOPS_TOUR: TourStep[] = [
   },
   {
     target: "scale-criteria",
-    title: "Interval and root",
-    text: "Pick 5ths, 3rds, 6ths or 4ths, and the string the root is on. The pair of strings follows from it.",
+    title: "Interval",
+    text: "Pick 5ths, 3rds, 6ths or 4ths.",
+  },
+  {
+    target: "double-stops-root",
+    title: "Root",
+    text: "Pick the string the root is on. The pair of strings follows from it.",
+    minLevel: "standard",
   },
   {
     target: "double-stops-ladder",

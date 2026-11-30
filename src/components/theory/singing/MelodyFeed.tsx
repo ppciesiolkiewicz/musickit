@@ -7,6 +7,7 @@ import { DIFFICULTIES, lengthLabel, type BookTune, type PlacedNote } from "@/fea
 import type { MelodyChord } from "@/features/theory/melodyChords";
 import SingAlong, { type SingAlongNav } from "@/features/exercises/basics/sing-along/SingAlong";
 import { ShareButton } from "./MelodyControls";
+import { useLevelAtLeast } from "@/features/guide/Tier";
 
 /** cards drawn at first, and added each time the end of the list scrolls into view */
 const PAGE = 6;
@@ -14,7 +15,7 @@ const PAGE = 6;
 /**
  * The melody book as one long list, easiest first, each stage under its own heading: a card per tune, each the plan's
  * sing-along player (`SingAlong`: play, stop, the mic, what is heard, a loop over a part, staff or piano roll), with a
- * share and a full screen button. More cards are drawn as the end of the list comes into view. The `active` card is the
+ * share (in the Advanced view) and a full screen button. More cards are drawn as the end of the list comes into view. The `active` card is the
  * one picked last (the address keeps it); a press anywhere on a card picks it. Full screen is the active card's own player
  * drawn over the page, so a tune playing plays on as it opens and closes; stepping to a tune not drawn yet draws it.
  */
@@ -54,6 +55,8 @@ export default function MelodyFeed({ tunes, place, chordsOf, ladderOf, clef, bea
   /** a tune to draw and scroll to on arriving (from a link) */
   reveal: number | null;
 }) {
+  // the share button is an Advanced control: without it the player draws no Share section
+  const share = useLevelAtLeast("advanced");
   const [shown, setShown] = useState(() => Math.max(PAGE, tunes.findIndex((t) => t.n === reveal) + 1));
   const end = useRef<HTMLDivElement>(null);
   const [revealed] = useState(reveal);
@@ -111,7 +114,7 @@ export default function MelodyFeed({ tunes, place, chordsOf, ladderOf, clef, bea
                   onFull={(on) => (on ? onFocus(t) : onClose())}
                   nav={open ? nav : undefined}
                   settings={open ? fullSettings : undefined}
-                  tools={<ShareButton link={() => linkTo(t)} />}
+                  tools={share ? <ShareButton link={() => linkTo(t)} /> : undefined}
                   hostSettings={hostSettings && !open}
                 />
               </div>

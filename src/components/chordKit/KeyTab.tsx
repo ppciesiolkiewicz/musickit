@@ -12,6 +12,7 @@ import { strum } from "@/lib/chordKit/playback";
 import { DEFAULT_KEY_PC } from "@/features/theory/theory";
 import { scaleHref } from "@/features/theory/keySlug";
 import { Chip, Info, Section } from "@/components/ui";
+import { Tier } from "@/features/guide/Tier";
 
 /** A key and mode: the tonic, the scale family and the mode in it. */
 export type ChordKey = { tonicPc: number; family: number; mode: number };
@@ -54,9 +55,11 @@ export default function KeyTab({ chordKey, onKey, pickers = true }: { chordKey: 
               </p>
             )}
           </div>
-          <Section level={2} title={`Sus and extension chords in ${ctx.names[0]} ${ctx.modeName}`} defaultOpen={false} meta="from each chord">
-            <ChordBubbles ctx={ctx} />
-          </Section>
+          <Tier min="advanced">
+            <Section level={2} title={`Sus and extension chords in ${ctx.names[0]} ${ctx.modeName}`} defaultOpen={false} meta="from each chord">
+              <ChordBubbles ctx={ctx} />
+            </Section>
+          </Tier>
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="flex w-28 shrink-0 items-center gap-1 text-xs uppercase tracking-wider text-slate-500">Chords<Info label="About the chord strip">The chord the scale builds on each note, stacking every other note. Tap one to hear it and to show only the shapes that play it. Tap it again to clear. The Roman numeral says where it sits in the key.</Info></span>
             {ctx.chords.map((c) => (

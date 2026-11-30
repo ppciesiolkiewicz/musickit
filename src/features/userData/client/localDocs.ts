@@ -1,6 +1,6 @@
 import { legacyNoteKey } from "@/features/course/legacy";
 import { parseNotesStore } from "@/features/course/notes";
-import { GLOBAL_KEY, PAGE_KEY } from "@/features/guide/levelStorage";
+import { GLOBAL_KEY, OFFERED_KEY, PAGE_KEY, PICKED_KEY } from "@/features/guide/levelStorage";
 import type { About, Records } from "../model";
 import type { DocBackend, UserDocKind } from "./useUserDoc";
 
@@ -24,7 +24,7 @@ const KEYS: Record<UserDocKind, string[]> = {
   course_notes: [NOTES_KEY],
   creator: [CREATOR_KEY],
   records: [IMPROV_KEY, NOTE_GAME_KEY, ROLL_KEY],
-  about: [GLOBAL_KEY, PAGE_KEY],
+  about: [GLOBAL_KEY, PAGE_KEY, PICKED_KEY, OFFERED_KEY],
   voice: [VOICE_KEY],
 };
 
@@ -66,7 +66,7 @@ function readDoc(kind: UserDocKind): unknown {
       return { improv: { done: Number(improv?.done) || 0, best: Number(improv?.best) || 0 }, noteGameBest: Number(read(NOTE_GAME_KEY)) || 0, lipRollAccuracy: json(ROLL_KEY) };
     }
     case "about":
-      return { level: read(GLOBAL_KEY), levelPages: json(PAGE_KEY) };
+      return { level: read(GLOBAL_KEY), levelPages: json(PAGE_KEY), levelPicked: read(PICKED_KEY) === "1", levelOffered: read(OFFERED_KEY) };
     case "voice":
       return json(VOICE_KEY);
   }
@@ -89,6 +89,8 @@ function writeDoc(kind: UserDocKind, doc: unknown) {
       const a = doc as About;
       write(GLOBAL_KEY, a.level);
       write(PAGE_KEY, JSON.stringify(a.levelPages));
+      write(PICKED_KEY, a.levelPicked ? "1" : "0");
+      write(OFFERED_KEY, a.levelOffered ?? "");
       return;
     }
     case "voice":

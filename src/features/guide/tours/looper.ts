@@ -1,6 +1,6 @@
 import type { TourStep } from "../tour";
 
-/** The looper page tour. The view step targets a Standard-only control, so Simple skips it. */
+/** The looper page tour. The view menu is a Standard control, so Simple skips its step. */
 export const LOOPER_TOUR: TourStep[] = [
   {
     target: "looper-stage",
@@ -24,6 +24,7 @@ export const LOOPER_TOUR: TourStep[] = [
   },
   {
     target: "looper-view",
+    minLevel: "standard",
     title: "Two views",
     text: "Canvas lets you drag the blocks around and shows the connections as wires. Fixed layout keeps everything in its place.",
   },

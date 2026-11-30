@@ -12,6 +12,7 @@ import { degreeColour, DOT_INK } from "@/features/theory/scales";
 import { hoverLabel, noteLabel } from "@/features/theory/labels";
 import { RootSelect, useLabelRoot, useLabelSystem } from "@/features/theory/useLabelSystem";
 import { Chip, Info } from "@/components/ui";
+import { Tier, useLevelAtLeast } from "@/features/guide/Tier";
 
 /** the scales offered: major and minor. Other modes of the major scale use the same notes as a major key, so the same double stops */
 const MODES = [
@@ -28,6 +29,8 @@ const INTERVALS: { id: DyadInterval; label: string }[] = [
 ];
 
 export const STRING_NAMES = ["E", "A", "D", "G", "B", "e"];
+/** the string the root is on when the page opens: the B string */
+const DEFAULT_ROOT_STRING = 4;
 /** the pair of strings for a root on string `s` (0 the low E): `s` and the string above it (two above for 6ths), or below it on the top strings */
 const pairFor = (s: number, interval: DyadInterval): [number, number] => {
   const gap = interval === 6 ? 2 : 1;
@@ -150,7 +153,7 @@ export default function DoubleStopsExplorer({ initialTonic = DEFAULT_KEY_PC }: {
   const [modeId, setModeId] = useState<ModeId>("major");
   const [interval, setInterval_] = useState<DyadInterval>(3);
   // the string the key's root is on where the octave starts (0 the low E); the pair of strings follows from it
-  const [rootString, setRootString] = useState(4);
+  const [rootString, setRootString] = useState(DEFAULT_ROOT_STRING);
   const mode = MODES.find((m) => m.id === modeId)!;
   const ctx = useMemo(() => makeKeyContext(tonicPc, 0, mode.modeIndex), [tonicPc, mode.modeIndex]);
   const strings = pairFor(rootString, interval);
@@ -176,17 +179,24 @@ export default function DoubleStopsExplorer({ initialTonic = DEFAULT_KEY_PC }: {
     <SettingsRow label="Interval" info="Each double stop is two notes of the scale. 5ths are four scale notes apart: the root and 5th of a chord, a power chord in its smallest form. In 3rds the top note is two scale notes up, on the next string. 6ths are the same two notes turned upside down, so they skip a string. 4ths are three scale notes up.">
       {INTERVALS.map((x) => <Chip key={x.id} on={x.id === interval} onClick={() => pickInterval(x.id)}>{x.label}</Chip>)}
     </SettingsRow>
+    {/* which strings: Standard, kept while the root is off the string the page opens on */}
+    <Tier min="standard" force={rootString !== DEFAULT_ROOT_STRING}>
+    <div data-tour="double-stops-root">
     <SettingsRow label="Root on" info={`The string the key's root, ${ctx.names[0]}, is on. The double stops are played on it and the string ${interval === 6 ? "two strings away" : "next to it"}, starting from the root.`}>
       {STRING_NAMES.map((name, i) => <Chip key={i} on={i === rootString} onClick={() => { stop(); setRootString(i); }}>{i === 0 ? "Low E" : i === 5 ? "High e" : name}</Chip>)}
     </SettingsRow>
+    </div>
+    </Tier>
   </>;
   const [pocket, onPocket] = usePocketStatus();
+  // the play-along tools are a Standard part of the page; they stay while one of them plays or the mic listens
+  const showPocket = useLevelAtLeast("standard", !!pocket && (pocket.playing.length > 0 || pocket.heard));
   const picker = <>{MODES.map((m) => <Chip key={m.id} on={m.id === modeId} onClick={() => { stop(); setModeId(m.id); }}>{m.label}</Chip>)}</>;
 
   return (
-    <SettingsPanel criteria={criteria} name={keyAndScaleName(tonicPc, undefined, mode.label.toLowerCase())} summary={<ScaleFacts pocket={pocket} />}
-      settings={<SettingsSection title="Settings" first><KeyRow tonicPc={tonicPc} onTonic={(pc) => { stop(); setTonicPc(pc); }} scale={{ picker }} /><LabelsRow extra={<RootSelect />} /></SettingsSection>}
-      tools={<PocketSection keyPc={tonicPc} side onStatus={onPocket} />}>
+    <SettingsPanel criteria={criteria} name={keyAndScaleName(tonicPc, undefined, mode.label.toLowerCase())} summary={<ScaleFacts pocket={showPocket ? pocket : null} />}
+      settings={<SettingsSection title="Settings" first><KeyRow tonicPc={tonicPc} onTonic={(pc) => { stop(); setTonicPc(pc); }} scale={{ picker }} /><Tier min="standard"><LabelsRow extra={<Tier min="advanced"><RootSelect /></Tier>} /></Tier></SettingsSection>}
+      tools={showPocket ? <PocketSection keyPc={tonicPc} side onStatus={onPocket} /> : undefined}>
       <p className="px-1 text-xs text-slate-400">
         Showing <b className="text-slate-200">{keyName}</b> in {ivLabel}: {DYAD_STEPS[interval]} scale notes apart, played together.
         <Info label="Why do the shapes change?">

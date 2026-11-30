@@ -13,7 +13,7 @@ import { Badge, Button, Checkbox, Hint, KeyCap } from "@/components/ui";
 import { useCoverage } from "@/features/guide/useCoverage";
 import { useLevelAtLeast } from "@/features/guide/Tier";
 import { getSharedPiano, playSequence, wakeAudio } from "@/features/sound";
-import { IN_TUNE_CENTS, buildLadder, clefFor, hzToMidi, spellName, type Ladder, type LadderNote, type Range, type Voice } from "@/features/theory/singing";
+import { buildLadder, clefFor, hzToMidi, spellName, type Ladder, type LadderNote, type Range, type Voice } from "@/features/theory/singing";
 import { spellInterval } from "@/features/theory/singingIntervals";
 import { useAccuracy } from "@/features/theory/useAccuracy";
 import { createSmoother, type Pitch } from "@/features/tuner/pitch";
@@ -88,8 +88,8 @@ export function View({ keys: keysProp = [0], voice: own = "tenor", intervals = D
   // since hearing the note first is the help a new singer needs
   const [playPicked, setPlay] = useState<Plays>(playProp);
   const play = options?.play ?? (playSwitch ? playPicked : playProp);
-  const [storedCents] = useAccuracy();
-  const cents = standard ? storedCents : IN_TUNE_CENTS;
+  // the saved accuracy holds at every level; its row is under the settings button, at Standard
+  const [cents] = useAccuracy();
   // the keys picked on the chips, and Random (all twelve) as its own switch over them, so turning Random off gives the
   // picked keys back; all twelve given in the props start as Random over the first. Each question asks in one at random.
   const [first] = useState(() => {
@@ -107,6 +107,8 @@ export function View({ keys: keysProp = [0], voice: own = "tenor", intervals = D
 
   // full screen: a page modal (FullScreenFrame), Esc closes it
   const [full, setFull] = useState(false);
+  // a Standard control; while it is open its button stays, so it can be closed
+  const canFull = useLevelAtLeast("standard", full);
   const closeFull = useCallback(() => setFull(false), []);
 
   const placed = useMemo(() => placeIn(pc, range, intervals, dir), [pc, range, intervals, dir]);
@@ -289,8 +291,9 @@ export function View({ keys: keysProp = [0], voice: own = "tenor", intervals = D
   const doPlays = both ? "Do and the note play" : "Do plays";
   // one width for Start, Restart and Next, so the buttons after it stay put
   const big = "inline-flex min-w-[6.5rem] items-center justify-center gap-1.5 !border-sky-400/80 !bg-sky-500/25 !text-sky-50";
-  const fullButton = <FullScreenButton full={full} onClick={() => setFull(!full)} description="Enlarges the piano roll or the staff. Esc closes it." />;
-  const settings = standard && !hostSettings && <Hint title="Settings" description="How close counts as on the note, and the volume."><ToolSettings accuracy /></Hint>;
+  const fullButton = canFull && <FullScreenButton full={full} onClick={() => setFull(!full)} description="Enlarges the piano roll or the staff. Esc closes it." />;
+  // Simple keeps the volume; the accuracy under the settings button comes at Standard
+  const settings = !hostSettings && (standard ? <Hint title="Settings" description="How close counts as on the note, and the volume."><ToolSettings accuracy /></Hint> : <ToolSettings />);
 
   return (
     <FullScreenFrame full={full} onClose={closeFull} label="Sing an interval" frameRef={keysRef}>
@@ -319,7 +322,7 @@ export function View({ keys: keysProp = [0], voice: own = "tenor", intervals = D
           </Hint>
         </span>
         <ToolHeadphonesHint />
-        <span className={`text-sm tabular-nums text-slate-400 ${score.asked > 0 ? "" : "invisible"}`} aria-hidden={score.asked === 0}>{score.right}/{score.asked} sung</span>
+        {standard && <span className={`text-sm tabular-nums text-slate-400 ${score.asked > 0 ? "" : "invisible"}`} aria-hidden={score.asked === 0}>{score.right}/{score.asked} sung</span>}
         <span className="ml-auto" />
         {options ? settings : <>
         <Badge>{range.label}</Badge>

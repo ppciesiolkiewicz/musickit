@@ -13,8 +13,8 @@
  *   effects/     the effects (reverb, delay, the NAM amp slot…) of the looper and the jam's loop inputs, and their controls
  *
  * The controls take values and callbacks and own no audio, so each host decides how it starts and stops: the looper from its stage
- * circle on the beat (no play button in its panels), a page from its own play buttons. Imports only the sound feature and shared
- * components; never the looper.
+ * circle on the beat (no play button in its panels), a page from its own play buttons. Imports only the sound feature, shared
+ * components and the view level (`@/features/guide/Tier`); never the looper.
  */
 export * from "./model";
 export { default as DroneControls } from "./drone/DroneControls";

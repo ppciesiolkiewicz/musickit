@@ -7,12 +7,16 @@ tool's own controls are next to the tool (`<tool>/settings.tsx`, `<Name>Settings
 Pickers (what is practised: Lip roll or The hill, Intervals or Chord quality, a chords tab, a drill) stay in the page
 above the tool. Settings (how it is practised) go in the panel. A setting is in one place per page.
 
+The panel's first row is the View switch (Simple, Standard, Advanced), drawn by the panel itself on every page: a page
+never adds it. Each row a page puts in the panel is tagged with the view it shows at (`src/features/guide/CLAUDE.md`).
+
 ## Pieces
 
 - `KeyRow`: the key chips, with `scale` the scale picker before them ("Scale" row). `keyAndScaleName` for the panel's `name`.
 - `rows.tsx`: the app-wide settings, each saved for the whole app by its own hook: `LabelsRow`, `AccuracyRow`,
   `MelodyViewRow`, `VolumeRow` (and `Volume`, the speaker and slider).
-- `PlayAhead.tsx`: `PlayAheadRow` and `usePlayAhead` (the staff, the singing pages, the lip roll).
+- `PlayAhead.tsx`: `PlayAheadRow` and `usePlayAhead` (the staff, the singing pages, the lip roll). The one row tagged
+  here and not by its page: it is an Advanced row everywhere, in view below that only while it is not the default.
 - `savedSetting`: a setting kept in this browser and shared live, so a panel and the tool it hosts agree.
 - `PocketSection`: the play-along tools (click, drone, drums, bass) as the panel's `tools`; `side` is the panel's own, so
   they stack in the column. `usePocketStatus` and `ScaleFacts` for the header facts.

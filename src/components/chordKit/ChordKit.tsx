@@ -7,6 +7,7 @@ import { KeyPicker, ModePicker } from "./KeyPicker";
 import { SettingsPanel, SettingsSection } from "@/components/ui";
 import { LabelsRow, VolumeRow } from "@/features/settings";
 import { RootSelect } from "@/features/theory/useLabelSystem";
+import { Tier } from "@/features/guide/Tier";
 
 const COUNT_FROM_INFO = "How notes are labelled: note names, intervals from the root (R, b3, p5), scale degrees, or each note's job in the chord. One setting for the whole app. Count from picks what R means in a key: the scale's root, or each chord's own root; intervals, degrees and dot colours all follow it, so R is always white.";
 import ProgressionsTab from "./ProgressionsTab";
@@ -56,7 +57,7 @@ export default function ChordKit({ initialTab = "shapes", initialKey, syncUrl = 
         <KeyPicker look="bar" tonicPc={chordKey.tonicPc} onTonic={(pc) => setChordKey({ ...chordKey, tonicPc: pc })} />
         <ModePicker look="bar" familyIndex={chordKey.family} modeIndex={chordKey.mode} onChange={(f, m) => setChordKey({ tonicPc: chordKey.tonicPc, family: f, mode: m })} />
       </>}
-      <LabelsRow info={COUNT_FROM_INFO} extra={<RootSelect />} />
+      <Tier min="standard"><LabelsRow info={COUNT_FROM_INFO} extra={<Tier min="advanced"><RootSelect /></Tier>} /></Tier>
       <VolumeRow />
     </SettingsSection>
   );

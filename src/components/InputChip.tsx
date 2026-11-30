@@ -9,6 +9,7 @@ import MicButton from "./theory/singing/MicButton";
 import { LevelBar, channelHeard } from "./InputChannels";
 import { cleanDeviceName, readDeviceChoice, readLiveInput, serverDeviceChoice, serverLiveInput, subscribeDeviceChoice, subscribeLiveInput } from "@/features/sound";
 import type { MicStatus } from "@/components/practice/useMicPitch";
+import { useLevelAtLeast } from "@/features/guide/Tier";
 
 /** What a listener's status means to the person, or null when there is nothing to say (off, or listening). */
 export function micStatusMessage(status: MicStatus): string | null {
@@ -61,6 +62,8 @@ export default function InputChip({ status = "off", mic, quiet = false, align = 
   const choice = useSyncExternalStore(subscribeDeviceChoice, readDeviceChoice, serverDeviceChoice);
   const live = useSyncExternalStore(subscribeLiveInput, readLiveInput, serverLiveInput);
   const [open, setOpen] = useState(false);
+  // the channel buttons are Advanced (`AudioDevicesPanel`): the line that points at them shows with them
+  const channels = useLevelAtLeast("advanced", choice.channel !== "both");
   const box = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const close = useCallback(() => setOpen(false), []);
@@ -99,7 +102,7 @@ export default function InputChip({ status = "off", mic, quiet = false, align = 
   const body = (
     <>
       <p className="mb-2 px-1 text-xs text-slate-500">
-        {message ?? (levels.length > 1 ? "Two inputs: pick the channel the app hears." : "Used everywhere the app listens.")}
+        {message ?? (levels.length > 1 && channels ? "Two inputs: pick the channel the app hears." : "Used everywhere the app listens.")}
       </p>
       {mic && <MicButton on={mic.on} onClick={mic.onToggle} className="mb-3 w-full justify-center" />}
       <AudioDevicesPanel outputs="collapsed" listening={status === "on"} />

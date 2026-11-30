@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, type ReactNode } from "react";
+import ViewSwitch from "@/features/guide/ViewSwitch";
 import { VolumeRow } from "@/features/settings";
 import Icon from "@/components/Icon";
 import {
@@ -10,6 +11,7 @@ import {
 import { playMelody, strum } from "@/features/sound";
 import { DEFAULT_KEY_PC } from "@/features/theory/theory";
 import { Info } from "@/components/ui";
+import { Tier } from "@/features/guide/Tier";
 
 const C = 200;
 const R_MAJ = 160, R_MIN = 118, R_DIM = 80, R_SIG = 192;
@@ -154,12 +156,14 @@ function KeyDetails({ value, sig, onChange }: { value: CircleKey; sig: number; o
         </ul>
         <FunctionLegend />
       </div>
-      <div className="flex flex-wrap gap-1.5">
+      <Tier min="standard">
+      <div data-tour="circle-jumps" className="flex flex-wrap gap-1.5">
         {go(value.minor ? "Relative major" : "Relative minor", relative)}
         {go("Parallel", parallel)}
         {go("Dominant (V)", nb.dominant)}
         {go("Subdominant (IV)", nb.subdominant)}
       </div>
+      </Tier>
     </section>
   );
 }
@@ -188,7 +192,7 @@ export function CircleOfFifthsPage({ lead }: { lead?: ReactNode }) {
   return (
     <div className="flex flex-col gap-5">
       {lead}
-      <CircleOfFifths value={k} onChange={setK} aside={<div className="rounded-xl border border-slate-800 bg-slate-900/40 px-3 py-2"><VolumeRow /></div>} />
+      <CircleOfFifths value={k} onChange={setK} aside={<div className="flex flex-col gap-2 rounded-xl border border-slate-800 bg-slate-900/40 px-3 py-2"><ViewSwitch look="row" /><VolumeRow /></div>} />
     </div>
   );
 }

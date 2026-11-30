@@ -21,6 +21,7 @@ export const NOTES_TOUR: TourStep[] = [
     target: "note-finder-extras",
     title: "Sprint and weak spots",
     text: "A 60-second sprint to test your speed, and the places on the neck where you miss most.",
+    minLevel: "advanced",
   },
   {
     target: "note-finder-answer-by",

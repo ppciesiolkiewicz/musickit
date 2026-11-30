@@ -19,7 +19,7 @@ import { VolumeRow } from "@/features/settings";
 import { NoteGameSettings, STRING_LETTERS } from "./NoteGameSettings";
 import { useCoverage } from "@/features/guide/useCoverage";
 import { userDoc, useUserDoc } from "@/features/userData/client/useUserDoc";
-import { useLevelAtLeast } from "@/features/guide/Tier";
+import { Tier, useLevelAtLeast } from "@/features/guide/Tier";
 import InputChip, { micStatusMessage } from "@/components/InputChip";
 import { useBringIntoView } from "./bringIntoView";
 
@@ -43,9 +43,9 @@ export default function NoteGame({ initial, syncUrl = true, bare = false }: { in
   const [streak, setStreak] = useState(0);
   const [heat, setHeat] = useState<Heat>({});
   const [heatOn, setShowHeat] = useState(false);
-  // the sprint and weak spots are a Standard control in an exercise (`bare`); on the notes page they always show.
+  // the sprint and weak spots are Advanced controls, on the notes page and in an exercise alike.
   // Hidden, the weak spots are off.
-  const extras = useLevelAtLeast("standard", !bare);
+  const extras = useLevelAtLeast("advanced");
   const showHeat = extras && heatOn;
   const [mic, setMic] = useState(false);
   const [sprint, setSprint] = useState<{ ends: number; count: number } | null>(null);
@@ -228,7 +228,7 @@ export default function NoteGame({ initial, syncUrl = true, bare = false }: { in
         <NoteGameSettings settings={s} onChange={update} />
         <VolumeRow />
       </div>
-      <p className="text-xs text-slate-400">These settings are in the page address. Copy the link to give a student the same exercise.</p>
+      <Tier min="advanced"><p className="text-xs text-slate-400">These settings are in the page address. Copy the link to give a student the same exercise.</p></Tier>
     </SettingsSection>
   );
 

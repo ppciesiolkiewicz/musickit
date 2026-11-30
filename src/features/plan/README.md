@@ -136,6 +136,18 @@ it). The nine demo plans, each three or four practice days, are at `/demo`. The 
    reminders feature's (its README).
 9. **A teacher's student** (`Account.taught`) has no questionnaire and no composed day: `/plan` draws their teacher's week covering today, live as on its own page (stars, ticks, the day timer; Labels and Email me at in its header), else "Your plan starts on Monday 23 November." for a week still to come, else the newest ended week under "Your teacher hasn't made a new plan yet…", else one line that there is no plan yet; their earlier weeks are listed under it (**Earlier plans**, in `newestWeekFirst` order), each a link to `/plan/given/<id>`, or, for a week the teacher replaced (in the history), a plain row ending "Replaced by a new plan"; then the plans someone shared with them (**Plans shared with you**, `GivenPlans`, teacher weeks left out). The page's intro is drawn in the browser (`ui/PlanIntro.tsx`): the player's words, or for a teacher's student "The practice plans your teacher makes for you…", hidden until the account is known. The page tour walks only the steps on the page, which for them are the week, the day and an exercise. `useTodayPlan` is `off` (no request), and `POST /api/me/plan/compose` (`server/composeRoute.ts`, tested) answers 409 `taught`, which a stale page words with Reload page.
 
+## The view on the plan page
+
+The header of today's plan, of a teacher's week and of a shared plan carries the View switch (`ViewSwitch`, `features/guide`:
+Simple, Standard, Advanced, one setting for the whole app; its rules are in `src/features/guide/CLAUDE.md`).
+
+- Saving the questions' answers (`onAnswers` in `PlanApp.tsx`) raises the view to the player's strongest area
+  (`raiseLevelForSkills` with `levelOf` of each area), never lowers it, and leaves a view picked by hand alone.
+- Under the header, `ViewOffer` offers the next view up once the player has rated exercises on enough days
+  (`OFFER_AFTER_DAYS`: 3 in Simple, 10 in Standard), once per view. The player switches or stays.
+- The page's own extras are tagged: Labels, Share plan and an exercise's "Explore more" links show from Standard, a
+  day's Edit from Advanced. Change my answers, the reminder, Get another plan, the timer and the stars always show.
+
 ## Demos
 
 `/demo` lists every demo in `DEMO_PLANS` as cards (`demoCards()`: level, minutes, the week's title and summary, day themes), grouped by area (Guitar, Voice, and Voice and guitar for a plan of both) and easiest first, then a Beta card that links to the Practice plan at `/plan` (the teacher notes panel is hidden: `NOTES-HIDDEN`). `/demo/guitar-*`, `/demo/voice-*` and `/demo/voice-guitar-*` (beginner, intermediate, advanced) each open a hand-tuned seed plan from `src/features/library/seed/plans` (`demos.ts`, `DemoPlan.tsx`; the level each card shows is in `DEMO_PLANS`, its area and minutes in the plan's `answers`) from day 1, kept in memory only (a swapped-in `PlanStore`), so a pitch can link to a finished plan. Not indexed; canonical is `/plan`.

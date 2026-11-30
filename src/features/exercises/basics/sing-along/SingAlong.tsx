@@ -118,6 +118,7 @@ export default function SingAlong({ notes, chords, ladder, clef, beatMs, click, 
   const total = notes[notes.length - 1].at + notes[notes.length - 1].beats;
   // looping a part is a Standard control; hidden, the clock loops the whole tune
   const looping = useLevelAtLeast("standard");
+  const advanced = useLevelAtLeast("advanced");
   const { focus, ...sa } = useSingAlong({ notes, chords, beatMs, total, click, listen, loopControl: looping });
   const [look, setLook] = useExerciseSetting("view");
   const [storedLag] = usePlayAhead();
@@ -127,6 +128,10 @@ export default function SingAlong({ notes, chords, ladder, clef, beatMs, click, 
   const [ownFull, setOwnFull] = useState(false);
   const full = fullProp ?? ownFull;
   const setFull = (on: boolean) => (onFull ? onFull(on) : setOwnFull(on));
+  // full screen is a Standard control; while it is open its button stays, so it can be closed
+  const canFull = useLevelAtLeast("standard", full);
+  // under the sliders button: accuracy at Standard, the play-ahead and sharing at Advanced; with none of them, no button
+  const menu = [!hostSettings && looping && "accuracy", !hostSettings && advanced && "play-ahead", !!tools && advanced && "share"].filter((x): x is string => !!x);
   // the keys and the swipe read the latest of these, so their listener isn't put on again each render
   const latest = useRef({ setFull, nav });
   useEffect(() => {
@@ -222,11 +227,11 @@ export default function SingAlong({ notes, chords, ladder, clef, beatMs, click, 
           {typeof info === "function" ? info(at) : info}{sa.status === "denied" ? " · microphone blocked in the browser" : ""}
         </div>
         <HintToggle />
-        <Hint title="Full screen" description="Enlarges the tune. ← and → move between tunes, Esc closes it.">
+        {canFull && <Hint title="Full screen" description="Enlarges the tune. ← and → move between tunes, Esc closes it.">
           <IconButton on={full} title={full ? "Close full screen (Esc)" : "Full screen"} onClick={() => setFull(!full)}>
             <Icon name={full ? "minimize" : "maximize"} size={15} />
           </IconButton>
-        </Hint>
+        </Hint>}
       </div>
       <div aria-hidden className="my-1 h-px w-1/3 bg-slate-700" />
       {/* the controls' labels (Tune, Chords, Staff, Piano roll) repeat on every tool: kept out of search snippets */}
@@ -283,12 +288,12 @@ export default function SingAlong({ notes, chords, ladder, clef, beatMs, click, 
         </Hint>
         {full && nav?.label && <span className="tabular-nums text-slate-300">{nav.label}</span>}
         <span className="ml-auto" />
-        <Hint title="Sound and view settings" description={hostSettings ? "Share." : "Accuracy, play-ahead, share."}>
-          <ToolSettings volume={false} accuracy={!hostSettings} more={<>
-            {!hostSettings && <PlayAheadRow look="menu" />}
-            {tools && <DropdownSection title="Share">{tools}</DropdownSection>}
-          </>} />
-        </Hint>
+        {menu.length > 0 && <Hint title="Sound and view settings" description={`${menu.join(", ").replace(/^./, (c) => c.toUpperCase())}.`}>
+          <ToolSettings volume={false} accuracy={menu.includes("accuracy")} more={menu.includes("play-ahead") || menu.includes("share") ? <>
+            {menu.includes("play-ahead") && <PlayAheadRow look="menu" />}
+            {menu.includes("share") && <DropdownSection title="Share">{tools}</DropdownSection>}
+          </> : undefined} />
+        </Hint>}
       </div>
       {full && settings && <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-400">{settings}</div>}
       {/* the loop control: Standard only (see `looping`) */}

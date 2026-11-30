@@ -3,14 +3,17 @@
 import type { ReactNode } from "react";
 import { Chip, DropdownSection, SettingsRow, Stepper } from "@/components/ui";
 import type { NoteSettings } from "@/lib/practice/noteGame";
+import { useLevelAtLeast } from "@/features/guide/Tier";
 
 export const STRING_LETTERS = ["E", "A", "D", "G", "B", "e"];
 
 /**
  * The note game's own settings: Strings, Frets, Notes. Controlled: `settings` and `onChange(patch)` are the host's.
- * `look`: "bar" rows of a page's `SettingsPanel`, "menu" sections of a sliders button.
+ * `look`: "bar" rows of a page's `SettingsPanel`, "menu" sections of a sliders button. Flat names is a Standard control,
+ * and stays while it is on.
  */
 export function NoteGameSettings({ settings: s, onChange, look = "bar" }: { settings: NoteSettings; onChange: (patch: Partial<NoteSettings>) => void; look?: "bar" | "menu" }) {
+  const flatNames = useLevelAtLeast("standard", s.flats);
   const row = (label: string, info: string, controls: ReactNode) => look === "bar"
     ? <SettingsRow label={label} info={info}>{controls}</SettingsRow>
     : <DropdownSection title={label} info={info}><div className="flex flex-wrap gap-1.5">{controls}</div></DropdownSection>;
@@ -24,9 +27,9 @@ export function NoteGameSettings({ settings: s, onChange, look = "bar" }: { sett
         <Stepper label="From fret" value={`from ${s.from}`} onDec={() => onChange({ from: Math.max(0, s.from - 1) })} onInc={() => onChange({ from: Math.min(s.to, s.from + 1) })} decDisabled={s.from <= 0} incDisabled={s.from >= s.to} />
         <Stepper label="To fret" value={`to ${s.to}`} onDec={() => onChange({ to: Math.max(s.from, s.to - 1) })} onInc={() => onChange({ to: Math.min(15, s.to + 1) })} decDisabled={s.to <= s.from} incDisabled={s.to >= 15} />
       </>)}
-      {row("Notes", "Natural notes have no sharp or flat: A B C D E F G. Flat names call a note B♭ instead of A♯. It is the same note with another name.", <>
+      {row("Notes", `Natural notes have no sharp or flat: A B C D E F G.${flatNames ? " Flat names call a note B♭ instead of A♯. It is the same note with another name." : ""}`, <>
         <Chip on={s.naturals} onClick={() => onChange({ naturals: !s.naturals })}>Natural notes only</Chip>
-        <Chip on={s.flats} onClick={() => onChange({ flats: !s.flats })}>Flat names</Chip>
+        {flatNames && <Chip on={s.flats} onClick={() => onChange({ flats: !s.flats })}>Flat names</Chip>}
       </>)}
     </>
   );

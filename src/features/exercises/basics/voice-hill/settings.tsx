@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { Chip, DropdownSection, SettingsRow } from "@/components/ui";
+import { Tier } from "@/features/guide/Tier";
 import type { VoiceHillProps } from "./voice-hill.props";
 
 export type HillPlace = NonNullable<VoiceHillProps["where"]>;
@@ -35,7 +36,7 @@ export function HillSettings({ place, onPlace, sound, onSound, look = "bar" }: {
   return (
     <>
       {row("Place", HILL_PLACES.map((x) => <Chip key={x.id} on={x.id === place} onClick={() => onPlace(x.id)} title={x.title}>{x.label}</Chip>))}
-      {row("Sound", SOUNDS.map((x) => <Chip key={x.id} on={x.id === sound} onClick={() => onSound(x.id)}>{x.label}</Chip>))}
+      <Tier min="standard">{row("Sound", SOUNDS.map((x) => <Chip key={x.id} on={x.id === sound} onClick={() => onSound(x.id)}>{x.label}</Chip>))}</Tier>
     </>
   );
 }

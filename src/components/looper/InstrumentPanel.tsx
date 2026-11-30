@@ -6,8 +6,9 @@ import type { InstrumentPatch } from "@/lib/looper/actions";
 import type { LooperEngine, LooperSnapshot } from "@/lib/looper/engine";
 import GeneratorPanel from "./GeneratorPanel";
 import Soundboard from "./Soundboard";
+import { Tier } from "@/features/guide/Tier";
 
-/** An instrument's play window: its controller (keyboard, scale keys or pads) playing the routed voice, then its sound generator. */
+/** An instrument's play window: its controller (keyboard, scale keys or pads) playing the routed voice, then its sound generator (a Standard control: Simple has the keys alone). */
 export default function InstrumentPanel({ engine, snap, id }: { engine: LooperEngine; snap: LooperSnapshot; id: string }) {
   const [selected, setSelected] = useState(0);
   const inst = snap.instruments.find((x) => x.id === id);
@@ -26,7 +27,7 @@ export default function InstrumentPanel({ engine, snap, id }: { engine: LooperEn
         <Soundboard pads={inst.pads} voice={voice} selected={pad} onSelect={setSelected}
           labels={g.padNotes.map((n) => midiToName(n))} />
       )}
-      <GeneratorPanel inst={inst} set={set} selected={pad} onSelect={setSelected} />
+      <Tier min="standard"><GeneratorPanel inst={inst} set={set} selected={pad} onSelect={setSelected} /></Tier>
     </div>
   );
 }

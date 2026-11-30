@@ -16,6 +16,11 @@ test("parseDoc: about falls back piece by piece", () => {
   assert.equal("voice" in a, false, "the voice has its own table");
 });
 
+test("parseDoc: about keeps a hand-picked view and the view already offered, and nothing else in their place", () => {
+  assert.deepEqual(parseDoc("about", { level: "advanced", levelPicked: true, levelOffered: "standard" }), { level: "advanced", levelPages: {}, levelPicked: true, levelOffered: "standard" });
+  assert.deepEqual(parseDoc("about", { levelPicked: "yes", levelOffered: "full" }), { level: DEFAULT_LEVEL, levelPages: {}, levelPicked: false, levelOffered: null });
+});
+
 test("parseDoc: records fall back to zero, and an unset lip roll accuracy is null", () => {
   assert.deepEqual(parseDoc("records", { improv: { done: "x", best: 4 }, noteGameBest: -1 }), { improv: { done: 0, best: 4 }, noteGameBest: 0, lipRollAccuracy: null });
 });

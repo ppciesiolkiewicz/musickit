@@ -130,7 +130,7 @@ export default function StageWidget({ subject, onSubjectChange, stageKey, onStag
   const width = subject.kind === "melody" ? melodyDesignWidth(subject.beats) : subject.kind === "tool" && subject.tool.type === "caged-neck" && !subject.tool.shapes?.length ? 1400 : WIDTH[subject.kind];
   // the stage has no level switch: its widgets always show every control, whatever level the teacher set elsewhere
   return (
-    <LevelPin level="standard">
+    <LevelPin level="advanced">
       <div className="relative h-full w-full">
         <FitBox width={width} trueSize={subject.kind === "text" && !readOnly} scroll={subject.kind === "tool" && subject.tool.type === "key-chords"}>{body}</FitBox>
         {!readOnly && <KeyTags subject={subject} master={stageKey} onChange={onSubjectChange} />}

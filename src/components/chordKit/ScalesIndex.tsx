@@ -22,6 +22,7 @@ import KeySignature from "@/components/theory/KeySignature";
 import PentatonicCard from "./PentatonicCard";
 import { PENTATONICS } from "@/features/theory/pentatonics";
 import { songsInMode } from "@/features/theory/songsInKey";
+import { Tier, useLevelAtLeast } from "@/features/guide/Tier";
 
 const ORD = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th"];
 
@@ -132,10 +133,12 @@ export default function ScalesIndex({ initialKey, syncUrl = true }: { initialKey
   const pageFor = (f: number, m: number) => MODE_PAGES.find((p) => p.familyIndex === f && p.modeIndex === m)!;
 
   const [pocket, onPocket] = usePocketStatus();
+  // the play-along tools are a Standard part of the page; they stay while one of them plays or the mic listens
+  const showPocket = useLevelAtLeast("standard", !!pocket && (pocket.playing.length > 0 || pocket.heard));
   return (
-    <SettingsPanel side={syncUrl} name={keyAndScaleName(tonicPc)} summary={<ScaleFacts pocket={pocket} />}
-      settings={<SettingsSection title="Settings" first><KeyRow tonicPc={tonicPc} onTonic={setTonicPc} scale={syncUrl ? {} : undefined} /><LabelsRow /></SettingsSection>}
-      tools={<PocketSection keyPc={tonicPc} side={syncUrl} onStatus={onPocket} />}>
+    <SettingsPanel side={syncUrl} name={keyAndScaleName(tonicPc)} summary={<ScaleFacts pocket={showPocket ? pocket : null} />}
+      settings={<SettingsSection title="Settings" first><KeyRow tonicPc={tonicPc} onTonic={setTonicPc} scale={syncUrl ? {} : undefined} /><Tier min="standard"><LabelsRow /></Tier></SettingsSection>}
+      tools={showPocket ? <PocketSection keyPc={tonicPc} side={syncUrl} onStatus={onPocket} /> : undefined}>
 
       <ColourKey title="Colour key and how to read the cards">
         Each card is one mode starting on the key you chose. The coloured circles are its seven notes in order: tap one to hear it, or press Play to hear the scale up and back down. The fretboard shows every place the scale falls on the first 12 frets; tap a dot to hear it. Open a mode for its positions on the whole neck: five pentatonic boxes, and the full scale filled into the same five boxes. The small label above each is the scale degree, written against the major scale, so ♭3 means the 3rd is lowered and ♯4 means the 4th is raised. Colour follows the degree: 1 white, 2 teal, 3 amber, 4 lime, 5 blue, 6 violet, 7 rose. Relative major and relative minor are the major and natural minor scales that use exactly the same seven notes.
@@ -147,11 +150,11 @@ export default function ScalesIndex({ initialKey, syncUrl = true }: { initialKey
           placeholder="Search scales: dorian, minor, pentatonic…" aria-label="Search scales"
           className="min-w-0 flex-1 rounded-full border border-slate-700 bg-slate-950/60 px-3 py-1 text-sm text-slate-100 placeholder:text-slate-500 focus:border-sky-400 focus:outline-none"
         />
-        {!searching && (
+        {!searching && <Tier min="standard">
           <button type="button" onClick={() => setAll(!allOpen)} className="shrink-0 rounded-full px-2.5 py-0.5 text-xs text-sky-300 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400">
             {allOpen ? "Collapse all" : "Expand all"}
           </button>
-        )}
+        </Tier>}
       </div>
 
       {searching && shown.length === 0 && pents.length === 0 && <p className="text-sm text-slate-400">No scale matches “{query.trim()}”.</p>}
@@ -185,7 +188,7 @@ export default function ScalesIndex({ initialKey, syncUrl = true }: { initialKey
                     </button>
                   ))}
                   <button type="button" onClick={() => (player.running === page.slug ? player.stop() : playScale())} aria-pressed={player.running === page.slug} className="cursor-pointer mb-1 ml-1 rounded-full border border-emerald-500 bg-emerald-500/15 px-3 py-1 text-xs text-emerald-100 hover:bg-emerald-500/25">{player.running === page.slug ? "■ Stop" : "▶ Play"}</button>
-                  <TuneButton onPlay={playTune} title="A short tune made from this scale, new every time" className="mb-1 rounded-full border border-emerald-500 bg-emerald-500/15 px-3 py-1 text-xs text-emerald-100 hover:bg-emerald-500/25" />
+                  <Tier min="standard"><TuneButton onPlay={playTune} title="A short tune made from this scale, new every time" className="mb-1 rounded-full border border-emerald-500 bg-emerald-500/15 px-3 py-1 text-xs text-emerald-100 hover:bg-emerald-500/25" /></Tier>
                 </div>
 
                 <ScaleNeck
@@ -201,6 +204,7 @@ export default function ScalesIndex({ initialKey, syncUrl = true }: { initialKey
                   <KeySignature ctx={ctx} />
                 </div>
 
+                <Tier min="standard">
                 <Section level={2} defaultOpen title="Relatives and differences">
                 <ul className="space-y-1 text-xs text-slate-300">
                   {modeAlias(page.familyIndex, page.modeIndex) && (
@@ -234,6 +238,7 @@ export default function ScalesIndex({ initialKey, syncUrl = true }: { initialKey
                   {rel.vsMinor.length > 0 && <li className="text-slate-400">Versus {ctx.names[0]} natural minor: <b className="text-slate-300">{rel.minorSwaps.map((w) => `${w.degree} ${w.from} → ${w.to}`).join(", ")}</b></li>}
                 </ul>
                 </Section>
+                </Tier>
 
                 {songsInMode(page.familyIndex, page.modeIndex).length > 0 && (
                   <Section level={2} defaultOpen title="Songs you know">
@@ -265,11 +270,11 @@ export default function ScalesIndex({ initialKey, syncUrl = true }: { initialKey
 
       {pentSection("pentMore", pents.filter((p) => !p.basic))}
 
-      {!searching && (
+      {!searching && <Tier min="advanced">
         <div id="part-compare" data-tour="scales-compare" className={UNDER_PANEL}>
           <ModeCompare tonicPc={tonicPc} open={open.compare} onToggle={() => toggle("compare")} accent={PARTS.compare.accent} />
         </div>
-      )}
+      </Tier>}
     </SettingsPanel>
   );
 }

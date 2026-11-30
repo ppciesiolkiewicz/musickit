@@ -6,7 +6,7 @@ import { SingerVoiceProvider } from "@/features/exercises/basics/voiceChoice";
 import { useState, type ReactNode } from "react";
 import { Checkbox, Chip, SettingsPanel, SettingsRow, SettingsSection } from "@/components/ui";
 import { DirectionChips } from "@/components/practice/DirectionChips";
-import { useLevelAtLeast } from "@/features/guide/Tier";
+import { Tier, useLevelAtLeast } from "@/features/guide/Tier";
 import type { Voice } from "@/features/theory/singing";
 import { AccuracyRow, VolumeRow } from "@/features/settings";
 import { INTERVALS } from "@/lib/chordKit/intervals";
@@ -22,10 +22,11 @@ const ONE_TO_TWELVE = INTERVALS.filter((i) => i.semis >= 1 && i.semis <= 12);
 /**
  * The Sing an interval page: the plan's `interval-singer` tool on its own, with what it asks in the side panel: the
  * voice (the one the other singing pages keep), the keys, what plays before the student sings, the direction, and the intervals by level or a custom set.
- * The keys and the view are Standard controls, as they are on the tool.
+ * Simple shows the voice, the level, Show my voice and the volume. The keys, what plays, the direction, a custom set of
+ * intervals, the look and the accuracy are Standard controls; each stays while it is set to something other than where it
+ * starts, so what is hidden is never what changes the drill.
  */
 export default function IntervalSingerApp({ lead }: { lead?: ReactNode }) {
-  const standard = useLevelAtLeast("standard");
   // the player's voice, shared with the other singing pages and kept with their account; tenor until it loads or is picked
   const singer = usePlayerVoice();
   const voice: Voice = singer.type ?? "tenor";
@@ -43,43 +44,40 @@ export default function IntervalSingerApp({ lead }: { lead?: ReactNode }) {
     setCustom((c) => c ?? intervals);
     setLevel("custom");
   };
-  const options = {
-    keys: !standard ? [0] : random ? ALL_KEYS : picked,
-    play,
-    look: standard ? lookPicked : "roll" as Look,
-    dot: standard ? dotPicked : true,
-  };
+  const options = { keys: random ? ALL_KEYS : picked, play, look: lookPicked, dot: dotPicked };
+  const keysRow = useLevelAtLeast("standard", random || picked.length !== 1 || picked[0] !== 0);
+  const customSet = useLevelAtLeast("standard", level === "custom");
 
   const bar = (
     <SettingsSection first>
         <SettingsRow label="Voice">
           <VoiceSelect fallback="tenor" />
         </SettingsRow>
-        {standard && <SettingsRow label="Keys" info="Where Do comes from: only the keys picked, or a random one of all twelve each time.">
+        {keysRow && <SettingsRow label="Keys" info="Where Do comes from: only the keys picked, or a random one of all twelve each time.">
           <KeysSwitch random={random} onRandom={setRandom} />
           {!random && <KeyChips picked={picked} onToggle={(k) => setPicked((ks) => toggleOne(ks, k))} />}
         </SettingsRow>}
-        <SettingsRow label="Plays" info="What you hear before you sing: only Do, or Do and then the note to sing. A change starts with the next interval or Restart.">
+        <Tier min="standard" force={play !== "do"}><SettingsRow label="Plays" info="What you hear before you sing: only Do, or Do and then the note to sing. A change starts with the next interval or Restart.">
           <PlaySwitch play={play} onPlay={setPlay} bare />
-        </SettingsRow>
-        <SettingsRow label="Direction">
+        </SettingsRow></Tier>
+        <Tier min="standard" force={dir !== "up"}><SettingsRow label="Direction">
           <DirectionChips options={INTERVAL_DIRS} value={dir} onChange={setDir} />
-        </SettingsRow>
-        <SettingsRow label="Level" info="Each level adds intervals to the ones before. Start with the 5th and octave, then the 3rds that make chords major or minor. Custom lets you pick your own.">
+        </SettingsRow></Tier>
+        <SettingsRow label="Level" info={`Each level adds intervals to the ones before. Start with the 5th and octave, then the 3rds that make chords major or minor.${customSet ? " Custom lets you pick your own." : ""}`}>
           {EAR_LEVELS.map((l) => <Chip key={l.n} on={level === l.n} onClick={() => setLevel(l.n)} title={l.label}>{l.n}</Chip>)}
-          <Chip on={level === "custom"} onClick={pickCustom}>Custom</Chip>
+          {customSet && <Chip on={level === "custom"} onClick={pickCustom}>Custom</Chip>}
         </SettingsRow>
-        <SettingsRow label="Intervals">
+        {customSet && <SettingsRow label="Intervals">
           {ONE_TO_TWELVE.filter((i) => level === "custom" || intervals.includes(i.semis)).map((i) => (
             <Chip key={i.semis} disabled={level !== "custom"} on={intervals.includes(i.semis)} onClick={() => setCustom((c) => toggleOne(c ?? [], i.semis))}
               title={level !== "custom" ? `The ${i.name}: pick Custom to change the set` : intervals.includes(i.semis) ? (intervals.length > 1 ? `Leave out the ${i.name}` : "At least one interval") : `Ask the ${i.name} too`}>{i.short}</Chip>
           ))}
-        </SettingsRow>
-        {standard && <SettingsRow label="View">
-          <LookSwitch look={options.look} onLook={setLook} />
-          <Checkbox checked={options.dot} onChange={setDot} title="Off is harder: you sing without seeing your voice">Show my voice</Checkbox>
         </SettingsRow>}
-        {standard && <AccuracyRow />}
+        <SettingsRow label="View">
+          <Tier min="standard" force={lookPicked !== "roll"}><LookSwitch look={options.look} onLook={setLook} /></Tier>
+          <Checkbox checked={options.dot} onChange={setDot} title="Off is harder: you sing without seeing your voice">Show my voice</Checkbox>
+        </SettingsRow>
+        <Tier min="standard"><AccuracyRow /></Tier>
         <VolumeRow />
     </SettingsSection>
   );

@@ -5,12 +5,11 @@ import { useMemo, useSyncExternalStore, type ReactNode } from "react";
 import { Chip } from "@/components/ui";
 import { coverageVersion, listCoverage, subscribeCoverage, type CoverageEntry } from "./coverage";
 import { COVERED_PAGES } from "./coveredPages";
-import { LEVELS, atLeast, type Level } from "./levels";
+import { LEVELS, LEVEL_LABEL as LABEL, atLeast, type Level } from "./levels";
 import type { TourStep } from "./tour";
 import { TOOL_TOURS } from "./toolTours";
 import { useLevel } from "./useLevel";
 
-const LABEL: Record<Level, string> = { simple: "Simple", standard: "Standard" };
 
 type Row = { kind: "page" | "tool"; id: string; route?: string; tour: TourStep[] | null; seen: CoverageEntry | null };
 

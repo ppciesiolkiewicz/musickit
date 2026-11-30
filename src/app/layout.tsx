@@ -14,6 +14,7 @@ import LoginGuard from "@/features/account/ui/LoginGuard";
 import UserDataProvider from "@/features/userData/client/UserDataProvider";
 import SaveNotice from "@/features/userData/client/SaveNotice";
 import { THEME_BOOT } from "@/components/ThemeSwitcher";
+import { ViewInPanels } from "@/features/guide/ViewSwitch";
 import { SETTINGS_BOOT, Toasts } from "@/components/ui";
 import { SITE_URL } from "@/lib/site";
 import { APP_BACKGROUND } from "./manifest";
@@ -163,7 +164,7 @@ export default function RootLayout({
         <NoSpaceScroll />
         <SoundPreload />
         <UserDataProvider>
-          {children}
+          <ViewInPanels>{children}</ViewInPanels>
           <QuickRecord />
           <Bubble />
           <Spotlight />

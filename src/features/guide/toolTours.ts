@@ -18,8 +18,8 @@ const singAlong = (what: string, notes: string): TourStep[] => [
 /** The tab player the finger, picking and legato drills share. */
 const drill = (watch: string): TourStep[] => [
   { target: "drill-play", title: "Play it", text: "Play starts the metronome and sounds the drill with it, one note per beat, lighting the note playing. Play along with it." },
-  { target: "drill-follow", title: "Follow", text: "Follow lights the note playing. Switch it off to keep the tab still and find your own place." },
-  { target: "drill-sounds", title: "Notes and Click", text: "Notes mutes the notes of the drill and Click mutes the metronome. The beat keeps going." },
+  { target: "drill-follow", title: "Follow", text: "Follow lights the note playing. Switch it off to keep the tab still and find your own place.", minLevel: "standard" },
+  { target: "drill-sounds", title: "Notes and Click", text: "Notes mutes the notes of the drill and Click mutes the metronome. The beat keeps going.", minLevel: "standard" },
   { target: "drill-tab", title: "The tab", text: `Each line is a string, high e on top, and the number is the fret. ${watch}` },
 ];
 
@@ -61,7 +61,7 @@ export const TOOL_TOURS: Record<ToolName, TourStep[]> = {
     { target: "note-finder-start", title: "Start", text: "Press Start and read what to find. Skip moves on to the next one." },
     { target: "note-finder-neck", title: "Answer", text: "Tap the note on the neck, or pick its name when the game lights a note for you to name." },
     { target: "note-finder-answer-by", title: "Tap or play", text: "Switch to the mic to answer by playing the note on your guitar instead." },
-    { target: "note-finder-extras", title: "Sprint", text: "Try a 60-second sprint, or show where you miss most.", minLevel: "standard" },
+    { target: "note-finder-extras", title: "Sprint", text: "Try a 60-second sprint, or show where you miss most.", minLevel: "advanced" },
   ],
   "interval-ears": [
     { target: "interval-ears-play", title: "Listen", text: "Press Start and listen. Replay plays it again." },
@@ -132,7 +132,7 @@ export const TOOL_TOURS: Record<ToolName, TourStep[]> = {
     { target: "staff-reading-start", title: "Start", text: "Press Start. The game draws one note on the staff, with a ? under it." },
     { target: "staff-reading-staff", title: "The staff", text: "Read where the note sits: on a line or in a space. Lines and spaces are counted from the bottom. A note you have named keeps its place with its name under it. Tap it to hear it again." },
     { target: "staff-reading-answers", title: "The note's name", text: "Press the note's letter. The game says the note and where it sits, then asks the next one." },
-    { target: "staff-reading-mic", title: "Also answer by", text: "Switch on the mic to sing the note or play it on your instrument. Any octave counts." },
+    { target: "staff-reading-mic", title: "Also answer by", text: "Switch on the mic to sing the note or play it on your instrument. Any octave counts.", minLevel: "standard" },
   ],
   "finger-pattern": drill("Under it, the finger to use for each note."),
   "picking-drill": drill("Under it, the pick stroke for each note: ↓ down, ↑ up."),

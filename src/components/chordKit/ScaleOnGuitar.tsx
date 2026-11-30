@@ -11,6 +11,7 @@ import TuneButton from "./TuneButton";
 import { generateMelody, melodyTiming } from "@/lib/chordKit/melody";
 import { Checkbox, Chip, ChipRow, Info } from "@/components/ui";
 import { DegreeLegend } from "@/components/theory/DegreeLegend";
+import { useLevelAtLeast } from "@/features/guide/Tier";
 
 const DEGREE_ORD = ["root", "2nd", "3rd", "4th", "5th", "6th", "7th"];
 const playBtn = "rounded-full border border-emerald-500/70 bg-emerald-500/10 px-2.5 py-1 text-xs text-emerald-100 hover:bg-emerald-500/25";
@@ -49,6 +50,12 @@ export default function ScaleOnGuitar({ ctx, player, only, view }: { ctx: KeyCon
   /** positions shown as their v2 (`alt`), by kind and number */
   const [v2, setV2] = useState<Set<string>>(new Set());
   const { active, running, play, playTimed, tap, stop } = player;
+  // Standard: the shapes picker (kept while another shape than the first is picked), the extra notes (kept while they are off) and the sample melodies
+  const showShapes = useLevelAtLeast("standard", !only && !view && kind !== "pentatonic");
+  const showExtra = useLevelAtLeast("standard", !rings);
+  const showTunes = useLevelAtLeast("standard");
+  // Advanced: a position's second fingering (kept on a position that shows it)
+  const showVariants = useLevelAtLeast("advanced");
 
   const cells = useMemo(() => [...scaleCells(ctx), ...(only?.extra ?? [])], [ctx, only]);
   const pent = useMemo(() => only?.pent ?? pentatonicOf(ctx.steps), [ctx, only]);
@@ -103,7 +110,7 @@ export default function ScaleOnGuitar({ ctx, player, only, view }: { ctx: KeyCon
         <Info label="How do I read the neck?">
           {only
             ? <>Every dot is a note of {keyName}, coloured by its scale degree; the root has a white ring. Tap any note to hear it. The rings are the two notes {ctx.names[0]} {ctx.modeName} adds, the seven-note mode this scale is cut from. Pick a position below to light it up on the neck.</>
-            : <>Every dot is a note of {keyName}, coloured by its scale degree; the root has a white ring. Tap any note to hear it. In pentatonic mode the five notes of the {pent.name.toLowerCase()} are the big dots and the other two notes of the mode are small rings, so you can see what the mode adds to the pentatonic. Pick a position below to light it up on the neck. A position marked v1 / v2 has notes that fit on two strings: v1 plays each at the spot closest to the box, v2 on the other string.</>}
+            : <>Every dot is a note of {keyName}, coloured by its scale degree; the root has a white ring. Tap any note to hear it. In pentatonic mode the five notes of the {pent.name.toLowerCase()} are the big dots and the other two notes of the mode are small rings, so you can see what the mode adds to the pentatonic. Pick a position below to light it up on the neck.{showVariants && " A position marked v1 / v2 has notes that fit on two strings: v1 plays each at the spot closest to the box, v2 on the other string."}</>}
         </Info>
       </h2>
 
@@ -116,8 +123,8 @@ export default function ScaleOnGuitar({ ctx, player, only, view }: { ctx: KeyCon
         </>
       )}
 
-      <div className="mt-4 flex flex-col gap-2">
-        {view ? null : only ? (
+      {((showShapes && !view) || showExtra) && <div className="mt-4 flex flex-col gap-2">
+        {view || !showShapes ? null : only ? (
           <ChipRow label="Shapes" info={only.boxes
             ? "Five positions cover the neck: the five boxes of the major and minor pentatonic, which share these notes. Each is named by the strings its root is on (counting from the low E): 1 has it on E, D and high e; 2 on D and B; 3 on A and B; 4 on A and G; 5 on G, E and high e. They are the same boxes as on the mode pages."
             : "Five positions cover the neck, two notes on every string: one pattern starting on each note of the scale on the low E string, numbered up the neck. This scale is not the major or minor pentatonic in another place, so it does not fit their boxes; two notes a string keeps every pattern within a hand's reach."}>
@@ -130,12 +137,12 @@ export default function ScaleOnGuitar({ ctx, player, only, view }: { ctx: KeyCon
           <Chip on={kind === "3nps"} onClick={() => pickKind("3nps")}>3 notes per string</Chip>
         </ChipRow>
         )}
-        <ChipRow label="Extra notes" info="Shown on the neck and in every box. Off, the neck and boxes show only the notes you play; with a position picked, the neck shows just that box.">
+        {showExtra && <ChipRow label="Extra notes" info="Shown on the neck and in every box. Off, the neck and boxes show only the notes you play; with a position picked, the neck shows just that box.">
           <Checkbox checked={rings} onChange={setRings}>
             {only ? `The other 2 notes of ${ctx.names[0]} ${ctx.modeName}, and notes outside the box` : kind === "pentatonic" ? `The other ${7 - pent.degrees.length} notes of ${ctx.modeName}, and notes outside the box` : "Notes outside the box"}
           </Checkbox>
-        </ChipRow>
-      </div>
+        </ChipRow>}
+      </div>}
 
       {showPositions && (
       <>
@@ -177,7 +184,7 @@ export default function ScaleOnGuitar({ ctx, player, only, view }: { ctx: KeyCon
                   <span className="block text-xs font-normal text-slate-500">frets {box.from}–{box.to}</span>
                   {showNeck && <span className="block text-xs font-normal text-slate-500">{on ? "Tap to clear" : "Tap to show on the neck"}</span>}
                 </button>
-                {p.alt && (
+                {p.alt && (showVariants || box === p.alt) && (
                   <div className="flex gap-1" role="group" aria-label={`Position ${p.number} variant`}>
                     {([false, true] as const).map((alt) => (
                       <button
@@ -195,7 +202,7 @@ export default function ScaleOnGuitar({ ctx, player, only, view }: { ctx: KeyCon
                 )}
                 <div className="flex flex-wrap gap-1.5">
                   <button type="button" onClick={() => (running === runId(box) ? stop() : playPosition(box))} aria-pressed={running === runId(box)} className={`cursor-pointer ${playBtn}`}>{running === runId(box) ? "■ Stop" : "▶ Play"}</button>
-                  <TuneButton onPlay={(id) => playTune(box, id)} title="A short tune using only this position's notes, new every time" className={playBtn} />
+                  {showTunes && <TuneButton onPlay={(id) => playTune(box, id)} title="A short tune using only this position's notes, new every time" className={playBtn} />}
                 </div>
               </div>
               <PositionBox position={box} cells={cells} rings={rings} active={active} labelSystem={system} onNote={onNote} />
@@ -208,7 +215,7 @@ export default function ScaleOnGuitar({ ctx, player, only, view }: { ctx: KeyCon
       <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
         <span className="inline-flex items-center gap-1.5"><span className="inline-block h-3 w-3 rounded-full bg-slate-300" />{only ? `in ${keyName}: played` : kind === "pentatonic" ? `in the ${pent.name.toLowerCase()}: played` : "in the position: played"}</span>
         {rings && <span className="inline-flex items-center gap-1.5"><span className="inline-block h-3 w-3 rounded-full border-2 border-slate-400" />{only ? `other notes of ${ctx.modeName}: not played` : kind === "pentatonic" ? `other notes of ${ctx.modeName}: not played` : "scale notes outside the position: not played"}</span>}
-        {showPositions && <span>Play runs up the position from its lowest note and back down; Sample melody plays a short tune using only its notes.{showNeck ? " Tap a position's name to see it on the neck; pick more than one to see where they join." : ""}</span>}
+        {showPositions && <span>Play runs up the position from its lowest note and back down{showTunes ? "; Sample melody plays a short tune using only its notes" : ""}.{showNeck ? " Tap a position's name to see it on the neck; pick more than one to see where they join." : ""}</span>}
       </p>
     </section>
   );

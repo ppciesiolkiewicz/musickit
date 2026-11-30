@@ -1,5 +1,6 @@
 "use client";
 
+import { useLevelAtLeast } from "@/features/guide/Tier";
 import { useCallback, useMemo, useRef, useState } from "react";
 import Icon from "@/components/Icon";
 import InputChip, { micStatusMessage } from "@/components/InputChip";
@@ -37,6 +38,8 @@ function Game({ clef, notes, mic: micFirst = false }: { clef: ReadingClef; notes
   const [trail, setTrail] = useState<ReadingNote[]>([]);
   const [said, setSaid] = useState<{ ok: boolean; text: string } | null>(null);
   const [mic, setMic] = useState(micFirst);
+  // answering by sound is a Standard control, kept at Simple while it is on (the exercise's `mic` starts it on)
+  const showMic = useLevelAtLeast("standard", mic || micFirst);
   const [played, setPlayed] = useState<number | null>(null);
   const pitch = useRef<number | null>(null);
   const gate = useRef(micGate.initial);
@@ -139,7 +142,7 @@ function Game({ clef, notes, mic: micFirst = false }: { clef: ReadingClef; notes
             <button key={l} type="button" disabled={!asked} onClick={() => asked && answer(asked, l)} className="min-w-12 cursor-pointer rounded-xl border-2 border-slate-600 bg-slate-800 px-4 py-2 text-base font-semibold text-slate-50 transition hover:border-sky-400 hover:bg-slate-700 active:scale-[0.96] disabled:cursor-default disabled:opacity-40">{l}</button>
           ))}
         </div>
-        <div data-tour="staff-reading-mic" className="flex flex-col gap-2">
+        {showMic && <div data-tour="staff-reading-mic" className="flex flex-col gap-2">
           <ChipRow label="Also answer by" info="Sing the note, or play it on your instrument, and the mic hears it. Any octave counts. The letter buttons keep working.">
             <Chip on={mic} onClick={() => setMic((v) => !v)}>Singing or playing it (mic)</Chip>
             {mic && <InputChip status={status} />}
@@ -149,7 +152,7 @@ function Game({ clef, notes, mic: micFirst = false }: { clef: ReadingClef; notes
               {micText ? (status === "asking" ? micText : `${micText} Or press the note's letter.`) : status === "on" ? `Listening${heard !== null ? `: hearing ${pcName(heard, false)}` : "…"} Any octave counts.` : "Press Start, then sing or play the note."}
             </p>
           )}
-        </div>
+        </div>}
       </Stage>
     </div>
   );

@@ -23,6 +23,7 @@ import { scaleLineMidi } from "@/lib/chordKit/scalePositions";
 import { generateMelody, melodyTiming, scalePool } from "@/lib/chordKit/melody";
 import { scaleHref } from "@/features/theory/keySlug";
 import { Info } from "@/components/ui";
+import { Tier, useLevelAtLeast } from "@/features/guide/Tier";
 
 /** "♯3 G → G♯, ♯4 A → A♯": which note of the reference scale each altered degree replaces. */
 function Swaps({ swaps }: { swaps: NoteSwap[] }) {
@@ -74,11 +75,13 @@ export default function ScalePage({ familyIndex, modeIndex, initialKey, syncUrl 
   const playTune = (tuneId: string) => player.playTimed(melodyTiming(generateMelody(scalePool(60 + ctx.tonic.pc, ctx.steps), ctx.steps)).map((n) => ({ key: `d${n.note.degree}`, midi: n.note.midi, ms: n.ms, velocity: n.velocity })), tuneId);
 
   const [pocket, onPocket] = usePocketStatus();
+  // the play-along tools are a Standard part of the page; they stay while one of them plays or the mic listens
+  const showPocket = useLevelAtLeast("standard", !!pocket && (pocket.playing.length > 0 || pocket.heard));
   return (
     <HeardNoteProvider>
-    <SettingsPanel side={syncUrl} name={keyAndScaleName(tonicPc, syncUrl ? slug : undefined)} summary={<ScaleFacts pocket={pocket} />}
-      settings={<SettingsSection title="Settings" first><KeyRow tonicPc={tonicPc} onTonic={setTonicPc} scale={syncUrl ? { slug } : undefined} /><LabelsRow /></SettingsSection>}
-      tools={<PocketSection keyPc={tonicPc} side={syncUrl} onStatus={onPocket} lines={<InputSection />} />}>
+    <SettingsPanel side={syncUrl} name={keyAndScaleName(tonicPc, syncUrl ? slug : undefined)} summary={<ScaleFacts pocket={showPocket ? pocket : null} />}
+      settings={<SettingsSection title="Settings" first><KeyRow tonicPc={tonicPc} onTonic={setTonicPc} scale={syncUrl ? { slug } : undefined} /><Tier min="standard"><LabelsRow /></Tier></SettingsSection>}
+      tools={showPocket ? <PocketSection keyPc={tonicPc} side={syncUrl} onStatus={onPocket} lines={<InputSection />} /> : undefined}>
 
       <ColourKey>
         Colour shows a note&apos;s degree, not how high it sounds. A degree has the same colour in every key and every chord, so a shape you know in one key looks the same in the next. Watch the amber note: the 3rd decides major or minor. A 3 makes it major, a ♭3 makes it minor.
@@ -106,7 +109,7 @@ export default function ScalePage({ familyIndex, modeIndex, initialKey, syncUrl 
             );
           })}
           <button type="button" onClick={() => (player.running === "scale" ? player.stop() : playScale())} aria-pressed={player.running === "scale"} className="cursor-pointer ml-2 rounded-full border border-emerald-500 bg-emerald-500/15 px-3 py-1 text-xs text-emerald-100 hover:bg-emerald-500/25">{player.running === "scale" ? "■ Stop" : "▶ Play scale"}</button>
-          <TuneButton onPlay={playTune} title="A short tune made from this scale, new every time" className="rounded-full border border-emerald-500 bg-emerald-500/15 px-3 py-1 text-xs text-emerald-100 hover:bg-emerald-500/25" />
+          <Tier min="standard"><TuneButton onPlay={playTune} title="A short tune made from this scale, new every time" className="rounded-full border border-emerald-500 bg-emerald-500/15 px-3 py-1 text-xs text-emerald-100 hover:bg-emerald-500/25" /></Tier>
         </div>
         <KeySignature ctx={ctx} />
         <p className="text-xs text-slate-400">
@@ -159,11 +162,13 @@ export default function ScalePage({ familyIndex, modeIndex, initialKey, syncUrl 
 
       <ScaleSongs ctx={ctx} className={UNDER_PANEL} />
 
+      <Tier min="advanced">
       <section id="sus" className={`metal-panel rounded-2xl border border-slate-800 bg-slate-900/40 p-2.5 ${UNDER_PANEL}`}>
         <h2 className="mb-1 text-sm font-medium text-slate-100">Sus and extension chords from each chord</h2>
         <p className="mb-3 text-xs text-slate-400">From {ctx.chords[0].triadName} you can go through the 2nd of the scale to sus2 and 9 chords, through the 4th to sus4 and 11, and so on. All seven chords of {ctx.names[0]} {ctx.modeName}.</p>
         <ChordBubbles ctx={ctx} />
       </section>
+      </Tier>
 
     </SettingsPanel>
     </HeardNoteProvider>

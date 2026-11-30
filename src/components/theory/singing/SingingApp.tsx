@@ -9,6 +9,7 @@ import { useMicPitch } from "@/components/practice/useMicPitch";
 import Icon from "@/components/Icon";
 import { Button, Hint, HintProvider, Select, Slider } from "@/components/ui";
 import { useCoverage } from "@/features/guide/useCoverage";
+import { Tier } from "@/features/guide/Tier";
 import { createSmoother, type Pitch } from "@/features/tuner/pitch";
 import { getAudioContext, getSharedPiano, onSilence, playSequence, silence, wakeAudio } from "@/features/sound";
 import { MAX_BPM, MIN_BPM, type PocketStatus } from "@/features/instruments";
@@ -232,13 +233,13 @@ export default function SingingApp({ mode, initial, lead }: { mode: SingingMode;
           <SettingsSection title="Settings" first={!tuneTab}>
             <KeyRow tonicPc={tonicPc} onTonic={setTonicPc} scale={{ slug: scale, onPick: pickScale }} keys={tab !== "runs"} />
             <SettingsRow label="Voice">{voiceSelect}</SettingsRow>
-            <AccuracyRow />
-            {tuneTab && <PlayAheadRow />}
+            <Tier min="standard"><AccuracyRow /></Tier>
+            {tuneTab && <Tier min="advanced"><PlayAheadRow /></Tier>}
             {/* the settings of the drill picked, under the ones every drill shares */}
             {tab === "scales" && (
-              <SettingsRow label="Top rest">
+              <Tier min="standard" force={rest !== 2}><SettingsRow label="Top rest">
                 <Select size="sm" value={rest} onChange={setRest} aria-label="Rest at the top" options={RESTS.map((n) => ({ value: n, label: n === 0 ? "None" : `${n} beat${n > 1 ? "s" : ""}` }))} />
-              </SettingsRow>
+              </SettingsRow></Tier>
             )}
           </SettingsSection>
         </>}

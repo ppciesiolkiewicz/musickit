@@ -7,6 +7,7 @@ import { LOOP_CHANNELS, type InputDevice, type LoopChannel, type LoopView } from
 import { LOOP_BARS, MAX_LOOPS } from "./take";
 import type { LoopDeck } from "./deck";
 import { sbtn, Select } from "@/components/ui";
+import { useLevelAtLeast } from "@/features/guide/Tier";
 import JamEffects from "./JamEffects";
 import { EFFECT_DEFS } from "../effects/effects";
 
@@ -44,6 +45,8 @@ function LoopRow({ deck, loop, n, devices, removable, ready }: { deck: LoopDeck;
   const set = (patch: Parameters<LoopDeck["setLoop"]>[1]) => deck.setLoop(loop.id, patch);
   const [editing, setEditing] = useState(false);
   const own = loop.deviceId !== "";
+  // the loop's input (its own device and channel, its effects, hearing it) is Advanced; in view below that while any of it is set
+  const showInput = useLevelAtLeast("advanced", own || loop.effects.length > 0 || loop.monitor || !!loop.error);
   const hear = async () => {
     set({ monitor: !loop.monitor });
     // hearing needs the input open: switching it on opens it (this is a person's click)
@@ -55,7 +58,7 @@ function LoopRow({ deck, loop, n, devices, removable, ready }: { deck: LoopDeck;
   // a saved device that is not listed now still shows, so the choice is not lost
   const options = loop.deviceId && !devices.some((d) => d.id === loop.deviceId) ? [...devices, { id: loop.deviceId, label: "Saved input (not found)" }] : devices;
   return (
-    <li className="grid gap-3 rounded-xl border border-slate-800 bg-slate-950/40 p-3 sm:p-4 md:grid-cols-[minmax(0,1fr)_minmax(0,19rem)]">
+    <li className={`grid gap-3 rounded-xl border border-slate-800 bg-slate-950/40 p-3 sm:p-4 ${showInput ? "md:grid-cols-[minmax(0,1fr)_minmax(0,19rem)]" : ""}`}>
       <div className="flex min-w-0 flex-col gap-2.5">
         <div className="flex items-center gap-2.5">
           <button type="button" onClick={async () => { await ready(); void deck.record(loop.id); }} aria-pressed={taking} aria-label={taking ? `Cancel recording ${name}` : `Record ${name}`} title={taking ? "Call off the take" : hasSound ? "Record again from the next bar" : "Record from the next bar"}
@@ -95,7 +98,7 @@ function LoopRow({ deck, loop, n, devices, removable, ready }: { deck: LoopDeck;
         </div>
       </div>
 
-      <div className="flex min-w-0 flex-col gap-2 rounded-lg border border-slate-800 bg-slate-900/60 p-2.5 text-xs text-slate-300" aria-label={`Input of ${name}`}>
+      {showInput && <div className="flex min-w-0 flex-col gap-2 rounded-lg border border-slate-800 bg-slate-900/60 p-2.5 text-xs text-slate-300" aria-label={`Input of ${name}`}>
         <div className="flex items-center gap-1.5 text-slate-400"><Icon name="mic" size={13} /><span className="font-medium uppercase tracking-wide">Input</span></div>
         <Select
           size="sm"
@@ -141,7 +144,7 @@ function LoopRow({ deck, loop, n, devices, removable, ready }: { deck: LoopDeck;
         </div>
         {loop.error && <p className="text-rose-300" role="alert">{loop.error}</p>}
         {editing && <JamEffects name={`Loop ${n}`} effects={loop.effects} onChange={(effects) => set({ effects })} onClose={() => setEditing(false)} />}
-      </div>
+      </div>}
     </li>
   );
 }
@@ -149,11 +152,13 @@ function LoopRow({ deck, loop, n, devices, removable, ready }: { deck: LoopDeck;
 /** A deck's loops: one row each (the loop, and its input to the right), and a button to add another. `ready` makes the audio (a click). */
 export default function Loops({ deck, ready }: { deck: LoopDeck; ready: () => Promise<void> }) {
   const { loops, devices } = useSyncExternalStore(deck.subscribe, deck.snapshot, deck.snapshot);
+  // the line names a loop's own device, which is picked in its input box (Advanced)
+  const inputs = useLevelAtLeast("advanced");
   return (
     <div className="flex flex-col gap-3">
       <div>
         <h2 className="text-lg font-light text-slate-50">Loops</h2>
-        <p className="text-xs text-slate-400">Each records its bars from the app&apos;s input, or a device of its own, from the next bar line.</p>
+        {inputs && <p className="text-xs text-slate-400">Each records its bars from the app&apos;s input, or a device of its own, from the next bar line.</p>}
       </div>
       <ul className="flex flex-col gap-3">
         {loops.map((l, i) => <LoopRow key={l.id} deck={deck} loop={l} n={i + 1} devices={devices} removable={loops.length > 1} ready={ready} />)}

@@ -1,12 +1,22 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { PHONE_QUERY } from "@/components/usePhone";
 import { PlaceToggle } from "./PlaceToggle";
 import { TOUR_REVEAL } from "../Tour";
 
 /** Room the sticky panel takes at the top, for `scroll-mt` on sections linked to by #hash. */
 export const UNDER_PANEL = "scroll-mt-48";
+
+const TopContext = createContext<ReactNode>(null);
+
+/**
+ * Rows drawn first in every settings panel under it, above the page's own: the app-wide ones a host (the root layout)
+ * gives, such as the View switch. The panel stays layout only and imports no feature.
+ */
+export function SettingsPanelTop({ value, children }: { value: ReactNode; children: ReactNode }) {
+  return <TopContext.Provider value={value}>{children}</TopContext.Provider>;
+}
 
 /** The panel as a side column: flush to the window's right edge and as tall as the window, scrolling on its own. */
 const SIDE = "lg:mx-0 side:static side:mx-0 side:h-dvh side:overflow-y-auto side:rounded-none side:border-y-0 side:border-r-0 side:px-4 side:py-4 side:shadow-none";
@@ -55,6 +65,7 @@ export function SettingsPanel({ settings, tools, name, summary, criteria, side =
 
 function Panel({ settings, tools, name, summary, side, tour, foldOnPhone }: { settings: ReactNode; tools?: ReactNode; name?: ReactNode; summary?: ReactNode; side: boolean; tour?: string; foldOnPhone: boolean }) {
   const [open, setOpen] = useState(true);
+  const top = useContext(TopContext);
   const root = useRef<HTMLDivElement>(null);
   // true until the panel has folded itself once or been toggled by hand
   const autoFold = useRef(true);
@@ -120,7 +131,7 @@ function Panel({ settings, tools, name, summary, side, tour, foldOnPhone }: { se
       </div>
       {/* hidden rather than unmounted, so tools in it keep playing while it is folded */}
       <div className={`${open ? "flex" : "hidden"} max-h-[70vh] flex-col gap-5 overflow-y-auto sm:max-h-none sm:overflow-visible xl:flex-row xl:items-center xl:gap-6 ${side ? "side:flex side:flex-col side:items-stretch side:gap-5" : ""}`}>
-        <div className="flex min-w-0 flex-1 flex-col gap-5">{settings}</div>
+        <div className="flex min-w-0 flex-1 flex-col gap-5">{top}{settings}</div>
         {tools}
       </div>
     </div>

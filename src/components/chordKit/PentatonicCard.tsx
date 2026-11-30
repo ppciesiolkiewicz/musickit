@@ -9,6 +9,7 @@ import { extraCells, scaleCells } from "@/lib/chordKit/scalePositions";
 import { scaleHref } from "@/features/theory/keySlug";
 import { ScaleNeck } from "./ScaleNeck";
 import TuneButton from "./TuneButton";
+import { Tier } from "@/features/guide/Tier";
 import type { NotePlayer } from "./useNotePlayer";
 import { blueNote, blueText, leftOut, pentatonicSounds, toneCaption, toneLabel } from "./PentatonicPage";
 
@@ -50,7 +51,7 @@ export default function PentatonicCard({ scale, tonicPc, player, system, onOpen 
           </button>
         ))}
         <button type="button" onClick={playScale} aria-pressed={playing} className="cursor-pointer mb-1 ml-1 rounded-full border border-emerald-500 bg-emerald-500/15 px-3 py-1 text-xs text-emerald-100 hover:bg-emerald-500/25">{playing ? "■ Stop" : "▶ Play"}</button>
-        <TuneButton onPlay={playTune} title="A short tune made from this scale, new every time" className="mb-1 rounded-full border border-emerald-500 bg-emerald-500/15 px-3 py-1 text-xs text-emerald-100 hover:bg-emerald-500/25" />
+        <Tier min="standard"><TuneButton onPlay={playTune} title="A short tune made from this scale, new every time" className="mb-1 rounded-full border border-emerald-500 bg-emerald-500/15 px-3 py-1 text-xs text-emerald-100 hover:bg-emerald-500/25" /></Tier>
       </div>
 
       <ScaleNeck

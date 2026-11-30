@@ -1,9 +1,10 @@
 "use client";
 
+import { Tier } from "@/features/guide/Tier";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Icon from "@/components/Icon";
 import { Button, Modal } from "@/components/ui";
-import { DEFAULT_ANSWERS } from "./intake/answers";
+import { DEFAULT_ANSWERS, levelOf } from "./intake/answers";
 import { randomId } from "./model/exerciseIds";
 import { recordAnswers } from "./model/answersHistory";
 import { backfill } from "./model/progressLog";
@@ -25,6 +26,8 @@ import { useClockDate, useTodayPlan } from "./ui/useTodayPlan";
 import { usePlanAgentTools } from "./ui/useBlockAgentTools";
 import { FixedLabelRoot } from "@/features/theory/useLabelSystem";
 import { useAccount } from "@/features/account/useAccount";
+import ViewSwitch, { ViewOffer } from "@/features/guide/ViewSwitch";
+import { raiseLevelForSkills } from "@/features/guide/useLevel";
 import { taughtView } from "./model/today";
 import TaughtPlanView from "./ui/TaughtPlan";
 import { LiveGivenPlan } from "./GivenPlan";
@@ -76,6 +79,8 @@ export default function PlanApp() {
     () => outcome({ plans, entries: progress.entries, times: allTimes, answersHistory: state.answersHistory, teacherScores: state.teacherScores }, today),
     [plans, progress.entries, allTimes, state.answersHistory, state.teacherScores, today],
   );
+  // days with a rated exercise: what the offer of the next view counts
+  const daysDone = useMemo(() => new Set(progress.entries.map((e) => e.at.slice(0, 10))).size, [progress.entries]);
   // only once every input has loaded, so the count never shows 0 first; a refused read leaves it out
   const streak = all.loaded && progress.loaded ? <StreakButton streak={result.streak} onOpen={() => setTracking(true)} /> : null;
   const tracker = tracking && (
@@ -89,6 +94,8 @@ export default function PlanApp() {
   const onAnswers = (answers: PlanAnswers) => {
     const at = new Date().toISOString();
     update((s) => ({ ...recordAnswers(s, answers, at), answers }));
+    // the view follows the player's strongest area, unless they picked one by hand
+    raiseLevelForSkills(answers.areas.map((area) => levelOf(answers, area)));
     setFlow(false);
     // today's plan stays as it is; with none (it failed), the new answers may make one: ask again
     if (day.view.kind === "plan") setAnswersSaved(true);
@@ -124,7 +131,7 @@ export default function PlanApp() {
 
   if (taught) {
     // the teacher's week, live as on its own page (keyed by id: a newer week starts on its own day); the reminder reads it too
-    const controls = <><ReminderControl /><PhoneLabels /></>;
+    const controls = <><ReminderControl /><Tier min="standard"><PhoneLabels /></Tier><ViewSwitch /></>;
     return (
       <>
         <TaughtPlanView view={taughtView(state, today)} week={(p) => <LiveGivenPlan key={p.id} id={p.id} date={today} controls={() => controls} />} streak={streak} given={state.given} />
@@ -193,8 +200,9 @@ export default function PlanApp() {
   const controls = (<>
     {changeAnswers}
     <ReminderControl />
-    <PhoneLabels />
-    <SharePlan planId={plan.id} />
+    <Tier min="standard"><PhoneLabels /></Tier>
+    <Tier min="standard"><SharePlan planId={plan.id} /></Tier>
+    <ViewSwitch />
   </>);
   return (
     <FixedLabelRoot value="scale">
@@ -204,7 +212,7 @@ export default function PlanApp() {
           plan={plan}
           streak={streak}
           controls={controls}
-          notice={answersSaved && <AnswersSaved onClose={() => setAnswersSaved(false)} />}
+          notice={<>{answersSaved && <AnswersSaved onClose={() => setAnswersSaved(false)} />}{progress.loaded && <ViewOffer daysDone={daysDone} />}</>}
           onAnother={day.another}
           asking={day.asking}
           none={day.none}
@@ -215,7 +223,7 @@ export default function PlanApp() {
           onTime={saveTime}
           onEdit={(next) => setPlan(() => next)}
           onEditing={setEditingDay}
-          corner={<CornerLabels />}
+          corner={<Tier min="standard"><CornerLabels /></Tier>}
         />
         {given}
         {past}

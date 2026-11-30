@@ -2,6 +2,8 @@
 
 import { useMemo } from "react";
 import { VoicePicker } from "@/features/exercises/basics/voiceChoice";
+import { Tier } from "@/features/guide/Tier";
+import ViewSwitch from "@/features/guide/ViewSwitch";
 import { LiveGivenPlan } from "./GivenPlan";
 import { localDate } from "./model/schedule";
 import { EMPTY_STATE, type PlanConfig, type PlanState } from "./model/types";
@@ -28,7 +30,7 @@ export default function DemoPlan({ config }: { config: PlanConfig }) {
     <VoicePicker data={config}>
       <PlanStoreProvider store={store}>
         <ProgressStoreProvider store={progress}>
-          <LiveGivenPlan id={DEMO_ID} date={today} controls={() => <PhoneLabels />} />
+          <LiveGivenPlan id={DEMO_ID} date={today} controls={() => <><Tier min="standard"><PhoneLabels /></Tier><ViewSwitch /></>} />
         </ProgressStoreProvider>
       </PlanStoreProvider>
     </VoicePicker>

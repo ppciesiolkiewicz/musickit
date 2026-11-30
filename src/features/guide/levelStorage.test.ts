@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 import { readLevel, readOverrides } from "./levelStorage";
 
 test("readLevel falls back to the default", () => {
-  assert.equal(readLevel(null), "standard");
-  assert.equal(readLevel("bogus"), "standard");
-  assert.equal(readLevel("simple"), "simple");
+  assert.equal(readLevel(null), "simple");
+  assert.equal(readLevel("bogus"), "simple");
+  assert.equal(readLevel("advanced"), "advanced");
 });
 
 test("readOverrides keeps only valid levels", () => {

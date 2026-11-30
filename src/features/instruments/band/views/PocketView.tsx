@@ -12,6 +12,7 @@ import { MAX_BPM, MIN_BPM } from "../../jam/clock";
 import { BEATS_PER_BAR, JAM_PARTS, type JamPart } from "../../jam/rig";
 import BeatDots from "../../jam/BeatDots";
 import { NumberField, Select, Slider } from "@/components/ui";
+import { useLevelAtLeast } from "@/features/guide/Tier";
 import GrooveSelect from "./GrooveSelect";
 import { POCKET_BUTTON as ibtn, PocketLine as Tool, PlayButton, Popover, typing, type PocketStatus } from "./pocketParts";
 import type { Band, ViewProps } from "./types";
@@ -28,21 +29,26 @@ export interface PocketProps {
   className?: string;
 }
 
-/** The drone's line: play, mute, octave, and its full `DroneControls` (volume included) behind the sliders button; with no sound panel, the volume on a slider under them. */
+/**
+ * The drone's line: play, mute, octave, and its full `DroneControls` (volume included) behind the sliders button; with no sound panel, the volume on a slider under them.
+ * At the Simple view: play and the note; the mute (in view while muted), the octave buttons and the sound panel are Standard.
+ */
 function DroneLine({ band, keyPc, levels, sound, onToggle }: { band: Band; keyPc: number; levels: boolean; sound: boolean; onToggle: () => void }) {
   const { rig, snap } = band;
   const drone = snap.parts.drone.state.drone;
+  const more = useLevelAtLeast("standard");
+  const mute = useLevelAtLeast("standard", snap.parts.drone.muted);
   return (
     <Tool label="Drone">
       {/* its buttons; the volume is in the sound panel, or on a slider under them when there is none */}
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <div className="flex min-w-0 flex-wrap items-center gap-1">
           <PlayButton on={snap.parts.drone.state.playing} label="drone" onClick={onToggle} />
-          {levels && <MuteButton className={ibtn} name="drone" muted={snap.parts.drone.muted} onMute={(muted) => rig.setLevel("drone", { muted })} />}
-          <button type="button" className={ibtn} disabled={drone.octave <= DRONE_MIN_OCTAVE} onClick={() => rig.setDrone({ octave: drone.octave - 1 })} aria-label="Octave down">−</button>
-          <span className="w-12 shrink-0 text-center text-xs tabular-nums text-slate-100" aria-live="polite" title="The drone plays the key's note (another note in the sound panel)">{droneName(drone)}</span>
-          <button type="button" className={ibtn} disabled={drone.octave >= DRONE_MAX_OCTAVE} onClick={() => rig.setDrone({ octave: drone.octave + 1 })} aria-label="Octave up">+</button>
-          {sound && (
+          {levels && mute && <MuteButton className={ibtn} name="drone" muted={snap.parts.drone.muted} onMute={(muted) => rig.setLevel("drone", { muted })} />}
+          {more && <button type="button" className={ibtn} disabled={drone.octave <= DRONE_MIN_OCTAVE} onClick={() => rig.setDrone({ octave: drone.octave - 1 })} aria-label="Octave down">−</button>}
+          <span className="w-12 shrink-0 text-center text-xs tabular-nums text-slate-100" aria-live="polite" title={more && sound ? "The drone plays the key's note (another note in the sound panel)" : undefined}>{droneName(drone)}</span>
+          {more && <button type="button" className={ibtn} disabled={drone.octave >= DRONE_MAX_OCTAVE} onClick={() => rig.setDrone({ octave: drone.octave + 1 })} aria-label="Octave up">+</button>}
+          {sound && more && (
             <Popover label="Drone sound" wide>
               {/* Reset hands back DEFAULT_DRONE: keep the key's note rather than its E */}
               <DroneControls value={drone} onChange={(p) => rig.setDrone(p === DEFAULT_DRONE ? { ...p, root: keyPc } : p)} playing={snap.parts.drone.running} analyser={snap.parts.drone.running ? rig.droneAnalyser() : null}
@@ -59,17 +65,25 @@ function DroneLine({ band, keyPc, levels, sound, onToggle }: { band: Band; keyPc
   );
 }
 
-/** A drums or bass line: play, mute, a pattern pick, and the groove (drums), pattern bar and step grid behind the sliders button. */
+/**
+ * A drums or bass line: play, mute, a pattern pick, and the groove (drums), pattern bar and step grid behind the sliders button.
+ * At the Simple view: play alone. Standard adds the mute (in view while muted), the pattern pick and the drums' groove; the
+ * pattern bar and the step grid are Advanced.
+ */
 function SequencerLine({ band, p, label, show, onToggle }: { band: Band; p: "drums" | "bass"; label: string; show: ViewProps["show"]; onToggle: () => void }) {
   const { rig, snap } = band;
   const drone = snap.parts.drone.state.drone;
   const v = snap.parts[p];
   const inst = rig.instrument(p);
+  const more = useLevelAtLeast("standard");
+  const mute = useLevelAtLeast("standard", v.muted);
+  const grid = useLevelAtLeast("advanced") && show.patterns;
+  const groove = more && p === "drums" && show.groove;
   return (
     <Tool label={label}>
       <PlayButton on={v.state.playing} label={label.toLowerCase()} onClick={onToggle} />
-      {show.levels && <MuteButton className={ibtn} name={label.toLowerCase()} muted={v.muted} onMute={(muted) => rig.setLevel(p, { muted })} />}
-      {show.patterns && (
+      {show.levels && mute && <MuteButton className={ibtn} name={label.toLowerCase()} muted={v.muted} onMute={(muted) => rig.setLevel(p, { muted })} />}
+      {show.patterns && more && (
         <Select
           size="sm"
           className="w-28 min-w-20 sm:w-43"
@@ -79,16 +93,16 @@ function SequencerLine({ band, p, label, show, onToggle }: { band: Band; p: "dru
           options={[{ value: "", label: "Pattern…", disabled: true }, ...inst.presets.map((pr) => ({ value: pr.id, label: pr.name }))]}
         />
       )}
-      {(show.patterns || (p === "drums" && show.groove)) && (
+      {(grid || groove) && (
         <Popover label={`${label} pattern`} wide>
           <div className="flex flex-col gap-3">
-            {p === "drums" && show.groove && (
+            {groove && (
               <label className="flex items-center gap-2">
                 <span className="shrink-0">Groove</span>
                 <GrooveSelect rig={rig} value={snap.groove} />
               </label>
             )}
-            {show.patterns && <>
+            {grid && <>
               <PatternBar instrument={inst} cells={v.state.cells} bars={v.state.bars} onPreset={(id) => rig.loadPreset(p, id)} onBars={(b) => rig.setBars(p, b)} onClear={() => rig.clear(p)}
                 leading={<p className="mr-auto text-[11px] text-slate-500">{p === "bass" ? `${NOTE_NAMES[drone.root]} minor pentatonic, in the drone's key` : "Click a step for on, again for an accent"}</p>}
                 trailing={show.levels ? <PartLevel name={label.toLowerCase()} volume={v.volume} muted={v.muted} onVolume={(volume) => rig.setLevel(p, { volume })} onMute={(muted) => rig.setLevel(p, { muted })} /> : null} />
@@ -109,6 +123,8 @@ function SequencerLine({ band, p, label, show, onToggle }: { band: Band; p: "dru
  */
 export default function PocketView({ band, config, show, pocket = {} }: ViewProps & { pocket?: PocketProps }) {
   const { stacked = false, clickAlways = false, onStatus, lines, className = "" } = pocket;
+  // Standard: the click's mute (in view while muted, as with `clickAlways`) and its sliders button (tempo to type, volume, tap tempo)
+  const more = useLevelAtLeast("standard");
   const { rig, snap, restored, ready, start, toggle: togglePart } = band;
   const keyPc = config.keyPc ?? DEFAULT_DRONE.root;
   const has = (p: (typeof config.parts)[number]) => config.parts.includes(p);
@@ -249,9 +265,9 @@ export default function PocketView({ band, config, show, pocket = {} }: ViewProp
             {/* the click's buttons; the tempo has a line of its own under it when there is a tempo slider, else it stays here */}
             <div className="flex min-w-0 flex-1 items-center gap-1">
               <PlayButton on={snap.click.on} label="metronome" onClick={toggleClick} />
-              {show.levels && <MuteButton className={ibtn} name="metronome" muted={snap.click.muted} onMute={(m) => rig.setClickMuted(m)} />}
+              {show.levels && (more || snap.click.muted) && <MuteButton className={ibtn} name="metronome" muted={snap.click.muted} onMute={(m) => rig.setClickMuted(m)} />}
               {show.tempo && !show.tempoSlider && tempoButtons}
-              <Popover label="Tempo and click">
+              {more && <Popover label="Tempo and click">
                 <div className="flex flex-col gap-2.5">
                   <label className="flex items-center gap-2">
                     <span className="w-14 shrink-0">Tempo</span>
@@ -265,7 +281,7 @@ export default function PocketView({ band, config, show, pocket = {} }: ViewProp
                   <button type="button" className={`${ibtn} h-9 w-full text-sm`} onClick={tap} title="Tap a few times in time to set the tempo">Tap tempo</button>
                   <p className="text-[11px] text-slate-500">One tempo for the click, drone, drums and bass.</p>
                 </div>
-              </Popover>
+              </Popover>}
             </div>
           </Tool>
         )}

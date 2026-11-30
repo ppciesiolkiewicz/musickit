@@ -5,6 +5,7 @@ import Icon from "@/components/Icon";
 import { Hint, KeyCap } from "@/components/ui";
 import { useSpaceKey } from "@/components/practice/toolKeys";
 import { useCoverage } from "@/features/guide/useCoverage";
+import { useLevelAtLeast } from "@/features/guide/Tier";
 import { clickAt } from "@/features/instruments/click/click";
 import { getAudioContext, getOutputBus, midiToHz, takeAudioFocus, wakeAudio } from "@/features/sound";
 import { useWidth } from "../play-along/views/common";
@@ -140,6 +141,10 @@ function Player({ steps, bpm, hint, group = 4, show }: { steps: DrillStep[]; bpm
   useEffect(() => { heardNow.current = heard; }, [heard]);
   const [playing, setPlaying] = useState(false);
   const [at, setAt] = useState(0);
+  // Standard controls, each kept at Simple while it is off its default, so it can be put back
+  const showFollow = useLevelAtLeast("standard", !follow);
+  const showSounds = useLevelAtLeast("standard", !heard.notes || !heard.click);
+  const showUnder = useLevelAtLeast("standard", chosen === "pick");
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   const release = useRef<(() => void) | null>(null);
 
@@ -179,14 +184,14 @@ function Player({ steps, bpm, hint, group = 4, show }: { steps: DrillStep[]; bpm
           </button>
         </Hint>
         {spaceArmed && <KeyCap className="-ml-1.5 hidden text-slate-400 md:inline">Space</KeyCap>}
-        <Hint title="Follow" description="Lights the note playing as the drill moves along the tab. Switch it off to keep the tab still and find your own place.">
+        {showFollow && <Hint title="Follow" description="Lights the note playing as the drill moves along the tab. Switch it off to keep the tab still and find your own place.">
           <button type="button" data-tour="drill-follow" aria-pressed={follow} title={follow ? "Stop lighting the note playing" : "Light the note playing"} onClick={() => setFollow(!follow)} className={toggle(follow, "sky")}>
             <Icon name="eye" size={14} />
             <span className={`text-[11px] ${follow ? "" : "line-through"}`}>Follow</span>
           </button>
-        </Hint>
+        </Hint>}
         {/* what is heard, in one frame under a speaker badge, as on the sing-along player */}
-        <span role="group" aria-label="Sounds" data-tour="drill-sounds" className="relative inline-flex items-center gap-1 rounded-xl border border-slate-800 p-1 pl-6">
+        {showSounds && <span role="group" aria-label="Sounds" data-tour="drill-sounds" className="relative inline-flex items-center gap-1 rounded-xl border border-slate-800 p-1 pl-6">
           <Icon name="volume-2" size={12} className="absolute left-1.5 top-1/2 -translate-y-1/2 text-slate-500" />
           {SOUNDS.map((l) => {
             const on = heard[l.id];
@@ -199,9 +204,9 @@ function Player({ steps, bpm, hint, group = 4, show }: { steps: DrillStep[]; bpm
               </Hint>
             );
           })}
-        </span>
+        </span>}
         <span className="text-sm text-slate-300">{bpm} bpm, one note per beat · {hint}</span>
-        {!show && both && (
+        {!show && both && showUnder && (
           <div role="group" aria-label="Under the tab" className="ml-auto flex overflow-hidden rounded-lg border border-slate-700 text-xs">
             {(["finger", "pick"] as const).map((u) => (
               <button key={u} type="button" aria-pressed={chosen === u} onClick={() => setChosen(u)}

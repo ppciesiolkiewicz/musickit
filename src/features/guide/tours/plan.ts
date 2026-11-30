@@ -27,6 +27,11 @@ export const PLAN_TOUR: TourStep[] = [
     text: "Press Get another plan to swap the exercises you haven't rated for other ones. The ones you rated stay.",
   },
   {
+    target: "view-switch",
+    title: "View",
+    text: "The View selector sets how much each page shows. Simple shows only what you need to practise. Standard and Advanced add more options.",
+  },
+  {
     target: "plan-day",
     title: "Today",
     text: "How many exercises the day has and how long they take.",

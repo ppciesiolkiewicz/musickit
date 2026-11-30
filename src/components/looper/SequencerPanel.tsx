@@ -4,6 +4,7 @@ import { DroneControls, PartLevel, PatternBar, StepGrid } from "@/features/instr
 import { INSTRUMENTS, type LooperEngine, type LooperSnapshot } from "@/lib/looper/engine";
 import type { SeqPatch } from "@/lib/looper/actions";
 import { Select } from "@/components/ui";
+import { useLevelAtLeast } from "@/features/guide/Tier";
 
 type Seq = LooperSnapshot["sequencers"][number];
 
@@ -41,12 +42,18 @@ export default function SequencerPanel({ engine, snap, id }: { engine: LooperEng
   );
 }
 
-/** The instrument and where the sound goes: the looper's own part of a sequencer's window. */
+/**
+ * The instrument and where the sound goes: the looper's own part of a sequencer's window. Advanced controls; where the sound
+ * goes stays in view while it is the recorder, so it can be put back.
+ */
 function Routing({ engine, snap, id, sq }: { engine: LooperEngine; snap: LooperSnapshot; id: string; sq: Seq }) {
+  const advanced = useLevelAtLeast("advanced");
+  const dest = advanced || sq.dest === "record";
+  if (!dest) return null;
   return (
     <>
-      <Select value={sq.instrumentId} onChange={(instrument) => engine.do({ type: "sequencer.set", id, patch: { instrument } })} aria-label="Instrument" options={INSTRUMENTS.map((i) => ({ value: i.id, label: i.name }))} />
-      <Select
+      {advanced && <Select value={sq.instrumentId} onChange={(instrument) => engine.do({ type: "sequencer.set", id, patch: { instrument } })} aria-label="Instrument" options={INSTRUMENTS.map((i) => ({ value: i.id, label: i.name }))} />}
+      {dest && <Select
         value={sq.dest}
         onChange={(dest) => engine.do({ type: "sequencer.dest", id, dest })}
         aria-label="Where the sound goes"
@@ -55,7 +62,7 @@ function Routing({ engine, snap, id, sq }: { engine: LooperEngine; snap: LooperS
           { value: "auto" as const, label: `${sq.groupId ? `To ${snap.groups.find((g) => g.id === sq.groupId)?.name ?? "its group"}` : "To master"} (by position)` },
           { value: "record" as const, label: "To the recorder (and master)" },
         ]}
-      />
+      />}
     </>
   );
 }

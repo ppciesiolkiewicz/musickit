@@ -7,6 +7,7 @@ import { type RichShape, VARIANT, openRootPc, shapeFormula, shapeName, rootFretF
 import { MODE_LIST, type KeyContext } from "@/features/theory/theory";
 import { strumShape } from "@/lib/chordKit/playback";
 import { Info, Stepper, Tag } from "@/components/ui";
+import { Tier } from "@/features/guide/Tier";
 
 export interface Placement {
   /** chord name in the key, e.g. "Gmaj7" */
@@ -124,14 +125,16 @@ export default function ShapeCard({ shape, placements, selectedTags, onToggleTag
         </p>
       )}
 
+      <Tier min="standard" force={shape.fit.some((m) => selectedTags.includes("m:" + m))}>
       <div className="text-xs text-slate-400">
         <b className="text-slate-300">Fits {fitsOpen} mode{fitsOpen === 1 ? "" : "s"}</b>
         <Info label="How does a chord fit a mode?">
           A mode fits when every note of the chord belongs to it, counting the mode from the chord&rsquo;s own root. Each mode is also a rotation of a parent scale, so the same notes sit on another degree there. For example, a minor 7 chord fits Dorian from its root, and it is also the 2nd chord of the major scale a whole step below.
         </Info>
         <div className="mt-1.5 flex flex-wrap gap-1">{shape.fit.map((m) => tagBtn("m:" + m, "mode"))}</div>
-        {placements && <FitLines shape={shape} placed={placed} />}
+        {placements && <Tier min="advanced"><FitLines shape={shape} placed={placed} /></Tier>}
       </div>
+      </Tier>
 
       {shape.note && <p className="text-xs italic text-slate-500">{shape.note}</p>}
     </article>

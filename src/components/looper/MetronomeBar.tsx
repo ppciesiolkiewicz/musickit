@@ -4,15 +4,17 @@ import { useEffect, useRef, useState } from "react";
 import Icon from "../Icon";
 import type { LooperEngine, LooperSnapshot } from "@/lib/looper/engine";
 import { NumberField, Slider, Select, inSelectMenu } from "@/components/ui";
+import { useLevelAtLeast } from "@/features/guide/Tier";
 
 /**
  * The metronome, floating at the top of the page under the main nav: start/stop, tempo and beat dots in one group,
- * with every other option (beats per bar, count-in, quantise, click) in a popover.
+ * with every other option (beats per bar, count-in, quantise, click) in a popover. The popover's button is a Standard control.
  */
 export default function MetronomeBar({ engine, snap, ready }: { engine: LooperEngine; snap: LooperSnapshot; ready: boolean }) {
   const m = snap.metronome;
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
+  const options = useLevelAtLeast("standard");
 
   useEffect(() => {
     if (!open) return;
@@ -40,12 +42,12 @@ export default function MetronomeBar({ engine, snap, ready }: { engine: LooperEn
         <span className="hidden items-center sm:flex"><Slider min={40} max={240} step={1} value={m.bpm} disabled={m.locked} onChange={(v) => set({ bpm: v })} className="w-32" aria-label="Tempo slider" title={m.locked ? "Tempo is locked while there is a loop" : `${m.bpm} bpm`} /></span>
         {m.showBeat && <BeatDots engine={engine} count={m.beatsPerBar} />}
         <button type="button" className={`grid h-9 w-9 place-items-center rounded-lg border bg-slate-900 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400 ${m.audible === false ? "border-amber-400/60 text-amber-200 hover:border-amber-300" : "border-slate-700 text-slate-200 hover:border-slate-500"}`} aria-pressed={m.audible !== false} onClick={() => set({ audible: m.audible === false })} title={m.audible === false ? "The click is silent: tap to hear it" : "Silence the click (the beat and quantising keep going)"} aria-label={m.audible === false ? "Unmute the click" : "Silence the click"}><Icon name={m.audible === false ? "bell-off" : "bell"} /></button>
-        <button type="button" className={`grid h-9 w-9 place-items-center rounded-lg border transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400 ${open ? "border-sky-400 text-sky-200" : "border-slate-700 bg-slate-900 text-slate-200 hover:border-slate-500"}`} aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen((v) => !v)} title="Metronome options" aria-label="Metronome options">
+        {options && <button type="button" className={`grid h-9 w-9 place-items-center rounded-lg border transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400 ${open ? "border-sky-400 text-sky-200" : "border-slate-700 bg-slate-900 text-slate-200 hover:border-slate-500"}`} aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen((v) => !v)} title="Metronome options" aria-label="Metronome options">
           <Icon name="metronome" />
-        </button>
+        </button>}
       </div>
 
-      {open && (
+      {open && options && (
         <div role="dialog" aria-label="Metronome options" className="absolute left-0 top-full mt-1.5 flex w-72 max-w-[calc(100vw-1rem)] flex-col gap-2 rounded-xl border border-slate-700 bg-slate-950 p-3 text-xs text-slate-300 shadow-2xl">
           <label className="flex items-center justify-between gap-2">
             Beats per bar

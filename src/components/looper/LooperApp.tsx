@@ -208,10 +208,11 @@ export default function LooperApp({ action, exit = { href: "/practice", label: "
   const pageRef = useRef<HTMLDivElement>(null);
   const [macrosOpen, setMacrosOpen] = useState(false);
   const [storedView, setView] = useStored<string>("musickit.looper.view", "canvas");
-  // Simple hides the view menu, so it shows the default view; the saved choice stays and returns at Standard
-  const full = useLevelAtLeast("standard");
+  // Simple has no view menu and shows the fixed layout (the stage over a short mixer, no wires); the saved choice stays and returns at Standard
+  const standard = useLevelAtLeast("standard");
+  const advanced = useLevelAtLeast("advanced");
   // saved views from before Canvas ("widgets", "lines") open as the canvas
-  const view = full ? toView(storedView) : "canvas";
+  const view = standard ? toView(storedView) : "fixed";
   const widgetMode = view === "canvas";
   // an older save only knew "widgets on or off"
   useEffect(() => {
@@ -297,14 +298,16 @@ export default function LooperApp({ action, exit = { href: "/practice", label: "
           {action}
           <span className="self-center rounded-full border border-sky-400/40 bg-sky-400/10 px-1.5 py-px text-[10px] font-semibold uppercase tracking-wider text-sky-300">Beta</span>
           <PageHelp pageId="looper" tour={LOOPER_TOUR} />
-          <button type="button" className={ibtn} onClick={() => setNewOpen(true)} title="New project" aria-label="New project"><Icon name="file-plus" /></button>
+          <Tier min="standard">
+            <button type="button" className={ibtn} onClick={() => setNewOpen(true)} title="New project" aria-label="New project"><Icon name="file-plus" /></button>
+          </Tier>
           <button type="button" className={ibtn} disabled={!canUndo} onClick={() => engine.history.undo()} title="Undo (Ctrl+Z)" aria-label="Undo"><Icon name="undo-2" /></button>
           <button type="button" className={ibtn} disabled={!canRedo} onClick={() => engine.history.redo()} title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><Icon name="redo-2" /></button>
-          <Tier min="standard">
+          <Tier min="advanced">
             <button type="button" className={`${ibtn} ${historyOpen ? "border-sky-500" : ""}`} aria-pressed={historyOpen} onClick={() => setHistoryOpen((v) => !v)} title="History" aria-label="History"><Icon name="history" /></button>
           </Tier>
-          {/* a macro recording started at Standard stays visible (and stoppable) at Simple */}
-          <Tier min="standard" force={recording}>
+          {/* a macro recording started at Advanced stays visible (and stoppable) below it */}
+          <Tier min="advanced" force={recording}>
             <button type="button" className={`${ibtn} ${macrosOpen || recording ? "border-sky-500" : ""} ${recording ? "text-rose-300" : ""}`} aria-pressed={macrosOpen} onClick={() => setMacrosOpen((v) => !v)} title={recording ? "Macros (recording)" : "Macros"} aria-label="Macros"><Icon name={recording ? "circle-dot" : "zap"} /></button>
           </Tier>
           <Tier min="standard">
@@ -324,12 +327,12 @@ export default function LooperApp({ action, exit = { href: "/practice", label: "
           {mixer(false)}
         </div>
       )}
-      {historyOpen && full && (
+      {historyOpen && advanced && (
         <FloatingWindow title="History" storageKey="musickit.looper.historyWindow" onClose={() => setHistoryOpen(false)}>
           <HistoryPanel engine={engine} />
         </FloatingWindow>
       )}
-      {macrosOpen && (full || recording) && (
+      {macrosOpen && (advanced || recording) && (
         <FloatingWindow title="Macros" storageKey="musickit.looper.macrosWindow" onClose={() => setMacrosOpen(false)}>
           <MacroPanel engine={engine} />
         </FloatingWindow>
@@ -366,7 +369,7 @@ export default function LooperApp({ action, exit = { href: "/practice", label: "
           </div>
         </Modal>
       )}
-      {newOpen && (
+      {newOpen && standard && (
         <Modal title="New project" onClose={() => setNewOpen(false)}>
           <p className="text-sm text-slate-300">Start from an empty project: loops, groups, inputs, sequencers, pianos, effects, connections and effect widgets are cleared. Settings, macros and amp models are kept.</p>
           <div className="mt-3 flex gap-2">
