@@ -6,6 +6,7 @@ import ScaleWheel from "@/components/theory/ScaleWheel";
 import { degreeColour, degreeLabels } from "@/features/theory/scales";
 import { THEORY_SECTIONS, TONE } from "@/features/theory/sections";
 import { FAMILIES, MAJOR, modeSteps } from "@/features/theory/theory";
+import PlanLink from "./PlanLink";
 
 /*
  * The practice core both home pages share (the player page at / and the music-school page at /schools): the skills the
@@ -162,9 +163,7 @@ export function PlanSection() {
               </li>
             ))}
           </ul>
-          <Link href="/plan" className="ls-btn ls-btn-primary ls-glint mt-8 inline-flex items-center gap-2 rounded-xl bg-sky-400 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-sky-300">
-            Start your plan <Icon name="chevron-right" size={16} />
-          </Link>
+          <PlanLink className="ls-btn ls-btn-primary ls-glint mt-8 inline-flex items-center gap-2 rounded-xl bg-sky-400 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-sky-300" />
         </div>
         <PlanDayCard />
       </div>

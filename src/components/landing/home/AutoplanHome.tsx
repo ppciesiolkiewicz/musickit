@@ -11,6 +11,7 @@ import SiteFooter from "@/components/landing/SiteFooter";
 import { BetaBadge, DISPLAY, Eyebrow, H2, Mark } from "@/components/landing/Display";
 import { LessonNoteMock } from "@/components/landing/LessonMocks";
 import { Check, PlanDayCard } from "./PracticeSections";
+import PlanLink from "./PlanLink";
 import { DiscountBadge } from "@/components/ui";
 import { EARLY_OFFER, PRICING, earlyCents } from "@/features/account/pricing";
 import { DEFAULT_PLAN_ID, dollars, pricedWithYou, studentsLabel, trialLabel, type Plan } from "@/features/account/plans";
@@ -171,7 +172,7 @@ function AudienceSwitch({ current }: { current: Audience }) {
 function PlanButtons() {
   return (
     <div className="mt-8 flex flex-wrap gap-3">
-      <Link href="/plan" className={PRIMARY}>Start your plan <Icon name="chevron-right" size={16} /></Link>
+      <PlanLink className={PRIMARY} />
       <Link href="/demo" className={SECONDARY}><Icon name="play" size={16} /> See an example plan</Link>
     </div>
   );
@@ -403,7 +404,7 @@ function Pricing({ audience, plans, payments }: { audience: Audience; plans: Pla
           <div className="mt-auto flex flex-wrap items-center gap-4">
             {schools
               ? <a href="#contact" className={PRIMARY}>Talk to us <Icon name="chevron-right" size={16} /></a>
-              : <Link href="/plan" className={PRIMARY}>Start your plan <Icon name="chevron-right" size={16} /></Link>}
+              : <PlanLink className={PRIMARY} />}
             {schools && <Link href="/kickstarter" className="text-sm text-slate-400 underline decoration-slate-700 underline-offset-2 hover:text-slate-200">Founding partners</Link>}
             <Link href="/terms" className="text-sm text-slate-400 underline decoration-slate-700 underline-offset-2 hover:text-slate-200">Terms of use</Link>
           </div>

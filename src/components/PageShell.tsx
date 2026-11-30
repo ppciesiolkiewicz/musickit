@@ -6,7 +6,7 @@ import { GROUP_LABEL, sectionFor } from "@/features/theory/sections";
 import type { ReactNode } from "react";
 import PreloadPiano from "@/features/sound/keyboard/PreloadPiano";
 import AgentExerciseTools from "@/features/plan/ui/AgentExerciseTools";
-import PageHelp, { TourIcon } from "@/features/guide/PageHelp";
+import PageHelp, { TOUR_LABEL, TourIcon } from "@/features/guide/PageHelp";
 import { Notice } from "@/components/ui";
 import Icon from "@/components/Icon";
 import { GuideProvider } from "@/features/guide/Tier";
@@ -100,7 +100,7 @@ export default function PageShell({ title, eyebrow, intro, active, wide = false,
                 <div className="mt-4 flex max-w-3xl flex-col gap-2">
                   {pageId && (
                     <Notice icon={<TourIcon size={16} />}>
-                      <strong className="font-semibold text-slate-100">New here?</strong> Press the compass button in the top right corner for a guide to this page.
+                      <strong className="font-semibold text-slate-100">New here?</strong> Press the {tourNudge ? TOUR_LABEL : "compass"} button in the top right corner for a guide to this page.
                     </Notice>
                   )}
                   {mic && (

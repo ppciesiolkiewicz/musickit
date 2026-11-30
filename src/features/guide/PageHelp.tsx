@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { AttentionRing, Button, HintToggle, Popover, Tour } from "@/components/ui";
+import { useState } from "react";
+import { AttentionRing, Button, HintToggle, Tour } from "@/components/ui";
 import { visibleSteps, type TourStep } from "./tour";
 import { useCoverage } from "./useCoverage";
 import { useLevel } from "./useLevel";
@@ -21,24 +21,20 @@ export function TourIcon({ size = 12 }: { size?: number }) {
   );
 }
 
+/** The words on the labelled tour button (`nudge`); PageShell's "New here?" notice names the button by them. */
+export const TOUR_LABEL = "Show me around";
+
 /**
  * The page's help cluster for the title row: the tour button (wobbling until it is first clicked) and the hints "?"
- * (which shows only inside a HintProvider). The View switch is its own component (`ViewSwitch`). With `nudge`, a note
- * beside the button points at it too, until the button is first pressed.
+ * (which shows only inside a HintProvider). The View switch is its own component (`ViewSwitch`). With `nudge` (a page
+ * with much on it, where a new player may need the tour) the button carries its words, "Show me around", and is filled
+ * in the accent colour until it is first pressed; after that it keeps the words and turns neutral.
  */
 export default function PageHelp({ pageId, tour = [], nudge = false }: { pageId: string; tour?: TourStep[]; nudge?: boolean }) {
   const { level } = useLevel(pageId);
   const [seen, markSeen] = useTourSeen(pageId);
   const [steps, setSteps] = useState<TourStep[] | null>(null);
   useCoverage({ tourSteps: tour.length }, { kind: "page", id: pageId });
-  // the note waits a moment after load: the seen flag is read from storage after hydration, so it never flashes for a
-  // player who has pressed the button before
-  const [settled, setSettled] = useState(false);
-  useEffect(() => {
-    if (!nudge) return;
-    const t = setTimeout(() => setSettled(true), 800);
-    return () => clearTimeout(t);
-  }, [nudge]);
 
   const startTour = () => {
     markSeen();
@@ -49,13 +45,17 @@ export default function PageHelp({ pageId, tour = [], nudge = false }: { pageId:
   return (
     <div className="flex flex-wrap items-center gap-2">
       {tour.length > 0 && (
-        <Popover open={nudge && settled && !seen} side="corner" content="Press here for a tour of this page">
-          <AttentionRing active={!seen}>
+        <AttentionRing active={!seen} wide={nudge}>
+          {nudge ? (
+            <Button size="sm" className={`rounded-full! whitespace-nowrap ${seen ? "" : "border-sky-500! bg-sky-500! font-semibold! text-slate-950! shadow-md shadow-sky-500/20 hover:bg-sky-400!"}`} onClick={startTour} title="Show me around this page">
+              <TourIcon size={14} />{TOUR_LABEL}
+            </Button>
+          ) : (
             <Button size="icon-sm" className="rounded-full!" onClick={startTour} title="Show me around this page" aria-label="Show me around this page">
               <TourIcon />
             </Button>
-          </AttentionRing>
-        </Popover>
+          )}
+        </AttentionRing>
       )}
       <HintToggle />
       <Tour steps={steps ?? []} open={steps !== null} onClose={() => setSteps(null)} />
