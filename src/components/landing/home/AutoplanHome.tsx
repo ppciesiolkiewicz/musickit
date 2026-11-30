@@ -33,35 +33,27 @@ import ArticleCard from "@/features/articles/ui/ArticleCard";
 
 export type Audience = "schools" | "players";
 
-type Card = { icon: IconName; title: string; text: string };
+type Card = { icon: IconName; title: string; points: string[] };
 
-/** What the offer stands on, three cards a page: the pillars of /admin/dev/kickstarter. */
+/** What the offer stands on, three cards a page, each a short list: the pillars of /admin/dev/kickstarter. */
 const PILLARS: Record<Audience, Card[]> = {
   players: [
-    { icon: "sparkles", title: "A daily plan fitted to you", text: "Open attunr and today's practice is ready: what to work on, and for how long. It starts where you are, a first week included, and nobody is tested to get in." },
-    { icon: "bell", title: "A daily habit you can see", text: "A daily reminder at the time you choose, a timer for the day's practice and a day streak. There are no points and no score: progress is what gets easier to play or sing." },
-    { icon: "play", title: "Exercises that answer back", text: "Every exercise plays with you, listens to you and shows what it heard: a neck that shows the notes, a tab that plays along, a staff that draws your voice from the microphone." },
+    { icon: "sparkles", title: "A daily plan fitted to you", points: ["Today's practice is ready when you open attunr", "What to work on, and for how long", "Starts where you are, with no test to get in"] },
+    { icon: "bell", title: "A daily habit you can see", points: ["A daily reminder at the time you choose", "A timer for the day's practice", "A day streak, with no points and no score"] },
+    { icon: "play", title: "Exercises that answer back", points: ["A neck that shows the notes", "A tab that plays along", "A staff that draws your voice from the microphone"] },
   ],
   schools: [
-    { icon: "sparkles", title: "A week of practice for each student", text: "Seven days of short exercises, put together from attunr's library to fit where that student is. You steer it with one slider for each topic before each new week." },
+    { icon: "sparkles", title: "A week of practice for each student", points: ["Seven days of short exercises", "Put together to fit where that student is", "One slider for each topic to steer the next week"] },
     // NOTES-HIDDEN: shown only while SHOW_NOTES is on
-    ...(SHOW_NOTES ? [{ icon: "file-text" as IconName, title: "Lesson notes that play", text: "One page with today's scales, chords and exercises, sent to the student as a link. They open it at home and practice with it." }] : []),
-    { icon: "guitar", title: "The exact material at home", text: "This scale, in this key, in this position, in front of the student. There is nothing to transpose in their head, so the minutes they practice count for more." },
+    ...(SHOW_NOTES ? [{ icon: "file-text" as IconName, title: "Lesson notes that play", points: ["Today's scales, chords and exercises on one page", "Sent to the student as a link", "Every diagram on it plays"] }] : []),
+    { icon: "guitar", title: "The exact material at home", points: ["This scale, in this key, in this position", "Nothing to transpose in their head", "You see how they rated each exercise"] },
   ],
 };
 
-/** The three steps of the plan: a solo musician makes their own, a teacher makes a student's. */
-const STEPS: Record<Audience, Card[]> = {
-  players: [
-    { icon: "list", title: "Answer a few questions", text: "What you play or sing, where you are in each topic, and how many minutes a day you have." },
-    { icon: "sparkles", title: "attunr builds today's plan", text: "attunr picks exercises from its library for the next thing to learn in each topic. Each day is a bit different from the day before." },
-    { icon: "check", title: "Practice, then rate it", text: "Each exercise opens with the tools it needs. Rate how it went, and the next plan starts from there." },
-  ],
-  schools: [
-    { icon: "list", title: "Add a student", text: "Their name, their email and a few questions about what they play and where they are. The student gets a link by email." },
-    { icon: "sparkles", title: "attunr builds their week", text: "Seven days of exercises from its library, for where that student is. Each exercise opens with the tools it needs." },
-    { icon: "sliders-horizontal", title: "Steer the next week", text: "The student rates each exercise. You move one slider for each topic to where they are now, and the next plan follows both." },
-  ],
+/** The three steps of the plan, one line each: a solo musician makes their own, a teacher makes a student's. */
+const STEPS: Record<Audience, string[]> = {
+  players: ["Answer a few questions", "attunr builds today's plan", "Practice, then rate it"],
+  schools: ["Add a student", "attunr builds their week", "Steer the next week"],
 };
 
 /** The other teaching resources: one tile each, all of them in Practice after logging in. */
@@ -83,11 +75,9 @@ const COPY: Record<Audience, {
   eyebrow: string;
   title: ReactNode;
   lead: ReactNode;
-  planNote: ReactNode;
   /** under the Open beta badge in the hero; `payments` on (`STRIPE_ENABLED`) drops the beta words */
   heroNote: (payments: boolean) => ReactNode;
   notesTitle: ReactNode;
-  notesText: ReactNode;
   notesPoints: string[];
   /** the heading over the three pillars */
   offerTitle: ReactNode;
@@ -95,37 +85,30 @@ const COPY: Record<Audience, {
   video: VideoId;
   videoTitle: ReactNode;
   videoText: string;
-  stepsTitle: ReactNode;
 }> = {
   schools: {
     eyebrow: "Guitar and voice",
     title: <>A week of practice <span className="ls-accent block italic text-sky-300">for every student.</span></>,
-    lead: <>Add a student, and attunr puts together seven days of <Mark>short exercises that fit where they are</Mark>, each with the diagram, drone or backing it needs. Before each new week you set where the student is now, and the next plan follows.</>,
-    planNote: <>You use the same app as your students, so you see exactly what a student practices at home, and <Mark tone="var(--color-violet-400)">how they rated each exercise</Mark>.</>,
+    lead: <>Add a student, and attunr puts together seven days of <Mark>short exercises that fit where they are</Mark>.</>,
     heroNote: (payments) => <>{!payments && "Free while in beta. "}Log in with your email or Google. <Link href="/kickstarter" className="underline decoration-slate-600 underline-offset-2 hover:text-slate-200">Founding partners</Link> get a {FOUNDING_TRIAL_DAYS}-day trial and a locked-in price.</>,
     notesTitle: <>Lesson notes <span className="ls-accent italic text-teal-300">before the student leaves.</span></>,
-    notesText: <>In the last two minutes of a lesson, a teacher lays out today&apos;s chords, scales and positions on one page, then <Mark tone="var(--color-teal-400)">sends it to the student as a link</Mark>. Every diagram on it plays.</>,
-    notesPoints: ["Necks, chord boxes, CAGED shapes, the circle of fifths", "Change the key and the whole page follows", "One link, nothing to install"],
+    notesPoints: ["Today's chords, scales and positions on one page", "Every diagram on it plays", "Change the key and the whole page follows", "Sent to the student as a link, nothing to install"],
     offerTitle: <>What your students <span className="ls-accent italic text-sky-300">take home.</span></>,
     video: "teachers",
     videoTitle: <>See how a student&apos;s week <span className="ls-accent italic text-violet-300">is made.</span></>,
     videoText: "A short tour with sound: adding a student, their week, the sliders and a lesson note.",
-    stepsTitle: <>How a student&apos;s plan <span className="ls-accent italic text-sky-300">works.</span></>,
   },
   players: {
     eyebrow: "Guitar and voice",
     title: <>Know what to practice, <span className="ls-accent block italic text-sky-300">every day.</span></>,
-    lead: <>Answer a few questions, and attunr puts your practice together: <Mark>short exercises for your level and your time</Mark>, each with the diagram, drone or backing it needs. Every plan builds on how the last one went.</>,
-    planNote: <>A timer runs through the day&apos;s exercises, and a daily reminder can nudge you at the time you pick.</>,
+    lead: <>Answer a few questions, and attunr puts your practice together: <Mark>short exercises for your level and your time</Mark>.</>,
     heroNote: (payments) => <>{payments ? "The" : "Free while in beta. When paid plans open, the"} first {FIRST_STUDENTS} people who sign up pay <a href="#pricing" className="underline decoration-slate-600 underline-offset-2 hover:text-slate-200">{FIRST_STUDENTS_LINE}</a>.</>,
     notesTitle: <>Keep what you learn <span className="ls-accent italic text-teal-300">on one page.</span></>,
-    notesText: <>Put the chords, scales and positions you are working on into one page of notes. <Mark tone="var(--color-teal-400)">Every diagram on it plays</Mark>, and you can share it as a link.</>,
-    notesPoints: ["Necks, chord boxes, CAGED shapes, the circle of fifths", "Change the key and the whole page follows", "Opens on any device"],
+    notesPoints: ["The chords, scales and positions you are working on, on one page", "Every diagram on it plays", "Change the key and the whole page follows", "Share it as a link"],
     offerTitle: <>What you get, <span className="ls-accent italic text-sky-300">every day.</span></>,
     video: "solo",
     videoTitle: <>See how a day of practice <span className="ls-accent italic text-violet-300">goes.</span></>,
     videoText: "A short tour with sound: the questions, today's plan, the exercises and the daily habit.",
-    stepsTitle: <>How the plan <span className="ls-accent italic text-sky-300">works.</span></>,
   },
 };
 
@@ -218,21 +201,35 @@ export default function AutoplanHome({ audience, plans, ending, payments = false
           </div>
         </section>
 
-        {/* What you get: the three pillars of the offer */}
+        {/* What you get: the three pillars of the offer as short lists, then the plan's three steps in one row */}
         <section id="offer" aria-labelledby="offer-h" className="scroll-mt-6 sect-rule py-12 sm:py-16">
           <div className="mx-auto max-w-2xl text-center">
-            <Eyebrow>What you get</Eyebrow>
+            <Eyebrow>Practice plan<BetaBadge /></Eyebrow>
             <H2 id="offer-h">{c.offerTitle}</H2>
           </div>
-          <ul className="mt-10 grid gap-4 lg:grid-cols-3">
+          <ul className={`mt-10 grid gap-4 ${PILLARS[audience].length === 2 ? "mx-auto max-w-4xl lg:grid-cols-2" : "lg:grid-cols-3"}`}>
             {PILLARS[audience].map((x) => (
-              <li key={x.title} className="ls-card flex flex-col gap-3 rounded-3xl border border-slate-800 bg-slate-900/50 p-5 sm:p-6">
-                <span className="grid h-10 w-10 place-items-center rounded-xl bg-sky-500/15 text-sky-300"><Icon name={x.icon} size={20} /></span>
-                <h3 className="text-xl text-slate-50" style={DISPLAY}>{x.title}</h3>
-                <p className="text-sm leading-relaxed text-slate-400">{x.text}</p>
+              <li key={x.title} className="ls-card flex flex-col gap-4 rounded-3xl border border-slate-800 bg-slate-900/50 p-5 sm:p-6">
+                <span className="flex items-center gap-3">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-sky-500/15 text-sky-300"><Icon name={x.icon} size={20} /></span>
+                  <h3 className="text-xl leading-tight text-slate-50" style={DISPLAY}>{x.title}</h3>
+                </span>
+                <ul className="flex flex-col gap-2 text-sm text-slate-300">
+                  {x.points.map((p) => <Check key={p} tone="text-sky-300">{p}</Check>)}
+                </ul>
               </li>
             ))}
           </ul>
+          <h3 className="mt-10 text-center text-xs font-semibold uppercase tracking-widest text-slate-500">How it works</h3>
+          <ol className="mx-auto mt-4 flex max-w-4xl flex-col gap-3 sm:flex-row sm:justify-center sm:gap-8">
+            {STEPS[audience].map((s, i) => (
+              <li key={s} className="flex items-center gap-3 text-slate-100">
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-sky-500/15 text-xs font-semibold text-sky-300">{i + 1}</span>
+                {s}
+              </li>
+            ))}
+          </ol>
+          <div className="flex justify-center"><PlanButtons /></div>
         </section>
 
         {/* The quick tour for this page's reader */}
@@ -247,28 +244,6 @@ export default function AutoplanHome({ audience, plans, ending, payments = false
           </div>
         </section>
 
-        {/* How the plan works */}
-        <section id="plan" aria-labelledby="plan-h" className="scroll-mt-6 sect-rule py-12 sm:py-16">
-          <div className="mx-auto max-w-2xl text-center">
-            <Eyebrow>Practice plan<BetaBadge /></Eyebrow>
-            <H2 id="plan-h">{c.stepsTitle}</H2>
-          </div>
-          <ol className="mt-10 grid gap-4 lg:grid-cols-3">
-            {STEPS[audience].map((s, i) => (
-              <li key={s.title} className="ls-card flex flex-col gap-3 rounded-3xl border border-slate-800 bg-slate-900/50 p-5 sm:p-6">
-                <span className="flex items-center gap-3">
-                  <span className="grid h-10 w-10 place-items-center rounded-xl bg-sky-500/15 text-sky-300"><Icon name={s.icon} size={20} /></span>
-                  <span className="text-xs font-semibold uppercase tracking-widest text-slate-500">Step {i + 1}</span>
-                </span>
-                <span className="text-xl text-slate-50" style={DISPLAY}>{s.title}</span>
-                <span className="text-sm leading-relaxed text-slate-400">{s.text}</span>
-              </li>
-            ))}
-          </ol>
-          <p className="mx-auto mt-8 max-w-2xl text-center text-slate-300">{c.planNote}</p>
-          <div className="flex justify-center"><PlanButtons /></div>
-        </section>
-
         {/* Notes, the second tool. NOTES-HIDDEN */}
         {SHOW_NOTES && <section id="notes" aria-labelledby="notes-h" className="scroll-mt-6 sect-rule py-12 sm:py-16">
           <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
@@ -278,7 +253,6 @@ export default function AutoplanHome({ audience, plans, ending, payments = false
             <div className="order-1 lg:order-2">
               <Eyebrow tone="text-teal-300">Notes<BetaBadge /></Eyebrow>
               <H2 id="notes-h">{c.notesTitle}</H2>
-              <p className="mt-4 max-w-lg text-slate-300">{c.notesText}</p>
               <ul className="mt-6 flex flex-col gap-2 text-sm text-slate-300">
                 {c.notesPoints.map((p) => <Check key={p} tone="text-teal-300">{p}</Check>)}
               </ul>
@@ -295,7 +269,6 @@ export default function AutoplanHome({ audience, plans, ending, payments = false
             <div className="max-w-xl">
               <Eyebrow tone="text-amber-300">Other teaching resources</Eyebrow>
               <H2 id="resources-h">The rest is <span className="ls-accent italic text-amber-300">in Practice.</span></H2>
-              <p className="mt-4 text-slate-300">The plan opens these inside its exercises. In Practice you can open any of them yourself.</p>
             </div>
             <Link href="/practice" className={SECONDARY}><Icon name="grid-3x3" size={16} /> Open Practice</Link>
           </div>
@@ -338,15 +311,14 @@ function Pricing({ audience, plans, payments }: { audience: Audience; plans: Pla
   const trial = first ? trialLabel(first) : null;
   const MISSING = "The prices can't be shown right now. Load the page again in a moment.";
   const playerPoints = [
-    "Daily plans are unlimited: a new one every day, and another the same day when you ask",
-    "Every tool, lesson and drill, as much as you like",
-    `The first ${FIRST_STUDENTS} people who sign up get the early price when paid plans open: ${FIRST_STUDENTS_LINE}`,
-    "The early price is locked in: it doesn't go up while you stay subscribed",
+    "A new plan every day, and another the same day when you ask",
+    "Every tool, lesson and drill",
+    `Early price for the first ${FIRST_STUDENTS} people: ${FIRST_STUDENTS_LINE}, locked in`,
   ];
   const schoolPoints = [
-    "You pay by how many students you give a plan each month, not by how many plans you make",
-    "Students you didn't give a plan this month stay on your list for free",
-    "Weekly practice plans and lesson notes for your students",
+    "Pay for the students you give a plan each month",
+    "Students with no plan this month stay on your list for free",
+    "Weekly practice plans and lesson notes",
     "Every tool and lesson, for you and your students",
     `Founding partners get a ${FOUNDING_TRIAL_DAYS}-day trial, then ${FOUNDING_OFFER}, locked in`,
   ];
@@ -412,8 +384,12 @@ function Pricing({ audience, plans, payments }: { audience: Audience; plans: Pla
         <div className="ls-card flex flex-col justify-center gap-4 rounded-3xl border border-slate-800 bg-slate-900/40 p-6 sm:p-8">
           <span className="grid h-12 w-12 place-items-center rounded-2xl bg-emerald-500/15 text-emerald-300"><Icon name="check" size={24} /></span>
           <p className="text-2xl text-slate-50" style={DISPLAY}>{p.guaranteeDays}-day money-back guarantee</p>
-          <p className="text-sm leading-relaxed text-slate-300">Not for you? Email us within {p.guaranteeDays} days of paying and the whole payment comes back. No reason needed.</p>
-          <p className="text-sm leading-relaxed text-slate-400">attunr is a small business run by its founder on an Australian ABN. If it ever closes, you get 60 days&apos; notice, time to download your plans and notes, and the months left on your subscription back.</p>
+          <ul className="flex flex-col gap-2.5 text-sm text-slate-300">
+            <Check tone="text-emerald-300">Email us within {p.guaranteeDays} days of paying and the whole payment comes back</Check>
+            <Check tone="text-emerald-300">No reason needed</Check>
+            <Check tone="text-emerald-300">If attunr ever closes: 60 days&apos; notice, time to download your plans and notes, and the months left on your subscription back</Check>
+          </ul>
+          <p className="text-sm text-slate-400">A small business run by its founder on an Australian ABN.</p>
         </div>
       </div>
     </section>
@@ -433,7 +409,7 @@ export function SchoolsEnding() {
   );
 }
 
-/** The solo musicians' page's ending: the guides at /learn to try with no account, why attunr exists, then the plan again. */
+/** The solo musicians' page's ending: three of the guides at /learn to try with no account (the rest behind All guides), why attunr exists, then the plan again. */
 export function PlayersEnding() {
   return (
     <>
@@ -442,12 +418,12 @@ export function PlayersEnding() {
           <div className="max-w-xl">
             <Eyebrow tone="text-amber-300">Try it now</Eyebrow>
             <H2 id="guides-h">Sing an exercise <span className="ls-accent italic text-amber-300">right here.</span></H2>
-            <p className="mt-4 text-slate-300">Our guides have exercises on the page. Start the mic and your voice is drawn over the note as you sing. No account needed.</p>
+            <p className="mt-4 text-slate-300">Start the mic and your voice is drawn over the note as you sing. No account needed.</p>
           </div>
           <Link href="/learn" className={SECONDARY}><Icon name="book-open" size={16} /> All guides</Link>
         </div>
         <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {ARTICLES.map((a) => <li key={a.slug}><ArticleCard article={a} heading="h3" /></li>)}
+          {ARTICLES.slice(0, 3).map((a) => <li key={a.slug}><ArticleCard article={a} heading="h3" /></li>)}
         </ul>
       </section>
       <section aria-labelledby="story-h" className="sect-rule py-12 sm:py-16">
