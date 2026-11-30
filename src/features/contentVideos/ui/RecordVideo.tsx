@@ -183,7 +183,7 @@ export default function RecordVideo({ target, videos, children, drawn, tempo, ol
   // optional, for testing: the neck read from printed markers, with effects drawn over the camera (not while recording)
   const [readNeck, setReadNeck] = useState(false);
   // or the OpenCV reader instead: frets and their numbers (NeckCvView); one reader at a time
-  const [readCv, setReadCv] = useState(true);
+  const [readCv, setReadCv] = useState(false);
   // or OpenCV lite: a dot saying whether the footage can be read, and the covers numbered, read off the drawing loop
   const [readLite, setReadLite] = useState(false);
   const [cvFx, setCvFx] = useCv();
@@ -515,7 +515,7 @@ export default function RecordVideo({ target, videos, children, drawn, tempo, ol
   };
 
   /** Make the processed video: the take read and drawn frame by frame with the OpenCV effects ticked, in place of the last one. */
-  const runProcess = async () => {
+  const runProcess = async (half = false) => {
     if (!take || busy || sending || take.saved) return;
     setProblem("");
     const ctrl = new AbortController();
@@ -523,7 +523,7 @@ export default function RecordVideo({ target, videos, children, drawn, tempo, ol
     setProcessing(0);
     let processed: Burned;
     try {
-      processed = await processTake(take, { markers: fx.markers, covers: layoutOf(fx.layout).covers, cv: cvFx, keyOf: kit?.key, notes }, { onProgress: setProcessing, signal: ctrl.signal });
+      processed = await processTake(take, { markers: fx.markers, covers: layoutOf(fx.layout).covers, cv: cvFx, keyOf: kit?.key, notes }, { onProgress: setProcessing, signal: ctrl.signal, half });
     } catch (e) {
       setProblem(ctrl.signal.aborted ? message(e) : `The take wasn't processed: ${message(e)}`);
       return;
@@ -777,10 +777,13 @@ export default function RecordVideo({ target, videos, children, drawn, tempo, ol
                     <button type="button" onClick={() => stopProcess.current?.abort()} className={btn}>Stop</button>
                   </>
                 ) : processable ? (
-                  <button type="button" onClick={() => void runProcess()} disabled={sending || busy} className={btn}>{take.processed ? "Process again" : "Process"}</button>
+                  <>
+                    <button type="button" onClick={() => void runProcess()} disabled={sending || busy} className={btn}>{take.processed ? "Process again" : "Process"}</button>
+                    <button type="button" onClick={() => void runProcess(true)} disabled={sending || busy} className={btn} title="Makes the processed video at half the take's frame rate: about twice as fast, less smooth.">Quick process</button>
+                  </>
                 ) : <span className="text-xs text-slate-500">This browser can&apos;t process a take. Use Chrome.</span>}
               </div>
-              <p className="text-xs text-slate-500">Process reads the neck in every frame of the take and makes a second video with the effects ticked here drawn in. The take stays as recorded. It can take about as long as the take, and keeps going if you switch tabs.</p>
+              <p className="text-xs text-slate-500">Process reads the neck in every frame of the take and makes a second video with the effects ticked here drawn in. The take stays as recorded. It can take about as long as the take, and keeps going if you switch tabs. Quick process makes it at half the frame rate, in about half the time.</p>
             </div>
           )}
           {take.processed && processedUrl && (
