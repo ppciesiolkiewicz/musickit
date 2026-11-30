@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Icon from "@/components/Icon";
-import { VIDEOS, VOICE, type VideoId } from "./data";
+import { VIDEOS, voiceFor, type VideoId } from "./data";
 import { SCENES } from "./scenes";
 import { clock, sceneAt, subtitleAt, timeline, totalLength } from "./timeline";
 
@@ -16,7 +16,7 @@ const KEYFRAMES = `
 `;
 
 /**
- * A quick tour (`video`: the one for students or the one for teachers): a 16:9 stage of animated scenes, timed to the narration (one MP3 per scene from `voices/charlie.json`) or, for a
+ * A quick tour (`video`: the one for students or the one for teachers): a 16:9 stage of animated scenes, timed to the narration (one file per scene, from `voiceFor`: the hand-recorded voice once it has the whole tour, else Charlie) or, for a
  * scene not recorded yet, to an estimate, playing silent with its caption. The clock follows the audio while a scene's take
  * plays and the frame clock otherwise, so the picture never runs ahead of the voice. `spaceKey` lets Space play and pause
  * anywhere on the page; off on a page where Space should scroll (the home page). Right of the Play button, above the slider, is the
@@ -24,7 +24,7 @@ const KEYFRAMES = `
  * content (the demos page).
  */
 export default function IntroPlayer({ video, spaceKey = true, compact = false }: { video: VideoId; spaceKey?: boolean; compact?: boolean }) {
-  const scenes = useMemo(() => timeline(VIDEOS[video], VOICE), [video]);
+  const scenes = useMemo(() => timeline(VIDEOS[video], voiceFor(video)), [video]);
   const total = totalLength(scenes);
   const [t, setT] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -56,7 +56,7 @@ export default function IntroPlayer({ video, spaceKey = true, compact = false }:
       return;
     }
     if (!a.src.endsWith(scene.audio)) a.src = scene.audio;
-    const offset = tRef.current - scene.start;
+    const offset = (scene.audioStart ?? 0) + tRef.current - scene.start;
     if (Math.abs(a.currentTime - offset) > 0.25) a.currentTime = Math.max(0, offset);
     if (playing) a.play().catch(() => {});
     else a.pause();
@@ -78,7 +78,7 @@ export default function IntroPlayer({ video, spaceKey = true, compact = false }:
       const s = scenes[sceneAt(scenes, cur)];
       const a = audio.current;
       let next = cur + dt;
-      if (s.audio && a && !a.paused && !a.ended && a.src.endsWith(s.audio)) next = s.start + a.currentTime;
+      if (s.audio && a && !a.paused && !a.ended && a.src.endsWith(s.audio)) next = s.start + a.currentTime - (s.audioStart ?? 0);
       if (next >= total) {
         tRef.current = total;
         setT(total);
@@ -98,7 +98,7 @@ export default function IntroPlayer({ video, spaceKey = true, compact = false }:
     tRef.current = v;
     setT(v);
     const s = scenes[sceneAt(scenes, v)];
-    if (audio.current && s.audio && audio.current.src.endsWith(s.audio)) audio.current.currentTime = v - s.start;
+    if (audio.current && s.audio && audio.current.src.endsWith(s.audio)) audio.current.currentTime = (s.audioStart ?? 0) + v - s.start;
   };
 
   const toggle = () => {

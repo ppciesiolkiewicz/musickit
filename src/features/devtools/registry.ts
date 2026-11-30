@@ -62,6 +62,7 @@ export const CONTENT_TOOLS: DevTool[] = [
   { href: "/admin/content/onboarding", label: "Onboarding coverage", desc: "Which pages and exercise tools have level tags, a tour and hints, with the gaps marked. Preview a level." },
   { href: "/admin/content/riff", label: "Riff maker", desc: "Write a riff note by note in a key and scale: click the neck or type degrees, see the tab, switch strings, copy JSON or tab. Record a video take of the riff for players." },
   { href: "/admin/content/studio", label: "Video studio", desc: "A 16:9 frame with cameras, a screen share and theory widgets, to record a lesson. Add more than one camera, a phone over Continuity Camera too." },
+  { href: "/admin/content/tour-voice", label: "Tour voice", desc: "Record the quick tours' narration in your own voice, a scene at a time, pressing Space at each cue so the picture keeps time. A tour plays it once every scene has a take." },
   { href: "/admin/content/notes", label: "Copy notes", desc: "The notes made on any page with the Notes button, by page in sitemap order: copy, re-pin or clear them." },
 ];
 

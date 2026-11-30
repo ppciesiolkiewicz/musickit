@@ -28,6 +28,8 @@ export type VoiceTake = {
   cues: Record<string, number>;
   /** the cue times were spread over the take by character position, not read from the voice's timings */
   estimated?: boolean;
+  /** seconds into the file where the speech starts (a take recorded in /admin/content/tour-voice keeps its lead-in); `duration` and `cues` count from here */
+  start?: number;
 };
 
 export type VoiceManifest = { voice?: string; model?: string; scenes: Record<string, VoiceTake> };
@@ -41,6 +43,8 @@ export type TimedScene = IntroScene & {
   at: Record<string, number>;
   /** the narration file, when there is a recording of this exact text */
   audio?: string;
+  /** seconds into the narration file where the scene's speech starts */
+  audioStart?: number;
   /** the subtitles: `text` one sentence at a time, each with the second into the scene it starts */
   lines: SubtitleLine[];
 };
@@ -105,7 +109,7 @@ export function timeline(script: IntroScript, voice?: VoiceManifest): TimedScene
     const take = voice?.scenes[scene.id];
     const recorded = take && take.text === scene.text && take.duration > 0;
     const { speech, at } = recorded ? { speech: take.duration, at: { ...estimate(scene).at, ...take.cues } } : estimate(scene);
-    const timed: TimedScene = { ...scene, start, duration: speech + BREATH, at, lines: subtitles(scene, speech, at), ...(recorded ? { audio: take.file } : {}) };
+    const timed: TimedScene = { ...scene, start, duration: speech + BREATH, at, lines: subtitles(scene, speech, at), ...(recorded ? { audio: take.file, audioStart: take.start ?? 0 } : {}) };
     start += timed.duration;
     return timed;
   });
