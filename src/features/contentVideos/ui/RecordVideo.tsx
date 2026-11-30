@@ -574,7 +574,24 @@ export default function RecordVideo({ target, videos, children, drawn, tempo, ol
   const camera = phase === "ready" || phase === "recording";
   return (
     <div className="flex flex-col gap-3 text-sm">
-      <div className="grid max-w-5xl gap-3 md:grid-cols-2">
+      <fieldset className={`${group} max-w-5xl`}>
+        <legend className={legend}>Neck</legend>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <label className="flex items-center gap-1.5 text-slate-300" title="Draws the neck markers, your fingertips and the effects ticked over the camera and the take. Not while recording: Export with overlay puts them in the take. Needs ArUco markers (ARUCO_MIP_36h12) stuck on the guitar.">
+            <input type="checkbox" checked={readNeck} onChange={(e) => { setReadNeck(e.target.checked); if (e.target.checked) { setReadCv(false); setReadLite(false); } }} className="accent-sky-500" /> Read the neck
+          </label>
+          <label className="flex items-center gap-1.5 text-slate-300" title="Finds the fret markers with OpenCV and draws each fret with its number above and below. While the tool or the click plays, it lights each of the tool's notes on its fret, in time. Turns Read the neck off. OpenCV downloads the first time, about 10 MB.">
+            <input type="checkbox" checked={readCv} onChange={(e) => { setReadCv(e.target.checked); if (e.target.checked) { setReadNeck(false); setReadLite(false); } }} className="accent-sky-500" /> Read the neck (OpenCV)
+          </label>
+          <label className="flex items-center gap-1.5 text-slate-300" title="A dot over the camera says whether the OpenCV reader can use this footage: green, the frets are found; amber, markers but no frets; red, no fret markers. Each fret cover found shows its fret number. Light enough to keep on while recording, and not in the take. Turns the other readers off.">
+            <input type="checkbox" checked={readLite} onChange={(e) => { setReadLite(e.target.checked); if (e.target.checked) { setReadNeck(false); setReadCv(false); } }} className="accent-sky-500" /> OpenCV lite
+          </label>
+        </div>
+        {(readNeck || readCv || readLite) && <LayoutControls fx={fx} set={setFx} />}
+        {readNeck && <FxControls fx={fx} set={setFx} />}
+        {readCv && <CvControls cv={cvFx} set={setCvFx} hasKey={!!kit?.key} />}
+      </fieldset>
+      <div className="grid max-w-5xl gap-3 md:grid-cols-3">
         {phase !== "recording" && (
           <fieldset className={group}>
             <legend className={legend}>Cameras</legend>
@@ -658,23 +675,6 @@ export default function RecordVideo({ target, videos, children, drawn, tempo, ol
             {free && <span className="text-xs text-slate-500">Drag the bar on top of the tool to move it, and a bottom corner to size it.</span>}
             {canHide && !controlsShown && <span className="text-xs text-slate-500">Press Space to start and stop the tool.</span>}
           </div>
-        </fieldset>
-        <fieldset className={group}>
-          <legend className={legend}>Neck</legend>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <label className="flex items-center gap-1.5 text-slate-300" title="Draws the neck markers, your fingertips and the effects ticked over the camera and the take. Not while recording: Export with overlay puts them in the take. Needs ArUco markers (ARUCO_MIP_36h12) stuck on the guitar.">
-              <input type="checkbox" checked={readNeck} onChange={(e) => { setReadNeck(e.target.checked); if (e.target.checked) { setReadCv(false); setReadLite(false); } }} className="accent-sky-500" /> Read the neck
-            </label>
-            <label className="flex items-center gap-1.5 text-slate-300" title="Finds the fret markers with OpenCV and draws each fret with its number above and below. While the tool or the click plays, it lights each of the tool's notes on its fret, in time. Turns Read the neck off. OpenCV downloads the first time, about 10 MB.">
-              <input type="checkbox" checked={readCv} onChange={(e) => { setReadCv(e.target.checked); if (e.target.checked) { setReadNeck(false); setReadLite(false); } }} className="accent-sky-500" /> Read the neck (OpenCV)
-            </label>
-            <label className="flex items-center gap-1.5 text-slate-300" title="A dot over the camera says whether the OpenCV reader can use this footage: green, the frets are found; amber, markers but no frets; red, no fret markers. Each fret cover found shows its fret number. Light enough to keep on while recording, and not in the take. Turns the other readers off.">
-              <input type="checkbox" checked={readLite} onChange={(e) => { setReadLite(e.target.checked); if (e.target.checked) { setReadNeck(false); setReadCv(false); } }} className="accent-sky-500" /> OpenCV lite
-            </label>
-          </div>
-          {(readNeck || readCv || readLite) && <LayoutControls fx={fx} set={setFx} />}
-          {readNeck && <FxControls fx={fx} set={setFx} />}
-          {readCv && <CvControls cv={cvFx} set={setCvFx} hasKey={!!kit?.key} />}
         </fieldset>
       </div>
       <div className="flex flex-wrap items-center gap-2">
