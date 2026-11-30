@@ -17,6 +17,13 @@ One setting for the whole app (`levels.ts`, `useLevel.tsx`), kept in the player'
 - A place with no switch that must show its tools whole (the teacher studio's stage) pins the view: `<LevelPin level="advanced">`.
 - `/admin/content/onboarding` (`CoverageView`) lists which views each page and tool is tagged with; a page with no tags there is a page nobody has gone through.
 
+## The tour button
+
+- **Every page with a tour shows the same button**: "Show me around" (`TOUR_LABEL`) in the title row, from `PageHelp`. Until it is first pressed on that page it is filled in the accent colour and wobbles (`AttentionRing`, `useTourSeen`); after that it keeps its words and turns neutral. Don't make a page's tour button icon-only: a new player has to see it.
+- PageShell's "New here?" notice under the intro names the button by `TOUR_LABEL`, so the label lives in one place.
+- An exercise tool's tour (`ToolTour`) stays a small compass on the tool's frame: a page can hold many tools.
+- `/admin/content/onboarding` shows each page's tour button state in this browser, with Highlight again to bring the wobble back.
+
 ## Checks
 
 `tsx --test src/features/guide/*.test.ts`, `tsc --noEmit`, eslint on the feature.

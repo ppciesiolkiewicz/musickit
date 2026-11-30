@@ -33,6 +33,13 @@ function markSeen(pageId: string) {
   listeners.forEach((f) => f());
 }
 
+/** Forget that this page's tour button was pressed, so it is filled and wobbles again (/admin/content/onboarding). */
+export function resetSeen(pageId: string) {
+  seen.set(pageId, false);
+  try { window.localStorage.removeItem(seenKey(pageId)); } catch { /* ignore */ }
+  listeners.forEach((f) => f());
+}
+
 const notSeen = () => false;
 
 /** Whether this page's tour button has been clicked once (stored per page). Not seen on the server and while hydrating. */

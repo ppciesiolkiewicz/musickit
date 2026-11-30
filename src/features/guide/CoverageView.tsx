@@ -9,6 +9,8 @@ import { LEVELS, LEVEL_LABEL as LABEL, atLeast, type Level } from "./levels";
 import type { TourStep } from "./tour";
 import { TOOL_TOURS } from "./toolTours";
 import { useLevel } from "./useLevel";
+import { TOUR_LABEL } from "./PageHelp";
+import { resetSeen, useTourSeen } from "./useTourSeen";
 
 
 type Row = { kind: "page" | "tool"; id: string; route?: string; tour: TourStep[] | null; seen: CoverageEntry | null };
@@ -26,6 +28,18 @@ function gaps(row: Row): string[] {
 
 function Cell({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <td className={`border-t border-slate-800 px-3 py-2 align-top ${className}`}>{children}</td>;
+}
+
+/** Whether a page's tour button has been pressed in this browser, and a way to bring its highlight back. */
+function TourButton({ pageId }: { pageId: string }) {
+  const [seen] = useTourSeen(pageId);
+  if (!seen) return <span className="rounded bg-sky-500/15 px-1.5 py-0.5 text-xs text-sky-200">highlighted</span>;
+  return (
+    <span className="flex flex-wrap items-center gap-2">
+      <span className="text-slate-400">pressed</span>
+      <button type="button" className="text-xs text-sky-300 hover:underline" onClick={() => resetSeen(pageId)}>Highlight again</button>
+    </span>
+  );
 }
 
 function Levels({ entry, preview }: { entry: CoverageEntry; preview: Level }) {
@@ -59,6 +73,7 @@ function Table({ title, rows, preview, unseen }: { title: string; rows: Row[]; p
               <th className="px-3 py-2 font-medium">Id</th>
               <th className="px-3 py-2 font-medium">Tagged levels</th>
               <th className="px-3 py-2 font-medium">Tour</th>
+              {title === "Pages" && <th className="px-3 py-2 font-medium">Tour button</th>}
               <th className="px-3 py-2 font-medium">Hints</th>
               <th className="px-3 py-2 font-medium">Gaps</th>
             </tr>
@@ -83,6 +98,7 @@ function Table({ title, rows, preview, unseen }: { title: string; rows: Row[]; p
                       <span className="text-slate-500">none</span>
                     )}
                   </Cell>
+                  {r.kind === "page" && <Cell>{r.tour?.length ? <TourButton pageId={r.id} /> : <span className="text-slate-600">–</span>}</Cell>}
                   <Cell>{r.seen ? r.seen.hints || <span className="text-slate-500">0</span> : <span className="text-slate-600">–</span>}</Cell>
                   <Cell>
                     {g.length ? (
@@ -145,6 +161,13 @@ export default function CoverageView() {
         only: open a page from its link (or the tools on <Link href="/plan" className="text-sky-300 hover:underline">/plan</Link> or{" "}
         <Link href="/admin/content/stories" className="text-sky-300 hover:underline">Component stories</Link>) and come back here
         without reloading.
+      </p>
+      <p className="max-w-3xl text-sm text-slate-400">
+        Every page with a tour shows a <strong className="text-slate-200">{TOUR_LABEL}</strong> button in its title row, and
+        a &ldquo;New here?&rdquo; notice under the intro names it. Until the button is first pressed on that page it is
+        filled in the accent colour and wobbles; after that it keeps its words and turns neutral. The Tour button column
+        reads this browser&apos;s state; Highlight again brings the wobble back. Exercise tools keep a small compass button on
+        the tool, which wobbles until it is pressed once for that kind of tool, one tool at a time.
       </p>
       <Table title="Pages" rows={pages} preview={global} unseen="not yet visited" />
       <Table title="Exercise tools" rows={tools} preview={global} unseen="not yet seen" />

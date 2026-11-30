@@ -26,7 +26,7 @@ const COLUMN = "mx-auto w-full max-w-[51rem]";
  * form (log in, create account). `column` keeps the title and content to one reading column in the middle (the plan, whose
  * cards hold a column of text and tools), while the nav and footer keep the page's width.
  */
-export default function PageShell({ title, eyebrow, intro, active, wide = false, full = false, devices = false, mic = false, centered = false, column = false, columnTitle = false, action, header, related, back, pageId, tour, tourNudge = false, decor, end, children }: {
+export default function PageShell({ title, eyebrow, intro, active, wide = false, full = false, devices = false, mic = false, centered = false, column = false, columnTitle = false, action, header, related, back, pageId, tour, decor, end, children }: {
   /** the page's heading; a node when the browser decides its words (a given plan's page, by the plan) */
   title: ReactNode;
   /** a short line over the title saying what kind of page this is ("A note from your teacher") */
@@ -54,8 +54,6 @@ export default function PageShell({ title, eyebrow, intro, active, wide = false,
   pageId?: string;
   /** the page's tour, walked by the tour button; needs `pageId` */
   tour?: TourStep[];
-  /** a note beside the tour button pointing at it, until the button is first pressed (pages a new player should not miss) */
-  tourNudge?: boolean;
   /** decoration drawn behind the whole page, from the nav down (GlassShapes); it sits under the content and takes no clicks */
   decor?: ReactNode;
   /** a section after the page's content, before the footer (an open tool's sign-up offer, `SignUpEnd`) */
@@ -91,7 +89,7 @@ export default function PageShell({ title, eyebrow, intro, active, wide = false,
           {header ?? (
             <>
               {pageId || action ? (
-                <PageHeadingRow heading={heading} corner={<>{action}{pageId && <PageHelp pageId={pageId} tour={tour} nudge={tourNudge} />}</>} />
+                <PageHeadingRow heading={heading} corner={<>{action}{pageId && <PageHelp pageId={pageId} tour={tour} />}</>} />
               ) : (
                 heading
               )}
@@ -100,7 +98,7 @@ export default function PageShell({ title, eyebrow, intro, active, wide = false,
                 <div className="mt-4 flex max-w-3xl flex-col gap-2">
                   {pageId && (
                     <Notice icon={<TourIcon size={16} />}>
-                      <strong className="font-semibold text-slate-100">New here?</strong> Press the {tourNudge ? TOUR_LABEL : "compass"} button in the top right corner for a guide to this page.
+                      <strong className="font-semibold text-slate-100">New here?</strong> Press the {TOUR_LABEL} button in the top right corner for a guide to this page.
                     </Notice>
                   )}
                   {mic && (

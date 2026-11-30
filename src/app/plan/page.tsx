@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function PlanPage() {
   return (
-    <PageShell active="/plan" column devices pageId="plan" tour={PLAN_TOUR} tourNudge title={<PlanTitle />} intro={<PlanIntro />}>
+    <PageShell active="/plan" column devices pageId="plan" tour={PLAN_TOUR} title={<PlanTitle />} intro={<PlanIntro />}>
       {/* no HintProvider: in a plan each tool has one help button, its tour (ToolTour), so SingAlong's "?" stays hidden */}
       {/* the day editor gets the studio's widget controls and palette from here (the plan never imports the studio) */}
       <NotesEditorHost>

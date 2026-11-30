@@ -21,16 +21,16 @@ export function TourIcon({ size = 12 }: { size?: number }) {
   );
 }
 
-/** The words on the labelled tour button (`nudge`); PageShell's "New here?" notice names the button by them. */
+/** The words on the tour button; PageShell's "New here?" notice names the button by them. */
 export const TOUR_LABEL = "Show me around";
 
 /**
- * The page's help cluster for the title row: the tour button (wobbling until it is first clicked) and the hints "?"
- * (which shows only inside a HintProvider). The View switch is its own component (`ViewSwitch`). With `nudge` (a page
- * with much on it, where a new player may need the tour) the button carries its words, "Show me around", and is filled
- * in the accent colour until it is first pressed; after that it keeps the words and turns neutral.
+ * The page's help cluster for the title row: the tour button and the hints "?" (which shows only inside a HintProvider).
+ * The View switch is its own component (`ViewSwitch`). On every page the tour button carries its words, "Show me around",
+ * and until it is first pressed on that page it is filled in the accent colour and wobbles; after that it keeps the
+ * words and turns neutral.
  */
-export default function PageHelp({ pageId, tour = [], nudge = false }: { pageId: string; tour?: TourStep[]; nudge?: boolean }) {
+export default function PageHelp({ pageId, tour = [] }: { pageId: string; tour?: TourStep[] }) {
   const { level } = useLevel(pageId);
   const [seen, markSeen] = useTourSeen(pageId);
   const [steps, setSteps] = useState<TourStep[] | null>(null);
@@ -45,16 +45,10 @@ export default function PageHelp({ pageId, tour = [], nudge = false }: { pageId:
   return (
     <div className="flex flex-wrap items-center gap-2">
       {tour.length > 0 && (
-        <AttentionRing active={!seen} wide={nudge}>
-          {nudge ? (
-            <Button size="sm" className={`rounded-full! whitespace-nowrap ${seen ? "" : "border-sky-500! bg-sky-500! font-semibold! text-slate-950! shadow-md shadow-sky-500/20 hover:bg-sky-400!"}`} onClick={startTour} title="Show me around this page">
-              <TourIcon size={14} />{TOUR_LABEL}
-            </Button>
-          ) : (
-            <Button size="icon-sm" className="rounded-full!" onClick={startTour} title="Show me around this page" aria-label="Show me around this page">
-              <TourIcon />
-            </Button>
-          )}
+        <AttentionRing active={!seen} wide>
+          <Button size="sm" className={`rounded-full! whitespace-nowrap ${seen ? "" : "border-sky-500! bg-sky-500! font-semibold! text-slate-950! shadow-md shadow-sky-500/20 hover:bg-sky-400!"}`} onClick={startTour} title="Show me around this page">
+            <TourIcon size={14} />{TOUR_LABEL}
+          </Button>
         </AttentionRing>
       )}
       <HintToggle />
