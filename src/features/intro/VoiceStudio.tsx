@@ -290,7 +290,7 @@ export default function VoiceStudio() {
         <p className="text-sm text-slate-300">
           {complete
             ? "Every scene is recorded: this tour plays your voice."
-            : `${done} of ${scenes.length} scenes recorded. The tour plays your voice once every scene has a take; until then it plays Charlie's.`}
+            : `${done} of ${scenes.length} scenes recorded. The tour plays your voice once every scene has a take; until then it plays silent, with subtitles.`}
         </p>
         <Link href="/intro" className="ml-auto text-sm text-sky-300 hover:text-sky-200">Open the tours</Link>
       </div>

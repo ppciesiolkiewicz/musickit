@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { VIDEOS, VIDEO_LIST, VOICE } from "./data";
+import { OWN_VOICE, VIDEOS, VIDEO_LIST } from "./data";
 import { SCENES } from "./scenes";
 import { BREATH, cueProgress, phraseIndex, sceneAt, subtitleAt, timeline, totalLength, type VoiceManifest } from "./timeline";
 
@@ -9,11 +9,8 @@ const ALL = TOURS.flatMap((v) => v.scenes);
 /** The first tour: the timeline rules are the same for both. */
 const SCRIPT = TOURS[0];
 
-test("every cue phrase is in its scene's text, and never holds a word the voice script respells", () => {
-  for (const s of ALL) for (const phrase of Object.values(s.cues)) {
-    assert.ok(phraseIndex(s.text, phrase) >= 0, `${s.id}: ${phrase}`);
-    assert.ok(!phrase.includes("attunr"), `${s.id}: "${phrase}" has a word scripts/intro/voice.mjs respells (SAY)`);
-  }
+test("every cue phrase is in its scene's text", () => {
+  for (const s of ALL) for (const phrase of Object.values(s.cues)) assert.ok(phraseIndex(s.text, phrase) >= 0, `${s.id}: ${phrase}`);
 });
 
 test("scene ids are unique across both tours, and each has its scene drawn", () => {
@@ -56,15 +53,8 @@ test("a recording of the same text sets the length and cues; a stale one is igno
   assert.equal(timeline(SCRIPT, stale)[0].audio, undefined);
 });
 
-test("the committed voice matches the script", () => {
-  const t = TOURS.flatMap((tour) => timeline(tour, VOICE));
-  const recorded = t.filter((s) => s.audio).length;
-  // either nothing is recorded yet, or every scene is: a half-stale tour sounds broken
-  assert.ok(recorded === 0 || recorded === t.length, `${recorded} of ${t.length} scenes recorded; run node scripts/intro/voice.mjs`);
-});
-
 test("subtitles: every word of a scene, a sentence at a time, in order, recorded or not", () => {
-  for (const v of [undefined, VOICE]) for (const tour of TOURS) for (const s of timeline(tour, v)) {
+  for (const v of [undefined, OWN_VOICE]) for (const tour of TOURS) for (const s of timeline(tour, v)) {
     assert.equal(s.lines.map((l) => l.text).join(" "), s.text, s.id);
     assert.equal(s.lines[0].at, 0, s.id);
     for (let i = 1; i < s.lines.length; i++) assert.ok(s.lines[i].at > s.lines[i - 1].at && s.lines[i].at < s.duration - BREATH, `${s.id} line ${i}`);

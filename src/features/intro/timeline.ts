@@ -1,6 +1,6 @@
 /**
  * The intro's clock: when each scene starts, how long it lasts and when its cues fire. A scene lasts as long as its
- * narration (from the voice manifest written by `scripts/intro/voice.mjs`); a scene with no matching recording gets an
+ * narration (from the voice manifest recorded on `/admin/content/tour-voice`); a scene with no matching recording gets an
  * estimate from its word count, so the tour still plays, silent with captions. Pure.
  */
 

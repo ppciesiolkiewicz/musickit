@@ -9,7 +9,7 @@ import type { VoiceManifest } from "@/features/intro/timeline";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** The hand-recorded narration: the manifest beside Charlie's, the files beside Charlie's takes. */
+/** The hand-recorded narration: its manifest and its files. */
 const MANIFEST = path.join(process.cwd(), "src/features/intro/voices/own.json");
 const FILES = path.join(process.cwd(), "public/intro/own");
 const EXT: Record<string, string> = { "audio/webm": "webm", "audio/mp4": "m4a", "audio/ogg": "ogg" };

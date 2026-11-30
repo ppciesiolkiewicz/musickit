@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { OWN_VOICE, VIDEOS, VOICE, voiceFor } from "./data";
+import { OWN_VOICE, SILENT, VIDEOS, voiceFor } from "./data";
 import { coversTour, cueOrder, fillCues, SPEECH_PAD, speechBounds } from "./ownVoice";
 import { timeline, type VoiceManifest } from "./timeline";
 
@@ -40,12 +40,12 @@ test("a tour plays the hand-recorded voice only once it has every scene of that 
   const all: VoiceManifest = { scenes: Object.fromEntries(solo.scenes.map((s) => [s.id, { text: s.text, file: `/intro/own/${s.id}.webm`, duration: 3, cues: {}, start: 0.4 }])) };
   assert.equal(coversTour(solo, all), true);
   assert.equal(voiceFor("solo", all), all);
-  assert.equal(voiceFor("teachers", all), VOICE, "the other tour stays on Charlie");
+  assert.equal(voiceFor("teachers", all), SILENT, "the other tour stays silent");
   const missing: VoiceManifest = { scenes: { ...all.scenes } };
   delete missing.scenes[solo.scenes[0].id];
-  assert.equal(voiceFor("solo", missing), VOICE);
+  assert.equal(voiceFor("solo", missing), SILENT);
   const changed: VoiceManifest = { scenes: { ...all.scenes, [solo.scenes[1].id]: { ...all.scenes[solo.scenes[1].id], text: "old words" } } };
-  assert.equal(voiceFor("solo", changed), VOICE);
+  assert.equal(voiceFor("solo", changed), SILENT);
   // the take's lead-in is kept in the file and skipped by the player
   assert.equal(timeline(solo, all)[0].audioStart, 0.4);
 });

@@ -1,5 +1,4 @@
 import script from "./script.json";
-import charlie from "./voices/charlie.json";
 import own from "./voices/own.json";
 import { coversTour } from "./ownVoice";
 import type { IntroScript, VoiceManifest } from "./timeline";
@@ -16,12 +15,12 @@ export const VIDEO_LIST: { id: VideoId; label: string }[] = [
   { id: "teachers", label: "Teachers" },
 ];
 
-/** The recorded narrator, Charlie: every scene's take, as scripts/intro/voice.mjs recorded it. */
-export const VOICE = charlie as unknown as VoiceManifest;
-
 /** The narration recorded by hand on /admin/content/tour-voice: some scenes, all, or none. */
 export const OWN_VOICE = own as unknown as VoiceManifest;
 
-/** The voice a tour plays: the one recorded by hand once it has every scene of that tour, else Charlie. A tour never mixes the two. */
+/** No narration: every scene plays on its estimate, silent with subtitles. */
+export const SILENT: VoiceManifest = { scenes: {} };
+
+/** The voice a tour plays: the one recorded by hand once it has every scene of that tour, else none (silent, with subtitles). A tour never plays half its scenes. */
 export const voiceFor = (video: VideoId, ownVoice: VoiceManifest = OWN_VOICE): VoiceManifest =>
-  coversTour(VIDEOS[video], ownVoice) ? ownVoice : VOICE;
+  coversTour(VIDEOS[video], ownVoice) ? ownVoice : SILENT;
