@@ -75,7 +75,7 @@ export default function CvControls({ cv, set, hasKey = false }: { cv: CvSettings
           <option value="degree" disabled={!hasKey}>Numbers in the key</option>
         </select>
       </label>
-      <label className={field} title="For checking why markers, wires or covers aren't found. Marker search shows the black-and-white picture the markers are looked for in, in place of the camera. The others show the board as the reader straightens it, along the bottom, with the board's edges it found in blue.">
+      <label className={field} title="For checking why markers, wires or covers aren't found. Marker search shows the black-and-white picture the markers are looked for in, in place of the camera. The others show the board as the reader straightens it, laid back over the guitar's board, with the board's edges it found in blue.">
         What OpenCV sees
         <select value={cv.see} onChange={(e) => set({ see: e.target.value as See })} className={input}>
           {SEES.map((x) => <option key={x} value={x}>{SEE_WORDS[x]}</option>)}

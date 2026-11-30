@@ -56,7 +56,11 @@ export interface CvRead {
 }
 /** What OpenCV sees, when asked: a picture the size of the frame read, or of the strip (the straightened board), with the
  * board's edges found in it (strip rows at a column: `m·c + q`). */
-export interface CvView { img: ImageData; at: "frame" | "strip"; edges: [number, number][] }
+export interface CvView {
+  img: ImageData; at: "frame" | "strip"; edges: [number, number][];
+  /** a strip's place on the frame read: strip (col, row) → frame, as `Strip.toFrame` */
+  toFrame?: number[];
+}
 export interface CvReader { read(img: ImageData, board: BoardMarker[], covers?: Cover[], see?: See): CvRead; close(): void }
 
 /** The pixels of a one- or four-channel 8-bit Mat as a picture of their own (the Mat is reused frame to frame). */
@@ -180,6 +184,7 @@ export async function loadCvReader(): Promise<CvReader> {
           cv.convertScaleAbs(gy, shown, 255 / peak);
           view = { img: pictureOf(cv, shown, shownRgba), at: "strip", edges: [] };
         }
+        if (view?.at === "strip") view.toFrame = st.toFrame;
         if (view?.at === "strip" && read && carry.top && carry.bottom) view.edges = [carry.top, carry.bottom];
         if (read) {
           const nearMark = (c: number) => ax.marks.some((m) => Math.abs(c + st.start - m.s) < m.half + 4) || coverCols.some(([a, b]) => c >= a - 3 && c <= b + 3);

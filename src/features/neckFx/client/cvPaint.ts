@@ -59,6 +59,18 @@ function tongue(hue: number): HTMLCanvasElement {
   return c;
 }
 
+/** MediaPipe's hand: each finger's joints from the wrist (0), and the palm's outline. */
+const FINGERS = [[0, 1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16], [17, 18, 19, 20]];
+const PALM = [0, 1, 5, 9, 13, 17];
+/** Fill a hand's shape (its 21 points): the palm, and each finger as a thick line as wide as a knuckle's gap. */
+function cutHand(c: CanvasRenderingContext2D, h: Pt[]) {
+  if (h.length < 21) return;
+  const wide = Math.max(8, 1.15 * (Math.hypot(h[5].x - h[9].x, h[5].y - h[9].y) + Math.hypot(h[13].x - h[17].x, h[13].y - h[17].y)) / 2);
+  c.fillStyle = "black"; c.strokeStyle = "black"; c.lineCap = "round"; c.lineJoin = "round"; c.lineWidth = wide;
+  c.beginPath(); PALM.forEach((i, j) => (j ? c.lineTo(h[i].x, h[i].y) : c.moveTo(h[i].x, h[i].y))); c.closePath(); c.fill(); c.stroke();
+  for (const f of FINGERS) { c.beginPath(); f.forEach((i, j) => (j ? c.lineTo(h[i].x, h[i].y) : c.moveTo(h[i].x, h[i].y))); c.stroke(); }
+}
+
 /** Whether these settings want the hand model (notes under fingers, Neck fire, Pick pulse). */
 export const wantsHands = (set: CvSettings) => set.notes || set.fire || set.pulse;
 
@@ -91,6 +103,10 @@ export function createCvPaint(reader: CvReader): CvPaint {
   let seen: { corners: Pt[]; followed: boolean }[] = [];
   let neck: Neck | null = null, neckAt = -Infinity;
   let fingers: (Place & { at: Pt })[] = [], handFret: number | null = null;
+  // every hand's 21 points at the last read (read units): Neck fire is cut away where a hand is, so it burns behind it
+  let handPts: Pt[][] = [];
+  // Neck fire is drawn on its own layer, then the hands are cut out of it
+  const fireLayer = document.createElement("canvas");
   const heard: Heard[] = [];
   const embers: Ember[] = [];
   const wisps: Wisp[] = [];
@@ -117,11 +133,13 @@ export function createCvPaint(reader: CvReader): CvPaint {
       else if (now - neckAt > KEEP) neck = null;
 
       // the fingertips on the board: the hand with most of them is the fretting hand
-      fingers = []; handFret = null;
+      fingers = []; handFret = null; handPts = [];
       let handMs = 0;
       if (wantsHands(set) && hands && neck) {
         const n = neck, h0 = performance.now();
-        const found = hands().map((lm) =>
+        const all = hands();
+        handPts = all.map((lm) => lm.map((p) => ({ x: p.x * rw, y: p.y * rh })));
+        const found = all.map((lm) =>
           TIPS.flatMap((t) => { const at = { x: lm[t].x * rw, y: lm[t].y * rh }, p = placeOnNeck(n, at); return p ? [{ ...p, at }] : []; }));
         handMs = performance.now() - h0;
         fingers = found.sort((a, b) => b.length - a.length)[0] ?? [];
@@ -185,15 +203,19 @@ export function createCvPaint(reader: CvReader): CvPaint {
         }
         ctx.restore();
       }
-      // the straightened board: along the bottom, the full width, with the board's edges found in it
-      if (set.see !== "markers" && set.see !== "off" && view?.at === "strip") {
-        const sw = w * 0.96, sk = sw / view.img.width, sh = view.img.height * sk, x0 = w * 0.02, y0 = h - sh - w * 0.02;
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.drawImage(viewCanvas, x0, y0, sw, sh);
+      // the straightened board, put back where it was read: over the board, the same way round as the guitar, half see-through,
+      // with the board's edges found in it
+      if (set.see !== "markers" && set.see !== "off" && view?.at === "strip" && view.toFrame) {
+        const [a, b, c, d, e, f] = view.toFrame, sw = view.img.width, sh = view.img.height;
+        ctx.save();
+        ctx.setTransform(a / k, d / k, b / k, e / k, c / k, f / k);
+        ctx.globalAlpha = 0.8;
+        ctx.drawImage(viewCanvas, 0, 0);
+        ctx.globalAlpha = 1;
         ctx.strokeStyle = "rgba(56,189,248,0.9)"; ctx.lineWidth = 2;
-        for (const [m, q] of view.edges) { ctx.beginPath(); ctx.moveTo(x0, y0 + q * sk); ctx.lineTo(x0 + sw, y0 + (m * view.img.width + q) * sk); ctx.stroke(); }
-        ctx.strokeStyle = "rgba(255,255,255,0.6)"; ctx.lineWidth = 1; ctx.strokeRect(x0, y0, sw, sh);
-        ctx.setTransform(1 / k, 0, 0, 1 / k, 0, 0);
+        for (const [m, q] of view.edges) { ctx.beginPath(); ctx.moveTo(0, q); ctx.lineTo(sw, m * sw + q); ctx.stroke(); }
+        ctx.strokeStyle = "rgba(255,255,255,0.6)"; ctx.lineWidth = 1; ctx.strokeRect(0, 0, sw, sh);
+        ctx.restore();
       }
       if (!neck) return "";
       const n = neck, W = n.wires;
@@ -201,6 +223,12 @@ export function createCvPaint(reader: CvReader): CvPaint {
       const last = heard.at(-1), kick = last ? Math.exp(-3.5 * (now - last.at)) : 0;
 
       if (set.fire) {
+        if (fireLayer.width !== ctx.canvas.width || fireLayer.height !== ctx.canvas.height) { fireLayer.width = ctx.canvas.width; fireLayer.height = ctx.canvas.height; }
+        const fc = fireLayer.getContext("2d")!;
+        fc.setTransform(1, 0, 0, 1, 0, 0);
+        fc.clearRect(0, 0, fireLayer.width, fireLayer.height);
+        fc.setTransform(1 / k, 0, 0, 1 / k, 0, 0);
+        fc.lineCap = "round"; fc.lineJoin = "round";
         // flames off both edges, out from the board, hottest round the fretting hand, leaping on each note heard; the note's
         // colour runs through them while it rings. Each tongue has its own height, speed and lean, and they overlap, so the
         // edge burns unevenly; a soft glow runs under them and licks break off where it is hottest.
@@ -208,19 +236,19 @@ export function createCvPaint(reader: CvReader): CvPaint {
         const STEPS = 3;
         // waves of heat roll along the neck from the nut toward the body
         const wave = (fr: number) => 0.72 + 0.4 * Math.sin(fr * 0.7 - now * 2.4) + 0.12 * Math.sin(fr * 1.9 - now * 4.1);
-        ctx.save(); ctx.globalCompositeOperation = "lighter";
+        fc.save(); fc.globalCompositeOperation = "lighter";
         for (const edge of ["top", "bottom"] as const) {
           const other = edge === "top" ? "bottom" : "top";
           // the glow under the flames: a wide soft line along the edge, brighter where hotter
           for (let f = 0; f < W.length - 1; f++) {
             const heat = heatAt(f + 0.5, handFret, energy, kick) * st * wave(f + 0.5);
             const a = W[f][edge], b = W[f + 1][edge], out = unit(W[f][other], a);
-            const width = Math.hypot(a.x - W[f][other].x, a.y - W[f][other].y), off = width * 0.12;
-            ctx.strokeStyle = `hsla(${22 + 10 * heat} 100% 55% / ${Math.min(0.5, 0.18 * heat)})`;
-            ctx.lineWidth = width * (0.18 + 0.2 * heat); ctx.shadowColor = "hsl(20 100% 50%)"; ctx.shadowBlur = 20;
-            ctx.beginPath(); ctx.moveTo(a.x + out.x * off, a.y + out.y * off); ctx.lineTo(b.x + out.x * off, b.y + out.y * off); ctx.stroke();
+            const width = Math.hypot(a.x - W[f][other].x, a.y - W[f][other].y), off = width * 0.03;
+            fc.strokeStyle = `hsla(${22 + 10 * heat} 100% 55% / ${Math.min(0.5, 0.18 * heat)})`;
+            fc.lineWidth = width * (0.18 + 0.2 * heat); fc.shadowColor = "hsl(20 100% 50%)"; fc.shadowBlur = 20;
+            fc.beginPath(); fc.moveTo(a.x + out.x * off, a.y + out.y * off); fc.lineTo(b.x + out.x * off, b.y + out.y * off); fc.stroke();
           }
-          ctx.shadowBlur = 0;
+          fc.shadowBlur = 0;
           for (let f = 0; f < W.length - 1; f++) for (let j = 0; j < STEPS; j++) {
             const t = j / STEPS, fr = f + t, i = f * STEPS + j + (edge === "top" ? 0 : 1000);
             const ph = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1;
@@ -234,16 +262,16 @@ export function createCvPaint(reader: CvReader): CvPaint {
             // tips lean toward the body, as if the neck moved through the air, and sway
             const lean = 0.12 + 0.12 * Math.sin(now * 1.3 + ph * 9) + 0.1 * fl;
             const dir = unit({ x: 0, y: 0 }, { x: out.x + toBody.x * lean, y: out.y + toBody.y * lean });
-            const root = { x: p.x + out.x * width * 0.08, y: p.y + out.y * width * 0.08 };
+            const root = { x: p.x - out.x * width * 0.02, y: p.y - out.y * width * 0.02 };
             const angle = Math.atan2(dir.y, dir.x) + Math.PI / 2;
             const draw = (hue: number, alpha: number, wScale: number, hScale: number) => {
-              ctx.globalAlpha = Math.min(1, alpha);
-              ctx.setTransform(1 / k, 0, 0, 1 / k, 0, 0);
-              ctx.translate(root.x, root.y); ctx.rotate(angle);
+              fc.globalAlpha = Math.min(1, alpha);
+              fc.setTransform(1 / k, 0, 0, 1 / k, 0, 0);
+              fc.translate(root.x, root.y); fc.rotate(angle);
               const tw = Math.max(gapPx * 1.7, 5) * wScale, th = len * hScale, img = tongue(hue), SL = 6, sh = img.height / SL;
               for (let sl = 0; sl < SL; sl++) {
                 const up = (sl + 0.5) / SL, off = tw * 0.9 * up ** 1.5 * Math.sin(now * 4.2 - sl * 0.85 + ph * 6);
-                ctx.drawImage(img, 0, img.height - (sl + 1) * sh, img.width, sh, -tw / 2 + off, -th * (sl + 1) / SL, tw, th / SL + 0.5);
+                fc.drawImage(img, 0, img.height - (sl + 1) * sh, img.width, sh, -tw / 2 + off, -th * (sl + 1) / SL, tw, th / SL + 0.5);
               }
             };
             draw(4, 0.3 + 0.2 * heat, 1.5, 1.25);
@@ -273,13 +301,18 @@ export function createCvPaint(reader: CvReader): CvPaint {
           const sway = width * 0.25 * Math.sin(wp.age * 5 + wp.ph * 9);
           const at = { x: p.x + out.x * rise + toBody.x * sway, y: p.y + out.y * rise + toBody.y * sway };
           const size = width * (0.35 + 0.4 * heat) * (1 - 0.6 * life);
-          ctx.globalAlpha = Math.min(1, 0.55 * Math.sin(Math.PI * life) * (0.4 + heat));
-          ctx.setTransform(1 / k, 0, 0, 1 / k, 0, 0);
-          ctx.translate(at.x, at.y); ctx.rotate(Math.atan2(out.y, out.x) + Math.PI / 2 + 0.6 * Math.sin(wp.age * 3 + wp.ph * 7));
-          ctx.drawImage(tongue(kick > 0.3 ? noteTint : 14 + 20 * wp.ph), -size * 0.3, -size, size * 0.6, size);
+          fc.globalAlpha = Math.min(1, 0.55 * Math.sin(Math.PI * life) * (0.4 + heat));
+          fc.setTransform(1 / k, 0, 0, 1 / k, 0, 0);
+          fc.translate(at.x, at.y); fc.rotate(Math.atan2(out.y, out.x) + Math.PI / 2 + 0.6 * Math.sin(wp.age * 3 + wp.ph * 7));
+          fc.drawImage(tongue(kick > 0.3 ? noteTint : 14 + 20 * wp.ph), -size * 0.3, -size, size * 0.6, size);
         }
-        ctx.restore();
-        ctx.setTransform(1 / k, 0, 0, 1 / k, 0, 0);
+        fc.restore();
+        fc.setTransform(1 / k, 0, 0, 1 / k, 0, 0);
+        // the hands in front: cut out of the flames, then the flames put over the frame
+        fc.save(); fc.setTransform(1 / k, 0, 0, 1 / k, 0, 0); fc.globalCompositeOperation = "destination-out"; fc.globalAlpha = 1;
+        for (const h of handPts) cutHand(fc, h);
+        fc.restore();
+        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = "lighter"; ctx.drawImage(fireLayer, 0, 0); ctx.restore();
       } else wisps.length = 0;
 
       if (set.strings) {

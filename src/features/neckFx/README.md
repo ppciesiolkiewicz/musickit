@@ -40,6 +40,9 @@ and what its own controls (`ui/CvControls.tsx`, kept under `musickit.neckCv`; `m
   (`heatAt`), leaping on each note heard with the note's colour running through them, licks breaking off where it is hottest.
   A note heard also shakes its string from where it was played to the end of the board, glowing in its colour, and throws
   embers along it.
+  The flames grow from the edges themselves and burn behind the hands: they are drawn on a layer of their own, and each hand
+  the hand model finds (its palm, and each finger as a line a knuckle's gap wide) is cut out of it before it goes over the
+  picture. The embers fly in front.
 - **Pick pulse**: on each note played, two rings grow out from its place on the board (bigger when louder) in the note's
   colour; while it sounds, a dot on that place carries its name; and when two or more notes sound together, the chord they make
   (`chordOf`, chordKit's `gripName`: "Am", "E5", "C/E") stands above the board over them, held while they sound and fading
@@ -61,7 +64,8 @@ and what its own controls (`ui/CvControls.tsx`, kept under `musickit.neckCv`; `m
 - **What OpenCV sees** (Off by default): for checking why markers, wires or covers aren't found. **Marker search** draws, in
   place of the camera, the black-and-white picture the markers are looked for in (the blurred frame through an adaptive
   threshold, window 15, the middle of the detector's sizes). The others draw the strip (the board as the reader straightens
-  it) along the bottom of the picture, with the board's edges it found in blue: **Straightened board** (grey, what the wires
+  it) back over the board where it was read (`CvView.toFrame`), half see-through, so it sits the same way round as the guitar
+  and lines up with it, with the board's edges it found in blue: **Straightened board** (grey, what the wires
   and strings are read from), **Wire edges** (the up-down edge strength the wires are snapped to, scaled to each frame) and
   **Cover colours** (each pixel `tint` reads as magenta, cyan or dark blue in that colour, the rest dim grey;
   `tintPicture`). The strip shows whenever two fret markers are seen, even when no frets are found.
