@@ -13,7 +13,7 @@ import { NoAutoScroll } from "@/components/practice/bringIntoView";
 import { CONTROLS_TOOLS, ToolControls } from "@/components/practice/toolControls";
 import type { PlanTool } from "@/features/plan/model/tools";
 import FrameRate from "./FrameRate";
-import { CvControls, CvLiteView, FxControls, LayoutControls, NeckCvView, NeckView, layoutOf, useCv, useFx } from "@/features/neckFx";
+import { CvControls, CvLiteView, FxControls, LayoutControls, NeckCvView, NeckView, SegmentControls, SegmentView, layoutOf, useCv, useFx, useSeg } from "@/features/neckFx";
 import { saveContentVideo } from "../client/api";
 import { startFaceCam, type FaceCam } from "../client/faceCam";
 import { FACE_CORNERS, FACE_SIZES, readFaceLook, type FaceLook } from "../model/faceCircle";
@@ -90,7 +90,7 @@ export interface RecordFor {
   block: { id: string; cell: number; title: string } | null;
 }
 
-export default function RecordVideo({ target, videos, children, drawn, tempo, oldTakeKey, kit }: {
+export default function RecordVideo({ target, videos, children, drawn, tempo, oldTakeKey, kit, segment = false }: {
   target: RecordFor;
   videos: ContentVideoInfo[];
   /** the tool drawn over the camera, or a line saying why there is none */
@@ -103,6 +103,8 @@ export default function RecordVideo({ target, videos, children, drawn, tempo, ol
   oldTakeKey?: string;
   /** what the tool gives beside its drawing: other views for its box, its notes for the neck readers, what to offer on a take */
   kit?: RecordKit;
+  /** offer Segment the guitar: the guitar's parts cut out by MediaPipe's interactive segmenter (the riff maker) */
+  segment?: boolean;
 }) {
   const { tool, block } = target;
   const key = takeKey(target);
@@ -186,6 +188,9 @@ export default function RecordVideo({ target, videos, children, drawn, tempo, ol
   const [readCv, setReadCv] = useState(false);
   // or OpenCV lite: a dot saying whether the footage can be read, and the covers numbered, read off the drawing loop
   const [readLite, setReadLite] = useState(false);
+  // or the guitar cut into its parts (SegmentView), where the page offers it
+  const [readSeg, setReadSeg] = useState(false);
+  const segState = useSeg();
   const [cvFx, setCvFx] = useCv();
   const [fx, setFx] = useFx();
   const takeUrl = useRef("");
@@ -614,18 +619,24 @@ export default function RecordVideo({ target, videos, children, drawn, tempo, ol
         <legend className={legend}>Neck</legend>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <label className="flex items-center gap-1.5 text-slate-300" title="Draws the neck markers, your fingertips and the effects ticked over the camera and the take. Not while recording: Export with overlay puts them in the take. Needs ArUco markers (ARUCO_MIP_36h12) stuck on the guitar.">
-            <input type="checkbox" checked={readNeck} onChange={(e) => { setReadNeck(e.target.checked); if (e.target.checked) { setReadCv(false); setReadLite(false); } }} className="accent-sky-500" /> Read the neck
+            <input type="checkbox" checked={readNeck} onChange={(e) => { setReadNeck(e.target.checked); if (e.target.checked) { setReadCv(false); setReadLite(false); setReadSeg(false); } }} className="accent-sky-500" /> Read the neck
           </label>
           <label className="flex items-center gap-1.5 text-slate-300" title="Finds the fret markers with OpenCV and draws each fret with its number above and below. While the tool or the click plays, it lights each of the tool's notes on its fret, in time. Turns Read the neck off. OpenCV downloads the first time, about 10 MB.">
-            <input type="checkbox" checked={readCv} onChange={(e) => { setReadCv(e.target.checked); if (e.target.checked) { setReadNeck(false); setReadLite(false); } }} className="accent-sky-500" /> Read the neck (OpenCV)
+            <input type="checkbox" checked={readCv} onChange={(e) => { setReadCv(e.target.checked); if (e.target.checked) { setReadNeck(false); setReadLite(false); setReadSeg(false); } }} className="accent-sky-500" /> Read the neck (OpenCV)
           </label>
           <label className="flex items-center gap-1.5 text-slate-300" title="A dot over the camera says whether the OpenCV reader can use this footage: green, the frets are found; amber, markers but no frets; red, no fret markers. Each fret cover found shows its fret number. Light enough to keep on while recording, and not in the take. Turns the other readers off.">
-            <input type="checkbox" checked={readLite} onChange={(e) => { setReadLite(e.target.checked); if (e.target.checked) { setReadNeck(false); setReadCv(false); } }} className="accent-sky-500" /> OpenCV lite
+            <input type="checkbox" checked={readLite} onChange={(e) => { setReadLite(e.target.checked); if (e.target.checked) { setReadNeck(false); setReadCv(false); setReadSeg(false); } }} className="accent-sky-500" /> OpenCV lite
           </label>
+          {segment && (
+            <label className="flex items-center gap-1.5 text-slate-300" title="Colours the guitar's neck, body and headstock with MediaPipe's segmenter: press a part's button, then click that part on the camera or the take. Over the camera and the take only, not in Process. The model downloads the first time. Turns the other readers off.">
+              <input type="checkbox" checked={readSeg} onChange={(e) => { setReadSeg(e.target.checked); if (e.target.checked) { setReadNeck(false); setReadCv(false); setReadLite(false); } else segState.setPlacing(null); }} className="accent-sky-500" /> Segment the guitar
+            </label>
+          )}
         </div>
         {(readNeck || readCv || readLite) && <LayoutControls fx={fx} set={setFx} />}
         {readNeck && <FxControls fx={fx} set={setFx} />}
         {readCv && <CvControls cv={cvFx} set={setCvFx} hasKey={!!kit?.key} />}
+        {readSeg && <SegmentControls {...segState} />}
       </fieldset>
       <div className="grid max-w-5xl gap-3 md:grid-cols-3">
         {phase !== "recording" && (
@@ -735,6 +746,7 @@ export default function RecordVideo({ target, videos, children, drawn, tempo, ol
             reader runs on: while the tool or the click runs it draws the kit's notes, timed, not what it hears */}
         {camera && readNeck && phase !== "recording" && <NeckView video={liveVideo} fx={fx} live fit="cover" />}
         {camera && readCv && <NeckCvView video={liveVideo} markers={fx.markers} covers={layoutOf(fx.layout).covers} cv={cvFx} keyOf={kit?.key} live notes={liveNotes} clock={liveNotes ? liveClock : undefined} fit="cover" />}
+        {camera && readSeg && <SegmentView video={liveVideo} seg={segState.seg} placing={segState.placing} onPlace={(seeds) => { segState.set({ seeds }); segState.setPlacing(null); }} fit="cover" />}
         {camera && readLite && <CvLiteView video={liveVideo} markers={fx.markers} covers={layoutOf(fx.layout).covers} fit="cover" />}
         {/* one tree for every place and every view, so changing either never restarts the tool */}
         <ToolBox look={look} unsetBox={unsetBox} narrow={narrow} shown={toolShown} frame={frame}
@@ -759,6 +771,7 @@ export default function RecordVideo({ target, videos, children, drawn, tempo, ol
             <video key={url} ref={setTakeVideo} src={url} controls playsInline className="absolute inset-0 h-full w-full object-cover"
               onLoadedMetadata={(e) => { const { videoWidth, videoHeight } = e.currentTarget; if (videoWidth && videoHeight) setShown((s) => (s && s.url === url ? { ...s, take: { ...s.take, width: videoWidth, height: videoHeight } } : s)); }} />
             {readNeck && <NeckView key={`neck-${url}`} video={takeVideo} fx={fx} notes={notes} fit="cover" onRead={onNeckRead} bare={exporting !== null} />}
+            {readSeg && <SegmentView key={`seg-${url}`} video={takeVideo} seg={segState.seg} placing={segState.placing} onPlace={(seeds) => { segState.set({ seeds }); segState.setPlacing(null); }} fit="cover" bare={exporting !== null} />}
             {readCv && <NeckCvView key={`cv-${url}`} video={takeVideo} markers={fx.markers} covers={layoutOf(fx.layout).covers} cv={cvFx} keyOf={kit?.key} notes={notes} fit="cover" bare={exporting !== null} />}
             {kitView
               ? <ViewOverTake video={takeVideo} clock={clock} view={kitView} look={look} hidden={!toolShown} />

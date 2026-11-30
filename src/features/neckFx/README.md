@@ -132,6 +132,21 @@ draws no effects and uses no hand model or sound. Over the camera:
 
 It is over the camera only: the take records the camera, and Export records the take, so neither has it.
 
+## Segment the guitar
+
+A fourth tick, **Segment the guitar** (one reader at a time), only where the page offers it (`segment` on the recorder: the riff
+maker). `ui/SegmentView.tsx` colours the guitar's parts with MediaPipe's interactive segmenter (Magic Touch v2,
+`client/segmenter.ts`, its runtime and model fetched on first use, on the GPU where the browser allows it): **Place neck**,
+**Place body** and **Place headstock** (`ui/SegmentControls.tsx`, kept under `musickit.neckSeg`; `model/segment.ts`), then a click
+on the camera or the take puts that part's point there. Each new frame is read once (`setImage`) and each part cut from it
+with a small ring of points round its point (`strokeAround`: a stroke of one point cuts out nothing). With **Follow the
+guitar** on, each point then moves to the middle of its part (`followSeed`, only when the part covers 0.2% to 60% of the
+picture and its middle is on it), so it stays on the guitar as it moves. **Colour** sets how solid the parts are drawn.
+**Clear** removes the points. Over the camera and the take only: Export with overlay records it, Process doesn't draw it.
+
+On the test Strat frame (1548 × 592, headless Chromium with no real GPU) the neck, the body and the headstock came out apart,
+the fretting hand left out of the neck; reading the frame took about 80 ms and each part about 600 ms after the first.
+
 ## Effects
 
 Ticked in **Effects** (`model/fx.ts` names them, `ui/NeckView.tsx` draws them):
@@ -228,6 +243,10 @@ Settings are kept in this browser under `musickit.neckFx`, shared by both pages.
 | `ui/LayoutControls.tsx` | React. Stickers: pick a layout, the neck drawing (`NeckDiagram`), where each sticker goes. |
 | `client/cv.ts` | Browser. Loads OpenCV.js; finds and follows the markers, turns the frame into the strip, calls `readStrip`. |
 | `model/cvFx.ts` | Pure. The OpenCV reader's settings, which frets are numbered, Neck fire's heat and flicker, Pick pulse's notes on screen and their chord; the chord layers: the chords sounding at a time, the notes coming next, a note's name or degree, the outline round a chord's places. |
+| `model/segment.ts` | Pure. Segment the guitar: the parts, their points, the stroke round a point, a mask's middle and how a point follows it, a click on the picture. |
+| `client/segmenter.ts` | Browser. Loads MediaPipe's interactive segmenter; reads a frame and cuts each part out of it. |
+| `ui/SegmentView.tsx` | React. The parts coloured over a video; a click places the part being placed. |
+| `ui/SegmentControls.tsx` | React. Place neck, body and headstock, Clear, Follow the guitar and Colour; `useSeg` keeps them. |
 | `model/cvLite.ts` | Pure. OpenCV lite: what a read says (found, markers, none) and how the dot holds still. |
 | `client/cvLite.worker.ts` | Worker. OpenCV lite's reads: the OpenCV reader on frames sent from the page. |
 | `ui/CvLiteView.tsx` | React. OpenCV lite over the camera: the dot and the covers' numbers. |
