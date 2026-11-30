@@ -5,8 +5,8 @@ import { HUE_TONES, hueAt, hueClass, type Hue, type ModalStep } from "@/componen
 import { AREAS, type Area } from "../../model/concepts";
 import { keyName } from "@/features/theory/keySlug";
 import { KEY_LINES, KEY_RUNGS, keyRung, keysAt, type KeyRung } from "../../model/keys";
-import { MINUTES, levelOf, type PlanAnswers } from "../answers";
-import { topicsFor } from "../topics";
+import { MINUTES, levelAnswers, levelOf, type PlanAnswers } from "../answers";
+import { topicsFor, type Rung } from "../topics";
 import YourVoice, { VoiceField } from "./YourVoice";
 import TopicStep from "./TopicStep";
 
@@ -111,17 +111,28 @@ export function topicSteps(a: PlanAnswers, set: SetAnswer, areas: Area[] = a.are
   return AREAS.filter((ar) => areas.includes(ar.id)).map((ar) => {
     const list = topicsFor(ar.id);
     const answered = list.filter((t) => a.topics[t.id] !== undefined).length;
+    const level = a.levels?.[ar.id];
+    // a level fills in the topics outside its own questions: both parts of the answers change together
+    const onLevel = (l: Rung) => {
+      const next = levelAnswers(a, ar.id, l);
+      set("levels", next.levels);
+      set("topics", next.topics);
+    };
+    // nothing to go on yet: the level comes first, and its questions follow
+    const start = level === undefined && answered === 0;
     return {
       title: forStudent ? `${ar.label}: where is your student now?` : `${ar.label}: where are you now?`,
       hint: answered === list.length
         ? "All topics answered. Press a topic to change its answer."
+        : start
+          ? forStudent ? "Pick your student's level first. The questions follow from it." : "Pick your level first. The questions follow from it."
         : forStudent
           ? `For each topic, pick the line that sounds most like your student. At least one. ${answered} of ${list.length} answered.`
           : `For each topic, pick the line that sounds most like you. ${answered} of ${list.length} answered.`,
       hue: AREA_LOOK[ar.id].hue,
       ready: answered === list.length,
       ...(forStudent ? { canNext: answered > 0 } : {}),
-      body: <TopicStep key={ar.id} area={ar.id} topics={a.topics} onTopics={(t) => set("topics", t)} />,
+      body: <TopicStep key={`${ar.id}-${level ?? "none"}`} area={ar.id} topics={a.topics} onTopics={(t) => set("topics", t)} level={level} onLevel={onLevel} />,
     };
   });
 }

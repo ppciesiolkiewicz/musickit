@@ -5,12 +5,20 @@ import Icon from "@/components/Icon";
 import { HUE_TONES, InfoTip, hueClass, type Hue } from "@/components/ui";
 import type { Area } from "../../model/concepts";
 import type { PlanAnswers } from "../answers";
-import { topicsFor, type Rung, type Topic } from "../topics";
+import { rungsAt, topicsFor, type Rung, type Topic } from "../topics";
 
 const RUNGS: Rung[] = [0, 1, 2, 3];
 
 /** Each line's colour by how far along it is: red for "Not yet" up to green for the most able. */
 const RUNG_HUE: Record<Rung, Hue> = { 0: "red", 1: "amber", 2: "teal", 3: "emerald" };
+
+/** The level a player gives themselves in an area: its name and one line in the player's words. */
+const LEVELS: { level: Rung; name: string; line: string }[] = [
+  { level: 0, name: "New to it", line: "I haven't started yet" },
+  { level: 1, name: "Beginner", line: "I've made a start" },
+  { level: 2, name: "Intermediate", line: "I'm at home with the basics" },
+  { level: 3, name: "Advanced", line: "I want the harder material" },
+];
 
 /** How far along a line is, as four bars: one lit for "Not yet", all four for the most able line. */
 function Meter({ rung, fill }: { rung: Rung | undefined; fill?: string }) {
@@ -38,9 +46,22 @@ function Why({ topic }: { topic: Topic }) {
  * left: only the cards are left, the summary of the answers). A press on a row's head opens or closes it. A press on
  * the picked line clears it. Any topic may be left without an answer.
  * Lines, cards and level meters are coloured by level, red for "Not yet" to green for the most able.
+ *
+ * Above the topics, the level the player gives themselves in the area (`level`, `onLevel`). The host fills in the
+ * topics outside that level's questions (`levelAnswers`), so they arrive as cards and the level's own topics as rows;
+ * a beginner is offered three lines of each topic's four (`rungsAt`). Until a level is picked the topics are hidden,
+ * unless some are answered already (answers from before the levels). The host remounts this on a new level (its key),
+ * so the first topic without an answer opens.
  */
-export default function TopicStep({ area, topics, onTopics }: { area: Area; topics: PlanAnswers["topics"]; onTopics: (t: PlanAnswers["topics"]) => void }) {
+export default function TopicStep({ area, topics, onTopics, level, onLevel }: {
+  area: Area;
+  topics: PlanAnswers["topics"];
+  onTopics: (t: PlanAnswers["topics"]) => void;
+  level: Rung | undefined;
+  onLevel: (level: Rung) => void;
+}) {
   const list = topicsFor(area);
+  const offered = rungsAt(level);
   const [openId, setOpenId] = useState<string | null>(() => list.find((t) => topics[t.id] === undefined)?.id ?? null);
   // the pick's tick shows this long before its topic folds into a card
   const wait = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -71,11 +92,33 @@ export default function TopicStep({ area, topics, onTopics }: { area: Area; topi
     wait.current = setTimeout(() => setOpenId(after?.id ?? null), 250);
   };
 
-  const folded = list.filter((t) => topics[t.id] !== undefined && t.id !== openId);
-  const rowsLeft = list.filter((t) => topics[t.id] === undefined || t.id === openId);
+  const shown = level !== undefined || list.some((t) => topics[t.id] !== undefined) ? list : [];
+  const folded = shown.filter((t) => topics[t.id] !== undefined && t.id !== openId);
+  const rowsLeft = shown.filter((t) => topics[t.id] === undefined || t.id === openId);
 
   return (
     <div className="flex flex-col gap-3">
+      <div role="radiogroup" aria-label="Level" className="grid grid-cols-2 gap-1.5 desk:grid-cols-4">
+        {LEVELS.map((l) => (
+          <button
+            key={l.level}
+            type="button"
+            role="radio"
+            aria-checked={level === l.level}
+            onClick={() => onLevel(l.level)}
+            className={`flex cursor-pointer flex-col items-start gap-1 rounded-lg border px-2.5 py-2 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400 ${hueClass(RUNG_HUE[l.level], level === l.level)}`}
+          >
+            <span className="flex w-full items-center gap-1.5">
+              <span className="min-w-0 flex-1 text-sm font-medium">{l.name}</span>
+              <Meter rung={l.level} fill={HUE_TONES[RUNG_HUE[l.level]].fill} />
+            </span>
+            <span className="text-xs leading-tight opacity-80">{l.line}</span>
+          </button>
+        ))}
+      </div>
+      {level !== undefined && folded.length > 0 && (
+        <p className="text-xs text-slate-500">{rowsLeft.length > 0 ? "The cards are filled in from the level. Press a card to change its answer." : "Press a card to change its answer."}</p>
+      )}
       {folded.length > 0 && (
         <ul className="grid grid-cols-2 gap-1.5 desk:grid-cols-4">
           {folded.map((t) => {
@@ -128,7 +171,7 @@ export default function TopicStep({ area, topics, onTopics }: { area: Area; topi
                   <div id={`topic-${t.id}-lines`} className="px-3 pb-3">
                     <p className="mb-2 text-sm text-slate-400">{t.desc}</p>
                     <div role="radiogroup" aria-labelledby={`topic-${t.id}`} className="flex flex-col gap-1.5">
-                      {RUNGS.map((r) => (
+                      {RUNGS.filter((r) => offered.includes(r) || rung === r).map((r) => (
                         <button
                           key={r}
                           type="button"

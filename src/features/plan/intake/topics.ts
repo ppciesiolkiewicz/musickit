@@ -13,7 +13,15 @@ export interface Topic {
   /** why it is worth practicing, for the (i) beside its name */
   why: string;
   lines: readonly [string, string, string, string];
+  /**
+   * The levels (1 beginner to 3 advanced) at which the questionnaire asks about it, first and last. A player under the
+   * first is taken as "Not yet"; one over the last is taken at their level's line. Both stay theirs to change.
+   */
+  ask: readonly [AskLevel, AskLevel];
 }
+
+/** A level that has questions of its own: 1 beginner, 2 intermediate, 3 advanced (0, new, asks nothing). */
+export type AskLevel = 1 | 2 | 3;
 
 const NOT_YET = "Not yet";
 /** Why a topic is worth practicing, shown by the (i) beside its name: what it lets the player do, in a sentence or two. */
@@ -38,7 +46,32 @@ const WHY: Record<string, string> = {
   "theory-modes": "Modes change a song's mood while keeping most of its notes. Knowing them lets you pick the sound you want for a solo or a song.",
 };
 
-const topic = (area: Area, id: string, label: string, desc: string, a: string, b: string, c: string): Topic => ({ id, area, label, desc, why: WHY[id] ?? "", lines: [NOT_YET, a, b, c] });
+/**
+ * When each topic is asked (`Topic.ask`). Levels share topics: Scales is asked at every level, Basic chords only of a
+ * beginner. Each level asks four or five of an area's six.
+ */
+const ASK: Record<string, readonly [AskLevel, AskLevel]> = {
+  "guitar-scales": [1, 3],
+  "guitar-basic-chords": [1, 1],
+  "guitar-barre-chords": [1, 2],
+  "guitar-extended-chords": [2, 3],
+  "guitar-caged": [2, 3],
+  "guitar-techniques": [1, 3],
+  "voice-pitch": [1, 1],
+  "voice-intervals": [1, 2],
+  "voice-melodies": [1, 3],
+  "voice-breath-range": [1, 3],
+  "voice-runs": [2, 3],
+  "voice-harmony": [2, 3],
+  "theory-basics": [1, 1],
+  "theory-ear": [1, 3],
+  "theory-scales-keys": [1, 2],
+  "theory-building-chords": [1, 3],
+  "theory-progressions": [2, 3],
+  "theory-modes": [2, 3],
+};
+
+const topic = (area: Area, id: string, label: string, desc: string, a: string, b: string, c: string): Topic => ({ id, area, label, desc, why: WHY[id] ?? "", lines: [NOT_YET, a, b, c], ask: ASK[id] ?? [1, 3] });
 
 /** Every topic, six per area, in the order the questionnaire shows them. */
 export const TOPICS: Topic[] = [
@@ -87,3 +120,9 @@ export const topicById = (id: string): Topic | undefined => TOPICS.find((t) => t
 /** One area's topics, in screen order. */
 export const topicsFor = (area: Area): Topic[] => TOPICS.filter((t) => t.area === area);
 
+
+/** The area's topics a player of this level is asked about, in screen order. A new player (0) is asked none. */
+export const topicsAsked = (area: Area, level: Rung): Topic[] => topicsFor(area).filter((t) => level >= t.ask[0] && level <= t.ask[1]);
+
+/** The lines a player of this level is offered: a beginner's stop under the most able one, which is not a beginner's. */
+export const rungsAt = (level: Rung | undefined): Rung[] => (level === 1 ? [0, 1, 2] : [0, 1, 2, 3]);

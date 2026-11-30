@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DEFAULT_ANSWERS, areasMissingTopics, beginnerAnswers, levelOf, migrateAnswers, type PlanAnswers } from "./answers";
+import { DEFAULT_ANSWERS, areasMissingTopics, beginnerAnswers, levelAnswers, levelOf, migrateAnswers, type PlanAnswers } from "./answers";
+import { rungsAt, topicsAsked, topicsFor } from "./topics";
+import { AREAS } from "../model/concepts";
 
 const base: PlanAnswers = { areas: ["guitar"], topics: {}, minutes: 20, styles: "", notes: "" };
 
@@ -64,4 +66,57 @@ test("beginnerAnswers: every topic of the chosen areas at Not yet, no keys, the 
   assert.equal(Object.keys(a.topics).filter((id) => id.startsWith("voice-")).length, 6);
   assert.equal(levelOf(a, "guitar"), "new");
   assert.equal(levelOf(a, "voice"), "new");
+});
+
+test("beginnerAnswers: each chosen area's level is new", () => {
+  assert.deepEqual(beginnerAnswers({ ...base, areas: ["guitar", "voice"], levels: { guitar: 2, theory: 3 } }).levels, { guitar: 0, voice: 0, theory: 3 });
+});
+
+test("every level asks four or five of an area's topics, and levels share some", () => {
+  for (const { id } of AREAS) {
+    assert.equal(topicsAsked(id, 0).length, 0, id);
+    for (const l of [1, 2, 3] as const) assert.ok([4, 5].includes(topicsAsked(id, l).length), `${id} ${l}`);
+    assert.ok(topicsAsked(id, 1).some((t) => topicsAsked(id, 3).includes(t)), `${id}: a topic asked at every level`);
+    for (const t of topicsFor(id)) assert.ok(t.ask[0] <= t.ask[1], t.id);
+  }
+});
+
+test("levelAnswers: topics above the level are Not yet, topics under it sit at the level, its own are left to the player", () => {
+  const a = levelAnswers({ ...base, topics: { "voice-pitch": 2 } }, "guitar", 2);
+  assert.deepEqual(a.levels, { guitar: 2 });
+  assert.equal(a.topics["guitar-basic-chords"], 2, "last asked of a beginner");
+  assert.equal(a.topics["guitar-caged"], undefined, "an intermediate player's own question");
+  assert.equal(a.topics["voice-pitch"], 2, "another area is untouched");
+  const b = levelAnswers(base, "guitar", 1);
+  assert.equal(b.topics["guitar-caged"], 0);
+  assert.equal(b.topics["guitar-extended-chords"], 0);
+  assert.equal(b.topics["guitar-basic-chords"], undefined);
+  const adv = levelAnswers(base, "guitar", 3);
+  assert.equal(adv.topics["guitar-basic-chords"], 3);
+  assert.equal(adv.topics["guitar-barre-chords"], 3);
+  assert.equal(adv.topics["guitar-scales"], undefined);
+});
+
+test("levelAnswers: a new player has every topic at Not yet; an own answer is kept, down to the lines offered", () => {
+  const n = levelAnswers({ ...base, topics: { "guitar-scales": 3 } }, "guitar", 0);
+  assert.deepEqual(topicsFor("guitar").map((t) => n.topics[t.id]), [0, 0, 0, 0, 0, 0]);
+  assert.deepEqual(rungsAt(1), [0, 1, 2]);
+  assert.deepEqual(rungsAt(3), [0, 1, 2, 3]);
+  assert.equal(levelAnswers({ ...base, topics: { "guitar-scales": 3 } }, "guitar", 1).topics["guitar-scales"], 2);
+  assert.equal(levelAnswers({ ...base, topics: { "guitar-scales": 1 } }, "guitar", 3).topics["guitar-scales"], 1);
+});
+
+test("levels round-trip; bad ones are dropped", () => {
+  const good: PlanAnswers = { ...base, areas: ["guitar", "voice"], levels: { guitar: 3, voice: 0 } };
+  assert.deepEqual(migrateAnswers(good), good);
+  assert.equal(migrateAnswers({ ...base, levels: { guitar: 7, piano: 1, voice: "new" } }).levels, undefined);
+});
+
+test("levelAnswers: what the level before filled in is asked afresh, an own answer is kept", () => {
+  const inter = levelAnswers({ ...base, topics: { "guitar-scales": 1 } }, "guitar", 2);
+  const beg = levelAnswers(inter, "guitar", 1);
+  assert.equal(beg.topics["guitar-basic-chords"], undefined, "filled in at intermediate, a beginner's own question");
+  assert.equal(beg.topics["guitar-scales"], 1);
+  assert.equal(beg.topics["guitar-caged"], 0);
+  assert.equal(levelAnswers(beg, "guitar", 2).topics["guitar-caged"], undefined);
 });

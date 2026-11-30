@@ -10,12 +10,16 @@ Spec: `docs/superpowers/specs/2026-11-10-plan-topics-progress-design.md`.
 
 Which areas the student plays (guitar, voice, theory & ear), each a row with its icon, a line on what it covers and a tick box, then six **topics** per area.
 
-Under the areas, the player's own flow (not a teacher's) has **I'm a complete beginner** (`QuestionOpts.beginner`, kept by `PlanFlow` with the saved flow). Pressing it skips every other question: the flow is the areas screen and the closing one, which `PlanFlow` opens at once, and finishing stores `beginnerAnswers` (every topic of the chosen areas at "Not yet", no keys answer, the rest as it was). Back and a second press bring the questions back. `/admin/dev/questionnaire` has it too, and shows the answers it stores. Each topic has four lines,
+Under the areas, the player's own flow (not a teacher's) has **I'm a complete beginner** (`QuestionOpts.beginner`, kept by `PlanFlow` with the saved flow). Pressing it skips every other question: the flow is the areas screen and the closing one, which `PlanFlow` opens at once, and finishing stores `beginnerAnswers` (every topic of the chosen areas at "Not yet", each of those areas at the level New to it, no keys answer, the rest as it was). Back and a second press bring the questions back. `/admin/dev/questionnaire` has it too, and shows the answers it stores. Each topic has four lines,
 from "Not yet" to solid, and the student taps the one that sounds like them (a `Rung`, 0 to 3). A topic may be left
 unanswered. Each area is one screen (`ui/TopicStep.tsx`): the topics still without an answer are rows, and the open
 one lists its four lines in a column. A pick folds the topic into a small card (its name and the line picked) in a grid
 at the top, four to a row on a wide screen, and opens the next topic without an answer; a press on a card opens it
-again to change the answer. An (i) beside each topic's name says why the topic is worth practicing: what it lets the player do, in a sentence or two (`Topic.why`). Then the voice (if they sing), minutes a day, the keys, and anything else.
+again to change the answer. An (i) beside each topic's name says why the topic is worth practicing: what it lets the player do, in a sentence or two (`Topic.why`).
+
+Each area's screen starts with the **level** the player gives themselves there: New to it, Beginner, Intermediate or Advanced (`PlanAnswers.levels`, 0 to 3 per area; a teacher picks it for a student too). Until one is picked the topics are hidden (answers from before the levels show as they are). Each level has its own questions, and levels share some (`Topic.ask`, the first and last level a topic is asked at, `ASK` in `topics.ts`; `topicsAsked`): Scales is asked at every level, Basic chords only of a beginner, CAGED from intermediate up; every level asks four or five of the six. Picking a level fills in the rest (`levelAnswers`, tested): a topic first asked above the level is "Not yet", one last asked under it sits at the level's own line, and New to it puts all six at "Not yet". The filled-in topics arrive as cards, which a press opens like any other, and the level's own topics as rows to answer. A new level keeps the player's own answers and asks afresh what the level before filled in. A beginner is offered three of a topic's four lines (`rungsAt`). The level is the screen's memory only: everything after the questionnaire reads `topics`, and `levelOf` is still the mean of the lines.
+
+Then the voice (if they sing), minutes a day, the keys, and anything else.
 
 The keys question is one question for every area: how many keys they are at home in, from "One key" to "Any key" (`PlanAnswers.keys`, 0 to 4), or Not sure. Each answer is one card, all of it the button, with a short list of example keys, the same for every area (`KEY_EXAMPLES`): C, G, D, E, A and F for "One key" and "Two or three keys", B♭ and E♭ added for "The common keys", A♭ and B for "Most keys", "All 12" for "Any key". The plan still starts "One key" in the ladder's first key. The answer is a rung of each area's key ladder (`KEY_LADDERS` in `../model/keys.ts`: guitar starts in A, voice and theory in C), and the screen says under the lines which keys that is in each chosen area. With no answer each area's level decides (`keyRung`): a new player and a beginner have the first key only, an intermediate one adds the second rung, an advanced one the third; the last two rungs come only from the answer. The composer gives every exercise with a Key selector those keys, and the earlier ones to go back to.
 
@@ -32,8 +36,8 @@ the AI tags exercises with them.
 ## Files
 
 ```
-topics.ts     TOPICS (18, six per area), topicById(), topicsFor(area); Rung
-answers.ts    PlanAnswers, DEFAULT_ANSWERS, MINUTES, migrateAnswers(), levelOf(), areasMissingTopics(), beginnerAnswers()
+topics.ts     TOPICS (18, six per area), topicById(), topicsFor(area), topicsAsked(area, level), rungsAt(level); Rung
+answers.ts    PlanAnswers, DEFAULT_ANSWERS, MINUTES, migrateAnswers(), levelOf(), areasMissingTopics(), beginnerAnswers(), levelAnswers()
 placement.ts  placement(topics): the step each track of an answered topic starts on (NEW9)
 ui/           the questionnaire screens as step-modal steps
 ```

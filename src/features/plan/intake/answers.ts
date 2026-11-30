@@ -1,7 +1,7 @@
 import { VOICES, type Voice } from "@/features/theory/singing";
 import { AREAS, type Area } from "../model/concepts";
 import type { Level } from "../model/types";
-import { TOPICS, topicById, topicsFor, type Rung } from "./topics";
+import { TOPICS, rungsAt, topicById, topicsFor, type Rung } from "./topics";
 
 /** What the player told the first questionnaire. Feeds the prompt; never sent anywhere by the app itself. */
 export interface PlanAnswers {
@@ -9,6 +9,11 @@ export interface PlanAnswers {
   areas: Area[];
   /** topic id (topics.ts) to the line they picked; a topic left out was not answered */
   topics: Record<string, Rung>;
+  /**
+   * The level they gave themselves in an area (0 new to 3 advanced): which topics that area's screen asks about and
+   * which it fills in (`levelAnswers`). The screen's own memory; everything after the questionnaire reads `topics`.
+   */
+  levels?: Partial<Record<Area, Rung>>;
   voice?: { type?: Voice; range?: { low: number; high: number } };
   /**
    * How many keys they are at home in, 0 (one key) to 4 (any key): one answer for every area, the rung of each area's
@@ -65,9 +70,13 @@ export function migrateAnswers(raw: unknown): PlanAnswers {
   const topics: PlanAnswers["topics"] = {};
   if (isRecord(raw.topics)) for (const [id, v] of Object.entries(raw.topics)) if (topicById(id) && isRung(v)) topics[id] = v;
   const voice = voiceOf(raw.voice);
+  const levels: NonNullable<PlanAnswers["levels"]> = {};
+  // `levels` was once a level name per area (`oldAreas`): only today's numbers are kept
+  if (Array.isArray(raw.areas) && isRecord(raw.levels)) for (const { id } of AREAS) if (isRung(raw.levels[id])) levels[id] = raw.levels[id];
   return {
     areas,
     topics,
+    ...(Object.keys(levels).length ? { levels } : {}),
     ...(voice ? { voice } : {}),
     ...(raw.keys === 0 || raw.keys === 1 || raw.keys === 2 || raw.keys === 3 || raw.keys === 4 ? { keys: raw.keys } : {}),
     minutes: typeof raw.minutes === "number" && raw.minutes > 0 ? raw.minutes : DEFAULT_ANSWERS.minutes,
@@ -92,13 +101,38 @@ export const areasMissingTopics = (a: Pick<PlanAnswers, "areas" | "topics">): Ar
 
 /**
  * A complete beginner's answers ("I'm a complete beginner" in the player's flow): every topic of the chosen areas at
- * "Not yet", so the plan starts from the first steps, and no keys answer (each area's level, "new", decides). The rest
+ * "Not yet" and each chosen area's level at new, so the plan starts from the first steps, and no keys answer (each area's level, "new", decides). The rest
  * (minutes, voice, styles, notes, other areas' topics) stays as it was.
  */
 export function beginnerAnswers(a: PlanAnswers): PlanAnswers {
   const topics = { ...a.topics };
   for (const t of TOPICS) if (a.areas.includes(t.area)) topics[t.id] = 0;
-  const next: PlanAnswers = { ...a, topics };
+  const levels = { ...a.levels };
+  for (const area of a.areas) levels[area] = 0;
+  const next: PlanAnswers = { ...a, topics, levels };
   delete next.keys;
   return next;
+}
+
+/**
+ * The answers after the player gives themselves a level in an area. Each level has its own questions (`Topic.ask`):
+ * a topic first asked above the level is filled in at "Not yet", one last asked under it at the level's own line, and
+ * a new player (0) has every topic at "Not yet". The level's own topics keep an answer already there, brought down to
+ * the lines the level offers (`rungsAt`), and are otherwise left for the player; an answer that is only what the level
+ * before filled in is cleared, so it is asked. Other areas are untouched.
+ */
+export function levelAnswers(a: PlanAnswers, area: Area, level: Rung): PlanAnswers {
+  const topics = { ...a.topics };
+  const top = Math.max(...rungsAt(level)) as Rung;
+  const was = a.levels?.[area];
+  /** what a level fills a topic in at, or undefined when the topic is one of its own questions */
+  const filled = (t: { ask: readonly [number, number] }, l: Rung): Rung | undefined => (l < t.ask[0] ? 0 : l > t.ask[1] ? l : undefined);
+  for (const t of topicsFor(area)) {
+    const fill = filled(t, level);
+    if (fill !== undefined) topics[t.id] = fill;
+    // an answer the level before filled in is not the player's own: the new level asks it afresh
+    else if (was !== undefined && topics[t.id] !== undefined && topics[t.id] === filled(t, was)) delete topics[t.id];
+    else if (topics[t.id] !== undefined && topics[t.id] > top) topics[t.id] = top;
+  }
+  return { ...a, topics, levels: { ...a.levels, [area]: level } };
 }
