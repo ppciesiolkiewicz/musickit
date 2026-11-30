@@ -20,7 +20,7 @@ type Cv = any;
 let loading: Promise<{ cv: Cv }> | null = null;
 function loadCv(): Promise<{ cv: Cv }> {
   loading ??= new Promise<{ cv: Cv }>((resolve, reject) => {
-    const w = window as unknown as { cv?: Cv };
+    const w = globalThis as unknown as { cv?: Cv };
     const ready = (cv: Cv) => {
       if (cv?.Mat) resolve({ cv });
       else if (typeof cv?.then === "function") cv.then((m: Cv) => resolve({ cv: m }));
@@ -28,6 +28,14 @@ function loadCv(): Promise<{ cv: Cv }> {
       else reject(new Error("OpenCV.js loaded without cv"));
     };
     if (w.cv) { ready(w.cv); return; }
+    if (typeof document === "undefined") {
+      // in a worker (OpenCV lite): fetched and run in the worker's global scope, where its loader puts `cv`
+      fetch(CV_URL, { signal: AbortSignal.timeout(60_000) })
+        .then((r) => { if (!r.ok) throw new Error("OpenCV.js didn't download"); return r.text(); })
+        .then((src) => { (0, eval)(src); ready(w.cv); })
+        .catch(() => reject(new Error("OpenCV.js didn't download")));
+      return;
+    }
     const s = document.createElement("script");
     s.src = CV_URL; s.async = true;
     s.onload = () => ready(w.cv);
@@ -40,7 +48,12 @@ function loadCv(): Promise<{ cv: Cv }> {
 
 /** A frame read: the markers seen (and which were followed, not found), the fret covers seen (their frets), and the neck: its
  * wires and strings. */
-export interface CvRead { markers: Seen[]; followed: number[]; covers: number[]; neck: Neck | null; ms: number; view: CvView | null }
+export interface CvRead {
+  markers: Seen[]; followed: number[]; covers: number[];
+  /** each cover seen, with its middle on the frame */
+  coverAt: { fret: number; at: Pt }[];
+  neck: Neck | null; ms: number; view: CvView | null;
+}
 /** What OpenCV sees, when asked: a picture the size of the frame read, or of the strip (the straightened board), with the
  * board's edges found in it (strip rows at a column: `m·c + q`). */
 export interface CvView { img: ImageData; at: "frame" | "strip"; edges: [number, number][] }
@@ -124,6 +137,7 @@ export async function loadCvReader(): Promise<CvReader> {
 
       let neck: Neck | null = null;
       const coverFrets: number[] = [];
+      const coverAt: { fret: number; at: Pt }[] = [];
       const ax = axisOf(markers, board), st = ax && stripOf(ax);
       if (ax && st) {
         const size = new cv.Size(st.len, 2 * STRIP_HALF);
@@ -156,7 +170,7 @@ export async function loadCvReader(): Promise<CvReader> {
             if (again) { read = again; found = readCovers(st, rgb, carry, colsOf(again), covers); }
           }
           lowE = found.lowE;
-          for (const c of found.seen) { coverCols.push([c.from, c.to]); coverFrets.push(c.fret); }
+          for (const c of found.seen) { coverCols.push([c.from, c.to]); coverFrets.push(c.fret); coverAt.push({ fret: c.fret, at: toFrame(st, c.mid) }); }
         }
         M.delete();
         if (see === "strip") view = { img: pictureOf(cv, strip, shownRgba), at: "strip", edges: [] };
@@ -182,7 +196,7 @@ export async function loadCvReader(): Promise<CvReader> {
           neck = { wires: read.map((w) => ({ top: toFrame(st, w.top), bottom: toFrame(st, w.bottom) })), strings };
         }
       }
-      return { markers, followed, covers: coverFrets, neck, ms: performance.now() - t0, view };
+      return { markers, followed, covers: coverFrets, coverAt, neck, ms: performance.now() - t0, view };
     },
     close() {
       for (const m of [rgba, gray, prev, med, ids, corners, rejected, strip, stripRgba, blur, blurF, gy, valid, shown, shownRgba, kernel, det, p]) m.delete();

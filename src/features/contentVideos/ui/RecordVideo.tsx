@@ -13,7 +13,7 @@ import { NoAutoScroll } from "@/components/practice/bringIntoView";
 import { CONTROLS_TOOLS, ToolControls } from "@/components/practice/toolControls";
 import type { PlanTool } from "@/features/plan/model/tools";
 import FrameRate from "./FrameRate";
-import { CvControls, FxControls, LayoutControls, NeckCvView, NeckView, layoutOf, useCv, useFx } from "@/features/neckFx";
+import { CvControls, CvLiteView, FxControls, LayoutControls, NeckCvView, NeckView, layoutOf, useCv, useFx } from "@/features/neckFx";
 import { saveContentVideo } from "../client/api";
 import { startFaceCam, type FaceCam } from "../client/faceCam";
 import { FACE_CORNERS, FACE_SIZES, readFaceLook, type FaceLook } from "../model/faceCircle";
@@ -183,6 +183,8 @@ export default function RecordVideo({ target, videos, children, drawn, tempo, ol
   const [readNeck, setReadNeck] = useState(false);
   // or the OpenCV reader instead: frets and their numbers (NeckCvView); one reader at a time
   const [readCv, setReadCv] = useState(true);
+  // or OpenCV lite: a dot saying whether the footage can be read, and the covers numbered, read off the drawing loop
+  const [readLite, setReadLite] = useState(false);
   const [cvFx, setCvFx] = useCv();
   const [fx, setFx] = useFx();
   const takeUrl = useRef("");
@@ -661,13 +663,16 @@ export default function RecordVideo({ target, videos, children, drawn, tempo, ol
           <legend className={legend}>Neck</legend>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <label className="flex items-center gap-1.5 text-slate-300" title="Draws the neck markers, your fingertips and the effects ticked over the camera and the take. Not while recording: Export with overlay puts them in the take. Needs ArUco markers (ARUCO_MIP_36h12) stuck on the guitar.">
-              <input type="checkbox" checked={readNeck} onChange={(e) => { setReadNeck(e.target.checked); if (e.target.checked) setReadCv(false); }} className="accent-sky-500" /> Read the neck
+              <input type="checkbox" checked={readNeck} onChange={(e) => { setReadNeck(e.target.checked); if (e.target.checked) { setReadCv(false); setReadLite(false); } }} className="accent-sky-500" /> Read the neck
             </label>
             <label className="flex items-center gap-1.5 text-slate-300" title="Finds the fret markers with OpenCV and draws each fret with its number above and below. While the tool or the click plays, it lights each of the tool's notes on its fret, in time. Turns Read the neck off. OpenCV downloads the first time, about 10 MB.">
-              <input type="checkbox" checked={readCv} onChange={(e) => { setReadCv(e.target.checked); if (e.target.checked) setReadNeck(false); }} className="accent-sky-500" /> Read the neck (OpenCV)
+              <input type="checkbox" checked={readCv} onChange={(e) => { setReadCv(e.target.checked); if (e.target.checked) { setReadNeck(false); setReadLite(false); } }} className="accent-sky-500" /> Read the neck (OpenCV)
+            </label>
+            <label className="flex items-center gap-1.5 text-slate-300" title="A dot over the camera says whether the OpenCV reader can use this footage: green, the frets are found; amber, markers but no frets; red, no fret markers. Each fret cover found shows its fret number. Light enough to keep on while recording, and not in the take. Turns the other readers off.">
+              <input type="checkbox" checked={readLite} onChange={(e) => { setReadLite(e.target.checked); if (e.target.checked) { setReadNeck(false); setReadCv(false); } }} className="accent-sky-500" /> OpenCV lite
             </label>
           </div>
-          {(readNeck || readCv) && <LayoutControls fx={fx} set={setFx} />}
+          {(readNeck || readCv || readLite) && <LayoutControls fx={fx} set={setFx} />}
           {readNeck && <FxControls fx={fx} set={setFx} />}
           {readCv && <CvControls cv={cvFx} set={setCvFx} hasKey={!!kit?.key} />}
         </fieldset>
@@ -694,6 +699,7 @@ export default function RecordVideo({ target, videos, children, drawn, tempo, ol
             reader runs on: while the tool or the click runs it draws the kit's notes, timed, not what it hears */}
         {camera && readNeck && phase !== "recording" && <NeckView video={liveVideo} fx={fx} live fit="cover" />}
         {camera && readCv && <NeckCvView video={liveVideo} markers={fx.markers} covers={layoutOf(fx.layout).covers} cv={cvFx} keyOf={kit?.key} live notes={liveNotes} clock={liveNotes ? liveClock : undefined} fit="cover" />}
+        {camera && readLite && <CvLiteView video={liveVideo} markers={fx.markers} covers={layoutOf(fx.layout).covers} fit="cover" />}
         {/* one tree for every place and every view, so changing either never restarts the tool */}
         <ToolBox look={look} unsetBox={unsetBox} narrow={narrow} shown={toolShown} frame={frame}
           onBox={(box) => setLookState((l) => ({ ...l, box }))} onLetGo={() => setLookState((l) => { store(LOOK_KEY, l); return l; })}>
@@ -716,8 +722,8 @@ export default function RecordVideo({ target, videos, children, drawn, tempo, ol
           <div ref={takeBox} className="relative isolate aspect-video w-full max-w-3xl overflow-hidden rounded bg-black [container-type:size]">
             <video key={url} ref={setTakeVideo} src={url} controls playsInline className="absolute inset-0 h-full w-full object-cover"
               onLoadedMetadata={(e) => { const { videoWidth, videoHeight } = e.currentTarget; if (videoWidth && videoHeight) setShown((s) => (s && s.url === url ? { ...s, take: { ...s.take, width: videoWidth, height: videoHeight } } : s)); }} />
-            {readNeck && <NeckView key={url} video={takeVideo} fx={fx} notes={notes} fit="cover" onRead={onNeckRead} bare={exporting !== null} />}
-            {readCv && <NeckCvView key={url} video={takeVideo} markers={fx.markers} covers={layoutOf(fx.layout).covers} cv={cvFx} keyOf={kit?.key} notes={notes} fit="cover" bare={exporting !== null} />}
+            {readNeck && <NeckView key={`neck-${url}`} video={takeVideo} fx={fx} notes={notes} fit="cover" onRead={onNeckRead} bare={exporting !== null} />}
+            {readCv && <NeckCvView key={`cv-${url}`} video={takeVideo} markers={fx.markers} covers={layoutOf(fx.layout).covers} cv={cvFx} keyOf={kit?.key} notes={notes} fit="cover" bare={exporting !== null} />}
             {kitView
               ? <ViewOverTake video={takeVideo} clock={clock} view={kitView} look={look} hidden={!toolShown} />
               : take.overlay && draw && <ToolOverVideo video={takeVideo} overlay={{ ...take.overlay, look }} draw={draw} hidden={!toolShown} />}

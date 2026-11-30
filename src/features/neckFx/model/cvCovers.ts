@@ -9,17 +9,23 @@ import { STRIP_HALF, wireMm, type Carry, type Strip } from "./cvFrets";
  * strip and calls it.
  */
 
-/** A pixel's colour as the covers are read: 0 none, 1 magenta, 2 cyan, 3 dark blue or violet. */
+/** A pixel's colour as the covers are read: 0 none, 1 magenta, 2 cyan, 3 dark blue or violet. Magenta stops short of red
+ * and wants more colour than the others, so skin (orange to pink, and paler) doesn't pass for it. */
 export function tint(r: number, g: number, b: number): 0 | 1 | 2 | 3 {
   const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
   if (mx < 40 || d < 0.3 * mx) return 0;
   let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
   h = (h * 60 + 360) % 360;
-  if (h >= 290 || h < 15) return 1;
+  if (h >= 290 && h < MAGENTA_TO) return d >= MAGENTA_SAT * mx ? 1 : 0;
   if (h >= 180 && h < 215) return 2;
   if (h >= 215 && h < 290) return 3;
   return 0;
 }
+/** Where magenta ends toward red (hue, degrees), and how much colour it needs (of the brightest channel). */
+const MAGENTA_TO = 350, MAGENTA_SAT = 0.45;
+/** A run is a cover only when this much of what is read in it is cyan, blue or violet: every cover has four such bands of
+ * six, a hand's pink has none. */
+const NOT_MAGENTA = 0.2;
 /** The covers' colours as drawn by What OpenCV sees, by `tint`: none, magenta, cyan, dark blue or violet. */
 const TINT_RGB: [number, number, number][] = [[0, 0, 0], [255, 40, 220], [40, 230, 255], [90, 70, 255]];
 /**
@@ -46,6 +52,8 @@ export interface CoverSeen {
   fret: number;
   /** strip columns, nut end and body end */
   from: number; to: number;
+  /** its middle in the strip (column, row), where its fret number is drawn */
+  mid: { x: number; y: number };
   /** this cover's vote for the low E edge: + at the strip's bottom rows, − at its top, by how sure */
   vote: number;
 }
@@ -73,15 +81,17 @@ export function readCovers(st: Strip, rgba: ArrayLike<number>, carry: Carry, wir
     return tint(rgba[i], rgba[i + 1], rgba[i + 2]);
   };
   const lo = Math.max(0, Math.floor(Math.min(...wireCols))), hi = Math.min(W - 1, Math.ceil(Math.max(...wireCols)));
-  const filled = new Uint8Array(W);
+  const filled = new Uint8Array(W), others = new Uint8Array(W), SAMPLES = 16;
   for (let c = lo; c <= hi; c++) {
-    let n = 0;
-    const SAMPLES = 16;
+    let n = 0, o = 0;
     for (let i = 0; i < SAMPLES; i++) {
       const r = Math.round(yTop(c) + (0.1 + (0.8 * i) / (SAMPLES - 1)) * (yBot(c) - yTop(c)));
-      if (tintAt(r, c)) n++;
+      const t = tintAt(r, c);
+      if (t) n++;
+      if (t > 1) o++;
     }
     filled[c] = n >= FILLED * SAMPLES ? 1 : 0;
+    others[c] = o;
   }
   // runs of covered columns, bridging a gap of a few (a wire's glint, a string's shine)
   const runs: { from: number; to: number }[] = [];
@@ -94,7 +104,13 @@ export function readCovers(st: Strip, rgba: ArrayLike<number>, carry: Carry, wir
     const a = wireCols[cv.fret - 1], b = wireCols[cv.fret];
     return a === undefined || b === undefined ? null : { from: Math.min(a, b), to: Math.max(a, b) };
   });
-  const long = runs.filter((r) => r.to - r.from >= 5);
+  // long enough, and not all magenta (a hand)
+  const notMagenta = (r: { from: number; to: number }) => {
+    let o = 0, n = 0;
+    for (let c = r.from; c <= r.to; c++) if (filled[c]) { o += others[c]; n += SAMPLES; }
+    return n > 0 && o / n >= NOT_MAGENTA;
+  };
+  const long = runs.filter((r) => r.to - r.from >= 5 && notMagenta(r));
   const match = matchRuns(long, spans);
 
   const seen: CoverSeen[] = match.map(([ri, ci]) => {
@@ -120,7 +136,8 @@ export function readCovers(st: Strip, rgba: ArrayLike<number>, carry: Carry, wir
     const obs = [1, 2, 3, 4].map((b) => (any[b] ? cyan[b] / any[b] : 0.5));
     const fromLowE = bandsFromLowE(cover).map((b) => (CYAN.has(b) ? 1 : 0));
     const want = (bands: number[]) => bands.slice(1, 5).reduce((t, v, i) => t + (obs[i] - v) ** 2, 0);
-    return { fret: cover.fret, from: run.from, to: run.to, vote: want(fromLowE) - want([...fromLowE].reverse()) };
+    const mc = (run.from + run.to) / 2;
+    return { fret: cover.fret, from: run.from, to: run.to, mid: { x: mc, y: (yTop(mc) + yBot(mc)) / 2 }, vote: want(fromLowE) - want([...fromLowE].reverse()) };
   });
   const total = seen.reduce((t, s) => t + s.vote, 0);
   const lowE = Math.abs(total) < 0.5 ? null : total > 0 ? "bottom" : "top";

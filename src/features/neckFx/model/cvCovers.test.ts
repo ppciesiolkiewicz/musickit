@@ -14,6 +14,16 @@ test("the cover colours read apart, and maple and the dark background don't coun
   assert.equal(tint(...(rgb(STICKER_HEX.Violet) as [number, number, number])), 3);
   assert.equal(tint(215, 190, 150), 0); // maple
   assert.equal(tint(30, 26, 22), 0); // dark cloth
+  // skin, from tanned to pink in cool light: never magenta
+  for (const [r, g, b] of [[224, 172, 138], [198, 134, 110], [230, 160, 170], [200, 120, 140], [180, 100, 95]]) assert.equal(tint(r, g, b), 0, `${r}, ${g}, ${b}`);
+});
+
+test("a pink hand across a fret space is not a cover", () => {
+  const covers = layoutOf("covers").covers;
+  const { st, rgba, carry, wireCols } = paint([], "top");
+  // fret space 5, filled with the most magenta a hand reads as
+  for (let c = wireCols[4] + 2; c < wireCols[5] - 2; c++) for (let r = 100; r < 200; r++) rgba.set([214, 40, 150], 4 * (r * st.len + c));
+  assert.deepEqual(readCovers(st, rgba, carry, wireCols, covers).seen, []);
 });
 
 test("a turned cover's bands run the other way", () => {
@@ -79,6 +89,9 @@ test("the covers are found in their fret spaces and say where the low E string i
     assert.equal(read.anchors.length, 10);
     assert.ok(Math.abs(read.anchors[0].x - (wireMm(0) + 1.25)) < 1e-9);
     assert.ok(Math.abs(read.anchors[0].s - (wireCols[0] + 2 + st.start)) <= 1);
+    // its middle: halfway between its wires, halfway across the board
+    assert.ok(Math.abs(read.seen[0].mid.x - (wireCols[0] + wireCols[1]) / 2) <= 1);
+    assert.equal(read.seen[0].mid.y, 150);
   }
 });
 

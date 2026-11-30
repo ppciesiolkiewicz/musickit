@@ -88,7 +88,9 @@ How it reads: `ui/NeckCvView.tsx` draws; `client/cv.ts` loads OpenCV.js (the
   the way across, fitted along the neck through most of what was found (`ransacLine`) and kept within 5% of where it sits, so a
   hand or a marker can't pull it across the board.
 - **The fret covers** (`model/cvCovers.ts`, when the layout has them): the strip is warped in colour too; a column is covered
-  when most of the board across it is magenta, cyan or dark blue/violet, and runs of covered columns are matched in order to the
+  when most of the board across it is magenta, cyan or dark blue/violet. Magenta is read only from hue 290° to 350° and
+  strongly coloured, and a run that is nearly all magenta (under 20% cyan, blue or violet) is not a cover, so a pink hand over
+  the board isn't one. Runs of covered columns are matched in order to the
   layout's covers by where the wires found put them (a run that fits no cover is left out). A cover runs wire to wire, so its
   two ends (1.25 mm in from each wire) go into the perspective fit with the markers and the wires are read again: the fit
   holds toward the nut and the body, past the markers. Its bands say which edge the low E string is on (cyan or not, in the
@@ -102,6 +104,19 @@ How it reads: `ui/NeckCvView.tsx` draws; `client/cv.ts` loads OpenCV.js (the
   model (both run in the drawing loop, so a slow read slows the drawing too).
 - About 55 to 70 ms a frame at 1280 × 720, so it reads about 15 frames a second; the wires are eased between reads and kept
   half a second once the markers are gone.
+
+## OpenCV lite
+
+A third tick, **OpenCV lite** (one reader at a time), for recording: `ui/CvLiteView.tsx` sends a frame (at most 1280 on its
+long side) to a worker (`client/cvLite.worker.ts`, which runs the OpenCV reader above, `client/cv.ts`, with OpenCV.js fetched
+and run inside it) every 250 ms, one at a time, so nothing is read in the drawing loop and the camera keeps its frame rate. It
+draws no effects and uses no hand model or sound. Over the camera:
+
+- **A dot** in the top right corner (`model/cvLite.ts`): green, the frets are found; amber, fret markers seen but no frets;
+  red, no fret markers. It moves only when two reads in a row agree. Its hover title says the same in words.
+- **Each fret cover found** gets its fret number on it, in a dark circle (`coverAt`: the cover's middle, from `readCovers`).
+
+It is over the camera only: the take records the camera, and Export records the take, so neither has it.
 
 ## Effects
 
@@ -199,6 +214,9 @@ Settings are kept in this browser under `musickit.neckFx`, shared by both pages.
 | `ui/LayoutControls.tsx` | React. Stickers: pick a layout, the neck drawing (`NeckDiagram`), where each sticker goes. |
 | `client/cv.ts` | Browser. Loads OpenCV.js; finds and follows the markers, turns the frame into the strip, calls `readStrip`. |
 | `model/cvFx.ts` | Pure. The OpenCV reader's settings, which frets are numbered, Neck fire's heat and flicker, Pick pulse's notes on screen and their chord; the chord layers: the chords sounding at a time, the notes coming next, a note's name or degree, the outline round a chord's places. |
+| `model/cvLite.ts` | Pure. OpenCV lite: what a read says (found, markers, none) and how the dot holds still. |
+| `client/cvLite.worker.ts` | Worker. OpenCV lite's reads: the OpenCV reader on frames sent from the page. |
+| `ui/CvLiteView.tsx` | React. OpenCV lite over the camera: the dot and the covers' numbers. |
 | `client/hands.ts` | Browser. MediaPipe's Hand Landmarker, loaded once for both readers. |
 | `ui/NeckCvView.tsx` | React. The OpenCV reader's canvas over a video: wires, numbers, strings, notes under fingers, Neck fire, Pick pulse; on a take, Chord shapes, Coming next and Fingers. |
 | `ui/CvControls.tsx` | React. Fret numbers, Strings, Notes under fingers, Neck fire and its Strength, Pick pulse, Chord shapes, Fingers, Coming next, Labels and What OpenCV sees; `useCv` keeps them. |

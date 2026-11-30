@@ -5,6 +5,7 @@
  */
 export { default as NeckView } from "./ui/NeckView";
 export { default as NeckCvView } from "./ui/NeckCvView";
+export { default as CvLiteView } from "./ui/CvLiteView";
 export { default as CvControls, useCv } from "./ui/CvControls";
 export { default as FxControls, useFx } from "./ui/FxControls";
 export { default as LayoutControls } from "./ui/LayoutControls";
