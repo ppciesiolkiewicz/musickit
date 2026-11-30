@@ -8,7 +8,9 @@ Spec: `docs/superpowers/specs/2026-11-10-plan-topics-progress-design.md`.
 
 ## What it asks
 
-Which areas the student plays (guitar, voice, theory & ear), then six **topics** per area. Each topic has four lines,
+Which areas the student plays (guitar, voice, theory & ear), each a row with its icon, a line on what it covers and a tick box, then six **topics** per area.
+
+Under the areas, the player's own flow (not a teacher's) has **I'm a complete beginner** (`QuestionOpts.beginner`, kept by `PlanFlow` with the saved flow). Pressing it skips every other question: the flow is the areas screen and the closing one, which `PlanFlow` opens at once, and finishing stores `beginnerAnswers` (every topic of the chosen areas at "Not yet", no keys answer, the rest as it was). Back and a second press bring the questions back. `/admin/dev/questionnaire` has it too, and shows the answers it stores. Each topic has four lines,
 from "Not yet" to solid, and the student taps the one that sounds like them (a `Rung`, 0 to 3). A topic may be left
 unanswered. Each area is one screen (`ui/TopicStep.tsx`): the topics still without an answer are rows, and the open
 one lists its four lines in a column. A pick folds the topic into a small card (its name and the line picked) in a grid
@@ -31,7 +33,7 @@ the AI tags exercises with them.
 
 ```
 topics.ts     TOPICS (18, six per area), topicById(), topicsFor(area); Rung
-answers.ts    PlanAnswers, DEFAULT_ANSWERS, MINUTES, migrateAnswers(), levelOf(), areasMissingTopics()
+answers.ts    PlanAnswers, DEFAULT_ANSWERS, MINUTES, migrateAnswers(), levelOf(), areasMissingTopics(), beginnerAnswers()
 placement.ts  placement(topics): the step each track of an answered topic starts on (NEW9)
 ui/           the questionnaire screens as step-modal steps
 ```

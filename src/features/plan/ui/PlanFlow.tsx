@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { StepModal, type ModalStep } from "@/components/ui";
-import { migrateAnswers } from "../intake/answers";
+import { beginnerAnswers, migrateAnswers } from "../intake/answers";
+import { AREAS } from "../model/concepts";
 import type { PlanAnswers, StoredPlan } from "../model/types";
 import { questionSteps } from "../intake/ui/Questionnaire";
 
 /** The flow in progress, kept for the tab's life so a reload or a hot reload reopens it where it was. */
 export const FLOW_KEY = "musickit.plan.flow";
-type Saved = { mode: "start"; draft: PlanAnswers; step: number };
+type Saved = { mode: "start"; draft: PlanAnswers; step: number; beginner?: boolean };
 
 /** The saved flow, if any (sessionStorage can be blocked). A flow saved by the week's review ("next", gone) is not one. */
 export function savedFlow(): Saved | null {
@@ -31,8 +32,16 @@ export function clearFlow(): void {
 /** The finish button, named in the closing step's words. */
 const FINISH = "Save my answers";
 
+/** "Guitar", "Guitar and Voice", "Guitar, Voice and Theory & ear". */
+const areaList = (ids: PlanAnswers["areas"]): string => {
+  const names = AREAS.filter((a) => ids.includes(a.id)).map((a) => a.label);
+  return names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+};
+
 /**
- * The questionnaire for a plan, as one step modal. No plan is made here: the last screen says attunr puts today's plan
+ * The questionnaire for a plan, as one step modal. "I'm a complete beginner" on the first screen skips the rest: the
+ * flow is that screen and the closing one, and finishing stores `beginnerAnswers` (every topic of the chosen areas at
+ * "Not yet"). Pressing it moves on to the closing screen at once; Back and a second press bring the questions back. No plan is made here: the last screen says attunr puts today's plan
  * together from the answers (the page does, `useTodayPlan`, once `onAnswers` has stored them), or, opened with today's
  * plan there (`current`, the page's Change my answers), that the plan stays and Get another plan makes one from the new
  * answers. Finishing hands `onAnswers` the answers.
@@ -47,9 +56,17 @@ export default function PlanFlow({ answers, current, onAnswers, onClose }: {
   const [saved] = useState(() => savedFlow());
   const [draft, setDraft] = useState(saved?.draft ?? answers);
   const [step, setStep] = useState(saved?.step ?? 0);
+  const [beginner, setBeginner] = useState(saved?.beginner ?? false);
   const set = <K extends keyof PlanAnswers>(k: K, v: PlanAnswers[K]) => setDraft((d) => ({ ...d, [k]: v }));
+  const onBeginner = (on: boolean) => {
+    setBeginner(on);
+    if (on && draft.areas.length > 0) setStep(1);
+  };
 
-  const steps: ModalStep[] = questionSteps(draft, set);
+  const steps: ModalStep[] = questionSteps(draft, set, { beginner: { on: beginner, onChange: onBeginner } });
+  // a beginner's closing screen opens and ends with these
+  const skipped = beginner && <p>You skipped the questions, so your plan starts from the first steps in {areaList(draft.areas)}.</p>;
+  const undo = beginner && <p>To answer the questions after all, press Back, then press I&apos;m a complete beginner again.</p>;
   steps.push(current
     ? {
         // Change my answers with today's plan there: the plan stays
@@ -57,8 +74,10 @@ export default function PlanFlow({ answers, current, onAnswers, onClose }: {
         hint: "Today's plan stays as it is.",
         body: (
           <div className="flex flex-col gap-3 text-sm leading-relaxed text-slate-300">
+            {skipped}
             <p>When you press {FINISH}, attunr saves your new answers. Today&apos;s plan stays as it is.</p>
             <p>For a plan from your new answers, press Get another plan. From tomorrow, each new plan starts from them.</p>
+            {undo}
           </div>
         ),
       }
@@ -67,8 +86,10 @@ export default function PlanFlow({ answers, current, onAnswers, onClose }: {
         hint: "attunr makes today's plan from your answers.",
         body: (
           <div className="flex flex-col gap-3 text-sm leading-relaxed text-slate-300">
+            {skipped}
             <p>When you press {FINISH}, attunr saves your answers and puts today&apos;s plan together.</p>
             <p>Each day you open the Practice plan page, attunr makes a new plan. The stars you give each exercise shape the next one.</p>
+            {undo}
           </div>
         ),
       });
@@ -76,11 +97,11 @@ export default function PlanFlow({ answers, current, onAnswers, onClose }: {
   const at = Math.min(step, steps.length - 1);
   useEffect(() => {
     try {
-      window.sessionStorage.setItem(FLOW_KEY, JSON.stringify({ mode: "start", draft, step: at } satisfies Saved));
+      window.sessionStorage.setItem(FLOW_KEY, JSON.stringify({ mode: "start", draft, step: at, beginner } satisfies Saved));
     } catch {
       /* ignore */
     }
-  }, [draft, at]);
+  }, [draft, at, beginner]);
 
   return (
     <StepModal
@@ -97,7 +118,7 @@ export default function PlanFlow({ answers, current, onAnswers, onClose }: {
       }}
       onFinish={() => {
         clearFlow();
-        onAnswers(draft);
+        onAnswers(beginner ? beginnerAnswers(draft) : draft);
       }}
     />
   );

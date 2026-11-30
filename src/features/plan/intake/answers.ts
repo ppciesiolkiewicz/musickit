@@ -89,3 +89,16 @@ export function levelOf(a: Pick<PlanAnswers, "topics">, area: Area): Level {
 /** The chosen areas where no topic is answered yet (answers kept from before the topics: they are asked once). */
 export const areasMissingTopics = (a: Pick<PlanAnswers, "areas" | "topics">): Area[] =>
   a.areas.filter((area) => !TOPICS.some((t) => t.area === area && a.topics[t.id] !== undefined));
+
+/**
+ * A complete beginner's answers ("I'm a complete beginner" in the player's flow): every topic of the chosen areas at
+ * "Not yet", so the plan starts from the first steps, and no keys answer (each area's level, "new", decides). The rest
+ * (minutes, voice, styles, notes, other areas' topics) stays as it was.
+ */
+export function beginnerAnswers(a: PlanAnswers): PlanAnswers {
+  const topics = { ...a.topics };
+  for (const t of TOPICS) if (a.areas.includes(t.area)) topics[t.id] = 0;
+  const next: PlanAnswers = { ...a, topics };
+  delete next.keys;
+  return next;
+}

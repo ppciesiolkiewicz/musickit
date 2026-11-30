@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DEFAULT_ANSWERS, areasMissingTopics, levelOf, migrateAnswers, type PlanAnswers } from "./answers";
+import { DEFAULT_ANSWERS, areasMissingTopics, beginnerAnswers, levelOf, migrateAnswers, type PlanAnswers } from "./answers";
 
 const base: PlanAnswers = { areas: ["guitar"], topics: {}, minutes: 20, styles: "", notes: "" };
 
@@ -52,4 +52,16 @@ test("levelOf: the mean of the area's answered lines, rounded", () => {
 test("areasMissingTopics: chosen areas with no answered topic", () => {
   assert.deepEqual(areasMissingTopics({ ...base, areas: ["guitar", "voice"], topics: { "voice-pitch": 2 } }), ["guitar"]);
   assert.deepEqual(areasMissingTopics({ ...base, areas: ["guitar"], topics: { "guitar-caged": 0 } }), []);
+});
+
+test("beginnerAnswers: every topic of the chosen areas at Not yet, no keys, the rest kept", () => {
+  const a = beginnerAnswers({ ...base, areas: ["guitar", "voice"], topics: { "guitar-caged": 2, "theory-ear": 3 }, keys: 3, minutes: 30, notes: "n" });
+  assert.equal(a.keys, undefined);
+  assert.equal(a.minutes, 30);
+  assert.equal(a.notes, "n");
+  assert.equal(a.topics["theory-ear"], 3);
+  assert.equal(a.topics["guitar-caged"], 0);
+  assert.equal(Object.keys(a.topics).filter((id) => id.startsWith("voice-")).length, 6);
+  assert.equal(levelOf(a, "guitar"), "new");
+  assert.equal(levelOf(a, "voice"), "new");
 });

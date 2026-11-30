@@ -1,7 +1,7 @@
 "use client";
 
 import Icon from "@/components/Icon";
-import { Tile, hueAt, hueClass, type Hue, type ModalStep } from "@/components/ui";
+import { HUE_TONES, hueAt, hueClass, type Hue, type ModalStep } from "@/components/ui";
 import { AREAS, type Area } from "../../model/concepts";
 import { keyName } from "@/features/theory/keySlug";
 import { KEY_LINES, KEY_RUNGS, keyRung, keysAt, type KeyRung } from "../../model/keys";
@@ -30,25 +30,77 @@ export type SetAnswer = <K extends keyof PlanAnswers>(k: K, v: PlanAnswers[K]) =
  */
 export interface QuestionOpts {
   forStudent?: boolean;
+  /**
+   * The player's own flow only: "I'm a complete beginner" under the areas. On, the flow is the areas screen alone (the
+   * host adds its closing screen) and the host stores `beginnerAnswers` (`../answers`).
+   */
+  beginner?: { on: boolean; onChange: (on: boolean) => void };
+}
+
+/** What each area covers, one line under its name on the first screen. */
+const AREA_LINE: Record<Area, string> = {
+  guitar: "Chords, scales and techniques on the neck",
+  voice: "Singing in tune, tunes, breath and range",
+  theory: "Rhythm, keys and chords, and hearing them",
+};
+
+/** A ticked box, as the option's own mark: these options are a checklist, not one choice of a row. */
+function Tick({ on, round = false }: { on: boolean; round?: boolean }) {
+  return (
+    <span aria-hidden className={`grid size-5 shrink-0 place-items-center border transition ${round ? "rounded-full" : "rounded-md"} ${on ? "border-current bg-current" : "border-slate-600 bg-slate-950/40"}`}>
+      {on && <Icon name="check" size={12} className="text-slate-950" />}
+    </span>
+  );
 }
 
 /** Which areas the player practices; at least one. Answers of an area that is switched off stay, in case it comes back. */
-export function areasStep(a: PlanAnswers, set: SetAnswer, { forStudent = false }: QuestionOpts = {}): ModalStep {
+export function areasStep(a: PlanAnswers, set: SetAnswer, { forStudent = false, beginner }: QuestionOpts = {}): ModalStep {
   const toggle = (area: Area) => {
     const picked = a.areas.includes(area) ? a.areas.filter((x) => x !== area) : [...a.areas, area];
     set("areas", AREAS.map((x) => x.id).filter((id) => picked.includes(id)));
   };
+  const card = "flex w-full cursor-pointer items-center gap-3 rounded-xl border px-3 py-3 text-left transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400";
   return {
     title: forStudent ? "What does your student play?" : "What do you play?",
     hint: forStudent ? "Pick everything your student wants in their plan. At least one." : "Pick everything you want in your plan. At least one.",
     canNext: a.areas.length > 0,
     body: (
-      <div className="grid grid-cols-3 gap-3">
-        {AREAS.map((ar) => (
-          <Tile key={ar.id} hue={AREA_LOOK[ar.id].hue} on={a.areas.includes(ar.id)} onClick={() => toggle(ar.id)} icon={<Icon name={AREA_LOOK[ar.id].icon} size={20} />}>
-            <span className="text-sm">{ar.label}</span>
-          </Tile>
-        ))}
+      <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-2">
+          {AREAS.map((ar) => {
+            const on = a.areas.includes(ar.id);
+            const { hue, icon } = AREA_LOOK[ar.id];
+            const [rest, lit] = HUE_TONES[hue].disc;
+            return (
+              <button key={ar.id} type="button" role="checkbox" aria-checked={on} onClick={() => toggle(ar.id)} className={`no-chrome ${card} ${hueClass(hue, on)}`}>
+                <span className={`grid size-10 shrink-0 place-items-center rounded-full ${on ? lit : rest}`}><Icon name={icon} size={20} /></span>
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="text-sm font-medium">{ar.label}</span>
+                  <span className="text-xs opacity-70">{AREA_LINE[ar.id]}</span>
+                </span>
+                <span className={HUE_TONES[hue].ink}><Tick on={on} /></span>
+              </button>
+            );
+          })}
+        </div>
+        {beginner && (
+          <div className="flex flex-col gap-2">
+            <p className="text-xs text-slate-500">New to all of it?</p>
+            <button
+              type="button"
+              aria-pressed={beginner.on}
+              onClick={() => beginner.onChange(!beginner.on)}
+              className={`no-chrome ${card} border-dashed ${beginner.on ? "border-solid border-sky-400/80 bg-sky-500/15 text-sky-50" : "border-slate-700 bg-transparent text-slate-200 hover:border-sky-500/60 hover:bg-sky-500/5"}`}
+            >
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-sky-500/10 text-sky-300"><Icon name="sparkles" size={18} /></span>
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="text-sm font-medium">I&apos;m a complete beginner</span>
+                <span className="text-xs opacity-70">Skip the questions. Your plan starts from the first steps.</span>
+              </span>
+              <span className="text-sky-400"><Tick on={beginner.on} round /></span>
+            </button>
+          </div>
+        )}
       </div>
     ),
   };
@@ -202,5 +254,6 @@ export function restSteps(a: PlanAnswers, set: SetAnswer, voice = true, opts: Qu
  * for a teacher answering for a student (`QuestionOpts`).
  */
 export function questionSteps(draft: PlanAnswers, set: SetAnswer, opts: QuestionOpts = {}): ModalStep[] {
+  if (opts.beginner?.on) return [areasStep(draft, set, opts)];
   return [areasStep(draft, set, opts), ...topicSteps(draft, set, draft.areas, opts), ...restSteps(draft, set, true, opts)];
 }

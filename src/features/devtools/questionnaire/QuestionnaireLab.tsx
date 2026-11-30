@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { DEFAULT_ANSWERS, levelOf, type PlanAnswers } from "@/features/plan/intake/answers";
+import { DEFAULT_ANSWERS, beginnerAnswers, levelOf, type PlanAnswers } from "@/features/plan/intake/answers";
 import { questionSteps, type SetAnswer } from "@/features/plan/intake/ui/Questionnaire";
 import { topicById, topicsFor } from "@/features/plan/intake/topics";
 import { AREAS, CONCEPTS } from "@/features/plan/model/concepts";
@@ -72,13 +72,16 @@ export default function QuestionnaireLab() {
 function AnswersLab() {
   const [draft, setDraft] = useState<PlanAnswers>(fresh);
   const set: SetAnswer = (k, v) => setDraft((d) => ({ ...d, [k]: v }));
-  const steps = questionSteps(draft, set);
+  // "I'm a complete beginner": only the first screen, and the right column shows the answers it stores
+  const [beginner, setBeginner] = useState(false);
+  const steps = questionSteps(draft, set, { beginner: { on: beginner, onChange: setBeginner } });
+  const shown = beginner ? beginnerAnswers(draft) : draft;
   const noArea = <p className="text-xs text-slate-500">No area chosen</p>;
 
   return (
     <div className="grid gap-6 desk:grid-cols-2 desk:items-start">
       <div className="min-w-0 space-y-4">
-        <button type="button" onClick={() => setDraft(fresh())} className="rounded-lg border border-slate-700 px-3 py-1.5 text-sm text-slate-200 hover:bg-slate-800">Reset answers</button>
+        <button type="button" onClick={() => { setDraft(fresh()); setBeginner(false); }} className="rounded-lg border border-slate-700 px-3 py-1.5 text-sm text-slate-200 hover:bg-slate-800">Reset answers</button>
         {steps.map((s) => (
           <div key={String(s.title)} className="rounded-xl border border-slate-800 bg-slate-900/40 p-4">
             <h2 className="text-base font-semibold text-slate-100">{s.title}</h2>
@@ -90,11 +93,11 @@ function AnswersLab() {
 
       <div className="min-w-0 space-y-4">
         <Section title="Topics">
-          {draft.areas.length === 0 ? noArea : (
+          {shown.areas.length === 0 ? noArea : (
             <Table
               head={["Area", "Topic", "Rung", "Level"]}
-              rows={draft.areas.flatMap((area) => topicsFor(area).map((t) => {
-                const r = draft.topics[t.id];
+              rows={shown.areas.flatMap((area) => topicsFor(area).map((t) => {
+                const r = shown.topics[t.id];
                 return [areaLabel(area), t.label, r === undefined ? "unanswered" : r, r === undefined ? "–" : LEVELS[r]];
               }))}
             />
@@ -102,13 +105,13 @@ function AnswersLab() {
         </Section>
 
         <Section title="Area levels">
-          {draft.areas.length === 0 ? noArea : (
+          {shown.areas.length === 0 ? noArea : (
             <Table
               head={["Area", "Mean rung", "Level"]}
-              rows={draft.areas.map((area) => {
-                const rungs = topicsFor(area).flatMap((t) => draft.topics[t.id] ?? []);
+              rows={shown.areas.map((area) => {
+                const rungs = topicsFor(area).flatMap((t) => shown.topics[t.id] ?? []);
                 const mean = rungs.length ? (rungs.reduce<number>((s, r) => s + r, 0) / rungs.length).toFixed(2) : "–";
-                return [areaLabel(area), mean, levelOf(draft, area)];
+                return [areaLabel(area), mean, levelOf(shown, area)];
               })}
             />
           )}
@@ -123,8 +126,8 @@ function AnswersLab() {
           <p className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-[11px]">
             {(["known", "reach", "open", "ahead"] as const).map((k) => <span key={k} className="inline-flex items-center gap-1"><Chip kind={k} text={CHIP_LABEL[k]} /></span>)}
           </p>
-          {draft.areas.length === 0 ? noArea : draft.areas.map((area) => {
-            const marks = reach({ topics: draft.topics });
+          {shown.areas.length === 0 ? noArea : shown.areas.map((area) => {
+            const marks = reach({ topics: shown.topics });
             return (
               <div key={area} className="mb-4 last:mb-0">
                 <h3 className="mb-1 text-xs font-semibold text-slate-400">{areaLabel(area)}</h3>
@@ -148,7 +151,7 @@ function AnswersLab() {
         </Section>
 
         <Section title="Starting outcome">
-          {startOutcome(draft.topics).map(({ area, topics }) => (
+          {startOutcome(shown.topics).map(({ area, topics }) => (
             <div key={area} className="mb-3 last:mb-0">
               <h3 className="mb-1 text-xs font-semibold text-slate-400">{areaLabel(area)}</h3>
               <Table head={["Topic", "Score"]} rows={topics.map((t) => [t.label, t.score === null ? "–" : t.score])} />
