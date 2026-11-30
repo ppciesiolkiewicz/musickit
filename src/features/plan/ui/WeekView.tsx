@@ -7,7 +7,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import Icon from "@/components/Icon";
 import { Button, Modal } from "@/components/ui";
 import { DISPLAY } from "@/components/landing/Display";
-import DayTimer, { Corner } from "./DayTimer";
+import DayTimer from "./DayTimer";
 import DayEditor from "./DayEditor";
 import ExerciseCard from "./ExerciseCard";
 import { dayTime, elapsedOn, spentOn, type DayTime } from "../model/planTime";
@@ -24,7 +24,7 @@ import { useDayVideos } from "./useDayVideos";
  * drawn by `DayPanel`. `today` and `day` are day indexes of the plan, counted from its start, rest days included. Only the day shown when the page opened starts its timer by itself. With `ended` (the plan's days are
  * over; `today` is then its last day, so every day is open) no day is marked "Today" and no timer starts by itself.
  */
-export default function WeekView({ plan, today, ended = false, day, onDay, onRate, ratedBy, times = [], onTime, onEdit, onEditing, corner }: {
+export default function WeekView({ plan, today, ended = false, day, onDay, onRate, ratedBy, times = [], onTime, onEdit, onEditing }: {
   plan: StoredPlan; today: number; ended?: boolean; day: number; onDay: (d: number) => void; onRate: (day: number, ex: number, stars: Stars | null) => void;
   /** read-only: whose stars the cards show (`ExerciseCard`) */
   ratedBy?: string;
@@ -36,8 +36,6 @@ export default function WeekView({ plan, today, ended = false, day, onDay, onRat
   onEdit?: (next: StoredPlan) => void;
   /** told which day is open in the day editor (null: none), so the browser AI's tools leave that day alone */
   onEditing?: (day: number | null) => void;
-  /** small controls floating in the bottom-right corner, over the timer */
-  corner?: ReactNode;
 }) {
   // the day being edited: the other days can't be opened until Done or Cancel (another day would throw the draft away)
   const [editing, setEditing] = useState<number | null>(null);
@@ -102,7 +100,6 @@ export default function WeekView({ plan, today, ended = false, day, onDay, onRat
         onTime={onTime}
         onEdit={onEdit}
         onEditing={tellEditing}
-        corner={corner}
       />
     </div>
   );
@@ -119,7 +116,7 @@ export const VIDEOS_FAILED = "The exercise videos could not be loaded. The exerc
  * the timer names and counts time for, and it is lifted a little. With `onEdit` the day has Edit (`DayEditor`). Without `onRate`
  * the cards have no stars (a past day, read-only). The week's strip and today's plan (`DayPlan`) both draw a day with it.
  */
-export function DayPanel({ plan, day, heading, timerLabel, autoStart, onRate, ratedBy, times = [], onTime, onEdit, editLocked = false, onEditing, corner, readOnly = false }: {
+export function DayPanel({ plan, day, heading, timerLabel, autoStart, onRate, ratedBy, times = [], onTime, onEdit, editLocked = false, onEditing, readOnly = false }: {
   plan: StoredPlan; day: number; heading: ReactNode;
   /** the day timer's name for the day ("Day 3", "Today") */
   timerLabel: string;
@@ -134,7 +131,6 @@ export function DayPanel({ plan, day, heading, timerLabel, autoStart, onRate, ra
   /** Edit shows but can't be pressed (another plan is being asked for) */
   editLocked?: boolean;
   onEditing?: (day: number | null) => void;
-  corner?: ReactNode;
   /** a past day shown under today's: no tour hooks, and its cards' addresses kept apart from today's */
   readOnly?: boolean;
 }) {
@@ -348,8 +344,7 @@ export function DayPanel({ plan, day, heading, timerLabel, autoStart, onRate, ra
         onExercise={setNow}
         onRunning={setRunning}
         onSpent={(s) => setLive({ ids, spent: s })}
-        above={corner}
-      /> : <Corner above={corner} />}
+      /> : null}
     </>
   );
 }

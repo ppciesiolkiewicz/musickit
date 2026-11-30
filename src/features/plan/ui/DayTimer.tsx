@@ -48,7 +48,7 @@ function chime() {
  * is one short row (ring, time left, the exercise's own time and number, the buttons side by side), so it covers little of
  * the exercise under it.
  */
-export default function DayTimer({ minutes, titles, label, elapsed: saved, spent: savedSpent, focused, autoStart, onSave, onExercise, onRunning, onSpent, above }: {
+export default function DayTimer({ minutes, titles, label, elapsed: saved, spent: savedSpent, focused, autoStart, onSave, onExercise, onRunning, onSpent }: {
   minutes: number[]; titles: string[]; label: string; elapsed: number; autoStart: boolean;
   /** seconds already spent on each exercise of the day */
   spent: number[];
@@ -59,8 +59,6 @@ export default function DayTimer({ minutes, titles, label, elapsed: saved, spent
   onRunning?: (running: boolean) => void;
   /** the seconds per exercise each time they grow */
   onSpent?: (spent: number[]) => void;
-  /** small controls floating over the timer in the same corner */
-  above?: ReactNode;
 }) {
   const [elapsed, setElapsed] = useState(saved);
   const [spent, setSpent] = useState(savedSpent);
@@ -183,7 +181,7 @@ export default function DayTimer({ minutes, titles, label, elapsed: saved, spent
   const p = clock.total ? 1 - clock.left / clock.total : 0;
   const finished = clock.left === 0;
   return (
-    <Corner above={above}>
+    <Corner>
     <aside
       aria-label="Day timer"
       className="flex items-center gap-2 rounded-2xl border border-slate-700 bg-slate-950/90 p-2 shadow-2xl sm:w-[min(20rem,calc(100vw-1.5rem))] sm:gap-3 sm:p-3 shadow-black/50 backdrop-blur"
@@ -219,12 +217,11 @@ export default function DayTimer({ minutes, titles, label, elapsed: saved, spent
 }
 
 /**
- * The page's bottom-right corner: `above` (small floating controls) stacked over `children`. Its height (plus a gap) goes to
+ * The page's bottom-right corner, holding the day timer. Its height (plus a gap) goes to
  * the `--corner-stack` CSS variable, which lifts the app-wide Rec tab (`QuickRecord`) to sit just above it.
  */
-export function Corner({ above, children }: { above?: ReactNode; children?: ReactNode }) {
+function Corner({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
-  const shown = !!(above || children);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -232,8 +229,7 @@ export function Corner({ above, children }: { above?: ReactNode; children?: Reac
     const ro = new ResizeObserver(() => root.setProperty("--corner-stack", `${el.offsetHeight + 6}px`));
     ro.observe(el);
     return () => { ro.disconnect(); root.removeProperty("--corner-stack"); };
-  }, [shown]);
-  if (!shown) return null;
+  }, []);
   // over a tool's full screen (z-[70]), under modals and floating windows
-  return <div ref={ref} className="fixed bottom-6 right-2 z-[80] flex flex-col items-end gap-2">{above}{children}</div>;
+  return <div ref={ref} className="fixed bottom-6 right-2 z-[80] flex flex-col items-end gap-2">{children}</div>;
 }

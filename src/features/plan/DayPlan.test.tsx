@@ -12,7 +12,7 @@ const plan = sanitiseState({
 }).current!;
 
 const draw = (anotherFailed: TodayFailure | null) => renderToStaticMarkup(
-  <DayPlan plan={plan} streak={null} controls={null} onAnother={() => {}} asking={false} none={false} anotherFailed={anotherFailed} onRate={() => {}} times={[]} onTime={() => {}} onEdit={() => {}} onEditing={() => {}} corner={null} />,
+  <DayPlan plan={plan} streak={null} controls={null} onAnother={() => {}} asking={false} none={false} anotherFailed={anotherFailed} onRate={() => {}} times={[]} onTime={() => {}} onEdit={() => {}} onEditing={() => {}} />,
 );
 
 test("Get another plan, logged out: the line has a Log in link back to /plan, like today's plan's", () => {

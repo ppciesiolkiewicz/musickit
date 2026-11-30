@@ -3,10 +3,12 @@
 import { useCallback, useState } from "react";
 import Link from "next/link";
 import Icon from "@/components/Icon";
-import { Button } from "@/components/ui";
+import { Button, Chip, ChipRow } from "@/components/ui";
 import SharePopover, { ShareRefused } from "@/features/teachers/studio/SharePopover";
 import { useAccount } from "@/features/account/useAccount";
-import { LabelSelect } from "@/features/theory/useLabelSystem";
+import { Tier } from "@/features/guide/Tier";
+import { LABEL_SYSTEMS } from "@/features/theory/labels";
+import { useLabelSystem } from "@/features/theory/useLabelSystem";
 import type { Stars } from "@/features/progress/stars";
 import type { ProgressEntry } from "@/features/progress/log";
 import { randomId } from "../model/exerciseIds";
@@ -75,9 +77,25 @@ function UpgradeToTeacher() {
   );
 }
 
+/** What the Labels selector does, under it: the four ways to name a note, and that only the names change. */
+export const LABELS_LINE = "Labels sets how the exercises on this page name each note: note names (C, E, G), intervals from the root (R, b3, p5), scale degrees (1, b3, 5) or solfège (Do, Me, Sol). The notes you play stay the same.";
+
 /**
  * The exercises set their own keys and always count from the scale's root, so the only setting is how notes are labelled:
- * a small pill floating over the day timer (`CornerLabels`), or on a phone a control in the header row (`PhoneLabels`).
+ * the Labels selector in a section of its own under the plan's header, above the exercises, with a line on what it does.
+ * It changes the app's one label setting (`useLabelSystem`). Shown from Standard: in Simple the exercises keep the saved
+ * labels (note names for a new player).
  */
-export const CornerLabels = () => <LabelSelect className="rounded-xl border border-slate-700 bg-slate-950/90 px-2.5 py-1.5 shadow-xl shadow-black/40 backdrop-blur max-sm:hidden" />;
-export const PhoneLabels = () => <LabelSelect className="h-10 rounded-lg border border-slate-700 px-3 sm:hidden" />;
+export function PlanLabels() {
+  const [system, set] = useLabelSystem();
+  return (
+    <Tier min="standard">
+      <section aria-label="Labels" className="flex flex-col gap-2 rounded-xl border border-slate-800 bg-slate-900/60 p-3">
+        <ChipRow label="Labels">
+          {LABEL_SYSTEMS.map((s) => <Chip key={s.id} on={system === s.id} onClick={() => set(s.id)} title={s.hint}>{s.label}</Chip>)}
+        </ChipRow>
+        <p className="max-w-3xl text-sm text-slate-400">{LABELS_LINE}</p>
+      </section>
+    </Tier>
+  );
+}

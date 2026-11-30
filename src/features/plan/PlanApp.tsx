@@ -13,7 +13,7 @@ import { storedPlans } from "./model/schedule";
 import type { PlanAnswers, StoredPlan } from "./model/types";
 import ReminderControl from "@/features/reminders/ui/ReminderControl";
 import { useAllPlanTimes, usePlan, usePlanStore, usePlanTimes } from "./store/usePlan";
-import { BIG, CornerLabels, PhoneLabels, SharePlan, rateHandler } from "./ui/planPieces";
+import { BIG, PlanLabels, SharePlan, rateHandler } from "./ui/planPieces";
 import GivenPlans from "./ui/GivenPlans";
 import { outcome } from "./model/outcome";
 import { mergeTimes } from "./model/trackerView";
@@ -131,7 +131,7 @@ export default function PlanApp() {
 
   if (taught) {
     // the teacher's week, live as on its own page (keyed by id: a newer week starts on its own day); the reminder reads it too
-    const controls = <><ReminderControl /><Tier min="standard"><PhoneLabels /></Tier><ViewSwitch /></>;
+    const controls = <><ReminderControl /><ViewSwitch /></>;
     return (
       <>
         <TaughtPlanView view={taughtView(state, today)} week={(p) => <LiveGivenPlan key={p.id} id={p.id} date={today} controls={() => controls} />} streak={streak} given={state.given} />
@@ -196,11 +196,9 @@ export default function PlanApp() {
     );
   }
 
-  // the Labels control: a pill over the day timer, or on a phone in the header row, so the corner stays small
   const controls = (<>
     {changeAnswers}
     <ReminderControl />
-    <Tier min="standard"><PhoneLabels /></Tier>
     <Tier min="standard"><SharePlan planId={plan.id} /></Tier>
     <ViewSwitch />
   </>);
@@ -212,7 +210,7 @@ export default function PlanApp() {
           plan={plan}
           streak={streak}
           controls={controls}
-          notice={<>{answersSaved && <AnswersSaved onClose={() => setAnswersSaved(false)} />}{progress.loaded && <ViewOffer daysDone={daysDone} />}</>}
+          notice={<>{answersSaved && <AnswersSaved onClose={() => setAnswersSaved(false)} />}{progress.loaded && <ViewOffer daysDone={daysDone} />}<PlanLabels /></>}
           onAnother={day.another}
           asking={day.asking}
           none={day.none}
@@ -223,7 +221,6 @@ export default function PlanApp() {
           onTime={saveTime}
           onEdit={(next) => setPlan(() => next)}
           onEditing={setEditingDay}
-          corner={<Tier min="standard"><CornerLabels /></Tier>}
         />
         {given}
         {past}

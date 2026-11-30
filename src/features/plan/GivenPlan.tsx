@@ -16,7 +16,7 @@ import { givenPlan, givenToday, hideGiven, localDate, openDay, practiceDays, upd
 import { dateLabel, daysLabel } from "./model/today";
 import { planDays, type StoredPlan } from "./model/types";
 import { usePlan, usePlanTimes } from "./store/usePlan";
-import { CornerLabels, PhoneLabels, SharePlan, rateHandler } from "./ui/planPieces";
+import { PlanLabels, SharePlan, rateHandler } from "./ui/planPieces";
 import { SHARED_PLAN, givenTitle, sharedByLabel } from "./ui/GivenPlans";
 import WeekView, { DayPanel } from "./ui/WeekView";
 
@@ -35,7 +35,7 @@ export default function GivenPlan({ id }: { id: string }) {
     return () => clearInterval(t);
   }, []);
   // a teacher's week is the student's own practice plan, not one to pass on: no Share plan (it would offer them the Teacher upgrade)
-  return <LiveGivenPlan id={id} date={date} controls={(plan) => <><Tier min="standard"><PhoneLabels /></Tier><ViewSwitch />{!plan.teacher && <><Tier min="standard"><SharePlan planId={plan.id} /></Tier><RemoveShared plan={plan} /></>}</>} />;
+  return <LiveGivenPlan id={id} date={date} controls={(plan) => <><ViewSwitch />{!plan.teacher && <><Tier min="standard"><SharePlan planId={plan.id} /></Tier><RemoveShared plan={plan} /></>}</>} />;
 }
 
 /** The words of the controls that take a shared plan off "Plans shared with you" and put it back. */
@@ -108,7 +108,7 @@ export function LiveGivenPlan({ id, date, controls }: { id: string; date: string
       onTime={saveTime}
       onEdit={(next) => setPlan(() => next)}
       controls={plan && controls(plan)}
-      corner={<Tier min="standard"><CornerLabels /></Tier>}
+      labels={<PlanLabels />}
     />
   );
 }
@@ -118,7 +118,7 @@ export function LiveGivenPlan({ id, date, controls }: { id: string; date: string
  * `onTime` and `onEdit` (a teacher looking at a student's week) it is read-only: no stars, no day timer, no Edit; the days
  * and the tools in the exercises still open.
  */
-export function GivenPlanView({ plan, date, day, onDay, onRate, ratedBy, times = [], onTime, onEdit, controls, corner }: {
+export function GivenPlanView({ plan, date, day, onDay, onRate, ratedBy, times = [], onTime, onEdit, controls, labels }: {
   /** the given plan, or undefined when the id is not in `given` */
   plan: StoredPlan | undefined;
   /** today's local date */
@@ -135,10 +135,10 @@ export function GivenPlanView({ plan, date, day, onDay, onRate, ratedBy, times =
   onTime?: (time: DayTime) => void;
   /** saves a day edited in place; without it the day has no Edit */
   onEdit?: (next: StoredPlan) => void;
-  /** the header's controls (Labels on a phone, Share plan) */
+  /** the header's controls (the View switch, Share plan) */
   controls: ReactNode;
-  /** small controls over the day timer (Labels) */
-  corner: ReactNode;
+  /** the Labels section under the header (`PlanLabels`), or null */
+  labels: ReactNode;
 }) {
   if (!plan) return <NotFound />;
   const { today, over } = givenToday(plan, date);
@@ -162,10 +162,11 @@ export function GivenPlanView({ plan, date, day, onDay, onRate, ratedBy, times =
           </div>
           {controls && <div className="flex flex-wrap items-center gap-2">{controls}</div>}
         </div>
+        {labels}
         {one
           // the timer starts by itself only while the day runs
-          ? <DayPanel plan={plan} day={0} heading={null} timerLabel={over ? "Shared plan" : "Today"} autoStart={!over} onRate={onRate} ratedBy={ratedBy} times={times} onTime={onTime} onEdit={onEdit} corner={corner} />
-          : <WeekView plan={plan} today={today} ended={over} day={day ?? openDay(plan, today)} onDay={onDay} onRate={onRate as WeekRate} ratedBy={ratedBy} times={times} onTime={onTime} onEdit={onEdit} corner={corner} />}
+          ? <DayPanel plan={plan} day={0} heading={null} timerLabel={over ? "Shared plan" : "Today"} autoStart={!over} onRate={onRate} ratedBy={ratedBy} times={times} onTime={onTime} onEdit={onEdit} />
+          : <WeekView plan={plan} today={today} ended={over} day={day ?? openDay(plan, today)} onDay={onDay} onRate={onRate as WeekRate} ratedBy={ratedBy} times={times} onTime={onTime} onEdit={onEdit} />}
       </div>
     </FixedLabelRoot>
   );
