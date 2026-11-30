@@ -10,6 +10,15 @@ const THEORY_SECTIONS = ["chords", "triads", "scales", "caged", "arpeggios", "im
  */
 const SOUND_CACHE = [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }];
 
+/**
+ * No other site may show a page of ours inside a frame (a hidden frame is how a click is stolen), and we frame none of
+ * our own. `frame-ancestors` is the rule browsers follow today; `X-Frame-Options` is the same rule for old ones.
+ */
+const NO_FRAMING = [
+  { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+  { key: "X-Frame-Options", value: "DENY" },
+];
+
 const nextConfig: NextConfig = {
   // The e2e test server (playwright.config.ts) builds into its own folder: Next allows one dev server per build folder.
   distDir: process.env.NEXT_DIST_DIR || ".next",
@@ -21,6 +30,7 @@ const nextConfig: NextConfig = {
   env: { NEXT_PUBLIC_ACCOUNTS: process.env.DATABASE_URL?.trim() ? "on" : "off" },
   async headers() {
     return [
+      { source: "/:path*", headers: NO_FRAMING },
       { source: "/instruments/:path*", headers: SOUND_CACHE },
       { source: "/models/:path*", headers: SOUND_CACHE },
     ];
