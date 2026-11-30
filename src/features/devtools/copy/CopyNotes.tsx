@@ -6,7 +6,8 @@ import { usePathname } from "next/navigation";
 import Icon from "@/components/Icon";
 import { contextLines, copyNotesMarkdown, noteHref, outdatedCount, repinCopyNotes, squeeze, type CopyNote, type NoteContext } from "../model/copyNotes";
 import { COMMIT_UNKNOWN, useCommitState, useCopyNotes, useLinkedNote, useRoute, useShownSections, writeCopyNotes as write } from "./store";
-import { devUi } from "../gate";
+import { useAccount } from "@/features/account/useAccount";
+import { notesUi } from "../gate";
 import { NoteBar } from "./NoteBar";
 import { TextNoteMarks, pathOf, placesOf } from "./TextNoteMarks";
 import { contextOf, sourcesOf } from "./context";
@@ -44,14 +45,23 @@ const BTN = "inline-flex cursor-pointer items-center gap-1.5 rounded-lg border b
 const PRIMARY = "inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-amber-400/70 bg-amber-500/20 px-3 py-1 text-xs font-semibold text-amber-50 hover:bg-amber-500/30";
 
 /**
- * Dev only. A button at the bottom right opens the notes bar, the same on every page: every note's count (and, where the
+ * The Notes button, for whoever may use it (`notesUi`): everyone in development, and in production a signed-in account
+ * with the `dev` or `content` permission, the same check as /api/dev/notes. A visitor with no session asks the server nothing.
+ */
+export default function CopyNotes() {
+  const { account, loaded } = useAccount();
+  return notesUi(account, loaded) ? <NotesBar /> : null;
+}
+
+/**
+ * A button at the bottom right opens the notes bar, the same on every page: every note's count (and, where the
  * page shows example sections, how many are on changed ones), HEAD, note a text, re-pin all to HEAD, clear all, copy all;
  * "N on this page" opens a modal with this page's notes. On the page, each text note marks its text (`TextNoteMarks`). Opening the bar turns on
  * note mode ("Note a text" toggles it): hover outlines the block under the pointer (`blockOf`: a text block, list or box that holds text itself),
  * a click (which does nothing else then) opens a box for a note on it, keeping its text and its place in the page. The A key
  * (outside a text box) toggles note mode too. The pencils on /admin/content/library sections add to the same notes. All pages' notes are on /admin/content/notes.
  */
-export default function CopyNotes() {
+function NotesBar() {
   const pathname = usePathname();
   // the path and the hash: on a page that moves by its hash (/admin/content/stories) each place keeps its own notes
   const path = useRoute() || pathname;
@@ -116,7 +126,6 @@ export default function CopyNotes() {
 
   // A (no modifier, not while typing) turns note mode on and off, the "Note a text" button from the keyboard; S opens and closes the notes
   useEffect(() => {
-    if (!devUi()) return;
     const key = (e: KeyboardEvent) => {
       const k = e.key.toLowerCase();
       if ((k !== "a" && k !== "s") || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
@@ -142,7 +151,7 @@ export default function CopyNotes() {
   // a link to one of this page's notes: open the notes modal, where it is marked, and bring its text into view, once (the
   // text may render late, so look again until it is there); section notes are scrolled to by /admin/content/library
   useEffect(() => {
-    if (!devUi() || !linked || scrolled.current === linked) return;
+    if (!linked || scrolled.current === linked) return;
     const note = notes.find((n) => n.id === linked && onHere(n));
     if (!note) return;
     setOpen(true);
@@ -159,8 +168,6 @@ export default function CopyNotes() {
     find();
     return () => clearInterval(timer);
   }, [notes, path, pathname, linked]); // eslint-disable-line react-hooks/exhaustive-deps -- onHere is made of path and pathname
-
-  if (!devUi()) return null;
 
   const save = () => {
     const note = draft.trim();

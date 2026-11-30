@@ -6,7 +6,6 @@ import NoControlFocus from "@/components/NoControlFocus";
 import NoSpaceScroll from "@/components/NoSpaceScroll";
 import SoundPreload from "@/components/SoundPreload";
 import CopyNotes from "@/features/devtools/copy/CopyNotes";
-import { devUi } from "@/features/devtools/gate";
 import Bubble from "@/features/messages/ui/Bubble";
 import QuickRecord from "@/features/recorder/QuickRecord";
 import Spotlight from "@/features/search/Spotlight";
@@ -173,7 +172,8 @@ export default function RootLayout({
         <SaveNotice />
         <Toasts />
         <LoginGuard />
-        {devUi() && <CopyNotes />}
+        {/* the Notes button: in development, and in production for accounts with dev or content (it checks) */}
+        <CopyNotes />
         {/* counting is held to the visitor's answer (lib/analyticsChoice.ts); in the EU they are asked first */}
         <AnalyticsAsk />
         <SiteAnalytics />
