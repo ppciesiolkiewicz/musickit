@@ -70,6 +70,7 @@
     "@vercel/blob": "^2.8.1",
     "drizzle-orm": "^0.45.4",
     "js-aruco2": "^2.0.0",
+    "mediabunny": "^1.66.5",
     "next": "^16.4.6",
     "postgres": "^4.1.0",
     "posthog-js": "^1.440.0",

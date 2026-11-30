@@ -68,7 +68,9 @@ and what its own controls (`ui/CvControls.tsx`, kept under `musickit.neckCv`; `m
 
 Live, only what can be known is drawn: the notes heard, named through Labels; no shapes, fingers or coming notes. Unless the page gives `clock` with `notes` (the recorder does, from its kit: the click's grid while recording to it, else the tool's beat, in seconds): while `clock` reads a time, the camera is drawn as a take is, with the notes at their times on their strings and frets (Pick pulse, Chord shapes, Coming next, Fingers), and the notes heard are dropped. This runs while a take records, so the player sees each note land on the neck in time with the riff; when `clock` reads null (the tool and the click stopped) the notes heard come back.
 
-How it reads: `ui/NeckCvView.tsx` draws; `client/cv.ts` loads OpenCV.js (the
+How it reads: `ui/NeckCvView.tsx` runs it on the wall clock, each animation frame, and `client/cvPaint.ts` (`createCvPaint`) holds the
+reading and drawing of one frame at a time given to it (read, hear the notes passed, draw), so a processed take draws the same
+thing on the video's time (below); `client/cv.ts` loads OpenCV.js (the
 `@techstark/opencv-js` build, from jsDelivr on first use, about 10 MB) and does the image work; `model/cvFrets.ts` is the maths.
 
 - **Markers**: OpenCV's ArUco detector on the frame at full size after a 5 px median blur, which wipes the strings off the
@@ -104,6 +106,14 @@ How it reads: `ui/NeckCvView.tsx` draws; `client/cv.ts` loads OpenCV.js (the
   model (both run in the drawing loop, so a slow read slows the drawing too).
 - About 55 to 70 ms a frame at 1280 × 720, so it reads about 15 frames a second; the wires are eased between reads and kept
   half a second once the markers are gone.
+
+## A take processed
+
+`client/cvProcess.ts` `openCvFrames({ markers, covers, cv, keyOf, notes })` gives the recorder's **Process**
+(`contentVideos/client/process.ts`) the OpenCV reader's drawing for one frame of a take at a time, at the frame's video time:
+every frame is drawn, and the neck (OpenCV, and the hand model when a tick wants it) is read `READS_PER_SECOND` (15) times a
+second of video, easing between reads as live. It uses a Hand Landmarker of its own (`newHands`), timed on the take, so the
+shared one's wall-clock timestamps never run backwards. It draws and never encodes: the frames and the file are the page's.
 
 ## OpenCV lite
 
@@ -217,8 +227,10 @@ Settings are kept in this browser under `musickit.neckFx`, shared by both pages.
 | `model/cvLite.ts` | Pure. OpenCV lite: what a read says (found, markers, none) and how the dot holds still. |
 | `client/cvLite.worker.ts` | Worker. OpenCV lite's reads: the OpenCV reader on frames sent from the page. |
 | `ui/CvLiteView.tsx` | React. OpenCV lite over the camera: the dot and the covers' numbers. |
-| `client/hands.ts` | Browser. MediaPipe's Hand Landmarker, loaded once for both readers. |
-| `ui/NeckCvView.tsx` | React. The OpenCV reader's canvas over a video: wires, numbers, strings, notes under fingers, Neck fire, Pick pulse; on a take, Chord shapes, Coming next and Fingers. |
+| `client/hands.ts` | Browser. MediaPipe's Hand Landmarker, loaded once for both readers; `newHands` makes one of its own for Process. |
+| `client/cvPaint.ts` | Browser. `createCvPaint`: the OpenCV reader's read and drawing of one frame, on a time given to it; shared by `NeckCvView` and Process. |
+| `client/cvProcess.ts` | Browser. `openCvFrames`: the drawing for a take processed frame by frame, on the video's time. |
+| `ui/NeckCvView.tsx` | React. The OpenCV reader's canvas over a video, through `createCvPaint` each animation frame: wires, numbers, strings, notes under fingers, Neck fire, Pick pulse; on a take, Chord shapes, Coming next and Fingers. |
 | `ui/CvControls.tsx` | React. Fret numbers, Strings, Notes under fingers, Neck fire and its Strength, Pick pulse, Chord shapes, Fingers, Coming next, Labels and What OpenCV sees; `useCv` keeps them. |
 | `client/listen.ts` | Browser. Picks and their notes from a stream's sound, and how loud it is. |
 | `ui/NeckView.tsx` | React. The canvas over a video: reads markers and hands each new frame, draws every animation frame. |

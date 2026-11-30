@@ -14,3 +14,12 @@ export function loadHands(): Promise<HandLandmarker> {
   hands.catch(() => { hands = null; });
   return hands;
 }
+
+/** A Hand Landmarker of its own, for reading a take off screen (a processed take): its timestamps are the take's time, which
+ * would run backwards against the shared one's wall-clock times. Closed by the caller. */
+export function newHands(): Promise<HandLandmarker> {
+  return import("@mediapipe/tasks-vision").then(async ({ FilesetResolver, HandLandmarker }) =>
+    HandLandmarker.createFromOptions(await FilesetResolver.forVisionTasks(WASM), {
+      baseOptions: { modelAssetPath: HAND_MODEL }, runningMode: "VIDEO", numHands: 2,
+    }));
+}

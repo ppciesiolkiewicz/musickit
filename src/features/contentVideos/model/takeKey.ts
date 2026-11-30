@@ -28,6 +28,8 @@ export interface KeptTake {
   overlay: Overlay | null;
   /** Export with overlay: the take with what was drawn over it burned in */
   burned: Burned | null;
+  /** Process: the take with the OpenCV reader's effects drawn into every frame (not the tool); the take's own file is kept */
+  processed?: Burned | null;
   /** recorded to the click: seconds into the take where beat 1 fell, the tempo and the expected bars */
   click?: { downbeat: number; bpm: number; bars: number };
   log?: TakeLog;
@@ -60,6 +62,8 @@ export function readKeptTake(raw: unknown): KeptTake | null {
     overlay: r.overlay && typeof r.overlay === "object" ? (r.overlay as Overlay) : null,
     burned: readBurned(r.burned ?? r.withOverlay),
   };
+  const processed = readBurned(r.processed);
+  if (processed) take.processed = processed;
   if (typeof r.videoId === "string") take.videoId = r.videoId;
   const click = (r.click && typeof r.click === "object" ? r.click : r) as Record<string, unknown>;
   if (typeof click.downbeat === "number" && typeof click.bpm === "number" && typeof click.bars === "number") {

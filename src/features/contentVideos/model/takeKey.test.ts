@@ -36,3 +36,11 @@ test("readKeptTake: a new record keeps its parts; no blob or no record is null",
   assert.equal(readKeptTake(null), null);
   assert.equal(readKeptTake({ id: "x" }), null);
 });
+
+test("readKeptTake: a processed video is kept with the take; a broken one is dropped", () => {
+  const blob = new Blob(["x"]);
+  const t = readKeptTake({ id: "tool:a", blob, type: "video/webm", seconds: 3, processed: { blob, type: "video/mp4", width: 1920, height: 1080, seconds: 3 } });
+  assert.equal(t?.processed?.type, "video/mp4");
+  assert.equal(t?.processed?.width, 1920);
+  assert.equal(readKeptTake({ id: "tool:a", blob, processed: { type: "video/mp4" } })?.processed, undefined);
+});

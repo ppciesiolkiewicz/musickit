@@ -12,3 +12,5 @@ export { default as LayoutControls } from "./ui/LayoutControls";
 export { layoutOf } from "./model/layouts";
 export { fretAt, gridOf, parsePlaced, placeByHand, type Grid, type NeckRead, type Placed, type Pt } from "./model/grid";
 export type { FxSettings } from "./model/fx";
+export { openCvFrames, READS_PER_SECOND, type CvFrames } from "./client/cvProcess";
+export type { CvSettings } from "./model/cvFx";

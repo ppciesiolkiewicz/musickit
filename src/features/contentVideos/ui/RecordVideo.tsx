@@ -18,6 +18,7 @@ import { saveContentVideo } from "../client/api";
 import { startFaceCam, type FaceCam } from "../client/faceCam";
 import { FACE_CORNERS, FACE_SIZES, readFaceLook, type FaceLook } from "../model/faceCircle";
 import { burnOverlay, canBurn, noChange, type Burned } from "../client/burn";
+import { canProcess, processTake } from "../client/process";
 import { startClick } from "../client/click";
 import { deleteKeptTake, getKeptTake, saveKeptTake, type KeptTake, type NeckRead, type TakeLog } from "../client/takes";
 import { ToolOverVideo, useDrawTool } from "./OverlayVideo";
@@ -195,6 +196,11 @@ export default function RecordVideo({ target, videos, children, drawn, tempo, ol
   const stopExport = useRef<AbortController | null>(null);
   // read after hydration: the server has no browser to ask
   const burnable = useSyncExternalStore(noChange, canBurn, () => false);
+  // Process: the take with the OpenCV effects drawn into every frame, made off screen (share done, 0 to 1, while it runs)
+  const [processing, setProcessing] = useState<number | null>(null);
+  const stopProcess = useRef<AbortController | null>(null);
+  const processable = useSyncExternalStore(noChange, canProcess, () => false);
+  const busy = exporting !== null || processing !== null;
   const draw = useDrawTool();
   // the tool's beat as it tells it (`useToolClock`), and the take's samples of it
   const beat = useRef<number | null>(null);
@@ -483,7 +489,7 @@ export default function RecordVideo({ target, videos, children, drawn, tempo, ol
   /** Play the take once and record it with the tool and the neck effects over it burned in. */
   const exportTake = async () => {
     const box = takeBox.current;
-    if (!take || !takeVideo || !box || exporting !== null || sending || take.saved) return;
+    if (!take || !takeVideo || !box || busy || sending || take.saved) return;
     setProblem("");
     const ctrl = new AbortController();
     stopExport.current = ctrl;
@@ -508,9 +514,38 @@ export default function RecordVideo({ target, videos, children, drawn, tempo, ol
     void mark(take.at, { burned: null, videoId: undefined, fileUp: false }).catch((e: unknown) => setProblem(`The browser didn't store the take: ${message(e)}.`));
   };
 
+  /** Make the processed video: the take read and drawn frame by frame with the OpenCV effects ticked, in place of the last one. */
+  const runProcess = async () => {
+    if (!take || busy || sending || take.saved) return;
+    setProblem("");
+    const ctrl = new AbortController();
+    stopProcess.current = ctrl;
+    setProcessing(0);
+    let processed: Burned;
+    try {
+      processed = await processTake(take, { markers: fx.markers, covers: layoutOf(fx.layout).covers, cv: cvFx, keyOf: kit?.key, notes }, { onProgress: setProcessing, signal: ctrl.signal });
+    } catch (e) {
+      setProblem(ctrl.signal.aborted ? message(e) : `The take wasn't processed: ${message(e)}`);
+      return;
+    } finally {
+      stopProcess.current = null;
+      setProcessing(null);
+    }
+    // a new file for players: an exported take and an upload started before are not reused
+    await mark(take.at, { processed, burned: null, videoId: undefined, fileUp: false }).catch((e: unknown) => setProblem(`The browser didn't store the processed video: ${message(e)}.`));
+  };
+  const processedUrl = useObjectUrl(take?.processed?.blob ?? null);
+  const downloadProcessed = () => {
+    if (!take?.processed || !processedUrl) return;
+    const a = document.createElement("a");
+    a.href = processedUrl;
+    a.download = videoFileName(`${title.trim() || toolName(tool)} processed`, take.processed.type);
+    a.click();
+  };
+
   /** Upload the take: its video id is given and stored first, so a retry reuses it. */
   const save = async () => {
-    if (!take || sending || nothingTicked || exporting !== null) return;
+    if (!take || sending || nothingTicked || busy) return;
     if (!take.width || !take.height) { setProblem("The take's picture size couldn't be read. Record the take again."); return; }
     setProblem("");
     setSending(true);
@@ -520,8 +555,9 @@ export default function RecordVideo({ target, videos, children, drawn, tempo, ol
       if (!take.videoId) {
         try { await mark(at, { videoId }); } catch (e) { setProblem(`The browser didn't store this take, so it wasn't uploaded: ${message(e)}. Press Save for players again.`); return; }
       }
-      // the exported take has the tool in its picture: it is saved with no overlay, so the tool isn't drawn twice
-      const file = take.burned ?? take;
+      // the exported take has the tool in its picture: it is saved with no overlay, so the tool isn't drawn twice. A processed
+      // take has only the neck effects in it: it is saved with the overlay, as the take would be
+      const file = take.burned ?? take.processed ?? take;
       const out = await saveContentVideo({
         id: videoId, blob: file.blob, type: file.type, title: title.trim() || toolName(tool), note, seconds: take.seconds, width: file.width, height: file.height,
         madeFor: own && block ? block.id : `tool:${tool}`,
@@ -680,11 +716,11 @@ export default function RecordVideo({ target, videos, children, drawn, tempo, ol
       <div className="flex flex-wrap items-center gap-2">
         {phase === "off" && <button type="button" onClick={() => void startCamera()} className={btn}>Start camera</button>}
         {phase === "starting" && <span className="text-slate-400">Starting the camera…</span>}
-        {phase === "ready" && <button type="button" onClick={() => void record()} disabled={sending || exporting !== null} className={rec}><span className="size-2 rounded-full bg-white" />{take ? "Record again" : "Record"} <kbd className="rounded bg-rose-900/80 px-1 text-xs font-normal">R</kbd></button>}
+        {phase === "ready" && <button type="button" onClick={() => void record()} disabled={sending || busy} className={rec}><span className="size-2 rounded-full bg-white" />{take ? "Record again" : "Record"} <kbd className="rounded bg-rose-900/80 px-1 text-xs font-normal">R</kbd></button>}
         {phase === "recording" && <button type="button" onClick={() => recorder.current?.stop()} className={rec}><span className="size-2 bg-white" />Stop <kbd className="rounded bg-rose-900/80 px-1 text-xs font-normal">R</kbd></button>}
         {phase === "recording" && <span className="font-mono tabular-nums text-rose-300">{clockTime(seconds)}</span>}
         {phase === "ready" && <button type="button" onClick={() => { stopCamera(); setPhase("off"); }} className={btn}>Close camera</button>}
-        {previous && phase !== "recording" && <button type="button" onClick={undo} disabled={sending || exporting !== null} className={btn} title={`Recorded ${new Date(previous.at).toLocaleTimeString()}, ${clockTime(previous.seconds)}`}>Back to the previous take</button>}
+        {previous && phase !== "recording" && <button type="button" onClick={undo} disabled={sending || busy} className={btn} title={`Recorded ${new Date(previous.at).toLocaleTimeString()}, ${clockTime(previous.seconds)}`}>Back to the previous take</button>}
       </div>
       {phase === "ready" && take && !take.saved && !previous && <p className="text-xs text-slate-500">A new recording replaces the take below.</p>}
       {problem && <p role="alert" className="text-rose-400">{problem}</p>}
@@ -716,7 +752,7 @@ export default function RecordVideo({ target, videos, children, drawn, tempo, ol
             <span role="status" className={`text-xs ${inBrowser === "failed" ? "text-rose-400" : "text-slate-400"}`}>{inBrowser === "saved" ? "Saved in this browser" : inBrowser === "saving" ? "Saving…" : "Not saved"}</span>
             {inBrowser === "failed" && <button type="button" onClick={() => void keep(take)} className={btn}>Save</button>}
             <button type="button" onClick={download} className={btn}>Save file</button>
-            <button type="button" onClick={() => void remove()} disabled={sending || exporting !== null} className={`${btn} hover:bg-rose-900/60 hover:text-rose-200`}>Delete take</button>
+            <button type="button" onClick={() => void remove()} disabled={sending || busy} className={`${btn} hover:bg-rose-900/60 hover:text-rose-200`}>Delete take</button>
           </div>
           {/* framed like the camera above, so the tool sits where it sat there */}
           <div ref={takeBox} className="relative isolate aspect-video w-full max-w-3xl overflow-hidden rounded bg-black [container-type:size]">
@@ -730,6 +766,33 @@ export default function RecordVideo({ target, videos, children, drawn, tempo, ol
           </div>
           <FrameRate video={takeVideo} name="Video" />
           <p className="text-xs text-slate-400">{take.burned ? "Exported with overlay: players see this take with the tool and the effects in the picture." : overlayWords(take, drawn, bpm)}</p>
+          {!take.saved && (
+            <div className="flex max-w-3xl flex-col gap-2 rounded-lg border border-slate-800 p-3">
+              <h3 className="text-xs font-medium uppercase tracking-wide text-slate-500">Neck effects in the video</h3>
+              <CvControls cv={cvFx} set={setCvFx} hasKey={!!kit?.key} />
+              <div className="flex flex-wrap items-center gap-2">
+                {processing !== null ? (
+                  <>
+                    <span className="font-mono text-xs tabular-nums text-sky-300">Processing… {Math.round(processing * 100)}%</span>
+                    <button type="button" onClick={() => stopProcess.current?.abort()} className={btn}>Stop</button>
+                  </>
+                ) : processable ? (
+                  <button type="button" onClick={() => void runProcess()} disabled={sending || busy} className={btn}>{take.processed ? "Process again" : "Process"}</button>
+                ) : <span className="text-xs text-slate-500">This browser can&apos;t process a take. Use Chrome.</span>}
+              </div>
+              <p className="text-xs text-slate-500">Process reads the neck in every frame of the take and makes a second video with the effects ticked here drawn in. The take stays as recorded. It can take about as long as the take, and keeps going if you switch tabs.</p>
+            </div>
+          )}
+          {take.processed && processedUrl && (
+            <div className="flex max-w-3xl flex-col gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="mr-auto font-semibold text-slate-100">Processed video</h3>
+                <button type="button" onClick={downloadProcessed} className={btn}>Save file</button>
+              </div>
+              <video key={processedUrl} src={processedUrl} controls playsInline className="aspect-video w-full rounded bg-black object-contain" />
+              {!take.burned && <p className="text-xs text-slate-400">Save for players sends the processed video. The tool is drawn over it as it would be over the take.</p>}
+            </div>
+          )}
           {!take.saved && (
             <div className="flex flex-wrap items-center gap-2">
               {exporting !== null ? (
@@ -782,7 +845,7 @@ export default function RecordVideo({ target, videos, children, drawn, tempo, ol
           {!take.saved && own && block && <p className="text-xs text-slate-400">This replaces the video this block had for this tool, if it had one. The old video is kept.</p>}
           {nothingTicked && !take.saved && <p className="text-xs text-amber-200">Tick at least one level, or press All levels.</p>}
           <div className="flex flex-wrap items-center gap-2">
-            {!take.saved && <button type="button" onClick={() => void save()} disabled={sending || nothingTicked || exporting !== null} className={btn}>{sending ? "Uploading…" : take.fileUp ? "Save for players again" : "Save for players"}</button>}
+            {!take.saved && <button type="button" onClick={() => void save()} disabled={sending || nothingTicked || busy} className={btn}>{sending ? "Uploading…" : take.fileUp ? "Save for players again" : "Save for players"}</button>}
             {done && <p role="status" className="text-slate-200">{done}</p>}
             {take.saved && <Link href={`/admin/content/videos#${encodeURIComponent(tool)}`} className="text-sky-400 hover:underline">Back to Tools videos</Link>}
           </div>
@@ -794,6 +857,13 @@ export default function RecordVideo({ target, videos, children, drawn, tempo, ol
       )}
     </div>
   );
+}
+
+/** An address for `blob` while it is shown, let go of when it changes or the page closes. */
+function useObjectUrl(blob: Blob | null): string {
+  const url = useMemo(() => (blob ? URL.createObjectURL(blob) : ""), [blob]);
+  useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
+  return url;
 }
 
 /** What the take panel says about the tool over the video. */

@@ -61,6 +61,20 @@ The only page that loads the camera and a tool. `?tool=<key>&steps=<step,…>` (
 
 The take plays back framed like the camera (16:9, cover), with the tool drawn over it at its clock where the look puts it (`ToolOverVideo`, through the page's `OverlayDrawProvider`) and, with Read the neck on, the neck effects. **Export with overlay** (below) burns what is over it into a new file; **Save for players** then uploads that file with no `overlay` (the tool is in the picture, so it isn't drawn twice), and **Use the take without overlay** goes back to the plain take and its overlay.
 
+## Process
+
+`client/process.ts` `processTake(take, look)`: under the take, **Neck effects in the video** holds the OpenCV reader's ticks
+(`CvControls`, the same settings as Read the neck (OpenCV)) and **Process**, whichever reader is ticked. It decodes the take
+frame by frame (Mediabunny's `Conversion` over WebCodecs), draws `neckFx`'s `openCvFrames` over each frame on the frame's
+video time, and encodes an MP4 (H.264, AAC when the browser encodes it) the take's size and frame rate, with its sound. No
+screen capture and no animation frames: it keeps going in a background tab, and the effects can't drift from the picture.
+`Processing… n%` and **Stop** (nothing kept) while it runs; Chrome only (`canProcess`), else the button is a line saying so.
+The result is kept with the take in IndexedDB (`processed`) and shown under it as **Processed video** with its own **Save
+file**; **Process again** replaces it, and deleting the take or a new recording drops it. A new processed video drops an
+exported one (`burned`) and the upload id. **Save for players** sends the exported file when there is one (no overlay), else
+the processed video, else the take; the processed video is saved with the overlay, as the take would be, since only the
+neck effects are in its picture.
+
 ## Export with overlay
 
 `client/burn.ts` `burnOverlay(box, video, seconds)`: the take is played once from its start, in real time, and the box holding it (the video and everything drawn over it) is recorded with Chrome's Element Capture (`getDisplayMedia` with `preferCurrentTab`, then `track.restrictTo(RestrictionTarget.fromElement(box))`; Region Capture's `cropTo` where that is missing) plus the take's own sound (`video.captureStream()`). The file is the box's size on screen in device pixels. The video's controls are hidden while it plays, and NeckView's status line too (`bare`). The browser asks which tab to share: it must be this one, and the tab stays in front until the take ends (a hidden tab stops drawing). **Stop export** or Stop sharing ends it with nothing kept. `canBurn()` says whether the browser can (Chrome 104+, Element Capture 132+); without it the button isn't offered. Used by the recorder (`ui/RecordVideo.tsx`, on the record page and the riff maker), which keeps the exported file with the take in IndexedDB (`burned`; an old riff take's `withOverlay` is read as it), and Save file and Save for players use it. The box needs `isolate` (a stacking context) for Element Capture.
@@ -125,6 +139,7 @@ An exercise opened on `/admin/content/library` (its row, `LibraryItem` → `Exam
 | `client/faceCam.ts` | Browser. `startFaceCam`: the guitar camera and the face circle on one canvas, and its track for the take (Face camera, above). |
 | `client/click.ts` | Browser. `startClick`: the click on the AudioContext clock, to the speakers only. |
 | `client/burn.ts` | Browser. `burnOverlay` and `canBurn`: Export with overlay (above). |
+| `client/process.ts` | Browser. `processTake` and `canProcess`: Process (above), with Mediabunny. |
 | `client/takes.ts` | Browser. Takes kept in this browser (IndexedDB `musickit-dev-riff-takes`, store `takes`, where the riff maker's old Take panel kept its takes): `saveKeptTake`, `getKeptTake(key, oldKey?)`, `deleteKeptTake`. |
 | `client/api.ts` | The browser side: `listContentVideos`, `editContentVideo`, `retickContentVideo`, `deleteContentVideo` (never throw: `{ ok, value }` or `{ ok: false, error }`), `saveContentVideo` (the file with `upload()` from `@vercel/blob/client`, then the row; never throws; `fileUp` when the file is up and only the row is missing; a 409 counts as saved when `GET /api/content-videos` lists the id), `lookUpVideos`, `contentVideoFileUrl`, `UPLOADED_NOT_SAVED`. Every fetch has a timeout except the file transfer itself (up to 1 GB). |
 
