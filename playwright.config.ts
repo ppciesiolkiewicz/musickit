@@ -73,7 +73,9 @@ const fakeStripe = {
 
 export default defineConfig({
   testDir: STRIPE ? "e2e/stripe" : "e2e",
-  testIgnore: STRIPE ? [] : ["stripe/**"],
+  testIgnore: STRIPE ? [] : ["stripe/**", "_probe/**"],
+  // compiles the routes the specs open before any test, so no test meets a page mid-compile (e2e/helpers/warm-up.ts)
+  globalSetup: STRIPE ? undefined : "./e2e/helpers/warm-up.ts",
   // the sandbox tests wait on Stripe's pages and events
   timeout: STRIPE ? 180_000 : 60_000,
   fullyParallel: !STRIPE,
@@ -85,6 +87,8 @@ export default defineConfig({
   use: {
     baseURL,
     trace: "retain-on-failure",
+    // E2E_VIDEO=1 records every test; otherwise only failures keep a video (a spec can ask for more)
+    video: process.env.E2E_VIDEO === "1" ? "on" : "retain-on-failure",
   },
   projects: STRIPE
     ? // one browser: every sandbox run makes customers and subscriptions in Stripe
