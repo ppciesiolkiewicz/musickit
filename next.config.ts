@@ -23,7 +23,11 @@ const nextConfig: NextConfig = {
   // The e2e test server (playwright.config.ts) builds into its own folder: Next allows one dev server per build folder.
   distDir: process.env.NEXT_DIST_DIR || ".next",
   // Next's upgrade reminder stops `next dev` on start; that would fail every e2e run, so the test server turns it off.
-  ...(process.env.E2E === "1" ? { experimental: { agentUpgrade: false } } : {}),
+  // It also keeps every page it has built: by default `next dev` drops a page unused for 25 s and keeps only 2, and a
+  // page rebuilt while a test has it open reloads or fails to hydrate under the test (e2e/helpers/warm-up.ts).
+  ...(process.env.E2E === "1"
+    ? { experimental: { agentUpgrade: false }, onDemandEntries: { maxInactiveAge: 60 * 60 * 1000, pagesBufferLength: 100 } }
+    : {}),
   // The dev indicator's default corner, bottom left, is where the chat bubble sits.
   devIndicators: { position: "top-left" },
   // Accounts need the database. The pages' own code can't read DATABASE_URL, so it gets this instead (see accountsOpen()).

@@ -21,6 +21,20 @@ if (!/@(127\.0\.0\.1|localhost):/.test(DATABASE_URL)) throw new Error("e2e needs
 //   STRIPE_SECRET_KEY=sk_test_…            (or rk_test_…; a live key is refused)
 //   STRIPE_EARLY_COUPON=…                  (optional)
 const STRIPE = process.env.E2E_STRIPE === "1";
+// `npm run e2e:video`: every test recorded at full size with its clicks shown, and the videos
+// gathered into a player at e2e/recordings/index.html that captions each step (e2e/helpers/recordings-reporter.ts).
+const VIDEO = process.env.E2E_VIDEO === "1";
+const video = (size: { width: number; height: number }) =>
+  VIDEO
+    ? ({
+        mode: "on",
+        size,
+        // clicks and typing marked on the page; the steps are captioned by the player, beside the video
+        show: { actions: { position: "top-right", duration: 900, fontSize: 18 } },
+      } as const)
+    : ("retain-on-failure" as const);
+const DESKTOP = { width: 1280, height: 720 };
+const PHONE = { width: 390, height: 844 };
 const local = existsSync(".env.e2e.local") ? (parseEnv(readFileSync(".env.e2e.local", "utf8")) as Record<string, string>) : {};
 const sandboxKey = local.STRIPE_SECRET_KEY ?? "";
 if (sandboxKey && !/^(sk|rk)_test_/.test(sandboxKey)) throw new Error("e2e takes only a Stripe test key (sk_test_ or rk_test_) in .env.e2e.local");
@@ -83,21 +97,23 @@ export default defineConfig({
   workers: STRIPE ? 1 : undefined,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  reporter: [["list"], ["html", { open: "never", outputFolder: STRIPE ? "playwright-report-stripe" : "playwright-report" }]],
+  reporter: [
+    ["list"],
+    ["html", { open: "never", outputFolder: STRIPE ? "playwright-report-stripe" : "playwright-report" }],
+    ...(VIDEO ? [["./e2e/helpers/recordings-reporter.ts"] as ["./e2e/helpers/recordings-reporter.ts"]] : []),
+  ],
   use: {
     baseURL,
     trace: "retain-on-failure",
-    // E2E_VIDEO=1 records every test; otherwise only failures keep a video (a spec can ask for more)
-    video: process.env.E2E_VIDEO === "1" ? "on" : "retain-on-failure",
   },
   projects: STRIPE
     ? // one browser: every sandbox run makes customers and subscriptions in Stripe
-      [{ name: "desktop", use: { ...devices["Desktop Chrome"] } }]
+      [{ name: "desktop", use: { ...devices["Desktop Chrome"], video: video(DESKTOP) } }]
     : [
-        { name: "desktop", use: { ...devices["Desktop Chrome"] } },
+        { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: DESKTOP, video: video(DESKTOP) } },
         {
           name: "phone",
-          use: { ...devices["Desktop Chrome"], viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
+          use: { ...devices["Desktop Chrome"], viewport: PHONE, isMobile: true, hasTouch: true, video: video(PHONE) },
         },
       ],
   webServer: STRIPE ? [fakeStripe, appServer] : appServer,
