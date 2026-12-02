@@ -50,7 +50,7 @@ function validRange(r: unknown): r is Range {
 }
 
 /** Sorted, with overlapping and touching ranges made one. */
-function merge(ranges: Range[]): Range[] {
+export function mergeRanges(ranges: Range[]): Range[] {
   const sorted = [...ranges].sort((a, b) => toMinutes(a.from) - toMinutes(b.from));
   const out: Range[] = [];
   for (const r of sorted) {
@@ -77,7 +77,7 @@ export function cleanAvailability(raw: unknown): Availability | null {
   for (const d of WEEKDAYS) {
     const day = w[d];
     if (!Array.isArray(day) || day.length > LIMITS.rangesPerDay || !day.every(validRange)) return null;
-    weekly[d] = merge(day);
+    weekly[d] = mergeRanges(day);
   }
   if (!Array.isArray(r.extra) || r.extra.length > LIMITS.extra) return null;
   const extra: DatedRange[] = [];

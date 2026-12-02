@@ -201,6 +201,39 @@ test("two saves at once: one saves, the other is gone, and the hours hold one ch
   assert.ok(oneOf.includes(JSON.stringify(page?.availability)));
 });
 
+test("a change that stops fitting after the token is spent: a dead link that says nothing was saved and to copy a new prompt", async () => {
+  const { AI_WORDS } = await import("../model/words");
+  const { h, teacher } = await setup();
+  const { account: tess } = await teacher("tess@example.com");
+  // the teacher's own save lands between the check and the spend: 199 extra dates, so two more are past LIMITS.extra
+  const full = { ...HOURS, extra: Array.from({ length: 199 }, (_, i) => ({ date: new Date(Date.UTC(2027, 0, 1) + i * 86_400_000).toISOString().slice(0, 10), from: "09:00", to: "10:00" })) };
+  const fill = async () => {
+    const p = (await h.repo.pageOf(tess.id))!;
+    await h.repo.updateAvailability(tess.id, { availability: full, prevAvailability: null, aiChange: null, aiChangedAt: null, updatedAt: NOW });
+    return p;
+  };
+  const takeToken = h.auth.repo.takeToken.bind(h.auth.repo);
+  const racing: BookingHttpDeps = { ...h, auth: { ...h.auth, repo: { ...h.auth.repo, takeToken: async (...a: Parameters<typeof takeToken>) => { const r = await takeToken(...a); await fill(); return r; } } } };
+  const { token } = await newAiLink(h, tess, NOW);
+  const r = await saveByToken(racing, token, TWO_WEDS, NOW);
+  assert.equal(r.ok, false);
+  assert.equal(!r.ok && r.code, "spent");
+  assert.deepEqual((await hoursOf(h, tess.id))?.extra.length, 199, "nothing saved");
+  assert.equal(await readByToken(h, token, NOW), null, "the link is dead");
+
+  // the route: 410, gone, and the message says so
+  const { token: t2 } = await newAiLink(h, tess, NOW);
+  await h.repo.updateAvailability(tess.id, { availability: HOURS, prevAvailability: null, aiChange: null, aiChangedAt: null, updatedAt: NOW });
+  const res = await aiPostRoute(racing, new Request(`http://localhost:3000/api/booking/ai/${t2}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(TWO_WEDS) }), t2);
+  assert.equal(res.status, 410);
+  const body = (await res.json()) as { message: string; code: string };
+  assert.equal(body.code, "gone");
+  assert.ok(body.message.endsWith(AI_WORDS.spent("").trimStart()), body.message);
+  assert.match(body.message, /nothing was saved/i);
+  assert.match(body.message, /Copy prompt/);
+  assert.doesNotMatch(body.message, /send it again/i);
+});
+
 test("savePasted takes the fenced JSON an agent prints, and Undo after either path puts the hours back", async () => {
   const { h, teacher } = await setup();
   const { account: tess } = await teacher("tess@example.com");

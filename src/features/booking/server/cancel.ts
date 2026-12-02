@@ -37,6 +37,11 @@ export type CancelError = "not-found" | "cancelled" | "started";
  * query is made), gets `not-found`: the id alone is never trusted. Sets the state, who, when and the line (trimmed, at
  * most `PAGE_LIMITS.cancelLine`; anything but text is none). A booking paid through attunr without a purchase owes a refund
  * (`refundOwedAt`); one made from a purchase owes none, its lesson goes back to the package.
+ *
+ * A `held` booking (a Pay here lesson while the student pays, or a hold that ran out) is `not-found`: a person can't
+ * cancel it, since a payment may be landing on it. Only the system releases a hold (`releaseHold`, `confirmPaid`). And
+ * should a payment land between the read and the write anyway, the moved row is read again: a single lesson found paid
+ * with no refund owed gets one through `markRefundOwed`, one conditional write.
  */
 export async function cancelBooking(
   d: BookingDeps,
@@ -48,16 +53,22 @@ export async function cancelBooking(
   if (typeof bookingId !== "string" || !(d.validId ?? isUuid)(bookingId)) return { ok: false, error: "not-found" };
   const row = await d.repo.booking(bookingId);
   const who = row && (row.teacherId === by.id ? "teacher" : row.studentId === by.id ? "student" : null);
-  if (!row || !who) return { ok: false, error: "not-found" };
+  if (!row || !who || row.state === "held") return { ok: false, error: "not-found" };
   if (row.state === "cancelled") return { ok: false, error: "cancelled" };
   if (row.startsAt <= now) return { ok: false, error: "started" };
   const text = typeof line === "string" ? line.trim().slice(0, PAGE_LIMITS.cancelLine).trim() : "";
-  const refundOwed = row.paidAt !== null && row.purchaseId === null;
+  let refundOwed = row.paidAt !== null && row.purchaseId === null;
   const patch: Partial<BookingRow> = {
     state: "cancelled", cancelledAt: now, cancelledBy: who, cancelLine: text || null,
     ...(refundOwed && !row.refundOwedAt ? { refundOwedAt: now } : {}),
   };
   // one conditional write: the loser of two cancels at once changes nothing and owes nothing
   if (!(await d.repo.cancelIfLive(row.id, patch))) return { ok: false, error: "cancelled" };
-  return { ok: true, booking: await viewOf(d, { ...row, ...patch } as BookingRow, now), refundOwed };
+  let after = (await d.repo.booking(row.id)) ?? ({ ...row, ...patch } as BookingRow);
+  // a payment that landed between the read and the write: the money is owed back, once
+  if (!refundOwed && after.purchaseId === null && after.paidAt && !after.refundOwedAt && (await d.repo.markRefundOwed(row.id, now))) {
+    after = { ...after, refundOwedAt: now };
+    refundOwed = true;
+  }
+  return { ok: true, booking: await viewOf(d, after, now), refundOwed };
 }

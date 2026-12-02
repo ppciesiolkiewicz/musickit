@@ -80,6 +80,12 @@ export function memoryBookingRepo(): BookingRepo {
       bookings.set(id, { ...b, ...patch, id });
       return true;
     },
+    async markRefundOwed(id, at) {
+      const b = bookings.get(id);
+      if (!b || b.state !== "cancelled" || b.purchaseId !== null || !b.paidAt || b.refundOwedAt) return false;
+      bookings.set(id, { ...b, refundOwedAt: at });
+      return true;
+    },
     async bookIfHeld(id, patch, gapMinutes, now) {
       const b = bookings.get(id);
       if (!b || b.state !== "held") return "not-held";
@@ -148,6 +154,14 @@ export function memoryBookingRepo(): BookingRepo {
     },
     async usedLessons(purchaseId, now) {
       return [...bookings.values()].filter((b) => b.purchaseId === purchaseId && live(b, now)).length;
+    },
+    async deleteBookerIfUnused(userId, own, deleteUser) {
+      const used = [...bookings.values()].some((b) => b.studentId === userId && b.id !== own.bookingId)
+        || [...purchases.values()].some((p) => p.studentId === userId && p.id !== own.purchaseId);
+      if (used) return false;
+      // no await before the delete: nothing can book in between, as under the drizzle twin's lock
+      await deleteUser(userId);
+      return true;
     },
     async paidRows() {
       return {

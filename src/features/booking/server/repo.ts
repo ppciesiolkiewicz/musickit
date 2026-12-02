@@ -136,6 +136,12 @@ export interface BookingRepo {
    */
   cancelIfLive(id: string, patch: Partial<BookingRow>): Promise<boolean>;
   /**
+   * Sets `refundOwedAt` only where the row is a cancelled single lesson (`purchaseId` null) with `paidAt` set and no
+   * `refundOwedAt` yet, in one conditional UPDATE, and answers whether it wrote: a payment that landed between a cancel's
+   * read and its write is owed back once.
+   */
+  markRefundOwed(id: string, at: Date): Promise<boolean>;
+  /**
    * A paid hold becomes booked: inside one transaction holding the teacher's lock (as `insertBooking`), and only where
    * the row is still `held`. "taken" when another booked or live-held row overlaps [startsAt - gap, endsAt + gap) (the
    * hold ended and the time went to someone else); "not-held" when the row is gone or no longer held (booked or
@@ -169,6 +175,14 @@ export interface BookingRepo {
   purchasesOf(input: { teacherId?: string; studentId?: string }): Promise<PurchaseRow[]>;
   /** A purchase's booked and live-held bookings. */
   usedLessons(purchaseId: string, now: Date): Promise<number>;
+  /**
+   * Takes back an account a booking made, only when no booking or purchase but `own` (the rows that booking itself
+   * wrote) names it as the student, as one step: a second request that found the account and booked with it meanwhile
+   * keeps it. Postgres locks the user row first, so an insert naming it either commits before the check (and is seen) or
+   * fails on its foreign key after the delete; the memory twin checks and calls `deleteUser` in one synchronous block.
+   * Answers whether the account was deleted.
+   */
+  deleteBookerIfUnused(userId: string, own: { bookingId: string | null; purchaseId: string | null }, deleteUser: (id: string) => Promise<void>): Promise<boolean>;
   /** Every row with `paidAt`, newest first. */
   paidRows(): Promise<{ bookings: BookingRow[]; purchases: PurchaseRow[] }>;
 }

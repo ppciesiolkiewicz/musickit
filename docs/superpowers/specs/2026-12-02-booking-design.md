@@ -92,9 +92,9 @@ attunr subscription.
 - **Packages**: an offer can be a package instead of a single lesson. The teacher gives it a name, says what is
   included (the length of a lesson and how many lessons), a short description, one price for the lot, and how it is
   paid, the same two ways. Example: "Starter pack", 5 lessons of 45 minutes. See "Packages" below.
-- **Pay here is limited for now.** Only the owner's own accounts can turn it on: an account whose email's name part
-  is, or starts with followed by `+`, a name listed in the environment (`BOOKING_PAY_HERE_NAMES`, so no address is
-  written in the code). Keep the rule in one function (`canTakePayment(account)`), and off whenever `STRIPE_ENABLED`
+- **Pay here is limited for now.** Only the owner's own accounts can turn it on: an account whose email is a full
+  address listed in the environment (`BOOKING_PAY_HERE_EMAILS`, so no address is written in the code), or is one once a
+  `+tag` is taken off its part before the "@". Keep the rule in one function (`canTakePayment(account)`), and off whenever `STRIPE_ENABLED`
   is not true. Every other teacher sees the Pay here choice disabled with a line under it that paid booking is not
   open yet and a link to Contact (`FEEDBACK_HREF`). The server refuses it too. Pay the teacher works for every teacher.
 
@@ -111,7 +111,7 @@ Stored as one JSON config per teacher, edited as a draft on the page and saved w
   step: 30,          // minutes between slot starts
   notice: 12,        // hours: the soonest a slot can be booked from now
   horizon: 60,       // days ahead a slot can be booked
-  gap: 0             // minutes kept free after a lesson
+  gap: 0             // minutes kept free before and after a lesson
 }
 ```
 
@@ -261,7 +261,8 @@ when there are none. A paid booking shows a link to Stripe's receipt when there 
 ## Cancelling
 
 - The teacher or the student can cancel a booking any time before it starts. **(my call: no cut-off.)** It is
-  cancelled at once and the time is free again.
+  cancelled at once and the time is free again. A Pay here lesson still being paid for (held) can't be cancelled by
+  either: only the system releases a hold (see "Decided while building").
 - Emails: to the student, to the teacher, and to the admin address. For a paid booking the student's says a full
   refund will be made, with no date promised, and the admin's says a refund is owed.
 
@@ -337,7 +338,7 @@ The DB schema diagram page should be offered for an update when the tables land.
 
 What the code does, where it differs from or adds to the text above.
 
-- Paid booking is opened by `BOOKING_PAY_HERE_NAMES` (and `STRIPE_ENABLED`), checked by `canTakePayment`; no address is in the code.
+- Paid booking is opened by `BOOKING_PAY_HERE_EMAILS`, full addresses (and `STRIPE_ENABLED`), checked by `canTakePayment`: the account's email equals a listed address, or does once a `+tag` is taken off its part before the "@", so the name part alone on another domain opens nothing; no address is in the code. (Until the final review it matched the name part alone.)
 - The booker's own list is My bookings, a link in the profile menu for every signed-in account.
 - A signed-out booking's answer never says whether the email already had an account.
 - A signed-out booking is limited to 10 per teacher per hour, 3 upcoming per address with one teacher and 5 made per address in a day over every teacher; there is no per-IP limit, since an in-memory one does nothing on serverless.
@@ -350,3 +351,11 @@ What the code does, where it differs from or adds to the text above.
 - A payment that arrives for a booking that can no longer be booked is recorded on it and a refund is owed.
 - The hold is 31 minutes, one more than Stripe's shortest Checkout life.
 - Pay here was not exercised against Stripe: it is tested over a stand-in `StripePort` only.
+- A held booking (a Pay here lesson while the student pays, or a hold that ran out) can't be cancelled by the teacher or the student: `cancelBooking` answers `not-found` and neither list draws Cancel on it. A payment may be landing on it; only the system releases a hold. And should a payment land between a cancel's read and its write anyway, the cancelled row found paid with no refund owed gets one, in a conditional write. (Until the final review a person could cancel a held row, and a payment confirmed at the same moment was left with no refund owed.)
+- The gap between lessons is kept on both sides of a lesson already booked, in the slots offered as in the insert, so every time offered can be booked.
+- Booking again with the same teacher while signed in first releases the account's own earlier unpaid hold with that teacher (through the same release as Stripe's back link, which ends the Checkout and leaves a hold paid meanwhile alone), so the browser's Back from Stripe doesn't leave the student's own hold in the way. Signed out it doesn't: a typed email proves nothing, and releasing on it would let anyone end someone else's payment.
+- Pay here Checkout takes cards only (`payment_method_types: ["card"]`): a delayed method would complete the session unpaid and might pay days after the hold.
+- A Pay here price is 0 (free) or at least 50 cents, Stripe's least in Australian dollars; the offer form says so by the price.
+- A lesson booked from a package shows which lesson of the package it is and no price; the package's price and how it is paid show once, on the package (the packages lists and the buying confirmation).
+- An account a signed-out booking made is taken back on a refusal only when no other booking or purchase names it, so a second request for the same new email that booked with it meanwhile keeps it.
+- Weekly hours and extra hours on the same date that touch or overlap are one range, so a lesson can run across the join.

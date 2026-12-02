@@ -250,6 +250,37 @@ test("two bookings of one start at once: one booked, one slot-taken, and the los
   assert.deepEqual(await book(d, guest(lesson.id, WED(), "cy@example.com"), null, NOW), { ok: false, error: "slot-taken" });
 });
 
+test("two signed-out bookings for one new email: A makes the account, B books with it, A's slot is taken: the account stays with B's lesson", async () => {
+  const { d, store, repo, lesson, person } = await setup();
+  // someone else holds WED(0), so A's insert will be taken
+  const bo = await person("bo@example.com");
+  assert.ok((await book(d, { handle: "tess-guitar", offerId: lesson.id, start: WED() }, bo, NOW)).ok);
+  // A's insert waits until B, which finds the account A just made, has booked WED(2)
+  let b: Awaited<ReturnType<typeof book>> | null = null;
+  const racing = {
+    ...repo,
+    insertBooking: async (...args: Parameters<typeof repo.insertBooking>) => {
+      if (!b) b = await book(d, guest(lesson.id, WED(2), "nina@example.com"), null, NOW);
+      return repo.insertBooking(...args);
+    },
+  };
+  const a = await book({ ...d, repo: racing }, guest(lesson.id, WED(), "nina@example.com"), null, NOW);
+  assert.deepEqual(a, { ok: false, error: "slot-taken" });
+  assert.ok(b && (b as { ok: boolean }).ok, "B booked");
+  const account = await store.repo.userByEmail("nina@example.com");
+  assert.ok(account, "the account A made stays: B's lesson names it");
+  const mine = await repo.bookingsOfStudent(account.id);
+  assert.deepEqual(mine.map((r) => [r.state, r.startsAt.toISOString()]), [["booked", WED(2)]]);
+});
+
+test("an account the booking made with no other booking or purchase is still taken back", async () => {
+  const { d, store, lesson, person } = await setup();
+  const bo = await person("bo@example.com");
+  assert.ok((await book(d, { handle: "tess-guitar", offerId: lesson.id, start: WED() }, bo, NOW)).ok);
+  assert.deepEqual(await book(d, guest(lesson.id, WED(), "nina@example.com"), null, NOW), { ok: false, error: "slot-taken" });
+  assert.equal(await store.repo.userByEmail("nina@example.com"), null);
+});
+
 test("slotsOf: the free starts, a booked one gone, with nothing about who booked it", async () => {
   const { d, lesson } = await setup();
   const before = await slotsOf(d, "tess-guitar", lesson.id, null, NOW);
@@ -260,6 +291,19 @@ test("slotsOf: the free starts, a booked one gone, with nothing about who booked
   assert.ok(after.ok);
   assert.ok(!after.starts.includes(WED()));
   assert.deepEqual(Object.keys(after).sort(), ["ok", "starts"]);
+});
+
+test("no-lessons: a purchase id that is not a uuid, before any query", async () => {
+  const { d, repo, lesson, person } = await setup();
+  const sam = await person("sam@example.com");
+  let asked = 0;
+  const spy = { ...repo, purchase: async (id: string) => (asked++, repo.purchase(id)) };
+  for (const purchaseId of ["x", "p1", "123e4567-e89b-12d3-a456-42661417400", "1; drop table bookings"]) {
+    assert.deepEqual(await book({ ...d, repo: spy }, { handle: "tess-guitar", offerId: lesson.id, start: WED(), purchaseId }, sam, NOW), { ok: false, error: "no-lessons" }, purchaseId);
+  }
+  assert.equal(asked, 0);
+  assert.deepEqual(await book({ ...d, repo: spy }, { handle: "tess-guitar", offerId: lesson.id, start: WED(), purchaseId: "123e4567-e89b-12d3-a456-426614174000" }, sam, NOW), { ok: false, error: "no-lessons" });
+  assert.equal(asked, 1, "a uuid is looked up");
 });
 
 test("no-lessons: a purchase id signed out, or one that isn't there", async () => {

@@ -9,7 +9,7 @@ import { cleanOffer } from "../model/page";
 import { book, myBookings, publicPage, slotsOf } from "./book";
 import { cancelBooking, teacherBookings } from "./cancel";
 import { bookedStudentEmail, bookedTeacherEmail, cancelledEmail } from "./mail";
-import { heldPackages, lessonsLeft, livePurchase } from "./packages";
+import { heldPackages, lessonsLeft, livePurchase, viewOf } from "./packages";
 import { confirmPaid, markRefunded, paidList, releaseHold, startLessonCheckout, type PayDeps, type SessionInput, type StripePort, type StripeSession } from "./pay";
 import type { OfferRow, PageRow, PurchaseRow } from "./repo";
 import { memoryBookingRepo } from "./repo.memory";
@@ -23,7 +23,7 @@ const WED = (i = 0, w = 0) => new Date(Date.parse("2026-12-09T04:00:00.000Z") + 
 const later = (minutes: number) => new Date(NOW.getTime() + minutes * MIN);
 const plan = (id: string, role: "teacher" | "student"): Plan => ({ id, name: id, role, monthCents: 0, yearCents: 0, trialDays: 0, students: role === "teacher" ? 5 : null, extraStudents: 0, autoplansPerMonth: 0, batch: false, enabled: true, sort: 1 });
 const HOURS: Availability = { ...defaultAvailability("Australia/Sydney"), weekly: { ...defaultAvailability("x").weekly, wed: [{ from: "15:00", to: "19:00" }] }, notice: 12, horizon: 60, step: 30, gap: 0 };
-const ENV = { STRIPE_ENABLED: "true", BOOKING_PAY_HERE_NAMES: "tess", BOOKING_ADMIN_EMAIL: "admin@example.com", NODE_ENV: "test" };
+const ENV = { STRIPE_ENABLED: "true", BOOKING_PAY_HERE_EMAILS: "tess@example.com", BOOKING_ADMIN_EMAIL: "admin@example.com", NODE_ENV: "test" };
 
 function fakeStripe() {
   const sessions = new Map<string, StripeSession & { expired: boolean }>();
@@ -310,15 +310,17 @@ test("a package paid after its hold lapsed and the time was taken: payment kept 
   assert.deepEqual((await paidList(t.d)).map((x) => [x.kind, x.refund]), [["purchase", "owed"]]);
 });
 
-test("a package whose held first lesson was cancelled before the money came: late-refund, closed, refund owed", async () => {
+test("a package whose held first lesson was cancelled by the system before the money came: late-refund, closed, refund owed", async () => {
   const t = await setup();
   const h = await heldPack(t);
-  assert.ok((await cancelBooking(t.d, t.sam, h.bookingId, "", later(2))).ok);
+  // a person can't cancel a held lesson; only the system releases it
+  assert.deepEqual(await cancelBooking(t.d, t.sam, h.bookingId, "", later(2)), { ok: false, error: "not-found" });
+  assert.ok(await t.repo.cancelIfLive(h.bookingId, { state: "cancelled", cancelledAt: later(2), cancelledBy: "system" }));
   t.stripe.pay(h.sessionId);
   assert.equal((await confirmPaid(t.d, h.sessionId, later(3))).result, "late-refund");
   const p = (await t.repo.purchase(h.purchaseId))!;
   assert.deepEqual({ state: p.state, owed: p.refundOwedAt, paid: p.paidAt }, { state: "closed", owed: later(3), paid: later(3) });
-  assert.equal((await t.repo.booking(h.bookingId))?.cancelledBy, "student");
+  assert.equal((await t.repo.booking(h.bookingId))?.cancelledBy, "system");
 });
 
 test("releaseHold on a package frees the time and closes the held purchase", async () => {
@@ -328,10 +330,10 @@ test("releaseHold on a package frees the time and closes the held purchase", asy
   assert.equal((await t.repo.booking(h.bookingId))?.state, "cancelled");
   assert.equal((await t.repo.purchase(h.purchaseId))?.state, "closed");
 
-  // the first lesson cancelled while paying, then the session ends: the purchase is closed too
+  // the first lesson cancelled by the system while paying, then the session ends: the purchase is closed too
   const u = await setup();
   const k = await heldPack(u);
-  assert.ok((await cancelBooking(u.d, u.sam, k.bookingId, "", later(1))).ok);
+  assert.ok(await u.repo.cancelIfLive(k.bookingId, { state: "cancelled", cancelledAt: later(1), cancelledBy: "system" }));
   await releaseHold(u.d, k.sessionId, later(2));
   assert.equal((await u.repo.purchase(k.purchaseId))?.state, "closed");
 });
@@ -343,11 +345,11 @@ test("the lists: lesson numbers by start among live bookings, the teacher's held
   assert.ok(early.ok && early.state === "booked");
   const theirs = await teacherBookings(t.d, t.tess, NOW);
   assert.deepEqual(theirs.upcoming.map((b) => [b.start, b.package?.lesson, b.package?.of]), [[WED(1), 1, 5], [WED(4), 2, 5]]);
-  assert.deepEqual(theirs.packages, [{ studentName: "sam", studentEmail: "sam@example.com", name: "Starter pack", left: 3, of: 5 }]);
+  assert.deepEqual(theirs.packages, [{ studentName: "sam", studentEmail: "sam@example.com", name: "Starter pack", left: 3, of: 5, priceCents: 20000, pay: "teacher" }]);
   assert.deepEqual(await heldPackages(t.d, t.tess, NOW), theirs.packages);
   const mine = await myBookings(t.d, t.sam, NOW);
   assert.deepEqual(mine.upcoming.map((b) => b.package?.lesson), [1, 2]);
-  assert.deepEqual(mine.packages, [{ teacherName: "tess", handle: "tess-guitar", name: "Starter pack", left: 3, of: 5 }]);
+  assert.deepEqual(mine.packages, [{ teacherName: "tess", handle: "tess-guitar", name: "Starter pack", left: 3, of: 5, priceCents: 20000, pay: "teacher" }]);
   assert.ok((await cancelBooking(t.d, t.sam, early.booking.id, "", NOW)).ok);
   const after = await teacherBookings(t.d, t.tess, NOW);
   assert.deepEqual(after.upcoming.map((b) => b.package?.lesson), [1]);
@@ -390,8 +392,10 @@ test("cancelling a lesson of a closed or held package says nothing about it goin
 
   const u = await setup();
   const h = await heldPack(u);
-  const held = await cancelBooking(u.d, u.sam, h.bookingId, "", later(1));
-  assert.ok(held.ok);
-  assert.equal(held.booking.package?.active, false);
-  assert.doesNotMatch(cancelledEmail(held.booking, "student", "sam@example.com", "Australia/Sydney", {}, { line: "", base: BASE }).text, /package/i);
+  // a person can't cancel a held lesson; the system's release of it says nothing about the package
+  assert.deepEqual(await cancelBooking(u.d, u.sam, h.bookingId, "", later(1)), { ok: false, error: "not-found" });
+  assert.ok(await u.repo.cancelIfLive(h.bookingId, { state: "cancelled", cancelledAt: later(1), cancelledBy: "system" }));
+  const held = await viewOf(u.d, (await u.repo.booking(h.bookingId))!, later(1));
+  assert.equal(held.package?.active, false);
+  assert.doesNotMatch(cancelledEmail(held, "student", "sam@example.com", "Australia/Sydney", {}, { line: "", base: BASE }).text, /package/i);
 });

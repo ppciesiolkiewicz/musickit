@@ -1,24 +1,29 @@
-import { type Availability, type Range, type Weekday, weekdayOf, zonedToUtc, localDate } from "./availability";
+import { type Availability, type Range, type Weekday, mergeRanges, weekdayOf, zonedToUtc, localDate } from "./availability";
 
 export type Busy = { start: Date; end: Date };
 
 const MIN = 60_000;
 const minutes = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
 
-/** The hours open on a date: the weekly ones and the extra ones, or none when the date is in an off span. */
+/**
+ * The hours open on a date: the weekly ones and the extra ones, sorted, with touching and overlapping ranges made one
+ * (weekly 15:00 to 16:00 and an extra 16:00 to 17:00 are 15:00 to 17:00), or none when the date is in an off span.
+ */
 export function hoursOn(av: Availability, date: string): Range[] {
   if (av.off.some((o) => o.from <= date && date <= o.to)) return [];
   const weekly = av.weekly[weekdayOf(date) as Weekday];
   const extra = av.extra.filter((e) => e.date === date).map((e) => ({ from: e.from, to: e.to }));
-  return [...weekly, ...extra].sort((a, b) => minutes(a.from) - minutes(b.from));
+  return mergeRanges([...weekly, ...extra]);
 }
 
 const addDays = (date: string, n: number) => new Date(Date.parse(`${date}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 
 /**
  * Free lesson starts, ascending UTC. A start is on the step from its range's start, ends inside the range, is at
- * least `notice` hours and at most `horizon` days from now, ends before the next lesson starts and begins at least
- * `gap` minutes after an earlier one ends. A local time that does not exist (clocks forward) gives no slot.
+ * least `notice` hours and at most `horizon` days from now, and keeps `gap` minutes clear on both sides of every lesson
+ * already in the way: a start `s` of a lesson of length `l` is refused when `s < end + gap && s + l + gap > start`, the
+ * bounds `insertBooking` uses, so every start offered is one the insert accepts. A local time that does not exist
+ * (clocks forward) gives no slot.
  */
 export function slotsFor(av: Availability, input: { minutes: number; busy: Busy[]; now: Date }): Date[] {
   const { now, busy } = input;
@@ -34,7 +39,7 @@ export function slotsFor(av: Availability, input: { minutes: number; busy: Busy[
         if (!at) continue;
         const s = at.getTime();
         if (s < earliest || s > latest) continue;
-        if (busy.some((b) => s < b.end.getTime() + av.gap * MIN && s + length > b.start.getTime())) continue;
+        if (busy.some((b) => s < b.end.getTime() + av.gap * MIN && s + length + av.gap * MIN > b.start.getTime())) continue;
         starts.add(s);
       }
     }

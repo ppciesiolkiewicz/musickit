@@ -82,13 +82,33 @@ test("a package lesson names its package, and the folded list has the packages s
   const { BOOKINGS_WORDS: W } = await import("../model/words");
   const a = view("a", "2026-12-09T04:00:00.000Z", { offerName: "Starter pack", priceCents: 20000, package: { name: "Starter pack", lesson: 2, of: 5, active: true } });
   const html = unescape(renderToStaticMarkup(
-    <BookingsListView state={{ kind: "ready", upcoming: [a], past: [], cancelled: [], packages: [{ studentName: "Sam Student", studentEmail: "sam@example.com", name: "Starter pack", left: 3, of: 5 }] }}
+    <BookingsListView state={{ kind: "ready", upcoming: [a], past: [], cancelled: [], packages: [{ studentName: "Sam Student", studentEmail: "sam@example.com", name: "Starter pack", left: 3, of: 5, priceCents: 20000, pay: "teacher" }] }}
       zone={SYD} now={new Date("2026-12-02T00:00:00.000Z")} month="2026-12" chosen={null} onMonth={noop} onChoose={noop} onCancel={noop} onRetry={noop} />,
   ));
   assert.ok(html.includes("Starter pack, lesson 2 of 5"));
-  assert.ok(html.includes(W.payTeacherPackage("$200")));
   assert.ok(html.includes(W.packagesHeading(1)));
   assert.ok(html.includes(W.heldPackage("Starter pack", 3, 5)));
+});
+
+test("a lesson of a package has no price line; the package's price and how it is paid show once, on the package", async () => {
+  const { BOOKINGS_WORDS: W } = await import("../model/words");
+  const lesson = (id: string, n: number, start: string) => view(id, start, { offerName: "Starter pack", priceCents: 20000, package: { name: "Starter pack", lesson: n, of: 5, active: true } });
+  const held = (pay: "teacher" | "here") => ({ studentName: "Sam Student", studentEmail: "sam@example.com", name: "Starter pack", left: 3, of: 5, priceCents: 20000, pay });
+  const draw = (pay: "teacher" | "here") => unescape(renderToStaticMarkup(
+    <BookingsListView state={{ kind: "ready", upcoming: [lesson("a", 1, "2026-12-09T04:00:00.000Z"), lesson("b", 2, "2026-12-16T04:00:00.000Z")], past: [], cancelled: [], packages: [held(pay)] }}
+      zone={SYD} now={new Date("2026-12-02T00:00:00.000Z")} month="2026-12" chosen={null} onMonth={noop} onChoose={noop} onCancel={noop} onRetry={noop} />,
+  ));
+  const html = draw("teacher");
+  assert.ok(html.includes("Starter pack, lesson 1 of 5") && html.includes("Starter pack, lesson 2 of 5"));
+  assert.equal(html.split("$200").length - 1, 1, "the price once");
+  assert.ok(html.includes(`${W.packagePrice("$200")} · ${W.payTeacher}`));
+  assert.ok(draw("here").includes(`${W.packagePrice("$200")} · ${W.paidHere}`));
+});
+
+test("a held lesson (being paid for) has no Cancel; a booked one does", () => {
+  const html = list({ kind: "ready", upcoming: [view("h1", "2026-12-09T04:00:00.000Z", { state: "held", pay: "here" }), view("b1", "2026-12-16T04:00:00.000Z")], past: [], cancelled: [] });
+  assert.equal((html.match(/>Cancel</g) ?? []).length, 1);
+  assert.ok(html.indexOf(">Cancel<") > html.indexOf("Wednesday 16 December"));
 });
 
 test("the Cancel question: a lesson of an active package goes back; of a held or closed one says nothing about the package or a refund", async () => {

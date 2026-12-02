@@ -9,7 +9,10 @@ import { BOOKING_LINK_TTL, BOOKINGS_PATH } from "./book";
 import { packNote, toView, viewOf } from "./packages";
 import { adminAddress, bookedStudentEmail, bookedTeacherEmail, latePaymentEmail, paidAdminEmail, paymentProblemEmail, type MailBody } from "./mail";
 import type { BookingRow, PurchaseRow } from "./repo";
+import { isSessionId } from "./release";
 import type { BookingDeps } from "./setup";
+
+export { releaseHold } from "./release";
 
 /**
  * Pay here: a lesson paid through Stripe Checkout on attunr's own Stripe account, as rules over `BookingDeps` and a
@@ -25,6 +28,8 @@ const STRIPE_SHORTEST = 30 * MINUTE;
 /** What `startLessonCheckout` asks Stripe for: a plain one-off Checkout, never Managed Payments. */
 export type SessionInput = {
   mode: "payment";
+  /** Cards only: a delayed method would complete the session unpaid and might pay days after the hold. */
+  payment_method_types: ["card"];
   line_items: { quantity: 1; price_data: { currency: string; unit_amount: number; tax_behavior: "inclusive"; product_data: { name: string } } }[];
   customer_email: string;
   client_reference_id: string;
@@ -53,8 +58,6 @@ type Send = (mail: MailBody, env: Record<string, string | undefined>) => Promise
 /** What `confirmPaid` needs besides the booking deps: Stripe, a mailer and the site's address for the links in the emails. */
 export type PayDeps = BookingDeps & { stripe: StripePort; sendMail: Send; base: string };
 
-/** A Checkout session id as Stripe makes them; anything else is never sent to Stripe. */
-const isSessionId = (id: unknown): id is string => typeof id === "string" && /^cs_[A-Za-z0-9_]{1,250}$/.test(id);
 const https = (url: string | null): string | null => {
   if (!url) return null;
   try {
@@ -90,6 +93,7 @@ export async function startLessonCheckout(
   const amount = purchase?.priceCents ?? row.priceCents;
   const session = await d.stripe.createSession({
     mode: "payment",
+    payment_method_types: ["card"],
     line_items: [{ quantity: 1, price_data: { currency: CURRENCY, unit_amount: amount, tax_behavior: "inclusive", product_data: { name: `${purchase?.name ?? row.name} with ${row.teacherName}` } } }],
     customer_email: row.studentEmail,
     client_reference_id: row.id,
@@ -279,34 +283,6 @@ async function confirmPackage(d: PayDeps, s: StripeSession, row: BookingRow, now
   const again = await d.repo.purchase(p.id);
   const late = first || (!!again?.refundOwedAt && again.state === "closed");
   return { result: late ? "late-refund" : "already", booking: b };
-}
-
-/**
- * Frees the time of a session that was never paid: `checkout.session.expired`, and the student coming back from Stripe
- * without paying. Read from Stripe first: a paid session is left for `confirmPaid`. An open one is ended at Stripe, so it
- * can't be paid after the time is free; then the held booking is cancelled by `system` (only where no one cancelled it).
- */
-export async function releaseHold(d: BookingDeps & { stripe: StripePort }, sessionId: string, now: Date): Promise<void> {
-  if (!isSessionId(sessionId)) return;
-  const s = await d.stripe.session(sessionId);
-  if (!s || s.metadata.kind !== "booking" || !s.metadata.bookingId || s.paid) return;
-  const row = await d.repo.booking(s.metadata.bookingId);
-  if (!row || (row.stripeSessionId !== null && row.stripeSessionId !== s.id)) return;
-  if (row.state !== "held") {
-    // the first lesson of a package was cancelled while paying: the package it would have bought is closed, unpaid
-    if (row.state === "cancelled" && row.purchaseId) await d.repo.movePurchase(row.purchaseId, ["held"], { state: "closed", closedAt: now, holdUntil: null }, true);
-    return;
-  }
-  try {
-    await d.stripe.expire(s.id);
-  } catch {
-    // not open any more: paid meanwhile (left to confirmPaid), or ended already
-    const again = await d.stripe.session(s.id);
-    if (!again || again.paid) return;
-  }
-  await d.repo.cancelIfLive(row.id, { state: "cancelled", cancelledAt: now, cancelledBy: "system" });
-  // a package bought with it is closed: it was never paid, so it has no lessons
-  if (row.purchaseId) await d.repo.movePurchase(row.purchaseId, ["held"], { state: "closed", closedAt: now, holdUntil: null }, true);
 }
 
 /** Records that the admin refunded a paid booking or purchase by hand. False for anyone without the admin permission, an unknown id, or a row never paid. A second mark keeps the first time. */

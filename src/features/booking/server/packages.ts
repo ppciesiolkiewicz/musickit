@@ -51,7 +51,7 @@ export async function liveBuys(d: BookingDeps, teacherId: string, studentId: str
 /** The packages the teacher's students hold (active ones, lessons left 0 included), by student name. */
 export async function heldPackages(d: BookingDeps, teacher: Account, now: Date): Promise<HeldPackage[]> {
   const active = (await d.repo.purchasesOf({ teacherId: teacher.id })).filter((p) => p.state === "active");
-  const out = await Promise.all(active.map(async (p) => ({ studentName: p.studentName, studentEmail: p.studentEmail, name: p.name, left: await lessonsLeft(d, p, now), of: p.lessons })));
+  const out = await Promise.all(active.map(async (p) => ({ studentName: p.studentName, studentEmail: p.studentEmail, name: p.name, left: await lessonsLeft(d, p, now), of: p.lessons, priceCents: p.priceCents, pay: p.pay })));
   return out.sort((a, b) => a.studentName.localeCompare(b.studentName) || a.name.localeCompare(b.name));
 }
 
@@ -64,6 +64,8 @@ export async function myPackages(d: BookingDeps, account: Account, now: Date): P
     name: p.name,
     left: await lessonsLeft(d, p, now),
     of: p.lessons,
+    priceCents: p.priceCents,
+    pay: p.pay,
   })));
 }
 

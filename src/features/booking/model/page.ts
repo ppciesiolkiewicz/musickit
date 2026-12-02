@@ -3,7 +3,7 @@ import { LEVEL_MARKS } from "@/features/students/model/sliders";
 import type { Availability } from "./availability";
 import type { Audience, Offer, PageSettings, Pay } from "./types";
 
-export const PAGE_LIMITS = { bio: 600, chips: 8, chip: 24, offers: 10, name: 60, description: 300, minutesMin: 15, minutesMax: 180, lessonsMax: 50, priceMaxCents: 200_000, note: 500, cancelLine: 300 };
+export const PAGE_LIMITS = { bio: 600, chips: 8, chip: 24, offers: 10, name: 60, description: 300, minutesMin: 15, minutesMax: 180, lessonsMax: 50, priceMaxCents: 200_000, payHereMinCents: 50, note: 500, cancelLine: 300 };
 
 /** Handles that would read as part of the app. */
 export const RESERVED_HANDLES: readonly string[] = ["admin", "api", "book", "booking", "bookings", "login", "account", "attunr", "support", "help", "new", "mine", "open"];
@@ -92,18 +92,35 @@ export function cleanOffer(raw: unknown): Omit<Offer, "id" | "sort"> | null {
   if (typeof priceCents !== "number" || !Number.isInteger(priceCents) || priceCents < 0 || priceCents > PAGE_LIMITS.priceMaxCents) return null;
   if (r.pay !== "here" && r.pay !== "teacher") return null;
   const pay: Pay = r.pay;
+  // Stripe takes no less than 50 cents in Australian dollars: a Pay here price is 0 (free) or at least that
+  if (pay === "here" && priceCents > 0 && priceCents < PAGE_LIMITS.payHereMinCents) return null;
   if (typeof r.once !== "boolean" || typeof r.enabled !== "boolean") return null;
   if (r.kind === "package" && r.once) return null;
   return { kind: r.kind, name, description, minutes, lessons, priceCents, pay, once: r.once, enabled: r.enabled };
 }
 
-/** Whether this account may take payment for lessons through attunr's Stripe: Stripe is on and the part of the email before "@" (or before a "+") is listed in BOOKING_PAY_HERE_NAMES. */
+/** An email lower-cased and trimmed, with a `+tag` taken off the part before the "@". */
+function untagged(email: string): string {
+  const e = email.trim().toLowerCase();
+  const at = e.lastIndexOf("@");
+  if (at <= 0) return e;
+  const local = e.slice(0, at);
+  const plus = local.indexOf("+");
+  return `${plus > 0 ? local.slice(0, plus) : local}${e.slice(at)}`;
+}
+
+/**
+ * Whether this account may take payment for lessons through attunr's Stripe: Stripe is on and the account's email,
+ * lower-cased, is one of the full addresses in `BOOKING_PAY_HERE_EMAILS` (comma-separated), or is one once a `+tag` is
+ * taken off its part before the "@" (`owner+teacher@example.com` for a listed `owner@example.com`; never another domain).
+ * Empty or unset: nobody.
+ */
 export function canTakePayment(account: Pick<Account, "email">, env: Record<string, string | undefined>): boolean {
   if (env.STRIPE_ENABLED !== "true") return false;
-  const names = (env.BOOKING_PAY_HERE_NAMES ?? "").split(",").map((n) => n.trim().toLowerCase()).filter(Boolean);
-  const local = account.email.trim().toLowerCase().split("@")[0] ?? "";
-  if (!local) return false;
-  return names.some((n) => local === n || local.startsWith(`${n}+`));
+  const listed = (env.BOOKING_PAY_HERE_EMAILS ?? "").split(",").map((e) => e.trim().toLowerCase()).filter((e) => e.includes("@"));
+  const email = account.email.trim().toLowerCase();
+  if (!email.includes("@")) return false;
+  return listed.includes(email) || listed.includes(untagged(email));
 }
 
 /** A page can be switched on with a handle, an enabled offer and some hours: weekly, or an extra date today or later. */

@@ -25,30 +25,37 @@ export function isHttps(url: string | null): boolean {
   }
 }
 
-/** How the lesson is paid, or how it ended. */
-function stateLine(b: BookingView): string {
+/** How the lesson is paid, or how it ended. A booked lesson of a package has none: the package's price is on the package. */
+function stateLine(b: BookingView): string | null {
   if (b.state === "cancelled") {
     const by = W.cancelledBy[b.cancelledBy ?? "system"](b.teacherName);
     return b.refund === "owed" ? `${by} · ${W.refundOwed}` : b.refund === "done" ? `${by} · ${W.refunded}` : by;
   }
   if (b.state === "held") return W.waiting;
+  if (b.package) return null;
   if (b.priceCents === 0) return W.free;
   if (b.pay === "here") return b.paid ? W.paidHere : W.waiting;
-  return b.package ? W.payTeacherPackage(b.teacherName, dollars(b.priceCents)) : W.payTeacherLine(b.teacherName, dollars(b.priceCents));
+  return W.payTeacherLine(b.teacherName, dollars(b.priceCents));
 }
 
+/** A package's price and how it is paid, once, on the package: "$200 for the package · You pay Tess directly". */
+const packagePay = (p: MyPackage) => (p.priceCents === 0 ? W.free : `${W.packagePrice(dollars(p.priceCents))} · ${p.pay === "here" ? W.paidHere : W.payTeacher(p.teacherName)}`);
+
 function Row({ b, zone, now, onCancel }: { b: BookingView; zone: string; now?: Date; onCancel?: (b: BookingView) => void }) {
+  const line = stateLine(b);
+  // a held lesson is being paid for: only the system releases it, so no one cancels it here
+  const canCancel = onCancel && b.state === "booked" && (!now || Date.parse(b.start) > now.getTime());
   return (
     <li className="flex flex-col gap-2 border-t border-slate-800 px-3 py-3 first:border-t-0 sm:flex-row sm:items-start sm:gap-3">
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="text-sm font-medium text-slate-100">{longWhen(b.start, zone)}</span>
         <span className="wrap-break-word text-sm text-slate-300">{W.withTeacher(b.offerName, b.teacherName)} · {W.minutes(b.minutes)}</span>
         {b.package && b.package.lesson > 0 && <span className="wrap-break-word text-xs text-slate-300">{W.packageLesson(b.package.name, b.package.lesson, b.package.of)}</span>}
-        <span className="text-xs text-slate-400">{stateLine(b)}</span>
+        {line && <span className="text-xs text-slate-400">{line}</span>}
         {b.note && <span className="whitespace-pre-line wrap-break-word text-xs text-slate-400">{W.yourNote(b.note)}</span>}
         {isHttps(b.receiptUrl) && <a href={b.receiptUrl!} target="_blank" rel="noreferrer" className="w-fit text-xs text-sky-300 underline-offset-2 hover:underline">{W.receipt}</a>}
       </div>
-      {onCancel && b.state !== "cancelled" && (!now || Date.parse(b.start) > now.getTime()) && <Button size="sm" className="self-start" onClick={() => onCancel(b)}>{W.cancel}</Button>}
+      {canCancel && <Button size="sm" className="self-start" onClick={() => onCancel(b)}>{W.cancel}</Button>}
     </li>
   );
 }
@@ -81,6 +88,7 @@ export function MyBookingsView({ state, zone, now, onRetry, onCancel }: { state:
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <span className="wrap-break-word text-sm text-slate-100">{W.withTeacher(p.name, p.teacherName)}</span>
                   <span className="text-xs font-medium text-sky-300">{W.lessonsLeft(p.left, p.of)}</span>
+                  <span className="text-xs text-slate-400">{packagePay(p)}</span>
                 </div>
                 {p.handle && p.left > 0 && <Link href={`/book/${encodeURIComponent(p.handle)}`} className={`${btn} self-start`}>{W.bookFromPackage}</Link>}
               </li>

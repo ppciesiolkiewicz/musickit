@@ -15,23 +15,29 @@ import { longWhen, zoneName } from "./SlotPicker";
 
 export type ListState = { kind: "loading" } | { kind: "failed"; code: string; error: string } | { kind: "ready"; upcoming: BookingView[]; past: BookingView[]; cancelled: BookingView[]; packages?: HeldPackage[] };
 
-/** How the lesson is paid, or how it ended. */
-function stateLine(b: BookingView): string {
+/** How the lesson is paid, or how it ended. A booked lesson of a package has none: the package's price is on the package. */
+function stateLine(b: BookingView): string | null {
   if (b.state === "cancelled") {
     const by = b.cancelledBy === "teacher" ? W.cancelledBy.teacher : b.cancelledBy === "student" ? W.cancelledBy.student(b.studentName) : W.cancelledBy.system;
     return b.refund === "owed" ? `${by} · ${W.refundOwed}` : b.refund === "done" ? `${by} · ${W.refunded}` : by;
   }
   if (b.state === "held") return W.waiting;
+  if (b.package) return null;
   if (b.priceCents === 0) return W.free;
   if (b.pay === "here") return b.paid ? W.paidHere : W.waiting;
-  return b.package ? W.payTeacherPackage(dollars(b.priceCents)) : `${W.payTeacher}, ${dollars(b.priceCents)}`;
+  return `${W.payTeacher}, ${dollars(b.priceCents)}`;
 }
+
+/** A package's price and how it is paid, once, on the package: "$200 for the package · Pay the teacher". */
+const packagePay = (p: HeldPackage) => (p.priceCents === 0 ? W.free : `${W.packagePrice(dollars(p.priceCents))} · ${p.pay === "here" ? W.paidHere : W.payTeacher}`);
 
 /** "Starter pack, lesson 2 of 5", or the package alone for a cancelled lesson. */
 const packageLine = (p: NonNullable<BookingView["package"]>) => (p.lesson > 0 ? W.packageLesson(p.name, p.lesson, p.of) : W.fromPackage(p.name));
 
 function Row({ b, zone, now, onCancel }: { b: BookingView; zone: string; now: Date; onCancel?: (b: BookingView) => void }) {
-  const canCancel = onCancel && b.state !== "cancelled" && Date.parse(b.start) > now.getTime();
+  // a held lesson is being paid for: only the system releases it, so no one cancels it here
+  const canCancel = onCancel && b.state === "booked" && Date.parse(b.start) > now.getTime();
+  const line = stateLine(b);
   return (
     <li className="flex flex-col gap-2 border-t border-slate-800 px-3 py-3 first:border-t-0 sm:flex-row sm:items-start sm:gap-3">
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -39,7 +45,7 @@ function Row({ b, zone, now, onCancel }: { b: BookingView; zone: string; now: Da
         <span className="wrap-break-word text-sm text-slate-300">{W.withStudent(b.studentName, b.studentEmail)}</span>
         <span className="wrap-break-word text-sm text-slate-300">{W.lesson(b.offerName, b.minutes)}</span>
         {b.package && <span className="wrap-break-word text-xs text-slate-300">{packageLine(b.package)}</span>}
-        <span className="text-xs text-slate-400">{stateLine(b)}</span>
+        {line && <span className="text-xs text-slate-400">{line}</span>}
         {b.note && <span className="whitespace-pre-line wrap-break-word text-xs text-slate-400">{W.note(b.note)}</span>}
       </div>
       {canCancel && <Button size="sm" className="self-start" onClick={() => onCancel(b)}>{W.cancel}</Button>}
@@ -100,6 +106,7 @@ export function BookingsListView({ state, zone, now, month, chosen, pageOn = tru
               <li key={`${p.studentEmail}:${p.name}:${i}`} className="flex flex-col gap-0.5 border-t border-slate-800 px-3 py-3 first:border-t-0">
                 <span className="wrap-break-word text-sm text-slate-100">{W.withStudent(p.studentName, p.studentEmail)}</span>
                 <span className="wrap-break-word text-xs text-slate-400">{W.heldPackage(p.name, p.left, p.of)}</span>
+                <span className="text-xs text-slate-400">{packagePay(p)}</span>
               </li>
             ))}
           </ul>

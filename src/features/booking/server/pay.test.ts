@@ -19,7 +19,7 @@ const WED = "2026-12-09T04:00:00.000Z";
 const BASE = "https://attunr.test";
 const plan = (id: string, role: "teacher" | "student"): Plan => ({ id, name: id, role, monthCents: 0, yearCents: 0, trialDays: 0, students: role === "teacher" ? 5 : null, extraStudents: 0, autoplansPerMonth: 0, batch: false, enabled: true, sort: 1 });
 const HOURS: Availability = { ...defaultAvailability("Australia/Sydney"), weekly: { ...defaultAvailability("x").weekly, wed: [{ from: "15:00", to: "19:00" }] }, notice: 12, horizon: 60, step: 30, gap: 0 };
-const OPEN_ENV = { STRIPE_ENABLED: "true", BOOKING_PAY_HERE_NAMES: "tess", BOOKING_ADMIN_EMAIL: "admin@example.com", NODE_ENV: "test" };
+const OPEN_ENV = { STRIPE_ENABLED: "true", BOOKING_PAY_HERE_EMAILS: "tess@example.com", BOOKING_ADMIN_EMAIL: "admin@example.com", NODE_ENV: "test" };
 
 /** A stand-in for Stripe: the sessions made, paid by the test with `pay`. */
 function fakeStripe() {
@@ -96,6 +96,7 @@ test("the Checkout session: one-off payment in AUD, GST included, the booking in
   const row = await repo.booking(bookingId);
   assert.deepEqual(s, {
     mode: "payment",
+    payment_method_types: ["card"],
     line_items: [{ quantity: 1, price_data: { currency: "aud", unit_amount: 5000, tax_behavior: "inclusive", product_data: { name: "One lesson with tess" } } }],
     customer_email: "sam@example.com",
     client_reference_id: bookingId,
@@ -114,7 +115,7 @@ test("a teacher who fails canTakePayment can't start a checkout, even with an ol
   const { d, stripe, sam, paid } = await setup();
   const r = await book(d, { handle: "tess-guitar", offerId: paid.id, start: WED }, sam, NOW);
   assert.ok(r.ok && r.state === "held");
-  for (const env of [{ ...OPEN_ENV, BOOKING_PAY_HERE_NAMES: "" }, { ...OPEN_ENV, STRIPE_ENABLED: "false" }]) {
+  for (const env of [{ ...OPEN_ENV, BOOKING_PAY_HERE_EMAILS: "" }, { ...OPEN_ENV, STRIPE_ENABLED: "false" }]) {
     assert.deepEqual(await startLessonCheckout({ ...d, env }, { bookingId: r.bookingId, purchaseId: null }, BASE, NOW), { error: "gone" });
   }
   assert.equal(stripe.made.length, 0);
@@ -204,18 +205,132 @@ test("paid after the hold ended with the time still free: booked", async () => {
   assert.equal(sent.length, 3);
 });
 
-test("cancelled by the student while paying: never booked; the payment is kept and a refund owed", async () => {
-  const { d, held, stripe, sent, repo, sam } = await setup();
+test("a held lesson can't be cancelled by a person (the student or the teacher): not-found, and the payment still books it", async () => {
+  const { d, held, stripe, sent, repo, sam, tess } = await setup();
   const { bookingId, sessionId } = await held();
-  const c = await cancelBooking(d, sam, bookingId, "", later(2));
-  assert.ok(c.ok);
-  assert.equal(c.refundOwed, false, "nothing paid yet");
+  assert.deepEqual(await cancelBooking(d, sam, bookingId, "", later(2)), { ok: false, error: "not-found" });
+  assert.deepEqual(await cancelBooking(d, tess, bookingId, "", later(2)), { ok: false, error: "not-found" });
+  // a hold that ran out is not-found too
+  assert.deepEqual(await cancelBooking(d, sam, bookingId, "", later(40)), { ok: false, error: "not-found" });
+  assert.equal((await repo.booking(bookingId))?.state, "held");
   stripe.pay(sessionId);
-  const r = await confirmPaid(d, sessionId, later(3));
-  assert.equal(r.result, "late-refund");
+  assert.equal((await confirmPaid(d, sessionId, later(3))).result, "booked");
+  assert.deepEqual(tos(sent), ["admin@example.com", "sam@example.com", "tess@example.com"]);
+});
+
+test("a cancel racing a payment: read held, the payment books it, then the cancel would write: the money is never left with no refund", async () => {
+  const { d, held, stripe, sent, repo, tess } = await setup();
+  const { bookingId, sessionId } = await held();
+  stripe.pay(sessionId);
+  // the cancel reads the row (held, unpaid), then the payment lands before its write
+  let confirmed = false;
+  const racing = {
+    ...repo,
+    cancelIfLive: async (id: string, patch: Parameters<typeof repo.cancelIfLive>[1]) => {
+      if (!confirmed) {
+        confirmed = true;
+        assert.equal((await confirmPaid(d, sessionId, later(3))).result, "booked");
+      }
+      return repo.cancelIfLive(id, patch);
+    },
+  };
+  const c = await cancelBooking({ ...d, repo: racing }, tess, bookingId, "", later(3));
+  // refused before its write, the payment lands now
+  if (!confirmed) assert.equal((await confirmPaid(d, sessionId, later(4))).result, "booked");
   const row = await repo.booking(bookingId);
-  assert.deepEqual({ state: row?.state, by: row?.cancelledBy, owed: row?.refundOwedAt, paid: row?.paidAt, pi: row?.stripePaymentId }, { state: "cancelled", by: "student", owed: later(3), paid: later(3), pi: "pi_123" });
-  assert.deepEqual(tos(sent), ["admin@example.com", "sam@example.com"]);
+  if (c.ok) {
+    // had the cancel gone through, the money is owed back
+    assert.equal(c.refundOwed, true);
+    assert.deepEqual({ state: row?.state, paid: !!row?.paidAt, owed: !!row?.refundOwedAt }, { state: "cancelled", paid: true, owed: true });
+  } else {
+    // the cancel is refused: the lesson stays booked and paid
+    assert.deepEqual(c, { ok: false, error: "not-found" });
+    assert.deepEqual({ state: row?.state, paid: !!row?.paidAt, owed: row?.refundOwedAt }, { state: "booked", paid: true, owed: null });
+  }
+  assert.equal(sent.filter((m) => m.to[0] === "sam@example.com").length, 1);
+});
+
+test("the belt: a cancel that moved a row paid meanwhile owes the refund, once", async () => {
+  const { d, held, stripe, repo, tess } = await setup();
+  const { bookingId, sessionId } = await held();
+  stripe.pay(sessionId);
+  // a stale read that passes the held check (as any read before a payment could), then the payment lands before the write
+  const stale = { ...(await repo.booking(bookingId))!, state: "booked" as const };
+  let confirmed = false;
+  const racing = {
+    ...repo,
+    booking: async (id: string) => (id === bookingId && !confirmed ? { ...stale } : repo.booking(id)),
+    cancelIfLive: async (id: string, patch: Parameters<typeof repo.cancelIfLive>[1]) => {
+      if (!confirmed) {
+        confirmed = true;
+        assert.equal((await confirmPaid(d, sessionId, later(3))).result, "booked");
+      }
+      return repo.cancelIfLive(id, patch);
+    },
+  };
+  const c = await cancelBooking({ ...d, repo: racing }, tess, bookingId, "", later(4));
+  assert.ok(c.ok);
+  assert.equal(c.refundOwed, true);
+  assert.equal(c.booking.refund, "owed");
+  const row = await repo.booking(bookingId);
+  assert.deepEqual({ state: row?.state, paid: !!row?.paidAt, owed: row?.refundOwedAt }, { state: "cancelled", paid: true, owed: later(4) });
+  // the write is conditional: a second time changes nothing
+  assert.equal(await repo.markRefundOwed(bookingId, later(5)), false);
+  assert.deepEqual((await repo.booking(bookingId))?.refundOwedAt, later(4));
+  // a later confirm answers already: the money is on the row with a refund owed
+  assert.equal((await confirmPaid(d, sessionId, later(6))).result, "already");
+});
+
+test("booking again with the same teacher (browser Back from Stripe) releases the account's own earlier hold first", async () => {
+  const { d, held, stripe, repo, sam, paid } = await setup();
+  const first = await held();
+  // the same time again: the earlier hold is released through releaseHold, the new one is held
+  const again = await book(d, { handle: "tess-guitar", offerId: paid.id, start: WED }, sam, later(2));
+  assert.ok(again.ok && again.state === "held", JSON.stringify(again));
+  const old = await repo.booking(first.bookingId);
+  assert.deepEqual({ state: old?.state, by: old?.cancelledBy }, { state: "cancelled", by: "system" });
+  assert.equal(stripe.sessions.get(first.sessionId)?.expired, true, "the old Checkout is ended, so it can't be paid");
+
+  // a once-offer is not `used` by the student's own earlier hold
+  const t = await setup();
+  await t.repo.saveOffer({ ...t.paid, once: true });
+  const h = await t.held();
+  const r = await book(t.d, { handle: "tess-guitar", offerId: t.paid.id, start: "2026-12-09T05:00:00.000Z" }, t.sam, later(2));
+  assert.ok(r.ok && r.state === "held", JSON.stringify(r));
+  assert.equal((await t.repo.booking(h.bookingId))?.state, "cancelled");
+});
+
+test("an earlier hold paid meanwhile is not released by a new booking: the new one is refused", async () => {
+  const { d, held, stripe, repo, sam, paid } = await setup();
+  const first = await held();
+  stripe.pay(first.sessionId);
+  assert.deepEqual(await book(d, { handle: "tess-guitar", offerId: paid.id, start: WED }, sam, later(2)), { ok: false, error: "slot-taken" });
+  assert.equal((await repo.booking(first.bookingId))?.state, "held", "left for confirmPaid");
+  assert.equal((await confirmPaid(d, first.sessionId, later(3))).result, "booked");
+});
+
+test("Stripe not answering while an earlier hold is released: logged, the hold stays, the new booking is refused as usual", async () => {
+  const { d, held, repo, sam, paid } = await setup();
+  const first = await held();
+  const down = { ...d, stripe: { ...d.stripe, session: async () => { throw new Error("stripe down"); } } };
+  const quiet = console.error;
+  const logged: unknown[] = [];
+  console.error = (...a: unknown[]) => void logged.push(a);
+  try {
+    assert.deepEqual(await book(down, { handle: "tess-guitar", offerId: paid.id, start: WED }, sam, later(2)), { ok: false, error: "slot-taken" });
+  } finally {
+    console.error = quiet;
+  }
+  assert.equal(logged.length, 1);
+  assert.equal((await repo.booking(first.bookingId))?.state, "held");
+});
+
+test("a signed-out booking with someone's email never releases their hold", async () => {
+  const { d, held, repo, paid } = await setup();
+  const first = await held();
+  const r = await book(d, { handle: "tess-guitar", offerId: paid.id, start: WED, name: "Mallory", email: "sam@example.com" }, null, later(2));
+  assert.deepEqual(r, { ok: false, error: "slot-taken" });
+  assert.equal((await repo.booking(first.bookingId))?.state, "held");
 });
 
 test("unknown and unpaid sessions book nothing", async () => {

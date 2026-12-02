@@ -192,15 +192,15 @@ test("orderOffers puts the teacher's offers in the order given; another list is 
   assert.deepEqual(await orderOffers(d, account("bo", "teacher"), ids), { ok: false, error: "offer-order" }, "another teacher's offers");
 });
 
-test("saveOffer: pay here is closed outside BOOKING_PAY_HERE_NAMES and open inside it", async () => {
-  const closed = deps({ STRIPE_ENABLED: "true", BOOKING_PAY_HERE_NAMES: "someone" });
+test("saveOffer: pay here is closed outside BOOKING_PAY_HERE_EMAILS and open inside it", async () => {
+  const closed = deps({ STRIPE_ENABLED: "true", BOOKING_PAY_HERE_EMAILS: "someone@example.com" });
   assert.deepEqual(await saveOffer(closed, tess, null, { ...OFFER, pay: "here" }), { ok: false, error: "pay-here-closed" });
-  const open = deps({ STRIPE_ENABLED: "true", BOOKING_PAY_HERE_NAMES: "tess" });
+  const open = deps({ STRIPE_ENABLED: "true", BOOKING_PAY_HERE_EMAILS: "tess@example.com" });
   const r = await saveOffer(open, tess, null, { ...OFFER, pay: "here" });
   assert.ok(r.ok);
   assert.equal(r.setup.canTakePayment, true);
   assert.equal(r.setup.offers[0].pay, "here");
-  assert.deepEqual(await saveOffer(deps({ BOOKING_PAY_HERE_NAMES: "tess" }), tess, null, { ...OFFER, pay: "here" }), { ok: false, error: "pay-here-closed" }, "Stripe off");
+  assert.deepEqual(await saveOffer(deps({ BOOKING_PAY_HERE_EMAILS: "tess@example.com" }), tess, null, { ...OFFER, pay: "here" }), { ok: false, error: "pay-here-closed" }, "Stripe off");
 });
 
 test("saveOffer: a bad offer, the 11th offer, an edit, and an id that is not the teacher's", async () => {

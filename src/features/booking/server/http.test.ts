@@ -6,7 +6,7 @@ import { memoryRepo } from "@/features/account/server/repo.memory";
 import { LOGGED_OUT_WORDS } from "@/features/students/model/words";
 import { defaultAvailability } from "../model/availability";
 import { SETUP_WORDS } from "../model/words";
-import { adminPaidRoute, adminRefundedRoute, availabilityRoute, bookRoute, bookingStripeEvent, checkoutDoneRoute, checkoutLeftRoute, linkOpenRoute, linkPeekRoute, mineRoute, publicPageRoute, slotsRoute, offerDeleteRoute, offerOrderRoute, offerRoute, pageGetRoute, pagePutRoute, photoGetRoute, photoPostRoute, undoRoute, type BookingHttpDeps, type PhotoStore } from "./http";
+import { adminPaidRoute, bookingSessionOf, adminRefundedRoute, availabilityRoute, bookRoute, bookingStripeEvent, checkoutDoneRoute, checkoutLeftRoute, linkOpenRoute, linkPeekRoute, mineRoute, publicPageRoute, slotsRoute, offerDeleteRoute, offerOrderRoute, offerRoute, pageGetRoute, pagePutRoute, photoGetRoute, photoPostRoute, undoRoute, type BookingHttpDeps, type PhotoStore } from "./http";
 import { memoryBookingRepo } from "./repo.memory";
 import type { StripePort, StripeSession } from "./pay";
 import type { Account } from "@/features/account/model";
@@ -22,7 +22,8 @@ async function setup(opts: { photos?: boolean } = {}) {
   const auth: AuthDeps = { repo: store.repo, now: () => T0, token: () => `tok${++n}`, code: () => "100000" };
   const files = new Map<string, Uint8Array>();
   const photos: PhotoStore = { put: async (id, bytes) => void files.set(id, bytes), get: async (id) => (files.has(id) ? { body: new Blob([new Uint8Array(files.get(id)!)]).stream(), type: "image/jpeg" } : null) };
-  const h: BookingHttpDeps = { auth, repo: memoryBookingRepo(), env: { NODE_ENV: "test" }, newId: () => `o${++n}`, photos: opts.photos === false ? null : photos, sendMail: async () => "off" };
+  // the memory account repo's ids are `user-<n>`, not uuids: they stand in for one here
+  const h: BookingHttpDeps = { auth, repo: memoryBookingRepo(), env: { NODE_ENV: "test" }, newId: () => `o${++n}`, validId: (id) => /^user-\d+$/.test(id), photos: opts.photos === false ? null : photos, sendMail: async () => "off" };
   async function user(email: string, role: "student" | "teacher") {
     const made = await store.repo.createUser({ email, name: email.split("@")[0], role: "student" }, T0);
     assert.ok(made);
@@ -179,6 +180,25 @@ test("photo: type, size, magic bytes, then the stored path; GET serves it only f
   assert.equal(pub.headers.get("content-type"), "image/jpeg");
   assert.equal(pub.headers.get("x-content-type-options"), "nosniff");
   assert.equal((await photoGetRoute(h, call("/api/booking/photo/zzz", "GET", null), "zzz")).status, 404);
+});
+
+test("photo: an id that is not a uuid is 404 before any query, with nothing logged", async () => {
+  const { h } = await setup();
+  let asked = 0;
+  const spy = { ...h.repo, pageOf: async (id: string) => (asked++, h.repo.pageOf(id)) };
+  const d: BookingHttpDeps = { ...h, repo: spy, validId: undefined };
+  const errors: unknown[] = [];
+  const quiet = console.error;
+  console.error = (...a: unknown[]) => void errors.push(a);
+  try {
+    for (const id of ["abc", "user-1", "123e4567-e89b-12d3-a456-42661417400"]) assert.equal((await photoGetRoute(d, call(`/api/booking/photo/${id}`, "GET", null), id)).status, 404, id);
+  } finally {
+    console.error = quiet;
+  }
+  assert.equal(asked, 0);
+  assert.deepEqual(errors, []);
+  assert.equal((await photoGetRoute(d, call("/api/booking/photo/x", "GET", null), "123e4567-e89b-12d3-a456-426614174000")).status, 404);
+  assert.equal(asked, 1, "a uuid is looked up");
 });
 
 test("photo: a site with no store answers photo-off", async () => {
@@ -339,7 +359,7 @@ function stripeStub() {
 async function payable() {
   const b = await bookable({ pay: "here" });
   const stripe = stripeStub();
-  b.h.env = { NODE_ENV: "test", STRIPE_ENABLED: "true", BOOKING_PAY_HERE_NAMES: "tess", BOOKING_ADMIN_EMAIL: "admin@example.com" };
+  b.h.env = { NODE_ENV: "test", STRIPE_ENABLED: "true", BOOKING_PAY_HERE_EMAILS: "tess@example.com", BOOKING_ADMIN_EMAIL: "admin@example.com" };
   b.h.stripe = stripe.port;
   b.h.validId = (id) => /^o\d+$/.test(id);
   const teacherId = (await b.h.repo.pageByHandle("tess-guitar"))!.teacherId;
@@ -453,4 +473,21 @@ test("admin: the paid list, and Mark refunded only for an admin, same-origin", a
   assert.equal((await rows())[0].refundedAt, null);
   assert.equal((await mark(admin)).status, 200);
   assert.deepEqual((await rows())[0].refundedAt, T0);
+});
+
+test("the webhook's choice: a lesson's Checkout events go to the booking path, a plan's checkout and everything else to the subscription path", () => {
+  const ev = (type: string, object: unknown) => ({ type, data: { object } });
+  const lesson = { id: "cs_test_lesson", object: "checkout.session", mode: "payment", metadata: { kind: "booking", bookingId: "b1", purchaseId: "" } };
+  for (const type of ["checkout.session.completed", "checkout.session.async_payment_succeeded", "checkout.session.async_payment_failed", "checkout.session.expired"]) {
+    assert.equal(bookingSessionOf(ev(type, lesson)), "cs_test_lesson", type);
+  }
+  // a plan's Checkout: no metadata.kind, a subscription
+  const plan = { id: "cs_test_plan", object: "checkout.session", mode: "subscription", subscription: "sub_1", metadata: {} };
+  assert.equal(bookingSessionOf(ev("checkout.session.completed", plan)), null);
+  assert.equal(bookingSessionOf(ev("checkout.session.completed", { ...plan, metadata: null })), null);
+  assert.equal(bookingSessionOf(ev("checkout.session.completed", { ...plan, metadata: { kind: "plan" } })), null);
+  // other events never take the booking path, whatever their object says
+  assert.equal(bookingSessionOf(ev("customer.subscription.updated", { id: "sub_1", metadata: { kind: "booking" } })), null);
+  assert.equal(bookingSessionOf(ev("invoice.paid", { id: "in_1", metadata: { kind: "booking" } })), null);
+  assert.equal(bookingSessionOf(ev("checkout.session.completed", null)), null);
 });

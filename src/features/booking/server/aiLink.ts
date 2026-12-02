@@ -23,7 +23,11 @@ export const AI_LINK_TTL = AI_LINK_MINUTES * MINUTE;
 const KIND = "availability" as const;
 
 /** `left` (with a bad change by link): the bad changes the link still takes. */
-export type AiSave = { ok: true; changed: string; outside: number } | { ok: false; code: "gone" | "bad-change" | "too-many-tries"; reason: string; left?: number };
+/**
+ * `spent`: the change fitted when checked, the token was spent, and then it no longer fitted the hours as they are (the
+ * teacher saved meanwhile). Nothing is saved and the link is dead: the route answers it as `gone`, with the reason.
+ */
+export type AiSave = { ok: true; changed: string; outside: number } | { ok: false; code: "gone" | "bad-change" | "too-many-tries" | "spent"; reason: string; left?: number };
 
 /** A token from a URL could be one of ours (`newToken`: 43 base64url characters); anything else makes no query. */
 const plausible = (token: unknown): token is string => typeof token === "string" && /^[A-Za-z0-9_-]{20,100}$/.test(token);
@@ -97,7 +101,8 @@ export async function saveByToken(d: BookingDeps, token: unknown, raw: unknown, 
   if (!(await d.auth.repo.takeToken(hash, KIND, now))) return gone();
   // the hours may have changed since the check (the teacher's own save): apply the change to them as they are now
   const now2 = check(raw, await hoursOf(d, teacher.id));
-  if (!now2.ok) return { ok: false, code: "bad-change", reason: now2.reason };
+  // the link is spent: saying "send it again" would point at a dead link
+  if (!now2.ok) return { ok: false, code: "spent", reason: now2.reason };
   return save(d, teacher, now2.ops, now2.next, now);
 }
 

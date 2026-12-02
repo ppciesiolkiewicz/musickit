@@ -166,7 +166,8 @@ export async function photoPostRoute(h: BookingHttpDeps, req: Request): Promise<
 /** GET /api/booking/photo/<teacherId>: the photo of a page that is on, for anyone; of a page that is off, only for its teacher. Anything else is 404. */
 export async function photoGetRoute(h: BookingHttpDeps, req: Request, teacherId: string): Promise<Response> {
   const none = new Response(null, { status: 404 });
-  if (!h.photos || !/^[A-Za-z0-9-]{1,64}$/.test(teacherId)) return none;
+  // a teacher's id is a uuid: anything else is answered as an unknown one, before any query
+  if (!h.photos || typeof teacherId !== "string" || !(h.validId ?? isUuid)(teacherId)) return none;
   try {
     const page = await h.repo.pageOf(teacherId);
     if (!page?.photoUrl) return none;
@@ -295,7 +296,7 @@ export async function bookRoute(h: BookingHttpDeps, req: Request, handle: string
       const row = await h.repo.booking(r.bookingId);
       await h.repo.cancelIfLive(r.bookingId, { state: "cancelled", cancelledAt: now, cancelledBy: "system" });
       if (r.purchaseId) await h.repo.movePurchase(r.purchaseId, ["held"], { state: "closed", closedAt: now, holdUntil: null }, true);
-      if (r.made && row?.studentId) await unmake(h, row.studentId);
+      if (r.made && row?.studentId) await unmake(h, row.studentId, { bookingId: r.bookingId, purchaseId: r.purchaseId });
       return payOpen ? bookFail("checkout-failed", 502, cookies) : bookFail("pay-here-closed", 403, cookies);
     }
 
@@ -457,6 +458,21 @@ export async function checkoutLeftRoute(h: BookingHttpDeps, req: Request): Promi
   }
 }
 
+/** The Checkout events a lesson's session sends: the webhook route hands these to `bookingStripeEvent`. */
+export const BOOKING_EVENTS: ReadonlySet<string> = new Set(["checkout.session.completed", "checkout.session.async_payment_succeeded", "checkout.session.async_payment_failed", "checkout.session.expired"]);
+
+/**
+ * Which way the webhook sends a verified event: the session id when it is a lesson's (one of `BOOKING_EVENTS` and the
+ * session's `metadata.kind` is "booking"), for `bookingStripeEvent`; null for everything else, which goes to the
+ * subscription branches (a plan's `checkout.session.completed` has no `metadata.kind`). Pure, so the choice is tested
+ * without a signature.
+ */
+export function bookingSessionOf(event: { type: string; data: { object: unknown } }): string | null {
+  if (!BOOKING_EVENTS.has(event.type)) return null;
+  const s = event.data.object as { id?: unknown; metadata?: Record<string, string> | null } | null;
+  return s?.metadata?.kind === "booking" && typeof s.id === "string" ? s.id : null;
+}
+
 /**
  * A Stripe webhook event for a lesson (`metadata.kind` is "booking"), after the route checked Stripe's signature:
  * `checkout.session.completed` and `checkout.session.async_payment_succeeded` confirm (`confirmPaid`), and
@@ -609,6 +625,8 @@ export async function aiPostRoute(h: BookingHttpDeps, req: Request, token: strin
     const r = await saveByToken(h, token, text, h.auth.now());
     if (r.ok) return aiAnswer({ message: AI_WORDS.saved(r.changed, r.outside), changed: r.changed, outside: r.outside }, 200);
     if (r.code === "gone") return aiGone();
+    // spent, then the change no longer fitted: a dead link, with why and what to do
+    if (r.code === "spent") return aiAnswer({ message: AI_WORDS.spent(r.reason), code: "gone" }, 410);
     if (r.code === "too-many-tries") return aiAnswer({ message: AI_WORDS.tooManyTries(r.reason, AI_TRIES), code: r.code }, AI_STATUS[r.code]);
     return aiAnswer({ message: AI_WORDS.badChange(r.reason, r.left ?? 0), code: r.code }, AI_STATUS[r.code]);
   } catch (error) {

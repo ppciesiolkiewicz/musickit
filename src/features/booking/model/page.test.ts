@@ -44,6 +44,17 @@ test("cleanPage: a photo is an https address or this site's photo path, nothing 
   }
 });
 
+test("cleanOffer: a Pay here price from 1 to 49 cents is refused (Stripe's least in Australian dollars is 50 cents); 0 is a free lesson", () => {
+  for (const kind of ["lesson", "package"] as const) {
+    const o = (priceCents: number, pay = "here") => offer({ kind, lessons: kind === "package" ? 5 : 1, priceCents, pay });
+    assert.equal(cleanOffer(o(1)), null, `${kind} 1`);
+    assert.equal(cleanOffer(o(49)), null, `${kind} 49`);
+    assert.equal(cleanOffer(o(50))?.priceCents, 50, `${kind} 50`);
+    assert.equal(cleanOffer(o(0))?.priceCents, 0, `${kind} free`);
+    assert.equal(cleanOffer(o(49, "teacher"))?.priceCents, 49, `${kind} paid to the teacher`);
+  }
+});
+
 test("cleanOffer", () => {
   assert.ok(cleanOffer(offer()));
   assert.equal(cleanOffer(offer({ minutes: 50 })), null);
@@ -54,15 +65,21 @@ test("cleanOffer", () => {
   assert.equal(cleanOffer(offer({ kind: "package", lessons: 5 }))?.lessons, 5);
 });
 
-test("canTakePayment", () => {
-  const env = { STRIPE_ENABLED: "true", BOOKING_PAY_HERE_NAMES: "owner" };
+test("canTakePayment: a listed full address, or it with a +tag; never the name part on another domain", () => {
+  const env = { STRIPE_ENABLED: "true", BOOKING_PAY_HERE_EMAILS: "owner@example.com" };
   assert.equal(canTakePayment({ email: "owner@example.com" }, env), true);
+  assert.equal(canTakePayment({ email: "Owner@Example.com " }, env), true);
   assert.equal(canTakePayment({ email: "owner+teacher@example.com" }, env), true);
+  assert.equal(canTakePayment({ email: "owner@other.example" }, env), false);
+  assert.equal(canTakePayment({ email: "owner+teacher@other.example" }, env), false);
   assert.equal(canTakePayment({ email: "someone@example.com" }, env), false);
   assert.equal(canTakePayment({ email: "xowner@example.com" }, env), false);
   assert.equal(canTakePayment({ email: "owner@example.com" }, { ...env, STRIPE_ENABLED: "" }), false);
   assert.equal(canTakePayment({ email: "owner@example.com" }, { STRIPE_ENABLED: "true" }), false);
-  assert.equal(canTakePayment({ email: "b@example.com" }, { STRIPE_ENABLED: "true", BOOKING_PAY_HERE_NAMES: "a, b" }), true);
+  assert.equal(canTakePayment({ email: "owner@example.com" }, { STRIPE_ENABLED: "true", BOOKING_PAY_HERE_EMAILS: "" }), false);
+  assert.equal(canTakePayment({ email: "b@example.com" }, { STRIPE_ENABLED: "true", BOOKING_PAY_HERE_EMAILS: "a@example.com, B@example.com" }), true);
+  // a listed address with a tag matches only itself
+  assert.equal(canTakePayment({ email: "owner@example.com" }, { STRIPE_ENABLED: "true", BOOKING_PAY_HERE_EMAILS: "owner+x@example.com" }), false);
 });
 
 test("canEnable", () => {

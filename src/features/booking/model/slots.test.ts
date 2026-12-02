@@ -46,11 +46,29 @@ test("hoursOn joins weekly and extra hours", () => {
   assert.deepEqual(hoursOn(av, "2026-12-09"), [{ from: "10:00", to: "11:00" }, { from: "15:00", to: "19:00" }]);
 });
 
-test("a lesson 16:00 to 17:00 with a 15 minute gap removes starts 15:30 to 17:00", () => {
+test("a lesson 16:00 to 17:00 with a 15 minute gap removes starts from 15:00 to 17:00: the gap is on both sides", () => {
   const busy = [{ start: new Date("2026-12-09T05:00:00Z"), end: new Date("2026-12-09T06:00:00Z") }]; // 16:00-17:00 Sydney
   const got = iso(slotsFor(wedAv({ gap: 15 }), { minutes: 60, busy, now })).filter((s) => s.startsWith("2026-12-09"));
-  // kept: 15:00 (04:00Z) and 17:30, 18:00 (06:30Z, 07:00Z)
-  assert.deepEqual(got, ["2026-12-09T04:00:00.000Z", "2026-12-09T06:30:00.000Z", "2026-12-09T07:00:00.000Z"]);
+  // kept: 17:30, 18:00 (06:30Z, 07:00Z); 15:00 would end at 16:00, with no 15 minutes before the lesson
+  assert.deepEqual(got, ["2026-12-09T06:30:00.000Z", "2026-12-09T07:00:00.000Z"]);
+});
+
+test("the gap before a later lesson: booked 10:00 to 11:00, gap 15, a 60-minute lesson can't start at 09:00", () => {
+  const d = defaultAvailability(SYD);
+  const av = { ...d, weekly: { ...d.weekly, wed: [{ from: "08:00", to: "13:00" }] }, gap: 15 };
+  const busy = [{ start: new Date("2026-12-08T23:00:00Z"), end: new Date("2026-12-09T00:00:00Z") }]; // Wed 10:00-11:00 Sydney
+  const got = iso(slotsFor(av, { minutes: 60, busy, now }));
+  assert.ok(!got.includes("2026-12-08T22:00:00.000Z"), "09:00 ends at 10:00, inside the gap");
+  assert.ok(got.includes("2026-12-08T21:30:00.000Z"), "08:30 ends at 09:30, 30 minutes before");
+  assert.ok(!got.includes("2026-12-09T00:00:00.000Z"), "11:00 starts inside the gap after");
+  assert.ok(got.includes("2026-12-09T00:30:00.000Z"), "11:30 is 30 minutes after");
+});
+
+test("hoursOn merges touching and overlapping ranges: weekly 15:00 to 16:00 and an extra 16:00 to 17:00 give a lesson at 15:30", () => {
+  const d = defaultAvailability(SYD);
+  const av = { ...d, weekly: { ...d.weekly, wed: [{ from: "15:00", to: "16:00" }] }, extra: [{ date: "2026-12-09", from: "16:00", to: "17:00" }, { date: "2026-12-09", from: "16:30", to: "17:30" }] };
+  assert.deepEqual(hoursOn(av, "2026-12-09"), [{ from: "15:00", to: "17:30" }]);
+  assert.ok(iso(slotsFor(av, { minutes: 60, busy: [], now })).includes("2026-12-09T04:30:00.000Z"));
 });
 
 test("with no gap a lesson may start as the last one ends", () => {

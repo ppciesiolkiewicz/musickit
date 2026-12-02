@@ -2,7 +2,7 @@ import type Stripe from "stripe";
 import { auth, json } from "@/features/account/server/http";
 import { recordInvoice, stripe, syncSubscription } from "@/features/account/server/stripe";
 import { bookingHttp } from "@/features/booking/server/deps";
-import { bookingStripeEvent } from "@/features/booking/server/http";
+import { bookingSessionOf, bookingStripeEvent } from "@/features/booking/server/http";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -15,9 +15,8 @@ export const dynamic = "force-dynamic";
  * checkout.session.expired, checkout.session.async_payment_succeeded and checkout.session.async_payment_failed.
  *
  * A Checkout session with `metadata.kind` "booking" is a lesson: it goes to the booking feature (`bookingStripeEvent`)
- * and nowhere else, before the subscription branches, which never see it.
+ * and nowhere else, before the subscription branches, which never see it (`bookingSessionOf` decides).
  */
-const BOOKING_EVENTS = new Set(["checkout.session.completed", "checkout.session.async_payment_succeeded", "checkout.session.async_payment_failed", "checkout.session.expired"]);
 
 export async function POST(req: Request) {
   const deps = auth();
@@ -29,10 +28,11 @@ export async function POST(req: Request) {
   } catch {
     return json({ error: "Bad signature." }, 400);
   }
-  if (BOOKING_EVENTS.has(event.type) && (event.data.object as Stripe.Checkout.Session).metadata?.kind === "booking") {
+  const bookingSession = bookingSessionOf(event);
+  if (bookingSession) {
     const h = bookingHttp();
     if (!h) return json({ error: "Not set up." }, 503);
-    return bookingStripeEvent(h, req, event.type, (event.data.object as Stripe.Checkout.Session).id);
+    return bookingStripeEvent(h, req, event.type, bookingSession);
   }
   try {
     if (event.type.startsWith("customer.subscription.")) {

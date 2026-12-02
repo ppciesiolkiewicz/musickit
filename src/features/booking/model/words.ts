@@ -96,6 +96,8 @@ export const AI_WORDS = {
   badChange: (reason: string, left: number) => `${reason} Nothing was saved. Fix the change and send it again. This link takes ${left} more bad ${left === 1 ? "change" : "changes"}.`,
   tooManyTries: (reason: string, tries: number) => `${reason} Nothing was saved, and after ${tries} bad changes this link has stopped working. Ask the teacher to press Copy prompt in attunr for a new one.`,
   gone: "This link no longer works: it ran out of time, already saved a change, or a newer prompt replaced it. Ask the teacher to press Copy prompt in attunr for a new one.",
+  /** The change fitted when checked, but the hours changed before it was saved: the link is used up. */
+  spent: (reason: string) => `${reason} Nothing was saved: the teacher's hours changed while this change was being saved, and this link has stopped working. Ask the teacher to press Copy prompt in attunr for a new one.`,
   tooBig: (max: number) => `The request is over ${max} characters. Send a smaller change.`,
   notJson: "Send the change as JSON, with the header Content-Type: application/json.",
   failed: "attunr couldn't save the change, and this link has stopped working. Ask the teacher to check the Availability tab in attunr and press Copy prompt for a new link.",
@@ -135,7 +137,7 @@ export const SETUP_WORDS = {
   handle: "Choose a page address of 3 to 30 letters, numbers or hyphens, with no hyphen at either end. Words like admin and login are kept for the app.",
   "handle-taken": "Another teacher already has that page address. Choose a different one.",
   page: "Check your page details. The bio can be up to 600 characters, and each list can have up to 8 items of up to 24 characters.",
-  offer: "Check the offer. It needs a name, a length in quarter hours from 15 to 180 minutes, and a price from $0 to $2,000. A package has 2 to 50 lessons and can't be bought only once.",
+  offer: "Check the offer. It needs a name, a length in quarter hours from 15 to 180 minutes, and a price from $0 to $2,000 (with Pay here, $0 or at least $0.50). A package has 2 to 50 lessons and can't be bought only once.",
   "offers-full": "You can have up to 10 offers. Delete one to add another.",
   "pay-here-closed": "Taking payment through attunr isn't open for your account yet. Choose Pay the teacher for the offer instead.",
   "cannot-enable": "To switch your page on, it needs a page address, at least one offer that is on, and some hours to teach.",
@@ -281,6 +283,8 @@ export const PAGE_WORDS = {
   priceLabelPackage: "Price for the whole package, in Australian dollars, GST included",
   perLesson: (price: string) => `That's ${price} a lesson.`,
   priceBad: "Type a price in dollars, like 50 or 49.50, up to $2,000.",
+  /** Stripe's least charge in Australian dollars. */
+  payHereMin: "With Pay here the price is at least $0.50, or $0 to make it free.",
   payLabel: "How it's paid",
   pay: { here: "Pay here", teacher: "Pay the teacher" },
   payHelp: { here: "Students pay when they book, through attunr.", teacher: "Students pay you directly. Your page shows the price." },
@@ -490,8 +494,9 @@ export const STUDENT_WORDS = {
   pastHeading: (n: number) => `Past and cancelled (${n})`,
   withTeacher: (offer: string, teacher: string) => `${offer} with ${teacher}`,
   packageLesson: (name: string, lesson: number, of: number) => `${name}, lesson ${lesson} of ${of}`,
-  payTeacherPackage: (teacher: string, price: string) => `Pay ${teacher} ${price} for the package`,
   packagesHeading: "Your packages",
+  /** The package's price, shown once on the package and never on its lessons. */
+  packagePrice: (price: string) => `${price} for the package`,
   bookFromPackage: "Book a lesson",
   paidHere: "Paid",
   payTeacherLine: (teacher: string, price: string) => `Pay ${teacher} ${price}`,
@@ -669,8 +674,9 @@ export const BOOKINGS_WORDS = {
   lesson: (offer: string, minutes: number) => `${offer}, ${minutes} minutes`,
   packageLesson: (name: string, lesson: number, of: number) => `${name}, lesson ${lesson} of ${of}`,
   fromPackage: (name: string) => `From the package ${name}`,
-  payTeacherPackage: (price: string) => `Pay the teacher, ${price} for the package`,
   packagesHeading: (n: number) => `Packages (${n})`,
+  /** The package's price, shown once on the package and never on its lessons. */
+  packagePrice: (price: string) => `${price} for the package`,
   heldPackage: (name: string, left: number, of: number) => `${name}: ${left} of ${of} lessons left`,
   paidHere: "Paid here",
   payTeacher: "Pay the teacher",

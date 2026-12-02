@@ -5,7 +5,7 @@ import { defaultAvailability, type Availability } from "../model/availability";
 import type { Offer, PageSettings } from "../model/types";
 import { BookingView, type SetupState } from "./BookingApp";
 import { PageSettingsView, emptyDraft, draftOf, type PageDraft } from "./PageSettings";
-import { OfferForm, OffersView, emptyOffer, pricePerLesson } from "./OfferEditor";
+import { OfferForm, OffersView, emptyOffer, offerInput, pricePerLesson } from "./OfferEditor";
 import { PAGE_WORDS as W } from "../model/words";
 import { AvailabilityEditorView } from "./AvailabilityEditor";
 import { AvailabilityPreview } from "./AvailabilityPreview";
@@ -171,4 +171,16 @@ test("the offer form's Package: lessons, one price and the price per lesson work
   assert.equal(pricePerLesson({ kind: "package", lessons: 3, price: "100" }), "$33.33");
   assert.equal(pricePerLesson({ kind: "lesson", lessons: 1, price: "100" }), null);
   assert.equal(pricePerLesson({ kind: "package", lessons: 3, price: "0" }), null);
+});
+
+test("the offer form: a Pay here price under 50 cents says why, by the form; 0 and 50 cents go through", () => {
+  const draft = (price: string, pay: "here" | "teacher" = "here") => ({ ...emptyOffer(), name: "Trial", price, pay });
+  assert.deepEqual(offerInput(draft("0.49")), { ok: false, error: W.payHereMin });
+  assert.deepEqual(offerInput(draft("0.01")), { ok: false, error: W.payHereMin });
+  assert.ok(offerInput(draft("0.50")).ok);
+  assert.ok(offerInput(draft("0")).ok);
+  assert.ok(offerInput(draft("0.49", "teacher")).ok);
+  const html = renderToStaticMarkup(<OfferForm draft={draft("0.49")} canTakePayment onChange={noop} error={W.payHereMin} />).replace(/&#x27;/g, "'");
+  assert.match(html, /role="alert"/);
+  assert.ok(html.includes(W.payHereMin));
 });

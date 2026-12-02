@@ -6,6 +6,9 @@ import { PAGE_LIMITS } from "../model/page";
 import { slotsFor } from "../model/slots";
 import type { BookingView, MyBookings, PackNote, PublicPage } from "../model/types";
 import { liveBuys, livePurchase, myPackages, packNote, toView, viewOf, viewsOf } from "./packages";
+import { isUuid } from "./cancel";
+import type { StripePort } from "./pay";
+import { releaseOwnHolds } from "./release";
 import type { BookingRow, OfferRow, PageRow, PurchaseRow } from "./repo";
 import type { BookingDeps } from "./setup";
 
@@ -91,7 +94,8 @@ async function offerOf(d: BookingDeps, teacherId: string, offerId: unknown): Pro
  * saying which. Whether a lesson is left is the insert's to say, under the teacher's lock.
  */
 async function purchaseOf(d: BookingDeps, teacherId: string, viewer: Account | null, purchaseId: unknown): Promise<PurchaseRow | null> {
-  if (!viewer || typeof purchaseId !== "string" || !purchaseId || purchaseId.length > 64) return null;
+  // an id that can't be one (not a uuid) is answered as an unknown one, before any query
+  if (!viewer || typeof purchaseId !== "string" || !(d.validId ?? isUuid)(purchaseId)) return null;
   const p = await d.repo.purchase(purchaseId);
   return p && p.teacherId === teacherId && p.studentId === viewer.id && p.state === "active" ? p : null;
 }
@@ -176,10 +180,17 @@ async function bookerOf(d: BookingDeps, viewer: Account | null, name: string, em
   return { user: raced, made: false, kind: "existing" };
 }
 
-/** Deletes an account this booking made, logging (not throwing) when that fails too. */
-export async function unmake(d: BookingDeps, id: string): Promise<void> {
+/** The rows a booking wrote for an account it made: those don't keep the account when it is taken back. */
+export type OwnRows = { bookingId: string | null; purchaseId: string | null };
+
+/**
+ * Deletes an account this booking made, unless another booking or purchase names it (`deleteBookerIfUnused`: a second
+ * request for the same new email may have found the account and booked with it meanwhile). Logs, never throws, when the
+ * delete fails too.
+ */
+export async function unmake(d: BookingDeps, id: string, own: OwnRows = { bookingId: null, purchaseId: null }): Promise<void> {
   try {
-    await d.auth.repo.deleteUser(id);
+    await d.repo.deleteBookerIfUnused(id, own, (userId) => d.auth.repo.deleteUser(userId));
   } catch (error) {
     console.error(`[booking] the half-made account ${id} could not be deleted`, error);
   }
@@ -191,12 +202,13 @@ export async function unmake(d: BookingDeps, id: string): Promise<void> {
  * (one of the teacher's free starts on the hours: `slot`), signed out the page's hourly cap (`too-many`), then the
  * booker's account (the signed-in one, or the email's, or a new one: role student, no plan, the terms agreed at `now`),
  * `used` for a once-offer, `too-many` per email when signed out and not Pay here, then `insertBooking` (`slot-taken`).
+ * Signed in, with Stripe, the booker's own earlier unpaid holds with this teacher are released first (`releaseOwnHolds`).
  * The start and the cap come before the account, so a request that can't book makes and reads no account. Pay the teacher or free: booked. Pay here:
  * held for `HOLD_MINUTES`, nothing mailed yet. A new account is deleted again when anything after it refuses or throws.
  * `signInToken` only for a new account.
  */
 export async function book(
-  d: BookingDeps,
+  d: BookingDeps & { stripe?: StripePort | null },
   input: { handle: unknown; offerId: unknown; start: unknown; name?: unknown; email?: unknown; note?: unknown; purchaseId?: unknown },
   viewer: Account | null,
   now: Date,
@@ -236,13 +248,18 @@ export async function book(
     if (recent.filter((r) => r.createdAt.getTime() > now.getTime() - HOUR).length >= SIGNED_OUT_PER_TEACHER_HOUR) return refused("too-many");
   }
 
+  // signed in: their own earlier unpaid hold with this teacher (left by the browser's Back from Stripe) goes first, so it
+  // neither takes the time nor makes a once-offer `used`. Never signed out: a typed email proves nothing.
+  if (viewer && d.stripe) await releaseOwnHolds({ ...d, stripe: d.stripe }, teacher.id, viewer.id, now);
   const booker = await bookerOf(d, viewer, name, email, now);
+  // the rows this booking writes, so taking the account back isn't stopped by them
+  const own: OwnRows = { bookingId: null, purchaseId: null };
   try {
-    const result = await bookFor(d, { page, teacher, offer, purchase, booker, name, email, note, at, signedOut: !viewer }, now);
-    if (!result.ok && booker.made) await unmake(d, booker.user.id);
+    const result = await bookFor(d, { page, teacher, offer, purchase, booker, name, email, note, at, signedOut: !viewer, own }, now);
+    if (!result.ok && booker.made) await unmake(d, booker.user.id, own);
     return result;
   } catch (error) {
-    if (booker.made) await unmake(d, booker.user.id);
+    if (booker.made) await unmake(d, booker.user.id, own);
     throw error;
   }
 }
@@ -255,7 +272,7 @@ export async function book(
  */
 async function bookFor(
   d: BookingDeps,
-  b: { page: PageRow; teacher: UserRow; offer: OfferRow | null; purchase: PurchaseRow | null; booker: Booker; name: string; email: string; note: string; at: number; signedOut: boolean },
+  b: { page: PageRow; teacher: UserRow; offer: OfferRow | null; purchase: PurchaseRow | null; booker: Booker; name: string; email: string; note: string; at: number; signedOut: boolean; own: OwnRows },
   now: Date,
 ): Promise<Booked> {
   const { page, teacher, booker } = b;
@@ -290,6 +307,8 @@ async function bookFor(
     holdUntil, note: b.note, cancelledAt: null, cancelledBy: null, cancelLine: null, createdAt: now, ...unpaid,
   };
   if ((await d.repo.insertBooking(row, page.availability.gap, now, purchase)) !== "ok") return refused("slot-taken");
+  b.own.bookingId = row.id;
+  b.own.purchaseId = purchase?.id ?? null;
   if (held) return { ok: true, state: "held", bookingId: row.id, purchaseId: purchase?.id ?? null, made: booker.made };
 
   let signInToken: string | null = null;

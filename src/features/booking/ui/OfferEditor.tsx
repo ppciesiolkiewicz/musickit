@@ -32,6 +32,7 @@ export function offerInput(d: OfferDraft): { ok: true; offer: OfferInput } | { o
   if (!d.name.trim()) return { ok: false, error: W.nameMissing };
   const cents = priceCents(d.price);
   if (cents === null) return { ok: false, error: W.priceBad };
+  if (d.pay === "here" && cents > 0 && cents < PAGE_LIMITS.payHereMinCents) return { ok: false, error: W.payHereMin };
   const pkg = d.kind === "package";
   return { ok: true, offer: { kind: d.kind, name: d.name.trim(), description: d.description.trim(), minutes: d.minutes, lessons: pkg ? Math.max(2, d.lessons) : 1, priceCents: cents, pay: d.pay, once: pkg ? false : d.once, enabled: d.enabled } };
 }

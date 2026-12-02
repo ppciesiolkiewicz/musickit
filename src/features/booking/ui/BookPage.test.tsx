@@ -237,9 +237,23 @@ test("booked from a package: which lesson, how many are left, and no payment lin
   assert.ok(!html.includes("$200"));
 });
 
-test("My bookings lists the packages held with lessons left and a link to the teacher's page", () => {
-  const html = unescape(renderToStaticMarkup(<MyBookingsView state={{ kind: "ready", upcoming: [], past: [], packages: [{ teacherName: "Tess", handle: "tess", name: "Starter pack", left: 4, of: 5 }] }} zone={SYD} onRetry={noop} />));
+test("My bookings lists the packages held with lessons left, the price once, and a link to the teacher's page", () => {
+  const lesson = (id: string, n: number) => bookingView({ id, offerName: "Starter pack", priceCents: 20000, package: { name: "Starter pack", lesson: n, of: 5, active: true } });
+  const draw = (pay: "teacher" | "here") => unescape(renderToStaticMarkup(
+    <MyBookingsView state={{ kind: "ready", upcoming: [lesson("a", 1), lesson("b", 2)], past: [], packages: [{ teacherName: "Tess", handle: "tess", name: "Starter pack", left: 3, of: 5, priceCents: 20000, pay }] }} zone={SYD} onRetry={noop} />,
+  ));
+  const html = draw("teacher");
   assert.ok(html.includes(W.packagesHeading));
-  assert.ok(html.includes(W.lessonsLeft(4, 5)));
+  assert.ok(html.includes(W.lessonsLeft(3, 5)));
   assert.ok(html.includes(`href="/book/tess"`));
+  assert.ok(html.includes(W.packageLesson("Starter pack", 1, 5)) && html.includes(W.packageLesson("Starter pack", 2, 5)));
+  assert.equal(html.split("$200").length - 1, 1, "the price once, on the package");
+  assert.ok(html.includes(`${W.packagePrice("$200")} · ${W.payTeacher("Tess")}`));
+  assert.ok(draw("here").includes(`${W.packagePrice("$200")} · ${W.paidHere}`));
+});
+
+test("My bookings: a held lesson (being paid for) has no Cancel", () => {
+  const html = mine({ state: { kind: "ready", upcoming: [bookingView({ state: "held", pay: "here" })], past: [] }, onCancel: noop });
+  assert.ok(html.includes(W.waiting));
+  assert.ok(!button(html, W.cancel));
 });

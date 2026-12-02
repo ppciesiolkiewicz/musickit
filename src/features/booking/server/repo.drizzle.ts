@@ -1,6 +1,6 @@
 import { and, desc, eq, gt, gte, inArray, isNotNull, isNull, lt, ne, or, sql } from "drizzle-orm";
 import type { Db } from "@/lib/db/client";
-import { bookingOffers, bookingPages, bookingPurchases, bookings } from "@/lib/db/schema";
+import { bookingOffers, bookingPages, bookingPurchases, bookings, users } from "@/lib/db/schema";
 import type { BookingRepo, BookingRow, OfferRow, PageRow, PurchaseRow } from "./repo";
 
 const MIN = 60_000;
@@ -96,6 +96,12 @@ export function drizzleBookingRepo(db: Db): BookingRepo {
       const moved = await db.update(bookings).set(set).where(and(eq(bookings.id, id), ne(bookings.state, "cancelled"))).returning({ id: bookings.id });
       return moved.length > 0;
     },
+    async markRefundOwed(id, at) {
+      const moved = await db.update(bookings).set({ refundOwedAt: at })
+        .where(and(eq(bookings.id, id), eq(bookings.state, "cancelled"), isNull(bookings.purchaseId), isNotNull(bookings.paidAt), isNull(bookings.refundOwedAt)))
+        .returning({ id: bookings.id });
+      return moved.length > 0;
+    },
     async bookIfHeld(id, patch, gapMinutes, now) {
       const set = { ...patch };
       delete set.id;
@@ -182,6 +188,22 @@ export function drizzleBookingRepo(db: Db): BookingRepo {
     async usedLessons(purchaseId, now) {
       const [r] = await db.select({ n: sql<number>`count(*)::int` }).from(bookings).where(and(eq(bookings.purchaseId, purchaseId), liveAt(now)));
       return r?.n ?? 0;
+    },
+    async deleteBookerIfUnused(userId, own) {
+      // `deleteUser` is the memory twin's; here the users row goes in the same transaction as the check (its sessions and
+      // identities by their foreign keys, as the account repo's deleteUser does)
+      return db.transaction(async (tx) => {
+        // the row lock waits for an insert naming this account (its foreign key check holds a key share lock) to commit
+        const [held] = await tx.select({ id: users.id }).from(users).where(eq(users.id, userId)).for("update").limit(1);
+        if (!held) return false;
+        const [b] = await tx.select({ id: bookings.id }).from(bookings)
+          .where(and(eq(bookings.studentId, userId), own.bookingId ? ne(bookings.id, own.bookingId) : undefined)).limit(1);
+        const [p] = await tx.select({ id: bookingPurchases.id }).from(bookingPurchases)
+          .where(and(eq(bookingPurchases.studentId, userId), own.purchaseId ? ne(bookingPurchases.id, own.purchaseId) : undefined)).limit(1);
+        if (b || p) return false;
+        await tx.delete(users).where(eq(users.id, userId));
+        return true;
+      });
     },
     async paidRows() {
       const [b, p] = await Promise.all([

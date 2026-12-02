@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { defaultAvailability } from "../model/availability";
+import { defaultAvailability, type Availability } from "../model/availability";
+import { slotsFor } from "../model/slots";
 import { memoryBookingRepo } from "./repo.memory";
 import type { BookingRow, PageRow, PurchaseRow } from "./repo";
 
@@ -210,4 +211,28 @@ test("updatePageSettings and updateAvailability write only their own columns", a
   assert.equal(row?.aiChange, "Notice 48 hours");
   assert.equal(await repo.updatePageSettings("t1", { ...settings, handle: "bea" }), "handle-taken");
   assert.equal((await repo.pageOf("t1"))?.handle, "ann");
+});
+
+test("every start slotsFor offers, the memory insert accepts: the two use the same gap, on both sides", async () => {
+  const d = defaultAvailability("Australia/Sydney");
+  // Wednesday and Thursday mornings in Sydney, steps of 15 minutes, a lesson length that isn't a multiple of the step
+  const av: Availability = { ...d, weekly: { ...d.weekly, wed: [{ from: "08:00", to: "14:00" }], thu: [{ from: "08:00", to: "14:00" }] }, step: 15, gap: 15, notice: 0, horizon: 14 };
+  const now = new Date("2026-12-07T00:00:00Z");
+  const lessons = [
+    booking({ startsAt: new Date("2026-12-08T23:00:00Z"), endsAt: new Date("2026-12-09T00:00:00Z") }), // Wed 10:00-11:00
+    booking({ startsAt: new Date("2026-12-09T01:30:00Z"), endsAt: new Date("2026-12-09T02:15:00Z") }), // Wed 12:30-13:15
+    booking({ startsAt: new Date("2026-12-09T22:15:00Z"), endsAt: new Date("2026-12-09T22:45:00Z") }), // Thu 09:15-09:45
+    booking({ state: "held", holdUntil: new Date(now.getTime() + 31 * 60_000), startsAt: new Date("2026-12-10T00:00:00Z"), endsAt: new Date("2026-12-10T01:00:00Z") }), // Thu 11:00-12:00, held
+  ];
+  for (const minutes of [30, 45, 60]) {
+    const busy = lessons.map((b) => ({ start: b.startsAt, end: b.endsAt }));
+    const starts = slotsFor(av, { minutes, busy, now });
+    assert.ok(starts.length > 10, `${minutes}: some starts`);
+    for (const s of starts) {
+      const repo = memoryBookingRepo();
+      for (const b of lessons) assert.equal(await repo.insertBooking(b, av.gap, now), "ok");
+      const r = await repo.insertBooking(booking({ startsAt: s, endsAt: new Date(s.getTime() + minutes * 60_000) }), av.gap, now);
+      assert.equal(r, "ok", `${minutes} minutes at ${s.toISOString()} is offered but the insert says ${r}`);
+    }
+  }
 });

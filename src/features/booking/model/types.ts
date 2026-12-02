@@ -65,10 +65,11 @@ export type BookingView = {
 export type PackNote = { left: number; bought: boolean };
 
 /** A package a student holds, on the teacher's Bookings tab. */
-export type HeldPackage = { studentName: string; studentEmail: string; name: string; left: number; of: number };
+/** `priceCents` and `pay` are the package's, shown once here and never on its lessons. */
+export type HeldPackage = { studentName: string; studentEmail: string; name: string; left: number; of: number; priceCents: number; pay: Pay };
 
 /** A package the signed-in person holds, on `/bookings`, with the teacher's page to book from. */
-export type MyPackage = { teacherName: string; handle: string | null; name: string; left: number; of: number };
+export type MyPackage = { teacherName: string; handle: string | null; name: string; left: number; of: number; priceCents: number; pay: Pay };
 
 export type TeacherSetup = {
   page: PageSettings | null;
