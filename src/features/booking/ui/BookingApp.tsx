@@ -13,6 +13,7 @@ import { localDate, type Availability } from "../model/availability";
 import { suggestHandle } from "../model/page";
 import type { Offer, TeacherSetup } from "../model/types";
 import { PAGE_WORDS as W } from "../model/words";
+import { AiPrompt } from "./AiPrompt";
 import { AvailabilityEditorView } from "./AvailabilityEditor";
 import { primary } from "./parts";
 import BookingsTab from "./BookingsList";
@@ -29,7 +30,7 @@ export type SetupState = { kind: "loading" } | { kind: "error"; error: string } 
 export const TABS = ["bookings", "availability", "page"] as const;
 export type Tab = (typeof TABS)[number];
 /** The set-up out of an answer, without its `ok`. */
-const setupOf = (r: { ok: true } & TeacherSetup): TeacherSetup => ({ page: r.page, offers: r.offers, availability: r.availability, canTakePayment: r.canTakePayment, aiChange: r.aiChange, outside: r.outside });
+const setupOf = (r: TeacherSetup): TeacherSetup => ({ page: r.page, offers: r.offers, availability: r.availability, canTakePayment: r.canTakePayment, aiChange: r.aiChange, outside: r.outside });
 
 const isTab = (t: unknown): t is Tab => typeof t === "string" && (TABS as readonly string[]).includes(t);
 
@@ -123,6 +124,7 @@ export default function BookingApp() {
   const [editing, setEditing] = useState<Offer | "new" | null>(null);
   const [deleting, setDeleting] = useState<Offer | null>(null);
   const [leaving, setLeaving] = useState<string | null>(null);
+  const [checking, setChecking] = useState<{ busy: boolean; error: string | null }>({ busy: false, error: null });
 
   const [asked, setAsked] = useState(0);
   const accountName = account?.name ?? "";
@@ -156,7 +158,9 @@ export default function BookingApp() {
   const setup = state.kind === "ready" ? state.setup : null;
   const page = setup?.page ?? null;
   const hoursBase = setup ? hoursBaseline({ hasPage: !!page, savedAv: setup.availability, firstAv }) : null;
-  const dirty = !!setup && !!avDraft && unsaved({ page, pageDraft, firstPageDraft: firstDraft, avDraft, savedAv: setup.availability, firstAv }).any;
+  const changes = setup && avDraft ? unsaved({ page, pageDraft, firstPageDraft: firstDraft, avDraft, savedAv: setup.availability, firstAv }) : null;
+  const dirty = !!changes?.any;
+  const hoursDirty = !!changes?.hours;
 
   /** Takes the set-up a save answered; a page made by this save (hours or a photo first) takes the untouched first draft's place. */
   const take = useCallback((next: TeacherSetup) => {
@@ -169,9 +173,54 @@ export default function BookingApp() {
 
   // leaving with unsaved changes: a link asks in a Modal; closing or reloading the tab gets the browser's own question
   const dirtyRef = useRef(false);
+  const hoursDirtyRef = useRef(false);
   useEffect(() => {
     dirtyRef.current = dirty;
-  }, [dirty]);
+    hoursDirtyRef.current = hoursDirty;
+  }, [dirty, hoursDirty]);
+
+  /** Takes a set-up that changed the saved hours (an AI change, Undo, a reload): the page's state and the hours draft. */
+  const takeHours = useCallback((next: TeacherSetup) => {
+    const s = setupOf(next);
+    take(s);
+    setAvDraft(s.availability);
+  }, [take]);
+
+  /**
+   * Loads the saved hours again: an AI agent may have saved through its link while this page was open. With unsaved hand
+   * edits the draft stays as it is (the Save bar then compares it with the new saved hours).
+   */
+  const reloadHours = useCallback(async (quiet: boolean) => {
+    if (!quiet) setChecking({ busy: true, error: null });
+    const r = await fetchSetup();
+    if (!r.ok) {
+      if (!quiet) setChecking({ busy: false, error: r.error });
+      return;
+    }
+    if (hoursDirtyRef.current) take(setupOf(r));
+    else takeHours(r);
+    if (!quiet) setChecking({ busy: false, error: null });
+  }, [take, takeHours]);
+
+
+  // back on the tab (from the AI agent, most likely): load the saved hours again, when there are no unsaved edits to them
+  const ready = state.kind === "ready";
+  const reloadRef = useRef(reloadHours);
+  useEffect(() => {
+    reloadRef.current = reloadHours;
+  }, [reloadHours]);
+  useEffect(() => {
+    if (!ready) return;
+    const onBack = () => {
+      if (document.visibilityState === "visible" && !hoursDirtyRef.current) void reloadRef.current(true);
+    };
+    window.addEventListener("focus", onBack);
+    document.addEventListener("visibilitychange", onBack);
+    return () => {
+      window.removeEventListener("focus", onBack);
+      document.removeEventListener("visibilitychange", onBack);
+    };
+  }, [ready]);
   useEffect(() => {
     const onUnload = (e: BeforeUnloadEvent) => {
       if (dirtyRef.current) e.preventDefault();
@@ -265,15 +314,17 @@ export default function BookingApp() {
     setDeleting(null);
   };
 
-  const saveHours = async () => {
+  const saveHours = async (): Promise<boolean> => {
     setAvSave({ busy: true, error: null });
     const r = await putAvailability(avDraft);
-    if (!r.ok) return setAvSave({ busy: false, error: r.error });
-    const next = setupOf(r);
-    take(next);
-    setAvDraft(next.availability);
+    if (!r.ok) {
+      setAvSave({ busy: false, error: r.error });
+      return false;
+    }
+    takeHours(r);
     setAvSave({ busy: false, error: null });
     toast(W.hoursSaved);
+    return true;
   };
 
   const panel =
@@ -281,7 +332,9 @@ export default function BookingApp() {
       <BookingsTab zone={setup.availability.zone} now={now} pageOn={!!page?.enabled} />
     ) : tab === "availability" ? (
       <AvailabilityEditorView draft={avDraft} saved={hoursBase ?? setup.availability} outside={setup.outside} onChange={(av) => { setAvDraft(av); setAvSave((s) => ({ ...s, error: null })); }}
-        onSave={() => void saveHours()} onDiscard={() => setAvDraft(hoursBase ?? setup.availability)} busy={avSave.busy} error={avSave.error} deviceZone={zone} lengths={setup.offers.map((o) => o.minutes)} now={now} />
+        onSave={() => void saveHours()} onDiscard={() => setAvDraft(hoursBase ?? setup.availability)} busy={avSave.busy} error={avSave.error} deviceZone={zone} lengths={setup.offers.map((o) => o.minutes)} now={now}
+        aiPanel={<AiPrompt setup={setup} dirty={hoursDirty} origin={origin} deviceZone={zone} onTake={takeHours} onSaveHours={saveHours} onDiscardHours={() => setAvDraft(hoursBase ?? setup.availability)}
+          checking={checking} onCheck={() => void reloadHours(false)} />} />
     ) : (
       <PageSettingsView page={page} draft={pageDraft} offers={setup.offers} availability={setup.availability} today={today} origin={origin}
         onChange={(d) => { setPageDraft(d); setPageSave((s) => ({ ...s, error: null })); }} onSave={() => void savePage()} onDiscard={() => page && setPageDraft(draftOf(page))} busy={pageSave.busy} error={pageSave.error}

@@ -85,6 +85,24 @@ describe("parseChange", () => {
     assert.deepEqual(parseChange("```\n" + JSON.stringify(good) + "\n```"), { ok: true, ops: good.changes });
   });
 
+  it("takes the fenced JSON out of an agent's answer with prose around it, and a one-line fence", () => {
+    const said = "Here is the change for you to paste:\n\n```json\n" + JSON.stringify(good, null, 2) + "\n```\n\nPaste it into Paste the result.";
+    assert.deepEqual(parseChange(said), { ok: true, ops: good.changes });
+    assert.deepEqual(parseChange("```json " + JSON.stringify(good) + "```"), { ok: true, ops: good.changes });
+    assert.deepEqual(parseChange("Sure: ```" + JSON.stringify(good) + "``` Done."), { ok: true, ops: good.changes });
+    const r = parseChange("Here it is ```json\nnot json\n```");
+    assert.equal(r.ok, false);
+  });
+
+  it("quotes at most a short piece of a bad value, never the whole body", () => {
+    const long = "x".repeat(5000);
+    const r = parseChange({ changes: [{ op: long }] });
+    assert.equal(r.ok, false);
+    if (!r.ok) assert.ok(r.reason.length < 300, r.reason);
+    const d = parseChange({ changes: [{ op: "add_hours", date: long, from: "15:00", to: "19:00" }] });
+    if (!d.ok) assert.ok(d.reason.length < 300, d.reason);
+  });
+
   const bad = (raw: unknown, match: RegExp) => {
     const r = parseChange(raw);
     assert.equal(r.ok, false);

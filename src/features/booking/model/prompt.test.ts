@@ -1,6 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { defaultAvailability } from "./availability";
+import { AI_TRIES, MAX_OPS } from "./changes";
 import { buildPrompt } from "./prompt";
 
 const av = defaultAvailability("Australia/Sydney");
@@ -36,5 +37,20 @@ describe("buildPrompt", () => {
     const order = [at(/unclear/i), at(/plain words/i), at(/\byes\b/i), at(/POST/), at(/cannot send a request/i)];
     assert.deepEqual([...order].sort((a, b) => a - b), order);
     assert.match(p, /print only the JSON/i);
+  });
+
+  it("matches what the link does: POST with JSON, the body shape, the limit, 20 minutes, one save, the tries", () => {
+    assert.ok(p.includes(`at most ${MAX_OPS} changes`), "the limit comes from MAX_OPS");
+    assert.ok(p.includes('{ "changes": [...] }'));
+    assert.match(p, /Content-Type: application\/json/);
+    assert.match(p, /20 minutes/);
+    assert.match(p, /saves one change/i);
+    assert.ok(p.includes(`${AI_TRIES} `), "the tries");
+    assert.match(p, /GET[^\n]*changes nothing/i);
+  });
+
+  it("asks the teacher before sending, and holds nothing about the teacher but the hours", () => {
+    assert.match(p, /Wait for the teacher to say yes/);
+    assert.doesNotMatch(p, /@|example\.com\/book/);
   });
 });

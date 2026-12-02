@@ -195,11 +195,11 @@ function Dates({ draft, onChange, today }: { draft: Availability; onChange: (av:
 }
 
 /**
- * The Availability tab as drawn from its state: the zone, a row per weekday, Dates, the booking rules, a preview of the
+ * The Availability tab as drawn from its state: the AI box, the zone, a row per weekday, Dates, the booking rules, a preview of the
  * next 4 weeks from the draft, the line about booked lessons outside the saved hours, and a Save bar while the draft
  * differs from the saved hours. `lengths` are the lesson lengths the preview can show (the offers').
  */
-export function AvailabilityEditorView({ draft, saved, outside, onChange, onSave, onDiscard, busy, error, deviceZone, lengths, now }: {
+export function AvailabilityEditorView({ draft, saved, outside, onChange, onSave, onDiscard, busy, error, deviceZone, lengths, now, aiPanel }: {
   draft: Availability;
   saved: Availability;
   outside: number;
@@ -212,6 +212,8 @@ export function AvailabilityEditorView({ draft, saved, outside, onChange, onSave
   deviceZone: string | null;
   lengths: number[];
   now: Date;
+  /** The AI box (`AiPrompt`), drawn first. */
+  aiPanel?: ReactNode;
 }) {
   const [changingZone, setChangingZone] = useState(false);
   const [copyFrom, setCopyFrom] = useState<Weekday | null>(null);
@@ -237,6 +239,7 @@ export function AvailabilityEditorView({ draft, saved, outside, onChange, onSave
   return (
     <div className="flex flex-col gap-4">
       {outside > 0 && <Notice tone="warn" icon={<Icon name="alert-triangle" size={14} />}>{W.outside(outside)}</Notice>}
+      {aiPanel}
 
       <section className={panel}>
         <div className="flex flex-col gap-2">

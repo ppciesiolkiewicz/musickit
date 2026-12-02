@@ -9,8 +9,10 @@ import { ACCOUNT_CHANGED_WORDS, LOGGED_OUT_WORDS } from "@/features/students/mod
 import { signedIn } from "@/features/userData/server/http";
 import { canTakePayment, photoPath } from "../model/page";
 import type { BookedAnswer, CheckoutAnswer } from "../model/types";
-import { ADMIN_WORDS, BOOK_WORDS, CANCEL_WORDS, SETUP_WORDS } from "../model/words";
+import { localDate } from "../model/availability";
+import { ADMIN_WORDS, AI_WORDS, BOOK_WORDS, CANCEL_WORDS, SETUP_WORDS } from "../model/words";
 import { book, myBookings, openBookingLink, openPage, peekBookingLink, publicPage, slotsOf, unmake, type BookError } from "./book";
+import { AI_BODY_MAX, AI_TRIES, newAiLink, readByToken, saveByToken, savePasted } from "./aiLink";
 import { cancelBooking, isUuid, teacherBookings, type CancelError } from "./cancel";
 import { confirmPaid, markRefunded, paidList, releaseHold, startLessonCheckout, type StripePort } from "./pay";
 import { adminAddress, bookedStudentEmail, bookedTeacherEmail, cancelledEmail } from "./mail";
@@ -503,5 +505,114 @@ export async function adminRefundedRoute(h: BookingHttpDeps, req: Request, admin
   } catch (error) {
     console.error("[booking] mark refunded failed", error);
     return adminFail("failed", 500);
+  }
+}
+
+/*
+ * Availability in words. The teacher's two routes (a new link, a pasted result) are ordinary signed-in writes. The
+ * agent's link (`/api/booking/ai/<token>`) is the one route that changes a user's data with no session and no same-origin
+ * check: the token is all it takes, so it reads no cookie, sets none, sends no CORS header, answers nothing but that
+ * teacher's hours, and never logs or echoes the token or the body.
+ */
+
+/** POST /api/booking/availability/link { zone? }: a new link for the teacher's AI agent, ending their earlier ones. Answers `AiLinkAnswer`. */
+export async function aiLinkRoute(h: BookingHttpDeps, req: Request): Promise<Response> {
+  const me = await teacher(req, h);
+  if (me instanceof Response) return me;
+  const body = (await readJson(req)) ?? {};
+  try {
+    const now = h.auth.now();
+    const zone = validZone(body.zone) ? body.zone : undefined;
+    const { token, expiresAt } = await newAiLink(h, me.account, now, zone);
+    const setup = await getSetup(h, me.account, now);
+    const res = json({ token, expiresAt: expiresAt.toISOString(), today: localDate(now, setup.availability.zone), setup }, 200, me.cookies);
+    res.headers.set("cache-control", "no-store");
+    return res;
+  } catch (error) {
+    return unexpected("ai link", error, me.cookies);
+  }
+}
+
+/** POST /api/booking/availability/paste { text }: what the teacher's agent printed. Answers the set-up, or 400 `bad-change` with the reason. */
+export async function pasteRoute(h: BookingHttpDeps, req: Request): Promise<Response> {
+  const me = await teacher(req, h);
+  if (me instanceof Response) return me;
+  const body = await readJson(req);
+  if (!body) return fail("bad-request", 400, me.cookies);
+  try {
+    const now = h.auth.now();
+    const r = await savePasted(h, me.account, typeof body.text === "string" ? body.text : "", now);
+    if (!r.ok) return json({ error: AI_WORDS.pasteRefused(r.reason), code: "bad-change" }, 400, me.cookies);
+    return json(await getSetup(h, me.account, now), 200, me.cookies);
+  } catch (error) {
+    return unexpected("paste", error, me.cookies);
+  }
+}
+
+/** The agent's answers: small JSON with a `message`, never cached, never sending a referrer, no cookie and no CORS header. */
+function aiAnswer(body: Record<string, unknown>, status: number): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "referrer-policy": "no-referrer", "x-robots-tag": "noindex" },
+  });
+}
+
+const aiGone = () => aiAnswer({ message: AI_WORDS.gone, code: "gone" }, 410);
+
+/** GET /api/booking/ai/<token>: the teacher's hours, today in their zone and the change format. Changes nothing. */
+export async function aiGetRoute(h: BookingHttpDeps, _req: Request, token: string): Promise<Response> {
+  try {
+    const r = await readByToken(h, token, h.auth.now());
+    if (!r) return aiGone();
+    return aiAnswer({ message: AI_WORDS.read, today: r.today, zone: r.availability.zone, availability: r.availability, format: r.format }, 200);
+  } catch (error) {
+    console.error("[booking] ai link read failed", error instanceof Error ? error.message : "unknown");
+    return aiAnswer({ message: AI_WORDS.failed, code: "failed" }, 500);
+  }
+}
+
+/** The body as text, read no further than `max` characters' worth of bytes: null when it is longer. */
+async function readCapped(req: Request, max: number): Promise<string | null> {
+  const declared = Number(req.headers.get("content-length"));
+  if (Number.isFinite(declared) && declared > max * 4) return null;
+  if (!req.body) return "";
+  const reader = req.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    // a character is at most 4 bytes of UTF-8; the exact count is checked on the text
+    if (size > max * 4) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+  const text = new TextDecoder().decode(Buffer.concat(chunks));
+  return text.length > max ? null : text;
+}
+
+const AI_STATUS = { gone: 410, "bad-change": 400, "too-many-tries": 410 } as const;
+
+/**
+ * POST /api/booking/ai/<token>: the agent's change, `{ "changes": [...] }` as `application/json`, or as `text/plain`
+ * holding the JSON. Over `AI_BODY_MAX` is 413 and any other type 415, before the token is looked at.
+ */
+export async function aiPostRoute(h: BookingHttpDeps, req: Request, token: string): Promise<Response> {
+  const type = (req.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
+  if (type !== "application/json" && type !== "text/plain") return aiAnswer({ message: AI_WORDS.notJson, code: "not-json" }, 415);
+  const text = await readCapped(req, AI_BODY_MAX);
+  if (text === null) return aiAnswer({ message: AI_WORDS.tooBig(AI_BODY_MAX), code: "too-big" }, 413);
+  try {
+    const r = await saveByToken(h, token, text, h.auth.now());
+    if (r.ok) return aiAnswer({ message: AI_WORDS.saved(r.changed, r.outside), changed: r.changed, outside: r.outside }, 200);
+    if (r.code === "gone") return aiGone();
+    if (r.code === "too-many-tries") return aiAnswer({ message: AI_WORDS.tooManyTries(r.reason, AI_TRIES), code: r.code }, AI_STATUS[r.code]);
+    return aiAnswer({ message: AI_WORDS.badChange(r.reason, r.left ?? 0), code: r.code }, AI_STATUS[r.code]);
+  } catch (error) {
+    console.error("[booking] ai link save failed", error instanceof Error ? error.message : "unknown");
+    return aiAnswer({ message: AI_WORDS.failed, code: "failed" }, 500);
   }
 }

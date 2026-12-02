@@ -8,6 +8,12 @@ export type AvailabilityOp =
   | { op: "add_days_off"; from: string; to: string }
   | { op: "remove_days_off"; from: string; to: string };
 export const MAX_OPS = 50;
+/** How long a link for the teacher's AI agent works, in minutes. */
+export const AI_LINK_MINUTES = 20;
+/** Bad changes a link takes; the last of them ends it. */
+export const AI_TRIES = 10;
+/** The most characters a change (a request body, or a pasted result) may have. */
+export const AI_BODY_MAX = 20_000;
 export type ParsedChange = { ok: true; ops: AvailabilityOp[] } | { ok: false; reason: string };
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -21,10 +27,16 @@ function isDate(d: unknown): d is string {
 }
 const isTime = (t: unknown): t is string => typeof t === "string" && TIME.test(t) && minutes(t) % 15 === 0;
 
-/** The JSON inside a Markdown code fence, or the text itself. */
+/**
+ * The text between the first and the last Markdown code fence, without its language tag, or the text itself when it has
+ * no pair of fences. An agent's printed answer often has a sentence before the code block, or the block on one line.
+ */
 function unfence(text: string): string {
-  const m = text.trim().match(/^```[a-zA-Z]*\s*\n([\s\S]*?)\n?```$/);
-  return (m ? m[1] : text).trim();
+  const t = text.trim();
+  const first = t.indexOf("```");
+  const last = t.lastIndexOf("```");
+  if (first < 0 || last <= first) return t;
+  return t.slice(first + 3, last).replace(/^[a-zA-Z]*(?=\s|[{[])/, "").trim();
 }
 
 /** The reason a pair of times is wrong, or null. */

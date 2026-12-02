@@ -232,6 +232,16 @@ export function memoryRepo(plans: Plan[] = []) {
       for (const t of open) t.tries++;
       return open;
     },
+    async endTokens(email, kind, now) {
+      for (const t of tokens) if (t.email === email && t.kind === kind && !t.usedAt) t.usedAt = now;
+    },
+    async failToken(hash, kind, maxTries, now) {
+      const token = live(hash, kind, now);
+      if (!token) return null;
+      token.tries++;
+      if (token.tries >= maxTries) token.usedAt = now;
+      return { tries: token.tries, ended: token.usedAt !== null };
+    },
     async createSession(session, now) {
       sessions.push({ tokenHash: session.tokenHash, userId: session.userId, expiresAt: session.expiresAt, createdAt: now, lastSeenAt: now });
     },

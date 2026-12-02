@@ -1,7 +1,7 @@
 import { accountHeaders, isAccountChanged } from "@/features/userData/client/accountHeader";
 import { CLIENT_WORDS, type Failure } from "@/features/students/client";
 import type { Availability } from "./model/availability";
-import type { AdminPaid, BookedAnswer, BookingView, CancelledAnswer, HeldPackage, MyBookings, MyPackage, PackNote, TeacherBookings, Offer, PageSettings, PublicPage, TeacherSetup } from "./model/types";
+import type { AiLinkAnswer, AdminPaid, BookedAnswer, BookingView, CancelledAnswer, HeldPackage, MyBookings, MyPackage, PackNote, TeacherBookings, Offer, PageSettings, PublicPage, TeacherSetup } from "./model/types";
 
 /**
  * The page's typed calls to the booking routes (`server/http.ts`). None throws: each answers `{ ok: true, …setup }` or
@@ -71,6 +71,20 @@ export const putAvailability = (availability: Availability, fetcher: typeof fetc
 
 /** `POST /api/booking/availability/undo`: puts back the hours from before the last AI change. */
 export const postUndo = (fetcher: typeof fetch = fetch) => call("/api/booking/availability/undo", "POST", undefined, fetcher);
+
+/** `POST /api/booking/availability/paste`: what the teacher's AI agent printed. A refused one is `bad-change` with the reason. */
+export const postPaste = (text: string, fetcher: typeof fetch = fetch) => call("/api/booking/availability/paste", "POST", { text }, fetcher);
+
+export type AiLinkResult = ({ ok: true } & AiLinkAnswer) | Failure;
+
+/** `POST /api/booking/availability/link`: a new link for the teacher's AI agent. `zone` is the device's, for the page a first link makes. */
+export async function postAiLink(zone: string | null, fetcher: typeof fetch = fetch): Promise<AiLinkResult> {
+  const r = await send("/api/booking/availability/link", "POST", zone ? { zone } : {}, fetcher);
+  if ("ok" in r) return r;
+  const b = r.body as Partial<AiLinkAnswer>;
+  const ok = typeof b.token === "string" && /^[A-Za-z0-9_-]+$/.test(b.token) && typeof b.expiresAt === "string" && !Number.isNaN(Date.parse(b.expiresAt)) && typeof b.today === "string" && isSetup(b.setup);
+  return ok ? { ok: true, token: b.token!, expiresAt: b.expiresAt!, today: b.today!, setup: b.setup! } : failure("failed");
+}
 
 /** `PUT /api/booking/offers/order`: every offer id, each once, in the new order. */
 export const putOfferOrder = (ids: string[], fetcher: typeof fetch = fetch) => call("/api/booking/offers/order", "PUT", { ids }, fetcher);

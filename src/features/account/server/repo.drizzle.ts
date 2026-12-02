@@ -272,6 +272,18 @@ export function drizzleRepo(db: Db): AuthRepo {
         .where(and(eq(authTokens.email, email), eq(authTokens.kind, "email_link"), isNotNull(authTokens.codeHash), isNull(authTokens.usedAt), gt(authTokens.expiresAt, now), lt(authTokens.tries, maxTries)))
         .returning(tokenCols);
     },
+    async endTokens(email, kind, now) {
+      await db.update(authTokens).set({ usedAt: now }).where(and(eq(authTokens.email, email), eq(authTokens.kind, kind), isNull(authTokens.usedAt)));
+    },
+    async failToken(hash, kind, maxTries, now) {
+      // one UPDATE: the SET reads the row's tries before this one, so the try that reaches maxTries also ends it
+      const [row] = await db
+        .update(authTokens)
+        .set({ tries: sql`${authTokens.tries} + 1`, usedAt: sql`case when ${authTokens.tries} + 1 >= ${maxTries} then ${now.toISOString()}::timestamptz else null end` })
+        .where(liveToken(hash, kind, now))
+        .returning({ tries: authTokens.tries, usedAt: authTokens.usedAt });
+      return row ? { tries: row.tries, ended: row.usedAt !== null } : null;
+    },
     async createSession(session, now) {
       await db.insert(sessions).values({ ...session, createdAt: now, lastSeenAt: now });
     },

@@ -220,6 +220,13 @@ export interface AuthRepo {
    * in one step, and come back. The caller compares the code.
    */
   tryCodes(email: string, maxTries: number, now: Date): Promise<TokenRow[]>;
+  /** Ends every unused token of this kind for the email (marks it used), in one step. */
+  endTokens(email: string, kind: TokenKind, now: Date): Promise<void>;
+  /**
+   * A bad try with a live token: one more try in one step, and the try that reaches `maxTries` also ends it. Its tries
+   * now and whether it ended; null when the token was not live.
+   */
+  failToken(tokenHash: string, kind: TokenKind, maxTries: number, now: Date): Promise<{ tries: number; ended: boolean } | null>;
 
   createSession(session: { tokenHash: string; userId: string; userAgent: string | null; expiresAt: Date }, now: Date): Promise<void>;
   /** The session's user when the session has not expired. */

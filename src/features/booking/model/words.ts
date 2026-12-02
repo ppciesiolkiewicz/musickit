@@ -5,6 +5,17 @@ export const OP_NAMES = ["set_weekly", "add_hours", "remove_hours", "add_days_of
 export const DAY_NAMES = { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday", sat: "Saturday", sun: "Sunday" } as const;
 export const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
 
+/** A value from a change, quoted for a reason: at most 40 characters of it, so a reason never carries the body back. */
+const quote = (v: unknown): string => {
+  let s: string;
+  try {
+    s = JSON.stringify(v) ?? String(v);
+  } catch {
+    s = String(v);
+  }
+  return s.length > 40 ? `${s.slice(0, 40)}…` : s;
+};
+
 /** Why a change was refused. Read by an agent, so each says what is wrong and what to send. Change numbers start at 1. */
 export const REASONS = {
   notJson: "The request body is not valid JSON. Send { \"changes\": [ ... ] } as JSON.",
@@ -12,13 +23,16 @@ export const REASONS = {
   empty: "\"changes\" is empty. Send at least one change.",
   tooMany: (n: number, max: number) => `"changes" has ${n} changes. Send at most ${max} in one request.`,
   notObject: (i: number) => `Change ${i} is not an object. Each change is an object with an "op".`,
-  unknownOp: (i: number, op: unknown) => `Change ${i} has an unknown op ${JSON.stringify(op)}. Use one of: ${OP_NAMES.join(", ")}.`,
-  badDay: (i: number, day: unknown) => `Change ${i} has the day ${JSON.stringify(day)}. Use mon, tue, wed, thu, fri, sat or sun.`,
+  unknownOp: (i: number, op: unknown) => `Change ${i} has an unknown op ${quote(op)}. Use one of: ${OP_NAMES.join(", ")}.`,
+  badDay: (i: number, day: unknown) => `Change ${i} has the day ${quote(day)}. Use mon, tue, wed, thu, fri, sat or sun.`,
   badRanges: (i: number) => `Change ${i} has "ranges" that is not a list of { "from", "to" } hours. Send [] to clear the day.`,
-  badDate: (i: number, field: string, value: unknown) => `Change ${i} has ${field} ${JSON.stringify(value)}, which is not a date. Use YYYY-MM-DD, like 2026-12-09.`,
-  badTime: (i: number, field: string, value: unknown) => `Change ${i} has ${field} ${JSON.stringify(value)}, which is not a time. Use HH:MM on a quarter hour, 24-hour, like 15:00.`,
+  badDate: (i: number, field: string, value: unknown) => `Change ${i} has ${field} ${quote(value)}, which is not a date. Use YYYY-MM-DD, like 2026-12-09.`,
+  badTime: (i: number, field: string, value: unknown) => `Change ${i} has ${field} ${quote(value)}, which is not a time. Use HH:MM on a quarter hour, 24-hour, like 15:00.`,
   hoursOrder: (i: number) => `Change ${i} has "from" at or after "to". The start must come before the end.`,
   spanOrder: (i: number) => `Change ${i} has "from" after "to". The first date must not come after the last.`,
+  tooBig: (l: { rangesPerDay: number; extra: number; off: number }) =>
+    `The change leaves more hours than attunr can keep. Keep to ${l.rangesPerDay} sets of hours on one weekday, ${l.extra} sets of extra hours on dates and ${l.off} spans of days off. Send a smaller change.`,
+  tooLong: (max: number) => `The change is over ${max} characters. Send a smaller change.`,
 } as const;
 
 /** One line a teacher reads back. */
@@ -37,23 +51,25 @@ export const LINES = {
 
 /** The prompt a teacher copies for their AI agent. Plain instructions to an AI. */
 export const PROMPT = {
-  intro: "You change a music teacher's availability for lessons. Follow the steps below.",
+  intro: "You change a music teacher's availability for lessons on attunr. Follow the steps below.",
   askHeading: "What the teacher asked for:",
   contextHeading: "Context:",
   today: (today: string) => `Today is ${today}.`,
   zone: (zone: string) => `All dates and times are in the teacher's time zone, ${zone}. Dates are YYYY-MM-DD. Times are HH:MM, 24-hour, on a quarter hour.`,
-  link: (link: string, expires: string) => `The link is ${link}. It stops working after ${expires}.`,
-  get: "A GET request on the link returns the current availability.",
+  link: (link: string, minutes: number, until: string) => `The link is ${link}. It works for ${minutes} minutes, until ${until}, and saves one change.`,
+  get: "A GET request on the link returns the current availability, today's date and the change format. It changes nothing.",
   currentHeading: "The current availability:",
   stepsHeading: "Steps, in this order:",
-  steps: [
+  steps: (tries: number) => [
     "If anything in the request is unclear, ask the teacher about it before you go on.",
     "Say the change back to the teacher in plain words, with the dates and times written out.",
     "Wait for the teacher to say yes. Do not send anything before that.",
-    "POST { \"changes\": [...] } as JSON to the link.",
-    "If you cannot send a request, print only the JSON for the teacher to paste, and nothing else.",
+    "POST { \"changes\": [...] } to the link, with the header Content-Type: application/json. The answer has a \"message\": read it to the teacher.",
+    `If the answer is an error, its "message" says what to fix. Fix the change and send it again. After ${tries} bad changes the link stops working.`,
+    "If the link no longer works, ask the teacher to press Copy prompt in attunr again and give you the new prompt.",
+    "If you cannot send a request, print only the JSON for the teacher to paste into Paste the result in attunr, and nothing else.",
   ],
-  opsHeading: "Each change is one of these. Send at most 50 changes in one request.",
+  opsHeading: (max: number) => `Each change is one of these. Send at most ${max} changes in one request.`,
   ops: [
     "{ \"op\": \"set_weekly\", \"day\": \"wed\", \"ranges\": [{ \"from\": \"15:00\", \"to\": \"19:00\" }] }: replaces that weekday's weekly hours. \"day\" is mon, tue, wed, thu, fri, sat or sun. [] clears the day.",
     "{ \"op\": \"add_hours\", \"date\": \"2026-12-09\", \"from\": \"15:00\", \"to\": \"19:00\" }: adds hours on one date, on top of the weekly hours.",
@@ -62,6 +78,55 @@ export const PROMPT = {
     "{ \"op\": \"remove_days_off\", \"from\": \"2026-12-01\", \"to\": \"2026-12-20\" }: removes the days off that sit wholly inside that range.",
   ],
   rangeNote: "For a weekly change over several weeks, send one add_hours for each date.",
+  /** When the link stops working, as the prompt says it: the time and date in the teacher's zone. */
+  until: (hhmm: string, date: string, zone: string) => `${hhmm} on ${date} (${zone})`,
+} as const;
+
+const fallOutside = (n: number) => (n === 1 ? "1 booked lesson now falls" : `${n} booked lessons now fall`);
+
+/**
+ * The `message` of each answer of the agent's link (`/api/booking/ai/<token>`), read by an AI agent, which reads it back
+ * to the teacher; and every line of the AI box on the Availability tab. Never the body that was sent, never anything
+ * about the account.
+ */
+export const AI_WORDS = {
+  read: "This is the teacher's availability now, today's date in their time zone and the change format. To change it, POST a change to this link after the teacher says yes.",
+  saved: (changed: string, outside: number) =>
+    `Saved: ${changed}.${outside > 0 ? ` ${fallOutside(outside)} outside the teacher's hours. They stay booked.` : ""} The teacher can undo this change on the Availability tab in attunr.`,
+  badChange: (reason: string, left: number) => `${reason} Nothing was saved. Fix the change and send it again. This link takes ${left} more bad ${left === 1 ? "change" : "changes"}.`,
+  tooManyTries: (reason: string, tries: number) => `${reason} Nothing was saved, and after ${tries} bad changes this link has stopped working. Ask the teacher to press Copy prompt in attunr for a new one.`,
+  gone: "This link no longer works: it ran out of time, already saved a change, or a newer prompt replaced it. Ask the teacher to press Copy prompt in attunr for a new one.",
+  tooBig: (max: number) => `The request is over ${max} characters. Send a smaller change.`,
+  notJson: "Send the change as JSON, with the header Content-Type: application/json.",
+  failed: "attunr couldn't save the change, and this link has stopped working. Ask the teacher to check the Availability tab in attunr and press Copy prompt for a new link.",
+
+  // the Availability tab
+  heading: "Change your hours with AI",
+  help: "Write what you want to change, press Copy prompt and paste the prompt into your own AI agent. The agent checks the change with you, then saves it to your hours. attunr doesn't send anything to an AI.",
+  askLabel: "What do you want to change?",
+  askPlaceholder: "I'm available for the next 2 weeks on Wednesday 3pm to 7pm",
+  copy: "Copy prompt",
+  copying: "Making the prompt…",
+  copied: (until: string) => `Prompt copied. Paste it into your AI agent. Its link works until ${until} and saves one change.`,
+  copyRefused: (until: string) => `attunr couldn't copy the prompt. Select it below and copy it yourself. Its link works until ${until} and saves one change.`,
+  promptLabel: "The prompt",
+  pasteLabel: "Paste the result",
+  pasteHelp: "If your AI agent can't save the change itself, it prints it. Paste what it printed here.",
+  pasteButton: "Save change",
+  pasting: "Saving…",
+  pasteRefused: (reason: string) => `attunr couldn't use that result, and nothing was saved. Paste everything your AI agent printed, or give it this to fix: ${reason}`,
+  pasteSaved: "Change saved.",
+  changed: (line: string) => `Changed by your AI agent: ${line}.`,
+  undo: "Undo",
+  undoing: "Undoing…",
+  undone: "Your hours are back to how they were before that change.",
+  check: "Check for changes",
+  checking: "Checking…",
+  saveFirstTitle: "Save your changes first?",
+  saveFirstBody: "A change from your AI agent is saved over your saved hours. Save your changes to the hours first, or discard them.",
+  saveFirst: "Save changes",
+  discardFirst: "Discard changes",
+  keepEditing: "Keep editing",
 } as const;
 
 /** The `error` line of each `{ error, code }` body the teacher's set-up routes send, shown to the teacher as it is. The sign-in ones (logged-out, account-changed) are the students feature's. */
