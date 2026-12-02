@@ -1,0 +1,165 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { renderToStaticMarkup } from "react-dom/server";
+import type { BookingView, PublicPage } from "../model/types";
+import { BOOK_WORDS, STUDENT_WORDS as W } from "../model/words";
+import { BookPageView, type BookPageProps } from "./BookPage";
+import { MyBookingsView } from "./MyBookings";
+import { OpenBookingsView } from "./OpenBookings";
+import { SlotPickerView, groupByDay } from "./SlotPicker";
+
+const noop = () => {};
+const unescape = (html: string) => html.replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+const buttons = (html: string) => [...html.matchAll(/<button[^>]*>.*?<\/button>/g)].map((m) => m[0]);
+const button = (html: string, text: string) => buttons(html).find((b) => b.includes(text));
+const SYD = "Australia/Sydney";
+
+const offer = { id: "o1", kind: "lesson" as const, name: "Trial lesson", description: "A first look at your playing.", minutes: 45, lessons: 1, priceCents: 5000, pay: "teacher" as const, once: true, enabled: true, sort: 1, used: false, lessonsLeft: null, purchaseId: null };
+const here = { ...offer, id: "o2", name: "Paid lesson", once: false, pay: "here" as const, priceCents: 6000, sort: 2 };
+const page = (over: Partial<PublicPage> = {}): PublicPage => ({
+  teacherName: "Tess Example",
+  page: { handle: "tess", enabled: true, audience: "anyone", photoUrl: null, bio: "I teach blues guitar.", styles: ["Blues"], levels: ["Beginner"], tags: ["Ear training"] },
+  offers: [offer, here],
+  zone: SYD,
+  signedIn: false,
+  own: false,
+  preview: false,
+  ...over,
+});
+const STARTS = ["2026-12-09T04:00:00.000Z", "2026-12-09T05:00:00.000Z", "2026-12-10T04:00:00.000Z"];
+
+const view = (over: Partial<BookPageProps> = {}) => {
+  const props: BookPageProps = {
+    handle: "tess", load: { kind: "ready", page: page() }, offerId: "o1", slots: { kind: "ready", starts: STARTS }, start: null, zone: SYD,
+    form: { name: "", email: "", note: "" }, sending: false, error: null, booked: null,
+    onRetry: noop, onOffer: noop, onStart: noop, onForm: noop, onBook: noop, onAgain: noop, ...over,
+  };
+  return unescape(renderToStaticMarkup(<BookPageView {...props} />));
+};
+
+test("loading, not found, off and a failed load draw their states", () => {
+  assert.match(view({ load: { kind: "loading" } }), new RegExp(W.loading));
+  assert.ok(view({ load: { kind: "refused", code: "not-found", error: BOOK_WORDS["not-found"] } }).includes(BOOK_WORDS["not-found"]));
+  assert.ok(view({ load: { kind: "refused", code: "off", error: BOOK_WORDS.off } }).includes(BOOK_WORDS.off));
+  const failed = view({ load: { kind: "failed", error: "attunr can't reach the server." } });
+  assert.ok(failed.includes("attunr can't reach the server."));
+  assert.ok(button(failed, W.tryAgain));
+});
+
+test("a students-only page: signed out says Log in, coming back here; signed in says it is for the teacher's students", () => {
+  const out = view({ load: { kind: "refused", code: "log-in", error: BOOK_WORDS["log-in"] } });
+  assert.ok(out.includes(BOOK_WORDS["log-in"]));
+  assert.ok(out.includes(`href="/login?next=${encodeURIComponent("/book/tess")}"`));
+  const other = view({ load: { kind: "refused", code: "students-only", error: BOOK_WORDS["students-only"] } });
+  assert.ok(other.includes(BOOK_WORDS["students-only"]));
+});
+
+test("the page draws the teacher, the offers, the times with the zone, the form and Book, in that order", () => {
+  const html = view();
+  const at = (s: string) => html.indexOf(s);
+  for (const s of ["Tess Example", "I teach blues guitar.", "Blues", "Beginner", "Ear training", "Trial lesson", W.payTeacher("Tess Example"), W.payHere, W.timesHeading, W.nameLabel, W.book]) assert.ok(at(s) >= 0, s);
+  assert.ok(at("Tess Example") < at("Trial lesson") && at("Trial lesson") < at(W.timesHeading) && at(W.timesHeading) < at(W.nameLabel) && at(W.nameLabel) < at(W.book));
+  assert.ok(html.includes(W.zoneLine("Australia/Sydney")));
+  assert.ok(html.includes("$50") && html.includes("45 minutes"));
+});
+
+test("signed out: name, email and the free-account line with the terms and privacy links; signed in: none of them", () => {
+  const out = view();
+  assert.ok(out.includes(W.nameLabel) && out.includes(W.emailLabel) && out.includes(W.account));
+  assert.ok(out.includes('href="/terms"') && out.includes('href="/privacy"'));
+  const inn = view({ load: { kind: "ready", page: page({ signedIn: true }) } });
+  assert.ok(!inn.includes(W.nameLabel) && !inn.includes(W.emailLabel) && !inn.includes(W.account));
+  assert.ok(!inn.includes('href="/terms"'));
+  assert.ok(inn.includes(W.noteLabel("Tess Example")));
+});
+
+test("Book waits for a time, then names what is being booked", () => {
+  assert.match(button(view(), W.book) ?? "", / disabled=""/);
+  assert.ok(view().includes(W.chooseTime));
+  const chosen = view({ start: STARTS[0], form: { name: "Ann", email: "ann@example.com", note: "" } });
+  assert.doesNotMatch(button(chosen, W.book) ?? "", / disabled=""/);
+  assert.ok(chosen.includes("Trial lesson, 45 minutes, Wed 9 Dec, 3:00 pm"));
+});
+
+test("a used once-offer shows as used and can't be chosen", () => {
+  const html = view({ load: { kind: "ready", page: page({ signedIn: true, offers: [{ ...offer, used: true }, here] }) }, offerId: "o2" });
+  assert.ok(html.includes(W.used));
+  assert.match(button(html, "Trial lesson") ?? "", / disabled=""/);
+});
+
+test("own page: says so, links to Booking, and Book is disabled with why; preview says the page is off", () => {
+  const own = view({ load: { kind: "ready", page: page({ signedIn: true, own: true }) }, start: STARTS[0] });
+  assert.ok(own.includes(W.own) && own.includes(BOOK_WORDS["own-page"]));
+  assert.match(button(own, W.book) ?? "", / disabled=""/);
+  assert.ok(!own.includes(W.preview));
+  const pre = view({ load: { kind: "ready", page: page({ signedIn: true, own: true, preview: true }) } });
+  assert.ok(pre.includes(W.preview) && pre.includes('href="/booking"'));
+});
+
+test("a refused booking shows its line by Book; a field's line by its field", () => {
+  const taken = view({ error: { code: "slot-taken", error: BOOK_WORDS["slot-taken"] } });
+  assert.ok(taken.includes(BOOK_WORDS["slot-taken"]));
+  const email = view({ error: { code: "email", error: BOOK_WORDS.email }, form: { name: "Ann", email: "ann", note: "" } });
+  assert.ok(email.indexOf(BOOK_WORDS.email) < email.indexOf(W.book));
+  assert.match(email, /aria-invalid="true"/);
+  const pay = view({ offerId: "o2", start: STARTS[0], error: { code: "pay-here-closed", error: BOOK_WORDS["pay-here-closed"] } });
+  assert.ok(pay.includes(BOOK_WORDS["pay-here-closed"]));
+});
+
+test("times loading, failed and none draw their lines", () => {
+  assert.ok(view({ slots: { kind: "loading" } }).includes(W.loadingTimes));
+  const failed = view({ slots: { kind: "failed", error: "attunr couldn't do that." } });
+  assert.ok(failed.includes("attunr couldn't do that.") && button(failed, W.tryAgain));
+  assert.ok(view({ slots: { kind: "ready", starts: [] } }).includes(W.noTimes));
+});
+
+const bookingView = (over: Partial<BookingView> = {}): BookingView => ({
+  id: "b1", teacherName: "Tess Example", studentName: "Ann", studentEmail: "ann@example.com", offerName: "Trial lesson", minutes: 45,
+  start: STARTS[0], end: "2026-12-09T04:45:00.000Z", state: "booked", pay: "teacher", priceCents: 5000, paid: false, note: "", receiptUrl: null,
+  refund: "none", cancelledBy: null, package: null, ...over,
+});
+
+test("booked: what was booked, and the email on its way or not, without saying whether an account was made", () => {
+  const out = view({ booked: { booking: bookingView(), account: "email", mail: "sent" } });
+  assert.ok(out.includes(W.bookedHeading) && out.includes("Trial lesson") && out.includes("Wednesday 9 December 2026, 3:00 pm"));
+  assert.ok(out.includes(W.mailSent.email("ann@example.com")));
+  const failed = view({ booked: { booking: bookingView(), account: "email", mail: "failed" } });
+  assert.ok(failed.includes(W.mailFailed.email("ann@example.com")));
+  const signedIn = view({ booked: { booking: bookingView(), account: "signed-in", mail: "sent" } });
+  assert.ok(signedIn.includes(W.mailSent["signed-in"]("ann@example.com")) && signedIn.includes('href="/bookings"'));
+});
+
+test("slots spanning midnight UTC group under the right local days in America/New_York", () => {
+  // 23:00 UTC on the 9th is 18:00 on the 9th in New York; 03:00 UTC on the 10th is 22:00 on the 9th; 15:00 UTC on the 10th is 10:00 on the 10th
+  const days = groupByDay(["2026-12-09T23:00:00.000Z", "2026-12-10T03:00:00.000Z", "2026-12-10T15:00:00.000Z"], "America/New_York");
+  assert.deepEqual(days.map((d) => [d.date, d.times.map((t) => t.label)]), [["2026-12-09", ["6:00 pm", "10:00 pm"]], ["2026-12-10", ["10:00 am"]]]);
+});
+
+test("the slot picker opens the first day with a time, and a day with none can't be chosen", () => {
+  const html = unescape(renderToStaticMarkup(<SlotPickerView starts={STARTS} zone={SYD} chosen={null} onChoose={noop} />));
+  // Mon 7 Dec has no time; Wed 9 Dec is open with its two times
+  assert.match(button(html, "Mon") ?? "", / disabled=""/);
+  assert.match(button(html, "Wed") ?? "", /aria-pressed="true"/);
+  assert.ok(button(html, "3:00 pm") && button(html, "4:00 pm"));
+});
+
+const mine = (over: Partial<Parameters<typeof MyBookingsView>[0]> = {}) => unescape(renderToStaticMarkup(<MyBookingsView state={{ kind: "ready", upcoming: [], past: [] }} zone={SYD} onRetry={noop} {...over} />));
+
+test("My bookings: empty, upcoming (Cancel only when wired) and past", () => {
+  assert.ok(mine().includes(W.empty));
+  assert.ok(mine({ state: { kind: "loading" } }).includes(W.loadingMine));
+  const up = mine({ state: { kind: "ready", upcoming: [bookingView({ note: "Blues please" })], past: [bookingView({ id: "b2", state: "cancelled", cancelledBy: "teacher", start: "2026-11-02T04:00:00.000Z" })] } });
+  assert.ok(up.includes("Trial lesson") && up.includes("Tess Example") && up.includes("Wednesday 9 December 2026, 3:00 pm") && up.includes("Blues please"));
+  assert.ok(up.includes(W.pastHeading(1)) && up.includes(W.cancelledBy.teacher("Tess Example")));
+  assert.ok(!button(up, W.cancel));
+  const wired = mine({ state: { kind: "ready", upcoming: [bookingView()], past: [] }, onCancel: noop });
+  assert.ok(button(wired, W.cancel));
+});
+
+test("the sign-in link page: one button, and a dead link says so with Log in", () => {
+  const ready = unescape(renderToStaticMarkup(<OpenBookingsView state={{ kind: "ready", name: "Ann", signedInAs: null, sending: false, error: null }} onOpen={noop} onRetry={noop} />));
+  assert.equal(buttons(ready).length, 1);
+  assert.ok(button(ready, W.openButton));
+  const gone = unescape(renderToStaticMarkup(<OpenBookingsView state={{ kind: "gone", error: BOOK_WORDS.gone }} onOpen={noop} onRetry={noop} />));
+  assert.ok(gone.includes(BOOK_WORDS.gone) && gone.includes(`href="/login?next=${encodeURIComponent("/bookings")}"`));
+});

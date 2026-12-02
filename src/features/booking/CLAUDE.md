@@ -23,3 +23,6 @@
 - **A teacher sees their own page** (`own`), even while it is off (`preview`), whoever it is for; only booking it is refused (`own-page`).
 - **No half-made booker.** An account `book` made is deleted again when anything after it refuses or throws.
 - **A failed email never undoes a booking.** It is logged and the answer says `mail: "failed"`.
+- **A student sees times in the browser's zone, named on the page.** `ui/SlotPicker.tsx` turns the server's UTC instants into local days and times with `Intl` only (no date library); a day with no free time can't be chosen.
+- **The booking page never says whether an email has an account.** The booked state words the email by `account` (`signed-in` or `email`) and `mail`, never "account made"; the free-account line says what happens if the email has none.
+- **A button without its action isn't drawn.** Cancel on `/bookings` comes from an `onCancel` prop; without it there is no button.

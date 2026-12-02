@@ -309,6 +309,116 @@ export const BOOK_WORDS = {
   failed: SETUP_WORDS.failed,
 } as const;
 
+/**
+ * Every line of the student's side: the booking page (`/book/<handle>`), My bookings (`/bookings`) and the page the
+ * mailed sign-in link opens (`/bookings/open`). The reader may never have seen attunr. The button is Book lesson; the
+ * teacher's own page is Booking; the list is My bookings.
+ */
+export const STUDENT_WORDS = {
+  title: "Book a lesson",
+  loading: "Loading the booking page…",
+  tryAgain: "Try again",
+  logIn: "Log in",
+
+  // the teacher looking at their own page
+  own: "This is your booking page as students see it.",
+  preview: "Your page is off, so only you can see it. Students who open the link are told you aren't taking bookings.",
+  openBooking: "Open Booking",
+
+  // the teacher
+  photoAlt: (name: string) => `${name}'s photo`,
+  styles: "Styles",
+  levels: "Levels",
+  tags: "Tags",
+
+  // the offers
+  offersHeading: "Choose a lesson",
+  minutes: (n: number) => `${n} minutes`,
+  free: "Free",
+  payTeacher: (teacher: string) => `You pay ${teacher} directly`,
+  payHere: "You pay on attunr when you book",
+  once: "Each student can book it once",
+  used: "You've booked this already. Each student can book it once.",
+
+  // the times
+  timesHeading: "Choose a time",
+  zoneLine: (zone: string) => `Times are in ${zone}, the time zone of this device.`,
+  loadingTimes: "Loading free times…",
+  noTimes: "No free times for this lesson at the moment. Choose another lesson, or check again later.",
+  prevWeek: "Previous week",
+  nextWeek: "Next week",
+  daysLabel: "Days",
+  day: (day: string, n: number) => (n === 0 ? `${day}, no free times` : n === 1 ? `${day}, 1 free time` : `${day}, ${n} free times`),
+  timesOn: (day: string) => `Free times on ${day}`,
+
+  // the form
+  detailsHeading: "Your details",
+  noteHeading: "Your note",
+  nameLabel: "Your name",
+  emailLabel: "Your email address",
+  emailHelp: "attunr sends the booking details here.",
+  noteLabel: (teacher: string) => `Note to ${teacher} (optional)`,
+  noteHelp: "Anything they should know before the lesson, like what you'd like to work on.",
+  count: (n: number, max: number) => `${n} / ${max}`,
+  account: "If this email address has no attunr account yet, booking makes a free one for you, so you can see and cancel your bookings.",
+  agree: { lead: "By pressing Book lesson, you agree to the", terms: "terms of use", and: "and the", privacy: "privacy policy" },
+
+  // what is being booked, by the button
+  summaryLabel: "You're booking",
+  summary: (offer: string, minutes: number, when: string) => `${offer}, ${minutes} minutes, ${when}`,
+  chooseTime: "Choose a time above to book this lesson.",
+  book: "Book lesson",
+  booking: "Booking…",
+
+  // booked
+  bookedHeading: "Lesson booked",
+  bookedLead: (teacher: string) => `Your lesson with ${teacher} is booked.`,
+  /** The email: to the address typed on the form, with the link to their bookings, or to the signed-in account. */
+  mailSent: {
+    email: (email: string) => `An email is on its way to ${email} with the details and a link to your bookings.`,
+    "signed-in": (email: string) => `An email with the details is on its way to ${email}.`,
+  },
+  mailFailed: {
+    email: (email: string) => `attunr couldn't send the email to ${email}. The lesson is still booked. To see it, log in with that email address.`,
+    "signed-in": () => "attunr couldn't send the email with the details. The lesson is still booked.",
+  },
+  mailOff: "This site doesn't send email, so no email went.",
+  seeBookings: "See my bookings",
+  bookAnother: "Book another lesson",
+
+  // My bookings
+  mineTitle: "My bookings",
+  mineIntro: "The lessons you've booked with your teachers.",
+  loadingMine: "Loading your bookings…",
+  mineZone: (zone: string) => `Times are in ${zone}, the time zone of this device.`,
+  empty: "No bookings yet. When you book a lesson on a teacher's booking page, it shows here.",
+  upcomingHeading: "Upcoming",
+  noUpcoming: "No upcoming lessons.",
+  pastHeading: (n: number) => `Past and cancelled (${n})`,
+  withTeacher: (offer: string, teacher: string) => `${offer} with ${teacher}`,
+  paidHere: "Paid",
+  payTeacherLine: (teacher: string, price: string) => `Pay ${teacher} ${price}`,
+  waiting: "Waiting for payment",
+  cancelledBy: {
+    student: () => "Cancelled by you",
+    teacher: (teacher: string) => `Cancelled by ${teacher}`,
+    system: () => "Cancelled",
+  },
+  refundOwed: "Refund on its way",
+  refunded: "Refunded",
+  receipt: "Receipt",
+  yourNote: (note: string) => `Your note: ${note}`,
+  cancel: "Cancel",
+
+  // the mailed sign-in link
+  openTitle: "Your bookings",
+  checking: "Checking the link…",
+  openLead: (name: string) => `This link logs you in to ${name}'s attunr account, made with your booking.`,
+  signedInAs: (other: string, name: string) => `You're logged in to ${other}'s account in this browser. Pressing See my bookings logs you out of it and in to ${name}'s.`,
+  openButton: "See my bookings",
+  opening: "Logging you in…",
+} as const;
+
 /** The booked emails (`server/mail.ts`): to the student and to the teacher. `time` already names its zone. */
 export const MAIL_WORDS = {
   student: {

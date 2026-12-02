@@ -1,0 +1,96 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import Icon from "@/components/Icon";
+import { Button, Notice, btn } from "@/components/ui";
+import { dollars } from "@/features/account/plans";
+import { loginHref } from "@/lib/publicPaths";
+import { fetchMyBookings } from "../client";
+import type { BookingView } from "../model/types";
+import { STUDENT_WORDS as W } from "../model/words";
+import { Heading, help, panel } from "./AvailabilityEditor";
+import { deviceZone, longWhen, zoneName } from "./SlotPicker";
+
+export type MineState = { kind: "loading" } | { kind: "failed"; code: string; error: string } | { kind: "ready"; upcoming: BookingView[]; past: BookingView[] };
+
+/** How the lesson is paid, or how it ended. */
+function stateLine(b: BookingView): string {
+  if (b.state === "cancelled") {
+    const by = W.cancelledBy[b.cancelledBy ?? "system"](b.teacherName);
+    return b.refund === "owed" ? `${by} · ${W.refundOwed}` : b.refund === "done" ? `${by} · ${W.refunded}` : by;
+  }
+  if (b.state === "held") return W.waiting;
+  if (b.pay === "here") return b.paid ? W.paidHere : W.waiting;
+  return b.priceCents === 0 ? W.free : W.payTeacherLine(b.teacherName, dollars(b.priceCents));
+}
+
+function Row({ b, zone, onCancel }: { b: BookingView; zone: string; onCancel?: (b: BookingView) => void }) {
+  return (
+    <li className="flex flex-col gap-2 border-t border-slate-800 px-3 py-3 first:border-t-0 sm:flex-row sm:items-start sm:gap-3">
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="text-sm font-medium text-slate-100">{longWhen(b.start, zone)}</span>
+        <span className="wrap-break-word text-sm text-slate-300">{W.withTeacher(b.offerName, b.teacherName)} · {W.minutes(b.minutes)}</span>
+        <span className="text-xs text-slate-400">{stateLine(b)}</span>
+        {b.note && <span className="whitespace-pre-line wrap-break-word text-xs text-slate-400">{W.yourNote(b.note)}</span>}
+        {b.receiptUrl && <a href={b.receiptUrl} target="_blank" rel="noreferrer" className="w-fit text-xs text-sky-300 underline-offset-2 hover:underline">{W.receipt}</a>}
+      </div>
+      {onCancel && b.state !== "cancelled" && <Button size="sm" className="self-start" onClick={() => onCancel(b)}>{W.cancel}</Button>}
+    </li>
+  );
+}
+
+/**
+ * `/bookings` as drawn from its state: loading, failed with Try again (Log in when the session is gone), then the
+ * upcoming lessons (with Cancel only when `onCancel` is given) and the past and cancelled ones folded. Times are in `zone`, the browser's.
+ */
+export function MyBookingsView({ state, zone, onRetry, onCancel }: { state: MineState; zone: string; onRetry: () => void; onCancel?: (b: BookingView) => void }) {
+  if (state.kind === "loading") return <p role="status" className="text-sm text-slate-400">{W.loadingMine}</p>;
+  if (state.kind === "failed") {
+    return (
+      <div className="flex flex-col items-start gap-3">
+        <Notice tone="warn" icon={<Icon name="alert-triangle" size={14} />}>{state.error}</Notice>
+        {state.code === "logged-out" ? <Link href={loginHref("/bookings")} className={btn}>{W.logIn}</Link> : <Button onClick={onRetry}><Icon name="rotate-ccw" size={12} />{W.tryAgain}</Button>}
+      </div>
+    );
+  }
+  if (state.upcoming.length === 0 && state.past.length === 0) return <p className="text-sm text-slate-400">{W.empty}</p>;
+  return (
+    <div className="flex flex-col gap-4">
+      <p className={help}>{W.mineZone(zoneName(zone))}</p>
+      <section className={panel}>
+        <Heading>{W.upcomingHeading}</Heading>
+        {state.upcoming.length === 0 ? <p className="text-sm text-slate-400">{W.noUpcoming}</p> : (
+          <ul className="flex flex-col rounded-lg border border-slate-800">{state.upcoming.map((b) => <Row key={b.id} b={b} zone={zone} onCancel={onCancel} />)}</ul>
+        )}
+      </section>
+      {state.past.length > 0 && (
+        <details className={panel}>
+          <summary className="cursor-pointer text-sm font-medium text-slate-200">{W.pastHeading(state.past.length)}</summary>
+          <ul className="mt-3 flex flex-col rounded-lg border border-slate-800">{state.past.map((b) => <Row key={b.id} b={b} zone={zone} />)}</ul>
+        </details>
+      )}
+    </div>
+  );
+}
+
+/** `/bookings`: the signed-in person's own bookings (`GET /api/booking/mine`). The proxy sends a signed-out visitor to log in. Cancel comes with its own task. */
+export default function MyBookings() {
+  const [zone] = useState(() => (typeof window === "undefined" ? "UTC" : deviceZone()));
+  const [state, setState] = useState<MineState>({ kind: "loading" });
+  const [asked, setAsked] = useState(0);
+  useEffect(() => {
+    let live = true;
+    fetchMyBookings().then((r) => {
+      if (live) setState(r.ok ? { kind: "ready", upcoming: r.upcoming, past: r.past } : { kind: "failed", code: r.code, error: r.error });
+    });
+    return () => {
+      live = false;
+    };
+  }, [asked]);
+  const retry = () => {
+    setState({ kind: "loading" });
+    setAsked((n) => n + 1);
+  };
+  return <MyBookingsView state={state} zone={zone} onRetry={retry} />;
+}
