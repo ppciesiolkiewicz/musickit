@@ -155,7 +155,7 @@ export function DayPanel({ plan, day, heading, timerLabel, autoStart, onRate, ra
   }
   const turn = (to: number) => {
     setPage(to);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: "instant" });
   };
   const cards = useRef<(HTMLLIElement | null)[]>([]);
   // the exercises with no stars yet (none without `onRate`): Next and Finish day ask for them first (`RateFirst`)
@@ -395,7 +395,7 @@ function DayEnd({ left, unrated, onRateMissing }: { left: number; unrated: numbe
           )}
         </>
       )}
-      <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-slate-200">
+      <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "instant" })} className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-slate-200">
         Back to top
       </button>
     </div>

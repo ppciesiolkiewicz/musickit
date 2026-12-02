@@ -44,7 +44,7 @@ function ToSectionTop() {
   return (
     <button
       type="button"
-      onClick={(ev) => ev.currentTarget.closest("[data-plan-section]")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+      onClick={(ev) => ev.currentTarget.closest("[data-plan-section]")?.scrollIntoView({ behavior: "instant", block: "start" })}
       className="inline-flex items-center gap-1 self-end rounded-md px-2 py-0.5 text-[11px] font-medium text-slate-400 hover:bg-slate-800 hover:text-slate-200"
     >
       <Icon name="arrow-up" size={12} />

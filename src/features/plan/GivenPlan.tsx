@@ -1,6 +1,5 @@
 "use client";
 
-import { Tier } from "@/features/guide/Tier";
 import ViewSwitch from "@/features/guide/ViewSwitch";
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
@@ -16,7 +15,7 @@ import { givenPlan, givenToday, hideGiven, localDate, openDay, practiceDays, upd
 import { dateLabel, daysLabel } from "./model/today";
 import { planDays, type StoredPlan } from "./model/types";
 import { usePlan, usePlanTimes } from "./store/usePlan";
-import { PlanLabels, SharePlan, rateHandler } from "./ui/planPieces";
+import { PlanLabels, PlanSettings, SharePlan, rateHandler } from "./ui/planPieces";
 import { SHARED_PLAN, givenTitle, sharedByLabel } from "./ui/GivenPlans";
 import WeekView, { DayPanel } from "./ui/WeekView";
 
@@ -35,7 +34,7 @@ export default function GivenPlan({ id }: { id: string }) {
     return () => clearInterval(t);
   }, []);
   // a teacher's week is the student's own practice plan, not one to pass on: no Share plan (it would offer them the Teacher upgrade)
-  return <LiveGivenPlan id={id} date={date} controls={(plan) => <><ViewSwitch />{!plan.teacher && <><Tier min="standard"><SharePlan planId={plan.id} /></Tier><RemoveShared plan={plan} /></>}</>} />;
+  return <LiveGivenPlan id={id} date={date} controls={(plan) => <>{!plan.teacher && <><SharePlan planId={plan.id} /><RemoveShared plan={plan} /></>}<PlanSettings><ViewSwitch /></PlanSettings></>} />;
 }
 
 /** The words of the controls that take a shared plan off "Plans shared with you" and put it back. */

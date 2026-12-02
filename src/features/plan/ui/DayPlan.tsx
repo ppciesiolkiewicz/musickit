@@ -80,12 +80,13 @@ export default function DayPlan({ plan, streak, controls, notice, onAnother, ask
           <h2 className="mt-2 text-3xl text-slate-50" style={DISPLAY}>{plan.config.title}</h2>
           {theme && <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-400">{theme}</p>}
         </div>
+        {/* the plan's main action first, then the host's controls (its own actions, then its settings pushed right) */}
         <div className="flex flex-wrap items-center gap-2">
-          {controls}
           {/* busy or waiting on the editor, it keeps focus: aria-disabled and presses ignored, not disabled */}
           <Button data-tour="plan-another" onClick={() => !asking && !editing && onAnother()} aria-disabled={asking || editing} aria-describedby={editing ? "plan-another-editing" : undefined} title={editing ? undefined : "attunr swaps the exercises you haven't rated for other ones. The ones you rated stay."} className={`${primary} ${big} ${asking ? "cursor-wait opacity-70" : editing ? "cursor-not-allowed opacity-50" : ""}`}>
             <Icon name="sparkles" size={16} />{asking ? "Getting another plan…" : ANOTHER}
           </Button>
+          {controls}
         </div>
         {/* on screen, not only in a title: a phone has no hover, and a screen reader reads it with the button */}
         {editing && <p id="plan-another-editing" className="-mt-3 text-xs text-slate-400">{EDITING_LINE}</p>}

@@ -1,6 +1,5 @@
 "use client";
 
-import { Tier } from "@/features/guide/Tier";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Icon from "@/components/Icon";
 import { Button, Modal } from "@/components/ui";
@@ -13,7 +12,7 @@ import { storedPlans } from "./model/schedule";
 import type { PlanAnswers, StoredPlan } from "./model/types";
 import ReminderControl from "@/features/reminders/ui/ReminderControl";
 import { useAllPlanTimes, usePlan, usePlanStore, usePlanTimes } from "./store/usePlan";
-import { BIG, PlanLabels, SharePlan, rateHandler } from "./ui/planPieces";
+import { BIG, PlanLabels, PlanSettings, SharePlan, rateHandler } from "./ui/planPieces";
 import GivenPlans from "./ui/GivenPlans";
 import { outcome } from "./model/outcome";
 import { mergeTimes } from "./model/trackerView";
@@ -135,7 +134,7 @@ export default function PlanApp() {
 
   if (taught) {
     // the teacher's week, live as on its own page (keyed by id: a newer week starts on its own day); the reminder reads it too
-    const controls = <><ReminderControl /><ViewSwitch /></>;
+    const controls = <PlanSettings><ReminderControl /><ViewSwitch /></PlanSettings>;
     return (
       <>
         <TaughtPlanView view={taughtView(state, today)} week={(p) => <LiveGivenPlan key={p.id} id={p.id} date={today} controls={() => controls} />} streak={streak} given={state.given} />
@@ -201,10 +200,9 @@ export default function PlanApp() {
   }
 
   const controls = (<>
+    <SharePlan planId={plan.id} />
     {changeAnswers}
-    <ReminderControl />
-    <Tier min="standard"><SharePlan planId={plan.id} /></Tier>
-    <ViewSwitch />
+    <PlanSettings><ReminderControl /><ViewSwitch /></PlanSettings>
   </>);
   return (
     <FixedLabelRoot value="scale">
@@ -229,7 +227,7 @@ export default function PlanApp() {
         {given}
         {past}
         <div className="flex justify-center">
-          <Button size="sm" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} title="Scroll back to the top of the page">
+          <Button size="sm" onClick={() => window.scrollTo({ top: 0, behavior: "instant" })} title="Scroll back to the top of the page">
             <Icon name="arrow-up" size={12} />Back to top
           </Button>
         </div>

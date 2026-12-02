@@ -50,7 +50,8 @@ it). The nine demo plans, each three or four practice days, are at `/demo`. The 
    (`day.another()` in `onAnswers`: the store is flushed first, so the server reads the new answers); with the day editor
    open it asks nothing (a new set would drop the draft) and a notice (`AnswersSaved`) says to press Get another plan.
    Saved with no plan for today (it failed), the page asks again. The plan: "Today's plan" with the streak, the date as the title, the topics under it, the
-   reminder, **Share plan** and **Get another plan**, then the day (`DayPanel` from `WeekView.tsx`, no
+   header's row: **Get another plan** (the primary button) first, then **Share plan** and **Change my answers**, then the
+   settings (the reminder, the View switch; `PlanSettings`, pushed right from `sm` behind a thin rule), then the day (`DayPanel` from `WeekView.tsx`, no
    day strip, no "Day N of M": the exercise cards with stars and the day timer, named "Today"; Edit as on a week's day).
    **Get another plan** flushes, asks with `another: true` and stores the answer with `anotherDay` (rated exercises stay,
    with their ratings and timer seconds, also one rated while the request was out, which the server didn't know of; the
@@ -147,8 +148,8 @@ Simple, Standard, Advanced, one setting for the whole app; its rules are in `src
   (`raiseLevelForSkills` with `levelOf` of each area), never lowers it, and leaves a view picked by hand alone.
 - Under the header, `ViewOffer` offers the next view up once the player has rated exercises on enough days
   (`OFFER_AFTER_DAYS`: 3 in Simple, 10 in Standard), once per view. The player switches or stays.
-- The page's own extras are tagged: Labels, Share plan and an exercise's "Explore more" links show from Standard, a
-  day's Edit from Advanced. Change my answers, the reminder, Get another plan, the timer and the stars always show.
+- The page's own extras are tagged: Labels and an exercise's "Explore more" links show from Standard, a
+  day's Edit from Advanced. Change my answers, Share plan, the reminder, Get another plan, the timer and the stars always show.
 
 ## Demos
 

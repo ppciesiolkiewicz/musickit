@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import Link from "next/link";
 import Icon from "@/components/Icon";
 import { Button, Chip, ChipRow } from "@/components/ui";
@@ -50,6 +50,14 @@ export function rateHandler(plan: StoredPlan | null, setPlan: (change: (p: Store
  * Share plan for the plan `planId` (today's own plan, or a given plan): the share popover, which flushes the plan store
  * first (the invite is made from the stored plan, so the latest change has to land); without a teacher account, what one does.
  */
+/**
+ * The header's settings (the reminder, the View switch): one group after the plan's actions, pushed to the right edge
+ * from `sm` and set off by a thin rule, so a setting never reads as an action on the plan.
+ */
+export function PlanSettings({ children }: { children: ReactNode }) {
+  return <div className="flex flex-wrap items-center gap-3 sm:ml-auto sm:border-l sm:border-slate-800 sm:pl-3">{children}</div>;
+}
+
 export function SharePlan({ planId }: { planId: string }) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
