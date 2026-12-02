@@ -71,3 +71,13 @@ export type PublicPage = {
   zone: string;
   signedIn: boolean;
 };
+
+/**
+ * What `POST /api/book/<handle>` answers. `account`: `signed-in`, or `email` for a booking made signed out, where the
+ * account is the one of the typed email, made now or there before: the answer never says which (an email's account is
+ * not a stranger's to learn). `mail`: whether the student's email went (`off`: the site sends no email).
+ */
+export type BookedAnswer = { booking: BookingView; account: "signed-in" | "email"; mail: "sent" | "off" | "failed" };
+
+/** The signed-in person's own bookings (`/bookings`): upcoming soonest first, past and cancelled newest first. */
+export type MyBookings = { upcoming: BookingView[]; past: BookingView[] };

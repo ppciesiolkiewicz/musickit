@@ -1,5 +1,6 @@
 import { get, put } from "@vercel/blob";
 import { auth } from "@/features/account/server/http";
+import { sendMail } from "@/features/account/server/mail";
 import { getDb } from "@/lib/db/client";
 import { blobToken } from "@/lib/blob";
 import { drizzleBookingRepo } from "./repo.drizzle";
@@ -27,5 +28,5 @@ export function bookingHttp(): BookingHttpDeps | null {
   const a = auth();
   const db = getDb();
   if (!a || !db) return null;
-  return { auth: a, repo: drizzleBookingRepo(db), env: process.env, newId: () => crypto.randomUUID(), photos: blobPhotos(process.env) };
+  return { auth: a, repo: drizzleBookingRepo(db), env: process.env, newId: () => crypto.randomUUID(), photos: blobPhotos(process.env), sendMail };
 }

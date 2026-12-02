@@ -6,7 +6,7 @@ import { memoryRepo } from "@/features/account/server/repo.memory";
 import { LOGGED_OUT_WORDS } from "@/features/students/model/words";
 import { defaultAvailability } from "../model/availability";
 import { SETUP_WORDS } from "../model/words";
-import { availabilityRoute, offerDeleteRoute, offerOrderRoute, offerRoute, pageGetRoute, pagePutRoute, photoGetRoute, photoPostRoute, undoRoute, type BookingHttpDeps, type PhotoStore } from "./http";
+import { availabilityRoute, bookRoute, linkOpenRoute, linkPeekRoute, mineRoute, publicPageRoute, slotsRoute, offerDeleteRoute, offerOrderRoute, offerRoute, pageGetRoute, pagePutRoute, photoGetRoute, photoPostRoute, undoRoute, type BookingHttpDeps, type PhotoStore } from "./http";
 import { memoryBookingRepo } from "./repo.memory";
 
 const T0 = new Date("2026-12-02T00:00:00.000Z");
@@ -20,7 +20,7 @@ async function setup(opts: { photos?: boolean } = {}) {
   const auth: AuthDeps = { repo: store.repo, now: () => T0, token: () => `tok${++n}`, code: () => "100000" };
   const files = new Map<string, Uint8Array>();
   const photos: PhotoStore = { put: async (id, bytes) => void files.set(id, bytes), get: async (id) => (files.has(id) ? { body: new Blob([new Uint8Array(files.get(id)!)]).stream(), type: "image/jpeg" } : null) };
-  const h: BookingHttpDeps = { auth, repo: memoryBookingRepo(), env: { NODE_ENV: "test" }, newId: () => `o${++n}`, photos: opts.photos === false ? null : photos };
+  const h: BookingHttpDeps = { auth, repo: memoryBookingRepo(), env: { NODE_ENV: "test" }, newId: () => `o${++n}`, photos: opts.photos === false ? null : photos, sendMail: async () => "off" };
   async function user(email: string, role: "student" | "teacher") {
     const made = await store.repo.createUser({ email, name: email.split("@")[0], role: "student" }, T0);
     assert.ok(made);
@@ -184,4 +184,119 @@ test("photo: a site with no store answers photo-off", async () => {
   assert.equal((await pagePutRoute(h, call("/api/booking/page", "PUT", teacher.cookie, PAGE))).status, 200);
   const res = await photoPostRoute(h, call("/api/booking/photo", "POST", teacher.cookie, jpeg(10)));
   assert.deepEqual([res.status, (await read(res)).code], [503, "photo-off"]);
+});
+
+// ---- the public booking routes ----
+
+/** Wednesday 9 December, 15:00 in Sydney. */
+const WED = "2026-12-09T04:00:00.000Z";
+
+async function bookable(opts: { pay?: "here" | "teacher" } = {}) {
+  const s = await setup();
+  const hours = { ...defaultAvailability("Australia/Sydney"), weekly: { ...defaultAvailability("x").weekly, wed: [{ from: "15:00", to: "19:00" }] } };
+  await s.h.repo.createPage({ teacherId: s.teacher.id, handle: "tess-guitar", enabled: true, audience: "anyone", photoUrl: null, bio: "Hi", styles: [], levels: [], tags: [], availability: hours, prevAvailability: null, aiChange: null, aiChangedAt: null, updatedAt: T0 });
+  await s.h.repo.saveOffer({ id: "lesson1", teacherId: s.teacher.id, kind: "lesson", name: "One lesson", description: "", minutes: 30, lessons: 1, priceCents: 5000, pay: opts.pay ?? "teacher", once: false, enabled: true, sort: 1, createdAt: T0 });
+  const sent: { to: string[]; subject: string; text: string }[] = [];
+  s.h.sendMail = async (m) => {
+    sent.push(m);
+    return "sent";
+  };
+  return { ...s, sent };
+}
+const BODY = { offerId: "lesson1", start: WED, name: "Nina New", email: "nina@example.com", zone: "America/New_York" };
+
+test("GET the public page and slots: signed out, no teacher email, no booked-or-not detail", async () => {
+  const { h } = await bookable();
+  const page = await publicPageRoute(h, call("/api/book/tess-guitar", "GET", null), "tess-guitar");
+  assert.equal(page.status, 200);
+  const text = JSON.stringify(await read(page));
+  assert.ok(!text.includes("tess@example.com"));
+  assert.ok(text.includes("One lesson"));
+  assert.equal((await publicPageRoute(h, call("/api/book/nobody", "GET", null), "nobody")).status, 404);
+  const slots = await read(await slotsRoute(h, call("/api/book/tess-guitar/slots?offer=lesson1", "GET", null), "tess-guitar"));
+  assert.deepEqual(Object.keys(slots), ["starts"]);
+  assert.ok(slots.starts.includes(WED));
+});
+
+test("POST book by a new email: booked, account email, mail sent, the token only in the student's email", async () => {
+  const { h, sent } = await bookable();
+  const res = await bookRoute(h, call("/api/book/tess-guitar", "POST", null, BODY), "tess-guitar");
+  assert.equal(res.status, 200);
+  const raw = await res.text();
+  const body = JSON.parse(raw);
+  assert.equal(body.account, "email");
+  assert.equal(body.mail, "sent");
+  assert.equal(body.booking.state, "booked");
+  assert.deepEqual(sent.map((m) => m.to[0]), ["nina@example.com", "tess@example.com"]);
+  const token = /\/bookings\/open\?token=([^\s]+)/.exec(sent[0].text)?.[1];
+  assert.ok(token);
+  assert.ok(!raw.includes(decodeURIComponent(token)));
+  assert.match(sent[0].text, /Eastern Standard Time/);
+  assert.match(sent[1].text, /Australian Eastern Daylight Time/);
+
+  // the link: peek spends nothing, POST opens once
+  const peek = await linkPeekRoute(h, call(`/api/booking/open?token=${token}`, "GET", null));
+  assert.deepEqual(await read(peek), { name: "Nina New" });
+  const open = await linkOpenRoute(h, call("/api/booking/open", "POST", null, { token: decodeURIComponent(token) }));
+  assert.equal(open.status, 200);
+  assert.deepEqual(await read(open), { next: "/bookings" });
+  assert.ok(open.headers.get("set-cookie")?.includes("mk_session="));
+  assert.equal((await linkOpenRoute(h, call("/api/booking/open", "POST", null, { token: decodeURIComponent(token) }))).status, 410);
+  assert.equal((await linkOpenRoute(h, call("/api/booking/open", "POST", null, { token: "x" }, { origin: "http://evil.example.com" }))).status, 403);
+});
+
+test("POST book by an existing account's email: the same answer, and a plain log-in link mailed", async () => {
+  const { h, sent } = await bookable();
+  const res = await bookRoute(h, call("/api/book/tess-guitar", "POST", null, { ...BODY, email: "sam@example.com", zone: "Not/AZone" }), "tess-guitar");
+  const body = await read(res);
+  assert.equal(body.account, "email");
+  assert.equal(body.booking.studentName, "Nina New");
+  assert.ok(sent[0].text.includes("/login?next=/bookings"));
+  assert.ok(!sent[0].text.includes("/bookings/open"));
+  // an unknown zone falls back to the teacher's
+  assert.match(sent[0].text, /Australian Eastern Daylight Time/);
+});
+
+test("sendMail throwing leaves the lesson booked and answers mail failed", async () => {
+  const { h } = await bookable();
+  h.sendMail = async () => {
+    throw new Error("resend 500");
+  };
+  const res = await bookRoute(h, call("/api/book/tess-guitar", "POST", null, BODY), "tess-guitar");
+  assert.equal(res.status, 200);
+  const body = await read(res);
+  assert.equal(body.mail, "failed");
+  assert.equal((await h.repo.booking(body.booking.id))?.state, "booked");
+});
+
+test("POST book: errors carry status and words; a Pay here offer is 403 and leaves no row", async () => {
+  const { h } = await bookable({ pay: "here" });
+  const closed = await bookRoute(h, call("/api/book/tess-guitar", "POST", null, BODY), "tess-guitar");
+  assert.equal(closed.status, 403);
+  assert.equal((await read(closed)).code, "pay-here-closed");
+  assert.deepEqual(await h.repo.bookingsOfTeacher((await h.repo.pageByHandle("tess-guitar"))!.teacherId, new Date(0), new Date(Date.parse(WED) + 86_400_000)), []);
+  assert.equal(await h.auth.repo.userByEmail("nina@example.com"), null);
+
+  const { h: h2 } = await bookable();
+  const bad = await bookRoute(h2, call("/api/book/tess-guitar", "POST", null, { ...BODY, email: "nope" }), "tess-guitar");
+  assert.equal(bad.status, 400);
+  assert.equal((await read(bad)).code, "email");
+  assert.equal((await bookRoute(h2, call("/api/book/tess-guitar", "POST", null, BODY, { origin: "http://evil.example.com" }), "tess-guitar")).status, 403);
+  assert.equal((await bookRoute(h2, call("/api/book/tess-guitar", "POST", null, BODY), "tess-guitar")).status, 200);
+  const taken = await bookRoute(h2, call("/api/book/tess-guitar", "POST", null, { ...BODY, email: "bo@example.com" }), "tess-guitar");
+  assert.equal(taken.status, 409);
+  assert.equal((await read(taken)).code, "slot-taken");
+});
+
+test("GET my bookings: 401 signed out; only the account's own", async () => {
+  const { h, student } = await bookable();
+  assert.equal((await mineRoute(h, call("/api/booking/mine", "GET", null))).status, 401);
+  await bookRoute(h, call("/api/book/tess-guitar", "POST", null, BODY), "tess-guitar");
+  const mine = await read(await mineRoute(h, call("/api/booking/mine", "GET", student.cookie)));
+  assert.deepEqual(mine, { upcoming: [], past: [] });
+  const signedIn = await bookRoute(h, call("/api/book/tess-guitar", "POST", student.cookie, { offerId: "lesson1", start: "2026-12-09T05:00:00.000Z" }), "tess-guitar");
+  assert.equal((await read(signedIn)).account, "signed-in");
+  const after = await read(await mineRoute(h, call("/api/booking/mine", "GET", student.cookie)));
+  assert.equal(after.upcoming.length, 1);
+  assert.equal(after.upcoming[0].studentEmail, "sam@example.com");
 });

@@ -282,3 +282,72 @@ export const PAGE_WORDS = {
   previewBroken: "Fix the hours marked above to see the preview.",
   outside: (n: number) => (n === 1 ? "1 booked lesson is outside your hours. It stays booked." : `${plural(n, "booked lesson", "booked lessons")} are outside your hours. They stay booked.`),
 } as const;
+
+/**
+ * The `error` line of each `{ error, code }` body the booking routes send (`/api/book/<handle>`, its slots, the
+ * sign-in link): shown on the public page as it is. The person reading may have no account yet.
+ */
+export const BOOK_WORDS = {
+  "not-found": "There's no booking page at this address. Check the link with your teacher.",
+  off: "This teacher isn't taking bookings at the moment.",
+  "log-in": "This page is for the teacher's own students. Log in to book a lesson.",
+  "students-only": "This page is only for the teacher's own students. If you're one of them, log in with the email address your teacher has for you.",
+  "own-page": "This is your own booking page, so you can't book a lesson on it.",
+  offer: "That lesson isn't on this page any more. Reload the page and choose another.",
+  slot: "That time can't be booked. Choose another time.",
+  "slot-taken": "Someone else just booked that time. Choose another time.",
+  name: "Type your name.",
+  email: "Type your email address, like ann@example.com.",
+  note: "Keep your note to the teacher to 500 characters or fewer.",
+  used: "You've already booked this lesson with this teacher, and it can be booked once.",
+  "too-many": "This email address has as many bookings as attunr takes without logging in. Log in to book more.",
+  "no-lessons": "There are no lessons left on that package.",
+  "pay-here-closed": "Paying for a lesson through attunr isn't open yet. Choose another lesson on this page.",
+  gone: "This link is too old or was already used. If you've opened it before, log in with your email address to see your bookings.",
+  "bad-request": SETUP_WORDS["bad-request"],
+  forbidden: SETUP_WORDS.forbidden,
+  failed: SETUP_WORDS.failed,
+} as const;
+
+/** The booked emails (`server/mail.ts`): to the student and to the teacher. `time` already names its zone. */
+export const MAIL_WORDS = {
+  student: {
+    subject: (teacher: string) => `Your lesson with ${teacher} is booked`,
+    hi: (name: string) => `Hi ${name},`,
+    lead: (teacher: string) => `Your lesson with ${teacher} is booked.`,
+    footer: "If you didn't book this lesson, open your bookings and cancel it.",
+  },
+  teacher: {
+    subject: (student: string, offer: string) => `New booking: ${student}, ${offer}`,
+    hi: (name: string) => `Hi ${name},`,
+    lead: (student: string, email: string) => `${student} (${email}) booked a lesson on your booking page.`,
+    note: (note: string) => `Their note: ${note}`,
+    see: "See all your bookings on your Booking page:",
+    button: "Open Booking",
+    reply: (student: string) => `Reply to this email to write to ${student}.`,
+    footer: "You got this email because your attunr booking page is on.",
+  },
+  lesson: (offer: string, minutes: number) => `Lesson: ${offer}, ${minutes} minutes`,
+  when: (time: string) => `When: ${time}`,
+  /** The time line: "Wednesday 9 December 2026, 3:00 pm (Australian Eastern Daylight Time)". */
+  time: (date: string, clock: string, zoneName: string) => `${date}, ${clock} (${zoneName})`,
+  pay: {
+    free: "This lesson is free.",
+    studentPays: (teacher: string, price: string) => `Pay ${teacher} ${price} for this lesson. They'll tell you how.`,
+    teacherPaid: (student: string, price: string) => `${student} pays you ${price} for this lesson. Tell them how.`,
+    paidHere: (price: string) => `Paid through attunr: ${price}.`,
+  },
+  /** A new account: the link logs them in once. */
+  signIn: {
+    lead: "Open this link to see your bookings. It logs you in to the free attunr account made for you with this booking:",
+    button: "See my bookings",
+    life: (days: number) => `The link works for ${days} days, and only once. After that you log in with this email address.`,
+  },
+  /** An account that was there before: a plain link to log in. */
+  logIn: {
+    lead: "Log in with this email address to see your bookings:",
+    button: "Log in",
+  },
+  cancel: "To cancel, open your bookings and press Cancel by the lesson. You can cancel any time before it starts.",
+  copyLink: (button: string) => `If ${button} doesn't open, copy this link into your browser:`,
+} as const;

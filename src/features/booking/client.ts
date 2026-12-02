@@ -1,7 +1,7 @@
 import { accountHeaders, isAccountChanged } from "@/features/userData/client/accountHeader";
 import { CLIENT_WORDS, type Failure } from "@/features/students/client";
 import type { Availability } from "./model/availability";
-import type { Offer, PageSettings, TeacherSetup } from "./model/types";
+import type { BookedAnswer, BookingView, MyBookings, Offer, PageSettings, PublicPage, TeacherSetup } from "./model/types";
 
 /**
  * The page's typed calls to the booking routes (`server/http.ts`). None throws: each answers `{ ok: true, …setup }` or
@@ -81,4 +81,99 @@ export function postPhoto(file: Blob, zone: string, fetcher: typeof fetch = fetc
   form.set("file", file, "photo.jpg");
   form.set("zone", zone);
   return call("/api/booking/photo", "POST", form, fetcher);
+}
+
+/* ---- the student's side: the public page, its times, booking, My bookings and the sign-in link ---- */
+
+/** Sends one request and reads its JSON body: a failure already worded, or the body of a 2xx answer. */
+async function send(url: string, method: string, body: unknown, fetcher: typeof fetch): Promise<Failure | { body: Record<string, unknown> }> {
+  let res: Response;
+  try {
+    res = await fetcher(url, { method, headers: accountHeaders(body === undefined ? {} : { "content-type": "application/json" }), body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(TIMEOUT_MS) });
+  } catch (e) {
+    const name = (e as { name?: string } | null)?.name;
+    return failure(name === "TimeoutError" || name === "AbortError" ? "failed" : "offline");
+  }
+  let parsed: Record<string, unknown> | null = null;
+  try {
+    parsed = (await res.json()) as Record<string, unknown> | null;
+  } catch {
+    parsed = null;
+  }
+  if (isAccountChanged(res.status, parsed) || (res.status === 409 && parsed?.code === "account-changed")) return failure("account-changed");
+  if (!res.ok) return failure(typeof parsed?.code === "string" ? parsed.code : res.status === 401 ? "logged-out" : "failed", parsed?.error);
+  return parsed && typeof parsed === "object" ? { body: parsed } : failure("failed");
+}
+
+const isView = (b: unknown): b is BookingView => {
+  const x = b as BookingView | null;
+  return !!x && typeof x.id === "string" && typeof x.start === "string" && typeof x.end === "string" && typeof x.offerName === "string" && typeof x.teacherName === "string" && typeof x.state === "string";
+};
+
+function isPublicPage(b: unknown): b is PublicPage {
+  const x = b as PublicPage | null;
+  return (
+    !!x && typeof x.teacherName === "string" && typeof x.zone === "string" && typeof x.signedIn === "boolean" &&
+    !!x.page && typeof x.page.handle === "string" &&
+    Array.isArray(x.offers) && x.offers.every((o) => !!o && typeof o.id === "string" && typeof o.name === "string" && typeof o.minutes === "number" && typeof o.used === "boolean")
+  );
+}
+
+const path = (handle: string) => `/api/book/${encodeURIComponent(handle)}`;
+
+/**
+ * `GET /api/book/<handle>`: the teacher's public page. Codes the page draws a state for: `not-found`, `off`, `log-in`,
+ * `students-only`, `own-page`.
+ */
+export async function fetchPublicPage(handle: string, fetcher: typeof fetch = fetch): Promise<({ ok: true } & PublicPage) | Failure> {
+  const r = await send(path(handle), "GET", undefined, fetcher);
+  if ("ok" in r) return r;
+  return isPublicPage(r.body) ? { ok: true, ...r.body } : failure("failed");
+}
+
+/** `GET /api/book/<handle>/slots?offer=<id>`: the free starts of the offer, UTC ISO times, ascending. */
+export async function fetchSlots(handle: string, offerId: string, fetcher: typeof fetch = fetch): Promise<{ ok: true; starts: string[] } | Failure> {
+  const r = await send(`${path(handle)}/slots?offer=${encodeURIComponent(offerId)}`, "GET", undefined, fetcher);
+  if ("ok" in r) return r;
+  const starts = r.body.starts;
+  return Array.isArray(starts) && starts.every((s) => typeof s === "string") ? { ok: true, starts } : failure("failed");
+}
+
+/** What the booking form sends. `name` and `email` only when signed out; `zone` is the device's, for the time in the student's email. */
+export type BookingInput = { offerId: string; start: string; name?: string; email?: string; note?: string; zone?: string };
+
+/**
+ * `POST /api/book/<handle>`: books the lesson. `slot-taken` means someone else booked the time meanwhile: show the times
+ * again. `mail: "failed"` means the lesson is booked but the email did not go.
+ */
+export async function postBooking(handle: string, input: BookingInput, fetcher: typeof fetch = fetch): Promise<({ ok: true } & BookedAnswer) | Failure> {
+  const r = await send(path(handle), "POST", input, fetcher);
+  if ("ok" in r) return r;
+  const { booking, account, mail } = r.body;
+  if (!isView(booking) || (account !== "signed-in" && account !== "email") || (mail !== "sent" && mail !== "off" && mail !== "failed")) return failure("failed");
+  return { ok: true, booking, account, mail };
+}
+
+/** `GET /api/booking/mine`: the signed-in person's own bookings. */
+export async function fetchMyBookings(fetcher: typeof fetch = fetch): Promise<({ ok: true } & MyBookings) | Failure> {
+  const r = await send("/api/booking/mine", "GET", undefined, fetcher);
+  if ("ok" in r) return r;
+  const { upcoming, past } = r.body;
+  return Array.isArray(upcoming) && Array.isArray(past) && upcoming.every(isView) && past.every(isView) ? { ok: true, upcoming, past } : failure("failed");
+}
+
+/** `GET /api/booking/open?token=`: whose account the mailed link opens. Spends nothing; a used or old link is `gone` (410). */
+export async function fetchBookingLink(token: string, fetcher: typeof fetch = fetch): Promise<{ ok: true; name: string } | Failure> {
+  const r = await send(`/api/booking/open?token=${encodeURIComponent(token)}`, "GET", undefined, fetcher);
+  if ("ok" in r) return r;
+  const name = r.body.name;
+  return typeof name === "string" && name ? { ok: true, name } : failure("failed");
+}
+
+/** `POST /api/booking/open { token }`: spends the link and logs in (cookies); answers where to go next, `/bookings`. */
+export async function postBookingLink(token: string, fetcher: typeof fetch = fetch): Promise<{ ok: true; next: string } | Failure> {
+  const r = await send("/api/booking/open", "POST", { token }, fetcher);
+  if ("ok" in r) return r;
+  const next = r.body.next;
+  return { ok: true, next: typeof next === "string" && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : "/bookings" };
 }

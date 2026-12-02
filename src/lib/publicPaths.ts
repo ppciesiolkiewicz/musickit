@@ -24,10 +24,12 @@ export const OPEN_TOOLS = ["/theory/scales", "/theory/chords", "/theory/caged", 
 const OPEN_COURSE = ["/course"];
 
 /**
- * The app's pages anyone may open by their link: a shared note (`/notes/shared/<id>`), and a teacher invite (`/join/<token>`),
- * which logs a visitor in on the page itself. Not marketing: they show the app's bar.
+ * The app's pages anyone may open by their link: a shared note (`/notes/shared/<id>`), a teacher invite (`/join/<token>`),
+ * which logs a visitor in on the page itself, a teacher's booking page (`/book/<handle>`, where a visitor books a lesson),
+ * and the sign-in link a booking mails to the account it made (`/bookings/open?token=`). The booker's own list,
+ * `/bookings`, is not here: it needs a login. Not marketing: they show the app's bar.
  */
-const SHARED = ["/notes/shared", "/join"];
+const SHARED = ["/notes/shared", "/join", "/book", "/bookings/open"];
 
 /**
  * Public but not for reading: APIs, Next's and Vercel's own paths, the folders of `public/` (the pitch model's weight files

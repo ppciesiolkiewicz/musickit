@@ -1,9 +1,17 @@
 import { can, type Account } from "@/features/account/model";
-import { json, readJson, requestAccount } from "@/features/account/server/http";
+import { safeNext } from "@/features/account/server/auth";
+import { baseUrl, json, readJson, requestAccount, resultCookies, sameOrigin } from "@/features/account/server/http";
+import type { sendMail as sendMailFn } from "@/features/account/server/mail";
+import { ACCOUNT_HEADER } from "@/features/account/serverAccountStore";
+import { devOnly } from "@/features/devtools/gate";
+import { validZone } from "@/features/reminders/model";
 import { ACCOUNT_CHANGED_WORDS, LOGGED_OUT_WORDS } from "@/features/students/model/words";
 import { signedIn } from "@/features/userData/server/http";
 import { photoPath } from "../model/page";
-import { SETUP_WORDS } from "../model/words";
+import type { BookedAnswer } from "../model/types";
+import { BOOK_WORDS, SETUP_WORDS } from "../model/words";
+import { book, myBookings, openBookingLink, peekBookingLink, publicPage, slotsOf, type BookError } from "./book";
+import { bookedStudentEmail, bookedTeacherEmail } from "./mail";
 import { getSetup, orderOffers, removeOffer, saveAvailability, saveOffer, savePage, setPhoto, undoAiChange, type BookingDeps, type SetupResult } from "./setup";
 
 /**
@@ -21,6 +29,7 @@ export interface PhotoStore {
 export interface BookingHttpDeps extends BookingDeps {
   /** Null when the site has no store: the upload answers `photo-off`. */
   photos: PhotoStore | null;
+  sendMail: typeof sendMailFn;
 }
 
 /** What the browser sends: a square JPEG of at most 512 px and 300 KB. The server checks the size and the type. */
@@ -162,5 +171,146 @@ export async function photoGetRoute(h: BookingHttpDeps, req: Request, teacherId:
   } catch (error) {
     console.error("[booking] photo read failed", error);
     return new Response(null, { status: 502 });
+  }
+}
+
+/*
+ * The public booking routes: the page and its free times (anyone, signed in or not), booking a lesson (anyone, with a
+ * name and email when signed out), the signed-in person's own bookings, and the sign-in link a new account gets. Nothing
+ * here answers a teacher's email, another student's name, or whether a time is booked rather than not offered.
+ */
+
+type BookCode = keyof typeof BOOK_WORDS;
+const bookFail = (code: BookCode, status: number, cookies: Cookies = []): Response => json({ error: BOOK_WORDS[code], code }, status, cookies);
+
+const BOOK_STATUS: Record<BookError | "pay-here-closed", number> = {
+  "not-found": 404, off: 409, "log-in": 403, "students-only": 403, "own-page": 403, offer: 404, slot: 409, "slot-taken": 409,
+  name: 400, email: 400, note: 400, used: 409, "too-many": 429, "no-lessons": 409, "pay-here-closed": 403,
+};
+const refusedWith = (error: BookError, cookies: Cookies) => bookFail(error, BOOK_STATUS[error], cookies);
+
+function bookUnexpected(what: string, error: unknown, cookies: Cookies): Response {
+  console.error(`[booking] ${what} failed`, error);
+  return bookFail("failed", 500, cookies);
+}
+
+/** Who is asking, if anyone: the page works signed out. A session that is gone reads as signed out, with the cookies cleared. */
+const viewerOf = (h: BookingHttpDeps, req: Request) => requestAccount(h.auth, req, h.env);
+
+/** GET /api/book/<handle>: the public page (`PublicPage`). */
+export async function publicPageRoute(h: BookingHttpDeps, req: Request, handle: string): Promise<Response> {
+  let cookies: Cookies = [];
+  try {
+    const me = await viewerOf(h, req);
+    cookies = me.cookies;
+    const r = await publicPage(h, handle, me.account, h.auth.now());
+    return r.ok ? json(r.page, 200, cookies) : refusedWith(r.error, cookies);
+  } catch (error) {
+    return bookUnexpected("public page", error, cookies);
+  }
+}
+
+/** GET /api/book/<handle>/slots?offer=<id>: { starts }, the free starts as UTC ISO times. */
+export async function slotsRoute(h: BookingHttpDeps, req: Request, handle: string): Promise<Response> {
+  let cookies: Cookies = [];
+  try {
+    const me = await viewerOf(h, req);
+    cookies = me.cookies;
+    const r = await slotsOf(h, handle, new URL(req.url).searchParams.get("offer") ?? "", me.account, h.auth.now());
+    return r.ok ? json({ starts: r.starts }, 200, cookies) : refusedWith(r.error, cookies);
+  } catch (error) {
+    return bookUnexpected("slots", error, cookies);
+  }
+}
+
+/** Sends one email; "failed" (logged, never thrown) when it doesn't go. `what` names it in the log, never the link in it. */
+async function mailOne(h: BookingHttpDeps, mail: Parameters<typeof sendMailFn>[0], what: string): Promise<"sent" | "off" | "failed"> {
+  try {
+    return await h.sendMail(mail, h.env);
+  } catch (error) {
+    console.error(`[booking] the ${what} email was not sent: ${error instanceof Error ? error.message : String(error)}`);
+    return "failed";
+  }
+}
+
+/**
+ * POST /api/book/<handle> { offerId, start, name?, email?, note?, zone? }: books the lesson and mails the student (in
+ * `zone`, the browser's, when it is a real zone, else the teacher's) and the teacher. Answers `BookedAnswer`. A Pay here
+ * offer is refused with `pay-here-closed` before anything is written, until Checkout comes. A failed email never undoes
+ * the booking: it is logged and the answer says `mail: "failed"`. The sign-in token is only ever in the student's email.
+ */
+export async function bookRoute(h: BookingHttpDeps, req: Request, handle: string): Promise<Response> {
+  if (!sameOrigin(req)) return bookFail("forbidden", 403);
+  let cookies: Cookies = [];
+  try {
+    const me = await viewerOf(h, req);
+    cookies = me.cookies;
+    // a tab loaded under an account sends its id: a signed-out or other session must not book in its place
+    const named = req.headers.get(ACCOUNT_HEADER);
+    if (named !== null && named !== me.account?.id) return withCode(json({}, me.account ? 409 : 401, cookies));
+    const body = await readJson(req);
+    if (!body) return bookFail("bad-request", 400, cookies);
+
+    const page = await h.repo.pageByHandle(handle);
+    if (page && typeof body.offerId === "string" && (await h.repo.offersOf(page.teacherId)).some((o) => o.id === body.offerId && o.enabled && o.pay === "here")) {
+      return bookFail("pay-here-closed", 403, cookies);
+    }
+    const now = h.auth.now();
+    const r = await book(h, { handle, offerId: body.offerId, start: body.start, name: body.name, email: body.email, note: body.note, purchaseId: body.purchaseId }, me.account, now);
+    if (!r.ok) return refusedWith(r.error, cookies);
+    if (r.state === "held") {
+      // the offer became Pay here between the check and the booking: free the time again
+      await h.repo.updateBooking(r.bookingId, { state: "cancelled", cancelledAt: now, cancelledBy: "system" });
+      return bookFail("pay-here-closed", 403, cookies);
+    }
+
+    const teacher = page && (await h.auth.repo.userById(page.teacherId));
+    const teacherZone = page?.availability.zone ?? "UTC";
+    const base = baseUrl(req, h.env);
+    const link = r.signInToken ? `${base}/bookings/open?token=${encodeURIComponent(r.signInToken)}` : `${base}/login?next=/bookings`;
+    const zone = validZone(body.zone) ? body.zone : teacherZone;
+    const mail = await mailOne(h, bookedStudentEmail(r.booking, r.booking.studentEmail, zone, link, h.env, r.signInToken !== null), "student's booked");
+    // in development with no mail the link goes to the console, as the log-in link does; never in production
+    if (mail !== "sent" && devOnly({ NODE_ENV: h.env.NODE_ENV })) console.log(`[booking] development, the bookings link for ${r.booking.studentEmail}: ${link}`);
+    if (teacher) await mailOne(h, bookedTeacherEmail(r.booking, teacher.email, teacherZone, `${base}/booking`, h.env), "teacher's booked");
+    const answer: BookedAnswer = { booking: r.booking, account: r.account === "signed-in" ? "signed-in" : "email", mail };
+    return json(answer, 200, cookies);
+  } catch (error) {
+    return bookUnexpected("book", error, cookies);
+  }
+}
+
+/** GET /api/booking/mine: the signed-in person's own bookings (`MyBookings`). */
+export async function mineRoute(h: BookingHttpDeps, req: Request): Promise<Response> {
+  const me = await signedIn(req, h.auth);
+  if (me instanceof Response) return withCode(me);
+  try {
+    return json(await myBookings(h, me.account, h.auth.now()), 200, me.cookies);
+  } catch (error) {
+    return bookUnexpected("my bookings", error, me.cookies);
+  }
+}
+
+/** GET /api/booking/open?token=: whose sign-in link it is, spending nothing (a mail scanner's GET must not use it). */
+export async function linkPeekRoute(h: BookingHttpDeps, req: Request): Promise<Response> {
+  try {
+    const who = await peekBookingLink(h, new URL(req.url).searchParams.get("token"));
+    return who ? json(who) : bookFail("gone", 410);
+  } catch (error) {
+    return bookUnexpected("booking link peek", error, []);
+  }
+}
+
+/** POST /api/booking/open { token }: spends the link and signs the account in. Answers { next: "/bookings" } with the session cookies, or 410 `gone`. */
+export async function linkOpenRoute(h: BookingHttpDeps, req: Request): Promise<Response> {
+  if (!sameOrigin(req)) return bookFail("forbidden", 403);
+  const body = await readJson(req);
+  if (!body) return bookFail("bad-request", 400);
+  try {
+    const result = await openBookingLink(h, body.token, req.headers.get("user-agent"));
+    if (!result) return bookFail("gone", 410);
+    return json({ next: safeNext(result.next) ?? "/bookings" }, 200, resultCookies(result, h.env));
+  } catch (error) {
+    return bookUnexpected("booking link", error, []);
   }
 }

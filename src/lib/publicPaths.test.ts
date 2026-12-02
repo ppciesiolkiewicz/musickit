@@ -66,6 +66,15 @@ test("a teacher invite is public: it logs the visitor in on the page", () => {
   assert.equal(isMarketingPath("/join/abc"), false);
 });
 
+test("a booking page and the booking sign-in link are public; the teacher's /booking and the booker's /bookings need a login", () => {
+  assert.equal(isPublicPath("/book/tess-guitar"), true);
+  assert.equal(isPublicPath("/bookings/open"), true);
+  assert.equal(isPublicPath("/booking"), false);
+  assert.equal(isPublicPath("/bookings"), false);
+  assert.equal(isPublicPath("/bookingsx"), false);
+  assert.equal(isMarketingPath("/book/tess-guitar"), false);
+});
+
 test("a plan invite needs a login: it shows nothing of the plan before", () => {
   assert.equal(isPublicPath("/plan/invite/abc"), false);
 });
