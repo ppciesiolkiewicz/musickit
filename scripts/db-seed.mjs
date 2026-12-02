@@ -12,7 +12,7 @@
 import postgres from "postgres";
 
 const ROLES = ["student", "teacher", "owner", "admin"];
-const ALL_PERMISSIONS = ["dev", "content", "admin"];
+const ALL_PERMISSIONS = ["dev", "content", "admin", "notes"];
 
 const url = process.env.DATABASE_URL?.trim();
 if (!url) {

@@ -45,7 +45,7 @@ export function routePath(file: string): string {
 export function parseRoute(file: string, source: string): ApiRoute {
   const methods: ApiMethod[] = [];
   for (const m of source.matchAll(METHOD_RE)) methods.push({ method: m[2], doc: m[1] ? docText(m[1]) : "" });
-  const permission = /\bpermissionGate\(\s*\w+\s*,\s*"(dev|content|admin)"/.exec(source)?.[1] as Permission | undefined;
+  const permission = /\bpermissionGate\(\s*\w+\s*,\s*"(dev|content|admin|notes)"/.exec(source)?.[1] as Permission | undefined;
   const guard = permission ? (`${permission} permission` as const) : /\bdevGate\(/.test(source) ? "dev only" : /\bsignedIn\(/.test(source) ? "signed in" : null;
   return { path: routePath(file), file, methods, guard };
 }

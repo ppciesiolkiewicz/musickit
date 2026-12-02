@@ -7,7 +7,7 @@ name (Google's is filled in) and choose a plan, with no payment; the three main 
 
 ## Parts
 
-- `model.ts`: `Role` (student, teacher, owner: the role the plan gives, `roleOnPlan`; an owner runs a school, can do all a teacher can and keeps the role on any plan), `Permission` (`dev`, `content`, `admin`: which pages for building and running the app a person may open in production, `users.permissions`, none implying another; `hasPermission`, checked by `features/devtools/server/access.ts`; `cleanPermissions`; set per person on /admin/admin/users; migration `0044_permissions` moved the old `admin` role to all three), `NEW_ACCOUNT_ROLE`
+- `model.ts`: `Role` (student, teacher, owner: the role the plan gives, `roleOnPlan`; an owner runs a school, can do all a teacher can and keeps the role on any plan), `Permission` (`dev`, `content`, `admin`, `notes`: which pages for building and running the app a person may open in production (`notes` opens none, only the Notes button), `users.permissions`, none implying another; `hasPermission`, checked by `features/devtools/server/access.ts`; `cleanPermissions`; set per person on /admin/admin/users; migration `0044_permissions` moved the old `admin` role to all three), `NEW_ACCOUNT_ROLE`
   (student: every account a person makes for themself starts as one; a teacher or owner is made one by us), `Account` (id, name, email, role, `taught`: on the `taught` plan, a student a teacher made), `FEATURES` (the parts
   of the app with the roles that may use them; every role gets every feature except `sharePlan` and `students` (having students, see `features/students`), for teachers and owners; the admin permission opens every feature), `can(account, feature)` and
   `homePage(account)` (the home page the profile menu's Home page goes to: /schools for a teacher or owner, / for a student).
@@ -123,7 +123,7 @@ name (Google's is filled in) and choose a plan, with no payment; the three main 
   goes to /plan. A set-up account presses Join. A teacher who joins becomes a student (an owner stays an owner).
   `inviteEmail(link, kind)` has the words for each.
 - Invite permissions (migration `0054_invite_permissions`, `teacher_invites.permissions`): either kind of invite may
-  also carry any of `dev`, `content`, `admin`, ticked on /admin/admin/invites and listed on its row. Joining adds them
+  also carry any of `dev`, `content`, `admin`, `notes`, ticked on /admin/admin/invites and listed on its row. Joining adds them
   to what the account has (`setPermissions`, never removing one); joining again changes nothing. The POST checks them
   with `cleanPermissions` and refuses an unknown one (400). Join codes carry none.
 - Join codes (`JOIN_CODES` in `server/invites.ts`, 2026-11-25): a word in place of a token in a `/join/<code>` link,

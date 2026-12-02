@@ -5,7 +5,7 @@ import { PERMISSION_LABEL, PERMISSIONS, type Permission } from "@/features/accou
 import { failedMessage, SELF, thrownMessage } from "./messages";
 
 /**
- * One person's permissions on /admin/admin/users: a box each for dev, content and admin, saved as soon as one changes
+ * One person's permissions on /admin/admin/users: a box each for dev, content, admin and notes, saved as soon as one changes
  * (`PATCH /api/admin/users`). A failed save puts the boxes back as stored and says so. `self` is the viewer's own row:
  * its Admin box can't be unticked (the server refuses it too).
  */

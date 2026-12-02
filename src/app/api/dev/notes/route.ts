@@ -2,6 +2,7 @@ import { eq, inArray, sql } from "drizzle-orm";
 import { NO_ACCOUNTS } from "@/features/account/server/http";
 import { readCopyNotes } from "@/features/devtools/model/copyNotes";
 import { permissionCheck, permissionGate } from "@/features/devtools/server/access";
+import { NOTES_PERMISSIONS } from "@/features/devtools/gate";
 import { getDb } from "@/lib/db/client";
 import { devNotes, users } from "@/lib/db/schema";
 
@@ -13,7 +14,7 @@ const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 /** Every dev note, one list for everyone, oldest first, each with its author's name (`by`) where there is one. */
 export async function GET(req: Request) {
-  const gate = await permissionGate(req, ["dev", "content"]);
+  const gate = await permissionGate(req, NOTES_PERMISSIONS);
   if (gate) return gate;
   const db = getDb();
   if (!db) return fail(NO_ACCOUNTS, 503);
@@ -31,7 +32,7 @@ export async function GET(req: Request) {
  * note's author is the signed-in account; an edit keeps the note's first author. `by` is never stored in the JSON.
  */
 export async function POST(req: Request) {
-  const check = await permissionCheck(req, ["dev", "content"]);
+  const check = await permissionCheck(req, NOTES_PERMISSIONS);
   if (!check.ok) return check.response;
   const db = getDb();
   if (!db) return fail(NO_ACCOUNTS, 503);

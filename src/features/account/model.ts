@@ -9,13 +9,13 @@ export const ROLE_LABEL: Record<Role, string> = { student: "Student", teacher: "
 
 /**
  * What of the pages for building and running the app a person may open in production (in development everything is
- * open): `dev` the /admin/dev pages, `content` the content pages, `admin` the /admin pages and setting these. None implies
- * another. Set per person on /admin/admin/users.
+ * open): `dev` the /admin/dev pages, `content` the content pages, `admin` the /admin pages and setting these, `notes` the
+ * Notes button on every page and nothing of /admin (dev and content have it too). None implies another. Set per person on /admin/admin/users.
  */
-export const PERMISSIONS = ["dev", "content", "admin"] as const;
+export const PERMISSIONS = ["dev", "content", "admin", "notes"] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
-export const PERMISSION_LABEL: Record<Permission, string> = { dev: "Dev", content: "Content", admin: "Admin" };
+export const PERMISSION_LABEL: Record<Permission, string> = { dev: "Dev", content: "Content", admin: "Admin", notes: "Notes" };
 
 /** Every account a person makes for themself starts as this. A teacher or an owner is made one by us. */
 export const NEW_ACCOUNT_ROLE: Role = "student";

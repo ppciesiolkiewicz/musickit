@@ -34,5 +34,5 @@ test("a list opens to anyone with one of them", async () => {
 });
 
 test("open permissions are all three in development", async () => {
-  assert.deepEqual(await openPermissions(true), ["dev", "content", "admin"]);
+  assert.deepEqual(await openPermissions(true), ["dev", "content", "admin", "notes"]);
 });

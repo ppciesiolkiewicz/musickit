@@ -66,7 +66,7 @@ export const users = pgTable("users", {
   name: text("name").notNull(),
   role: userRole("role").notNull(),
   /**
-   * What of the pages for building and running the app they may open in production: any of `dev`, `content`, `admin`
+   * What of the pages for building and running the app they may open in production: any of `dev`, `content`, `admin`, `notes`
    * (`PERMISSIONS` in features/account/model.ts; a check keeps out anything else). Set on /admin/users.
    */
   permissions: text("permissions").array().$type<Permission[]>().notNull().default(sql`'{}'::text[]`),
@@ -104,7 +104,7 @@ export const users = pgTable("users", {
   termsVersion: integer("terms_version"),
   createdAt: at("created_at").notNull().defaultNow(),
   updatedAt: at("updated_at").notNull().defaultNow(),
-}, (t) => [check("users_permissions_known", sql`${t.permissions} <@ array['dev','content','admin']::text[]`)]).enableRLS();
+}, (t) => [check("users_permissions_known", sql`${t.permissions} <@ array['dev','content','admin','notes']::text[]`)]).enableRLS();
 
 /**
  * A person who chose a plan priced with them (Teacher Unlimited: any number of students, `pricedWithYou` in
@@ -210,7 +210,7 @@ export const teacherInvites = pgTable(
     token: text("token"),
     planId: text("plan_id").notNull().references(() => plans.id),
     note: text("note").notNull().default(""),
-    /** What of /admin joining gives on top of the plan: any of `dev`, `content`, `admin`, added to what the account has. */
+    /** What of /admin joining gives on top of the plan: any of `dev`, `content`, `admin`, `notes`, added to what the account has. */
     permissions: text("permissions").array().$type<Permission[]>().notNull().default(sql`'{}'::text[]`),
     createdAt: at("created_at").notNull().defaultNow(),
     claimedBy: uuid("claimed_by").references(() => users.id, { onDelete: "set null" }),
@@ -218,7 +218,7 @@ export const teacherInvites = pgTable(
   },
   (t) => [
     index("teacher_invites_created").on(t.createdAt),
-    check("teacher_invites_permissions_known", sql`${t.permissions} <@ array['dev','content','admin']::text[]`),
+    check("teacher_invites_permissions_known", sql`${t.permissions} <@ array['dev','content','admin','notes']::text[]`),
   ],
 ).enableRLS();
 

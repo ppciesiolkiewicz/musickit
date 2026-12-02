@@ -21,7 +21,7 @@ test("devUi is off in production and when NEXT_PUBLIC_DEV_UI=off", () => {
 });
 
 
-test("notesUi: on in development, in production only for a loaded account with dev or content", () => {
+test("notesUi: on in development, in production only for a loaded account with notes, dev or content", () => {
   const as = (permissions: Account["permissions"]) => ({ permissions }) as Account;
   const prod = { NODE_ENV: "production" };
   assert.equal(notesUi(null, false, { NODE_ENV: "development" }), true);
@@ -32,4 +32,5 @@ test("notesUi: on in development, in production only for a loaded account with d
   assert.equal(notesUi(as(["content"]), true, prod), true);
   assert.equal(notesUi(as(["dev"]), true, prod), true);
   assert.equal(notesUi(as(["dev"]), false, prod), false);
+  assert.equal(notesUi(as(["notes"]), true, prod), true);
 });

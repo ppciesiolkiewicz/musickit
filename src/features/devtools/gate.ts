@@ -1,4 +1,7 @@
-import { hasPermission, type Account } from "@/features/account/model";
+import { hasPermission, type Account, type Permission } from "@/features/account/model";
+
+/** Who may add dev notes in production: `notes` alone opens no /admin page; dev and content may add them too. */
+export const NOTES_PERMISSIONS = ["notes", "dev", "content"] as const satisfies readonly Permission[];
 
 type Env = { NODE_ENV?: string; NEXT_PUBLIC_DEV_UI?: string };
 
@@ -15,10 +18,10 @@ export const devUi = (env: Env = { NODE_ENV: process.env.NODE_ENV, NEXT_PUBLIC_D
 
 /**
  * The Notes button on every page: wherever the dev overlays show (`devUi`), and in production for a signed-in account
- * with the `dev` or `content` permission, the ones /api/dev/notes lets in. Until the session is `loaded`, nobody.
+ * with the `notes`, `dev` or `content` permission (`NOTES_PERMISSIONS`, the ones /api/dev/notes lets in). Until the session is `loaded`, nobody.
  */
 export const notesUi = (account: Account | null, loaded: boolean, env: Env = { NODE_ENV: process.env.NODE_ENV, NEXT_PUBLIC_DEV_UI: process.env.NEXT_PUBLIC_DEV_UI }): boolean =>
-  devUi(env) || (!devOnly(env) && loaded && (hasPermission(account, "dev") || hasPermission(account, "content")));
+  devUi(env) || (!devOnly(env) && loaded && NOTES_PERMISSIONS.some((p) => hasPermission(account, p)));
 
 /** First line of every /api/dev handler: a 404 in production, else null. */
 export function devGate(env: Env = process.env): Response | null {

@@ -9,7 +9,7 @@ const STATUS = { bad: 400, self: 409, missing: 404 } as const;
 
 /**
  * /admin/admin/users (development, or the admin permission): sets a person's permissions. JSON `{ userId, permissions }`,
- * permissions a list of "dev", "content", "admin". Answers `{ permissions }` as stored, or `{ error }`: "bad" (400, not
+ * permissions a list of "dev", "content", "admin", "notes". Answers `{ permissions }` as stored, or `{ error }`: "bad" (400, not
  * a list of known permissions), "self" (409, taking away your own admin), "missing" (404, no such user).
  */
 export async function PATCH(req: Request) {

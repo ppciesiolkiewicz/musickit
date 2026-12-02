@@ -39,7 +39,7 @@ export async function GET(req: Request) {
 
 /**
  * A new invite: JSON `{ note, kind, permissions }`, kind "teacher" (Teacher Demo, the default) or "personal" (Personal
- * Demo), permissions any of "dev", "content", "admin" (added to the account that joins). Answers `{ invite, link }`.
+ * Demo), permissions any of "dev", "content", "admin", "notes" (added to the account that joins). Answers `{ invite, link }`.
  */
 export async function POST(req: Request) {
   const gate = await permissionGate(req, "admin");
@@ -49,7 +49,7 @@ export async function POST(req: Request) {
   if (!deps) return json({ error: NO_DB }, 503);
   const body = await readJson(req);
   const permissions = cleanPermissions(body?.permissions ?? []);
-  if (!permissions) return json({ error: "Those permissions aren't known. Choose from Dev, Content and Admin." }, 400);
+  if (!permissions) return json({ error: "Those permissions aren't known. Choose from Dev, Content, Admin and Notes." }, 400);
   const { token, invite } = await makeInvite(deps, body?.note, body?.kind, permissions);
   return json({ invite, link: `${linkBase(req)}${joinHref(token)}` });
 }

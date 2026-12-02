@@ -172,7 +172,7 @@ export default function RootLayout({
         <SaveNotice />
         <Toasts />
         <LoginGuard />
-        {/* the Notes button: in development, and in production for accounts with dev or content (it checks) */}
+        {/* the Notes button: in development, and in production for accounts with notes, dev or content (it checks) */}
         <CopyNotes />
         {/* counting is held to the visitor's answer (lib/analyticsChoice.ts); in the EU they are asked first */}
         <AnalyticsAsk />
