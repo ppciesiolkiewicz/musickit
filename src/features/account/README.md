@@ -54,6 +54,7 @@ name (Google's is filled in) and choose a plan, with no payment; the three main 
   paid plan without paying, or starting to pay, ends the exemption. A subscriber changes plan, card or cancels in
   Stripe's billing portal (Manage billing, `POST /api/account/portal`); `choosePlan` refuses them a paid plan.
   Each paid invoice is kept as an order in `payments` (webhook `invoice.paid`, `recordInvoice`): amount, currency, the plan and billing its price named, Stripe's reason, invoice number and link, when paid; one row per invoice, the trial's $0 first invoice included, kept when the account is deleted (`user_id` set null). Off, nothing here runs and the account has no payment fields.
+- The account a booking makes (`features/booking`): a person who books a lesson signed out and whose email has no account gets one: role student, no plan, the terms recorded at booking (`TERMS_VERSIONS`, the time). It signs in by a single-use link mailed with the booking (token kind `booking`, 7 days, `/bookings/open`). Such an account is not held on `/account/setup` when it opens `/bookings` or `/book/...` (the login guard holds a no-plan account only on `APP_PLACES`). The token kinds `booking` and `availability` belong to the booking feature, not to the login flows here.
 - `ui/SetupForm.tsx` (`/account/setup`): where an account with no plan (`Account.needsSetup`) stays. Its name, labelled "First name or nickname" as on /account and /join (empty
   while it is only the email's stand-in, `emailName`; Google's first name filled in, `given_name` or the first word of `name`, so the full name is never saved) and a plan from the same list, none chosen for
   them, paid Monthly or Yearly (the switch beside the Plan heading), saved together by `POST /api/account/setup` with
@@ -150,7 +151,7 @@ name (Google's is filled in) and choose a plan, with no payment; the three main 
   there is no session cookie.
 - `ui/`: the screens. `LinkForm` (`/login`), `ConfirmLink` (`/login/confirm`), `AccountPanel`
   (`/account`: the open-beta line with a Send feedback link (to `/feedback`) across the top; under it, on a wide screen, a narrow column with the Profile card (email, role, name), beside a wide Plan card whose plans sit side by side; under everything Log out and Delete account (it opens a contact form, source `delete-account`, with the email and the message filled in, and for a subscriber a line pointing to Manage billing; there is no `DELETE /api/account` since 2026-11-28 (user): we delete the account on /admin/admin/users, after cancelling any subscription in Stripe; /terms and /privacy promise it here)), `AccountLink` (the corner of the top nav: Log in, or the name with a
-  menu of Your profile, Home page, Send feedback and Log out, opened on hover or a tap).
+  menu of Your profile, Home page, My bookings (`/bookings`), Send feedback and Log out, opened on hover or a tap).
 - The Send feedback page is `/feedback` in `src/features/messages` (`FEEDBACK_HREF`): each send starts a new thread with us, answered in the chat bubble. `/account#feedback` sends people there.
 - `server/`: sign-in itself, server only.
   - `auth.ts`: the rules, with no HTTP and no SQL in them: `requestEmailLink`, `openEmailLink`, `openEmailCode`, `googleSignIn`,

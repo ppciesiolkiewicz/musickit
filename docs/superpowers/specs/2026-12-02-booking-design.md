@@ -332,3 +332,21 @@ The DB schema diagram page should be offered for an update when the tables land.
 - The order to build in. A sensible one: model and slots; teacher settings and availability UI; public page with
   pay-the-teacher booking, account making and emails; bookings list, calendar and cancel; Pay here and the admin
   list; packages; the AI prompt and link.
+
+## Decided while building
+
+What the code does, where it differs from or adds to the text above.
+
+- Paid booking is opened by `BOOKING_PAY_HERE_NAMES` (and `STRIPE_ENABLED`), checked by `canTakePayment`; no address is in the code.
+- The booker's own list is My bookings, a link in the profile menu for every signed-in account.
+- A signed-out booking's answer never says whether the email already had an account.
+- A signed-out booking is limited to 10 per teacher per hour, 3 upcoming per address with one teacher and 5 made per address in a day over every teacher; there is no per-IP limit, since an in-memory one does nothing on serverless.
+- The teacher can open their own booking page, also while it is off, and cannot book on it.
+- The time is checked against the hours before any account is looked up or made.
+- The link under the closed Pay here choice is Send feedback.
+- In an AI change, "days off" stands in for "clear everything between two dates".
+- The AI link's token is in the URL path (`/api/booking/ai/<token>`), so the host's request logs hold it for its 20 minutes; accepted, and our code never logs it.
+- Cancelling is one conditional write (`cancelIfLive`); so is confirming a payment (`bookIfHeld`). Using the last lesson of a package is checked under the teacher's lock in the same transaction as the insert.
+- A payment that arrives for a booking that can no longer be booked is recorded on it and a refund is owed.
+- The hold is 31 minutes, one more than Stripe's shortest Checkout life.
+- Pay here was not exercised against Stripe: it is tested over a stand-in `StripePort` only.
