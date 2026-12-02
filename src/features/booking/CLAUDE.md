@@ -26,3 +26,8 @@
 - **A student sees times in the browser's zone, named on the page.** `ui/SlotPicker.tsx` turns the server's UTC instants into local days and times with `Intl` only (no date library); a day with no free time can't be chosen.
 - **The booking page never says whether an email has an account.** The booked state words the email by `account` (`signed-in` or `email`) and `mail`, never "account made"; the free-account line says what happens if the email has none.
 - **A button without its action isn't drawn.** Cancel on `/bookings` comes from an `onCancel` prop; without it there is no button.
+- **Cancelling trusts no id.** `cancelBooking` answers `not-found` to anyone who is not the booking's teacher or student, and to an id that is not a uuid before any query. The route goes through `signedIn` (same-origin and the session). A cancel always mails the student, the teacher and the admin address, paid or not; a failed email never undoes it.
+- **A paid booking cancelled owes a refund, once.** `paidAt` with no `purchaseId` sets `refundOwedAt`; the student's email says a full refund will be made and never gives a date. A booking from a purchase owes none.
+- **The line typed with a cancel is user text.** Capped at `PAGE_LIMITS.cancelLine`, shown to the other person in their email, escaped in the HTML by `emailPage`.
+- **Days on the teacher's calendar are in the teacher's zone** (`bookingsByDay` with `localDate`), never the browser's.
+- **The shared look is in `ui/parts.tsx`.** A screen takes `panel`, `input`, `Heading`, `SaveBar` and the rest from there, not from another screen.

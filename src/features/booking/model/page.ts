@@ -3,7 +3,7 @@ import { LEVEL_MARKS } from "@/features/students/model/sliders";
 import type { Availability } from "./availability";
 import type { Audience, Offer, PageSettings, Pay } from "./types";
 
-export const PAGE_LIMITS = { bio: 600, chips: 8, chip: 24, offers: 10, name: 60, description: 300, minutesMin: 15, minutesMax: 180, lessonsMax: 50, priceMaxCents: 200_000, note: 500 };
+export const PAGE_LIMITS = { bio: 600, chips: 8, chip: 24, offers: 10, name: 60, description: 300, minutesMin: 15, minutesMax: 180, lessonsMax: 50, priceMaxCents: 200_000, note: 500, cancelLine: 300 };
 
 /** Handles that would read as part of the app. */
 export const RESERVED_HANDLES: readonly string[] = ["admin", "api", "book", "booking", "bookings", "login", "account", "attunr", "support", "help", "new", "mine", "open"];

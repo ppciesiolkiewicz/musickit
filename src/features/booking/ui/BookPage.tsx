@@ -10,7 +10,7 @@ import { fetchPublicPage, fetchSlots, postBooking } from "../client";
 import { PAGE_LIMITS } from "../model/page";
 import type { BookedAnswer, PublicPage } from "../model/types";
 import { BOOK_WORDS, MAIL_WORDS, STUDENT_WORDS as W } from "../model/words";
-import { Heading, errorLine, help, input, panel, primary } from "./AvailabilityEditor";
+import { Heading, errorLine, help, input, panel, primary } from "./parts";
 import { SlotPickerView, deviceZone, longWhen, shortWhen, zoneName } from "./SlotPicker";
 
 /** The page as loaded: a refusal the page draws as its own state (`not-found`, `off`, `log-in`, `students-only`), or a failure with Try again. */

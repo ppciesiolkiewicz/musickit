@@ -109,7 +109,7 @@ export const PAGE_WORDS = {
   notTeacher: "Only a teacher's account can have a booking page. To take bookings, choose a Teacher plan on your account page.",
   changePlan: "Change your plan",
 
-  // the Bookings tab, until the list is built
+  // the Bookings tab with nothing in it
   noBookings: "No bookings yet. When a student books a lesson on your page, it shows here.",
   noBookingsOff: "No bookings yet. Your page is off, so students can't book. Switch it on in the Booking page tab.",
 
@@ -460,4 +460,91 @@ export const MAIL_WORDS = {
   },
   cancel: "To cancel, open your bookings and press Cancel by the lesson. You can cancel any time before it starts.",
   copyLink: (button: string) => `If ${button} doesn't open, copy this link into your browser:`,
+  /** The cancelled emails: to the student, the teacher and the admin. The refund lines are only for a lesson paid through attunr. */
+  cancelled: {
+    subject: {
+      student: (teacher: string) => `Your lesson with ${teacher} is cancelled`,
+      teacher: (student: string, offer: string) => `Lesson cancelled: ${student}, ${offer}`,
+      admin: (student: string, teacher: string) => `Lesson cancelled: ${student} with ${teacher}`,
+    },
+    hi: (name: string) => `Hi ${name},`,
+    lead: {
+      /** To the student. */
+      student: { student: (teacher: string) => `You cancelled your lesson with ${teacher}.`, teacher: (teacher: string) => `${teacher} cancelled your lesson.` },
+      /** To the teacher. */
+      teacher: { student: (student: string, email: string) => `${student} (${email}) cancelled their lesson with you.`, teacher: (student: string) => `You cancelled the lesson with ${student}.` },
+      /** To the admin. */
+      admin: { student: (student: string, teacher: string) => `${student} cancelled their lesson with ${teacher}.`, teacher: (student: string, teacher: string) => `${teacher} cancelled the lesson with ${student}.` },
+    },
+    line: (who: string, line: string) => `${who} wrote: ${line}`,
+    free: "The time is free to book again.",
+    refund: {
+      student: (price: string) => `You paid ${price} through attunr, so you'll get a full refund. attunr makes refunds by hand, so it doesn't happen straight away.`,
+      teacher: (student: string, price: string) => `${student} paid ${price} through attunr for this lesson. attunr will refund them in full.`,
+      admin: (student: string, price: string) => `Refund owed: ${student} paid ${price} through attunr for this lesson. Refund them in full.`,
+    },
+    student: { see: "See your bookings:", button: "My bookings", footer: "You got this email because you have a lesson booked on attunr." },
+    teacher: { see: "See your bookings on your Booking page:", button: "Open Booking", footer: "You got this email because your attunr booking page is on." },
+    admin: { footer: "You got this email because you're the booking admin address." },
+  },
+} as const;
+
+/**
+ * The `error` line of each `{ error, code }` body of the cancel route, shown as it is to a teacher or student.
+ */
+export const CANCEL_WORDS = {
+  "not-found": "That booking isn't there any more. Reload the page to see your bookings.",
+  cancelled: "That lesson is already cancelled.",
+  started: "That lesson has already started, so it can't be cancelled here.",
+  "bad-request": SETUP_WORDS["bad-request"],
+  forbidden: SETUP_WORDS.forbidden,
+  failed: SETUP_WORDS.failed,
+} as const;
+
+/**
+ * Every line of the Bookings tab on `/booking` and of the Cancel question (also asked on `/bookings`). The teacher
+ * reads their bookings in their own zone; a thing a student books is a lesson here.
+ */
+export const BOOKINGS_WORDS = {
+  loading: "Loading your bookings…",
+  tryAgain: "Try again",
+  zone: (zone: string) => `Dates and times are in ${zone}, the time zone of your hours.`,
+  upcomingHeading: "Upcoming",
+  noUpcoming: "No upcoming lessons.",
+  calendarHeading: "Calendar",
+  prevMonth: "Previous month",
+  nextMonth: "Next month",
+  month: (name: string, year: number) => `${name} ${year}`,
+  monthNames: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+  weekdaysLabel: "Days of the week",
+  day: (date: string, n: number, today: boolean) => `${date}${today ? ", today" : ""}, ${n === 0 ? "no bookings" : n === 1 ? "1 booking" : `${n} bookings`}`,
+  dayHeading: (date: string) => `Bookings on ${date}`,
+  noneOnDay: "No bookings on this day.",
+  withStudent: (name: string, email: string) => `${name} (${email})`,
+  lesson: (offer: string, minutes: number) => `${offer}, ${minutes} minutes`,
+  paidHere: "Paid here",
+  payTeacher: "Pay the teacher",
+  free: "Free",
+  waiting: "Waiting for payment",
+  note: (note: string) => `Their note: ${note}`,
+  cancel: "Cancel",
+  pastHeading: (n: number) => `Past (${n})`,
+  cancelledHeading: (n: number) => `Cancelled (${n})`,
+  cancelledBy: { teacher: "Cancelled by you", student: (student: string) => `Cancelled by ${student}`, system: "Cancelled" },
+  refundOwed: "Refund owed",
+  refunded: "Refunded",
+
+  // the question, for a teacher and for a student
+  askTitle: "Cancel this lesson?",
+  askLesson: (offer: string, other: string, when: string) => `${offer} with ${other}, ${when}.`,
+  askMail: (other: string) => `attunr emails you and ${other}, and the time is free to book again.`,
+  askRefund: { student: "You paid for this lesson through attunr, so you'll get a full refund.", teacher: (student: string) => `${student} paid for this lesson through attunr, so a full refund is owed.` },
+  lineLabel: (other: string) => `A line for ${other} (optional)`,
+  lineHelp: "They read it in the email.",
+  count: (n: number, max: number) => `${n} / ${max}`,
+  confirm: "Cancel lesson",
+  cancelling: "Cancelling…",
+  keep: "Keep lesson",
+  done: "Lesson cancelled.",
+  doneMailFailed: "Lesson cancelled, but attunr couldn't send every email. Tell the other person yourself.",
 } as const;

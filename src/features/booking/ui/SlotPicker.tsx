@@ -5,7 +5,7 @@ import Icon from "@/components/Icon";
 import { Button } from "@/components/ui";
 import { WEEKDAYS, localDate, weekdayOf } from "../model/availability";
 import { DAY_SHORT, MONTH_NAMES, STUDENT_WORDS as W } from "../model/words";
-import { shortDate } from "./AvailabilityPreview";
+import { shortDate } from "./parts";
 
 /*
  * Times on the student's side are in the browser's zone, worked out with `Intl` from the UTC instants the server sends.

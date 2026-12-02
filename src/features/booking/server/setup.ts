@@ -13,6 +13,8 @@ export interface BookingDeps {
   repo: BookingRepo;
   env: Record<string, string | undefined>;
   newId: () => string;
+  /** Whether a booking id from a URL could be one: a uuid by default, so a malformed one is `not-found` before any query. */
+  validId?: (id: string) => boolean;
 }
 
 export type SetupError =

@@ -14,7 +14,7 @@ const ITEM = "block w-full rounded-lg px-3 py-2 text-left text-sm text-slate-200
 
 /**
  * The account corner of the top nav: "Log in" for a visitor; for a logged-in person, their name, which opens a menu
- * (Your profile, Home page, Log out) on hover, or on a tap or Enter where there is no hover.
+ * (Your profile, Home page, My bookings, Send feedback, Log out) on hover, or on a tap or Enter where there is no hover.
  * Nothing at all on a site without accounts, and nothing until we know who is here, so the bar never shows the wrong one.
  */
 export default function AccountLink({ className = "" }: { className?: string }) {
@@ -78,6 +78,7 @@ export default function AccountLink({ className = "" }: { className?: string }) 
             <Link role="menuitem" href="/account" className={ITEM} onClick={() => setOpen(false)}>Your profile</Link>
             {/* the music-school page for a teacher or owner, the players page for a student */}
             <Link role="menuitem" href={homePage(account)} className={ITEM} onClick={() => setOpen(false)}>Home page</Link>
+            <Link role="menuitem" href="/bookings" className={ITEM} onClick={() => setOpen(false)}>My bookings</Link>
             <Link role="menuitem" href={FEEDBACK_HREF} className={ITEM} onClick={() => setOpen(false)}>Send feedback</Link>
             <button role="menuitem" type="button" className={ITEM} onClick={() => void store.signOut().then(() => window.location.assign("/"))}>Log out</button>
           </div>

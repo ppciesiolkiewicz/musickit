@@ -1,7 +1,7 @@
 import { accountHeaders, isAccountChanged } from "@/features/userData/client/accountHeader";
 import { CLIENT_WORDS, type Failure } from "@/features/students/client";
 import type { Availability } from "./model/availability";
-import type { BookedAnswer, BookingView, MyBookings, Offer, PageSettings, PublicPage, TeacherSetup } from "./model/types";
+import type { BookedAnswer, BookingView, CancelledAnswer, MyBookings, TeacherBookings, Offer, PageSettings, PublicPage, TeacherSetup } from "./model/types";
 
 /**
  * The page's typed calls to the booking routes (`server/http.ts`). None throws: each answers `{ ok: true, …setup }` or
@@ -176,4 +176,25 @@ export async function postBookingLink(token: string, fetcher: typeof fetch = fet
   if ("ok" in r) return r;
   const next = r.body.next;
   return { ok: true, next: typeof next === "string" && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : "/bookings" };
+}
+
+/** `GET /api/booking/bookings`: the teacher's bookings. */
+export async function fetchTeacherBookings(fetcher: typeof fetch = fetch): Promise<({ ok: true } & TeacherBookings) | Failure> {
+  const r = await send("/api/booking/bookings", "GET", undefined, fetcher);
+  if ("ok" in r) return r;
+  const { upcoming, past, cancelled } = r.body;
+  return [upcoming, past, cancelled].every((l) => Array.isArray(l) && l.every(isView)) ? { ok: true, upcoming: upcoming as BookingView[], past: past as BookingView[], cancelled: cancelled as BookingView[] } : failure("failed");
+}
+
+/**
+ * `POST /api/booking/bookings/<id>/cancel`: cancels the booking, for its teacher or student. `line` is the optional line
+ * the other person reads in their email; `zone` is the device's, for the time in the student's email. Codes: `not-found`,
+ * `cancelled`, `started`. `mail: "failed"` means the lesson is cancelled but an email did not go.
+ */
+export async function postCancel(id: string, line: string, zone: string, fetcher: typeof fetch = fetch): Promise<({ ok: true } & CancelledAnswer) | Failure> {
+  const r = await send(`/api/booking/bookings/${encodeURIComponent(id)}/cancel`, "POST", { line, zone }, fetcher);
+  if ("ok" in r) return r;
+  const { booking, refundOwed, mail } = r.body;
+  if (!isView(booking) || typeof refundOwed !== "boolean" || (mail !== "sent" && mail !== "off" && mail !== "failed")) return failure("failed");
+  return { ok: true, booking, refundOwed, mail };
 }

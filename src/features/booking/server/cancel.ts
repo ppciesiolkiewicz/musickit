@@ -1,0 +1,60 @@
+import type { Account } from "@/features/account/model";
+import { PAGE_LIMITS } from "../model/page";
+import type { BookingView } from "../model/types";
+import { toView } from "./book";
+import type { BookingRow } from "./repo";
+import type { BookingDeps } from "./setup";
+
+/**
+ * Cancelling and the teacher's list of bookings, as rules over `BookingDeps`: no HTTP, no email. The route
+ * (`http.ts`) calls `cancelBooking` and mails the three people (`cancelledEmail` in `mail.ts`).
+ */
+
+const isUuid = (id: string): boolean => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+const FAR = new Date("2100-01-01T00:00:00.000Z");
+
+const live = (b: BookingRow, now: Date) => b.state === "booked" || (b.state === "held" && b.holdUntil !== null && b.holdUntil > now);
+
+/**
+ * The teacher's bookings: upcoming (booked, or held with a live hold, not yet ended) soonest first; past (ended)
+ * newest first; cancelled newest first. A hold that ran out is in none of them.
+ */
+export async function teacherBookings(d: BookingDeps, teacher: Account, now: Date): Promise<{ upcoming: BookingView[]; past: BookingView[]; cancelled: BookingView[] }> {
+  const rows = await d.repo.bookingsOfTeacher(teacher.id, new Date(0), FAR);
+  const kept = rows.filter((r) => r.state === "cancelled" || live(r, now));
+  const upcoming = kept.filter((r) => r.state !== "cancelled" && r.endsAt > now).sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
+  const past = kept.filter((r) => r.state !== "cancelled" && r.endsAt <= now).sort((a, b) => b.startsAt.getTime() - a.startsAt.getTime());
+  const cancelled = kept.filter((r) => r.state === "cancelled").sort((a, b) => b.startsAt.getTime() - a.startsAt.getTime());
+  return { upcoming: upcoming.map(toView), past: past.map(toView), cancelled: cancelled.map(toView) };
+}
+
+export type CancelError = "not-found" | "cancelled" | "started";
+
+/**
+ * Cancels a booking for its teacher or its student, before it starts. Anyone else, and an id that is not a uuid (no
+ * query is made), gets `not-found`: the id alone is never trusted. Sets the state, who, when and the line (trimmed, at
+ * most `PAGE_LIMITS.cancelLine`; anything but text is none). A booking paid through attunr without a purchase owes a refund
+ * (`refundOwedAt`); one made from a purchase owes none, its lesson goes back to the package.
+ */
+export async function cancelBooking(
+  d: BookingDeps,
+  by: Account,
+  bookingId: string,
+  line: unknown,
+  now: Date,
+): Promise<{ ok: true; booking: BookingView; refundOwed: boolean } | { ok: false; error: CancelError }> {
+  if (typeof bookingId !== "string" || !(d.validId ?? isUuid)(bookingId)) return { ok: false, error: "not-found" };
+  const row = await d.repo.booking(bookingId);
+  const who = row && (row.teacherId === by.id ? "teacher" : row.studentId === by.id ? "student" : null);
+  if (!row || !who) return { ok: false, error: "not-found" };
+  if (row.state === "cancelled") return { ok: false, error: "cancelled" };
+  if (row.startsAt <= now) return { ok: false, error: "started" };
+  const text = typeof line === "string" ? line.trim().slice(0, PAGE_LIMITS.cancelLine).trim() : "";
+  const refundOwed = row.paidAt !== null && row.purchaseId === null;
+  const patch: Partial<BookingRow> = {
+    state: "cancelled", cancelledAt: now, cancelledBy: who, cancelLine: text || null,
+    ...(refundOwed && !row.refundOwedAt ? { refundOwedAt: now } : {}),
+  };
+  await d.repo.updateBooking(row.id, patch);
+  return { ok: true, booking: toView({ ...row, ...patch }), refundOwed };
+}

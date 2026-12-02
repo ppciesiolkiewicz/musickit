@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CLIENT_WORDS, deleteOffer, fetchBookingLink, fetchMyBookings, fetchPublicPage, fetchSlots, postBooking, postBookingLink, fetchSetup, postOffer, postPhoto, postUndo, putAvailability, putOffer, putOfferOrder, putPage } from "./client";
+import { CLIENT_WORDS, deleteOffer, fetchTeacherBookings, postCancel, fetchBookingLink, fetchMyBookings, fetchPublicPage, fetchSlots, postBooking, postBookingLink, fetchSetup, postOffer, postPhoto, postUndo, putAvailability, putOffer, putOfferOrder, putPage } from "./client";
 import { defaultAvailability } from "./model/availability";
 import type { PageSettings } from "./model/types";
 
@@ -77,4 +77,18 @@ test("the student's calls: paths, methods, shapes, and the route's codes", async
   assert.equal(seen.at(-2)?.url, "/api/booking/open?token=a%2Fb");
   assert.deepEqual(JSON.parse(String(seen.at(-1)?.init.body)), { token: "a/b" });
   assert.ok(seen.every((s) => s.init.signal));
+});
+
+test("cancelling: posts the line and zone to the booking's own path; a refusal keeps its code", async () => {
+  const view = { id: "b1", teacherName: "T", studentName: "S", studentEmail: "s@example.com", offerName: "O", minutes: 30, start: "2026-12-09T04:00:00.000Z", end: "2026-12-09T04:30:00.000Z", state: "cancelled", pay: "teacher", priceCents: 0, paid: false, note: "", receiptUrl: null, refund: "none", cancelledBy: "student", package: null };
+  let seen: { url: string; init: RequestInit } | null = null;
+  const f = (async (url: string, init: RequestInit) => ((seen = { url, init }), new Response(JSON.stringify({ booking: view, refundOwed: false, mail: "sent" }), { status: 200 }))) as unknown as typeof fetch;
+  assert.deepEqual(await postCancel("b 1", "Sorry", "UTC", f), { ok: true, booking: view, refundOwed: false, mail: "sent" });
+  assert.equal(seen!.url, "/api/booking/bookings/b%201/cancel");
+  assert.equal(seen!.init.method, "POST");
+  assert.deepEqual(JSON.parse(seen!.init.body as string), { line: "Sorry", zone: "UTC" });
+  assert.deepEqual(await postCancel("b1", "", "UTC", answer(409, { error: "Already.", code: "cancelled" })), { ok: false, code: "cancelled", error: "Already." });
+  assert.equal((await postCancel("b1", "", "UTC", answer(200, { booking: view, mail: "sent" }))).ok, false);
+  assert.deepEqual(await fetchTeacherBookings(answer(200, { upcoming: [view], past: [], cancelled: [] })), { ok: true, upcoming: [view], past: [], cancelled: [] });
+  assert.equal((await fetchTeacherBookings(answer(200, { upcoming: [{}], past: [], cancelled: [] }))).ok, false);
 });

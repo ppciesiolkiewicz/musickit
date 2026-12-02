@@ -10,7 +10,7 @@ import type { OfferInput } from "../client";
 import { PAGE_LIMITS } from "../model/page";
 import type { Offer, OfferKind, Pay } from "../model/types";
 import { PAGE_WORDS as W, SETUP_WORDS } from "../model/words";
-import { Heading, errorLine, help, input, panel, primary } from "./AvailabilityEditor";
+import { Heading, errorLine, help, input, panel, primary } from "./parts";
 
 /** An offer as the form holds it: the price as typed. */
 export type OfferDraft = { kind: OfferKind; name: string; description: string; minutes: number; lessons: number; price: string; pay: Pay; once: boolean; enabled: boolean };

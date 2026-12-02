@@ -13,7 +13,9 @@ import { localDate, type Availability } from "../model/availability";
 import { suggestHandle } from "../model/page";
 import type { Offer, TeacherSetup } from "../model/types";
 import { PAGE_WORDS as W } from "../model/words";
-import { AvailabilityEditorView, primary } from "./AvailabilityEditor";
+import { AvailabilityEditorView } from "./AvailabilityEditor";
+import { primary } from "./parts";
+import BookingsTab from "./BookingsList";
 import { hoursBaseline, unsaved } from "./drafts";
 import { DeleteOffer, OfferModal, OffersView } from "./OfferEditor";
 import { PageSettingsView, draftOf, emptyDraft, sameDraft, squarePhoto, type PageDraft } from "./PageSettings";
@@ -276,7 +278,7 @@ export default function BookingApp() {
 
   const panel =
     tab === "bookings" ? (
-      <p className="text-sm text-slate-400">{page?.enabled ? W.noBookings : W.noBookingsOff}</p>
+      <BookingsTab zone={setup.availability.zone} now={now} pageOn={!!page?.enabled} />
     ) : tab === "availability" ? (
       <AvailabilityEditorView draft={avDraft} saved={hoursBase ?? setup.availability} outside={setup.outside} onChange={(av) => { setAvDraft(av); setAvSave((s) => ({ ...s, error: null })); }}
         onSave={() => void saveHours()} onDiscard={() => setAvDraft(hoursBase ?? setup.availability)} busy={avSave.busy} error={avSave.error} deviceZone={zone} lengths={setup.offers.map((o) => o.minutes)} now={now} />

@@ -103,3 +103,47 @@ export function bookedTeacherEmail(b: BookingView, to: string, zone: string, lin
     }),
   };
 }
+
+/**
+ * The cancelled email to one of the three people, at `address`, with the time in `zone` (the student's, or the teacher's
+ * for the teacher and the admin). It says who cancelled, which lesson, the optional `line` (user text, escaped in the
+ * HTML like every line), and, for a lesson paid through attunr, the refund: a full one for the student, owed for the
+ * admin, no date promised. `base` is the site's address: the student's and the teacher's link go to their own bookings.
+ */
+export function cancelledEmail(b: BookingView, to: "student" | "teacher" | "admin", address: string, zone: string, env: Env, opts: { line: string; base: string }): MailBody {
+  const C = W.cancelled;
+  const by = b.cancelledBy === "teacher" ? "teacher" : "student";
+  const time = lessonTime(b.start, zone);
+  const price = dollars(b.priceCents);
+  const owed = b.refund === "owed";
+  const hi = to === "student" ? b.studentName : to === "teacher" ? b.teacherName : null;
+  const lead = to === "student" ? C.lead.student[by](b.teacherName) : to === "teacher" ? (by === "student" ? C.lead.teacher.student(b.studentName, b.studentEmail) : C.lead.teacher.teacher(b.studentName)) : C.lead.admin[by](b.studentName, b.teacherName);
+  const subject = to === "student" ? C.subject.student(b.teacherName) : to === "teacher" ? C.subject.teacher(b.studentName, b.offerName) : C.subject.admin(b.studentName, b.teacherName);
+  const said = opts.line ? [C.line(by === "student" ? b.studentName : b.teacherName, opts.line)] : [];
+  const refund = owed ? [to === "student" ? C.refund.student(price) : to === "teacher" ? C.refund.teacher(b.studentName, price) : C.refund.admin(b.studentName, price)] : [];
+  const facts = [W.lesson(b.offerName, b.minutes), W.when(time)];
+  const link = to === "student" ? { see: C.student.see, button: C.student.button, href: `${opts.base}/bookings` } : to === "teacher" ? { see: C.teacher.see, button: C.teacher.button, href: `${opts.base}/booking` } : null;
+  const footer = to === "student" ? C.student.footer : to === "teacher" ? C.teacher.footer : C.admin.footer;
+  return {
+    from: from(env),
+    to: [address],
+    subject,
+    ...(to === "teacher" ? { reply_to: b.studentEmail } : {}),
+    text: `${hi ? `${C.hi(hi)}\n\n` : ""}${lead}\n\n${[...facts, ...said].join("\n")}\n\n${[...refund, C.free].join("\n")}\n${link ? `\n${link.see}\n\n${link.href}\n` : ""}\n${footer}\n`,
+    html: emailPage({
+      title: subject,
+      preheader: `${b.offerName}, ${time}`,
+      origin: opts.base,
+      rows: [
+        ...(hi ? [row.heading(C.hi(hi))] : []),
+        row.text(lead, 12),
+        ...facts.map((f) => row.text(f, 4)),
+        ...said.map((s, i) => row.text(s, i === 0 ? 12 : 4)),
+        ...refund.map((r) => row.text(r, 12)),
+        row.text(C.free, link ? 20 : 4),
+        ...(link ? [row.button(link.button, link.href), row.link(W.copyLink(link.button), link.href)] : []),
+      ],
+      footer,
+    }),
+  };
+}

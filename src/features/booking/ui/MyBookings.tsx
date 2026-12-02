@@ -9,7 +9,8 @@ import { loginHref } from "@/lib/publicPaths";
 import { fetchMyBookings } from "../client";
 import type { BookingView } from "../model/types";
 import { STUDENT_WORDS as W } from "../model/words";
-import { Heading, help, panel } from "./AvailabilityEditor";
+import { Heading, help, panel } from "./parts";
+import CancelModal from "./CancelModal";
 import { deviceZone, longWhen, zoneName } from "./SlotPicker";
 
 export type MineState = { kind: "loading" } | { kind: "failed"; code: string; error: string } | { kind: "ready"; upcoming: BookingView[]; past: BookingView[] };
@@ -25,7 +26,7 @@ function stateLine(b: BookingView): string {
   return b.priceCents === 0 ? W.free : W.payTeacherLine(b.teacherName, dollars(b.priceCents));
 }
 
-function Row({ b, zone, onCancel }: { b: BookingView; zone: string; onCancel?: (b: BookingView) => void }) {
+function Row({ b, zone, now, onCancel }: { b: BookingView; zone: string; now?: Date; onCancel?: (b: BookingView) => void }) {
   return (
     <li className="flex flex-col gap-2 border-t border-slate-800 px-3 py-3 first:border-t-0 sm:flex-row sm:items-start sm:gap-3">
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -35,7 +36,7 @@ function Row({ b, zone, onCancel }: { b: BookingView; zone: string; onCancel?: (
         {b.note && <span className="whitespace-pre-line wrap-break-word text-xs text-slate-400">{W.yourNote(b.note)}</span>}
         {b.receiptUrl && <a href={b.receiptUrl} target="_blank" rel="noreferrer" className="w-fit text-xs text-sky-300 underline-offset-2 hover:underline">{W.receipt}</a>}
       </div>
-      {onCancel && b.state !== "cancelled" && <Button size="sm" className="self-start" onClick={() => onCancel(b)}>{W.cancel}</Button>}
+      {onCancel && b.state !== "cancelled" && (!now || Date.parse(b.start) > now.getTime()) && <Button size="sm" className="self-start" onClick={() => onCancel(b)}>{W.cancel}</Button>}
     </li>
   );
 }
@@ -44,7 +45,7 @@ function Row({ b, zone, onCancel }: { b: BookingView; zone: string; onCancel?: (
  * `/bookings` as drawn from its state: loading, failed with Try again (Log in when the session is gone), then the
  * upcoming lessons (with Cancel only when `onCancel` is given) and the past and cancelled ones folded. Times are in `zone`, the browser's.
  */
-export function MyBookingsView({ state, zone, onRetry, onCancel }: { state: MineState; zone: string; onRetry: () => void; onCancel?: (b: BookingView) => void }) {
+export function MyBookingsView({ state, zone, now, onRetry, onCancel }: { state: MineState; zone: string; now?: Date; onRetry: () => void; onCancel?: (b: BookingView) => void }) {
   if (state.kind === "loading") return <p role="status" className="text-sm text-slate-400">{W.loadingMine}</p>;
   if (state.kind === "failed") {
     return (
@@ -61,7 +62,7 @@ export function MyBookingsView({ state, zone, onRetry, onCancel }: { state: Mine
       <section className={panel}>
         <Heading>{W.upcomingHeading}</Heading>
         {state.upcoming.length === 0 ? <p className="text-sm text-slate-400">{W.noUpcoming}</p> : (
-          <ul className="flex flex-col rounded-lg border border-slate-800">{state.upcoming.map((b) => <Row key={b.id} b={b} zone={zone} onCancel={onCancel} />)}</ul>
+          <ul className="flex flex-col rounded-lg border border-slate-800">{state.upcoming.map((b) => <Row key={b.id} b={b} zone={zone} now={now} onCancel={onCancel} />)}</ul>
         )}
       </section>
       {state.past.length > 0 && (
@@ -74,7 +75,7 @@ export function MyBookingsView({ state, zone, onRetry, onCancel }: { state: Mine
   );
 }
 
-/** `/bookings`: the signed-in person's own bookings (`GET /api/booking/mine`). The proxy sends a signed-out visitor to log in. Cancel comes with its own task. */
+/** `/bookings`: the signed-in person's own bookings (`GET /api/booking/mine`), with Cancel (asked first in a `Modal`). The proxy sends a signed-out visitor to log in. */
 export default function MyBookings() {
   const [zone] = useState(() => (typeof window === "undefined" ? "UTC" : deviceZone()));
   const [state, setState] = useState<MineState>({ kind: "loading" });
@@ -92,5 +93,16 @@ export default function MyBookings() {
     setState({ kind: "loading" });
     setAsked((n) => n + 1);
   };
-  return <MyBookingsView state={state} zone={zone} onRetry={retry} />;
+  const [cancelling, setCancelling] = useState<BookingView | null>(null);
+  const [now] = useState(() => new Date());
+  const done = (b: BookingView) => {
+    setCancelling(null);
+    setState((s) => s.kind === "ready" ? { kind: "ready", upcoming: s.upcoming.filter((x) => x.id !== b.id), past: [b, ...s.past].sort((x, y) => Date.parse(y.start) - Date.parse(x.start)) } : s);
+  };
+  return (
+    <>
+      <MyBookingsView state={state} zone={zone} now={now} onRetry={retry} onCancel={setCancelling} />
+      {cancelling && <CancelModal booking={cancelling} as="student" zone={zone} onClose={() => setCancelling(null)} onDone={done} />}
+    </>
+  );
 }

@@ -85,3 +85,9 @@ export type BookedAnswer = { booking: BookingView; account: "signed-in" | "email
 
 /** The signed-in person's own bookings (`/bookings`): upcoming soonest first, past and cancelled newest first. */
 export type MyBookings = { upcoming: BookingView[]; past: BookingView[] };
+
+/** The teacher's bookings (`/booking`, Bookings tab): upcoming soonest first, past and cancelled newest first. */
+export type TeacherBookings = { upcoming: BookingView[]; past: BookingView[]; cancelled: BookingView[] };
+
+/** What `POST /api/booking/bookings/<id>/cancel` answers. `mail`: `failed` when any of the three emails did not go, `off` when the site sends none. */
+export type CancelledAnswer = { booking: BookingView; refundOwed: boolean; mail: "sent" | "off" | "failed" };

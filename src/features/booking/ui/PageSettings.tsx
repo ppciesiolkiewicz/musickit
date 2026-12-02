@@ -8,7 +8,7 @@ import type { Availability } from "../model/availability";
 import { canEnable, cleanHandle, PAGE_LIMITS } from "../model/page";
 import type { Audience, Offer, PageSettings } from "../model/types";
 import { PAGE_WORDS as W, SETUP_WORDS } from "../model/words";
-import { Heading, SaveBar, errorLine, help, input, panel } from "./AvailabilityEditor";
+import { Heading, SaveBar, errorLine, help, input, panel } from "./parts";
 
 /** The page's own fields the Booking page tab edits and saves with Save. The switch and the photo save at once. */
 export type PageDraft = Pick<PageSettings, "handle" | "audience" | "bio" | "styles" | "levels" | "tags">;

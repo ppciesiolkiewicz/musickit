@@ -1,15 +1,11 @@
 import { localNow } from "@/features/reminders/model";
-import { cleanAvailability, weekdayOf, type Availability } from "../model/availability";
+import { cleanAvailability, type Availability } from "../model/availability";
 import { slotsFor } from "../model/slots";
-import { DAY_SHORT, MONTH_NAMES, PAGE_WORDS as W } from "../model/words";
+import { PAGE_WORDS as W } from "../model/words";
+import { shortDate } from "./parts";
 
 /** Days the preview shows. */
 export const PREVIEW_DAYS = 28;
-
-/** "Wed 9 Dec" for a "YYYY-MM-DD". */
-export function shortDate(date: string): string {
-  return `${DAY_SHORT[weekdayOf(date)]} ${Number(date.slice(8, 10))} ${MONTH_NAMES[Number(date.slice(5, 7)) - 1]}`;
-}
 
 /** The free starts of the next 4 weeks from `av`, by local date in its zone. Null when `av` has a fault. */
 export function previewDays(av: Availability, minutes: number, now: Date): { date: string; times: string[] }[] | null {

@@ -9,9 +9,10 @@ import { ACCOUNT_CHANGED_WORDS, LOGGED_OUT_WORDS } from "@/features/students/mod
 import { signedIn } from "@/features/userData/server/http";
 import { photoPath } from "../model/page";
 import type { BookedAnswer } from "../model/types";
-import { BOOK_WORDS, SETUP_WORDS } from "../model/words";
+import { BOOK_WORDS, CANCEL_WORDS, SETUP_WORDS } from "../model/words";
 import { book, myBookings, openBookingLink, openPage, peekBookingLink, publicPage, slotsOf, type BookError } from "./book";
-import { bookedStudentEmail, bookedTeacherEmail } from "./mail";
+import { cancelBooking, teacherBookings, type CancelError } from "./cancel";
+import { adminAddress, bookedStudentEmail, bookedTeacherEmail, cancelledEmail } from "./mail";
 import { getSetup, orderOffers, removeOffer, saveAvailability, saveOffer, savePage, setPhoto, undoAiChange, type BookingDeps, type SetupResult } from "./setup";
 
 /**
@@ -315,5 +316,59 @@ export async function linkOpenRoute(h: BookingHttpDeps, req: Request): Promise<R
     return json({ next: safeNext(result.next) ?? "/bookings" }, 200, resultCookies(result, h.env));
   } catch (error) {
     return bookUnexpected("booking link", error, []);
+  }
+}
+
+/*
+ * The teacher's list of bookings and cancelling, by the teacher or the student of a booking.
+ */
+
+type CancelCode = keyof typeof CANCEL_WORDS;
+const cancelFail = (code: CancelCode, status: number, cookies: Cookies = []): Response => json({ error: CANCEL_WORDS[code], code }, status, cookies);
+const CANCEL_STATUS: Record<CancelError, number> = { "not-found": 404, cancelled: 409, started: 409 };
+
+/** GET /api/booking/bookings: the teacher's bookings, `{ upcoming, past, cancelled }`. */
+export async function teacherBookingsRoute(h: BookingHttpDeps, req: Request): Promise<Response> {
+  const me = await teacher(req, h);
+  if (me instanceof Response) return me;
+  try {
+    return json(await teacherBookings(h, me.account, h.auth.now()), 200, me.cookies);
+  } catch (error) {
+    return unexpected("bookings", error, me.cookies);
+  }
+}
+
+/**
+ * POST /api/booking/bookings/<id>/cancel { line?, zone? }: cancels the booking for its teacher or student (anyone else
+ * is 404 `not-found`), then mails the student (in `zone`, the browser's, when it is a real zone, else the teacher's), the
+ * teacher and the admin address, paid or not. Answers `{ booking, refundOwed, mail }`; `mail` is `failed` if any email
+ * failed, `off` if the site sends none. A failed email never undoes the cancel: it is logged.
+ */
+export async function cancelRoute(h: BookingHttpDeps, req: Request, id: string): Promise<Response> {
+  const me = await signedIn(req, h.auth);
+  if (me instanceof Response) return withCode(me);
+  const c = me.cookies;
+  const body = await readJson(req);
+  if (!body) return cancelFail("bad-request", 400, c);
+  try {
+    const r = await cancelBooking(h, me.account, id, body.line, h.auth.now());
+    if (!r.ok) return cancelFail(r.error, CANCEL_STATUS[r.error], c);
+    const row = await h.repo.booking(r.booking.id);
+    const page = row?.teacherId ? await h.repo.pageOf(row.teacherId) : null;
+    const teacherZone = page?.availability.zone ?? "UTC";
+    const studentZone = validZone(body.zone) ? body.zone : teacherZone;
+    const base = baseUrl(req, h.env);
+    const opts = { line: row?.cancelLine ?? "", base };
+    const b = r.booking;
+    const outcomes = [
+      await mailOne(h, cancelledEmail(b, "student", b.studentEmail, studentZone, h.env, opts), "student's cancelled"),
+      await mailOne(h, cancelledEmail(b, "teacher", row?.teacherEmail ?? "", teacherZone, h.env, opts), "teacher's cancelled"),
+      await mailOne(h, cancelledEmail(b, "admin", adminAddress(h.env), teacherZone, h.env, opts), "admin's cancelled"),
+    ];
+    const mail = outcomes.includes("failed") ? "failed" : outcomes.every((o) => o === "off") ? "off" : "sent";
+    return json({ booking: b, refundOwed: r.refundOwed, mail }, 200, c);
+  } catch (error) {
+    console.error("[booking] cancel failed", error);
+    return cancelFail("failed", 500, c);
   }
 }
