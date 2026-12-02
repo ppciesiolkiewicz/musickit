@@ -97,12 +97,16 @@ export default function PlanApp() {
     // the view follows the player's strongest area, unless they picked one by hand
     raiseLevelForSkills(answers.areas.map((area) => levelOf(answers, area)));
     setFlow(false);
-    // today's plan stays as it is; with none (it failed), the new answers may make one: ask again
-    if (day.view.kind === "plan") setAnswersSaved(true);
-    else if (day.view.kind === "failed") day.retry();
+    // with today's plan there, a new one is asked for from the new answers at once (`another` flushes the store first, so
+    // the server reads them; rated exercises stay); with the day editor open, a new set would drop its draft, so the
+    // notice says to press Get another plan instead; with no plan (it failed), the new answers may make one: ask again
+    if (day.view.kind === "plan") {
+      if (editingDay === null) day.another();
+      else setAnswersSaved(true);
+    } else if (day.view.kind === "failed") day.retry();
   };
-  // the answers were changed while today's plan was there: said under the header until closed, or until Get another plan
-  // answers (a new set, or none), as the notice tells the player to press it
+  // the answers were changed while the day editor was open: said under the header until closed, or until Get another
+  // plan answers (a new set, or none), as the notice tells the player to press it
   const [answersSaved, setAnswersSaved] = useState(false);
   const attempt = plan?.composed?.attempt ?? null;
   const [seen, setSeen] = useState({ attempt, none: day.none });
@@ -236,7 +240,10 @@ export default function PlanApp() {
   );
 }
 
-/** After Change my answers with today's plan there: what was saved, that the plan stays, and how to get one from the new answers. */
+/**
+ * After Change my answers while the day editor was open (no new plan is asked for then): what was saved, that the plan
+ * stays, and how to get one from the new answers.
+ */
 function AnswersSaved({ onClose }: { onClose: () => void }) {
   return (
     <section role="status" className="flex flex-wrap items-start gap-3 rounded-2xl border border-l-4 border-slate-700 border-l-emerald-400 bg-slate-900/80 p-4">

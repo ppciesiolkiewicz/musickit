@@ -43,8 +43,8 @@ const areaList = (ids: PlanAnswers["areas"]): string => {
  * flow is that screen and the closing one, and finishing stores `beginnerAnswers` (every topic of the chosen areas at
  * "Not yet"). Pressing it moves on to the closing screen at once; Back and a second press bring the questions back. No plan is made here: the last screen says attunr puts today's plan
  * together from the answers (the page does, `useTodayPlan`, once `onAnswers` has stored them), or, opened with today's
- * plan there (`current`, the page's Change my answers), that the plan stays and Get another plan makes one from the new
- * answers. Finishing hands `onAnswers` the answers.
+ * plan there (`current`, the page's Change my answers), that attunr makes a new plan for today from the new answers (the
+ * page asks with Get another plan's request, `onAnswers`). Finishing hands `onAnswers` the answers.
  */
 export default function PlanFlow({ answers, current, onAnswers, onClose }: {
   answers: PlanAnswers;
@@ -69,14 +69,14 @@ export default function PlanFlow({ answers, current, onAnswers, onClose }: {
   const undo = beginner && <p>To answer the questions after all, press Back, then press I&apos;m a complete beginner again.</p>;
   steps.push(current
     ? {
-        // Change my answers with today's plan there: the plan stays
+        // Change my answers with today's plan there: the page asks for a new plan from the new answers at once
         title: "Your new answers",
-        hint: "Today's plan stays as it is.",
+        hint: "attunr makes a new plan for today from your new answers.",
         body: (
           <div className="flex flex-col gap-3 text-sm leading-relaxed text-slate-300">
             {skipped}
-            <p>When you press {FINISH}, attunr saves your new answers. Today&apos;s plan stays as it is.</p>
-            <p>For a plan from your new answers, press Get another plan. From tomorrow, each new plan starts from them.</p>
+            <p>When you press {FINISH}, attunr saves your new answers and puts a new plan for today together from them. Exercises you already rated stay in it.</p>
+            <p>Each new plan after today starts from these answers too.</p>
             {undo}
           </div>
         ),

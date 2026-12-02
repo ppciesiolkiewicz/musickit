@@ -45,9 +45,11 @@ it). The nine demo plans, each three or four practice days, are at `/demo`. The 
    with its own line, saying to check the device's date and time, and no control, since a reload asks for the same date again: the plan shows once the device's date
    reaches that day (the page follows the clock); `no-answers` (impossible after the flush) as `failed`. Get another plan
    says each of these in its own line under the header, the plan staying as it is (`logged-out` with the same **Log in**). **Change my answers** (in the header, and on "No plan today") opens the first questionnaire again with
-   the stored answers; its last screen, with today's plan there, says the plan stays and Get another plan makes one from
-   the new answers, and so does a notice once saved (`AnswersSaved`). Saved with no plan for today (it failed), the page
-   asks again. The plan: "Today's plan" with the streak, the date as the title, the topics under it, the
+   the stored answers; its last screen, with today's plan there, says attunr makes a new plan for today from the new
+   answers (rated exercises stay). Saved with today's plan there, the page asks for it at once, as Get another plan does
+   (`day.another()` in `onAnswers`: the store is flushed first, so the server reads the new answers); with the day editor
+   open it asks nothing (a new set would drop the draft) and a notice (`AnswersSaved`) says to press Get another plan.
+   Saved with no plan for today (it failed), the page asks again. The plan: "Today's plan" with the streak, the date as the title, the topics under it, the
    reminder, **Share plan** and **Get another plan**, then the day (`DayPanel` from `WeekView.tsx`, no
    day strip, no "Day N of M": the exercise cards with stars and the day timer, named "Today"; Edit as on a week's day).
    **Get another plan** flushes, asks with `another: true` and stores the answer with `anotherDay` (rated exercises stay,
