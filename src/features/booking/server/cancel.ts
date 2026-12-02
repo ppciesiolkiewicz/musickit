@@ -55,6 +55,7 @@ export async function cancelBooking(
     state: "cancelled", cancelledAt: now, cancelledBy: who, cancelLine: text || null,
     ...(refundOwed && !row.refundOwedAt ? { refundOwedAt: now } : {}),
   };
-  await d.repo.updateBooking(row.id, patch);
+  // one conditional write: the loser of two cancels at once changes nothing and owes nothing
+  if (!(await d.repo.cancelIfLive(row.id, patch))) return { ok: false, error: "cancelled" };
   return { ok: true, booking: toView({ ...row, ...patch }), refundOwed };
 }

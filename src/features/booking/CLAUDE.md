@@ -31,3 +31,4 @@
 - **The line typed with a cancel is user text.** Capped at `PAGE_LIMITS.cancelLine`, shown to the other person in their email, escaped in the HTML by `emailPage`.
 - **Days on the teacher's calendar are in the teacher's zone** (`bookingsByDay` with `localDate`), never the browser's.
 - **The shared look is in `ui/parts.tsx`.** A screen takes `panel`, `input`, `Heading`, `SaveBar` and the rest from there, not from another screen.
+- **A cancel is one conditional write.** `cancelBooking` goes through `repo.cancelIfLive` (an UPDATE that only matches a row not yet cancelled, with `refundOwedAt` in the same write); a side effect or an email follows only a real transition.

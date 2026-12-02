@@ -219,3 +219,25 @@ test("teacherBookingsRoute: the teacher's own list; a student is 403", async () 
   const no = await teacherBookingsRoute(h, new Request("http://localhost:3000/api/booking/bookings", { headers: { host: "localhost:3000", cookie: sam.cookie } }));
   assert.equal(no.status, 403);
 });
+
+test("two cancels of one booking at the same moment: one ok, one `cancelled`, three emails, the first one's who and line kept", async () => {
+  const { h, tess, sam, lesson, repo, sent } = await setup();
+  await lesson("bk980", { pay: "here", paidAt: NOW, paidCents: 5000, currency: "aud" });
+  const [a, b] = await Promise.all([
+    cancelRoute(h, post("bk980", sam.cookie, { line: "from the student" }), "bk980"),
+    cancelRoute(h, post("bk980", tess.cookie, { line: "from the teacher" }), "bk980"),
+  ]);
+  assert.deepEqual([a.status, b.status].sort(), [200, 409]);
+  const winner = a.status === 200 ? "student" : "teacher";
+  assert.equal((await read(a.status === 409 ? a : b)).code, "cancelled");
+  const row = await repo.booking("bk980");
+  assert.equal(row?.cancelledBy, winner);
+  assert.equal(row?.cancelLine, `from the ${winner}`);
+  assert.ok(row?.refundOwedAt);
+  assert.equal(sent.length, 3);
+  // and at the rule level
+  await lesson("bk981", { startsAt: new Date(WED.getTime() + 86_400_000), endsAt: new Date(WED.getTime() + 86_400_000 + 30 * MIN) });
+  const rs = await Promise.all([cancelBooking(h, sam.account, "bk981", "x", NOW), cancelBooking(h, tess.account, "bk981", "y", NOW)]);
+  assert.deepEqual(rs.map((r) => r.ok).sort(), [false, true]);
+  assert.deepEqual(rs.find((r) => !r.ok), { ok: false, error: "cancelled" });
+});

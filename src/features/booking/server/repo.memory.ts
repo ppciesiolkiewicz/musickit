@@ -68,6 +68,12 @@ export function memoryBookingRepo(): BookingRepo {
       const b = bookings.get(id);
       if (b) bookings.set(id, { ...b, ...patch, id });
     },
+    async cancelIfLive(id, patch) {
+      const b = bookings.get(id);
+      if (!b || b.state === "cancelled") return false;
+      bookings.set(id, { ...b, ...patch, id });
+      return true;
+    },
     async bookingBySession(sessionId) {
       for (const b of bookings.values()) if (b.stripeSessionId === sessionId) return { ...b };
       return null;

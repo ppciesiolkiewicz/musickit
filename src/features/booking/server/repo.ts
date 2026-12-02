@@ -126,6 +126,12 @@ export interface BookingRepo {
   insertBooking(row: BookingRow, gapMinutes: number, now: Date): Promise<"ok" | "taken">;
   booking(id: string): Promise<BookingRow | null>;
   updateBooking(id: string, patch: Partial<BookingRow>): Promise<void>;
+  /**
+   * Writes `patch` only where the row exists and its state is not `cancelled`, in one step (a single conditional UPDATE),
+   * and answers whether a row changed. Two cancels at once: exactly one gets true, so a side effect or an email follows
+   * only a real transition.
+   */
+  cancelIfLive(id: string, patch: Partial<BookingRow>): Promise<boolean>;
   bookingBySession(sessionId: string): Promise<BookingRow | null>;
   bookingsOfTeacher(teacherId: string, from: Date, to: Date): Promise<BookingRow[]>;
   bookingsOfStudent(studentId: string): Promise<BookingRow[]>;

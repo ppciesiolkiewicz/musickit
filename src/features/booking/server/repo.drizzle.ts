@@ -1,4 +1,4 @@
-import { and, desc, eq, gt, gte, isNotNull, lt, or, sql } from "drizzle-orm";
+import { and, desc, eq, gt, gte, isNotNull, lt, ne, or, sql } from "drizzle-orm";
 import type { Db } from "@/lib/db/client";
 import { bookingOffers, bookingPages, bookingPurchases, bookings } from "@/lib/db/schema";
 import type { BookingRepo, BookingRow, OfferRow, PageRow, PurchaseRow } from "./repo";
@@ -80,6 +80,12 @@ export function drizzleBookingRepo(db: Db): BookingRepo {
       delete set.id;
       if (Object.keys(set).length === 0) return;
       await db.update(bookings).set(set).where(eq(bookings.id, id));
+    },
+    async cancelIfLive(id, patch) {
+      const set = { ...patch };
+      delete set.id;
+      const moved = await db.update(bookings).set(set).where(and(eq(bookings.id, id), ne(bookings.state, "cancelled"))).returning({ id: bookings.id });
+      return moved.length > 0;
     },
     async bookingBySession(sessionId) {
       const [r] = await db.select().from(bookings).where(eq(bookings.stripeSessionId, sessionId)).limit(1);
