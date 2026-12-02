@@ -70,6 +70,10 @@ export type PublicPage = {
   offers: (Offer & { used: boolean; lessonsLeft: number | null; purchaseId: string | null })[];
   zone: string;
   signedIn: boolean;
+  /** The viewer is the page's teacher: they see it as students do, and can't book it. */
+  own: boolean;
+  /** The teacher is looking at their own page while it is off: students are told it isn't taking bookings. */
+  preview: boolean;
 };
 
 /**

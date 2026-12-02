@@ -10,7 +10,7 @@ import { signedIn } from "@/features/userData/server/http";
 import { photoPath } from "../model/page";
 import type { BookedAnswer } from "../model/types";
 import { BOOK_WORDS, SETUP_WORDS } from "../model/words";
-import { book, myBookings, openBookingLink, peekBookingLink, publicPage, slotsOf, type BookError } from "./book";
+import { book, myBookings, openBookingLink, openPage, peekBookingLink, publicPage, slotsOf, type BookError } from "./book";
 import { bookedStudentEmail, bookedTeacherEmail } from "./mail";
 import { getSetup, orderOffers, removeOffer, saveAvailability, saveOffer, savePage, setPhoto, undoAiChange, type BookingDeps, type SetupResult } from "./setup";
 
@@ -251,11 +251,14 @@ export async function bookRoute(h: BookingHttpDeps, req: Request, handle: string
     const body = await readJson(req);
     if (!body) return bookFail("bad-request", 400, cookies);
 
-    const page = await h.repo.pageByHandle(handle);
-    if (page && typeof body.offerId === "string" && (await h.repo.offersOf(page.teacherId)).some((o) => o.id === body.offerId && o.enabled && o.pay === "here")) {
+    const now = h.auth.now();
+    // the page's own refusals first (not found, off, who may book), then Pay here, before anything is written
+    const open = await openPage(h, handle, me.account, now, true);
+    if ("ok" in open) return refusedWith(open.error, cookies);
+    const page = open.page;
+    if (typeof body.offerId === "string" && (await h.repo.offersOf(page.teacherId)).some((o) => o.id === body.offerId && o.enabled && o.pay === "here")) {
       return bookFail("pay-here-closed", 403, cookies);
     }
-    const now = h.auth.now();
     const r = await book(h, { handle, offerId: body.offerId, start: body.start, name: body.name, email: body.email, note: body.note, purchaseId: body.purchaseId }, me.account, now);
     if (!r.ok) return refusedWith(r.error, cookies);
     if (r.state === "held") {
@@ -264,15 +267,15 @@ export async function bookRoute(h: BookingHttpDeps, req: Request, handle: string
       return bookFail("pay-here-closed", 403, cookies);
     }
 
-    const teacher = page && (await h.auth.repo.userById(page.teacherId));
-    const teacherZone = page?.availability.zone ?? "UTC";
+    const teacher = open.teacher;
+    const teacherZone = page.availability.zone;
     const base = baseUrl(req, h.env);
     const link = r.signInToken ? `${base}/bookings/open?token=${encodeURIComponent(r.signInToken)}` : `${base}/login?next=/bookings`;
     const zone = validZone(body.zone) ? body.zone : teacherZone;
     const mail = await mailOne(h, bookedStudentEmail(r.booking, r.booking.studentEmail, zone, link, h.env, r.signInToken !== null), "student's booked");
     // in development with no mail the link goes to the console, as the log-in link does; never in production
     if (mail !== "sent" && devOnly({ NODE_ENV: h.env.NODE_ENV })) console.log(`[booking] development, the bookings link for ${r.booking.studentEmail}: ${link}`);
-    if (teacher) await mailOne(h, bookedTeacherEmail(r.booking, teacher.email, teacherZone, `${base}/booking`, h.env), "teacher's booked");
+    await mailOne(h, bookedTeacherEmail(r.booking, teacher.email, teacherZone, `${base}/booking`, h.env), "teacher's booked");
     const answer: BookedAnswer = { booking: r.booking, account: r.account === "signed-in" ? "signed-in" : "email", mail };
     return json(answer, 200, cookies);
   } catch (error) {

@@ -7,7 +7,7 @@ import { memoryRepo } from "@/features/account/server/repo.memory";
 import { defaultAvailability, type Availability } from "../model/availability";
 import type { OfferRow, PageRow } from "./repo";
 import { memoryBookingRepo } from "./repo.memory";
-import { BOOKED_PER_EMAIL_DAY, BOOKING_LINK_TTL, HOLD_MINUTES, OPEN_PER_EMAIL, book, myBookings, openBookingLink, peekBookingLink, publicPage, slotsOf } from "./book";
+import { BOOKED_PER_EMAIL_DAY, BOOKING_LINK_TTL, HOLD_MINUTES, OPEN_PER_EMAIL, SIGNED_OUT_PER_TEACHER_HOUR, book, myBookings, openBookingLink, peekBookingLink, publicPage, slotsOf } from "./book";
 import type { BookingDeps } from "./setup";
 
 const NOW = new Date("2026-12-02T00:00:00.000Z"); // Wednesday 11:00 in Sydney
@@ -59,6 +59,8 @@ test("publicPage: the page's text and enabled lesson offers, nothing private", a
   assert.equal(r.page.teacherName, "tess");
   assert.equal(r.page.zone, "Australia/Sydney");
   assert.equal(r.page.signedIn, false);
+  assert.equal(r.page.own, false);
+  assert.equal(r.page.preview, false);
   assert.deepEqual(r.page.offers.map((o) => o.id), [lesson.id]);
   assert.deepEqual({ used: r.page.offers[0].used, lessonsLeft: r.page.offers[0].lessonsLeft, purchaseId: r.page.offers[0].purchaseId }, { used: false, lessonsLeft: null, purchaseId: null });
   assert.ok(!JSON.stringify(r).includes("tess@example.com"));
@@ -95,11 +97,57 @@ test("an Only my students page: log-in signed out, students-only for someone els
   assert.equal(r.account, "signed-in");
 });
 
-test("own-page: the teacher can't book themself, signed in or by typing their own email", async () => {
+test("own page: the teacher sees it (own), even off (preview) or students-only, and can't book it signed in", async () => {
   const { d, tess, lesson } = await setup();
-  assert.deepEqual(await publicPage(d, "tess-guitar", tess, NOW), { ok: false, error: "own-page" });
+  const on = await publicPage(d, "tess-guitar", tess, NOW);
+  assert.ok(on.ok);
+  assert.deepEqual({ own: on.page.own, preview: on.page.preview, signedIn: on.page.signedIn }, { own: true, preview: false, signedIn: true });
+  assert.ok((await slotsOf(d, "tess-guitar", lesson.id, tess, NOW)).ok);
   assert.deepEqual(await book(d, { handle: "tess-guitar", offerId: lesson.id, start: WED() }, tess, NOW), { ok: false, error: "own-page" });
-  assert.deepEqual(await book(d, guest(lesson.id, WED(), "tess@example.com"), null, NOW), { ok: false, error: "own-page" });
+
+  await d.repo.updatePageSettings(tess.id, { handle: "tess-guitar", enabled: false, audience: "students", photoUrl: null, bio: "", styles: [], levels: [], tags: [], updatedAt: NOW });
+  const off = await publicPage(d, "tess-guitar", tess, NOW);
+  assert.ok(off.ok);
+  assert.deepEqual({ own: off.page.own, preview: off.page.preview }, { own: true, preview: true });
+  assert.ok((await slotsOf(d, "tess-guitar", lesson.id, tess, NOW)).ok);
+  assert.deepEqual(await book(d, { handle: "tess-guitar", offerId: lesson.id, start: WED() }, tess, NOW), { ok: false, error: "own-page" });
+  // to anyone else the page is off
+  assert.deepEqual(await publicPage(d, "tess-guitar", null, NOW), { ok: false, error: "off" });
+});
+
+test("a typed email that is the teacher's is like any other: it says nothing about whose it is", async () => {
+  const { d, lesson } = await setup();
+  const r = await book(d, guest(lesson.id, WED(), "tess@example.com"), null, NOW);
+  assert.ok(r.ok && r.state === "booked");
+  assert.equal(r.account, "existing");
+});
+
+test("the start is checked before any account: a bad start makes no account and tells nothing about the email", async () => {
+  const { d, store, offer, tess } = await setup();
+  const intro = await offer(tess.id, { once: true, priceCents: 0 });
+  assert.ok((await book(d, guest(intro.id, WED(), "used@example.com"), null, NOW)).ok);
+  // this email would be `used`; with a bad start it is `slot`, like an unknown email's
+  assert.deepEqual(await book(d, guest(intro.id, "2026-12-09T04:10:00.000Z", "used@example.com"), null, NOW), { ok: false, error: "slot" });
+  const before = (await store.repo.listUsers()).length;
+  let made = 0;
+  const watched: BookingDeps = { ...d, auth: { ...d.auth, repo: { ...d.auth.repo, createUser: async (...a) => (made++, d.auth.repo.createUser(...a)) } } };
+  assert.deepEqual(await book(watched, guest(intro.id, "junk", "fresh@example.com"), null, NOW), { ok: false, error: "slot" });
+  assert.equal(made, 0);
+  assert.equal((await store.repo.listUsers()).length, before);
+});
+
+test("SIGNED_OUT_PER_TEACHER_HOUR: the page takes that many signed-out bookings an hour; signed-in bookers aren't refused", async () => {
+  const { d, store, lesson, person } = await setup();
+  // eight half-hour starts each Wednesday: week w, start i
+  const at = (n: number) => new Date(Date.parse(WED(n % 8)) + Math.floor(n / 8) * 7 * DAY).toISOString();
+  for (let n = 0; n < SIGNED_OUT_PER_TEACHER_HOUR; n++) assert.ok((await book(d, guest(lesson.id, at(n), `p${n}@example.com`), null, NOW)).ok, `booking ${n}`);
+  const before = (await store.repo.listUsers()).length;
+  assert.deepEqual(await book(d, guest(lesson.id, at(20), "late@example.com"), null, NOW), { ok: false, error: "too-many" });
+  assert.equal((await store.repo.listUsers()).length, before, "no account made for a refused booking");
+  const sam = await person("sam@example.com");
+  assert.ok((await book(d, { handle: "tess-guitar", offerId: lesson.id, start: at(21) }, sam, NOW)).ok);
+  const hourLater = new Date(NOW.getTime() + 60 * MIN + 1);
+  assert.ok((await book(d, guest(lesson.id, at(22), "late@example.com"), null, hourLater)).ok);
 });
 
 test("offer: unknown, off, another teacher's, or a package", async () => {

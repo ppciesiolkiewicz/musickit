@@ -50,7 +50,7 @@ test("each call sends the right method, path and body, with a timeout", async ()
 });
 
 const view = { id: "b1", teacherName: "Tess", studentName: "Nina", studentEmail: "nina@example.com", offerName: "One", minutes: 30, start: "2026-12-09T04:00:00.000Z", end: "2026-12-09T04:30:00.000Z", state: "booked", pay: "teacher", priceCents: 0, paid: false, note: "", receiptUrl: null, refund: "none", cancelledBy: null, package: null };
-const publicPage = { teacherName: "Tess", page: { handle: "tess", enabled: true, audience: "anyone", photoUrl: null, bio: "", styles: [], levels: [], tags: [] }, offers: [{ ...offer, id: "o1", sort: 1, used: false, lessonsLeft: null, purchaseId: null }], zone: "UTC", signedIn: false };
+const publicPage = { teacherName: "Tess", page: { handle: "tess", enabled: true, audience: "anyone", photoUrl: null, bio: "", styles: [], levels: [], tags: [] }, offers: [{ ...offer, id: "o1", sort: 1, used: false, lessonsLeft: null, purchaseId: null }], zone: "UTC", signedIn: false, own: false, preview: false };
 
 test("the student's calls: paths, methods, shapes, and the route's codes", async () => {
   const seen: { url: string; init: RequestInit }[] = [];
@@ -60,6 +60,7 @@ test("the student's calls: paths, methods, shapes, and the route's codes", async
   }) as unknown as typeof fetch;
   assert.deepEqual(await fetchPublicPage("tess g", reply(publicPage)), { ok: true, ...publicPage });
   assert.equal((await fetchPublicPage("tess", reply({ teacherName: "Tess" }))).ok, false);
+  assert.equal((await fetchPublicPage("tess", reply({ ...publicPage, own: undefined }))).ok, false);
   assert.deepEqual(await fetchPublicPage("tess", reply({ error: "Off.", code: "off" }, 409)), { ok: false, code: "off", error: "Off." });
   assert.deepEqual(await fetchSlots("tess", "o 1", reply({ starts: ["2026-12-09T04:00:00.000Z"] })), { ok: true, starts: ["2026-12-09T04:00:00.000Z"] });
   const booked = { booking: view, account: "email", mail: "sent" };
@@ -70,9 +71,9 @@ test("the student's calls: paths, methods, shapes, and the route's codes", async
   assert.equal(((await fetchMyBookings(reply({ error: "x" }, 401))) as { code: string }).code, "logged-out");
   assert.deepEqual(await fetchBookingLink("a/b", reply({ name: "Nina" })), { ok: true, name: "Nina" });
   assert.deepEqual(await postBookingLink("a/b", reply({ next: "//evil.example.com" })), { ok: true, next: "/bookings" });
-  assert.deepEqual(seen.map((s) => [s.init.method, s.url]).slice(0, 4), [["GET", "/api/book/tess%20g"], ["GET", "/api/book/tess"], ["GET", "/api/book/tess"], ["GET", "/api/book/tess/slots?offer=o%201"]]);
-  assert.equal(seen[4].init.method, "POST");
-  assert.equal(seen[4].url, "/api/book/tess");
+  assert.deepEqual(seen.map((s) => [s.init.method, s.url]).slice(0, 5), [["GET", "/api/book/tess%20g"], ["GET", "/api/book/tess"], ["GET", "/api/book/tess"], ["GET", "/api/book/tess"], ["GET", "/api/book/tess/slots?offer=o%201"]]);
+  assert.equal(seen[5].init.method, "POST");
+  assert.equal(seen[5].url, "/api/book/tess");
   assert.equal(seen.at(-2)?.url, "/api/booking/open?token=a%2Fb");
   assert.deepEqual(JSON.parse(String(seen.at(-1)?.init.body)), { token: "a/b" });
   assert.ok(seen.every((s) => s.init.signal));

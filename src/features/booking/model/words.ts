@@ -300,7 +300,7 @@ export const BOOK_WORDS = {
   email: "Type your email address, like ann@example.com.",
   note: "Keep your note to the teacher to 500 characters or fewer.",
   used: "You've already booked this lesson with this teacher, and it can be booked once.",
-  "too-many": "This email address has as many bookings as attunr takes without logging in. Log in to book more.",
+  "too-many": "attunr can't take this booking without a login right now. Log in to book, or try again later.",
   "no-lessons": "There are no lessons left on that package.",
   "pay-here-closed": "Paying for a lesson through attunr isn't open yet. Choose another lesson on this page.",
   gone: "This link is too old or was already used. If you've opened it before, log in with your email address to see your bookings.",

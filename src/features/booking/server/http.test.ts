@@ -212,6 +212,7 @@ test("GET the public page and slots: signed out, no teacher email, no booked-or-
   const text = JSON.stringify(await read(page));
   assert.ok(!text.includes("tess@example.com"));
   assert.ok(text.includes("One lesson"));
+  assert.ok(text.includes('"own":false'));
   assert.equal((await publicPageRoute(h, call("/api/book/nobody", "GET", null), "nobody")).status, 404);
   const slots = await read(await slotsRoute(h, call("/api/book/tess-guitar/slots?offer=lesson1", "GET", null), "tess-guitar"));
   assert.deepEqual(Object.keys(slots), ["starts"]);
@@ -276,6 +277,13 @@ test("POST book: errors carry status and words; a Pay here offer is 403 and leav
   assert.equal((await read(closed)).code, "pay-here-closed");
   assert.deepEqual(await h.repo.bookingsOfTeacher((await h.repo.pageByHandle("tess-guitar"))!.teacherId, new Date(0), new Date(Date.parse(WED) + 86_400_000)), []);
   assert.equal(await h.auth.repo.userByEmail("nina@example.com"), null);
+
+  // a page that is off answers off, not pay-here-closed
+  const page = (await h.repo.pageByHandle("tess-guitar"))!;
+  await h.repo.updatePageSettings(page.teacherId, { handle: "tess-guitar", enabled: false, audience: "anyone", photoUrl: null, bio: "", styles: [], levels: [], tags: [], updatedAt: T0 });
+  const off = await bookRoute(h, call("/api/book/tess-guitar", "POST", null, BODY), "tess-guitar");
+  assert.equal(off.status, 409);
+  assert.equal((await read(off)).code, "off");
 
   const { h: h2 } = await bookable();
   const bad = await bookRoute(h2, call("/api/book/tess-guitar", "POST", null, { ...BODY, email: "nope" }), "tess-guitar");

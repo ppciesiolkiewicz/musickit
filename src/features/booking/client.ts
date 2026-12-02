@@ -113,7 +113,7 @@ const isView = (b: unknown): b is BookingView => {
 function isPublicPage(b: unknown): b is PublicPage {
   const x = b as PublicPage | null;
   return (
-    !!x && typeof x.teacherName === "string" && typeof x.zone === "string" && typeof x.signedIn === "boolean" &&
+    !!x && typeof x.teacherName === "string" && typeof x.zone === "string" && typeof x.signedIn === "boolean" && typeof x.own === "boolean" && typeof x.preview === "boolean" &&
     !!x.page && typeof x.page.handle === "string" &&
     Array.isArray(x.offers) && x.offers.every((o) => !!o && typeof o.id === "string" && typeof o.name === "string" && typeof o.minutes === "number" && typeof o.used === "boolean")
   );
@@ -122,8 +122,8 @@ function isPublicPage(b: unknown): b is PublicPage {
 const path = (handle: string) => `/api/book/${encodeURIComponent(handle)}`;
 
 /**
- * `GET /api/book/<handle>`: the teacher's public page. Codes the page draws a state for: `not-found`, `off`, `log-in`,
- * `students-only`, `own-page`.
+ * `GET /api/book/<handle>`: the teacher's public page (`own` for its teacher, `preview` while it is off). Codes the page
+ * draws a state for: `not-found`, `off`, `log-in`, `students-only`.
  */
 export async function fetchPublicPage(handle: string, fetcher: typeof fetch = fetch): Promise<({ ok: true } & PublicPage) | Failure> {
   const r = await send(path(handle), "GET", undefined, fetcher);

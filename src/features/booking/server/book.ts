@@ -27,6 +27,13 @@ export const OPEN_PER_EMAIL = 3;
  * can't be used to have attunr mail one address over and over.
  */
 export const BOOKED_PER_EMAIL_DAY = 5;
+/**
+ * At most this many bookings made signed out on one teacher's page in any hour (`too-many`), so one stranger cycling
+ * through email addresses can't fill a calendar or have attunr mail a teacher over and over. The rows don't record who
+ * was signed in, so every booking of the teacher made in the hour counts; only a signed-out booker is refused.
+ */
+export const SIGNED_OUT_PER_TEACHER_HOUR = 10;
+const HOUR = 60 * MINUTE;
 /** How long a Pay here booking holds its time while the student pays: Stripe's shortest Checkout life, 30 minutes, and one more. */
 export const HOLD_MINUTES = 31;
 /** Where the sign-in link lands. */
@@ -55,22 +62,24 @@ export function toView(r: BookingRow): BookingView {
   };
 }
 
-type Open = { page: PageRow; teacher: UserRow };
+type Open = { page: PageRow; teacher: UserRow; own: boolean };
 
 /**
- * The page by its handle, open to `viewer`: found, on, its teacher still a teacher (`can(teacher, "students")`; moved to a
- * student plan reads as off), the audience, and not the teacher's own.
+ * The page by its handle, open to `viewer`: found, its teacher still a teacher (`can(teacher, "students")`; moved to a
+ * student plan reads as off), on, and who may book (`log-in`, `students-only`). Its own teacher may look at it, on or
+ * off, whoever it is for (`own`); booking it (`forBooking`) is `own-page` for them.
  */
-async function openPage(d: BookingDeps, handle: unknown, viewer: Account | null, now: Date): Promise<Open | Refused> {
+export async function openPage(d: BookingDeps, handle: unknown, viewer: Account | null, now: Date, forBooking: boolean): Promise<Open | Refused> {
   if (typeof handle !== "string" || !handle || handle.length > 64) return refused("not-found");
   const page = await d.repo.pageByHandle(handle);
   if (!page) return refused("not-found");
   const teacher = await d.auth.repo.userById(page.teacherId);
-  if (!page.enabled || !teacher || !can(toAccount(teacher, false, now), "students")) return refused("off");
+  if (!teacher || !can(toAccount(teacher, false, now), "students")) return refused("off");
+  if (viewer?.id === teacher.id) return forBooking ? refused("own-page") : { page, teacher, own: true };
+  if (!page.enabled) return refused("off");
   if (page.audience === "students" && !viewer) return refused("log-in");
-  if (viewer?.id === teacher.id) return refused("own-page");
   if (page.audience === "students" && viewer && !(await d.auth.repo.studentLink(teacher.id, viewer.id))) return refused("students-only");
-  return { page, teacher };
+  return { page, teacher, own: false };
 }
 
 /** An enabled single-lesson offer of this teacher. Packages come with their own task. */
@@ -82,9 +91,12 @@ async function offerOf(d: BookingDeps, teacherId: string, offerId: unknown): Pro
 
 const live = (b: BookingRow, now: Date) => b.state === "booked" || (b.state === "held" && b.holdUntil !== null && b.holdUntil > now);
 
-/** The page a student sees: the teacher's name, the page, its enabled lessons (with `used` for a once-offer the viewer used) and the teacher's zone. Never the teacher's email. */
+/**
+ * The page a student sees: the teacher's name, the page, its enabled lessons (with `used` for a once-offer the viewer
+ * used) and the teacher's zone. Never the teacher's email. Its own teacher gets it too (`own`), even while it is off (`preview`).
+ */
 export async function publicPage(d: BookingDeps, handle: string, viewer: Account | null, now: Date): Promise<{ ok: true; page: PublicPage } | Refused> {
-  const open = await openPage(d, handle, viewer, now);
+  const open = await openPage(d, handle, viewer, now, false);
   if ("ok" in open) return open;
   const { page, teacher } = open;
   const offers = (await d.repo.offersOf(teacher.id)).filter((o) => o.enabled && o.kind === "lesson");
@@ -104,6 +116,8 @@ export async function publicPage(d: BookingDeps, handle: string, viewer: Account
       offers: shown,
       zone: page.availability.zone,
       signedIn: viewer !== null,
+      own: open.own,
+      preview: open.own && !page.enabled,
     },
   };
 }
@@ -113,7 +127,7 @@ const busy = (d: BookingDeps, page: PageRow, now: Date) => d.repo.busyOf(page.te
 
 /** The free starts for an offer, ISO UTC, ascending. A booked time is simply not there: nothing says why. */
 export async function slotsOf(d: BookingDeps, handle: string, offerId: string, viewer: Account | null, now: Date): Promise<{ ok: true; starts: string[] } | Refused> {
-  const open = await openPage(d, handle, viewer, now);
+  const open = await openPage(d, handle, viewer, now, false);
   if ("ok" in open) return open;
   const offer = await offerOf(d, open.teacher.id, offerId);
   if (!offer) return refused("offer");
@@ -146,10 +160,12 @@ async function unmake(d: BookingDeps, id: string): Promise<void> {
 }
 
 /**
- * Books a lesson. In order: the page (found, on, its teacher still a teacher), who may book (`log-in`, `students-only`),
- * not the teacher themself, the offer, the name and email when signed out, the booker's account (the signed-in one, or the
- * email's, or a new one: role student, no plan, the terms agreed at `now`), `used` for a once-offer, `too-many` when
- * signed out and not Pay here, the start, then `insertBooking` (`slot-taken`). Pay the teacher or free: booked. Pay here:
+ * Books a lesson. In order: the page (found, its teacher still a teacher, on), not the signed-in teacher themself
+ * (`own-page`), who may book (`log-in`, `students-only`), the offer, the name, email and note when signed out, the start
+ * (one of the teacher's free starts on the hours: `slot`), signed out the page's hourly cap (`too-many`), then the
+ * booker's account (the signed-in one, or the email's, or a new one: role student, no plan, the terms agreed at `now`),
+ * `used` for a once-offer, `too-many` per email when signed out and not Pay here, then `insertBooking` (`slot-taken`).
+ * The start and the cap come before the account, so a request that can't book makes and reads no account. Pay the teacher or free: booked. Pay here:
  * held for `HOLD_MINUTES`, nothing mailed yet. A new account is deleted again when anything after it refuses or throws.
  * `signInToken` only for a new account.
  */
@@ -159,7 +175,7 @@ export async function book(
   viewer: Account | null,
   now: Date,
 ): Promise<Booked> {
-  const open = await openPage(d, input.handle, viewer, now);
+  const open = await openPage(d, input.handle, viewer, now, true);
   if ("ok" in open) return open;
   const { page, teacher } = open;
   const offer = await offerOf(d, teacher.id, input.offerId);
@@ -178,11 +194,18 @@ export async function book(
   if (input.note !== undefined && input.note !== null && typeof input.note !== "string") return refused("note");
   const note = typeof input.note === "string" ? input.note.trim() : "";
   if (note.length > PAGE_LIMITS.note) return refused("note");
-  if (!viewer && email === teacher.email) return refused("own-page");
+
+  const at = typeof input.start === "string" ? Date.parse(input.start) : NaN;
+  // a start on the teacher's hours; whether another lesson is in the way is the insert's to say (`slot-taken`)
+  if (!Number.isFinite(at) || !slotsFor(page.availability, { minutes: offer.minutes, busy: [], now }).some((s) => s.getTime() === at)) return refused("slot");
+  if (!viewer) {
+    const recent = await d.repo.bookingsOfTeacher(teacher.id, new Date(now.getTime() - HOUR), new Date(now.getTime() + 400 * DAY));
+    if (recent.filter((r) => r.createdAt.getTime() > now.getTime() - HOUR).length >= SIGNED_OUT_PER_TEACHER_HOUR) return refused("too-many");
+  }
 
   const booker = await bookerOf(d, viewer, name, email, now);
   try {
-    const result = await bookFor(d, { page, teacher, offer, booker, name, email, note, start: input.start, signedOut: !viewer }, now);
+    const result = await bookFor(d, { page, teacher, offer, booker, name, email, note, at, signedOut: !viewer }, now);
     if (!result.ok && booker.made) await unmake(d, booker.user.id);
     return result;
   } catch (error) {
@@ -191,10 +214,10 @@ export async function book(
   }
 }
 
-/** The steps after the booker's account: the limits, the start, the insert and, for a new account, its terms and sign-in token. */
+/** The steps after the booker's account: the limits per email, the insert and, for a new account, its terms and sign-in token. */
 async function bookFor(
   d: BookingDeps,
-  b: { page: PageRow; teacher: UserRow; offer: OfferRow; booker: Booker; name: string; email: string; note: string; start: unknown; signedOut: boolean },
+  b: { page: PageRow; teacher: UserRow; offer: OfferRow; booker: Booker; name: string; email: string; note: string; at: number; signedOut: boolean },
   now: Date,
 ): Promise<Booked> {
   const { page, teacher, offer, booker } = b;
@@ -206,10 +229,7 @@ async function bookFor(
     const today = theirs.filter((r) => r.createdAt.getTime() > now.getTime() - DAY).length;
     if (upcoming >= OPEN_PER_EMAIL || today >= BOOKED_PER_EMAIL_DAY) return refused("too-many");
   }
-
-  const at = typeof b.start === "string" ? Date.parse(b.start) : NaN;
-  // a start on the teacher's hours; whether another lesson is in the way is the insert's to say (`slot-taken`)
-  if (!Number.isFinite(at) || !slotsFor(page.availability, { minutes: offer.minutes, busy: [], now }).some((s) => s.getTime() === at)) return refused("slot");
+  const at = b.at;
 
   if (booker.made) await d.auth.repo.acceptTerms(studentId, termsVersion(d.env.STRIPE_ENABLED === "true"), now);
   const held = offer.pay === "here";
