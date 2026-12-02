@@ -140,7 +140,7 @@ export function cancelledEmail(b: BookingView, to: "student" | "teacher" | "admi
   const lead = to === "student" ? C.lead.student[by](b.teacherName) : to === "teacher" ? (by === "student" ? C.lead.teacher.student(b.studentName, b.studentEmail) : C.lead.teacher.teacher(b.studentName)) : C.lead.admin[by](b.studentName, b.teacherName);
   const subject = to === "student" ? C.subject.student(b.teacherName) : to === "teacher" ? C.subject.teacher(b.studentName, b.offerName) : C.subject.admin(b.studentName, b.teacherName);
   const said = opts.line ? [C.line(by === "student" ? b.studentName : b.teacherName, opts.line)] : [];
-  const refund = owed ? [to === "student" ? C.refund.student(price) : to === "teacher" ? C.refund.teacher(b.studentName, price) : C.refund.admin(b.studentName, price)] : b.package && to !== "admin" ? [W.package.back] : [];
+  const refund = owed ? [to === "student" ? C.refund.student(price) : to === "teacher" ? C.refund.teacher(b.studentName, price) : C.refund.admin(b.studentName, price)] : b.package?.active && to !== "admin" ? [W.package.back] : [];
   const facts = [W.lesson(b.offerName, b.minutes), W.when(time)];
   const link = to === "student" ? { see: C.student.see, button: C.student.button, href: `${opts.base}/bookings` } : to === "teacher" ? { see: C.teacher.see, button: C.teacher.button, href: `${opts.base}/booking` } : null;
   const footer = to === "student" ? C.student.footer : to === "teacher" ? C.teacher.footer : C.admin.footer;

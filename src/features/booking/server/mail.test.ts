@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { BookingView } from "../model/types";
-import { adminAddress, bookedStudentEmail, bookedTeacherEmail, latePaymentEmail, paidAdminEmail, paymentProblemEmail } from "./mail";
+import { adminAddress, bookedStudentEmail, cancelledEmail, bookedTeacherEmail, latePaymentEmail, paidAdminEmail, paymentProblemEmail } from "./mail";
 
 const B: BookingView = {
   id: "b1", teacherName: "Tess Teacher", studentName: "Nina New", studentEmail: "nina@example.com", offerName: "First lesson", minutes: 45,
@@ -86,4 +86,17 @@ test("the payment emails: the admin's paid line, the late payment to the student
   const problem = paymentProblemEmail({ sessionId: "cs_1", bookingId: "b1", paymentId: null, reason: "paid 100 aud", base: "https://attunr.test" }, "admin@example.com", ENV);
   assert.match(problem.text, /cs_1/);
   assert.match(problem.text, /paid 100 aud/);
+});
+
+test("a cancelled package lesson: the goes-back line only for an active package, nothing about a package for a held or closed one", () => {
+  const opts = { line: "", base: "https://attunr.test" };
+  const lesson = (active: boolean): BookingView => ({ ...B, state: "cancelled", cancelledBy: "student", pay: "here", priceCents: 20000, paid: true, offerName: "Starter pack", package: { name: "Starter pack", lesson: 0, of: 5, active } });
+  for (const to of ["student", "teacher"] as const) {
+    assert.match(cancelledEmail(lesson(true), to, "x@example.com", "Australia/Sydney", ENV, opts).text, /goes back to the package/, to);
+    const closed = cancelledEmail(lesson(false), to, "x@example.com", "Australia/Sydney", ENV, opts);
+    assert.doesNotMatch(closed.text, /goes back|booked again|package/i, to);
+    assert.doesNotMatch(closed.html, /goes back/, to);
+    assert.doesNotMatch(closed.text, /refund/i, to);
+  }
+  assert.doesNotMatch(cancelledEmail(lesson(true), "admin", "admin@example.com", "Australia/Sydney", ENV, opts).text, /goes back/);
 });

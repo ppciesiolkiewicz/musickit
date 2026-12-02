@@ -8,7 +8,7 @@ import { defaultAvailability, type Availability } from "../model/availability";
 import { cleanOffer } from "../model/page";
 import { book, myBookings, publicPage, slotsOf } from "./book";
 import { cancelBooking, teacherBookings } from "./cancel";
-import { bookedStudentEmail, bookedTeacherEmail } from "./mail";
+import { bookedStudentEmail, bookedTeacherEmail, cancelledEmail } from "./mail";
 import { heldPackages, lessonsLeft, livePurchase } from "./packages";
 import { confirmPaid, markRefunded, paidList, releaseHold, startLessonCheckout, type PayDeps, type SessionInput, type StripePort, type StripeSession } from "./pay";
 import type { OfferRow, PageRow, PurchaseRow } from "./repo";
@@ -96,7 +96,7 @@ test("buying a 5-lesson package (pay the teacher): active at once, the first les
   const t = await setup();
   const r = await book(t.d, { handle: "tess-guitar", offerId: t.pack.id, start: WED(0) }, t.sam, NOW);
   assert.ok(r.ok && r.state === "booked");
-  assert.deepEqual(r.booking.package, { name: "Starter pack", lesson: 1, of: 5 });
+  assert.deepEqual(r.booking.package, { name: "Starter pack", lesson: 1, of: 5, active: true });
   assert.deepEqual(r.pack, { left: 4, bought: true });
   const p = (await t.repo.purchasesOf({ studentId: t.sam.id }))[0];
   assert.deepEqual({ state: p.state, lessons: p.lessons, minutes: p.minutes, price: p.priceCents, pay: p.pay, offer: p.offerId }, { state: "active", lessons: 5, minutes: 30, price: 20000, pay: "teacher", offer: t.pack.id });
@@ -104,7 +104,7 @@ test("buying a 5-lesson package (pay the teacher): active at once, the first les
   for (let i = 1; i <= 4; i++) {
     const u = await t.use(p.id, WED(i));
     assert.ok(u.ok && u.state === "booked", `lesson ${i + 1}`);
-    assert.deepEqual(u.booking.package, { name: "Starter pack", lesson: i + 1, of: 5 });
+    assert.deepEqual(u.booking.package, { name: "Starter pack", lesson: i + 1, of: 5, active: true });
     assert.deepEqual(u.pack, { left: 4 - i, bought: false });
   }
   assert.equal(await lessonsLeft(t.d, p, NOW), 0);
@@ -351,7 +351,7 @@ test("the lists: lesson numbers by start among live bookings, the teacher's held
   assert.ok((await cancelBooking(t.d, t.sam, early.booking.id, "", NOW)).ok);
   const after = await teacherBookings(t.d, t.tess, NOW);
   assert.deepEqual(after.upcoming.map((b) => b.package?.lesson), [1]);
-  assert.deepEqual(after.cancelled.map((b) => b.package), [{ name: "Starter pack", lesson: 0, of: 5 }]);
+  assert.deepEqual(after.cancelled.map((b) => b.package), [{ name: "Starter pack", lesson: 0, of: 5, active: true }]);
   assert.equal(after.packages[0].left, 4);
 });
 
@@ -368,6 +368,30 @@ test("the booked emails say which lesson of the package this is and how many are
   const teacher = bookedTeacherEmail(u.booking, "tess@example.com", "Australia/Sydney", `${BASE}/booking`, {}, u.pack);
   assert.match(teacher.text, /lesson 2 of 5/);
   assert.match(teacher.text, /3 of 5 lessons left/);
-  const bought = bookedStudentEmail({ ...u.booking, package: { name: "Starter pack", lesson: 1, of: 5 } }, "sam@example.com", "Australia/Sydney", `${BASE}/login?next=/bookings`, {}, false, { left: 4, bought: true });
+  const bought = bookedStudentEmail({ ...u.booking, package: { name: "Starter pack", lesson: 1, of: 5, active: true } }, "sam@example.com", "Australia/Sydney", `${BASE}/login?next=/bookings`, {}, false, { left: 4, bought: true });
   assert.match(bought.text, /\$200\.00 for the package|\$200 for the package/);
+});
+
+test("cancelling a lesson of a closed or held package says nothing about it going back", async () => {
+  const t = await setup();
+  const p = await t.buy();
+  const second = await t.use(p.id, WED(1));
+  assert.ok(second.ok && second.state === "booked");
+  assert.equal(second.booking.package?.active, true);
+  await t.repo.updatePurchase(p.id, { paidAt: NOW });
+  assert.ok(await markRefunded(t.d, { ...t.tess, permissions: ["admin"] }, p.id, "purchase", later(1)));
+  const c = await cancelBooking(t.d, t.sam, second.booking.id, "", later(2));
+  assert.ok(c.ok);
+  assert.equal(c.booking.package?.active, false);
+  for (const to of ["student", "teacher"] as const) {
+    const m = cancelledEmail(c.booking, to, "x@example.com", "Australia/Sydney", {}, { line: "", base: BASE });
+    assert.doesNotMatch(m.text, /goes back|booked again/, to);
+  }
+
+  const u = await setup();
+  const h = await heldPack(u);
+  const held = await cancelBooking(u.d, u.sam, h.bookingId, "", later(1));
+  assert.ok(held.ok);
+  assert.equal(held.booking.package?.active, false);
+  assert.doesNotMatch(cancelledEmail(held.booking, "student", "sam@example.com", "Australia/Sydney", {}, { line: "", base: BASE }).text, /package/i);
 });

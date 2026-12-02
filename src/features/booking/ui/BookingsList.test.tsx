@@ -80,7 +80,7 @@ test("the chosen day lists that day's bookings; a day with none says so", () => 
 
 test("a package lesson names its package, and the folded list has the packages students hold", async () => {
   const { BOOKINGS_WORDS: W } = await import("../model/words");
-  const a = view("a", "2026-12-09T04:00:00.000Z", { offerName: "Starter pack", priceCents: 20000, package: { name: "Starter pack", lesson: 2, of: 5 } });
+  const a = view("a", "2026-12-09T04:00:00.000Z", { offerName: "Starter pack", priceCents: 20000, package: { name: "Starter pack", lesson: 2, of: 5, active: true } });
   const html = unescape(renderToStaticMarkup(
     <BookingsListView state={{ kind: "ready", upcoming: [a], past: [], cancelled: [], packages: [{ studentName: "Sam Student", studentEmail: "sam@example.com", name: "Starter pack", left: 3, of: 5 }] }}
       zone={SYD} now={new Date("2026-12-02T00:00:00.000Z")} month="2026-12" chosen={null} onMonth={noop} onChoose={noop} onCancel={noop} onRetry={noop} />,
@@ -89,4 +89,15 @@ test("a package lesson names its package, and the folded list has the packages s
   assert.ok(html.includes(W.payTeacherPackage("$200")));
   assert.ok(html.includes(W.packagesHeading(1)));
   assert.ok(html.includes(W.heldPackage("Starter pack", 3, 5)));
+});
+
+test("the Cancel question: a lesson of an active package goes back; of a held or closed one says nothing about the package or a refund", async () => {
+  const { askText } = await import("./CancelModal");
+  const { BOOKINGS_WORDS: W } = await import("../model/words");
+  const pkg = (active: boolean, paid: boolean) => view("p", "2026-12-09T04:00:00.000Z", { pay: "here", priceCents: 20000, paid, package: { name: "Starter pack", lesson: 1, of: 5, active } });
+  for (const as of ["student", "teacher"] as const) {
+    assert.equal(askText(pkg(true, true), as, SYD).refund, W.askBack, as);
+    assert.equal(askText(pkg(false, true), as, SYD).refund, null, `closed, ${as}`);
+    assert.equal(askText(pkg(false, false), as, SYD).refund, null, `held, ${as}`);
+  }
 });

@@ -16,8 +16,9 @@ export function askText(b: BookingView, as: "teacher" | "student", zone: string)
     other,
     lesson: W.askLesson(b.offerName, other, longWhen(b.start, zone)),
     mail: W.askMail(other),
-    // a lesson of a package owes no refund: it goes back to the package
-    refund: b.package ? W.askBack : b.paid ? (as === "teacher" ? W.askRefund.teacher(b.studentName) : W.askRefund.student) : null,
+    // a lesson of a package owes no refund of its own: it goes back to an active package; a held (unpaid) or closed
+    // (refunded, or owed a refund) package gets nothing back, so nothing is said
+    refund: b.package ? (b.package.active ? W.askBack : null) : b.paid ? (as === "teacher" ? W.askRefund.teacher(b.studentName) : W.askRefund.student) : null,
   };
 }
 

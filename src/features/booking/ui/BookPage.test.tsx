@@ -228,7 +228,7 @@ test("a signed-in buyer with lessons left sees n of m lessons left and books wit
 test("booked from a package: which lesson, how many are left, and no payment line", () => {
   const b: BookingView = {
     id: "b1", teacherName: "Tess Example", studentName: "Sam", studentEmail: "sam@example.com", offerName: "Starter pack", minutes: 45, start: STARTS[0], end: STARTS[1],
-    state: "booked", pay: "teacher", priceCents: 20000, paid: false, note: "", receiptUrl: null, refund: "none", cancelledBy: null, package: { name: "Starter pack", lesson: 2, of: 5 },
+    state: "booked", pay: "teacher", priceCents: 20000, paid: false, note: "", receiptUrl: null, refund: "none", cancelledBy: null, package: { name: "Starter pack", lesson: 2, of: 5, active: true },
   };
   const html = view({ booked: { booking: b, account: "signed-in", mail: "sent", package: { left: 3, bought: false } } });
   assert.ok(html.includes("Package: Starter pack, lesson 2 of 5"));

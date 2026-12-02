@@ -54,9 +54,11 @@ export type BookingView = {
   /**
    * A lesson of a package: the package's name, this lesson's number by start time among the package's live (booked or
    * held) bookings, and how many lessons the package has. `lesson` is 0 for a cancelled lesson, which counts for none.
-   * `priceCents` and `pay` of such a booking are the package's; `paid` is whether the package is paid.
+   * `active`: the purchase is active, so a cancelled lesson goes back to it (a held package is unpaid, a closed one was
+   * refunded or is owed a refund: neither gets a lesson back). `priceCents` and `pay` of such a booking are the
+   * package's; `paid` is whether the package is paid.
    */
-  package: { name: string; lesson: number; of: number } | null;
+  package: { name: string; lesson: number; of: number; active: boolean } | null;
 };
 
 /** A lesson's package in the booked answer and emails: the lessons left after this booking, and whether this booking bought the package. */

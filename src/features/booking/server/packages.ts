@@ -13,7 +13,7 @@ import type { BookingDeps } from "./setup";
 const live = (b: BookingRow, now: Date) => b.state === "booked" || (b.state === "held" && b.holdUntil !== null && b.holdUntil > now);
 
 /** What a booking's view needs of its package. */
-export type PackageOf = { name: string; lesson: number; of: number; paid: boolean };
+export type PackageOf = { name: string; lesson: number; of: number; active: boolean; paid: boolean };
 
 /** A booking as the browser sees it. A lesson of a package carries `pkg`: its number, the package's size and whether the package is paid. */
 export function toView(r: BookingRow, pkg: PackageOf | null = null): BookingView {
@@ -21,7 +21,7 @@ export function toView(r: BookingRow, pkg: PackageOf | null = null): BookingView
     id: r.id, teacherName: r.teacherName, studentName: r.studentName, studentEmail: r.studentEmail, offerName: r.name, minutes: r.minutes,
     start: r.startsAt.toISOString(), end: r.endsAt.toISOString(), state: r.state, pay: r.pay, priceCents: r.priceCents, paid: pkg ? pkg.paid : r.paidAt !== null,
     note: r.note, receiptUrl: r.receiptUrl, refund: r.refundedAt ? "done" : r.refundOwedAt ? "owed" : "none", cancelledBy: r.cancelledBy,
-    package: pkg ? { name: pkg.name, lesson: pkg.lesson, of: pkg.of } : null,
+    package: pkg ? { name: pkg.name, lesson: pkg.lesson, of: pkg.of, active: pkg.active } : null,
   };
 }
 
@@ -71,7 +71,7 @@ export async function myPackages(d: BookingDeps, account: Account, now: Date): P
 function packageOf(row: BookingRow, purchase: PurchaseRow, siblings: BookingRow[], now: Date): PackageOf {
   const order = siblings.filter((b) => live(b, now)).sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
   const lesson = live(row, now) ? order.findIndex((b) => b.id === row.id) + 1 : 0;
-  return { name: purchase.name, lesson, of: purchase.lessons, paid: purchase.pay === "here" && purchase.paidAt !== null };
+  return { name: purchase.name, lesson, of: purchase.lessons, active: purchase.state === "active", paid: purchase.pay === "here" && purchase.paidAt !== null };
 }
 
 /** Views of `rows`, each lesson of a package with its package filled in (one read per purchase). */
