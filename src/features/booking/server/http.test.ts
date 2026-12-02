@@ -6,7 +6,7 @@ import { memoryRepo } from "@/features/account/server/repo.memory";
 import { LOGGED_OUT_WORDS } from "@/features/students/model/words";
 import { defaultAvailability } from "../model/availability";
 import { SETUP_WORDS } from "../model/words";
-import { availabilityRoute, offerDeleteRoute, offerRoute, pageGetRoute, pagePutRoute, photoGetRoute, photoPostRoute, undoRoute, type BookingHttpDeps, type PhotoStore } from "./http";
+import { availabilityRoute, offerDeleteRoute, offerOrderRoute, offerRoute, pageGetRoute, pagePutRoute, photoGetRoute, photoPostRoute, undoRoute, type BookingHttpDeps, type PhotoStore } from "./http";
 import { memoryBookingRepo } from "./repo.memory";
 
 const T0 = new Date("2026-12-02T00:00:00.000Z");
@@ -123,13 +123,34 @@ const jpeg = (size: number, type = "image/jpeg") => {
   return form;
 };
 
-test("photo: type, size, magic bytes, a page first, then the stored path; GET serves it only for a page that is on", async () => {
+test("photo on a first visit makes the page, off, in the zone the form sends", async () => {
+  const { h, teacher } = await setup();
+  const form = jpeg(1000);
+  form.set("zone", "Australia/Perth");
+  const res = await photoPostRoute(h, call("/api/booking/photo", "POST", teacher.cookie, form));
+  assert.equal(res.status, 200);
+  const body = await read(res);
+  assert.equal(body.page.handle, "tess");
+  assert.equal(body.page.enabled, false);
+  assert.equal(body.availability.zone, "Australia/Perth");
+});
+
+test("offers order: PUT the ids in order; another list is 409 offer-order", async () => {
+  const { h, teacher } = await setup();
+  await offerRoute(h, call("/api/booking/offers", "POST", teacher.cookie, OFFER), null);
+  const two = await read(await offerRoute(h, call("/api/booking/offers", "POST", teacher.cookie, { ...OFFER, name: "Two" }), null));
+  const ids = (two.offers as { id: string }[]).map((o) => o.id);
+  const ok = await offerOrderRoute(h, call("/api/booking/offers/order", "PUT", teacher.cookie, { ids: [ids[1], ids[0]] }));
+  assert.equal(ok.status, 200);
+  assert.deepEqual((await read(ok)).offers.map((o: { name: string }) => o.name), ["Two", "One lesson"]);
+  const bad = await offerOrderRoute(h, call("/api/booking/offers/order", "PUT", teacher.cookie, { ids: [ids[0]] }));
+  assert.deepEqual([bad.status, (await read(bad)).code], [409, "offer-order"]);
+});
+
+test("photo: type, size, magic bytes, then the stored path; GET serves it only for a page that is on", async () => {
   const { h, files, teacher, student } = await setup();
   assert.equal((await photoPostRoute(h, call("/api/booking/photo", "POST", student.cookie, jpeg(10)))).status, 403);
   assert.equal((await photoPostRoute(h, call("/api/booking/photo", "POST", null, jpeg(10)))).status, 401);
-  const nopage = await photoPostRoute(h, call("/api/booking/photo", "POST", teacher.cookie, jpeg(10)));
-  assert.equal(nopage.status, 400);
-  assert.equal((await read(nopage)).code, "no-page");
   assert.equal((await pagePutRoute(h, call("/api/booking/page", "PUT", teacher.cookie, PAGE))).status, 200);
   const png = await photoPostRoute(h, call("/api/booking/photo", "POST", teacher.cookie, jpeg(10, "image/png")));
   assert.deepEqual([png.status, (await read(png)).code], [400, "photo-type"]);

@@ -210,6 +210,12 @@ html.theme-fade *, html.theme-fade *::before, html.theme-fade *::after {
   .nav-fold .nav-fold-icon { display: inline; }
   .nav-fold .nav-fold-label { display: none; }
 }
+/* a teacher's row of five (Students and Booking): Practice tools shows as its icon too, so the row fits 320 px */
+.nav-tight-icon { display: none; }
+@media (max-width: 339px) {
+  .nav-fold:has(a[href="/booking"]) .nav-tight-icon { display: inline; }
+  .nav-fold:has(a[href="/booking"]) .nav-tight-label { display: none; }
+}
 .tour-ring { opacity: 0; animation: tour-ring 2.4s ease-out infinite; }
 /* round a pill with words on it (AttentionRing `wide`): a little past its sides, so it stays in a phone's 12 px gutter */
 @keyframes tour-ring-wide {

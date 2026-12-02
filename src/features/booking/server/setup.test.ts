@@ -7,7 +7,7 @@ import { cleanAvailability, defaultAvailability, type Availability } from "../mo
 import { photoPath } from "../model/page";
 import { memoryBookingRepo } from "./repo.memory";
 import type { BookingRow } from "./repo";
-import { getSetup, removeOffer, saveAvailability, saveOffer, savePage, setPhoto, undoAiChange, type BookingDeps } from "./setup";
+import { getSetup, orderOffers, removeOffer, saveAvailability, saveOffer, savePage, setPhoto, undoAiChange, type BookingDeps } from "./setup";
 
 const NOW = new Date("2026-12-02T00:00:00.000Z");
 const account = (id: string, role: Account["role"], email = `${id}@example.com`): Account => ({ id, name: id, email, role, permissions: [], createdAt: NOW.toISOString(), needsSetup: false, emailUpdates: false, taught: false });
@@ -82,8 +82,75 @@ test("savePage never takes a photo address from the request: it keeps the stored
   assert.ok(cleared.ok && cleared.setup.page?.photoUrl === null);
 });
 
-test("setPhoto needs a page", async () => {
-  assert.deepEqual(await setPhoto(deps(), tess, photoPath("tess", 1)), { ok: false, error: "no-page" });
+test("setPhoto on a first visit makes the page: a handle from the name, off, the device's zone", async () => {
+  const d = deps();
+  const r = await setPhoto(d, tess, photoPath("tess", 1), "Australia/Sydney");
+  assert.ok(r.ok);
+  assert.deepEqual(r.setup.page, { handle: "tess", enabled: false, audience: "anyone", photoUrl: "/api/booking/photo/tess?v=1", bio: "", styles: [], levels: [], tags: [] });
+  assert.deepEqual(r.setup.availability, defaultAvailability("Australia/Sydney"));
+});
+
+test("saveAvailability on a first visit makes the page with the hours; a taken handle gets a number", async () => {
+  const d = deps();
+  assert.ok((await savePage(d, account("bo", "teacher"), { ...PAGE, handle: "tess" })).ok);
+  const r = await saveAvailability(d, tess, HOURS, "teacher", NOW);
+  assert.ok(r.ok);
+  assert.equal(r.setup.page?.handle, "tess-2");
+  assert.equal(r.setup.page?.enabled, false);
+  assert.deepEqual(r.setup.availability, cleanAvailability(HOURS));
+  const long = account("x".repeat(40), "teacher");
+  assert.ok((await saveAvailability(d, long, HOURS, "teacher", NOW)).ok);
+  const again = await saveAvailability(d, { ...account("y", "teacher"), name: "x".repeat(40) }, HOURS, "teacher", NOW);
+  assert.ok(again.ok);
+  assert.equal(again.setup.page?.handle, `${"x".repeat(28)}-2`, "the number fits inside 30 characters");
+});
+
+/** A repo whose `pageOf` lets another writer save new hours right after it is read, as an AI agent might mid-request. */
+function racingHours(d: BookingDeps, hours: Availability): BookingDeps {
+  const repo = { ...d.repo };
+  repo.pageOf = async (id) => {
+    const row = await d.repo.pageOf(id);
+    if (row) await d.repo.updateAvailability(id, { availability: hours, prevAvailability: null, aiChange: null, aiChangedAt: null, updatedAt: NOW });
+    return row;
+  };
+  return { ...d, repo };
+}
+
+test("saving the page, a photo or an offer never writes over hours saved meanwhile", async () => {
+  const d = deps();
+  assert.ok((await savePage(d, tess, PAGE)).ok);
+  assert.ok((await saveAvailability(d, tess, HOURS, "teacher", NOW)).ok);
+  const a = await saveOffer(d, tess, null, OFFER);
+  assert.ok(a.ok);
+  assert.ok((await savePage(d, tess, { ...PAGE, enabled: true })).ok);
+  const newer = cleanAvailability({ ...HOURS, notice: 48 })!;
+  const race = racingHours(d, newer);
+  assert.ok((await savePage(race, tess, { ...PAGE, enabled: true, bio: "Changed" })).ok);
+  assert.equal((await d.repo.pageOf("tess"))?.availability.notice, 48, "savePage kept the newer hours");
+  assert.equal((await d.repo.pageOf("tess"))?.bio, "Changed");
+  const newest = cleanAvailability({ ...HOURS, notice: 72 })!;
+  assert.ok((await setPhoto(racingHours(d, newest), tess, photoPath("tess", 2))).ok);
+  assert.equal((await d.repo.pageOf("tess"))?.availability.notice, 72, "setPhoto kept the newer hours");
+  const last = cleanAvailability({ ...HOURS, notice: 96 })!;
+  // switching off the only offer turns the page off, without touching the hours
+  assert.ok((await saveOffer(racingHours(d, last), tess, a.setup.offers[0].id, { ...OFFER, enabled: false })).ok);
+  const row = await d.repo.pageOf("tess");
+  assert.equal(row?.enabled, false);
+  assert.equal(row?.availability.notice, 96, "the switch-off kept the newer hours");
+});
+
+test("orderOffers puts the teacher's offers in the order given; another list is offer-order", async () => {
+  const d = deps();
+  for (const name of ["A", "B", "C"]) assert.ok((await saveOffer(d, tess, null, { ...OFFER, name })).ok);
+  const ids = (await getSetup(d, tess, NOW)).offers.map((o) => o.id);
+  const r = await orderOffers(d, tess, [ids[2], ids[0], ids[1]]);
+  assert.ok(r.ok);
+  assert.deepEqual(r.setup.offers.map((o) => o.name), ["C", "A", "B"]);
+  assert.deepEqual(await orderOffers(d, tess, [ids[0], ids[1]]), { ok: false, error: "offer-order" }, "one missing");
+  assert.deepEqual(await orderOffers(d, tess, [ids[0], ids[0], ids[1]]), { ok: false, error: "offer-order" }, "a repeat");
+  assert.deepEqual(await orderOffers(d, tess, "x"), { ok: false, error: "offer-order" });
+  assert.deepEqual(await orderOffers(d, sam, ids), { ok: false, error: "not-teacher" });
+  assert.deepEqual(await orderOffers(d, account("bo", "teacher"), ids), { ok: false, error: "offer-order" }, "another teacher's offers");
 });
 
 test("saveOffer: pay here is closed outside BOOKING_PAY_HERE_NAMES and open inside it", async () => {
@@ -136,7 +203,6 @@ test("removing or switching off the last enabled offer turns the page off", asyn
 
 test("saveAvailability: a bad config; by AI keeps the old one, undo restores it exactly, a second undo has nothing", async () => {
   const d = deps();
-  assert.deepEqual(await saveAvailability(d, tess, HOURS, "teacher", NOW), { ok: false, error: "no-page" });
   assert.ok((await savePage(d, tess, PAGE)).ok);
   assert.deepEqual(await saveAvailability(d, tess, { ...HOURS, step: 7 }, "teacher", NOW), { ok: false, error: "availability" });
   assert.ok((await saveAvailability(d, tess, HOURS, "teacher", NOW)).ok);

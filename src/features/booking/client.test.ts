@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CLIENT_WORDS, deleteOffer, fetchSetup, postOffer, postPhoto, postUndo, putAvailability, putOffer, putPage } from "./client";
+import { CLIENT_WORDS, deleteOffer, fetchSetup, postOffer, postPhoto, postUndo, putAvailability, putOffer, putOfferOrder, putPage } from "./client";
 import { defaultAvailability } from "./model/availability";
 import type { PageSettings } from "./model/types";
 
@@ -35,11 +35,14 @@ test("each call sends the right method, path and body, with a timeout", async ()
   assert.equal((await putAvailability(setup.availability, f)).ok, true);
   assert.equal((await postUndo(f)).ok, true);
   const file = new File([new Uint8Array([0xff, 0xd8, 0xff])], "me.jpg", { type: "image/jpeg" });
-  assert.equal((await postPhoto(file, f)).ok, true);
+  assert.equal((await postPhoto(file, "Australia/Perth", f)).ok, true);
+  assert.equal((await putOfferOrder(["b", "a"], f)).ok, true);
   assert.deepEqual(seen.map((s) => [s.init.method, s.url]), [
     ["PUT", "/api/booking/page"], ["POST", "/api/booking/offers"], ["PUT", "/api/booking/offers/a%20b"], ["DELETE", "/api/booking/offers/a%20b"],
-    ["PUT", "/api/booking/availability"], ["POST", "/api/booking/availability/undo"], ["POST", "/api/booking/photo"],
+    ["PUT", "/api/booking/availability"], ["POST", "/api/booking/availability/undo"], ["POST", "/api/booking/photo"], ["PUT", "/api/booking/offers/order"],
   ]);
+  assert.equal((seen[6].init.body as FormData).get("zone"), "Australia/Perth", "the photo carries the device's zone for a first visit");
+  assert.deepEqual(JSON.parse(String(seen[7].init.body)), { ids: ["b", "a"] });
   assert.deepEqual(JSON.parse(String(seen[0].init.body)), { ...page, zone: "UTC" });
   assert.ok(seen.every((s) => s.init.signal));
   assert.ok(seen[6].init.body instanceof FormData, "the photo goes as a form");

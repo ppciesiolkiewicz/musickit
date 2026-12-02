@@ -145,3 +145,22 @@ test("offers, updates and paid rows", async () => {
   assert.equal((await repo.bookingsOfStudent(b.studentId!)).length, 1);
   assert.equal((await repo.bookingsOfTeacher("t1", at("00:00"), new Date("2026-12-11T00:00:00Z"))).length, 1);
 });
+
+test("updatePageSettings and updateAvailability write only their own columns", async () => {
+  const repo = memoryBookingRepo();
+  const settings = { handle: "ann", enabled: true, audience: "students" as const, photoUrl: null, bio: "Hi", styles: ["Jazz"], levels: [], tags: [], updatedAt: NOW };
+  assert.equal(await repo.updatePageSettings("t1", settings), "missing");
+  assert.equal(await repo.updateAvailability("t1", { availability: defaultAvailability("UTC"), prevAvailability: null, aiChange: null, aiChangedAt: null, updatedAt: NOW }), false);
+  assert.equal(await repo.savePage(page("t1", "ann")), "ok");
+  assert.equal(await repo.savePage(page("t2", "bea")), "ok");
+  const hours = { ...defaultAvailability("Australia/Sydney"), notice: 48 };
+  assert.equal(await repo.updateAvailability("t1", { availability: hours, prevAvailability: defaultAvailability("UTC"), aiChange: "Notice 48 hours", aiChangedAt: NOW, updatedAt: NOW }), true);
+  assert.equal(await repo.updatePageSettings("t1", settings), "ok");
+  const row = await repo.pageOf("t1");
+  assert.equal(row?.bio, "Hi");
+  assert.equal(row?.audience, "students");
+  assert.deepEqual(row?.availability, hours, "the settings left the hours alone");
+  assert.equal(row?.aiChange, "Notice 48 hours");
+  assert.equal(await repo.updatePageSettings("t1", { ...settings, handle: "bea" }), "handle-taken");
+  assert.equal((await repo.pageOf("t1"))?.handle, "ann");
+});

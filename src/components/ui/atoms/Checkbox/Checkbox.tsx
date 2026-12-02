@@ -1,15 +1,16 @@
 import type { ReactNode } from "react";
 
-/** An on/off option with its label: a ticked box, not a pill, for a setting that stands alone rather than one choice of a row. */
-export function Checkbox({ checked, onChange, children, title }: { checked: boolean; onChange: (checked: boolean) => void; children: ReactNode; title?: string }) {
+/** An on/off option with its label: a ticked box, not a pill, for a setting that stands alone rather than one choice of a row. `disabled` shows the state without letting it change. */
+export function Checkbox({ checked, onChange, children, title, disabled }: { checked: boolean; onChange: (checked: boolean) => void; children: ReactNode; title?: string; disabled?: boolean }) {
   return (
     <button
       type="button"
       role="checkbox"
       aria-checked={checked}
+      disabled={disabled}
       onClick={() => onChange(!checked)}
       title={title}
-      className="group inline-flex items-center gap-2 text-left text-xs text-slate-300 hover:text-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400"
+      className="group inline-flex items-center gap-2 text-left text-xs text-slate-300 hover:text-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400 disabled:cursor-default disabled:opacity-50 disabled:hover:text-slate-300"
     >
       <span
         aria-hidden

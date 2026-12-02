@@ -94,12 +94,25 @@ export type BookingRow = Parties & PaidFields & {
   createdAt: Date;
 };
 
+/** The page's own fields, without the hours: what `updatePageSettings` writes. */
+export type PageSettingsRow = Pick<PageRow, "handle" | "enabled" | "audience" | "photoUrl" | "bio" | "styles" | "levels" | "tags" | "updatedAt">;
+
+/** The hours and the AI change kept for Undo: what `updateAvailability` writes. */
+export type PageHoursRow = Pick<PageRow, "availability" | "prevAvailability" | "aiChange" | "aiChangedAt" | "updatedAt">;
+
 /** Where bookings are kept: Postgres (`repo.drizzle.ts`) or memory for tests (`repo.memory.ts`). */
 export interface BookingRepo {
   pageOf(teacherId: string): Promise<PageRow | null>;
   pageByHandle(handle: string): Promise<PageRow | null>;
   /** "handle-taken" when another teacher has the handle. */
   savePage(row: PageRow): Promise<"ok" | "handle-taken">;
+  /**
+   * Only the page's own fields of an existing page, never its hours, so a settings save cannot write over hours an AI
+   * agent saved meanwhile. "missing" when the teacher has no page.
+   */
+  updatePageSettings(teacherId: string, fields: PageSettingsRow): Promise<"ok" | "handle-taken" | "missing">;
+  /** Only the hours columns of an existing page; false when the teacher has no page. */
+  updateAvailability(teacherId: string, hours: PageHoursRow): Promise<boolean>;
   offersOf(teacherId: string): Promise<OfferRow[]>;
   saveOffer(row: OfferRow): Promise<void>;
   deleteOffer(teacherId: string, id: string): Promise<void>;

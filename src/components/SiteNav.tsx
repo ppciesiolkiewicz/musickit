@@ -16,16 +16,17 @@ import TeacherOnly from "@/features/students/ui/TeacherOnly";
  * link keeps its label, except where the labels don't fit a phone (under 380 px in a row that has the Students link,
  * under 340 px in any row), where it shows this icon instead (`nav-fold` in globals.css), so the row fits a 320 px screen.
  */
-function NavLink({ href, label, current, icon, foldIcon }: { href: string; label: string; current: boolean; icon?: IconName; foldIcon?: IconName }) {
+function NavLink({ href, label, current, icon, foldIcon, tightIcon }: { href: string; label: string; current: boolean; icon?: IconName; foldIcon?: IconName; /** as `foldIcon`, but only under 340 px in a teacher's row of five (`nav-tight` in globals.css) */ tightIcon?: IconName }) {
   return (
     <Link
       href={href}
       aria-current={current ? "page" : undefined}
-      aria-label={icon || foldIcon ? label : undefined}
+      aria-label={icon || foldIcon || tightIcon ? label : undefined}
       className={`flex flex-1 items-center justify-center whitespace-nowrap rounded-lg px-1.5 py-2 text-sm sm:block sm:flex-none transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400 sm:px-3.5 ${current ? "metal-btn bg-sky-500/20 text-sky-100" : "text-slate-400 hover:text-slate-200"}`}
     >
       {icon ? <><Icon name={icon} size={16} className="sm:hidden" /><span className="hidden sm:inline">{label}</span></>
         : foldIcon ? <><Icon name={foldIcon} size={16} className="nav-fold-icon" /><span className="nav-fold-label">{label}</span></>
+        : tightIcon ? <><Icon name={tightIcon} size={16} className="nav-tight-icon" /><span className="nav-tight-label">{label}</span></>
         : label}
     </Link>
   );
@@ -33,6 +34,9 @@ function NavLink({ href, label, current, icon, foldIcon }: { href: string; label
 
 /** The place whose label gives way to an icon when a teacher's four links meet a narrow phone: the longest label, and a page reads as notes. */
 const NOTES_HREF = "/teachers/studio?notes=1";
+
+/** The place that shows as its icon when a teacher's five links meet a phone under 340 px. */
+const PRACTICE_HREF = "/practice";
 
 /** Five thin lines behind the pill's label, so it reads as a short stave. */
 const STAFF = { backgroundImage: "repeating-linear-gradient(to bottom, transparent 0 4px, rgb(125 211 252 / 0.16) 4px 5px)", backgroundSize: "100% 25px", backgroundPosition: "0 4px", backgroundRepeat: "no-repeat" };
@@ -59,8 +63,8 @@ function DemoLink({ current }: { current: boolean }) {
  * (`isMarketingPath`: the home pages, FAQ, demos, logging in) adds Demos and has the wordmark go home (the switch
  * between the two home pages is at the top of each, and in the footer); on the app's pages the wordmark goes to the
  * plan, and search joins the bar. A visitor who isn't signed in also gets Explore, the tools that open without an account. The tuner button sits left of the style on every page but the tuner page, home pages included;
- * `devices` adds the audio devices button after the style. A teacher's account (`can("students")`) gets a fourth link,
- * Students, after the three (on a phone its icon only; under 380 px Interactive notes is its icon too, so the four fit; under 340 px it is for everyone).
+ * `devices` adds the audio devices button after the style. A teacher's account (`can("students")`) gets two more links,
+ * Students and Booking, after the three (on a phone their icons only; under 380 px Interactive notes is its icon too, so the five fit; under 340 px it is for everyone).
  */
 export default function SiteNav({ active, devices = false, themeIntro = false }: { active: string; devices?: boolean; /** the style picker opens by itself on a first visit (the solo musicians home page) */ themeIntro?: boolean }) {
   const visitor = isMarketingPath(active);
@@ -76,16 +80,17 @@ export default function SiteNav({ active, devices = false, themeIntro = false }:
           widening the page; the bar's p-1 leaves room for the focus ring inside the scroll box */}
       <div className="nav-fold order-last mt-2 flex w-full gap-1 overflow-x-auto rounded-xl border border-slate-800/80 bg-slate-950/40 p-1 [scrollbar-width:none] sm:order-none sm:mt-0 sm:w-auto sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0">
         {NAV_PLACES.map((l) => (
-          <NavLink key={l.href} href={l.href} label={l.label} current={isUnder(active, l.under)} foldIcon={l.href === NOTES_HREF ? "file-text" : undefined} />
+          <NavLink key={l.href} href={l.href} label={l.label} current={isUnder(active, l.under)} foldIcon={l.href === NOTES_HREF ? "file-text" : undefined} tightIcon={l.href === PRACTICE_HREF ? "guitar" : undefined} />
         ))}
         {/* a visitor's way to the tools that open without an account (src/lib/publicPaths.ts, OPEN_TOOLS) */}
         <VisitorOnly>
           <NavLink href="/explore" label="Explore" current={isUnder(active, ["/explore"])} />
         </VisitorOnly>
-        {/* a teacher's fourth place, once the account is known to have students */}
+        {/* a teacher's fourth and fifth places, once the account is known to have students */}
         {!visitor && (
           <TeacherOnly>
             <NavLink href="/students" label="Students" icon="graduation-cap" current={isUnder(active, ["/students"])} />
+            <NavLink href="/booking" label="Booking" icon="calendar" current={isUnder(active, ["/booking"])} />
           </TeacherOnly>
         )}
       </div>

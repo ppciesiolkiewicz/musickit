@@ -27,6 +27,19 @@ export function memoryBookingRepo(): BookingRepo {
       pages.set(row.teacherId, copyPage(row));
       return "ok";
     },
+    async updatePageSettings(teacherId, fields) {
+      const p = pages.get(teacherId);
+      if (!p) return "missing";
+      for (const o of pages.values()) if (o.handle === fields.handle && o.teacherId !== teacherId) return "handle-taken";
+      pages.set(teacherId, copyPage({ ...p, ...fields }));
+      return "ok";
+    },
+    async updateAvailability(teacherId, hours) {
+      const p = pages.get(teacherId);
+      if (!p) return false;
+      pages.set(teacherId, copyPage({ ...p, ...hours }));
+      return true;
+    },
     async offersOf(teacherId) {
       return [...offers.values()].filter((o) => o.teacherId === teacherId).sort((a, b) => a.sort - b.sort || a.createdAt.getTime() - b.createdAt.getTime()).map((o) => ({ ...o }));
     },

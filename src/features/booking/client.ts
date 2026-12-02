@@ -72,9 +72,13 @@ export const putAvailability = (availability: Availability, fetcher: typeof fetc
 /** `POST /api/booking/availability/undo`: puts back the hours from before the last AI change. */
 export const postUndo = (fetcher: typeof fetch = fetch) => call("/api/booking/availability/undo", "POST", undefined, fetcher);
 
-/** `POST /api/booking/photo`: a square JPEG of at most 512 px and 300 KB, made in the browser. */
-export function postPhoto(file: Blob, fetcher: typeof fetch = fetch): Promise<SetupAnswer> {
+/** `PUT /api/booking/offers/order`: every offer id, each once, in the new order. */
+export const putOfferOrder = (ids: string[], fetcher: typeof fetch = fetch) => call("/api/booking/offers/order", "PUT", { ids }, fetcher);
+
+/** `POST /api/booking/photo`: a square JPEG of at most 512 px and 300 KB, made in the browser. `zone` is the device's, for the hours when the upload makes the page. */
+export function postPhoto(file: Blob, zone: string, fetcher: typeof fetch = fetch): Promise<SetupAnswer> {
   const form = new FormData();
   form.set("file", file, "photo.jpg");
+  form.set("zone", zone);
   return call("/api/booking/photo", "POST", form, fetcher);
 }

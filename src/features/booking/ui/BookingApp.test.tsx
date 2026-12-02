@@ -1,0 +1,161 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { renderToStaticMarkup } from "react-dom/server";
+import { defaultAvailability, type Availability } from "../model/availability";
+import type { Offer, PageSettings } from "../model/types";
+import { BookingView, type SetupState } from "./BookingApp";
+import { PageSettingsView, emptyDraft, draftOf, type PageDraft } from "./PageSettings";
+import { OfferForm, OffersView, emptyOffer } from "./OfferEditor";
+import { AvailabilityEditorView } from "./AvailabilityEditor";
+import { AvailabilityPreview } from "./AvailabilityPreview";
+
+const noop = () => {};
+const SYD = "Australia/Sydney";
+const ORIGIN = "https://attunr.example.com";
+const TODAY = "2026-12-07";
+const NOW = new Date("2026-12-07T00:00:00Z");
+
+const page: PageSettings = { handle: "tess-guitar", enabled: false, audience: "anyone", photoUrl: null, bio: "Hello", styles: ["Blues"], levels: ["Beginner"], tags: ["Ear training"] };
+const offer: Offer = { id: "o1", kind: "lesson", name: "Trial lesson", description: "", minutes: 45, lessons: 1, priceCents: 5000, pay: "teacher", once: true, enabled: true, sort: 1 };
+const pack: Offer = { id: "o2", kind: "package", name: "Starter pack", description: "", minutes: 45, lessons: 5, priceCents: 20000, pay: "teacher", once: false, enabled: false, sort: 2 };
+const wedAv = (): Availability => {
+  const d = defaultAvailability(SYD);
+  return { ...d, weekly: { ...d.weekly, wed: [{ from: "15:00", to: "19:00" }] } };
+};
+
+const buttons = (html: string) => [...html.matchAll(/<button[^>]*>.*?<\/button>/g)].map((m) => m[0]);
+const button = (html: string, text: string) => buttons(html).find((b) => b.includes(text));
+const unescape = (html: string) => html.replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+
+const shell = (state: SetupState, access: "loading" | "teacher" | "not-teacher" | "logged-out" = "teacher") =>
+  unescape(renderToStaticMarkup(<BookingView access={access} state={state} tab="page" onTab={noop} onRetry={noop} panel={<p>PANEL</p>} />));
+
+const settings = (over: Partial<Parameters<typeof PageSettingsView>[0]> = {}) => {
+  const props: Parameters<typeof PageSettingsView>[0] = {
+    page, draft: draftOf(page), offers: [offer], availability: wedAv(), today: TODAY, origin: ORIGIN,
+    onChange: noop, onSave: noop, onDiscard: noop, busy: false, error: null,
+    onToggle: noop, toggle: { busy: false, error: null }, photo: { busy: false, error: null }, onPhoto: noop, onRemovePhoto: noop, onCopyLink: noop,
+    offersPanel: null, ...over,
+  };
+  return unescape(renderToStaticMarkup(<PageSettingsView {...props} />));
+};
+
+const editor = (draft: Availability, saved: Availability, over: Partial<Parameters<typeof AvailabilityEditorView>[0]> = {}) =>
+  unescape(renderToStaticMarkup(<AvailabilityEditorView draft={draft} saved={saved} outside={0} onChange={noop} onSave={noop} onDiscard={noop} busy={false} error={null} deviceZone={SYD} lengths={[45]} now={NOW} {...over} />));
+
+test("loading, failed with Try again, and the panel once the set-up is in", () => {
+  assert.match(shell({ kind: "loading" }), /Loading your booking page…/);
+  const failed = shell({ kind: "error", error: "attunr can't reach the server." });
+  assert.match(failed, /can't reach the server/);
+  assert.ok(button(failed, "Try again"), "Try again");
+  assert.doesNotMatch(failed, /PANEL/);
+  const ready = shell({ kind: "ready", setup: { page, offers: [], availability: wedAv(), canTakePayment: false, aiChange: null, outside: 0 } });
+  assert.match(ready, /PANEL/);
+  assert.match(ready, /role="tablist"/);
+  for (const t of ["Bookings", "Availability", "Booking page"]) assert.match(ready, new RegExp(`role="tab"[^>]*>${t}<`));
+  assert.match(ready, /aria-selected="true"[^>]*>Booking page</);
+});
+
+test("an account that can't have a booking page gets a line and Change your plan, not a blank page", () => {
+  const html = shell({ kind: "loading" }, "not-teacher");
+  assert.match(html, /Only a teacher's account can have a booking page/);
+  assert.match(html, /href="\/account"[^>]*>Change your plan</);
+  assert.match(shell({ kind: "loading" }, "logged-out"), /Log in to set up your booking page/);
+});
+
+test("a first visit: the address from the name, the not-saved bar, and the switch off with what to do", () => {
+  const html = settings({ page: null, draft: { ...emptyDraft(), handle: "tess" }, offers: [], availability: defaultAvailability(SYD) });
+  assert.match(html, /value="tess"/);
+  assert.match(html, /Your booking page isn't saved yet\./);
+  assert.ok(button(html, ">Save<"), "a Save button");
+  const sw = buttons(html).find((b) => b.includes('role="checkbox"'));
+  assert.match(sw!, / disabled=""/);
+  assert.match(html, /To switch your page on, save the page, add an offer and switch it on and add your hours on the Availability tab\./);
+  assert.doesNotMatch(html, /Copy link/, "no link to copy before the page is saved");
+});
+
+test("a filled page: the full link with Copy link, who can book, the bio counter, the chips", () => {
+  const html = settings();
+  assert.match(html, /https:\/\/attunr\.example\.com\/book\/tess-guitar/);
+  assert.ok(button(html, "Copy link"));
+  assert.match(html, /Anyone with the link/);
+  assert.match(html, /Only my students/);
+  assert.match(html, /5 \/ 600/);
+  assert.match(html, /Blues/);
+  assert.match(html, /Ear training/);
+  assert.match(html, /aria-pressed="true"[^>]*>Beginner/);
+  assert.doesNotMatch(html, /aren't saved/, "no Save bar while nothing changed");
+  const changed = settings({ draft: { ...draftOf(page), bio: "Hello there" } });
+  assert.match(changed, /You have changes that aren't saved\./);
+});
+
+test("the switch: disabled with its reason when the page can't be on, free when it can", () => {
+  const noOffer = settings({ offers: [{ ...offer, enabled: false }] });
+  assert.match(buttons(noOffer).find((b) => b.includes('role="checkbox"'))!, / disabled=""/);
+  assert.match(noOffer, /To switch your page on, add an offer and switch it on\./);
+  const noHours = settings({ availability: defaultAvailability(SYD) });
+  assert.match(noHours, /To switch your page on, add your hours on the Availability tab\./);
+  const ok = settings();
+  assert.doesNotMatch(buttons(ok).find((b) => b.includes('role="checkbox"'))!, / disabled=""/);
+  assert.doesNotMatch(ok, /To switch your page on/);
+  assert.match(ok, /Your page is off\./);
+});
+
+test("Pay here is disabled with the not-open line and Send feedback when the account can't take payment", () => {
+  const closed = unescape(renderToStaticMarkup(<OfferForm draft={emptyOffer()} canTakePayment={false} onChange={noop} error={null} />));
+  assert.match(button(closed, "Pay here")!, / disabled=""/);
+  assert.match(closed, /Taking payment through attunr isn't open yet\./);
+  assert.match(closed, /href="\/feedback"[^>]*>Send feedback</);
+  const open = unescape(renderToStaticMarkup(<OfferForm draft={emptyOffer()} canTakePayment onChange={noop} error={null} />));
+  assert.doesNotMatch(button(open, "Pay here")!, / disabled=""/);
+  assert.doesNotMatch(open, /isn't open yet/);
+});
+
+test("the offers list: what each offer is, on or off, and the way to add one", () => {
+  const html = unescape(renderToStaticMarkup(<OffersView offers={[offer, pack]} busy={false} error={null} onAdd={noop} onEdit={noop} onToggle={noop} onMove={noop} onDelete={noop} />));
+  assert.match(html, /Trial lesson/);
+  assert.match(html, /45 minutes · \$50 · Pay the teacher · Once per student/);
+  assert.match(html, /5 lessons of 45 minutes · \$200 · Pay the teacher/);
+  assert.ok(button(html, "Add an offer"));
+  assert.match(button(html, "Move Trial lesson up")!, / disabled=""/, "the first can't go up");
+  assert.match(button(html, "Move Starter pack down")!, / disabled=""/, "the last can't go down");
+  const empty = unescape(renderToStaticMarkup(<OffersView offers={[]} busy={false} error={null} onAdd={noop} onEdit={noop} onToggle={noop} onMove={noop} onDelete={noop} />));
+  assert.match(empty, /No offers yet\./);
+});
+
+test("the Save bar shows only when the draft and the saved hours differ", () => {
+  const av = wedAv();
+  assert.doesNotMatch(editor(av, av), /aren't saved/);
+  const changed = editor({ ...av, notice: 24 }, av);
+  assert.match(changed, /You have changes that aren't saved\./);
+  assert.ok(button(changed, ">Save<"));
+  assert.ok(button(changed, "Discard changes"));
+});
+
+test("the editor names the zone, draws a row per weekday, and the outside line", () => {
+  const html = editor(wedAv(), wedAv(), { outside: 2 });
+  assert.match(html, /Times are in Australia\/Sydney\./);
+  for (const d of ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]) assert.match(html, new RegExp(d));
+  assert.match(html, /value="15:00"/);
+  assert.match(html, /aria-label="Wednesday from"/);
+  assert.match(html, /2 booked lessons are outside your hours\. They stay booked\./);
+  const bad = editor({ ...wedAv(), weekly: { ...wedAv().weekly, wed: [{ from: "19:00", to: "15:00" }] } }, wedAv());
+  assert.match(bad, /The end must come after the start\./);
+  assert.match(bad, /Fix the hours marked above to see the preview\./);
+});
+
+test("the preview lists Wednesday 15:00 for the weekly Wednesday hours", () => {
+  const html = unescape(renderToStaticMarkup(<AvailabilityPreview av={wedAv()} minutes={60} now={NOW} />));
+  assert.match(html, /Wed 9 Dec/);
+  assert.match(html, /15:00/);
+  assert.match(html, /18:00/);
+  assert.doesNotMatch(html, /18:30/, "a 60-minute lesson must end by 19:00");
+  assert.doesNotMatch(html, /Thu 10 Dec/);
+  const none = unescape(renderToStaticMarkup(<AvailabilityPreview av={defaultAvailability(SYD)} minutes={60} now={NOW} />));
+  assert.match(none, /No free times in the next 4 weeks\./);
+});
+
+test("draftOf keeps the page's own fields and leaves out the switch and the photo", () => {
+  const d: PageDraft = draftOf(page);
+  assert.deepEqual(d, { handle: "tess-guitar", audience: "anyone", bio: "Hello", styles: ["Blues"], levels: ["Beginner"], tags: ["Ear training"] });
+});

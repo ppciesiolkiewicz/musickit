@@ -14,3 +14,6 @@
 - **An offer or page change never leaves a page on with nothing to book.** Removing or switching off the last enabled offer turns the page off (`offIfNothingToBook`); `savePage` with `enabled` runs `canEnable` first.
 - **Who may use Pay here is checked in `saveOffer`**, with `canTakePayment(teacher, env)`; `cleanOffer` accepts `pay: "here"` for anyone.
 - **An AI change keeps the old hours for one undo.** `saveAvailability` by `{ ai }` stores the old config in `prevAvailability` with the line; a save by the teacher clears both; `undoAiChange` puts the old config back exactly.
+- **A settings save never writes the hours, and an hours save never writes the settings.** On an existing page `savePage`, `setPhoto` and the switch-off use `updatePageSettings`, and `saveAvailability` and `undoAiChange` use `updateAvailability`; a whole-row `savePage` only makes a new page. An AI agent can save hours while the teacher's browser is open.
+- **Hours or a photo before the page make the page** (`pageOrNew`), off, with a handle from the name. No save on `/booking` answers an error for the order a teacher fills it in.
+- **`/booking` saves a tab with that tab's Save.** The switch, the photo and the offers save at once and send the saved page fields, never the unsaved draft. Leaving with unsaved changes asks in the app's `Modal`.

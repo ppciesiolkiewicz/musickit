@@ -4,7 +4,7 @@ import { ACCOUNT_CHANGED_WORDS, LOGGED_OUT_WORDS } from "@/features/students/mod
 import { signedIn } from "@/features/userData/server/http";
 import { photoPath } from "../model/page";
 import { SETUP_WORDS } from "../model/words";
-import { getSetup, removeOffer, saveAvailability, saveOffer, savePage, setPhoto, undoAiChange, type BookingDeps, type SetupResult } from "./setup";
+import { getSetup, orderOffers, removeOffer, saveAvailability, saveOffer, savePage, setPhoto, undoAiChange, type BookingDeps, type SetupResult } from "./setup";
 
 /**
  * The booking routes as functions over explicit deps and a `Request`, so tests call them over memory repos and the
@@ -33,7 +33,7 @@ const fail = (code: Code, status: number, cookies: Cookies = []): Response => js
 
 const STATUS: Record<string, number> = {
   "not-teacher": 403, handle: 400, "handle-taken": 409, page: 400, offer: 400, "offers-full": 409, "pay-here-closed": 403,
-  "cannot-enable": 409, availability: 400, "nothing-to-undo": 409, "not-found": 404, "no-page": 400,
+  "cannot-enable": 409, availability: 400, "nothing-to-undo": 409, "not-found": 404, "offer-order": 409,
 };
 
 const AUTH: Record<number, { code: string; error: string }> = {
@@ -101,6 +101,9 @@ export const pagePutRoute = (h: BookingHttpDeps, req: Request) => run(h, req, "p
 /** POST /api/booking/offers (`id` null) and PUT /api/booking/offers/<id> */
 export const offerRoute = (h: BookingHttpDeps, req: Request, id: string | null) => run(h, req, "offer", true, (a, raw) => saveOffer(h, a, id, raw));
 
+/** PUT /api/booking/offers/order { ids }: every one of the teacher's offer ids, each once, in the new order. */
+export const offerOrderRoute = (h: BookingHttpDeps, req: Request) => run(h, req, "order offers", true, (a, raw) => orderOffers(h, a, raw.ids));
+
 /** DELETE /api/booking/offers/<id> */
 export const offerDeleteRoute = (h: BookingHttpDeps, req: Request, id: string) => run(h, req, "delete offer", false, (a) => removeOffer(h, a, id));
 
@@ -113,8 +116,9 @@ export const undoRoute = (h: BookingHttpDeps, req: Request) => run(h, req, "undo
 const isJpeg = (b: Uint8Array) => b.length > 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
 
 /**
- * POST /api/booking/photo, multipart with a `file`: a JPEG of at most 300 KB. The server stores it and sets the page's
- * `photoUrl` to its own path (`photoPath`); no address from the request is ever kept.
+ * POST /api/booking/photo, multipart with a `file`: a JPEG of at most 300 KB, and the device's `zone` (used only when this
+ * upload makes the page). The server stores it and sets the page's `photoUrl` to its own path (`photoPath`); no address
+ * from the request is ever kept.
  */
 export async function photoPostRoute(h: BookingHttpDeps, req: Request): Promise<Response> {
   const me = await teacher(req, h);
@@ -122,12 +126,14 @@ export async function photoPostRoute(h: BookingHttpDeps, req: Request): Promise<
   const c = me.cookies;
   if (!h.photos) return fail("photo-off", 503, c);
   try {
-    if (!(await h.repo.pageOf(me.account.id))) return fail("no-page", 400, c);
     // a whole body far over the limit is refused before it is read
     if (Number(req.headers.get("content-length") ?? 0) > PHOTO_MAX_BYTES * 2) return fail("photo-big", 413, c);
     let file: FormDataEntryValue | null = null;
+    let zone: FormDataEntryValue | null = null;
     try {
-      file = (await req.formData()).get("file");
+      const form = await req.formData();
+      file = form.get("file");
+      zone = form.get("zone");
     } catch {
       return fail("photo-type", 400, c);
     }
@@ -136,7 +142,7 @@ export async function photoPostRoute(h: BookingHttpDeps, req: Request): Promise<
     const bytes = new Uint8Array(await file.arrayBuffer());
     if (!isJpeg(bytes)) return fail("photo-type", 400, c);
     await h.photos.put(me.account.id, bytes);
-    return answer(await setPhoto(h, me.account, photoPath(me.account.id, h.auth.now().getTime())), c);
+    return answer(await setPhoto(h, me.account, photoPath(me.account.id, h.auth.now().getTime()), typeof zone === "string" ? zone : undefined), c);
   } catch (error) {
     return unexpected("photo", error, c);
   }

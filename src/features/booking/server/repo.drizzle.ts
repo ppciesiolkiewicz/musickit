@@ -33,6 +33,19 @@ export function drizzleBookingRepo(db: Db): BookingRepo {
         });
       return rows ? "ok" : "handle-taken";
     },
+    async updatePageSettings(teacherId, f) {
+      const set = { handle: f.handle, enabled: f.enabled, audience: f.audience, photoUrl: f.photoUrl, bio: f.bio, styles: f.styles, levels: f.levels, tags: f.tags, updatedAt: f.updatedAt };
+      const rows = await db.update(bookingPages).set(set).where(eq(bookingPages.teacherId, teacherId)).returning({ id: bookingPages.teacherId }).catch((e: unknown) => {
+        if (isUniqueViolation(e)) return null;
+        throw e;
+      });
+      return rows === null ? "handle-taken" : rows.length > 0 ? "ok" : "missing";
+    },
+    async updateAvailability(teacherId, h) {
+      const set = { availability: h.availability, prevAvailability: h.prevAvailability, aiChange: h.aiChange, aiChangedAt: h.aiChangedAt, updatedAt: h.updatedAt };
+      const rows = await db.update(bookingPages).set(set).where(eq(bookingPages.teacherId, teacherId)).returning({ id: bookingPages.teacherId });
+      return rows.length > 0;
+    },
     async offersOf(teacherId) {
       const rows = await db.select().from(bookingOffers).where(eq(bookingOffers.teacherId, teacherId)).orderBy(bookingOffers.sort, bookingOffers.createdAt);
       return rows.map(offer);

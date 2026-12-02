@@ -2,7 +2,7 @@ import { can, type Account } from "@/features/account/model";
 import type { AuthDeps } from "@/features/account/server/auth";
 import { localNow, validZone } from "@/features/reminders/model";
 import { cleanAvailability, defaultAvailability, localDate, type Availability } from "../model/availability";
-import { canEnable, canTakePayment, cleanOffer, cleanPage, cleanHandle, PAGE_LIMITS } from "../model/page";
+import { canEnable, canTakePayment, cleanOffer, cleanPage, cleanHandle, PAGE_LIMITS, suggestHandle } from "../model/page";
 import { hoursOn } from "../model/slots";
 import type { Offer, PageSettings, TeacherSetup } from "../model/types";
 import type { BookingRepo, OfferRow, PageRow } from "./repo";
@@ -18,8 +18,8 @@ export interface BookingDeps {
 export type SetupError =
   | "not-teacher" | "handle" | "handle-taken" | "page" | "offer" | "offers-full" | "pay-here-closed" | "cannot-enable"
   | "availability" | "nothing-to-undo" | "not-found"
-  /** Hours and a photo are kept on the page, so they need it saved first. */
-  | "no-page";
+  /** The ids sent to `orderOffers` are not the teacher's offers, each once. */
+  | "offer-order";
 
 export type SetupResult = { ok: true; setup: TeacherSetup } | { ok: false; error: SetupError };
 
@@ -61,10 +61,35 @@ export async function getSetup(d: BookingDeps, teacher: Account, now: Date): Pro
 const refused = (error: SetupError): SetupResult => ({ ok: false, error });
 const done = async (d: BookingDeps, teacher: Account): Promise<SetupResult> => ({ ok: true, setup: await getSetup(d, teacher, d.auth.now()) });
 
-/** A page with no enabled offer is not offered: turn it off in the same step. */
+/** A page with no enabled offer is not offered: turn it off in the same step. Only the page's fields are written, never its hours. */
 async function offIfNothingToBook(d: BookingDeps, teacherId: string): Promise<void> {
   const [row, offers] = await Promise.all([d.repo.pageOf(teacherId), d.repo.offersOf(teacherId)]);
-  if (row?.enabled && !offers.some((o) => o.enabled)) await d.repo.savePage({ ...row, enabled: false, updatedAt: d.auth.now() });
+  if (row?.enabled && !offers.some((o) => o.enabled)) await d.repo.updatePageSettings(teacherId, { ...toSettings(row), enabled: false, updatedAt: d.auth.now() });
+}
+
+/** How many numbered handles a new page tries after the one from the name. */
+const HANDLE_TRIES = 50;
+
+/**
+ * The teacher's page, made when there is none yet (hours or a photo saved before the page): off, a handle from their
+ * name (with a number added when it is taken), nothing else filled in, and the hours in `zone`.
+ */
+async function pageOrNew(d: BookingDeps, teacher: Account, zone: string | undefined): Promise<PageRow> {
+  const existing = await d.repo.pageOf(teacher.id);
+  if (existing) return existing;
+  const base = suggestHandle(teacher.name);
+  const now = d.auth.now();
+  for (let i = 1; i <= HANDLE_TRIES; i++) {
+    const suffix = i === 1 ? "" : `-${i}`;
+    const handle = i === 1 ? base : `${base.slice(0, 30 - suffix.length).replace(/-+$/, "")}${suffix}`;
+    if (!cleanHandle(handle)) continue;
+    const row: PageRow = {
+      teacherId: teacher.id, handle, enabled: false, audience: "anyone", photoUrl: null, bio: "", styles: [], levels: [], tags: [],
+      availability: defaultAvailability(validZone(zone) ? zone : FALLBACK_ZONE), prevAvailability: null, aiChange: null, aiChangedAt: null, updatedAt: now,
+    };
+    if ((await d.repo.savePage(row)) === "ok") return row;
+  }
+  throw new Error("no free handle for a new booking page");
 }
 
 /**
@@ -83,18 +108,23 @@ export async function savePage(d: BookingDeps, teacher: Account, raw: unknown): 
   const zone = validZone(body.zone) ? body.zone : undefined;
   const availability = existing?.availability ?? defaultAvailability(zone ?? FALLBACK_ZONE);
   if (page.enabled && !canEnable(page, (await d.repo.offersOf(teacher.id)).map(toOffer), availability, localDate(now, availability.zone))) return refused("cannot-enable");
-  const row: PageRow = { ...page, teacherId: teacher.id, availability, prevAvailability: existing?.prevAvailability ?? null, aiChange: existing?.aiChange ?? null, aiChangedAt: existing?.aiChangedAt ?? null, updatedAt: now };
-  if ((await d.repo.savePage(row)) === "handle-taken") return refused("handle-taken");
+  // an existing page gets only its own fields written, so hours an AI agent saved meanwhile stay
+  const saved = existing
+    ? await d.repo.updatePageSettings(teacher.id, { ...page, updatedAt: now })
+    : await d.repo.savePage({ ...page, teacherId: teacher.id, availability, prevAvailability: null, aiChange: null, aiChangedAt: null, updatedAt: now });
+  if (saved === "handle-taken") return refused("handle-taken");
   return done(d, teacher);
 }
 
-/** The photo route has stored the file: keep its address on the page. The address is the server's, never the request's. */
-export async function setPhoto(d: BookingDeps, teacher: Account, photoUrl: string): Promise<SetupResult> {
+/**
+ * The photo route has stored the file: keep its address on the page, making the page first when there is none
+ * (`zone` is the device's, for its hours). The address is the server's, never the request's.
+ */
+export async function setPhoto(d: BookingDeps, teacher: Account, photoUrl: string, zone?: string): Promise<SetupResult> {
   if (!can(teacher, "students")) return refused("not-teacher");
-  const existing = await d.repo.pageOf(teacher.id);
-  if (!existing) return refused("no-page");
+  const existing = await pageOrNew(d, teacher, zone);
   if (!cleanPage({ ...toSettings(existing), photoUrl })) return refused("page");
-  await d.repo.savePage({ ...existing, photoUrl, updatedAt: d.auth.now() });
+  await d.repo.updatePageSettings(teacher.id, { ...toSettings(existing), photoUrl, updatedAt: d.auth.now() });
   return done(d, teacher);
 }
 
@@ -120,6 +150,20 @@ export async function saveOffer(d: BookingDeps, teacher: Account, id: string | n
   return done(d, teacher);
 }
 
+/** Puts the teacher's offers in the order of `ids`: every one of their offers, each once. */
+export async function orderOffers(d: BookingDeps, teacher: Account, ids: unknown): Promise<SetupResult> {
+  if (!can(teacher, "students")) return refused("not-teacher");
+  const offers = await d.repo.offersOf(teacher.id);
+  if (!Array.isArray(ids) || ids.length !== offers.length || new Set(ids).size !== ids.length) return refused("offer-order");
+  const byId = new Map(offers.map((o) => [o.id, o]));
+  if (!ids.every((id) => typeof id === "string" && byId.has(id))) return refused("offer-order");
+  for (const [i, id] of (ids as string[]).entries()) {
+    const o = byId.get(id)!;
+    if (o.sort !== i + 1) await d.repo.saveOffer({ ...o, sort: i + 1 });
+  }
+  return done(d, teacher);
+}
+
 export async function removeOffer(d: BookingDeps, teacher: Account, id: string): Promise<SetupResult> {
   if (!can(teacher, "students")) return refused("not-teacher");
   if (!(await d.repo.offersOf(teacher.id)).some((o) => o.id === id)) return refused("not-found");
@@ -128,15 +172,17 @@ export async function removeOffer(d: BookingDeps, teacher: Account, id: string):
   return done(d, teacher);
 }
 
-/** Saves the hours. By an AI agent the old hours are kept with the line that was read back, for Undo; by the teacher both are cleared. */
+/**
+ * Saves the hours, making the page first when there is none (a first visit that starts on Availability). By an AI agent
+ * the old hours are kept with the line that was read back, for Undo; by the teacher both are cleared.
+ */
 export async function saveAvailability(d: BookingDeps, teacher: Account, raw: unknown, by: "teacher" | { ai: string }, now: Date): Promise<SetupResult> {
   if (!can(teacher, "students")) return refused("not-teacher");
   const availability = cleanAvailability(raw);
   if (!availability) return refused("availability");
-  const existing = await d.repo.pageOf(teacher.id);
-  if (!existing) return refused("no-page");
+  const existing = await pageOrNew(d, teacher, availability.zone);
   const ai = by === "teacher" ? null : by.ai;
-  await d.repo.savePage({ ...existing, availability, prevAvailability: ai === null ? null : existing.availability, aiChange: ai, aiChangedAt: ai === null ? null : now, updatedAt: now });
+  await d.repo.updateAvailability(teacher.id, { availability, prevAvailability: ai === null ? null : existing.availability, aiChange: ai, aiChangedAt: ai === null ? null : now, updatedAt: now });
   return { ok: true, setup: await getSetup(d, teacher, now) };
 }
 
@@ -145,6 +191,6 @@ export async function undoAiChange(d: BookingDeps, teacher: Account, now: Date):
   if (!can(teacher, "students")) return refused("not-teacher");
   const existing = await d.repo.pageOf(teacher.id);
   if (!existing?.prevAvailability) return refused("nothing-to-undo");
-  await d.repo.savePage({ ...existing, availability: existing.prevAvailability, prevAvailability: null, aiChange: null, aiChangedAt: null, updatedAt: now });
+  await d.repo.updateAvailability(teacher.id, { availability: existing.prevAvailability, prevAvailability: null, aiChange: null, aiChangedAt: null, updatedAt: now });
   return { ok: true, setup: await getSetup(d, teacher, now) };
 }
