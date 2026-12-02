@@ -12,7 +12,7 @@ import { useBringIntoView } from "@/components/practice/bringIntoView";
 import { useToolControlsShown } from "@/components/practice/toolControls";
 import { useCoverage } from "@/features/guide/useCoverage";
 import { useLevelAtLeast } from "@/features/guide/Tier";
-import { PlayAheadRow, ToolSettings, Volume, usePlayAhead } from "@/features/settings";
+import { LateOutputNotice, PlayAheadRow, ToolSettings, Volume, usePlayAhead } from "@/features/settings";
 import { useExerciseSetting } from "@/components/practice/exerciseSettings";
 import { useAccuracy } from "@/features/theory/useAccuracy";
 import type { Clef } from "@/features/theory/piano/staff";
@@ -296,6 +296,8 @@ export default function SingAlong({ notes, chords, ladder, clef, beatMs, click, 
         </Hint>}
       </div>
       {full && settings && <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-400">{settings}</div>}
+      {/* wireless headphones: offers the play-ahead that puts the line back on the tune (every host passes the saved one) */}
+      <LateOutputNotice listening={sa.mic} />
       {/* the loop control: Standard only (see `looping`) */}
       {looping && <div data-tour="sing-loop" className="flex items-center gap-4">
         <Hint title="Loop" description="Repeats a part of the tune. Drag its markers on the strip.">

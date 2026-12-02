@@ -4,6 +4,6 @@ export { PocketSection, usePocketStatus } from "./PocketSection";
 export { InputSection } from "./InputSection";
 export { HeardNoteProvider } from "./HeardNoteProvider";
 export { ScaleFacts } from "./ScaleFacts";
-export { PlayAheadRow, usePlayAhead, MAX_LAG_MS } from "./PlayAhead";
+export { LateOutputNotice, PlayAheadRow, usePlayAhead, MAX_LAG_MS } from "./PlayAhead";
 export { savedSetting } from "./savedSetting";
 export { default as ToolSettings } from "./ToolSettings";

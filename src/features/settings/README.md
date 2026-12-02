@@ -17,6 +17,10 @@ never adds it. Each row a page puts in the panel is tagged with the view it show
   `MelodyViewRow`, `VolumeRow` (and `Volume`, the speaker and slider).
 - `PlayAhead.tsx`: `PlayAheadRow` and `usePlayAhead` (the staff, the singing pages, the lip roll). The one row tagged
   here and not by its page: it is an Advanced row everywhere, in view below that only while it is not the default.
+  `LateOutputNotice` (in the sing-along player, one per page): when the sound goes to wireless headphones or a Bluetooth
+  speaker (`useLateOutput` in `@/features/sound`, by the output's name or a measured late output), it offers the
+  play-ahead that makes up for it (usual lag + the delay, 250 ms for a typical Bluetooth output), at every view. "Not now"
+  is remembered per device (`singing.lateDismissed`).
 - `savedSetting`: a setting kept in this browser and shared live, so a panel and the tool it hosts agree.
 - `PocketSection`: the play-along tools (click, drone, drums, bass) as the panel's `tools`; `side` is the panel's own, so
   they stack in the column. `usePocketStatus` and `ScaleFacts` for the header facts.
