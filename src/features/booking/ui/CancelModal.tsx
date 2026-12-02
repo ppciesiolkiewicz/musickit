@@ -16,7 +16,8 @@ export function askText(b: BookingView, as: "teacher" | "student", zone: string)
     other,
     lesson: W.askLesson(b.offerName, other, longWhen(b.start, zone)),
     mail: W.askMail(other),
-    refund: b.paid ? (as === "teacher" ? W.askRefund.teacher(b.studentName) : W.askRefund.student) : null,
+    // a lesson of a package owes no refund: it goes back to the package
+    refund: b.package ? W.askBack : b.paid ? (as === "teacher" ? W.askRefund.teacher(b.studentName) : W.askRefund.student) : null,
   };
 }
 

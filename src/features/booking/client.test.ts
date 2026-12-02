@@ -63,11 +63,16 @@ test("the student's calls: paths, methods, shapes, and the route's codes", async
   assert.equal((await fetchPublicPage("tess", reply({ ...publicPage, own: undefined }))).ok, false);
   assert.deepEqual(await fetchPublicPage("tess", reply({ error: "Off.", code: "off" }, 409)), { ok: false, code: "off", error: "Off." });
   assert.deepEqual(await fetchSlots("tess", "o 1", reply({ starts: ["2026-12-09T04:00:00.000Z"] })), { ok: true, starts: ["2026-12-09T04:00:00.000Z"] });
-  const booked = { booking: view, account: "email", mail: "sent" };
+  const booked = { booking: view, account: "email", mail: "sent", package: null };
   assert.deepEqual(await postBooking("tess", { offerId: "o1", start: view.start, name: "Nina", email: "nina@example.com", zone: "UTC" }, reply(booked)), { ok: true, ...booked });
   assert.equal((await postBooking("tess", { offerId: "o1", start: view.start }, reply({ ...booked, account: "new" }))).ok, false);
   assert.deepEqual(await postBooking("tess", { offerId: "o1", start: view.start }, reply({ error: "Taken.", code: "slot-taken" }, 409)), { ok: false, code: "slot-taken", error: "Taken." });
-  assert.deepEqual(await fetchMyBookings(reply({ upcoming: [view], past: [] })), { ok: true, upcoming: [view], past: [] });
+  const fromPack = { ...booked, package: { left: 3, bought: false } };
+  assert.deepEqual(await postBooking("tess", { offerId: "o1", start: view.start, purchaseId: "p1" }, reply(fromPack)), { ok: true, ...fromPack });
+  assert.equal((await postBooking("tess", { offerId: "o1", start: view.start }, reply({ ...booked, package: { left: "3" } }))).ok, false);
+  const mine = { teacherName: "Tess", handle: "tess", name: "Starter pack", left: 4, of: 5 };
+  assert.deepEqual(await fetchMyBookings(reply({ upcoming: [view], past: [], packages: [mine] })), { ok: true, upcoming: [view], past: [], packages: [mine] });
+  assert.equal((await fetchMyBookings(reply({ upcoming: [view], past: [], packages: [{ name: 5 }] }))).ok, false);
   assert.equal(((await fetchMyBookings(reply({ error: "x" }, 401))) as { code: string }).code, "logged-out");
   assert.deepEqual(await fetchBookingLink("a/b", reply({ name: "Nina" })), { ok: true, name: "Nina" });
   assert.deepEqual(await postBookingLink("a/b", reply({ next: "//evil.example.com" })), { ok: true, next: "/bookings" });
@@ -89,7 +94,8 @@ test("cancelling: posts the line and zone to the booking's own path; a refusal k
   assert.deepEqual(JSON.parse(seen!.init.body as string), { line: "Sorry", zone: "UTC" });
   assert.deepEqual(await postCancel("b1", "", "UTC", answer(409, { error: "Already.", code: "cancelled" })), { ok: false, code: "cancelled", error: "Already." });
   assert.equal((await postCancel("b1", "", "UTC", answer(200, { booking: view, mail: "sent" }))).ok, false);
-  assert.deepEqual(await fetchTeacherBookings(answer(200, { upcoming: [view], past: [], cancelled: [] })), { ok: true, upcoming: [view], past: [], cancelled: [] });
+  const held = { studentName: "Sam", studentEmail: "sam@example.com", name: "Starter pack", left: 3, of: 5 };
+  assert.deepEqual(await fetchTeacherBookings(answer(200, { upcoming: [view], past: [], cancelled: [], packages: [held] })), { ok: true, upcoming: [view], past: [], cancelled: [], packages: [held] });
   assert.equal((await fetchTeacherBookings(answer(200, { upcoming: [{}], past: [], cancelled: [] }))).ok, false);
 });
 

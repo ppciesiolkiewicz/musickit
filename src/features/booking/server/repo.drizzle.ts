@@ -1,4 +1,4 @@
-import { and, desc, eq, gt, gte, isNotNull, isNull, lt, ne, or, sql } from "drizzle-orm";
+import { and, desc, eq, gt, gte, inArray, isNotNull, isNull, lt, ne, or, sql } from "drizzle-orm";
 import type { Db } from "@/lib/db/client";
 import { bookingOffers, bookingPages, bookingPurchases, bookings } from "@/lib/db/schema";
 import type { BookingRepo, BookingRow, OfferRow, PageRow, PurchaseRow } from "./repo";
@@ -57,7 +57,7 @@ export function drizzleBookingRepo(db: Db): BookingRepo {
     async deleteOffer(teacherId, id) {
       await db.delete(bookingOffers).where(and(eq(bookingOffers.id, id), eq(bookingOffers.teacherId, teacherId)));
     },
-    async insertBooking(row, gapMinutes, now) {
+    async insertBooking(row, gapMinutes, now, purchase) {
       return db.transaction(async (tx) => {
         // one lock a teacher, held to the end of the transaction: two bookings for one teacher run one after the other
         await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${row.teacherId ?? ""}))`);
@@ -67,6 +67,15 @@ export function drizzleBookingRepo(db: Db): BookingRepo {
           .where(and(row.teacherId ? eq(bookings.teacherId, row.teacherId) : sql`false`, liveAt(now), lt(bookings.startsAt, to), gt(bookings.endsAt, from)))
           .limit(1);
         if (clash.length > 0) return "taken" as const;
+        if (purchase) await tx.insert(bookingPurchases).values(purchase);
+        else if (row.purchaseId !== null) {
+          // lessons left, counted under the teacher's lock: every booking of a purchase is its teacher's, so two bookings
+          // of the last lesson run one after the other and the second sees the first
+          const [p] = await tx.select({ state: bookingPurchases.state, teacherId: bookingPurchases.teacherId, studentId: bookingPurchases.studentId, lessons: bookingPurchases.lessons })
+            .from(bookingPurchases).where(eq(bookingPurchases.id, row.purchaseId)).limit(1);
+          const [used] = await tx.select({ n: sql<number>`count(*)::int` }).from(bookings).where(and(eq(bookings.purchaseId, row.purchaseId), liveAt(now)));
+          if (!p || p.state !== "active" || p.teacherId !== row.teacherId || p.studentId !== row.studentId || (used?.n ?? 0) >= p.lessons) return "no-lessons" as const;
+        }
         await tx.insert(bookings).values(row);
         return "ok" as const;
       });
@@ -147,6 +156,18 @@ export function drizzleBookingRepo(db: Db): BookingRepo {
       delete set.id;
       if (Object.keys(set).length === 0) return;
       await db.update(bookingPurchases).set(set).where(eq(bookingPurchases.id, id));
+    },
+    async movePurchase(id, from, patch, unpaidOnly = false) {
+      const set = { ...patch };
+      delete set.id;
+      const moved = await db.update(bookingPurchases).set(set)
+        .where(and(eq(bookingPurchases.id, id), inArray(bookingPurchases.state, from), unpaidOnly ? isNull(bookingPurchases.paidAt) : undefined))
+        .returning({ id: bookingPurchases.id });
+      return moved.length > 0;
+    },
+    async bookingsOfPurchase(purchaseId) {
+      const rows = await db.select().from(bookings).where(eq(bookings.purchaseId, purchaseId)).orderBy(bookings.startsAt);
+      return rows.map(bookingRow);
     },
     async purchaseBySession(sessionId) {
       const [r] = await db.select().from(bookingPurchases).where(eq(bookingPurchases.stripeSessionId, sessionId)).limit(1);

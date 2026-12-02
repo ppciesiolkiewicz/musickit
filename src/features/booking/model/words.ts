@@ -213,6 +213,8 @@ export const PAGE_WORDS = {
   lessonsLabel: "Lessons in the package",
   priceLabel: "Price in Australian dollars, GST included",
   priceHelp: "0 makes it free.",
+  priceLabelPackage: "Price for the whole package, in Australian dollars, GST included",
+  perLesson: (price: string) => `That's ${price} a lesson.`,
   priceBad: "Type a price in dollars, like 50 or 49.50, up to $2,000.",
   payLabel: "How it's paid",
   pay: { here: "Pay here", teacher: "Pay the teacher" },
@@ -341,6 +343,16 @@ export const STUDENT_WORDS = {
   once: "Each student can book it once",
   used: "You've booked this already. Each student can book it once.",
 
+  // a package
+  packageIncludes: (lessons: number, minutes: number) => `${lessons} lessons, ${minutes} minutes each`,
+  perLesson: (price: string) => `${price} a lesson`,
+  lessonsLeft: (left: number, of: number) => `${left} of ${of} lessons left`,
+  packageLogIn: "Bought this package already? Log in to book with your lessons left.",
+  /** By Book lesson when buying a package. */
+  buyNote: (rest: number) => `Book lesson books your first lesson. You book the other ${rest} later on this page, from your lessons left.`,
+  /** By Book lesson for a lesson from lessons left. */
+  fromLessonsNote: "This lesson comes from your lessons left, so you don't pay again.",
+
   // the times
   timesHeading: "Choose a time",
   zoneLine: (zone: string) => `Times are in ${zone}, the time zone of this device.`,
@@ -412,6 +424,10 @@ export const STUDENT_WORDS = {
   noUpcoming: "No upcoming lessons.",
   pastHeading: (n: number) => `Past and cancelled (${n})`,
   withTeacher: (offer: string, teacher: string) => `${offer} with ${teacher}`,
+  packageLesson: (name: string, lesson: number, of: number) => `${name}, lesson ${lesson} of ${of}`,
+  payTeacherPackage: (teacher: string, price: string) => `Pay ${teacher} ${price} for the package`,
+  packagesHeading: "Your packages",
+  bookFromPackage: "Book a lesson",
   paidHere: "Paid",
   payTeacherLine: (teacher: string, price: string) => `Pay ${teacher} ${price}`,
   waiting: "Waiting for payment",
@@ -463,6 +479,20 @@ export const MAIL_WORDS = {
     teacherPaid: (student: string, price: string) => `${student} pays you ${price} for this lesson. Tell them how.`,
     paidHere: (price: string) => `Paid through attunr: ${price}.`,
   },
+  /** A lesson of a package: which one, the lessons left after it, and the payment only on the booking that bought it. */
+  package: {
+    lesson: (name: string, lesson: number, of: number) => `Package: ${name}, lesson ${lesson} of ${of}`,
+    left: (left: number, of: number) => `${left} of ${of} lessons left.`,
+    part: { student: "This lesson is part of your package.", teacher: (student: string) => `This lesson is part of ${student}'s package.` },
+    pay: {
+      free: "This package is free.",
+      studentPays: (teacher: string, price: string) => `Pay ${teacher} ${price} for the package. They'll tell you how.`,
+      teacherPaid: (student: string, price: string) => `${student} pays you ${price} for the package. Tell them how.`,
+      paidHere: (price: string) => `Paid through attunr: ${price} for the package.`,
+    },
+    /** In the cancelled email to the student and the teacher. */
+    back: "The lesson goes back to the package, so it can be booked again.",
+  },
   /** A new account: the link logs them in once. */
   signIn: {
     lead: "Open this link to see your bookings. It logs you in to the free attunr account made for you with this booking:",
@@ -509,6 +539,7 @@ export const MAIL_WORDS = {
     lead: (student: string, studentEmail: string, price: string, teacher: string, teacherEmail: string) => `${student} (${studentEmail}) paid ${price} through attunr for a lesson with ${teacher} (${teacherEmail}).`,
     payment: (id: string) => `Stripe payment: ${id}`,
     teacherOwed: "Pay the teacher their share by hand.",
+    packageLead: (student: string, studentEmail: string, price: string, name: string, teacher: string, teacherEmail: string) => `${student} (${studentEmail}) paid ${price} through attunr for the package ${name} with ${teacher} (${teacherEmail}).`,
   },
   /** Money that came for a lesson that can't be booked: the hold ended and the time went to someone else, or it was cancelled first. */
   late: {
@@ -521,6 +552,11 @@ export const MAIL_WORDS = {
       admin: (student: string, email: string, teacher: string) => `${student} (${email}) paid for a lesson with ${teacher} after it was cancelled or its time went to someone else. It isn't booked.`,
     },
     again: "To book another time, open the teacher's booking page again.",
+    /** A package paid for after its first lesson was cancelled or its time taken: the package isn't bought. */
+    packageLead: {
+      student: (name: string, teacher: string) => `Your payment for the package ${name} with ${teacher} came through after its first lesson was cancelled or its time went to someone else, so the package isn't bought and the lesson isn't booked.`,
+      admin: (student: string, email: string, name: string, teacher: string) => `${student} (${email}) paid for the package ${name} with ${teacher} after its first lesson was cancelled or its time went to someone else. The package is closed: no lessons can be booked from it.`,
+    },
   },
   /** To the admin: a Stripe payment that doesn't match its booking. Nothing was booked. */
   problem: {
@@ -566,6 +602,11 @@ export const BOOKINGS_WORDS = {
   noneOnDay: "No bookings on this day.",
   withStudent: (name: string, email: string) => `${name} (${email})`,
   lesson: (offer: string, minutes: number) => `${offer}, ${minutes} minutes`,
+  packageLesson: (name: string, lesson: number, of: number) => `${name}, lesson ${lesson} of ${of}`,
+  fromPackage: (name: string) => `From the package ${name}`,
+  payTeacherPackage: (price: string) => `Pay the teacher, ${price} for the package`,
+  packagesHeading: (n: number) => `Packages (${n})`,
+  heldPackage: (name: string, left: number, of: number) => `${name}: ${left} of ${of} lessons left`,
   paidHere: "Paid here",
   payTeacher: "Pay the teacher",
   free: "Free",
@@ -583,6 +624,7 @@ export const BOOKINGS_WORDS = {
   askLesson: (offer: string, other: string, when: string) => `${offer} with ${other}, ${when}.`,
   askMail: (other: string) => `attunr emails you and ${other}, and the time is free to book again.`,
   askRefund: { student: "You paid for this lesson through attunr, so you'll get a full refund.", teacher: (student: string) => `${student} paid for this lesson through attunr, so a full refund is owed.` },
+  askBack: "The lesson goes back to the package, so it can be booked again.",
   lineLabel: (other: string) => `A line for ${other} (optional)`,
   lineHelp: "They read it in the email.",
   count: (n: number, max: number) => `${n} / ${max}`,
@@ -608,6 +650,7 @@ export const ADMIN_WORDS = {
   paid: (who: string, price: string, teacher: string) => `${who} paid ${price} to attunr for ${teacher}`,
   what: { booking: (name: string, minutes: number) => `${name}, ${minutes} minutes`, purchase: (name: string, lessons: number, minutes: number) => `${name}, ${lessons} lessons of ${minutes} minutes` },
   lessonAt: (when: string) => `Lesson: ${when}`,
+  used: (used: number, of: number) => `${used} of ${of} lessons used`,
   paidAt: (when: string) => `Paid: ${when}`,
   payment: (id: string) => `Stripe payment: ${id}`,
   noPayment: "Stripe payment: not recorded",

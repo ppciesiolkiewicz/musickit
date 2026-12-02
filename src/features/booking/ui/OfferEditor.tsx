@@ -36,6 +36,13 @@ export function offerInput(d: OfferDraft): { ok: true; offer: OfferInput } | { o
   return { ok: true, offer: { kind: d.kind, name: d.name.trim(), description: d.description.trim(), minutes: d.minutes, lessons: pkg ? Math.max(2, d.lessons) : 1, priceCents: cents, pay: d.pay, once: pkg ? false : d.once, enabled: d.enabled } };
 }
 
+/** The price of one lesson of a package, from the typed price and the number of lessons; null when there is no price to divide. */
+export function pricePerLesson(d: Pick<OfferDraft, "kind" | "lessons" | "price">): string | null {
+  const cents = priceCents(d.price);
+  if (d.kind !== "package" || cents === null || cents === 0 || d.lessons < 2) return null;
+  return dollars(Math.round(cents / d.lessons));
+}
+
 /** "45 minutes · $50 · Pay the teacher · Once per student" */
 export function offerSummary(o: Offer): string {
   const what = o.kind === "package" ? W.packageOf(o.lessons, o.minutes) : W.minutes(o.minutes);
@@ -79,9 +86,10 @@ export function OfferForm({ draft, canTakePayment, onChange, error }: { draft: O
         )}
       </div>
       <label className="flex flex-col gap-1 text-sm text-slate-300">
-        {W.priceLabel}
+        {pkg ? W.priceLabelPackage : W.priceLabel}
         <span className="flex items-center gap-1.5"><span className="text-slate-400">$</span><input className={`${input} w-32`} inputMode="decimal" value={draft.price} placeholder="0" onChange={(e) => onChange({ ...draft, price: e.target.value })} aria-invalid={(draft.price.trim() !== "" && priceCents(draft.price) === null) || undefined} /></span>
         <span className={help}>{W.priceHelp}</span>
+        {pricePerLesson(draft) && <span className="text-xs text-slate-300" aria-live="polite">{W.perLesson(pricePerLesson(draft)!)}</span>}
       </label>
       <div className="flex flex-col gap-1.5">
         <span className="text-sm text-slate-300">{W.payLabel}</span>

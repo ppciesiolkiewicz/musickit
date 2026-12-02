@@ -77,3 +77,16 @@ test("the chosen day lists that day's bookings; a day with none says so", () => 
   assert.match(withDay("2026-12-16"), /Bookings on Wed 16 Dec/);
   assert.match(withDay("2026-12-17"), /No bookings on this day\./);
 });
+
+test("a package lesson names its package, and the folded list has the packages students hold", async () => {
+  const { BOOKINGS_WORDS: W } = await import("../model/words");
+  const a = view("a", "2026-12-09T04:00:00.000Z", { offerName: "Starter pack", priceCents: 20000, package: { name: "Starter pack", lesson: 2, of: 5 } });
+  const html = unescape(renderToStaticMarkup(
+    <BookingsListView state={{ kind: "ready", upcoming: [a], past: [], cancelled: [], packages: [{ studentName: "Sam Student", studentEmail: "sam@example.com", name: "Starter pack", left: 3, of: 5 }] }}
+      zone={SYD} now={new Date("2026-12-02T00:00:00.000Z")} month="2026-12" chosen={null} onMonth={noop} onChoose={noop} onCancel={noop} onRetry={noop} />,
+  ));
+  assert.ok(html.includes("Starter pack, lesson 2 of 5"));
+  assert.ok(html.includes(W.payTeacherPackage("$200")));
+  assert.ok(html.includes(W.packagesHeading(1)));
+  assert.ok(html.includes(W.heldPackage("Starter pack", 3, 5)));
+});

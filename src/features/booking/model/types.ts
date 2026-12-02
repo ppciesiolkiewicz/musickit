@@ -51,8 +51,22 @@ export type BookingView = {
   receiptUrl: string | null;
   refund: "none" | "owed" | "done";
   cancelledBy: "teacher" | "student" | "system" | null;
+  /**
+   * A lesson of a package: the package's name, this lesson's number by start time among the package's live (booked or
+   * held) bookings, and how many lessons the package has. `lesson` is 0 for a cancelled lesson, which counts for none.
+   * `priceCents` and `pay` of such a booking are the package's; `paid` is whether the package is paid.
+   */
   package: { name: string; lesson: number; of: number } | null;
 };
+
+/** A lesson's package in the booked answer and emails: the lessons left after this booking, and whether this booking bought the package. */
+export type PackNote = { left: number; bought: boolean };
+
+/** A package a student holds, on the teacher's Bookings tab. */
+export type HeldPackage = { studentName: string; studentEmail: string; name: string; left: number; of: number };
+
+/** A package the signed-in person holds, on `/bookings`, with the teacher's page to book from. */
+export type MyPackage = { teacherName: string; handle: string | null; name: string; left: number; of: number };
 
 export type TeacherSetup = {
   page: PageSettings | null;
@@ -67,6 +81,11 @@ export type TeacherSetup = {
 export type PublicPage = {
   teacherName: string;
   page: PageSettings;
+  /**
+   * The enabled offers. For a signed-in viewer holding a package of this teacher with lessons left, its entry is what
+   * they bought (name, length, lessons, price from the purchase), with `lessonsLeft` and `purchaseId`, even when the
+   * offer is off or gone. Else both are null.
+   */
   offers: (Offer & { used: boolean; lessonsLeft: number | null; purchaseId: string | null })[];
   zone: string;
   signedIn: boolean;
@@ -81,13 +100,13 @@ export type PublicPage = {
  * account is the one of the typed email, made now or there before: the answer never says which (an email's account is
  * not a stranger's to learn). `mail`: whether the student's email went (`off`: the site sends no email).
  */
-export type BookedAnswer = { booking: BookingView; account: "signed-in" | "email"; mail: "sent" | "off" | "failed" };
+export type BookedAnswer = { booking: BookingView; account: "signed-in" | "email"; mail: "sent" | "off" | "failed"; package: PackNote | null };
 
 /** The signed-in person's own bookings (`/bookings`): upcoming soonest first, past and cancelled newest first. */
-export type MyBookings = { upcoming: BookingView[]; past: BookingView[] };
+export type MyBookings = { upcoming: BookingView[]; past: BookingView[]; packages: MyPackage[] };
 
 /** The teacher's bookings (`/booking`, Bookings tab): upcoming soonest first, past and cancelled newest first. */
-export type TeacherBookings = { upcoming: BookingView[]; past: BookingView[]; cancelled: BookingView[] };
+export type TeacherBookings = { upcoming: BookingView[]; past: BookingView[]; cancelled: BookingView[]; packages: HeldPackage[] };
 
 /**
  * One paid booking or package in the admin list (`GET /api/admin/bookings`): who paid whom, what, when, the Stripe
@@ -104,6 +123,8 @@ export type AdminPaid = {
   name: string;
   minutes: number;
   lessons: number;
+  /** A purchase's lessons booked or held now (past ones included); null for a booking. */
+  used: number | null;
   start: string | null;
   state: string;
   paidCents: number;

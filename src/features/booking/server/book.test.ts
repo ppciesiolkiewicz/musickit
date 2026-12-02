@@ -50,10 +50,10 @@ async function setup() {
 
 const guest = (offerId: string, start: string, email = "new@example.com", extra: Record<string, unknown> = {}) => ({ handle: "tess-guitar", offerId, start, name: "Nina New", email, ...extra });
 
-test("publicPage: the page's text and enabled lesson offers, nothing private", async () => {
+test("publicPage: the page's text and enabled offers (lessons and packages), nothing private", async () => {
   const { d, tess, lesson, offer } = await setup();
   await offer(tess.id, { name: "Off", enabled: false });
-  await offer(tess.id, { name: "Pack", kind: "package", lessons: 5 });
+  const pack = await offer(tess.id, { name: "Pack", kind: "package", lessons: 5 });
   const r = await publicPage(d, "tess-guitar", null, NOW);
   assert.ok(r.ok);
   assert.equal(r.page.teacherName, "tess");
@@ -61,7 +61,7 @@ test("publicPage: the page's text and enabled lesson offers, nothing private", a
   assert.equal(r.page.signedIn, false);
   assert.equal(r.page.own, false);
   assert.equal(r.page.preview, false);
-  assert.deepEqual(r.page.offers.map((o) => o.id), [lesson.id]);
+  assert.deepEqual(r.page.offers.map((o) => o.id), [lesson.id, pack.id]);
   assert.deepEqual({ used: r.page.offers[0].used, lessonsLeft: r.page.offers[0].lessonsLeft, purchaseId: r.page.offers[0].purchaseId }, { used: false, lessonsLeft: null, purchaseId: null });
   assert.ok(!JSON.stringify(r).includes("tess@example.com"));
 });
@@ -150,13 +150,12 @@ test("SIGNED_OUT_PER_TEACHER_HOUR: the page takes that many signed-out bookings 
   assert.ok((await book(d, guest(lesson.id, at(22), "late@example.com"), null, hourLater)).ok);
 });
 
-test("offer: unknown, off, another teacher's, or a package", async () => {
+test("offer: unknown, off or another teacher's", async () => {
   const { d, offer, tess, teacherWithPage } = await setup();
   const off = await offer(tess.id, { enabled: false });
-  const pack = await offer(tess.id, { kind: "package", lessons: 5 });
   const otto = await teacherWithPage("otto@example.com", "otto-guitar");
   const ottos = await offer(otto.id);
-  for (const id of ["nope", off.id, pack.id, ottos.id, 7]) {
+  for (const id of ["nope", off.id, ottos.id, 7]) {
     assert.deepEqual(await book(d, guest(id as string, WED()), null, NOW), { ok: false, error: "offer" });
   }
   assert.deepEqual(await slotsOf(d, "tess-guitar", ottos.id, null, NOW), { ok: false, error: "offer" });
@@ -263,9 +262,11 @@ test("slotsOf: the free starts, a booked one gone, with nothing about who booked
   assert.deepEqual(Object.keys(after).sort(), ["ok", "starts"]);
 });
 
-test("no-lessons: a package purchase can't be used yet", async () => {
-  const { d, lesson } = await setup();
+test("no-lessons: a purchase id signed out, or one that isn't there", async () => {
+  const { d, lesson, person } = await setup();
   assert.deepEqual(await book(d, guest(lesson.id, WED(), "new@example.com", { purchaseId: "p1" }), null, NOW), { ok: false, error: "no-lessons" });
+  const sam = await person("sam@example.com");
+  assert.deepEqual(await book(d, { handle: "tess-guitar", offerId: lesson.id, start: WED(), purchaseId: "p1" }, sam, NOW), { ok: false, error: "no-lessons" });
 });
 
 test("Pay here: held for HOLD_MINUTES, no token for a held booking", async () => {

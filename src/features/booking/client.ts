@@ -1,7 +1,7 @@
 import { accountHeaders, isAccountChanged } from "@/features/userData/client/accountHeader";
 import { CLIENT_WORDS, type Failure } from "@/features/students/client";
 import type { Availability } from "./model/availability";
-import type { AdminPaid, BookedAnswer, BookingView, CancelledAnswer, MyBookings, TeacherBookings, Offer, PageSettings, PublicPage, TeacherSetup } from "./model/types";
+import type { AdminPaid, BookedAnswer, BookingView, CancelledAnswer, HeldPackage, MyBookings, MyPackage, PackNote, TeacherBookings, Offer, PageSettings, PublicPage, TeacherSetup } from "./model/types";
 
 /**
  * The page's typed calls to the booking routes (`server/http.ts`). None throws: each answers `{ ok: true, …setup }` or
@@ -139,8 +139,21 @@ export async function fetchSlots(handle: string, offerId: string, fetcher: typeo
   return Array.isArray(starts) && starts.every((s) => typeof s === "string") ? { ok: true, starts } : failure("failed");
 }
 
-/** What the booking form sends. `name` and `email` only when signed out; `zone` is the device's, for the time in the student's email. */
-export type BookingInput = { offerId: string; start: string; name?: string; email?: string; note?: string; zone?: string };
+/**
+ * What the booking form sends. `name` and `email` only when signed out; `zone` is the device's, for the time in the
+ * student's email. `purchaseId`: book from that package's lessons left (signed in as its buyer), with no payment.
+ */
+export type BookingInput = { offerId: string; start: string; name?: string; email?: string; note?: string; zone?: string; purchaseId?: string };
+
+const isPackNote = (x: unknown): x is PackNote => !!x && typeof (x as PackNote).left === "number" && typeof (x as PackNote).bought === "boolean";
+const isHeldPackage = (x: unknown): x is HeldPackage => {
+  const p = x as HeldPackage | null;
+  return !!p && typeof p.studentName === "string" && typeof p.studentEmail === "string" && typeof p.name === "string" && typeof p.left === "number" && typeof p.of === "number";
+};
+const isMyPackage = (x: unknown): x is MyPackage => {
+  const p = x as MyPackage | null;
+  return !!p && typeof p.teacherName === "string" && (p.handle === null || typeof p.handle === "string") && typeof p.name === "string" && typeof p.left === "number" && typeof p.of === "number";
+};
 
 /** Stripe's hosted Checkout: only an https address is followed. */
 const isCheckout = (url: unknown): url is string => {
@@ -162,8 +175,9 @@ export async function postBooking(handle: string, input: BookingInput, fetcher: 
   if ("ok" in r) return r;
   if ("checkout" in r.body) return isCheckout(r.body.checkout) ? { ok: true, checkout: r.body.checkout } : failure("failed");
   const { booking, account, mail } = r.body;
-  if (!isView(booking) || (account !== "signed-in" && account !== "email") || (mail !== "sent" && mail !== "off" && mail !== "failed")) return failure("failed");
-  return { ok: true, booking, account, mail };
+  const pack = r.body.package ?? null;
+  if (!isView(booking) || (account !== "signed-in" && account !== "email") || (mail !== "sent" && mail !== "off" && mail !== "failed") || (pack !== null && !isPackNote(pack))) return failure("failed");
+  return { ok: true, booking, account, mail, package: pack };
 }
 
 /** `GET /api/booking/mine`: the signed-in person's own bookings. */
@@ -171,7 +185,8 @@ export async function fetchMyBookings(fetcher: typeof fetch = fetch): Promise<({
   const r = await send("/api/booking/mine", "GET", undefined, fetcher);
   if ("ok" in r) return r;
   const { upcoming, past } = r.body;
-  return Array.isArray(upcoming) && Array.isArray(past) && upcoming.every(isView) && past.every(isView) ? { ok: true, upcoming, past } : failure("failed");
+  const packages = r.body.packages ?? [];
+  return Array.isArray(upcoming) && Array.isArray(past) && upcoming.every(isView) && past.every(isView) && Array.isArray(packages) && packages.every(isMyPackage) ? { ok: true, upcoming, past, packages } : failure("failed");
 }
 
 /** `GET /api/booking/open?token=`: whose account the mailed link opens. Spends nothing; a used or old link is `gone` (410). */
@@ -195,7 +210,9 @@ export async function fetchTeacherBookings(fetcher: typeof fetch = fetch): Promi
   const r = await send("/api/booking/bookings", "GET", undefined, fetcher);
   if ("ok" in r) return r;
   const { upcoming, past, cancelled } = r.body;
-  return [upcoming, past, cancelled].every((l) => Array.isArray(l) && l.every(isView)) ? { ok: true, upcoming: upcoming as BookingView[], past: past as BookingView[], cancelled: cancelled as BookingView[] } : failure("failed");
+  const packages = r.body.packages ?? [];
+  if (!Array.isArray(packages) || !packages.every(isHeldPackage)) return failure("failed");
+  return [upcoming, past, cancelled].every((l) => Array.isArray(l) && l.every(isView)) ? { ok: true, upcoming: upcoming as BookingView[], past: past as BookingView[], cancelled: cancelled as BookingView[], packages } : failure("failed");
 }
 
 /**

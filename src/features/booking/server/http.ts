@@ -238,7 +238,7 @@ async function mailOne(h: BookingHttpDeps, mail: Parameters<typeof sendMailFn>[0
 }
 
 /**
- * POST /api/book/<handle> { offerId, start, name?, email?, note?, zone? }: books the lesson and mails the student (in
+ * POST /api/book/<handle> { offerId, start, name?, email?, note?, zone?, purchaseId? }: books the lesson and mails the student (in
  * `zone`, the browser's, when it is a real zone, else the teacher's) and the teacher. Answers `BookedAnswer`. A failed
  * email never undoes the booking: it is logged and the answer says `mail: "failed"`. The sign-in token is only ever in
  * the student's email.
@@ -268,7 +268,9 @@ export async function bookRoute(h: BookingHttpDeps, req: Request, handle: string
     const page = open.page;
     const teacher = open.teacher;
     const payOpen = !!h.stripe && canTakePayment(teacher, h.env);
-    if (!payOpen && typeof body.offerId === "string" && (await h.repo.offersOf(page.teacherId)).some((o) => o.id === body.offerId && o.enabled && o.pay === "here" && o.priceCents > 0)) {
+    // a lesson from lessons left pays nothing, so a closed Pay here doesn't stop it
+    const fromPackage = body.purchaseId !== undefined && body.purchaseId !== null;
+    if (!payOpen && !fromPackage && typeof body.offerId === "string" && (await h.repo.offersOf(page.teacherId)).some((o) => o.id === body.offerId && o.enabled && o.pay === "here" && o.priceCents > 0)) {
       return bookFail("pay-here-closed", 403, cookies);
     }
     const r = await book(h, { handle, offerId: body.offerId, start: body.start, name: body.name, email: body.email, note: body.note, purchaseId: body.purchaseId }, me.account, now);
@@ -290,16 +292,17 @@ export async function bookRoute(h: BookingHttpDeps, req: Request, handle: string
       // again, and take back an account this booking made
       const row = await h.repo.booking(r.bookingId);
       await h.repo.cancelIfLive(r.bookingId, { state: "cancelled", cancelledAt: now, cancelledBy: "system" });
+      if (r.purchaseId) await h.repo.movePurchase(r.purchaseId, ["held"], { state: "closed", closedAt: now, holdUntil: null }, true);
       if (r.made && row?.studentId) await unmake(h, row.studentId);
       return payOpen ? bookFail("checkout-failed", 502, cookies) : bookFail("pay-here-closed", 403, cookies);
     }
 
     const link = r.signInToken ? `${base}/bookings/open?token=${encodeURIComponent(r.signInToken)}` : `${base}/login?next=/bookings`;
-    const mail = await mailOne(h, bookedStudentEmail(r.booking, r.booking.studentEmail, zone, link, h.env, r.signInToken !== null), "student's booked");
+    const mail = await mailOne(h, bookedStudentEmail(r.booking, r.booking.studentEmail, zone, link, h.env, r.signInToken !== null, r.pack), "student's booked");
     // in development with no mail the link goes to the console, as the log-in link does; never in production
     if (mail !== "sent" && devOnly({ NODE_ENV: h.env.NODE_ENV })) console.log(`[booking] development, the bookings link for ${r.booking.studentEmail}: ${link}`);
-    await mailOne(h, bookedTeacherEmail(r.booking, teacher.email, teacherZone, `${base}/booking`, h.env), "teacher's booked");
-    const answer: BookedAnswer = { booking: r.booking, account: r.account === "signed-in" ? "signed-in" : "email", mail };
+    await mailOne(h, bookedTeacherEmail(r.booking, teacher.email, teacherZone, `${base}/booking`, h.env, r.pack), "teacher's booked");
+    const answer: BookedAnswer = { booking: r.booking, account: r.account === "signed-in" ? "signed-in" : "email", mail, package: r.pack };
     return json(answer, 200, cookies);
   } catch (error) {
     return bookUnexpected("book", error, cookies);

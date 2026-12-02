@@ -121,9 +121,12 @@ export interface BookingRepo {
   deleteOffer(teacherId: string, id: string): Promise<void>;
   /**
    * Inside one transaction holding a lock for this teacher: refuses when a booked row, or a held row whose hold has not
-   * ended at `now`, overlaps [startsAt - gap, endsAt + gap).
+   * ended at `now`, overlaps [startsAt - gap, endsAt + gap) ("taken"). With `purchase` (buying a package) the purchase
+   * row goes in with its first lesson, in the same transaction. Else, for a row with a `purchaseId` (a lesson from
+   * lessons left), under the same lock: "no-lessons" unless that purchase is `active`, of this teacher and this student,
+   * and has fewer live bookings than its `lessons`, so two bookings of the last lesson at once give one "ok".
    */
-  insertBooking(row: BookingRow, gapMinutes: number, now: Date): Promise<"ok" | "taken">;
+  insertBooking(row: BookingRow, gapMinutes: number, now: Date, purchase?: PurchaseRow): Promise<"ok" | "taken" | "no-lessons">;
   booking(id: string): Promise<BookingRow | null>;
   updateBooking(id: string, patch: Partial<BookingRow>): Promise<void>;
   /**
@@ -154,6 +157,14 @@ export interface BookingRepo {
   insertPurchase(row: PurchaseRow): Promise<void>;
   purchase(id: string): Promise<PurchaseRow | null>;
   updatePurchase(id: string, patch: Partial<PurchaseRow>): Promise<void>;
+  /**
+   * Writes `patch` only where the purchase's state is one of `from` (and, with `unpaidOnly`, `paidAt` is null), in one
+   * conditional UPDATE, and answers whether it wrote. held → active when the payment lands: the webhook and the done
+   * route at once activate it once.
+   */
+  movePurchase(id: string, from: PurchaseState[], patch: Partial<PurchaseRow>, unpaidOnly?: boolean): Promise<boolean>;
+  /** Every booking of a purchase, any state, by start. */
+  bookingsOfPurchase(purchaseId: string): Promise<BookingRow[]>;
   purchaseBySession(sessionId: string): Promise<PurchaseRow | null>;
   purchasesOf(input: { teacherId?: string; studentId?: string }): Promise<PurchaseRow[]>;
   /** A purchase's booked and live-held bookings. */

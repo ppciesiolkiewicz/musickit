@@ -120,12 +120,12 @@ const bookingView = (over: Partial<BookingView> = {}): BookingView => ({
 });
 
 test("booked: what was booked, and the email on its way or not, without saying whether an account was made", () => {
-  const out = view({ booked: { booking: bookingView(), account: "email", mail: "sent" } });
+  const out = view({ booked: { booking: bookingView(), account: "email", mail: "sent", package: null } });
   assert.ok(out.includes(W.bookedHeading) && out.includes("Trial lesson") && out.includes("Wednesday 9 December 2026, 3:00 pm"));
   assert.ok(out.includes(W.mailSent.email("ann@example.com")));
-  const failed = view({ booked: { booking: bookingView(), account: "email", mail: "failed" } });
+  const failed = view({ booked: { booking: bookingView(), account: "email", mail: "failed", package: null } });
   assert.ok(failed.includes(W.mailFailed.email("ann@example.com")));
-  const signedIn = view({ booked: { booking: bookingView(), account: "signed-in", mail: "sent" } });
+  const signedIn = view({ booked: { booking: bookingView(), account: "signed-in", mail: "sent", package: null } });
   assert.ok(signedIn.includes(W.mailSent["signed-in"]("ann@example.com")) && signedIn.includes('href="/bookings"'));
 });
 
@@ -202,4 +202,44 @@ test("My bookings: paid, refund owed and refunded, and the receipt only as an ht
   assert.ok(html.includes('href="https://pay.stripe.com/receipts/r1"'));
   assert.ok(!html.includes("javascript:"));
   assert.equal((html.match(new RegExp(`>${W.receipt}<`, "g")) ?? []).length, 1);
+});
+
+const pack = { ...offer, id: "o3", kind: "package" as const, name: "Starter pack", description: "", lessons: 5, minutes: 45, priceCents: 20000, once: false, sort: 3 };
+
+test("a package shows what is included, its price and the price per lesson; signed out, a way to log in to use lessons left", () => {
+  const html = view({ load: { kind: "ready", page: page({ offers: [pack] }) }, offerId: "o3", start: STARTS[0] });
+  assert.ok(html.includes(`${W.packageIncludes(5, 45)} · $200 · ${W.perLesson("$40")}`));
+  assert.ok(html.includes(W.packageLogIn));
+  assert.ok(html.includes(`href="/login?next=${encodeURIComponent("/book/tess")}"`));
+  assert.ok(html.includes(W.buyNote(4)));
+  assert.ok(!html.includes(W.fromLessonsNote));
+});
+
+test("a signed-in buyer with lessons left sees n of m lessons left and books with no payment step", () => {
+  const mine = { ...pack, pay: "here" as const, lessonsLeft: 3, purchaseId: "p1" };
+  const html = view({ load: { kind: "ready", page: page({ offers: [mine], signedIn: true }) }, offerId: "o3", start: STARTS[0] });
+  assert.ok(html.includes(W.lessonsLeft(3, 5)));
+  assert.ok(html.includes(W.fromLessonsNote));
+  assert.ok(!html.includes(W.payNote));
+  assert.ok(!html.includes(W.buyNote(4)));
+  assert.ok(!html.includes(W.packageLogIn));
+});
+
+test("booked from a package: which lesson, how many are left, and no payment line", () => {
+  const b: BookingView = {
+    id: "b1", teacherName: "Tess Example", studentName: "Sam", studentEmail: "sam@example.com", offerName: "Starter pack", minutes: 45, start: STARTS[0], end: STARTS[1],
+    state: "booked", pay: "teacher", priceCents: 20000, paid: false, note: "", receiptUrl: null, refund: "none", cancelledBy: null, package: { name: "Starter pack", lesson: 2, of: 5 },
+  };
+  const html = view({ booked: { booking: b, account: "signed-in", mail: "sent", package: { left: 3, bought: false } } });
+  assert.ok(html.includes("Package: Starter pack, lesson 2 of 5"));
+  assert.ok(html.includes("3 of 5 lessons left."));
+  assert.ok(html.includes("This lesson is part of your package."));
+  assert.ok(!html.includes("$200"));
+});
+
+test("My bookings lists the packages held with lessons left and a link to the teacher's page", () => {
+  const html = unescape(renderToStaticMarkup(<MyBookingsView state={{ kind: "ready", upcoming: [], past: [], packages: [{ teacherName: "Tess", handle: "tess", name: "Starter pack", left: 4, of: 5 }] }} zone={SYD} onRetry={noop} />));
+  assert.ok(html.includes(W.packagesHeading));
+  assert.ok(html.includes(W.lessonsLeft(4, 5)));
+  assert.ok(html.includes(`href="/book/tess"`));
 });

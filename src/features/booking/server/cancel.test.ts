@@ -115,9 +115,14 @@ test("cancelling sets the state, who, when and the line (at most 300 characters)
 });
 
 test("a booking paid here with no purchase owes a refund; one from a purchase does not", async () => {
-  const { h, sam, lesson, repo } = await setup();
+  const { h, sam, tess, lesson, repo } = await setup();
   await lesson("bk930", { pay: "here", paidAt: NOW, paidCents: 5000, currency: "aud" });
-  await lesson("bk931", { pay: "here", paidAt: NOW, paidCents: 0, purchaseId: "pur1", startsAt: new Date(WED.getTime() + 86_400_000), endsAt: new Date(WED.getTime() + 86_400_000 + 30 * MIN) });
+  await repo.insertPurchase({
+    id: "pur1", teacherId: tess.account.id, studentId: sam.account.id, teacherName: "Tess Teacher", teacherEmail: "tess@example.com", studentName: "Sam Student", studentEmail: "sam@example.com",
+    offerId: null, name: "Pack", minutes: 30, lessons: 5, priceCents: 20000, pay: "here", state: "active", holdUntil: null, createdAt: NOW, closedAt: null,
+    stripeSessionId: null, stripePaymentId: null, paidCents: 20000, currency: "aud", receiptUrl: null, paidAt: NOW, refundOwedAt: null, refundedAt: null,
+  });
+  await lesson("bk931", { pay: "here", purchaseId: "pur1", startsAt: new Date(WED.getTime() + 86_400_000), endsAt: new Date(WED.getTime() + 86_400_000 + 30 * MIN) });
   const r = await cancelBooking(h, sam.account, "bk930", "", NOW);
   assert.ok(r.ok);
   assert.equal(r.refundOwed, true);

@@ -105,10 +105,52 @@ test("usedLessons counts a purchase's booked and live-held bookings", async () =
   const repo = memoryBookingRepo();
   const p = purchase();
   await repo.insertPurchase(p);
-  await repo.insertBooking(booking({ purchaseId: p.id }), 0, NOW);
-  await repo.insertBooking(booking({ purchaseId: p.id, startsAt: at("17:00"), endsAt: at("18:00"), state: "held", holdUntil: new Date("2026-11-30T00:00:00Z") }), 0, NOW);
-  await repo.insertBooking(booking({ purchaseId: p.id, startsAt: at("19:00"), endsAt: at("20:00"), state: "cancelled" }), 0, NOW);
+  await repo.insertBooking(booking({ purchaseId: p.id, studentId: "s1" }), 0, NOW);
+  await repo.insertBooking(booking({ purchaseId: p.id, studentId: "s1", startsAt: at("17:00"), endsAt: at("18:00"), state: "held", holdUntil: new Date("2026-11-30T00:00:00Z") }), 0, NOW);
+  await repo.insertBooking(booking({ purchaseId: p.id, studentId: "s1", startsAt: at("19:00"), endsAt: at("20:00"), state: "cancelled" }), 0, NOW);
   assert.equal(await repo.usedLessons(p.id, NOW), 1);
+});
+
+test("insertBooking with a new purchase puts both in; a taken time puts in neither", async () => {
+  const repo = memoryBookingRepo();
+  const p = purchase({ state: "held" });
+  assert.equal(await repo.insertBooking(booking({ purchaseId: p.id, studentId: "s1" }), 0, NOW, p), "ok");
+  assert.equal((await repo.purchase(p.id))?.state, "held");
+  const q = purchase();
+  assert.equal(await repo.insertBooking(booking({ purchaseId: q.id, studentId: "s1" }), 0, NOW, q), "taken");
+  assert.equal(await repo.purchase(q.id), null);
+});
+
+test("insertBooking from lessons left: no-lessons for a held, closed, unknown or someone else's purchase, or none left; the last lesson at once goes once", async () => {
+  const repo = memoryBookingRepo();
+  const p = purchase({ lessons: 2 });
+  await repo.insertPurchase(p);
+  const hour = (h: number) => ({ startsAt: at(`${String(h).padStart(2, "0")}:00`), endsAt: at(`${String(h + 1).padStart(2, "0")}:00`) });
+  assert.equal(await repo.insertBooking(booking({ purchaseId: p.id, studentId: "s1", ...hour(8) }), 0, NOW), "ok");
+  assert.equal(await repo.insertBooking(booking({ purchaseId: p.id, studentId: "s2", ...hour(9) }), 0, NOW), "no-lessons", "another student");
+  assert.equal(await repo.insertBooking(booking({ purchaseId: p.id, studentId: "s1", teacherId: "t2", ...hour(9) }), 0, NOW), "no-lessons", "another teacher");
+  assert.equal(await repo.insertBooking(booking({ purchaseId: "nope", studentId: "s1", ...hour(9) }), 0, NOW), "no-lessons");
+  const results = await Promise.all([10, 11, 12, 13].map((h) => repo.insertBooking(booking({ purchaseId: p.id, studentId: "s1", ...hour(h) }), 0, NOW)));
+  assert.deepEqual(results.sort(), ["no-lessons", "no-lessons", "no-lessons", "ok"]);
+  for (const state of ["held", "closed"] as const) {
+    const q = purchase({ state });
+    await repo.insertPurchase(q);
+    assert.equal(await repo.insertBooking(booking({ purchaseId: q.id, studentId: "s1", ...hour(18) }), 0, NOW), "no-lessons", state);
+  }
+});
+
+test("movePurchase writes only from the states named, and once with unpaidOnly", async () => {
+  const repo = memoryBookingRepo();
+  const p = purchase({ state: "held" });
+  await repo.insertPurchase(p);
+  const both = await Promise.all([repo.movePurchase(p.id, ["held"], { state: "active" }), repo.movePurchase(p.id, ["held"], { state: "active" })]);
+  assert.deepEqual(both.sort(), [false, true]);
+  assert.equal(await repo.movePurchase(p.id, ["held", "closed"], { state: "closed" }), false);
+  const q = purchase({ state: "closed" });
+  await repo.insertPurchase(q);
+  assert.equal(await repo.movePurchase(q.id, ["closed"], { paidAt: NOW }, true), true);
+  assert.equal(await repo.movePurchase(q.id, ["closed"], { paidAt: NOW }, true), false);
+  assert.equal((await repo.bookingsOfPurchase(q.id)).length, 0);
 });
 
 test("createPage: another teacher's handle is handle-taken; a teacher who has a page gets exists and nothing is written", async () => {

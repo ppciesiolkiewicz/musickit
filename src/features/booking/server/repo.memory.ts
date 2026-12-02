@@ -50,12 +50,18 @@ export function memoryBookingRepo(): BookingRepo {
     async deleteOffer(teacherId, id) {
       if (offers.get(id)?.teacherId === teacherId) offers.delete(id);
     },
-    async insertBooking(row, gapMinutes, now) {
+    async insertBooking(row, gapMinutes, now, purchase) {
       const from = row.startsAt.getTime() - gapMinutes * MIN;
       const to = row.endsAt.getTime() + gapMinutes * MIN;
       for (const b of bookings.values()) {
         if (b.teacherId !== row.teacherId || !live(b, now)) continue;
         if (b.startsAt.getTime() < to && b.endsAt.getTime() > from) return "taken";
+      }
+      if (purchase) purchases.set(purchase.id, { ...purchase });
+      else if (row.purchaseId !== null) {
+        const p = purchases.get(row.purchaseId);
+        const used = [...bookings.values()].filter((b) => b.purchaseId === row.purchaseId && live(b, now)).length;
+        if (!p || p.state !== "active" || p.teacherId !== row.teacherId || p.studentId !== row.studentId || used >= p.lessons) return "no-lessons";
       }
       bookings.set(row.id, { ...row });
       return "ok";
@@ -120,6 +126,15 @@ export function memoryBookingRepo(): BookingRepo {
     async updatePurchase(id, patch) {
       const p = purchases.get(id);
       if (p) purchases.set(id, { ...p, ...patch, id });
+    },
+    async movePurchase(id, from, patch, unpaidOnly = false) {
+      const p = purchases.get(id);
+      if (!p || !from.includes(p.state) || (unpaidOnly && p.paidAt)) return false;
+      purchases.set(id, { ...p, ...patch, id });
+      return true;
+    },
+    async bookingsOfPurchase(purchaseId) {
+      return [...bookings.values()].filter((b) => b.purchaseId === purchaseId).sort(byStart).map((b) => ({ ...b }));
     },
     async purchaseBySession(sessionId) {
       for (const p of purchases.values()) if (p.stripeSessionId === sessionId) return { ...p };

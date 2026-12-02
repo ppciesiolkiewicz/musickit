@@ -1,7 +1,7 @@
 import { emailPage, row } from "@/features/account/emailHtml";
 import { dollars } from "@/features/account/plans";
 import { contactTo } from "@/features/contact/contact";
-import type { BookingView } from "../model/types";
+import type { BookingView, PackNote } from "../model/types";
 import { MAIL_WORDS as W } from "../model/words";
 import { BOOKING_LINK_TTL } from "./book";
 
@@ -27,7 +27,15 @@ export function lessonTime(iso: string, zone: string): string {
   return W.time(date, clock, zoneName);
 }
 
-function payLine(b: BookingView, to: "student" | "teacher"): string {
+function payLine(b: BookingView, to: "student" | "teacher", pack: PackNote | null = null): string {
+  if (b.package && pack) {
+    // a lesson from lessons left: the package was paid for (or is paid) when it was bought
+    const P = W.package;
+    if (!pack.bought) return to === "student" ? P.part.student : P.part.teacher(b.studentName);
+    if (b.priceCents === 0) return P.pay.free;
+    if (b.pay === "here") return P.pay.paidHere(dollars(b.priceCents));
+    return to === "student" ? P.pay.studentPays(b.teacherName, dollars(b.priceCents)) : P.pay.teacherPaid(b.studentName, dollars(b.priceCents));
+  }
   if (b.priceCents === 0) return W.pay.free;
   if (b.pay === "here") return W.pay.paidHere(dollars(b.priceCents));
   return to === "student" ? W.pay.studentPays(b.teacherName, dollars(b.priceCents)) : W.pay.teacherPaid(b.studentName, dollars(b.priceCents));
@@ -35,13 +43,23 @@ function payLine(b: BookingView, to: "student" | "teacher"): string {
 
 const LINK_DAYS = BOOKING_LINK_TTL / 86_400_000;
 
+/** The lesson lines: which lesson, and for a lesson of a package which one it is and how many are left. */
+function lessonLines(b: BookingView, pack: PackNote | null): string[] {
+  const lines = [W.lesson(b.offerName, b.minutes)];
+  if (b.package && b.package.lesson > 0) lines.push(W.package.lesson(b.package.name, b.package.lesson, b.package.of));
+  if (b.package && pack) lines.push(W.package.left(pack.left, b.package.of));
+  return lines;
+}
+
 /**
  * To the student: the teacher, the lesson, the time in `zone` (the browser's), the payment, the link to their bookings
  * and how to cancel. `signIn`: the link is the one-time sign-in link of a new account; else it is `/login?next=/bookings`.
  */
-export function bookedStudentEmail(b: BookingView, to: string, zone: string, link: string, env: Env, signIn = false): MailBody {
+export function bookedStudentEmail(b: BookingView, to: string, zone: string, link: string, env: Env, signIn = false, pack: PackNote | null = null): MailBody {
   const time = lessonTime(b.start, zone);
-  const lines = [W.student.lead(b.teacherName), W.lesson(b.offerName, b.minutes), W.when(time), payLine(b, "student")];
+  const facts = lessonLines(b, pack);
+  const pay = payLine(b, "student", pack);
+  const lines = [W.student.lead(b.teacherName), ...facts, W.when(time), pay];
   const how = signIn ? W.signIn : W.logIn;
   const life = signIn ? [W.signIn.life(LINK_DAYS)] : [];
   const subject = W.student.subject(b.teacherName);
@@ -57,9 +75,9 @@ export function bookedStudentEmail(b: BookingView, to: string, zone: string, lin
       rows: [
         row.heading(W.student.hi(b.studentName)),
         row.text(W.student.lead(b.teacherName), 12),
-        row.text(W.lesson(b.offerName, b.minutes), 4),
+        ...facts.map((f) => row.text(f, 4)),
         row.text(W.when(time), 4),
-        row.text(payLine(b, "student")),
+        row.text(pay),
         row.text(how.lead, 20),
         row.button(how.button, link),
         ...life.map(row.small),
@@ -71,9 +89,11 @@ export function bookedStudentEmail(b: BookingView, to: string, zone: string, lin
   };
 }
 
-/** To the teacher: who booked (name and email, and replies go to them), the lesson, the time in `zone` (the teacher's), the payment, the note and `/booking`. */
-export function bookedTeacherEmail(b: BookingView, to: string, zone: string, link: string, env: Env): MailBody {
+/** To the teacher: who booked (name and email, and replies go to them), the lesson (and its package, with the lessons left), the time in `zone` (the teacher's), the payment, the note and `/booking`. */
+export function bookedTeacherEmail(b: BookingView, to: string, zone: string, link: string, env: Env, pack: PackNote | null = null): MailBody {
   const time = lessonTime(b.start, zone);
+  const facts = lessonLines(b, pack);
+  const pay = payLine(b, "teacher", pack);
   const lead = W.teacher.lead(b.studentName, b.studentEmail);
   const note = b.note ? [W.teacher.note(b.note)] : [];
   const subject = W.teacher.subject(b.studentName, b.offerName);
@@ -82,7 +102,7 @@ export function bookedTeacherEmail(b: BookingView, to: string, zone: string, lin
     to: [to],
     reply_to: b.studentEmail,
     subject,
-    text: `${W.teacher.hi(b.teacherName)}\n\n${lead}\n\n${[W.lesson(b.offerName, b.minutes), W.when(time), payLine(b, "teacher"), ...note].join("\n")}\n\n${W.teacher.see}\n\n${link}\n\n${W.teacher.reply(b.studentName)}\n\n${W.teacher.footer}\n`,
+    text: `${W.teacher.hi(b.teacherName)}\n\n${lead}\n\n${[...facts, W.when(time), pay, ...note].join("\n")}\n\n${W.teacher.see}\n\n${link}\n\n${W.teacher.reply(b.studentName)}\n\n${W.teacher.footer}\n`,
     html: emailPage({
       title: subject,
       preheader: `${b.offerName}, ${time}`,
@@ -90,9 +110,9 @@ export function bookedTeacherEmail(b: BookingView, to: string, zone: string, lin
       rows: [
         row.heading(W.teacher.hi(b.teacherName)),
         row.text(lead, 12),
-        row.text(W.lesson(b.offerName, b.minutes), 4),
+        ...facts.map((f) => row.text(f, 4)),
         row.text(W.when(time), 4),
-        row.text(payLine(b, "teacher"), note.length ? 12 : 28),
+        row.text(pay, note.length ? 12 : 28),
         ...note.map((n) => row.text(n)),
         row.text(W.teacher.see, 20),
         row.button(W.teacher.button, link),
@@ -120,7 +140,7 @@ export function cancelledEmail(b: BookingView, to: "student" | "teacher" | "admi
   const lead = to === "student" ? C.lead.student[by](b.teacherName) : to === "teacher" ? (by === "student" ? C.lead.teacher.student(b.studentName, b.studentEmail) : C.lead.teacher.teacher(b.studentName)) : C.lead.admin[by](b.studentName, b.teacherName);
   const subject = to === "student" ? C.subject.student(b.teacherName) : to === "teacher" ? C.subject.teacher(b.studentName, b.offerName) : C.subject.admin(b.studentName, b.teacherName);
   const said = opts.line ? [C.line(by === "student" ? b.studentName : b.teacherName, opts.line)] : [];
-  const refund = owed ? [to === "student" ? C.refund.student(price) : to === "teacher" ? C.refund.teacher(b.studentName, price) : C.refund.admin(b.studentName, price)] : [];
+  const refund = owed ? [to === "student" ? C.refund.student(price) : to === "teacher" ? C.refund.teacher(b.studentName, price) : C.refund.admin(b.studentName, price)] : b.package && to !== "admin" ? [W.package.back] : [];
   const facts = [W.lesson(b.offerName, b.minutes), W.when(time)];
   const link = to === "student" ? { see: C.student.see, button: C.student.button, href: `${opts.base}/bookings` } : to === "teacher" ? { see: C.teacher.see, button: C.teacher.button, href: `${opts.base}/booking` } : null;
   const footer = to === "student" ? C.student.footer : to === "teacher" ? C.teacher.footer : C.admin.footer;
@@ -156,7 +176,7 @@ export function paidAdminEmail(b: BookingView, address: string, env: Env, extra:
   const P = W.paidAdmin;
   const time = lessonTime(b.start, extra.zone);
   const subject = P.subject(b.studentName, b.teacherName);
-  const lead = P.lead(b.studentName, b.studentEmail, dollars(b.priceCents), b.teacherName, extra.teacherEmail);
+  const lead = b.package ? P.packageLead(b.studentName, b.studentEmail, dollars(b.priceCents), b.package.name, b.teacherName, extra.teacherEmail) : P.lead(b.studentName, b.studentEmail, dollars(b.priceCents), b.teacherName, extra.teacherEmail);
   const facts = [W.lesson(b.offerName, b.minutes), W.when(time), ...(extra.paymentId ? [P.payment(extra.paymentId)] : [])];
   return {
     from: from(env),
@@ -184,7 +204,10 @@ export function latePaymentEmail(b: BookingView, to: "student" | "admin", addres
   const price = dollars(b.priceCents);
   const time = lessonTime(b.start, zone);
   const subject = to === "student" ? L.subject.student(b.teacherName) : L.subject.admin(b.studentName);
-  const lead = to === "student" ? L.lead.student(b.teacherName) : L.lead.admin(b.studentName, b.studentEmail, b.teacherName);
+  const pkg = b.package;
+  const lead = pkg
+    ? (to === "student" ? L.packageLead.student(pkg.name, b.teacherName) : L.packageLead.admin(b.studentName, b.studentEmail, pkg.name, b.teacherName))
+    : to === "student" ? L.lead.student(b.teacherName) : L.lead.admin(b.studentName, b.studentEmail, b.teacherName);
   const refund = to === "student" ? C.refund.student(price) : C.refund.admin(b.studentName, price);
   const facts = [W.lesson(b.offerName, b.minutes), W.when(time), ...(to === "admin" && extra.paymentId ? [W.paidAdmin.payment(extra.paymentId)] : [])];
   const after = to === "student" ? [L.again] : [];

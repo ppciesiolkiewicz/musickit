@@ -68,13 +68,25 @@ export type BookPageProps = {
   onAgain: () => void;
 };
 
-/** "45 minutes · $50 · You pay Tess directly · Each student can book it once" */
-function offerLine(o: PageOffer, teacher: string): string {
-  return [W.minutes(o.minutes), o.priceCents === 0 ? W.free : dollars(o.priceCents), ...(o.priceCents === 0 ? [] : [o.pay === "here" ? W.payHere : W.payTeacher(teacher)]), ...(o.once && !o.used ? [W.once] : [])].join(" · ");
+/**
+ * "45 minutes · $50 · You pay Tess directly · Each student can book it once", or for a package "5 lessons, 45 minutes
+ * each · $200 · $40 a lesson · You pay Tess directly".
+ */
+export function offerLine(o: PageOffer, teacher: string): string {
+  const pkg = o.kind === "package";
+  const what = pkg ? W.packageIncludes(o.lessons, o.minutes) : W.minutes(o.minutes);
+  const price = o.priceCents === 0 ? [W.free] : [dollars(o.priceCents), ...(pkg ? [W.perLesson(dollars(Math.round(o.priceCents / o.lessons)))] : [])];
+  return [what, ...price, ...(o.priceCents === 0 ? [] : [o.pay === "here" ? W.payHere : W.payTeacher(teacher)]), ...(!pkg && o.once && !o.used ? [W.once] : [])].join(" · ");
 }
 
 /** The payment line of a booked lesson, as the email says it. */
-function payLine(b: BookedAnswer["booking"]): string {
+function payLine(b: BookedAnswer["booking"], pack: BookedAnswer["package"]): string {
+  if (b.package && pack) {
+    const P = MAIL_WORDS.package;
+    if (!pack.bought) return P.part.student;
+    if (b.priceCents === 0) return P.pay.free;
+    return b.pay === "here" ? P.pay.paidHere(dollars(b.priceCents)) : P.pay.studentPays(b.teacherName, dollars(b.priceCents));
+  }
   if (b.priceCents === 0) return MAIL_WORDS.pay.free;
   if (b.pay === "here") return MAIL_WORDS.pay.paidHere(dollars(b.priceCents));
   return MAIL_WORDS.pay.studentPays(b.teacherName, dollars(b.priceCents));
@@ -120,7 +132,8 @@ function Teacher({ page }: { page: PublicPage }) {
   );
 }
 
-function Offers({ page, offerId, onOffer }: { page: PublicPage; offerId: string | null; onOffer: (id: string) => void }) {
+function Offers({ page, handle, offerId, onOffer }: { page: PublicPage; handle: string; offerId: string | null; onOffer: (id: string) => void }) {
+  const packages = page.offers.some((o) => o.kind === "package");
   return (
     <Panel heading={W.offersHeading}>
       <div className="flex flex-col gap-2">
@@ -136,10 +149,16 @@ function Offers({ page, offerId, onOffer }: { page: PublicPage; offerId: string 
               <span className="pl-6 text-xs text-slate-400">{offerLine(o, page.teacherName)}</span>
               {o.description && <span className="whitespace-pre-line wrap-break-word pl-6 text-xs text-slate-300">{o.description}</span>}
               {o.used && <span className="pl-6 text-xs text-amber-300">{W.used}</span>}
+              {o.lessonsLeft !== null && <span className="pl-6 text-xs font-medium text-sky-300">{W.lessonsLeft(o.lessonsLeft, o.lessons)}</span>}
             </button>
           );
         })}
       </div>
+      {packages && !page.signedIn && (
+        <p className={`${help} mt-3`}>
+          {W.packageLogIn} <Link href={loginHref(`/book/${handle}`)} className="text-sky-300 underline-offset-2 hover:underline">{W.logIn}</Link>
+        </p>
+      )}
     </Panel>
   );
 }
@@ -182,9 +201,11 @@ function Booked({ booked, zone, onAgain }: { booked: BookedAnswer; zone: string;
       <div className="mt-3 flex flex-col gap-1 text-sm text-slate-300">
         <p>{W.bookedLead(b.teacherName)}</p>
         <p>{MAIL_WORDS.lesson(b.offerName, b.minutes)}</p>
+        {b.package && b.package.lesson > 0 && <p>{MAIL_WORDS.package.lesson(b.package.name, b.package.lesson, b.package.of)}</p>}
+        {b.package && booked.package && <p>{MAIL_WORDS.package.left(booked.package.left, b.package.of)}</p>}
         <p>{MAIL_WORDS.when(longWhen(b.start, zone))}</p>
         <p className={help}>{W.zoneLine(zoneName(zone))}</p>
-        <p>{payLine(b)}</p>
+        <p>{payLine(b, booked.package)}</p>
       </div>
       <p className={`mt-3 text-sm ${booked.mail === "failed" ? "text-amber-300" : "text-slate-300"}`}>{mail}</p>
       <div className="mt-4 flex flex-wrap gap-2">
@@ -246,7 +267,10 @@ export function BookPageView(p: BookPageProps) {
   const buttonError = p.error && !FIELDS.has(p.error.code) ? p.error : null;
   const set = (k: keyof BookForm, v: string) => p.onForm({ ...p.form, [k]: v });
   const canBook = !page.own && !!offer && !offer.used && !!p.start && !p.sending && !p.paying;
-  const payHere = !!offer && offer.pay === "here" && offer.priceCents > 0;
+  // lessons left are booked with no payment; buying a package books its first lesson
+  const fromLessons = !!offer && offer.purchaseId !== null;
+  const payHere = !!offer && !fromLessons && offer.pay === "here" && offer.priceCents > 0;
+  const buying = !!offer && !fromLessons && offer.kind === "package";
 
   return (
     <div className="flex flex-col gap-4">
@@ -259,7 +283,7 @@ export function BookPageView(p: BookPageProps) {
         </Notice>
       )}
       <Teacher page={page} />
-      <Offers page={page} offerId={p.offerId} onOffer={p.onOffer} />
+      <Offers page={page} handle={p.handle} offerId={p.offerId} onOffer={p.onOffer} />
       <Times zone={p.zone} offerId={p.offerId} slots={p.slots} start={p.start} onOffer={p.onOffer} onStart={p.onStart} />
       <section className={panel}>
         <Heading>{page.signedIn ? W.noteHeading : W.detailsHeading}</Heading>
@@ -293,6 +317,8 @@ export function BookPageView(p: BookPageProps) {
             ) : (
               !page.own && <p className="text-sm text-slate-400">{W.chooseTime}</p>
             )}
+            {buying && !page.own && <p className={help}>{W.buyNote(offer.lessons - 1)}</p>}
+            {fromLessons && <p className={help}>{W.fromLessonsNote}</p>}
             {payHere && !page.own && <p className={help}>{W.payNote}</p>}
             <Button type="submit" className={`${primary} self-start`} disabled={!canBook}>{p.paying ? W.toPayment : p.sending ? W.booking : W.book}</Button>
             {page.own && <p className={help}>{BOOK_WORDS["own-page"]}</p>}
@@ -401,7 +427,8 @@ export default function BookPage({ handle }: { handle: string }) {
     if (!signedIn && !EMAIL.test(email)) return setError({ code: "email", error: BOOK_WORDS.email });
     setSending(true);
     setError(null);
-    const r = await postBooking(handle, { offerId, start, zone, ...(form.note.trim() ? { note: form.note.trim() } : {}), ...(signedIn ? {} : { name, email }) });
+    const purchaseId = load.kind === "ready" ? load.page.offers.find((o) => o.id === offerId)?.purchaseId ?? null : null;
+    const r = await postBooking(handle, { offerId, start, zone, ...(form.note.trim() ? { note: form.note.trim() } : {}), ...(signedIn ? {} : { name, email }), ...(purchaseId ? { purchaseId } : {}) });
     setSending(false);
     if (r.ok && "checkout" in r) {
       setPaying(true);
@@ -409,7 +436,7 @@ export default function BookPage({ handle }: { handle: string }) {
       return;
     }
     if (r.ok) {
-      setBooked({ booking: r.booking, account: r.account, mail: r.mail });
+      setBooked({ booking: r.booking, account: r.account, mail: r.mail, package: r.package });
       window.scrollTo({ top: 0 });
       return;
     }

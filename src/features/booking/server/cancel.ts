@@ -1,7 +1,7 @@
 import type { Account } from "@/features/account/model";
 import { PAGE_LIMITS } from "../model/page";
-import type { BookingView } from "../model/types";
-import { toView } from "./book";
+import type { BookingView, TeacherBookings } from "../model/types";
+import { heldPackages, viewOf, viewsOf } from "./packages";
 import type { BookingRow } from "./repo";
 import type { BookingDeps } from "./setup";
 
@@ -17,15 +17,17 @@ const live = (b: BookingRow, now: Date) => b.state === "booked" || (b.state === 
 
 /**
  * The teacher's bookings: upcoming (booked, or held with a live hold, not yet ended) soonest first; past (ended)
- * newest first; cancelled newest first. A hold that ran out is in none of them.
+ * newest first; cancelled newest first. A hold that ran out is in none of them. A lesson of a package names it, and
+ * `packages` lists the packages students hold (`heldPackages`).
  */
-export async function teacherBookings(d: BookingDeps, teacher: Account, now: Date): Promise<{ upcoming: BookingView[]; past: BookingView[]; cancelled: BookingView[] }> {
+export async function teacherBookings(d: BookingDeps, teacher: Account, now: Date): Promise<TeacherBookings> {
   const rows = await d.repo.bookingsOfTeacher(teacher.id, new Date(0), FAR);
   const kept = rows.filter((r) => r.state === "cancelled" || live(r, now));
   const upcoming = kept.filter((r) => r.state !== "cancelled" && r.endsAt > now).sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
   const past = kept.filter((r) => r.state !== "cancelled" && r.endsAt <= now).sort((a, b) => b.startsAt.getTime() - a.startsAt.getTime());
   const cancelled = kept.filter((r) => r.state === "cancelled").sort((a, b) => b.startsAt.getTime() - a.startsAt.getTime());
-  return { upcoming: upcoming.map(toView), past: past.map(toView), cancelled: cancelled.map(toView) };
+  const [u, p, c, packages] = await Promise.all([viewsOf(d, upcoming, now), viewsOf(d, past, now), viewsOf(d, cancelled, now), heldPackages(d, teacher, now)]);
+  return { upcoming: u, past: p, cancelled: c, packages };
 }
 
 export type CancelError = "not-found" | "cancelled" | "started";
@@ -57,5 +59,5 @@ export async function cancelBooking(
   };
   // one conditional write: the loser of two cancels at once changes nothing and owes nothing
   if (!(await d.repo.cancelIfLive(row.id, patch))) return { ok: false, error: "cancelled" };
-  return { ok: true, booking: toView({ ...row, ...patch }), refundOwed };
+  return { ok: true, booking: await viewOf(d, { ...row, ...patch } as BookingRow, now), refundOwed };
 }

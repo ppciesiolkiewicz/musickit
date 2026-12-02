@@ -23,6 +23,7 @@ function Row({ p, onMark }: { p: AdminPaid; onMark: (p: AdminPaid) => void }) {
         <span className="wrap-break-word font-medium text-slate-100">{W.paid(`${p.studentName} (${p.studentEmail})`, dollars(p.paidCents), `${p.teacherName} (${p.teacherEmail})`)}</span>
         <span className="wrap-break-word text-slate-300">{what} · {W.state[p.state] ?? p.state}</span>
         {p.start && <span className={help}>{W.lessonAt(at(p.start))}</span>}
+        {p.kind === "purchase" && p.used !== null && <span className={help}>{W.used(p.used, p.lessons)}</span>}
         <span className={help}>{W.paidAt(at(p.paidAt))}</span>
         <span className={`${help} break-all`}>{p.paymentId ? W.payment(p.paymentId) : W.noPayment}</span>
         {p.refund === "owed" && p.refundOwedAt && <span className="text-xs text-amber-300">{W.owed(at(p.refundOwedAt))}</span>}

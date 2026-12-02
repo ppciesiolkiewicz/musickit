@@ -5,7 +5,8 @@ import { defaultAvailability, type Availability } from "../model/availability";
 import type { Offer, PageSettings } from "../model/types";
 import { BookingView, type SetupState } from "./BookingApp";
 import { PageSettingsView, emptyDraft, draftOf, type PageDraft } from "./PageSettings";
-import { OfferForm, OffersView, emptyOffer } from "./OfferEditor";
+import { OfferForm, OffersView, emptyOffer, pricePerLesson } from "./OfferEditor";
+import { PAGE_WORDS as W } from "../model/words";
 import { AvailabilityEditorView } from "./AvailabilityEditor";
 import { AvailabilityPreview } from "./AvailabilityPreview";
 
@@ -158,4 +159,16 @@ test("the preview lists Wednesday 15:00 for the weekly Wednesday hours", () => {
 test("draftOf keeps the page's own fields and leaves out the switch and the photo", () => {
   const d: PageDraft = draftOf(page);
   assert.deepEqual(d, { handle: "tess-guitar", audience: "anyone", bio: "Hello", styles: ["Blues"], levels: ["Beginner"], tags: ["Ear training"] });
+});
+
+test("the offer form's Package: lessons, one price and the price per lesson worked out", () => {
+  const draft = { ...emptyOffer(), kind: "package" as const, lessons: 5, price: "200" };
+  const html = renderToStaticMarkup(<OfferForm draft={draft} canTakePayment={false} onChange={() => {}} error={null} />).replace(/&#x27;/g, "'");
+  assert.ok(html.includes(W.lessonsLabel));
+  assert.ok(html.includes(W.priceLabelPackage));
+  assert.ok(html.includes(W.perLesson("$40")));
+  assert.ok(!html.includes(W.onceLabel));
+  assert.equal(pricePerLesson({ kind: "package", lessons: 3, price: "100" }), "$33.33");
+  assert.equal(pricePerLesson({ kind: "lesson", lessons: 1, price: "100" }), null);
+  assert.equal(pricePerLesson({ kind: "package", lessons: 3, price: "0" }), null);
 });

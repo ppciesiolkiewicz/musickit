@@ -303,7 +303,7 @@ test("GET my bookings: 401 signed out; only the account's own", async () => {
   assert.equal((await mineRoute(h, call("/api/booking/mine", "GET", null))).status, 401);
   await bookRoute(h, call("/api/book/tess-guitar", "POST", null, BODY), "tess-guitar");
   const mine = await read(await mineRoute(h, call("/api/booking/mine", "GET", student.cookie)));
-  assert.deepEqual(mine, { upcoming: [], past: [] });
+  assert.deepEqual(mine, { upcoming: [], past: [], packages: [] });
   const signedIn = await bookRoute(h, call("/api/book/tess-guitar", "POST", student.cookie, { offerId: "lesson1", start: "2026-12-09T05:00:00.000Z" }), "tess-guitar");
   assert.equal((await read(signedIn)).account, "signed-in");
   const after = await read(await mineRoute(h, call("/api/booking/mine", "GET", student.cookie)));

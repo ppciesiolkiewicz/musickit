@@ -6,14 +6,14 @@ import { Button, Notice } from "@/components/ui";
 import { dollars } from "@/features/account/plans";
 import { fetchTeacherBookings } from "../client";
 import { localDate } from "../model/availability";
-import type { BookingView } from "../model/types";
+import type { BookingView, HeldPackage } from "../model/types";
 import { BOOKINGS_WORDS as W, PAGE_WORDS } from "../model/words";
 import CancelModal from "./CancelModal";
 import { MonthCalendar, bookingsByDay } from "./MonthCalendar";
 import { Heading, help, panel, shortDate } from "./parts";
 import { longWhen, zoneName } from "./SlotPicker";
 
-export type ListState = { kind: "loading" } | { kind: "failed"; code: string; error: string } | { kind: "ready"; upcoming: BookingView[]; past: BookingView[]; cancelled: BookingView[] };
+export type ListState = { kind: "loading" } | { kind: "failed"; code: string; error: string } | { kind: "ready"; upcoming: BookingView[]; past: BookingView[]; cancelled: BookingView[]; packages?: HeldPackage[] };
 
 /** How the lesson is paid, or how it ended. */
 function stateLine(b: BookingView): string {
@@ -24,8 +24,11 @@ function stateLine(b: BookingView): string {
   if (b.state === "held") return W.waiting;
   if (b.priceCents === 0) return W.free;
   if (b.pay === "here") return b.paid ? W.paidHere : W.waiting;
-  return `${W.payTeacher}, ${dollars(b.priceCents)}`;
+  return b.package ? W.payTeacherPackage(dollars(b.priceCents)) : `${W.payTeacher}, ${dollars(b.priceCents)}`;
 }
+
+/** "Starter pack, lesson 2 of 5", or the package alone for a cancelled lesson. */
+const packageLine = (p: NonNullable<BookingView["package"]>) => (p.lesson > 0 ? W.packageLesson(p.name, p.lesson, p.of) : W.fromPackage(p.name));
 
 function Row({ b, zone, now, onCancel }: { b: BookingView; zone: string; now: Date; onCancel?: (b: BookingView) => void }) {
   const canCancel = onCancel && b.state !== "cancelled" && Date.parse(b.start) > now.getTime();
@@ -35,6 +38,7 @@ function Row({ b, zone, now, onCancel }: { b: BookingView; zone: string; now: Da
         <span className="text-sm font-medium text-slate-100">{longWhen(b.start, zone)}</span>
         <span className="wrap-break-word text-sm text-slate-300">{W.withStudent(b.studentName, b.studentEmail)}</span>
         <span className="wrap-break-word text-sm text-slate-300">{W.lesson(b.offerName, b.minutes)}</span>
+        {b.package && <span className="wrap-break-word text-xs text-slate-300">{packageLine(b.package)}</span>}
         <span className="text-xs text-slate-400">{stateLine(b)}</span>
         {b.note && <span className="whitespace-pre-line wrap-break-word text-xs text-slate-400">{W.note(b.note)}</span>}
       </div>
@@ -66,7 +70,8 @@ export function BookingsListView({ state, zone, now, month, chosen, pageOn = tru
     );
   }
   const { upcoming, past, cancelled } = state;
-  if (upcoming.length + past.length + cancelled.length === 0) return <p className="text-sm text-slate-400">{pageOn ? PAGE_WORDS.noBookings : PAGE_WORDS.noBookingsOff}</p>;
+  const packages = state.packages ?? [];
+  if (upcoming.length + past.length + cancelled.length + packages.length === 0) return <p className="text-sm text-slate-400">{pageOn ? PAGE_WORDS.noBookings : PAGE_WORDS.noBookingsOff}</p>;
   const days = bookingsByDay([...upcoming, ...past], zone);
   const today = localDate(now, zone);
   const onDay = chosen ? days.get(chosen) ?? [] : [];
@@ -87,6 +92,19 @@ export function BookingsListView({ state, zone, now, month, chosen, pageOn = tru
           </div>
         )}
       </section>
+      {packages.length > 0 && (
+        <details className={panel}>
+          <summary className="cursor-pointer text-sm font-medium text-slate-200">{W.packagesHeading(packages.length)}</summary>
+          <ul className="mt-3 flex flex-col rounded-lg border border-slate-800">
+            {packages.map((p, i) => (
+              <li key={`${p.studentEmail}:${p.name}:${i}`} className="flex flex-col gap-0.5 border-t border-slate-800 px-3 py-3 first:border-t-0">
+                <span className="wrap-break-word text-sm text-slate-100">{W.withStudent(p.studentName, p.studentEmail)}</span>
+                <span className="wrap-break-word text-xs text-slate-400">{W.heldPackage(p.name, p.left, p.of)}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
       {past.length > 0 && (
         <details className={panel}>
           <summary className="cursor-pointer text-sm font-medium text-slate-200">{W.pastHeading(past.length)}</summary>
@@ -113,7 +131,7 @@ export default function BookingsTab({ zone, now, pageOn }: { zone: string; now: 
   useEffect(() => {
     let live = true;
     fetchTeacherBookings().then((r) => {
-      if (live) setState(r.ok ? { kind: "ready", upcoming: r.upcoming, past: r.past, cancelled: r.cancelled } : { kind: "failed", code: r.code, error: r.error });
+      if (live) setState(r.ok ? { kind: "ready", upcoming: r.upcoming, past: r.past, cancelled: r.cancelled, packages: r.packages } : { kind: "failed", code: r.code, error: r.error });
     });
     return () => {
       live = false;
@@ -121,7 +139,9 @@ export default function BookingsTab({ zone, now, pageOn }: { zone: string; now: 
   }, [asked]);
   const done = (b: BookingView) => {
     setCancelling(null);
-    setState((s) => s.kind === "ready" ? { kind: "ready", upcoming: s.upcoming.filter((x) => x.id !== b.id), past: s.past, cancelled: [b, ...s.cancelled].sort((x, y) => Date.parse(y.start) - Date.parse(x.start)) } : s);
+    // a lesson of a package goes back to it and renumbers the others: load the list again
+    if (b.package) return setAsked((n) => n + 1);
+    setState((s) => s.kind === "ready" ? { ...s, upcoming: s.upcoming.filter((x) => x.id !== b.id), cancelled: [b, ...s.cancelled].sort((x, y) => Date.parse(y.start) - Date.parse(x.start)) } : s);
   };
   return (
     <>
