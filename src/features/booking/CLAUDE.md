@@ -10,3 +10,7 @@
 - **Page and offer input is cleaned, never trimmed to fit.** `cleanPage` and `cleanOffer` return null on any bad field; chips are trimmed and de-duplicated first.
 - **A lesson is inserted only through `insertBooking`.** It holds a per-teacher lock and checks overlap in the same transaction; never write a `bookings` row any other way, and never check free time in one call and insert in another.
 - **A sale is a record.** Purchases and bookings copy names and emails, ids go to null when an account is deleted, and `offer_id` has no foreign key. A held row blocks only while `hold_until` is in the future.
+- **`photoUrl` is the server's, never the request's.** The photo route stores the file and `setPhoto` saves `photoPath(...)`; `savePage` keeps the stored value whatever the body says and only lets `null` clear it. The store is private: the photo is served by `GET /api/booking/photo/<teacherId>`, only for a page that is on (the teacher always sees their own).
+- **An offer or page change never leaves a page on with nothing to book.** Removing or switching off the last enabled offer turns the page off (`offIfNothingToBook`); `savePage` with `enabled` runs `canEnable` first.
+- **Who may use Pay here is checked in `saveOffer`**, with `canTakePayment(teacher, env)`; `cleanOffer` accepts `pay: "here"` for anyone.
+- **An AI change keeps the old hours for one undo.** `saveAvailability` by `{ ai }` stores the old config in `prevAvailability` with the line; a save by the teacher clears both; `undoAiChange` puts the old config back exactly.

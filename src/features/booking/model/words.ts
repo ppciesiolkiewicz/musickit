@@ -63,3 +63,25 @@ export const PROMPT = {
   ],
   rangeNote: "For a weekly change over several weeks, send one add_hours for each date.",
 } as const;
+
+/** The `error` line of each `{ error, code }` body the teacher's set-up routes send, shown to the teacher as it is. The sign-in ones (logged-out, account-changed) are the students feature's. */
+export const SETUP_WORDS = {
+  "not-teacher": "Only a teacher's account can have a booking page. Choose a Teacher plan first.",
+  handle: "Choose a page address of 3 to 30 letters, numbers or hyphens, with no hyphen at either end. Words like admin and login are kept for the app.",
+  "handle-taken": "Another teacher already has that page address. Choose a different one.",
+  page: "Check your page details. The bio can be up to 600 characters, and each list can have up to 8 items of up to 24 characters.",
+  offer: "Check the offer. It needs a name, a length in quarter hours from 15 to 180 minutes, and a price from $0 to $2,000. A package has 2 to 50 lessons and can't be bought only once.",
+  "offers-full": "You can have up to 10 offers. Delete one to add another.",
+  "pay-here-closed": "Taking payment through attunr isn't open for your account yet. Set the offer to be paid to you directly.",
+  "cannot-enable": "To switch your page on, it needs a page address, at least one offer that is on, and some hours to teach.",
+  availability: "Check your hours. Times are on quarter hours, and each start comes before its end.",
+  "nothing-to-undo": "There is no change from your AI agent to undo.",
+  "not-found": "That offer isn't on your page.",
+  "no-page": "Save your page first, then add your hours or a photo.",
+  "photo-type": "Choose a JPEG photo.",
+  "photo-big": "That photo is over 300 KB. Choose a smaller one.",
+  "photo-off": "Photos can't be saved on this site yet.",
+  "bad-request": "attunr couldn't read that request. Reload the page and try again.",
+  forbidden: "That request didn't come from this site. Reload the page and try again.",
+  failed: "attunr couldn't do that. Try again in a moment.",
+} as const;

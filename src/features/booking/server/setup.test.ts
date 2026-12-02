@@ -1,0 +1,178 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import type { Account } from "@/features/account/model";
+import { authDeps } from "@/features/account/server/auth";
+import { memoryRepo } from "@/features/account/server/repo.memory";
+import { cleanAvailability, defaultAvailability, type Availability } from "../model/availability";
+import { photoPath } from "../model/page";
+import { memoryBookingRepo } from "./repo.memory";
+import type { BookingRow } from "./repo";
+import { getSetup, removeOffer, saveAvailability, saveOffer, savePage, setPhoto, undoAiChange, type BookingDeps } from "./setup";
+
+const NOW = new Date("2026-12-02T00:00:00.000Z");
+const account = (id: string, role: Account["role"], email = `${id}@example.com`): Account => ({ id, name: id, email, role, permissions: [], createdAt: NOW.toISOString(), needsSetup: false, emailUpdates: false, taught: false });
+const tess = account("tess", "teacher");
+const sam = account("sam", "student");
+
+function deps(env: Record<string, string> = {}) {
+  let n = 0;
+  const repo = memoryBookingRepo();
+  const d: BookingDeps = { auth: { ...authDeps(memoryRepo([]).repo), now: () => NOW }, repo, env, newId: () => `id${++n}` };
+  return d;
+}
+
+const PAGE = { handle: "tess-guitar", enabled: false, audience: "anyone", photoUrl: null, bio: "Hello", styles: ["Blues"], levels: ["Beginner"], tags: [], zone: "Australia/Sydney" };
+const OFFER = { kind: "lesson", name: "One lesson", description: "", minutes: 30, lessons: 1, priceCents: 5000, pay: "teacher", once: false, enabled: true };
+const HOURS: Availability = { ...defaultAvailability("Australia/Sydney"), weekly: { ...defaultAvailability("x").weekly, wed: [{ from: "15:00", to: "19:00" }] } };
+
+test("a student's account is not-teacher in every rule", async () => {
+  const d = deps();
+  assert.deepEqual(await savePage(d, sam, PAGE), { ok: false, error: "not-teacher" });
+  assert.deepEqual(await saveOffer(d, sam, null, OFFER), { ok: false, error: "not-teacher" });
+  assert.deepEqual(await removeOffer(d, sam, "x"), { ok: false, error: "not-teacher" });
+  assert.deepEqual(await saveAvailability(d, sam, HOURS, "teacher", NOW), { ok: false, error: "not-teacher" });
+  assert.deepEqual(await undoAiChange(d, sam, NOW), { ok: false, error: "not-teacher" });
+});
+
+test("getSetup on a first visit: no page, the default hours, no change to undo", async () => {
+  const s = await getSetup(deps(), tess, NOW);
+  assert.equal(s.page, null);
+  assert.deepEqual(s.offers, []);
+  assert.equal(s.availability.zone, defaultAvailability(s.availability.zone).zone);
+  assert.deepEqual(s.availability, defaultAvailability(s.availability.zone));
+  assert.equal(s.canTakePayment, false);
+  assert.equal(s.aiChange, null);
+  assert.equal(s.outside, 0);
+});
+
+test("savePage: bad fields, a taken handle, and the zone on the first save", async () => {
+  const d = deps();
+  assert.deepEqual(await savePage(d, tess, { ...PAGE, handle: "admin" }), { ok: false, error: "handle" });
+  assert.deepEqual(await savePage(d, tess, { ...PAGE, bio: "x".repeat(601) }), { ok: false, error: "page" });
+  const r = await savePage(d, tess, PAGE);
+  assert.ok(r.ok);
+  assert.equal(r.setup.page?.handle, "tess-guitar");
+  assert.equal(r.setup.availability.zone, "Australia/Sydney");
+  assert.deepEqual(await savePage(d, account("bo", "teacher"), PAGE), { ok: false, error: "handle-taken" });
+});
+
+test("savePage with enabled and no offers is cannot-enable; with an offer and hours it switches on", async () => {
+  const d = deps();
+  assert.deepEqual(await savePage(d, tess, { ...PAGE, enabled: true }), { ok: false, error: "cannot-enable" });
+  assert.equal(await d.repo.pageOf("tess"), null, "nothing was saved");
+  assert.ok((await savePage(d, tess, PAGE)).ok);
+  assert.ok((await saveOffer(d, tess, null, OFFER)).ok);
+  assert.deepEqual(await savePage(d, tess, { ...PAGE, enabled: true }), { ok: false, error: "cannot-enable" }, "no hours yet");
+  assert.ok((await saveAvailability(d, tess, HOURS, "teacher", NOW)).ok);
+  const on = await savePage(d, tess, { ...PAGE, enabled: true });
+  assert.ok(on.ok && on.setup.page?.enabled);
+});
+
+test("savePage never takes a photo address from the request: it keeps the stored one and only clears to null", async () => {
+  const d = deps();
+  assert.ok((await savePage(d, tess, { ...PAGE, photoUrl: "https://evil.example.com/x.jpg" })).ok);
+  assert.equal((await d.repo.pageOf("tess"))?.photoUrl, null, "a first save cannot set one");
+  assert.ok((await setPhoto(d, tess, photoPath("tess", 1))).ok);
+  const kept = await savePage(d, tess, { ...PAGE, photoUrl: "https://evil.example.com/x.jpg" });
+  assert.ok(kept.ok);
+  assert.equal(kept.setup.page?.photoUrl, "/api/booking/photo/tess?v=1");
+  const kept2 = await savePage(d, tess, { ...PAGE, photoUrl: undefined });
+  assert.ok(kept2.ok && kept2.setup.page?.photoUrl === "/api/booking/photo/tess?v=1");
+  const cleared = await savePage(d, tess, { ...PAGE, photoUrl: null });
+  assert.ok(cleared.ok && cleared.setup.page?.photoUrl === null);
+});
+
+test("setPhoto needs a page", async () => {
+  assert.deepEqual(await setPhoto(deps(), tess, photoPath("tess", 1)), { ok: false, error: "no-page" });
+});
+
+test("saveOffer: pay here is closed outside BOOKING_PAY_HERE_NAMES and open inside it", async () => {
+  const closed = deps({ STRIPE_ENABLED: "true", BOOKING_PAY_HERE_NAMES: "someone" });
+  assert.deepEqual(await saveOffer(closed, tess, null, { ...OFFER, pay: "here" }), { ok: false, error: "pay-here-closed" });
+  const open = deps({ STRIPE_ENABLED: "true", BOOKING_PAY_HERE_NAMES: "tess" });
+  const r = await saveOffer(open, tess, null, { ...OFFER, pay: "here" });
+  assert.ok(r.ok);
+  assert.equal(r.setup.canTakePayment, true);
+  assert.equal(r.setup.offers[0].pay, "here");
+  assert.deepEqual(await saveOffer(deps({ BOOKING_PAY_HERE_NAMES: "tess" }), tess, null, { ...OFFER, pay: "here" }), { ok: false, error: "pay-here-closed" }, "Stripe off");
+});
+
+test("saveOffer: a bad offer, the 11th offer, an edit, and an id that is not the teacher's", async () => {
+  const d = deps();
+  assert.deepEqual(await saveOffer(d, tess, null, { ...OFFER, minutes: 7 }), { ok: false, error: "offer" });
+  for (let i = 0; i < 10; i++) assert.ok((await saveOffer(d, tess, null, { ...OFFER, name: `Offer ${i}` })).ok);
+  assert.deepEqual(await saveOffer(d, tess, null, OFFER), { ok: false, error: "offers-full" });
+  const list = (await getSetup(d, tess, NOW)).offers;
+  assert.deepEqual(list.map((o) => o.sort), [...list.map((o) => o.sort)].sort((a, b) => a - b));
+  assert.equal(new Set(list.map((o) => o.sort)).size, 10);
+  const edit = await saveOffer(d, tess, list[0].id, { ...OFFER, name: "Renamed" });
+  assert.ok(edit.ok);
+  assert.equal(edit.setup.offers.find((o) => o.id === list[0].id)?.name, "Renamed");
+  assert.equal(edit.setup.offers.length, 10, "an edit is not a new offer");
+  assert.deepEqual(await saveOffer(d, account("bo", "teacher"), list[0].id, OFFER), { ok: false, error: "not-found" });
+  assert.deepEqual(await removeOffer(d, account("bo", "teacher"), list[0].id), { ok: false, error: "not-found" });
+});
+
+test("removing or switching off the last enabled offer turns the page off", async () => {
+  const d = deps();
+  assert.ok((await savePage(d, tess, PAGE)).ok);
+  assert.ok((await saveAvailability(d, tess, HOURS, "teacher", NOW)).ok);
+  const a = await saveOffer(d, tess, null, OFFER);
+  const b = await saveOffer(d, tess, null, { ...OFFER, name: "Second" });
+  assert.ok(a.ok && b.ok);
+  const [first, second] = b.setup.offers;
+  assert.ok((await savePage(d, tess, { ...PAGE, enabled: true })).ok);
+  const one = await removeOffer(d, tess, first.id);
+  assert.ok(one.ok && one.setup.page?.enabled === true, "another offer is still on");
+  const off = await saveOffer(d, tess, second.id, { ...OFFER, enabled: false });
+  assert.ok(off.ok && off.setup.page?.enabled === false);
+  assert.ok((await saveOffer(d, tess, second.id, OFFER)).ok);
+  assert.ok((await savePage(d, tess, { ...PAGE, enabled: true })).ok);
+  const gone = await removeOffer(d, tess, second.id);
+  assert.ok(gone.ok);
+  assert.equal(gone.setup.offers.length, 0);
+  assert.equal(gone.setup.page?.enabled, false);
+});
+
+test("saveAvailability: a bad config; by AI keeps the old one, undo restores it exactly, a second undo has nothing", async () => {
+  const d = deps();
+  assert.deepEqual(await saveAvailability(d, tess, HOURS, "teacher", NOW), { ok: false, error: "no-page" });
+  assert.ok((await savePage(d, tess, PAGE)).ok);
+  assert.deepEqual(await saveAvailability(d, tess, { ...HOURS, step: 7 }, "teacher", NOW), { ok: false, error: "availability" });
+  assert.ok((await saveAvailability(d, tess, HOURS, "teacher", NOW)).ok);
+  const before = cleanAvailability(HOURS);
+  const next = { ...HOURS, notice: 24 };
+  const ai = await saveAvailability(d, tess, next, { ai: "Notice 24 hours" }, NOW);
+  assert.ok(ai.ok);
+  assert.equal(ai.setup.availability.notice, 24);
+  assert.deepEqual(ai.setup.aiChange, { line: "Notice 24 hours", at: NOW.toISOString() });
+  const undone = await undoAiChange(d, tess, NOW);
+  assert.ok(undone.ok);
+  assert.deepEqual(undone.setup.availability, before);
+  assert.equal(undone.setup.aiChange, null);
+  assert.deepEqual(await undoAiChange(d, tess, NOW), { ok: false, error: "nothing-to-undo" });
+  const again = await saveAvailability(d, tess, next, { ai: "Notice 24 hours" }, NOW);
+  assert.ok(again.ok);
+  const byTeacher = await saveAvailability(d, tess, { ...HOURS, notice: 6 }, "teacher", NOW);
+  assert.ok(byTeacher.ok);
+  assert.equal(byTeacher.setup.aiChange, null, "the teacher's own save clears the undo");
+  assert.deepEqual(await undoAiChange(d, tess, NOW), { ok: false, error: "nothing-to-undo" });
+});
+
+test("getSetup counts upcoming booked lessons outside the hours", async () => {
+  const d = deps();
+  assert.ok((await savePage(d, tess, PAGE)).ok);
+  assert.ok((await saveAvailability(d, tess, HOURS, "teacher", NOW)).ok);
+  // Wed 2026-12-09 in Sydney (UTC+11): 16:00 local is inside 15:00-19:00; 20:00 local is outside; Thu is outside.
+  const row = (id: string, startsAt: string, minutes: number, state: BookingRow["state"] = "booked"): BookingRow => ({
+    id, teacherId: "tess", studentId: "sam", teacherName: "tess", teacherEmail: "tess@example.com", studentName: "sam", studentEmail: "sam@example.com",
+    offerId: null, purchaseId: null, name: "Lesson", minutes, priceCents: 0, pay: "teacher", startsAt: new Date(startsAt), endsAt: new Date(new Date(startsAt).getTime() + minutes * 60_000),
+    state, holdUntil: null, note: "", cancelledAt: null, cancelledBy: null, cancelLine: null, createdAt: NOW,
+    stripeSessionId: null, stripePaymentId: null, paidCents: null, currency: null, receiptUrl: null, paidAt: null, refundOwedAt: null, refundedAt: null,
+  });
+  assert.equal((await d.repo.insertBooking(row("in", "2026-12-09T05:00:00Z", 30), 0, NOW)), "ok"); // 16:00 local
+  assert.equal((await d.repo.insertBooking(row("late", "2026-12-09T09:00:00Z", 30), 0, NOW)), "ok"); // 20:00 local
+  assert.equal((await d.repo.insertBooking(row("thu", "2026-12-10T05:00:00Z", 30), 0, NOW)), "ok");
+  assert.equal((await d.repo.insertBooking(row("gone", "2026-12-16T09:00:00Z", 30, "cancelled"), 0, NOW)), "ok");
+  assert.equal((await getSetup(d, tess, NOW)).outside, 2);
+});

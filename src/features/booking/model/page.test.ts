@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { defaultAvailability } from "./availability";
-import { canEnable, canTakePayment, cleanHandle, cleanOffer, cleanPage, suggestHandle } from "./page";
+import { canEnable, canTakePayment, cleanHandle, cleanOffer, cleanPage, photoPath, suggestHandle } from "./page";
 import type { Offer, PageSettings } from "./types";
 
 const page = (over: Record<string, unknown> = {}) => ({ handle: "jo-smith", enabled: true, audience: "anyone", photoUrl: null, bio: " Hi ", styles: ["Blues"], levels: ["Beginner"], tags: [], ...over });
@@ -33,6 +33,15 @@ test("cleanPage", () => {
   assert.equal(cleanPage(page({ audience: "nobody" })), null);
   assert.equal(cleanPage(page({ handle: "admin" })), null);
   assert.equal(cleanPage(null), null);
+});
+
+test("cleanPage: a photo is an https address or this site's photo path, nothing looser", () => {
+  assert.equal(cleanPage(page({ photoUrl: "https://example.com/a.jpg" }))?.photoUrl, "https://example.com/a.jpg");
+  assert.equal(cleanPage(page({ photoUrl: "/api/booking/photo/user-1?v=1700000000000" }))?.photoUrl, "/api/booking/photo/user-1?v=1700000000000");
+  assert.equal(cleanPage(page({ photoUrl: photoPath("user-1", 5) }))?.photoUrl, "/api/booking/photo/user-1?v=5");
+  for (const bad of ["/api/booking/photo/", "/api/booking/photo/a/b?v=1", "/api/booking/photo/a?v=x", "//example.com/api/booking/photo/a", "/other/photo", "http://example.com/a.jpg", "/api/booking/photo/a?v=1&x=2"]) {
+    assert.equal(cleanPage(page({ photoUrl: bad })), null, bad);
+  }
 });
 
 test("cleanOffer", () => {

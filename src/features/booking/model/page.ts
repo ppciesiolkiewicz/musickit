@@ -8,6 +8,10 @@ export const PAGE_LIMITS = { bio: 600, chips: 8, chip: 24, offers: 10, name: 60,
 /** Handles that would read as part of the app. */
 export const RESERVED_HANDLES: readonly string[] = ["admin", "api", "book", "booking", "bookings", "login", "account", "attunr", "support", "help", "new", "mine", "open"];
 
+/** Where a teacher's photo is served from: the private store is read through this site, never by a public address. `v` busts the cache when the photo changes. */
+const PHOTO_PATH = /^\/api\/booking\/photo\/[A-Za-z0-9-]{1,64}\?v=\d{1,16}$/;
+export const photoPath = (teacherId: string, version: number): string => `/api/booking/photo/${teacherId}?v=${version}`;
+
 const HANDLE = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])$/;
 
 /** A handle for the page address, or null: 3 to 30 of a-z, 0-9 and hyphens, none at either end, not reserved. */
@@ -61,7 +65,7 @@ export function cleanPage(raw: unknown): PageSettings | null {
     if (typeof r.photoUrl !== "string") return null;
     const u = r.photoUrl.trim();
     if (u) {
-      if (u.length > 500 || !/^https:\/\//.test(u)) return null;
+      if (u.length > 500 || !(/^https:\/\//.test(u) || PHOTO_PATH.test(u))) return null;
       photoUrl = u;
     }
   }
