@@ -21,6 +21,11 @@ export function drizzleUserDataRepo(db: Db): UserDataRepo {
     async listPlanSummaries() {
       const d = userDocuments.data;
       const len = (key: string) => sql<number>`case when jsonb_typeof(${d}->${key}) = 'array' then jsonb_array_length(${d}->${key}) else 0 end`.mapWith(Number);
+      // how many non-blank strings a path finds (in jsonpath the string "\\S" is the regex \S); lax and silent, so a missing or mistyped key counts as none
+      const found = (path: string) => sql<number>`jsonb_array_length(jsonb_path_query_array(${d}, ${`${path} ? (@ like_regex "\\\\S")`}::jsonpath, '{}'::jsonb, true))`;
+      // the same comments as `planComments` (../planComments.ts)
+      const plans = ["$.current", "$.history[*]", "$.given[*]"];
+      const comments = plans.flatMap((p) => [`${p}.teacher.comment`, `${p}.feedback`, `${p}.review.why`]).map(found);
       return db
         .select({
           userId: userDocuments.userId,
@@ -28,6 +33,7 @@ export function drizzleUserDataRepo(db: Db): UserDataRepo {
           given: len("given"),
           answered: len("answersHistory"),
           answers: sql<unknown>`${d}->'answers'`,
+          comments: sql<number>`${sql.join(comments, sql` + `)}`.mapWith(Number),
         })
         .from(userDocuments)
         .where(eq(userDocuments.kind, "plan"));

@@ -16,6 +16,9 @@ read by `next.config.ts`. Rules: `CLAUDE.md`.
 - `invites/InvitesAdmin.tsx`: teacher invites.
 - `src/app/admin/admin/users/page.tsx`: the users list, a server page over `listUsers` and `listSessionTimes` on `AuthRepo`
   `listPlanSummaries` on `UserDataRepo` and `listAll` on `ReminderRepo`, drawn by `users/UsersTable.tsx`.
+- `src/app/admin/admin/users/[id]/page.tsx`: one account's page, a server page over `userById` on `AuthRepo` and the plan
+  document as stored (`getDoc`), laid out by `users/userPlans.ts` (pure: `userPlans`, `allComments`) and drawn by
+  `users/UserDetail.tsx`. `users/Answers.tsx` draws a questionnaire's answers, here and in the list's fold.
 - `users/PermissionTicks.tsx`: one person's Dev, Content, Admin and Notes boxes on the users list; `users/messages.ts` holds what it says when a save fails.
 - `users/DeleteUser.tsx`: Delete on a users row and its question; `users/deleteLines.ts` turns the count of what goes into its lines.
 - Routes: `src/app/api/admin/messages`, `src/app/api/admin/invites`, `src/app/api/admin/users` (PATCH a person's permissions), `src/app/api/admin/users/[id]` (GET what deleting the account takes, DELETE it).
@@ -28,6 +31,23 @@ boxes the admin can't change: Terms of use (`termsAcceptedAt`), News and offers 
 (`listAll` on `ReminderRepo`, ticked when on). Under each row a fold opens on its last log-in, the consents' dates and
 versions, the reminder's time, zone and last send, then its latest questionnaire answers: areas, minutes a day and how
 many times it answered, then each topic's picked line, voice, keys, styles and notes, in the questionnaire's own words.
+
+The fold's line also counts the comments there are to read ("2 comments": the questionnaire's notes and the comments on
+the plans, `comments` on `PlanSummary`). The name, and "Questionnaires, plans and comments" in the fold, open the
+account's own page.
+
+### One account (`/admin/admin/users/<id>`)
+
+Read-only, for reading what a player and their teacher told us. An id with no account is a 404. Three parts:
+
+- **Comments**: every comment in one list. The player's notes in the questionnaire, then each plan's: the teacher's
+  comment on a week they made (written for our team; the player never sees it), the player's notes on a week
+  (`StoredPlan.feedback`, which no screen writes now), and the why of a whole-plan review. Reviews were dropped on
+  2026-11-18 (the `plan_reviews` table too), so a review shows only for a document not saved since: a save drops it.
+- **Questionnaire**: the latest answers in full, then every earlier finished questionnaire by date. The history keeps
+  the topic lines only (`AnswersEntry`), so styles and notes are those of the latest answers.
+- **Plans**: every plan, newest start first: the player's own, a week from their teacher, a shared plan. Each with how
+  many exercises are rated, its comments, an old review's stars, and under Ratings each rated exercise with its stars.
 
 Log-in times come from `sessions`: the newest `created_at` and `last_seen_at` over all the account's browsers.
 `last_seen_at` moves at most once a day, and logging out deletes the session, so an account logged out everywhere

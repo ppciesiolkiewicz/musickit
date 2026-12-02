@@ -2,6 +2,7 @@ import type { SingerVoice } from "@/features/theory/voiceRange";
 import type { BlockKey } from "@/features/plan/model/blockId";
 import type { DayTime } from "@/features/plan/model/planTime";
 import type { ProgressEntry } from "@/features/progress/log";
+import { planComments } from "../planComments";
 import { dropMovedVideos } from "./curatedVideos";
 import type { BlockSlot, BlockSource, CuratedChoice, DroppedVideo, Provenance, ShareRow, UserDataRepo, VideoRow } from "./repo";
 
@@ -97,7 +98,7 @@ export function memoryUserDataRepo(): UserDataRepo & {
         if (kind !== "plan" || typeof v !== "object" || v === null) continue;
         const r = v as Record<string, unknown>;
         const current = typeof r.current === "object" && r.current !== null ? 1 : 0;
-        out.push({ userId, own: current + len(r.history), given: len(r.given), answered: len(r.answersHistory), answers: structuredClone(r.answers ?? null) });
+        out.push({ userId, own: current + len(r.history), given: len(r.given), answered: len(r.answersHistory), answers: structuredClone(r.answers ?? null), comments: planComments(v).length });
       }
       return out;
     },

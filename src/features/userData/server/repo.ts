@@ -121,7 +121,9 @@ export interface CuratedBlock {
 /**
  * For the admin users list: per user with a plan document, how many plans it holds (the running one and the earlier
  * ones; and apart, the plans a teacher gave), how many times they finished the questionnaire, and their latest answers
- * as stored (parse with `migrateAnswers`). Counted in the database, so the documents themselves are never loaded.
+ * as stored (parse with `migrateAnswers`), and how many comments its plans carry (`planComments` in `../planComments.ts`:
+ * a teacher's on a week, the player's notes on a week, an old review's why). Counted in the database, so the documents
+ * themselves are never loaded.
  */
 export interface PlanSummary {
   userId: string;
@@ -129,6 +131,7 @@ export interface PlanSummary {
   given: number;
   answered: number;
   answers: unknown;
+  comments: number;
 }
 
 /** Everything a player's documents, progress and videos need from storage. `drizzleUserDataRepo` is Postgres, `memoryUserDataRepo` is for tests. */

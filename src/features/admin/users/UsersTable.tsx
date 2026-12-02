@@ -1,15 +1,12 @@
+import Link from "next/link";
 import { ROLE_LABEL } from "@/features/account/model";
+import Answers, { areaLabel } from "./Answers";
 import DeleteUser from "./DeleteUser";
 import PermissionTicks from "./PermissionTicks";
 import type { SessionTimes, UserRow } from "@/features/account/server/repo";
 import { migrateAnswers, type PlanAnswers } from "@/features/plan/intake/answers";
-import { topicsFor } from "@/features/plan/intake/topics";
-import { AREAS } from "@/features/plan/model/concepts";
-import { KEY_LINES } from "@/features/plan/model/keys";
 import type { PlanSummary } from "@/features/userData/server/repo";
 import type { Reminder } from "@/features/reminders/model";
-import { VOICES } from "@/features/theory/singing";
-import { noteName } from "@/features/theory/voiceRange";
 
 /** One account with what the users list shows beside it; `times`, `plan` and `reminder` are null when there is none. */
 export interface UserListRow {
@@ -21,12 +18,16 @@ export interface UserListRow {
 
 const day = (d: Date) => d.toISOString().slice(0, 10);
 const dayTime = (d: Date) => d.toISOString().slice(0, 16).replace("T", " ");
-const areaLabel = (id: string) => AREAS.find((a) => a.id === id)?.label ?? id;
 const times = (n: number) => (n === 1 ? "once" : `${n} times`);
 
-/** The line under a user: the areas, the minutes a day, and how often they finished the questionnaire. */
-function summary(a: PlanAnswers, answered: number): string {
-  return [a.areas.map(areaLabel).join(", "), `${a.minutes} min a day`, `answered ${times(answered)}`].join(" · ");
+/** "1 comment", "3 comments". */
+const commentCount = (n: number) => (n === 1 ? "1 comment" : `${n} comments`);
+
+/** The line under a user: the areas, the minutes a day, how often they finished the questionnaire, and how many comments there are to read. */
+function summary(a: PlanAnswers | null, answered: number, comments: number): string {
+  const said = comments > 0 ? [commentCount(comments)] : [];
+  if (!a) return ["No questionnaire answers yet", ...said].join(" · ");
+  return [a.areas.map(areaLabel).join(", "), `${a.minutes} min a day`, `answered ${times(answered)}`, ...said].join(" · ");
 }
 
 /** A ticked or empty box that shows a consent and can't be changed here; `title` says since when. */
@@ -68,50 +69,11 @@ function Details({ u, t, r }: { u: UserRow; t: SessionTimes | null; r: Reminder 
   );
 }
 
-/** Every answer of the latest questionnaire, by area, in the questionnaire's own words. */
-function Answers({ a }: { a: PlanAnswers }) {
-  const voice = a.voice?.type ? VOICES[a.voice.type].label : null;
-  const range = a.voice?.range ? `${noteName(a.voice.range.low)} to ${noteName(a.voice.range.high)}` : null;
-  const extra: [string, string][] = [];
-  if (voice || range) extra.push(["Voice", [voice, range].filter(Boolean).join(", ")]);
-  if (a.keys !== undefined) extra.push(["Keys", KEY_LINES[a.keys].name]);
-  if (a.styles.trim()) extra.push(["Styles", a.styles.trim()]);
-  if (a.notes.trim()) extra.push(["Notes", a.notes.trim()]);
-  return (
-    <div className="mt-2 grid gap-3 text-xs text-slate-300 sm:grid-cols-2">
-      {a.areas.map((area) => {
-        const picked = topicsFor(area).filter((t) => a.topics[t.id] !== undefined);
-        return (
-          <div key={area}>
-            <p className="mb-1 font-medium text-slate-200">{areaLabel(area)}</p>
-            {picked.length ? (
-              <ul className="space-y-0.5">
-                {picked.map((t) => (
-                  <li key={t.id}><span className="text-slate-400">{t.label}:</span> {t.lines[a.topics[t.id]]}</li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-slate-500">No topics answered.</p>
-            )}
-          </div>
-        );
-      })}
-      {extra.length > 0 && (
-        <ul className="space-y-0.5 sm:col-span-2">
-          {extra.map(([k, v]) => (
-            <li key={k} className="whitespace-pre-wrap break-words"><span className="text-slate-400">{k}:</span> {v}</li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
-}
-
 /**
  * Every account with its consents (terms, news and offers, daily reminder: ticks the admin can't change), when it was
  * last seen, how many plans it holds and its permissions (ticked in place); folded under each row, its last log-in (over
  * all its browsers; nothing once it has logged out everywhere), the consents' dates, the reminder's time and its latest
- * questionnaire answers, and Delete on every row but the viewer's own. `viewerId` is the signed-in admin, whose own Admin box stays ticked; null when the viewer is not an admin (development without a login, or a signed-in person with no admin permission).
+ * questionnaire answers with a link to the account's own page (`UserDetail`: every questionnaire, every plan, every comment), and Delete on every row but the viewer's own. The name links there too; the fold's line counts the comments (the questionnaire's notes and the plans'). `viewerId` is the signed-in admin, whose own Admin box stays ticked; null when the viewer is not an admin (development without a login, or a signed-in person with no admin permission).
  */
 export default function UsersTable({ rows, viewerId }: { rows: UserListRow[]; viewerId: string | null }) {
   return (
@@ -132,10 +94,12 @@ export default function UsersTable({ rows, viewerId }: { rows: UserListRow[]; vi
         </thead>
         {rows.map(({ user: u, times: t, plan, reminder }) => {
           const answers = plan?.answers ? migrateAnswers(plan.answers) : null;
+          const comments = (plan?.comments ?? 0) + (answers?.notes.trim() ? 1 : 0);
+          const page = `/admin/admin/users/${u.id}`;
           return (
             <tbody key={u.id} className="border-b border-slate-800">
               <tr>
-                <td className="pt-2 pr-4 text-slate-100">{u.name}</td>
+                <td className="pt-2 pr-4 text-slate-100"><Link href={page} className="underline decoration-slate-600 underline-offset-2 hover:decoration-slate-300">{u.name}</Link></td>
                 <td className="pt-2 pr-4 text-slate-300">{u.email}</td>
                 <td className="pt-2 pr-4 text-slate-300">{ROLE_LABEL[u.role]}</td>
                 <td className="pt-2 pr-4">
@@ -153,9 +117,10 @@ export default function UsersTable({ rows, viewerId }: { rows: UserListRow[]; vi
               <tr>
                 <td colSpan={9} className="pb-2 pt-1">
                   <details>
-                    <summary className="cursor-pointer text-xs text-slate-400">{answers ? summary(answers, Math.max(1, plan?.answered ?? 0)) : "No questionnaire answers yet"}</summary>
+                    <summary className="cursor-pointer text-xs text-slate-400">{summary(answers, Math.max(1, plan?.answered ?? 0), comments)}</summary>
                     <Details u={u} t={t} r={reminder} />
                     {answers && <Answers a={answers} />}
+                    <p className="mt-2 text-xs"><Link href={page} className="text-sky-300 underline underline-offset-2 hover:text-sky-200">Questionnaires, plans and comments</Link></p>
                   </details>
                 </td>
               </tr>
