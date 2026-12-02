@@ -139,6 +139,45 @@ test("saving the page, a photo or an offer never writes over hours saved meanwhi
   assert.equal(row?.availability.notice, 96, "the switch-off kept the newer hours");
 });
 
+/**
+ * A repo whose first `pageOf` answers "no page" after another writer (an AI agent, or a second tab) has made the page
+ * and saved hours: the first-visit path must not write over them.
+ */
+function pageMadeMeanwhile(d: BookingDeps, hours: Availability): BookingDeps {
+  const repo = { ...d.repo };
+  let first = true;
+  repo.pageOf = async (id) => {
+    if (first) {
+      first = false;
+      await d.repo.createPage({ teacherId: id, handle: "made-meanwhile", enabled: false, audience: "anyone", photoUrl: null, bio: "", styles: [], levels: [], tags: [], availability: hours, prevAvailability: null, aiChange: null, aiChangedAt: null, updatedAt: NOW });
+      return null;
+    }
+    return d.repo.pageOf(id);
+  };
+  return { ...d, repo };
+}
+
+test("a first-visit save that finds the page made meanwhile keeps its hours and takes the update path", async () => {
+  const hours = cleanAvailability({ ...HOURS, notice: 48 })!;
+  const d = deps();
+  const r = await savePage(pageMadeMeanwhile(d, hours), tess, PAGE);
+  assert.ok(r.ok);
+  assert.equal(r.setup.page?.handle, "tess-guitar", "the page's own fields are the save's");
+  assert.equal(r.setup.page?.bio, "Hello");
+  assert.deepEqual(r.setup.availability, hours, "savePage kept the hours saved meanwhile");
+  const p = deps();
+  const photo = await setPhoto(pageMadeMeanwhile(p, hours), tess, photoPath("tess", 3), "UTC");
+  assert.ok(photo.ok);
+  assert.equal(photo.setup.page?.photoUrl, "/api/booking/photo/tess?v=3");
+  assert.deepEqual(photo.setup.availability, hours, "setPhoto kept the hours saved meanwhile");
+  const a = deps();
+  const next = cleanAvailability({ ...HOURS, notice: 6 })!;
+  const av = await saveAvailability(pageMadeMeanwhile(a, hours), tess, next, "teacher", NOW);
+  assert.ok(av.ok);
+  assert.deepEqual(av.setup.availability, next, "the hours save itself is written on the page made meanwhile");
+  assert.equal(av.setup.page?.handle, "made-meanwhile");
+});
+
 test("orderOffers puts the teacher's offers in the order given; another list is offer-order", async () => {
   const d = deps();
   for (const name of ["A", "B", "C"]) assert.ok((await saveOffer(d, tess, null, { ...OFFER, name })).ok);

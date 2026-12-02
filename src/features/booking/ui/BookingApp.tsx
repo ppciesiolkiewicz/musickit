@@ -13,7 +13,8 @@ import { localDate, type Availability } from "../model/availability";
 import { suggestHandle } from "../model/page";
 import type { Offer, TeacherSetup } from "../model/types";
 import { PAGE_WORDS as W } from "../model/words";
-import { AvailabilityEditorView, primary, sameAvailability } from "./AvailabilityEditor";
+import { AvailabilityEditorView, primary } from "./AvailabilityEditor";
+import { hoursBaseline, unsaved } from "./drafts";
 import { DeleteOffer, OfferModal, OffersView } from "./OfferEditor";
 import { PageSettingsView, draftOf, emptyDraft, sameDraft, squarePhoto, type PageDraft } from "./PageSettings";
 
@@ -109,6 +110,8 @@ export default function BookingApp() {
   const [now, setNow] = useState(() => new Date());
   /** A first visit's draft as it opened, so an untouched one doesn't ask before leaving. */
   const [firstDraft, setFirstDraft] = useState<PageDraft | null>(null);
+  /** A first visit's hours as they opened (the default hours in this device's zone), so they don't count as an edit. */
+  const [firstAv, setFirstAv] = useState<Availability | null>(null);
 
   const [pageSave, setPageSave] = useState<{ busy: boolean; error: string | null }>({ busy: false, error: null });
   const [avSave, setAvSave] = useState<{ busy: boolean; error: string | null }>({ busy: false, error: null });
@@ -138,7 +141,9 @@ export default function BookingApp() {
         setPageDraft(first);
       }
       // a first visit's hours are in this device's zone until the first save
-      setAvDraft(setup.page || !device ? setup.availability : { ...setup.availability, zone: device });
+      const hours = setup.page || !device ? setup.availability : { ...setup.availability, zone: device };
+      setAvDraft(hours);
+      setFirstAv(setup.page ? null : hours);
       setTab((t) => t ?? (setup.page ? "bookings" : "page"));
     });
     return () => {
@@ -148,9 +153,8 @@ export default function BookingApp() {
 
   const setup = state.kind === "ready" ? state.setup : null;
   const page = setup?.page ?? null;
-  const pageDirty = !!setup && (!page || !sameDraft(pageDraft, draftOf(page)));
-  const avDirty = !!setup && !!avDraft && !sameAvailability(avDraft, setup.availability);
-  const dirty = (pageDirty && !!page) || avDirty || (!page && !!firstDraft && !sameDraft(pageDraft, firstDraft));
+  const hoursBase = setup ? hoursBaseline({ hasPage: !!page, savedAv: setup.availability, firstAv }) : null;
+  const dirty = !!setup && !!avDraft && unsaved({ page, pageDraft, firstPageDraft: firstDraft, avDraft, savedAv: setup.availability, firstAv }).any;
 
   /** Takes the set-up a save answered; a page made by this save (hours or a photo first) takes the untouched first draft's place. */
   const take = useCallback((next: TeacherSetup) => {
@@ -274,8 +278,8 @@ export default function BookingApp() {
     tab === "bookings" ? (
       <p className="text-sm text-slate-400">{page?.enabled ? W.noBookings : W.noBookingsOff}</p>
     ) : tab === "availability" ? (
-      <AvailabilityEditorView draft={avDraft} saved={setup.availability} outside={setup.outside} onChange={(av) => { setAvDraft(av); setAvSave((s) => ({ ...s, error: null })); }}
-        onSave={() => void saveHours()} onDiscard={() => setAvDraft(setup.availability)} busy={avSave.busy} error={avSave.error} deviceZone={zone} lengths={setup.offers.map((o) => o.minutes)} now={now} />
+      <AvailabilityEditorView draft={avDraft} saved={hoursBase ?? setup.availability} outside={setup.outside} onChange={(av) => { setAvDraft(av); setAvSave((s) => ({ ...s, error: null })); }}
+        onSave={() => void saveHours()} onDiscard={() => setAvDraft(hoursBase ?? setup.availability)} busy={avSave.busy} error={avSave.error} deviceZone={zone} lengths={setup.offers.map((o) => o.minutes)} now={now} />
     ) : (
       <PageSettingsView page={page} draft={pageDraft} offers={setup.offers} availability={setup.availability} today={today} origin={origin}
         onChange={(d) => { setPageDraft(d); setPageSave((s) => ({ ...s, error: null })); }} onSave={() => void savePage()} onDiscard={() => page && setPageDraft(draftOf(page))} busy={pageSave.busy} error={pageSave.error}

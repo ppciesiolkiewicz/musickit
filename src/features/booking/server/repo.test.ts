@@ -111,13 +111,18 @@ test("usedLessons counts a purchase's booked and live-held bookings", async () =
   assert.equal(await repo.usedLessons(p.id, NOW), 1);
 });
 
-test("savePage with another teacher's handle is handle-taken; the same teacher can save again", async () => {
+test("createPage: another teacher's handle is handle-taken; a teacher who has a page gets exists and nothing is written", async () => {
   const repo = memoryBookingRepo();
-  assert.equal(await repo.savePage(page("t1", "ann")), "ok");
-  assert.equal(await repo.savePage(page("t2", "ann")), "handle-taken");
-  assert.equal(await repo.savePage({ ...page("t1", "ann"), bio: "Hi" }), "ok");
-  assert.equal((await repo.pageByHandle("ann"))?.bio, "Hi");
+  assert.equal(await repo.createPage(page("t1", "ann")), "ok");
+  assert.equal(await repo.createPage(page("t2", "ann")), "handle-taken");
   assert.equal((await repo.pageOf("t2")), null);
+  const hours = { ...defaultAvailability("Australia/Sydney"), notice: 48 };
+  assert.equal(await repo.updateAvailability("t1", { availability: hours, prevAvailability: null, aiChange: null, aiChangedAt: null, updatedAt: NOW }), true);
+  assert.equal(await repo.createPage({ ...page("t1", "ann-2"), bio: "Hi" }), "exists");
+  const row = await repo.pageOf("t1");
+  assert.equal(row?.handle, "ann");
+  assert.equal(row?.bio, "");
+  assert.deepEqual(row?.availability, hours, "the hours saved meanwhile stay");
 });
 
 test("offers, updates and paid rows", async () => {
@@ -151,8 +156,8 @@ test("updatePageSettings and updateAvailability write only their own columns", a
   const settings = { handle: "ann", enabled: true, audience: "students" as const, photoUrl: null, bio: "Hi", styles: ["Jazz"], levels: [], tags: [], updatedAt: NOW };
   assert.equal(await repo.updatePageSettings("t1", settings), "missing");
   assert.equal(await repo.updateAvailability("t1", { availability: defaultAvailability("UTC"), prevAvailability: null, aiChange: null, aiChangedAt: null, updatedAt: NOW }), false);
-  assert.equal(await repo.savePage(page("t1", "ann")), "ok");
-  assert.equal(await repo.savePage(page("t2", "bea")), "ok");
+  assert.equal(await repo.createPage(page("t1", "ann")), "ok");
+  assert.equal(await repo.createPage(page("t2", "bea")), "ok");
   const hours = { ...defaultAvailability("Australia/Sydney"), notice: 48 };
   assert.equal(await repo.updateAvailability("t1", { availability: hours, prevAvailability: defaultAvailability("UTC"), aiChange: "Notice 48 hours", aiChangedAt: NOW, updatedAt: NOW }), true);
   assert.equal(await repo.updatePageSettings("t1", settings), "ok");

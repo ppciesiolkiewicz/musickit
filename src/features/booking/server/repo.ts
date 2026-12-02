@@ -104,8 +104,11 @@ export type PageHoursRow = Pick<PageRow, "availability" | "prevAvailability" | "
 export interface BookingRepo {
   pageOf(teacherId: string): Promise<PageRow | null>;
   pageByHandle(handle: string): Promise<PageRow | null>;
-  /** "handle-taken" when another teacher has the handle. */
-  savePage(row: PageRow): Promise<"ok" | "handle-taken">;
+  /**
+   * Makes a teacher's page, and never writes over one: "exists" when the teacher already has a page (nothing is
+   * written; re-read it and update it), "handle-taken" when another teacher has the handle.
+   */
+  createPage(row: PageRow): Promise<"ok" | "exists" | "handle-taken">;
   /**
    * Only the page's own fields of an existing page, never its hours, so a settings save cannot write over hours an AI
    * agent saved meanwhile. "missing" when the teacher has no page.

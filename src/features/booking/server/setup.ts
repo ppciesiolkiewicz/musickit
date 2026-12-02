@@ -77,6 +77,12 @@ const HANDLE_TRIES = 50;
 async function pageOrNew(d: BookingDeps, teacher: Account, zone: string | undefined): Promise<PageRow> {
   const existing = await d.repo.pageOf(teacher.id);
   if (existing) return existing;
+  // made meanwhile (an AI agent's save, another tab): `createPage` writes nothing then, so take the page as it is now
+  const meanwhile = async () => {
+    const now = await d.repo.pageOf(teacher.id);
+    if (!now) throw new Error("createPage answered exists but there is no page");
+    return now;
+  };
   const base = suggestHandle(teacher.name);
   const now = d.auth.now();
   for (let i = 1; i <= HANDLE_TRIES; i++) {
@@ -87,7 +93,9 @@ async function pageOrNew(d: BookingDeps, teacher: Account, zone: string | undefi
       teacherId: teacher.id, handle, enabled: false, audience: "anyone", photoUrl: null, bio: "", styles: [], levels: [], tags: [],
       availability: defaultAvailability(validZone(zone) ? zone : FALLBACK_ZONE), prevAvailability: null, aiChange: null, aiChangedAt: null, updatedAt: now,
     };
-    if ((await d.repo.savePage(row)) === "ok") return row;
+    const made = await d.repo.createPage(row);
+    if (made === "ok") return row;
+    if (made === "exists") return meanwhile();
   }
   throw new Error("no free handle for a new booking page");
 }
@@ -100,20 +108,28 @@ export async function savePage(d: BookingDeps, teacher: Account, raw: unknown): 
   if (!can(teacher, "students")) return refused("not-teacher");
   const body = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
   if (!cleanHandle(body.handle)) return refused("handle");
-  const existing = await d.repo.pageOf(teacher.id);
+  const first = await saveSettings(d, teacher, body, await d.repo.pageOf(teacher.id));
+  // the page was made meanwhile (an AI agent's hours, another tab): nothing was written, so save again as an update
+  const saved = first === "exists" ? await saveSettings(d, teacher, body, await d.repo.pageOf(teacher.id)) : first;
+  if (saved === "exists") throw new Error("createPage answered exists twice");
+  if (saved !== "ok") return refused(saved);
+  return done(d, teacher);
+}
+
+/** One try of `savePage` against the page as read: an update of an existing page's own fields, or a new page. */
+async function saveSettings(d: BookingDeps, teacher: Account, body: Record<string, unknown>, existing: PageRow | null): Promise<"ok" | "exists" | "page" | "cannot-enable" | "handle-taken"> {
   const photoUrl = body.photoUrl === null ? null : existing?.photoUrl ?? null;
   const page = cleanPage({ ...body, photoUrl });
-  if (!page) return refused("page");
+  if (!page) return "page";
   const now = d.auth.now();
   const zone = validZone(body.zone) ? body.zone : undefined;
   const availability = existing?.availability ?? defaultAvailability(zone ?? FALLBACK_ZONE);
-  if (page.enabled && !canEnable(page, (await d.repo.offersOf(teacher.id)).map(toOffer), availability, localDate(now, availability.zone))) return refused("cannot-enable");
+  if (page.enabled && !canEnable(page, (await d.repo.offersOf(teacher.id)).map(toOffer), availability, localDate(now, availability.zone))) return "cannot-enable";
   // an existing page gets only its own fields written, so hours an AI agent saved meanwhile stay
-  const saved = existing
-    ? await d.repo.updatePageSettings(teacher.id, { ...page, updatedAt: now })
-    : await d.repo.savePage({ ...page, teacherId: teacher.id, availability, prevAvailability: null, aiChange: null, aiChangedAt: null, updatedAt: now });
-  if (saved === "handle-taken") return refused("handle-taken");
-  return done(d, teacher);
+  if (!existing) return d.repo.createPage({ ...page, teacherId: teacher.id, availability, prevAvailability: null, aiChange: null, aiChangedAt: null, updatedAt: now });
+  const saved = await d.repo.updatePageSettings(teacher.id, { ...page, updatedAt: now });
+  if (saved === "missing") throw new Error("the page went while it was saved");
+  return saved;
 }
 
 /**

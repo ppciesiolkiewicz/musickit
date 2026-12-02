@@ -79,7 +79,7 @@ test("GET is the first-visit set-up; PUT saves the page; errors carry their stat
 
 test("a taken handle is 409 handle-taken", async () => {
   const { h, teacher } = await setup();
-  await h.repo.savePage({ teacherId: "other", handle: "tess-guitar", enabled: false, audience: "anyone", photoUrl: null, bio: "", styles: [], levels: [], tags: [], availability: defaultAvailability("UTC"), prevAvailability: null, aiChange: null, aiChangedAt: null, updatedAt: T0 });
+  await h.repo.createPage({ teacherId: "other", handle: "tess-guitar", enabled: false, audience: "anyone", photoUrl: null, bio: "", styles: [], levels: [], tags: [], availability: defaultAvailability("UTC"), prevAvailability: null, aiChange: null, aiChangedAt: null, updatedAt: T0 });
   const res = await pagePutRoute(h, call("/api/booking/page", "PUT", teacher.cookie, PAGE));
   assert.equal(res.status, 409);
   assert.equal((await read(res)).code, "handle-taken");
@@ -171,7 +171,7 @@ test("photo: type, size, magic bytes, then the stored path; GET serves it only f
   assert.equal((await photoGetRoute(h, call(`/api/booking/photo/${teacher.id}`, "GET", null), teacher.id)).status, 404);
   assert.equal((await photoGetRoute(h, call(`/api/booking/photo/${teacher.id}`, "GET", teacher.cookie), teacher.id)).status, 200);
   const row = (await h.repo.pageOf(teacher.id))!;
-  await h.repo.savePage({ ...row, enabled: true });
+  await h.repo.updatePageSettings(row.teacherId, { ...row, enabled: true });
   const pub = await photoGetRoute(h, call(`/api/booking/photo/${teacher.id}`, "GET", null), teacher.id);
   assert.equal(pub.status, 200);
   assert.equal(pub.headers.get("content-type"), "image/jpeg");

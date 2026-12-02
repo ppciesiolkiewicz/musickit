@@ -24,14 +24,15 @@ export function drizzleBookingRepo(db: Db): BookingRepo {
       const [r] = await db.select().from(bookingPages).where(eq(bookingPages.handle, handle)).limit(1);
       return r ? page(r) : null;
     },
-    async savePage(row) {
-      // the unique index on handle decides, so two teachers saving the same handle at once give one "ok"
-      const rows = await db.insert(bookingPages).values(row).onConflictDoUpdate({ target: bookingPages.teacherId, set: { ...row } })
+    async createPage(row) {
+      // a page already there is left as it is (its hours may be newer than this row); the unique index on handle decides
+      // between two teachers, so two saving the same handle at once give one "ok"
+      const rows = await db.insert(bookingPages).values(row).onConflictDoNothing({ target: bookingPages.teacherId })
         .returning({ id: bookingPages.teacherId }).catch((e: unknown) => {
           if (isUniqueViolation(e)) return null;
           throw e;
         });
-      return rows ? "ok" : "handle-taken";
+      return rows === null ? "handle-taken" : rows.length > 0 ? "ok" : "exists";
     },
     async updatePageSettings(teacherId, f) {
       const set = { handle: f.handle, enabled: f.enabled, audience: f.audience, photoUrl: f.photoUrl, bio: f.bio, styles: f.styles, levels: f.levels, tags: f.tags, updatedAt: f.updatedAt };

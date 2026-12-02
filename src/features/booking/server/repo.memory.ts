@@ -22,8 +22,9 @@ export function memoryBookingRepo(): BookingRepo {
       for (const p of pages.values()) if (p.handle === handle) return copyPage(p);
       return null;
     },
-    async savePage(row) {
-      for (const p of pages.values()) if (p.handle === row.handle && p.teacherId !== row.teacherId) return "handle-taken";
+    async createPage(row) {
+      if (pages.has(row.teacherId)) return "exists";
+      for (const p of pages.values()) if (p.handle === row.handle) return "handle-taken";
       pages.set(row.teacherId, copyPage(row));
       return "ok";
     },
