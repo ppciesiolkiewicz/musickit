@@ -6,3 +6,5 @@
 - **All strings a person reads live in `model/words.ts`.**
 - **An AI change is all or nothing.** `parseChange` returns every op or one reason, and `applyChange` returns the new availability or null. The server never calls an AI: the teacher's own agent reads the prompt and sends the change.
 - **A change is read back before it is saved.** `describeChange` writes the line the teacher confirms.
+- **Who may use Pay here comes from the environment.** `canTakePayment` reads `BOOKING_PAY_HERE_NAMES`; no name or address is written in code.
+- **Page and offer input is cleaned, never trimmed to fit.** `cleanPage` and `cleanOffer` return null on any bad field; chips are trimmed and de-duplicated first.

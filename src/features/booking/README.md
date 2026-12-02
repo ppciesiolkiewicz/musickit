@@ -11,5 +11,7 @@ picks a free start from the slots worked out from that and the lessons already b
 - `model/slots.ts`: free slots, pure. `slotsFor` (ascending UTC starts for a lesson length, given the lessons already booked and `now`; honours `notice`, `horizon`, `step` and `gap`) and `hoursOn` (weekly plus extra hours for a date, none in an off span).
 - `model/changes.ts`: the change an AI agent sends, pure. `AvailabilityOp` (five ops), `MAX_OPS`, `parseChange` (a body or JSON string, with or without a Markdown code fence; a reason in plain words and no partial result on any fault), `applyChange` (null when the result fails `cleanAvailability`) and `describeChange` (one line per op for the teacher to read back).
 - `model/prompt.ts`: `buildPrompt`, the text a teacher copies for their AI agent (the ask, today, the zone, the link, the current availability, the steps in order and the op formats).
+- `model/types.ts`: the shapes sent over HTTP and shared by client and server (`PageSettings`, `Offer`, `BookingView`, `TeacherSetup`, `PublicPage`).
+- `model/page.ts`: the teacher's page and offers, pure. `PAGE_LIMITS`, `RESERVED_HANDLES`, `cleanHandle`, `suggestHandle`, `cleanPage` and `cleanOffer` (null on any bad field), `canTakePayment` (Stripe on and the email's name part listed in `BOOKING_PAY_HERE_NAMES`) and `canEnable(page, offers, availability, today)`.
 - `model/words.ts`: every string a person or an agent reads here. So far the prompt, the reasons `parseChange` gives and the lines `describeChange` writes.
 - Tests: `model/*.test.ts`.
