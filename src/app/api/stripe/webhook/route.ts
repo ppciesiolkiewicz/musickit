@@ -12,12 +12,12 @@ export const dynamic = "force-dynamic";
  * now, never the copy in the event. Signed with STRIPE_WEBHOOK_SECRET.
  * Events to send: customer.subscription.created, .updated, .deleted, checkout.session.completed, invoice.paid
  * (each paid invoice is kept as an order in `payments`), and for lessons paid through attunr (Pay here)
- * checkout.session.expired and checkout.session.async_payment_succeeded.
+ * checkout.session.expired, checkout.session.async_payment_succeeded and checkout.session.async_payment_failed.
  *
  * A Checkout session with `metadata.kind` "booking" is a lesson: it goes to the booking feature (`bookingStripeEvent`)
  * and nowhere else, before the subscription branches, which never see it.
  */
-const BOOKING_EVENTS = new Set(["checkout.session.completed", "checkout.session.async_payment_succeeded", "checkout.session.expired"]);
+const BOOKING_EVENTS = new Set(["checkout.session.completed", "checkout.session.async_payment_succeeded", "checkout.session.async_payment_failed", "checkout.session.expired"]);
 
 export async function POST(req: Request) {
   const deps = auth();

@@ -37,7 +37,7 @@ const HOUR = 60 * MINUTE;
 /** How long a Pay here booking holds its time while the student pays: Stripe's shortest Checkout life, 30 minutes, and one more. */
 export const HOLD_MINUTES = 31;
 /** Where the sign-in link lands. */
-const BOOKINGS_PATH = "/bookings";
+export const BOOKINGS_PATH = "/bookings";
 
 export type BookError =
   | "not-found" | "off" | "log-in" | "students-only" | "offer" | "slot" | "slot-taken" | "name" | "email" | "own-page"
@@ -223,7 +223,10 @@ async function bookFor(
   const { page, teacher, offer, booker } = b;
   const studentId = booker.user.id;
   if (offer.once && (await d.repo.countLive({ teacherId: teacher.id, studentId, offerId: offer.id, now })) > 0) return refused("used");
-  if (b.signedOut && offer.pay !== "here") {
+  // a free lesson has nothing to pay, whichever way it is paid: booked at once
+  const held = offer.pay === "here" && offer.priceCents > 0;
+  // the limits per email are for a booking made at once; a held one is limited by the page's hourly cap (in `book`)
+  if (b.signedOut && !held) {
     const theirs = await d.repo.bookingsOfStudent(studentId);
     const upcoming = theirs.filter((r) => r.teacherId === teacher.id && live(r, now) && r.endsAt > now).length;
     const today = theirs.filter((r) => r.createdAt.getTime() > now.getTime() - DAY).length;
@@ -232,8 +235,6 @@ async function bookFor(
   const at = b.at;
 
   if (booker.made) await d.auth.repo.acceptTerms(studentId, termsVersion(d.env.STRIPE_ENABLED === "true"), now);
-  // a free lesson has nothing to pay, whichever way it is paid: booked at once
-  const held = offer.pay === "here" && offer.priceCents > 0;
   const row: BookingRow = {
     id: d.newId(), teacherId: teacher.id, studentId, teacherName: teacher.name, teacherEmail: teacher.email,
     // the name typed on the form, never the account's: a stranger must not read back an account's name by its email

@@ -3,7 +3,9 @@ import { CURRENCY } from "@/features/account/plans";
 import { validZone } from "@/features/reminders/model";
 import { canTakePayment } from "../model/page";
 import type { AdminPaid, BookingView } from "../model/types";
-import { toView } from "./book";
+import { hashToken } from "@/features/account/server/auth";
+import { devOnly } from "@/features/devtools/gate";
+import { BOOKING_LINK_TTL, BOOKINGS_PATH, toView } from "./book";
 import { adminAddress, bookedStudentEmail, bookedTeacherEmail, latePaymentEmail, paidAdminEmail, paymentProblemEmail, type MailBody } from "./mail";
 import type { BookingRow, PurchaseRow } from "./repo";
 import type { BookingDeps } from "./setup";
@@ -65,11 +67,12 @@ const https = (url: string | null): string | null => {
  * The Checkout page for a held booking: `{ url }`, or `gone` when the booking is not a live Pay here hold with at least
  * Stripe's 30 minutes left, or its teacher can no longer take payment (`canTakePayment`, so an old Pay here offer of a
  * teacher taken off the list can't take money). The session expires with the hold; its id is kept on the booking.
- * `target.zone` (the browser's) rides in the metadata, for the time in the student's email.
+ * `target.zone` (the browser's) rides in the metadata, for the time in the student's email, and `newAccount: "1"` when
+ * the booking made the student's account (`book`'s `made`), so `confirmPaid` mails that account its sign-in link.
  */
 export async function startLessonCheckout(
   d: BookingDeps & { stripe: StripePort },
-  target: { bookingId: string; purchaseId: string | null; zone?: string },
+  target: { bookingId: string; purchaseId: string | null; zone?: string; newAccount?: boolean },
   base: string,
   now: Date,
 ): Promise<{ url: string } | { error: "gone" }> {
@@ -78,7 +81,7 @@ export async function startLessonCheckout(
   const teacher = row.teacherId ? await d.auth.repo.userById(row.teacherId) : null;
   const page = row.teacherId ? await d.repo.pageOf(row.teacherId) : null;
   if (!teacher || !page || !canTakePayment(teacher, d.env)) return { error: "gone" };
-  const metadata: Record<string, string> = { kind: "booking", bookingId: row.id, purchaseId: target.purchaseId ?? "", ...(validZone(target.zone) ? { zone: target.zone } : {}) };
+  const metadata: Record<string, string> = { kind: "booking", bookingId: row.id, purchaseId: target.purchaseId ?? "", ...(validZone(target.zone) ? { zone: target.zone } : {}), ...(target.newAccount ? { newAccount: "1" } : {}) };
   const session = await d.stripe.createSession({
     mode: "payment",
     line_items: [{ quantity: 1, price_data: { currency: CURRENCY, unit_amount: row.priceCents, tax_behavior: "inclusive", product_data: { name: `${row.name} with ${row.teacherName}` } } }],
@@ -98,11 +101,33 @@ export async function startLessonCheckout(
 
 export type ConfirmResult = "booked" | "already" | "late-refund" | "unpaid" | "unknown";
 
-async function mail(d: PayDeps, body: MailBody, what: string): Promise<void> {
+async function mail(d: PayDeps, body: MailBody, what: string): Promise<"sent" | "off" | "failed"> {
   try {
-    await d.sendMail(body, d.env);
+    return await d.sendMail(body, d.env);
   } catch (error) {
     console.error(`[booking] the ${what} email was not sent: ${error instanceof Error ? error.message : String(error)}`);
+    return "failed";
+  }
+}
+
+/**
+ * The link in the student's booked email: for an account this booking made, a new single-use sign-in token (kind
+ * `booking`, hashed, `BOOKING_LINK_TTL`, landing on `/bookings`, as `book` makes for a lesson booked at once); else
+ * `/login?next=/bookings`. A token that can't be made falls back to the login link: the lesson stays booked.
+ */
+async function studentLink(d: PayDeps, email: string, newAccount: boolean, now: Date): Promise<{ link: string; signIn: boolean }> {
+  const login = { link: `${d.base}/login?next=${BOOKINGS_PATH}`, signIn: false };
+  if (!newAccount) return login;
+  try {
+    const token = d.auth.token();
+    await d.auth.repo.createToken(
+      { kind: "booking", tokenHash: hashToken(token), codeHash: null, email, name: null, role: null, provider: null, providerAccountId: null, next: BOOKINGS_PATH, expiresAt: new Date(now.getTime() + BOOKING_LINK_TTL) },
+      now,
+    );
+    return { link: `${d.base}/bookings/open?token=${encodeURIComponent(token)}`, signIn: true };
+  } catch (error) {
+    console.error(`[booking] the sign-in link could not be made: ${error instanceof Error ? error.message : String(error)}`);
+    return login;
   }
 }
 
@@ -146,8 +171,11 @@ export async function confirmPaid(d: PayDeps, sessionId: string, now: Date): Pro
     const moved = await d.repo.bookIfHeld(row.id, { state: "booked", ...paid }, page?.availability.gap ?? 0, now);
     if (moved === "booked") {
       const b = toView({ ...row, state: "booked", ...paid } as BookingRow);
-      // a Pay here booking never mints a sign-in: the student logs in with their email
-      await mail(d, bookedStudentEmail(b, row.studentEmail, studentZone, `${d.base}/login?next=/bookings`, d.env, false), "student's booked");
+      // only the call that moved the row gets here, so a repeat or a confirm at the same time mints no second link
+      const to = await studentLink(d, row.studentEmail, s.metadata.newAccount === "1", now);
+      const sent = await mail(d, bookedStudentEmail(b, row.studentEmail, studentZone, to.link, d.env, to.signIn), "student's booked");
+      // in development with no mail the link goes to the console, as the booking route's does; never in production
+      if (sent !== "sent" && devOnly({ NODE_ENV: d.env.NODE_ENV })) console.log(`[booking] development, the bookings link for ${row.studentEmail}: ${to.link}`);
       await mail(d, bookedTeacherEmail(b, row.teacherEmail, teacherZone, `${d.base}/booking`, d.env), "teacher's booked");
       await mail(d, paidAdminEmail(b, adminAddress(d.env), d.env, { teacherEmail: row.teacherEmail, paymentId: s.paymentId, zone: teacherZone, base: d.base }), "admin's paid");
       return { result: "booked", booking: b };

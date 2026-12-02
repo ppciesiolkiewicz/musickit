@@ -5,7 +5,8 @@ import type { Plan } from "@/features/account/plans";
 import { toAccount, type AuthDeps } from "@/features/account/server/auth";
 import { memoryRepo } from "@/features/account/server/repo.memory";
 import { defaultAvailability, type Availability } from "../model/availability";
-import { HOLD_MINUTES, book, slotsOf } from "./book";
+import { HOLD_MINUTES, SIGNED_OUT_PER_TEACHER_HOUR, book, myBookings, openBookingLink, slotsOf } from "./book";
+import { teacherBookings } from "./cancel";
 import { cancelBooking } from "./cancel";
 import { confirmPaid, markRefunded, paidList, releaseHold, startLessonCheckout, type PayDeps, type SessionInput, type StripePort, type StripeSession } from "./pay";
 import type { OfferRow, PageRow } from "./repo";
@@ -318,4 +319,95 @@ test("paidList: refund owed first, then newest paid", async () => {
   assert.deepEqual(list.map((x) => [x.id, x.refund]), [[a.bookingId, "owed"], [b, "none"]]);
   assert.equal(list[1].paymentId, "pi_b");
   assert.equal(list[0].teacherEmail, "tess@example.com");
+});
+
+/** A signed-out booking of the Pay here lesson by `email`, then its Checkout, telling it whether the booking made the account. */
+async function heldSignedOut(t: Awaited<ReturnType<typeof setup>>, email: string, start = WED) {
+  const r = await book(t.d, { handle: "tess-guitar", offerId: t.paid.id, start, name: "Nina New", email }, null, NOW);
+  assert.ok(r.ok && r.state === "held");
+  const c = await startLessonCheckout(t.d, { bookingId: r.bookingId, purchaseId: r.purchaseId, newAccount: r.made }, BASE, NOW);
+  assert.ok("url" in c);
+  return { bookingId: r.bookingId, sessionId: (await t.repo.booking(r.bookingId))!.stripeSessionId!, made: r.made };
+}
+
+test("a paid booking by a new email mails a sign-in link that opens once; the session says the account is new", async () => {
+  const t = await setup();
+  const { sessionId, made } = await heldSignedOut(t, "nina@example.com");
+  assert.equal(made, true);
+  assert.equal(t.stripe.made[0].metadata.newAccount, "1");
+  t.stripe.pay(sessionId);
+  assert.equal((await confirmPaid(t.d, sessionId, later(5))).result, "booked");
+  const mail = t.sent.find((m) => m.to[0] === "nina@example.com")!;
+  const link = mail.text.match(/https:\/\/attunr\.test\/bookings\/open\?token=(\S+)/);
+  assert.ok(link, "the sign-in link");
+  const token = decodeURIComponent(link[1]);
+  assert.ok(await openBookingLink(t.d, token, null));
+  assert.equal(await openBookingLink(t.d, token, null), null, "used once");
+});
+
+test("a paid booking by an existing account's email mails the login link and makes no token", async () => {
+  const t = await setup();
+  let tokens = 0;
+  const createToken = t.d.auth.repo.createToken.bind(t.d.auth.repo);
+  t.d.auth.repo.createToken = async (row, now) => (tokens++, createToken(row, now));
+  const { sessionId, made } = await heldSignedOut(t, "sam@example.com");
+  assert.equal(made, false);
+  assert.ok(!("newAccount" in t.stripe.made[0].metadata));
+  t.stripe.pay(sessionId);
+  assert.equal((await confirmPaid(t.d, sessionId, later(5))).result, "booked");
+  const mail = t.sent.find((m) => m.to[0] === "sam@example.com")!;
+  assert.ok(mail.text.includes(`${BASE}/login?next=/bookings`));
+  assert.ok(!mail.text.includes("/bookings/open"));
+  assert.equal(tokens, 0);
+});
+
+test("two confirmPaid at once for a new account make exactly one token", async () => {
+  const t = await setup();
+  let tokens = 0;
+  const createToken = t.d.auth.repo.createToken.bind(t.d.auth.repo);
+  t.d.auth.repo.createToken = async (row, now) => (tokens++, createToken(row, now));
+  const { sessionId } = await heldSignedOut(t, "nina@example.com");
+  t.stripe.pay(sessionId);
+  const both = await Promise.all([confirmPaid(t.d, sessionId, later(5)), confirmPaid(t.d, sessionId, later(5))]);
+  assert.deepEqual(both.map((r) => r.result).sort(), ["already", "booked"]);
+  assert.equal(tokens, 1);
+  assert.equal(t.sent.filter((m) => m.to[0] === "nina@example.com").length, 1);
+});
+
+test("a free Pay here lesson booked signed out keeps the per-email limits", async () => {
+  const t = await setup();
+  await t.repo.saveOffer({ ...t.paid, id: "offer-free-here", priceCents: 0 });
+  const starts = ["2026-12-09T04:00:00.000Z", "2026-12-09T05:00:00.000Z", "2026-12-09T06:00:00.000Z", "2026-12-09T07:00:00.000Z"];
+  const results = [];
+  for (const start of starts) results.push(await book(t.d, { handle: "tess-guitar", offerId: "offer-free-here", start, name: "Nina", email: "nina@example.com" }, null, NOW));
+  assert.deepEqual(results.map((r) => (r.ok ? r.state : r.error)), ["booked", "booked", "booked", "too-many"]);
+});
+
+test("the hourly cap for signed-out bookers holds for Pay here: the 11th hold in an hour is refused and makes no account", async () => {
+  const t = await setup();
+  // the half hours from 15:00 on two Wednesdays: 8 on the first, the rest on the next
+  const day = (i: number) => new Date(Date.parse(WED) + (i < 8 ? i * 30 * MIN : 7 * 86_400_000 + (i - 8) * 30 * MIN)).toISOString();
+  for (let i = 0; i < SIGNED_OUT_PER_TEACHER_HOUR; i++) {
+    const r = await book(t.d, { handle: "tess-guitar", offerId: t.paid.id, start: day(i), name: "N", email: `n${i}@example.com` }, null, NOW);
+    assert.ok(r.ok && r.state === "held", `hold ${i + 1}`);
+  }
+  const last = await book(t.d, { handle: "tess-guitar", offerId: t.paid.id, start: day(SIGNED_OUT_PER_TEACHER_HOUR), name: "N", email: "eleven@example.com" }, null, NOW);
+  assert.deepEqual(last, { ok: false, error: "too-many" });
+  assert.equal(await t.d.auth.repo.userByEmail("eleven@example.com"), null);
+});
+
+test("a completed session whose payment later fails: releaseHold frees it; a hold that ran out is in neither list", async () => {
+  const t = await setup();
+  const { bookingId, sessionId } = await t.held();
+  // completed unpaid (a delayed method): the session can't be expired any more
+  t.stripe.sessions.get(sessionId)!.expired = true;
+  await releaseHold(t.d, sessionId, later(10));
+  assert.equal((await t.repo.booking(bookingId))?.state, "cancelled");
+
+  const u = await setup();
+  await u.held();
+  const mine = await myBookings(u.d, u.sam, later(40));
+  assert.deepEqual([mine.upcoming.length, mine.past.length], [0, 0]);
+  const theirs = await teacherBookings(u.d, u.tess, later(40));
+  assert.deepEqual([theirs.upcoming.length, theirs.past.length, theirs.cancelled.length], [0, 0, 0]);
 });

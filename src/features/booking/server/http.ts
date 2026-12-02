@@ -280,7 +280,7 @@ export async function bookRoute(h: BookingHttpDeps, req: Request, handle: string
       let checkout: { url: string } | { error: "gone" } = { error: "gone" };
       if (payOpen && h.stripe) {
         try {
-          checkout = await startLessonCheckout({ ...h, stripe: h.stripe }, { bookingId: r.bookingId, purchaseId: r.purchaseId, zone }, base, now);
+          checkout = await startLessonCheckout({ ...h, stripe: h.stripe }, { bookingId: r.bookingId, purchaseId: r.purchaseId, zone, newAccount: r.made }, base, now);
         } catch (error) {
           console.error("[booking] the Checkout session could not be made", error);
         }
@@ -455,14 +455,14 @@ export async function checkoutLeftRoute(h: BookingHttpDeps, req: Request): Promi
 /**
  * A Stripe webhook event for a lesson (`metadata.kind` is "booking"), after the route checked Stripe's signature:
  * `checkout.session.completed` and `checkout.session.async_payment_succeeded` confirm (`confirmPaid`), and
- * `checkout.session.expired` frees the time (`releaseHold`). Only the session id is taken from the event; the rest is
+ * `checkout.session.expired` and `checkout.session.async_payment_failed` free the time (`releaseHold`). Only the session id is taken from the event; the rest is
  * read from Stripe. A failure is logged and answers 500, so Stripe sends it again: both rules are safe to repeat.
  */
 export async function bookingStripeEvent(h: BookingHttpDeps, req: Request, type: string, sessionId: string): Promise<Response> {
   const d = payDeps(h, baseUrl(req, h.env));
   if (!d) return json({ error: "Not set up." }, 503);
   try {
-    if (type === "checkout.session.expired") await releaseHold(d, sessionId, h.auth.now());
+    if (type === "checkout.session.expired" || type === "checkout.session.async_payment_failed") await releaseHold(d, sessionId, h.auth.now());
     else await confirmPaid(d, sessionId, h.auth.now());
     return json({ ok: true });
   } catch (error) {

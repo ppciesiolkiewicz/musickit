@@ -414,6 +414,11 @@ test("the webhook: completed books, expired frees the time; a failure answers 50
   assert.equal((await bookingStripeEvent(h, call("/api/stripe/webhook", "POST", null), "checkout.session.completed", "cs_test_2")).status, 200);
   assert.deepEqual((await rows()).map((r) => r.state).sort(), ["booked", "cancelled"]);
   assert.equal(sent.length, 3);
+  // a delayed payment that fails after a completed, unpaid session: the time is freed
+  await bookRoute(h, call("/api/book/tess-guitar", "POST", null, { ...BODY, email: "cy@example.com", start: "2026-12-09T05:00:00.000Z" }), "tess-guitar");
+  stripe.port.expire = async () => { throw new Error("not open"); };
+  assert.equal((await bookingStripeEvent(h, call("/api/stripe/webhook", "POST", null), "checkout.session.async_payment_failed", "cs_test_3")).status, 200);
+  assert.deepEqual((await rows()).map((r) => r.state).sort(), ["booked", "cancelled", "cancelled"]);
   const broken = { ...h, stripe: { ...stripe.port, session: async () => { throw new Error("stripe down"); } } };
   assert.equal((await bookingStripeEvent(broken, call("/api/stripe/webhook", "POST", null), "checkout.session.completed", "cs_test_2")).status, 500);
 });
