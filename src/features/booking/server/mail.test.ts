@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { BookingView } from "../model/types";
-import { adminAddress, bookedStudentEmail, bookedTeacherEmail } from "./mail";
+import { adminAddress, bookedStudentEmail, bookedTeacherEmail, latePaymentEmail, paidAdminEmail, paymentProblemEmail } from "./mail";
 
 const B: BookingView = {
   id: "b1", teacherName: "Tess Teacher", studentName: "Nina New", studentEmail: "nina@example.com", offerName: "First lesson", minutes: 45,
@@ -66,4 +66,24 @@ test("adminAddress: BOOKING_ADMIN_EMAIL, then CONTACT_TO_EMAIL, then the contact
   assert.equal(adminAddress({ BOOKING_ADMIN_EMAIL: " a@example.com ", CONTACT_TO_EMAIL: "c@example.com" }), "a@example.com");
   assert.equal(adminAddress({ CONTACT_TO_EMAIL: "c@example.com" }), "c@example.com");
   assert.ok(adminAddress({}).includes("@"));
+});
+
+test("the payment emails: the admin's paid line, the late payment to the student and the admin, and a mismatch", () => {
+  const P = { ...B, pay: "here" as const, paid: true, studentName: "<b>Nina</b>" };
+  const paid = paidAdminEmail(P, "admin@example.com", ENV, { teacherEmail: "tess@example.com", paymentId: "pi_1", zone: "Australia/Sydney", base: "https://attunr.test" });
+  assert.deepEqual(paid.to, ["admin@example.com"]);
+  assert.match(paid.text, /paid \$50 through attunr for a lesson with Tess Teacher \(tess@example.com\)/);
+  assert.match(paid.text, /Stripe payment: pi_1/);
+  assert.ok(!paid.html.includes("<b>Nina</b>") && paid.html.includes("&lt;b&gt;Nina&lt;/b&gt;"));
+  const late = { ...P, state: "cancelled" as const, refund: "owed" as const, cancelledBy: "system" as const };
+  const student = latePaymentEmail(late, "student", "nina@example.com", "UTC", ENV, "https://attunr.test");
+  assert.match(student.text, /isn't booked/);
+  assert.match(student.text, /full refund/);
+  assert.doesNotMatch(student.text, /pi_1|within|days/);
+  const admin = latePaymentEmail(late, "admin", "admin@example.com", "UTC", ENV, "https://attunr.test", { paymentId: "pi_1" });
+  assert.match(admin.subject, /Refund owed/);
+  assert.match(admin.text, /pi_1/);
+  const problem = paymentProblemEmail({ sessionId: "cs_1", bookingId: "b1", paymentId: null, reason: "paid 100 aud", base: "https://attunr.test" }, "admin@example.com", ENV);
+  assert.match(problem.text, /cs_1/);
+  assert.match(problem.text, /paid 100 aud/);
 });

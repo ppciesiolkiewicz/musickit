@@ -89,5 +89,35 @@ export type MyBookings = { upcoming: BookingView[]; past: BookingView[] };
 /** The teacher's bookings (`/booking`, Bookings tab): upcoming soonest first, past and cancelled newest first. */
 export type TeacherBookings = { upcoming: BookingView[]; past: BookingView[]; cancelled: BookingView[] };
 
+/**
+ * One paid booking or package in the admin list (`GET /api/admin/bookings`): who paid whom, what, when, the Stripe
+ * payment id, and the refund (`owed` after a cancel, `done` once the admin marked it). `start` is a booking's; a
+ * purchase has none. Amounts in cents.
+ */
+export type AdminPaid = {
+  kind: "booking" | "purchase";
+  id: string;
+  teacherName: string;
+  teacherEmail: string;
+  studentName: string;
+  studentEmail: string;
+  name: string;
+  minutes: number;
+  lessons: number;
+  start: string | null;
+  state: string;
+  paidCents: number;
+  currency: string;
+  paidAt: string;
+  paymentId: string | null;
+  receiptUrl: string | null;
+  refund: "none" | "owed" | "done";
+  refundOwedAt: string | null;
+  refundedAt: string | null;
+};
+
+/** What `POST /api/book/<handle>` answers for a Pay here lesson: Stripe's Checkout page to go to. */
+export type CheckoutAnswer = { checkout: string };
+
 /** What `POST /api/booking/bookings/<id>/cancel` answers. `mail`: `failed` when any of the three emails did not go, `off` when the site sends none. */
 export type CancelledAnswer = { booking: BookingView; refundOwed: boolean; mail: "sent" | "off" | "failed" };

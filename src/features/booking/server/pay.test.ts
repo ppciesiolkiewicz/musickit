@@ -1,0 +1,321 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import type { Account } from "@/features/account/model";
+import type { Plan } from "@/features/account/plans";
+import { toAccount, type AuthDeps } from "@/features/account/server/auth";
+import { memoryRepo } from "@/features/account/server/repo.memory";
+import { defaultAvailability, type Availability } from "../model/availability";
+import { HOLD_MINUTES, book, slotsOf } from "./book";
+import { cancelBooking } from "./cancel";
+import { confirmPaid, markRefunded, paidList, releaseHold, startLessonCheckout, type PayDeps, type SessionInput, type StripePort, type StripeSession } from "./pay";
+import type { OfferRow, PageRow } from "./repo";
+import { memoryBookingRepo } from "./repo.memory";
+
+const NOW = new Date("2026-12-02T00:00:00.000Z");
+const MIN = 60_000;
+/** Wednesday 9 December, 15:00 in Sydney (AEDT, UTC+11). */
+const WED = "2026-12-09T04:00:00.000Z";
+const BASE = "https://attunr.test";
+const plan = (id: string, role: "teacher" | "student"): Plan => ({ id, name: id, role, monthCents: 0, yearCents: 0, trialDays: 0, students: role === "teacher" ? 5 : null, extraStudents: 0, autoplansPerMonth: 0, batch: false, enabled: true, sort: 1 });
+const HOURS: Availability = { ...defaultAvailability("Australia/Sydney"), weekly: { ...defaultAvailability("x").weekly, wed: [{ from: "15:00", to: "19:00" }] }, notice: 12, horizon: 60, step: 30, gap: 0 };
+const OPEN_ENV = { STRIPE_ENABLED: "true", BOOKING_PAY_HERE_NAMES: "tess", BOOKING_ADMIN_EMAIL: "admin@example.com", NODE_ENV: "test" };
+
+/** A stand-in for Stripe: the sessions made, paid by the test with `pay`. */
+function fakeStripe() {
+  const sessions = new Map<string, StripeSession & { expired: boolean }>();
+  const made: SessionInput[] = [];
+  let n = 0;
+  const port: StripePort = {
+    async createSession(input) {
+      const id = `cs_test_${++n}`;
+      made.push(structuredClone(input));
+      const line = input.line_items[0].price_data;
+      sessions.set(id, { id, paid: false, paymentId: null, amount: line.unit_amount, currency: line.currency, receiptUrl: null, metadata: { ...input.metadata }, expired: false });
+      return { id, url: `https://checkout.stripe.com/c/pay/${id}` };
+    },
+    async session(id) {
+      const s = sessions.get(id);
+      if (!s) return null;
+      return { id: s.id, paid: s.paid, paymentId: s.paymentId, amount: s.amount, currency: s.currency, receiptUrl: s.receiptUrl, metadata: { ...s.metadata } };
+    },
+    async expire(id) {
+      const s = sessions.get(id);
+      if (!s || s.paid || s.expired) throw new Error("This Checkout Session is not open.");
+      s.expired = true;
+    },
+  };
+  const pay = (id: string, over: Partial<StripeSession> = {}) => Object.assign(sessions.get(id)!, { paid: true, paymentId: "pi_123", receiptUrl: "https://pay.stripe.com/receipts/r_1" }, over);
+  return { port, made, sessions, pay };
+}
+
+async function setup(env: Record<string, string> = OPEN_ENV) {
+  const store = memoryRepo([plan("teacher-x", "teacher"), plan("solo", "student")]);
+  let n = 0;
+  const auth: AuthDeps = { repo: store.repo, now: () => NOW, token: () => `tok${++n}`, code: () => "100000" };
+  const repo = memoryBookingRepo();
+  const stripe = fakeStripe();
+  const sent: { to: string[]; subject: string; text: string }[] = [];
+  const d: PayDeps = { auth, repo, env, newId: () => `bk${++n}`, validId: (id) => /^bk\d+$/.test(id), stripe: stripe.port, base: BASE, sendMail: async (m) => (sent.push(m), "sent") };
+  async function person(email: string, role: "teacher" | "student" = "student"): Promise<Account> {
+    const made = await store.repo.createUser({ email, name: email.split("@")[0], role: "student" }, NOW);
+    assert.ok(made);
+    const row = await store.repo.setUserPlan(made.id, role === "teacher" ? "teacher-x" : "solo", "year", role, NOW);
+    assert.ok(row);
+    return toAccount(row, false, NOW);
+  }
+  const tess = await person("tess@example.com", "teacher");
+  const page: PageRow = { teacherId: tess.id, handle: "tess-guitar", enabled: true, audience: "anyone", photoUrl: null, bio: "", styles: [], levels: [], tags: [], availability: HOURS, prevAvailability: null, aiChange: null, aiChangedAt: null, updatedAt: NOW };
+  assert.equal(await repo.createPage(page), "ok");
+  const paid: OfferRow = { id: "offer-paid", teacherId: tess.id, kind: "lesson", name: "One lesson", description: "", minutes: 30, lessons: 1, priceCents: 5000, pay: "here", once: false, enabled: true, sort: 1, createdAt: NOW };
+  const free: OfferRow = { ...paid, id: "offer-teacher", pay: "teacher", sort: 2 };
+  await repo.saveOffer(paid);
+  await repo.saveOffer(free);
+  const sam = await person("sam@example.com");
+  /** Sam holds WED and Checkout starts: the booking id and the session id. */
+  async function held(at: Date = NOW, zone?: string) {
+    const r = await book(d, { handle: "tess-guitar", offerId: paid.id, start: WED }, sam, at);
+    assert.ok(r.ok && r.state === "held");
+    const c = await startLessonCheckout(d, { bookingId: r.bookingId, purchaseId: r.purchaseId, zone }, BASE, at);
+    assert.ok("url" in c);
+    const row = await repo.booking(r.bookingId);
+    assert.ok(row?.stripeSessionId);
+    return { bookingId: r.bookingId, sessionId: row.stripeSessionId };
+  }
+  return { d, repo, store, stripe, sent, tess, sam, person, held, paid, free };
+}
+
+const later = (minutes: number) => new Date(NOW.getTime() + minutes * MIN);
+const tos = (sent: { to: string[] }[]) => sent.map((m) => m.to[0]).sort();
+
+test("the Checkout session: one-off payment in AUD, GST included, the booking in the metadata, expiring with the hold", async () => {
+  const { stripe, held, repo } = await setup();
+  const { bookingId } = await held(NOW, "Europe/London");
+  assert.equal(stripe.made.length, 1);
+  const s = stripe.made[0];
+  const row = await repo.booking(bookingId);
+  assert.deepEqual(s, {
+    mode: "payment",
+    line_items: [{ quantity: 1, price_data: { currency: "aud", unit_amount: 5000, tax_behavior: "inclusive", product_data: { name: "One lesson with tess" } } }],
+    customer_email: "sam@example.com",
+    client_reference_id: bookingId,
+    metadata: { kind: "booking", bookingId, purchaseId: "", zone: "Europe/London" },
+    payment_intent_data: { metadata: { kind: "booking", bookingId, purchaseId: "", zone: "Europe/London" }, receipt_email: "sam@example.com" },
+    expires_at: Math.floor(row!.holdUntil!.getTime() / 1000),
+    adaptive_pricing: { enabled: false },
+    success_url: `${BASE}/api/booking/checkout/done?session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${BASE}/book/tess-guitar?left=${bookingId}`,
+  });
+  assert.ok(!("managed_payments" in s));
+  assert.equal(row!.holdUntil!.getTime(), NOW.getTime() + HOLD_MINUTES * MIN);
+});
+
+test("a teacher who fails canTakePayment can't start a checkout, even with an old Pay here offer", async () => {
+  const { d, stripe, sam, paid } = await setup();
+  const r = await book(d, { handle: "tess-guitar", offerId: paid.id, start: WED }, sam, NOW);
+  assert.ok(r.ok && r.state === "held");
+  for (const env of [{ ...OPEN_ENV, BOOKING_PAY_HERE_NAMES: "" }, { ...OPEN_ENV, STRIPE_ENABLED: "false" }]) {
+    assert.deepEqual(await startLessonCheckout({ ...d, env }, { bookingId: r.bookingId, purchaseId: null }, BASE, NOW), { error: "gone" });
+  }
+  assert.equal(stripe.made.length, 0);
+});
+
+test("a booking that isn't held, or whose hold is nearly over, can't start a checkout", async () => {
+  const { d, sam, free, paid, stripe } = await setup();
+  const r = await book(d, { handle: "tess-guitar", offerId: free.id, start: WED }, sam, NOW);
+  assert.ok(r.ok && r.state === "booked");
+  assert.deepEqual(await startLessonCheckout(d, { bookingId: r.booking.id, purchaseId: null }, BASE, NOW), { error: "gone" });
+  const h = await book(d, { handle: "tess-guitar", offerId: paid.id, start: "2026-12-09T05:00:00.000Z" }, sam, NOW);
+  assert.ok(h.ok && h.state === "held");
+  assert.deepEqual(await startLessonCheckout(d, { bookingId: h.bookingId, purchaseId: null }, BASE, later(2)), { error: "gone" });
+  assert.deepEqual(await startLessonCheckout(d, { bookingId: "nope", purchaseId: null }, BASE, NOW), { error: "gone" });
+  assert.equal(stripe.made.length, 0);
+});
+
+test("confirmPaid books once: the payment kept, three emails, a repeat changes nothing", async () => {
+  const { d, held, stripe, sent, repo } = await setup();
+  const { bookingId, sessionId } = await held();
+  stripe.pay(sessionId);
+  const first = await confirmPaid(d, sessionId, later(5));
+  assert.equal(first.result, "booked");
+  assert.equal(first.booking?.state, "booked");
+  assert.equal(first.booking?.paid, true);
+  const row = await repo.booking(bookingId);
+  assert.deepEqual(
+    { state: row?.state, paymentId: row?.stripePaymentId, cents: row?.paidCents, currency: row?.currency, receipt: row?.receiptUrl, paidAt: row?.paidAt, owed: row?.refundOwedAt },
+    { state: "booked", paymentId: "pi_123", cents: 5000, currency: "aud", receipt: "https://pay.stripe.com/receipts/r_1", paidAt: later(5), owed: null },
+  );
+  assert.deepEqual(tos(sent), ["admin@example.com", "sam@example.com", "tess@example.com"]);
+  const second = await confirmPaid(d, sessionId, later(6));
+  assert.equal(second.result, "already");
+  assert.equal(sent.length, 3);
+});
+
+test("two confirmPaid at once for one session: one booked, one already, each email once", async () => {
+  const { d, held, stripe, sent } = await setup();
+  const { sessionId } = await held();
+  stripe.pay(sessionId);
+  const both = await Promise.all([confirmPaid(d, sessionId, later(5)), confirmPaid(d, sessionId, later(5))]);
+  assert.deepEqual(both.map((r) => r.result).sort(), ["already", "booked"]);
+  assert.deepEqual(tos(sent), ["admin@example.com", "sam@example.com", "tess@example.com"]);
+});
+
+test("paid after the hold ended and another booking took the time: late-refund, refund owed, the student and the admin told", async () => {
+  const { d, held, stripe, sent, repo, person, free } = await setup();
+  const { bookingId, sessionId } = await held();
+  const bo = await person("bo@example.com");
+  const other = await book(d, { handle: "tess-guitar", offerId: free.id, start: WED }, bo, later(40));
+  assert.ok(other.ok && other.state === "booked");
+  stripe.pay(sessionId);
+  const r = await confirmPaid(d, sessionId, later(41));
+  assert.equal(r.result, "late-refund");
+  const row = await repo.booking(bookingId);
+  assert.deepEqual(
+    { state: row?.state, by: row?.cancelledBy, owed: row?.refundOwedAt, paid: row?.paidAt, cents: row?.paidCents, pi: row?.stripePaymentId },
+    { state: "cancelled", by: "system", owed: later(41), paid: later(41), cents: 5000, pi: "pi_123" },
+  );
+  assert.equal(r.booking?.refund, "owed");
+  assert.deepEqual(tos(sent), ["admin@example.com", "sam@example.com"]);
+  assert.match(sent.find((m) => m.to[0] === "sam@example.com")!.text, /full refund/);
+  assert.match(sent.find((m) => m.to[0] === "admin@example.com")!.text, /Refund owed/);
+  // the other lesson is untouched, and a repeat sends nothing
+  assert.equal((await repo.booking(other.booking.id))?.state, "booked");
+  assert.equal((await confirmPaid(d, sessionId, later(42))).result, "late-refund");
+  assert.equal(sent.length, 2);
+});
+
+test("two late confirms at once: one set of emails", async () => {
+  const { d, held, stripe, sent, person, free } = await setup();
+  const { sessionId } = await held();
+  const bo = await person("bo@example.com");
+  assert.ok((await book(d, { handle: "tess-guitar", offerId: free.id, start: WED }, bo, later(40))).ok);
+  stripe.pay(sessionId);
+  const both = await Promise.all([confirmPaid(d, sessionId, later(41)), confirmPaid(d, sessionId, later(41))]);
+  assert.deepEqual(both.map((r) => r.result), ["late-refund", "late-refund"]);
+  assert.equal(sent.length, 2);
+});
+
+test("paid after the hold ended with the time still free: booked", async () => {
+  const { d, held, stripe, sent } = await setup();
+  const { sessionId } = await held();
+  stripe.pay(sessionId);
+  const r = await confirmPaid(d, sessionId, later(45));
+  assert.equal(r.result, "booked");
+  assert.equal(sent.length, 3);
+});
+
+test("cancelled by the student while paying: never booked; the payment is kept and a refund owed", async () => {
+  const { d, held, stripe, sent, repo, sam } = await setup();
+  const { bookingId, sessionId } = await held();
+  const c = await cancelBooking(d, sam, bookingId, "", later(2));
+  assert.ok(c.ok);
+  assert.equal(c.refundOwed, false, "nothing paid yet");
+  stripe.pay(sessionId);
+  const r = await confirmPaid(d, sessionId, later(3));
+  assert.equal(r.result, "late-refund");
+  const row = await repo.booking(bookingId);
+  assert.deepEqual({ state: row?.state, by: row?.cancelledBy, owed: row?.refundOwedAt, paid: row?.paidAt, pi: row?.stripePaymentId }, { state: "cancelled", by: "student", owed: later(3), paid: later(3), pi: "pi_123" });
+  assert.deepEqual(tos(sent), ["admin@example.com", "sam@example.com"]);
+});
+
+test("unknown and unpaid sessions book nothing", async () => {
+  const { d, held, sent, repo, stripe } = await setup();
+  const { bookingId, sessionId } = await held();
+  assert.deepEqual(await confirmPaid(d, "cs_test_nope", later(1)), { result: "unknown", booking: null });
+  assert.deepEqual(await confirmPaid(d, "not a session id", later(1)), { result: "unknown", booking: null });
+  assert.equal((await confirmPaid(d, sessionId, later(1))).result, "unpaid");
+  // a session for something else (a plan's Checkout) is not a booking's
+  stripe.sessions.set("cs_test_plan", { id: "cs_test_plan", paid: true, paymentId: "pi_9", amount: 900, currency: "aud", receiptUrl: null, metadata: {}, expired: false });
+  assert.equal((await confirmPaid(d, "cs_test_plan", later(1))).result, "unknown");
+  assert.equal((await repo.booking(bookingId))?.state, "held");
+  assert.equal(sent.length, 0);
+});
+
+test("a session whose amount, currency or booking doesn't match is not booked and the admin is told", async () => {
+  for (const over of [{ amount: 100 }, { currency: "usd" }]) {
+    const { d, held, stripe, sent, repo } = await setup();
+    const { bookingId, sessionId } = await held();
+    stripe.pay(sessionId, over);
+    const r = await confirmPaid(d, sessionId, later(5));
+    assert.equal(r.result, "unknown");
+    assert.equal((await repo.booking(bookingId))?.state, "held");
+    assert.deepEqual(tos(sent), ["admin@example.com"]);
+    assert.match(sent[0].text, new RegExp(sessionId));
+  }
+  // a session naming a booking that was given another session
+  const { d, held, stripe, sent, repo } = await setup();
+  const a = await held();
+  const stray = await stripe.port.createSession({ ...stripe.made[0] });
+  stripe.pay(stray.id);
+  assert.equal((await confirmPaid(d, stray.id, later(5))).result, "unknown");
+  assert.equal((await repo.booking(a.bookingId))?.state, "held");
+  assert.deepEqual(tos(sent), ["admin@example.com"]);
+});
+
+test("a receipt link that isn't https is not kept", async () => {
+  const { d, held, stripe, repo } = await setup();
+  const { bookingId, sessionId } = await held();
+  stripe.pay(sessionId, { receiptUrl: "javascript:alert(1)" });
+  assert.equal((await confirmPaid(d, sessionId, later(5))).result, "booked");
+  assert.equal((await repo.booking(bookingId))?.receiptUrl, null);
+});
+
+test("releaseHold frees the time for slotsOf and ends the Checkout; a paid session is not released", async () => {
+  const { d, held, stripe, repo } = await setup();
+  const { bookingId, sessionId } = await held();
+  const free = async () => {
+    const r = await slotsOf(d, "tess-guitar", "offer-paid", null, later(1));
+    assert.ok(r.ok);
+    return r.starts.includes(WED);
+  };
+  assert.equal(await free(), false);
+  await releaseHold(d, sessionId, later(1));
+  assert.equal(await free(), true);
+  const row = await repo.booking(bookingId);
+  assert.deepEqual({ state: row?.state, by: row?.cancelledBy }, { state: "cancelled", by: "system" });
+  assert.equal(stripe.sessions.get(sessionId)?.expired, true);
+
+  const again = await setup();
+  const h = await again.held();
+  again.stripe.pay(h.sessionId);
+  await releaseHold(again.d, h.sessionId, later(1));
+  assert.equal((await again.repo.booking(h.bookingId))?.state, "held");
+  await releaseHold(again.d, "cs_test_nope", later(1));
+});
+
+test("markRefunded: false for a non-admin and for an unpaid row; an admin marks a paid booking once", async () => {
+  const { d, held, stripe, repo, sam } = await setup();
+  const { bookingId, sessionId } = await held();
+  const admin: Account = { ...sam, permissions: ["admin"] };
+  assert.equal(await markRefunded(d, admin, bookingId, "booking", later(1)), false, "not paid");
+  stripe.pay(sessionId);
+  await confirmPaid(d, sessionId, later(2));
+  assert.equal(await markRefunded(d, sam, bookingId, "booking", later(3)), false);
+  assert.equal((await repo.booking(bookingId))?.refundedAt, null);
+  assert.equal(await markRefunded(d, admin, bookingId, "booking", later(3)), true);
+  assert.deepEqual((await repo.booking(bookingId))?.refundedAt, later(3));
+  assert.equal(await markRefunded(d, admin, bookingId, "booking", later(4)), true);
+  assert.deepEqual((await repo.booking(bookingId))?.refundedAt, later(3), "the first time stays");
+  assert.equal(await markRefunded(d, admin, "nope", "purchase", later(4)), false);
+});
+
+test("paidList: refund owed first, then newest paid", async () => {
+  const { d, held, stripe, sam } = await setup();
+  const a = await held();
+  stripe.pay(a.sessionId);
+  await confirmPaid(d, a.sessionId, later(2));
+  const b = await (async () => {
+    const r = await book(d, { handle: "tess-guitar", offerId: "offer-paid", start: "2026-12-09T05:00:00.000Z" }, sam, NOW);
+    assert.ok(r.ok && r.state === "held");
+    const c = await startLessonCheckout(d, { bookingId: r.bookingId, purchaseId: null }, BASE, NOW);
+    assert.ok("url" in c);
+    return r.bookingId;
+  })();
+  const session = (await d.repo.booking(b))!.stripeSessionId!;
+  stripe.pay(session, { paymentId: "pi_b" });
+  await confirmPaid(d, session, later(3));
+  assert.ok((await cancelBooking(d, sam, a.bookingId, "", later(4))).ok);
+  const list = await paidList(d);
+  assert.deepEqual(list.map((x) => [x.id, x.refund]), [[a.bookingId, "owed"], [b, "none"]]);
+  assert.equal(list[1].paymentId, "pi_b");
+  assert.equal(list[0].teacherEmail, "tess@example.com");
+});

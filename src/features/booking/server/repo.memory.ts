@@ -74,6 +74,23 @@ export function memoryBookingRepo(): BookingRepo {
       bookings.set(id, { ...b, ...patch, id });
       return true;
     },
+    async bookIfHeld(id, patch, gapMinutes, now) {
+      const b = bookings.get(id);
+      if (!b || b.state !== "held") return "not-held";
+      const from = b.startsAt.getTime() - gapMinutes * MIN;
+      const to = b.endsAt.getTime() + gapMinutes * MIN;
+      for (const o of bookings.values()) {
+        if (o.id !== id && o.teacherId === b.teacherId && live(o, now) && o.startsAt.getTime() < to && o.endsAt.getTime() > from) return "taken";
+      }
+      bookings.set(id, { ...b, ...patch, id });
+      return "booked";
+    },
+    async recordLatePayment(id, patch) {
+      const b = bookings.get(id);
+      if (!b || b.state !== "cancelled" || b.paidAt) return false;
+      bookings.set(id, { ...b, ...patch, id });
+      return true;
+    },
     async bookingBySession(sessionId) {
       for (const b of bookings.values()) if (b.stripeSessionId === sessionId) return { ...b };
       return null;

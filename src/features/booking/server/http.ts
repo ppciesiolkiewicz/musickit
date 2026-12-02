@@ -7,11 +7,12 @@ import { devOnly } from "@/features/devtools/gate";
 import { validZone } from "@/features/reminders/model";
 import { ACCOUNT_CHANGED_WORDS, LOGGED_OUT_WORDS } from "@/features/students/model/words";
 import { signedIn } from "@/features/userData/server/http";
-import { photoPath } from "../model/page";
-import type { BookedAnswer } from "../model/types";
-import { BOOK_WORDS, CANCEL_WORDS, SETUP_WORDS } from "../model/words";
-import { book, myBookings, openBookingLink, openPage, peekBookingLink, publicPage, slotsOf, type BookError } from "./book";
-import { cancelBooking, teacherBookings, type CancelError } from "./cancel";
+import { canTakePayment, photoPath } from "../model/page";
+import type { BookedAnswer, CheckoutAnswer } from "../model/types";
+import { ADMIN_WORDS, BOOK_WORDS, CANCEL_WORDS, SETUP_WORDS } from "../model/words";
+import { book, myBookings, openBookingLink, openPage, peekBookingLink, publicPage, slotsOf, unmake, type BookError } from "./book";
+import { cancelBooking, isUuid, teacherBookings, type CancelError } from "./cancel";
+import { confirmPaid, markRefunded, paidList, releaseHold, startLessonCheckout, type StripePort } from "./pay";
 import { adminAddress, bookedStudentEmail, bookedTeacherEmail, cancelledEmail } from "./mail";
 import { getSetup, orderOffers, removeOffer, saveAvailability, saveOffer, savePage, setPhoto, undoAiChange, type BookingDeps, type SetupResult } from "./setup";
 
@@ -31,6 +32,8 @@ export interface BookingHttpDeps extends BookingDeps {
   /** Null when the site has no store: the upload answers `photo-off`. */
   photos: PhotoStore | null;
   sendMail: typeof sendMailFn;
+  /** Stripe for Pay here; null (or left out) when the site has no Stripe key: a Pay here lesson then answers `pay-here-closed`. */
+  stripe?: StripePort | null;
 }
 
 /** What the browser sends: a square JPEG of at most 512 px and 300 KB. The server checks the size and the type. */
@@ -184,9 +187,9 @@ export async function photoGetRoute(h: BookingHttpDeps, req: Request, teacherId:
 type BookCode = keyof typeof BOOK_WORDS;
 const bookFail = (code: BookCode, status: number, cookies: Cookies = []): Response => json({ error: BOOK_WORDS[code], code }, status, cookies);
 
-const BOOK_STATUS: Record<BookError | "pay-here-closed", number> = {
+const BOOK_STATUS: Record<BookError | "pay-here-closed" | "checkout-failed", number> = {
   "not-found": 404, off: 409, "log-in": 403, "students-only": 403, "own-page": 403, offer: 404, slot: 409, "slot-taken": 409,
-  name: 400, email: 400, note: 400, used: 409, "too-many": 429, "no-lessons": 409, "pay-here-closed": 403,
+  name: 400, email: 400, note: 400, used: 409, "too-many": 429, "no-lessons": 409, "pay-here-closed": 403, "checkout-failed": 502,
 };
 const refusedWith = (error: BookError, cookies: Cookies) => bookFail(error, BOOK_STATUS[error], cookies);
 
@@ -236,9 +239,15 @@ async function mailOne(h: BookingHttpDeps, mail: Parameters<typeof sendMailFn>[0
 
 /**
  * POST /api/book/<handle> { offerId, start, name?, email?, note?, zone? }: books the lesson and mails the student (in
- * `zone`, the browser's, when it is a real zone, else the teacher's) and the teacher. Answers `BookedAnswer`. A Pay here
- * offer is refused with `pay-here-closed` before anything is written, until Checkout comes. A failed email never undoes
- * the booking: it is logged and the answer says `mail: "failed"`. The sign-in token is only ever in the student's email.
+ * `zone`, the browser's, when it is a real zone, else the teacher's) and the teacher. Answers `BookedAnswer`. A failed
+ * email never undoes the booking: it is logged and the answer says `mail: "failed"`. The sign-in token is only ever in
+ * the student's email.
+ *
+ * A Pay here lesson (a price above 0) is held and answers `CheckoutAnswer`, Stripe's page to go to; nothing is mailed
+ * until the payment lands (`confirmPaid`). Refused with `pay-here-closed` before anything is written when the page's
+ * teacher can't take payment (`canTakePayment`) or the site has no Stripe. When the Checkout session can't be made the
+ * hold is cancelled, so the time is free again, an account the booking made is deleted, and the answer is
+ * `checkout-failed`.
  */
 export async function bookRoute(h: BookingHttpDeps, req: Request, handle: string): Promise<Response> {
   if (!sameOrigin(req)) return bookFail("forbidden", 403);
@@ -257,22 +266,35 @@ export async function bookRoute(h: BookingHttpDeps, req: Request, handle: string
     const open = await openPage(h, handle, me.account, now, true);
     if ("ok" in open) return refusedWith(open.error, cookies);
     const page = open.page;
-    if (typeof body.offerId === "string" && (await h.repo.offersOf(page.teacherId)).some((o) => o.id === body.offerId && o.enabled && o.pay === "here")) {
+    const teacher = open.teacher;
+    const payOpen = !!h.stripe && canTakePayment(teacher, h.env);
+    if (!payOpen && typeof body.offerId === "string" && (await h.repo.offersOf(page.teacherId)).some((o) => o.id === body.offerId && o.enabled && o.pay === "here" && o.priceCents > 0)) {
       return bookFail("pay-here-closed", 403, cookies);
     }
     const r = await book(h, { handle, offerId: body.offerId, start: body.start, name: body.name, email: body.email, note: body.note, purchaseId: body.purchaseId }, me.account, now);
     if (!r.ok) return refusedWith(r.error, cookies);
-    if (r.state === "held") {
-      // the offer became Pay here between the check and the booking: free the time again
-      await h.repo.updateBooking(r.bookingId, { state: "cancelled", cancelledAt: now, cancelledBy: "system" });
-      return bookFail("pay-here-closed", 403, cookies);
-    }
-
-    const teacher = open.teacher;
     const teacherZone = page.availability.zone;
     const base = baseUrl(req, h.env);
-    const link = r.signInToken ? `${base}/bookings/open?token=${encodeURIComponent(r.signInToken)}` : `${base}/login?next=/bookings`;
     const zone = validZone(body.zone) ? body.zone : teacherZone;
+    if (r.state === "held") {
+      let checkout: { url: string } | { error: "gone" } = { error: "gone" };
+      if (payOpen && h.stripe) {
+        try {
+          checkout = await startLessonCheckout({ ...h, stripe: h.stripe }, { bookingId: r.bookingId, purchaseId: r.purchaseId, zone }, base, now);
+        } catch (error) {
+          console.error("[booking] the Checkout session could not be made", error);
+        }
+      }
+      if ("url" in checkout) return json({ checkout: checkout.url } satisfies CheckoutAnswer, 200, cookies);
+      // no Checkout (Stripe failed, or the offer became Pay here for a teacher who can't take payment): free the time
+      // again, and take back an account this booking made
+      const row = await h.repo.booking(r.bookingId);
+      await h.repo.cancelIfLive(r.bookingId, { state: "cancelled", cancelledAt: now, cancelledBy: "system" });
+      if (r.made && row?.studentId) await unmake(h, row.studentId);
+      return payOpen ? bookFail("checkout-failed", 502, cookies) : bookFail("pay-here-closed", 403, cookies);
+    }
+
+    const link = r.signInToken ? `${base}/bookings/open?token=${encodeURIComponent(r.signInToken)}` : `${base}/login?next=/bookings`;
     const mail = await mailOne(h, bookedStudentEmail(r.booking, r.booking.studentEmail, zone, link, h.env, r.signInToken !== null), "student's booked");
     // in development with no mail the link goes to the console, as the log-in link does; never in production
     if (mail !== "sent" && devOnly({ NODE_ENV: h.env.NODE_ENV })) console.log(`[booking] development, the bookings link for ${r.booking.studentEmail}: ${link}`);
@@ -370,5 +392,113 @@ export async function cancelRoute(h: BookingHttpDeps, req: Request, id: string):
   } catch (error) {
     console.error("[booking] cancel failed", error);
     return cancelFail("failed", 500, c);
+  }
+}
+
+/*
+ * Pay here: back from Stripe's Checkout, leaving it unpaid, Stripe's webhook events for a lesson, and the admin list of
+ * payments. Every fact about money is read from Stripe by the session id (`confirmPaid`, `releaseHold`); nothing the
+ * browser sends is trusted about it.
+ */
+
+/** The deps `confirmPaid` needs, or null when the site has no Stripe. */
+const payDeps = (h: BookingHttpDeps, base: string) => (h.stripe ? { ...h, stripe: h.stripe, base } : null);
+
+/**
+ * GET /api/booking/checkout/done?session_id=: Stripe's success_url. Confirms the payment (`confirmPaid`, as the webhook
+ * does, so the page doesn't wait for it) and answers only with a redirect to the teacher's page: `?booked=<id>`, `?unpaid=1`
+ * or `?late=1` (paid for a lesson that can't be booked: refund owed). An unknown session, no Stripe or a failure goes to
+ * `/bookings`. It never answers anything about a booking in its body.
+ */
+export async function checkoutDoneRoute(h: BookingHttpDeps, req: Request): Promise<Response> {
+  const base = baseUrl(req, h.env);
+  const to = (path: string) => Response.redirect(`${base}${path}`, 303);
+  const d = payDeps(h, base);
+  if (!d) return to("/bookings");
+  try {
+    const r = await confirmPaid(d, new URL(req.url).searchParams.get("session_id") ?? "", h.auth.now());
+    const row = r.booking ? await h.repo.booking(r.booking.id) : null;
+    const page = row?.teacherId ? await h.repo.pageOf(row.teacherId) : null;
+    if (!row || !page) return to("/bookings");
+    const path = `/book/${encodeURIComponent(page.handle)}`;
+    if (r.result === "unpaid") return to(`${path}?unpaid=1`);
+    if (row.state === "booked") return to(`${path}?booked=${encodeURIComponent(row.id)}`);
+    if (r.result === "late-refund") return to(`${path}?late=1`);
+    return to(path);
+  } catch (error) {
+    console.error("[booking] checkout done failed", error);
+    return to("/bookings");
+  }
+}
+
+/**
+ * POST /api/booking/checkout/left { bookingId }: the page the student comes back to from Stripe without paying
+ * (`/book/<handle>?left=<id>`). Releases the hold through `releaseHold`, which asks Stripe first: a paid session is not
+ * released, an open one is ended so it can't be paid later. Answers `{ free }`: whether the time is free again.
+ */
+export async function checkoutLeftRoute(h: BookingHttpDeps, req: Request): Promise<Response> {
+  if (!sameOrigin(req)) return bookFail("forbidden", 403);
+  const body = await readJson(req);
+  if (!body) return bookFail("bad-request", 400);
+  const id = body.bookingId;
+  try {
+    if (typeof id !== "string" || !(h.validId ?? isUuid)(id) || !h.stripe) return json({ free: false });
+    const row = await h.repo.booking(id);
+    if (row?.state === "held" && row.stripeSessionId) await releaseHold({ ...h, stripe: h.stripe }, row.stripeSessionId, h.auth.now());
+    const after = await h.repo.booking(id);
+    return json({ free: after?.state === "cancelled" });
+  } catch (error) {
+    return bookUnexpected("checkout left", error, []);
+  }
+}
+
+/**
+ * A Stripe webhook event for a lesson (`metadata.kind` is "booking"), after the route checked Stripe's signature:
+ * `checkout.session.completed` and `checkout.session.async_payment_succeeded` confirm (`confirmPaid`), and
+ * `checkout.session.expired` frees the time (`releaseHold`). Only the session id is taken from the event; the rest is
+ * read from Stripe. A failure is logged and answers 500, so Stripe sends it again: both rules are safe to repeat.
+ */
+export async function bookingStripeEvent(h: BookingHttpDeps, req: Request, type: string, sessionId: string): Promise<Response> {
+  const d = payDeps(h, baseUrl(req, h.env));
+  if (!d) return json({ error: "Not set up." }, 503);
+  try {
+    if (type === "checkout.session.expired") await releaseHold(d, sessionId, h.auth.now());
+    else await confirmPaid(d, sessionId, h.auth.now());
+    return json({ ok: true });
+  } catch (error) {
+    console.error("[stripe webhook] booking", type, error);
+    return json({ error: "Failed." }, 500);
+  }
+}
+
+type AdminCode = keyof typeof ADMIN_WORDS.errors;
+const adminFail = (code: AdminCode, status: number): Response => json({ error: ADMIN_WORDS.errors[code], code }, status);
+
+/** GET /api/admin/bookings (behind the admin gate): `{ paid }`, every paid booking and purchase, refund owed first. */
+export async function adminPaidRoute(h: BookingHttpDeps): Promise<Response> {
+  try {
+    return json({ paid: await paidList(h) });
+  } catch (error) {
+    console.error("[booking] admin paid list failed", error);
+    return adminFail("failed", 500);
+  }
+}
+
+/**
+ * POST /api/admin/bookings/<id>/refunded { kind: "booking" | "purchase" } (behind the admin gate, same-origin): records
+ * that the admin refunded it by hand. `admin` is the signed-in account; `markRefunded` checks its admin permission. 404
+ * `not-found` for anything it refuses.
+ */
+export async function adminRefundedRoute(h: BookingHttpDeps, req: Request, admin: Account | null, id: string): Promise<Response> {
+  if (!sameOrigin(req)) return adminFail("bad-request", 403);
+  const body = await readJson(req);
+  const kind = body?.kind;
+  if (kind !== "booking" && kind !== "purchase") return adminFail("bad-request", 400);
+  if (!admin || !(h.validId ?? isUuid)(id)) return adminFail("not-found", 404);
+  try {
+    return (await markRefunded(h, admin, id, kind, h.auth.now())) ? json({ ok: true }) : adminFail("not-found", 404);
+  } catch (error) {
+    console.error("[booking] mark refunded failed", error);
+    return adminFail("failed", 500);
   }
 }

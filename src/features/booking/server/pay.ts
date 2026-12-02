@@ -1,0 +1,241 @@
+import { hasPermission, type Account } from "@/features/account/model";
+import { CURRENCY } from "@/features/account/plans";
+import { validZone } from "@/features/reminders/model";
+import { canTakePayment } from "../model/page";
+import type { AdminPaid, BookingView } from "../model/types";
+import { toView } from "./book";
+import { adminAddress, bookedStudentEmail, bookedTeacherEmail, latePaymentEmail, paidAdminEmail, paymentProblemEmail, type MailBody } from "./mail";
+import type { BookingRow, PurchaseRow } from "./repo";
+import type { BookingDeps } from "./setup";
+
+/**
+ * Pay here: a lesson paid through Stripe Checkout on attunr's own Stripe account, as rules over `BookingDeps` and a
+ * `StripePort`, no HTTP. `startLessonCheckout` makes the session for a held booking; `confirmPaid` (the webhook and the
+ * page the student comes back to, both) books it once the money is in; `releaseHold` frees the time of a session that
+ * was never paid. Nothing here trusts the browser about money: every fact about a payment is read from Stripe.
+ */
+
+const MINUTE = 60_000;
+/** Stripe refuses a Checkout session that ends sooner than 30 minutes after it is made. */
+const STRIPE_SHORTEST = 30 * MINUTE;
+
+/** What `startLessonCheckout` asks Stripe for: a plain one-off Checkout, never Managed Payments. */
+export type SessionInput = {
+  mode: "payment";
+  line_items: { quantity: 1; price_data: { currency: string; unit_amount: number; tax_behavior: "inclusive"; product_data: { name: string } } }[];
+  customer_email: string;
+  client_reference_id: string;
+  metadata: Record<string, string>;
+  payment_intent_data: { metadata: Record<string, string>; receipt_email: string };
+  /** Unix seconds: the hold's end. */
+  expires_at: number;
+  adaptive_pricing: { enabled: false };
+  success_url: string;
+  cancel_url: string;
+};
+
+/** A Checkout session as Stripe has it now. `amount` in the smallest unit; `receiptUrl` from the payment's latest charge. */
+export type StripeSession = { id: string; paid: boolean; paymentId: string | null; amount: number; currency: string; receiptUrl: string | null; metadata: Record<string, string> };
+
+/** Stripe, as the booking rules use it. The real one is over `stripe()` (`deps.ts`); tests use a stand-in. */
+export interface StripePort {
+  createSession(input: SessionInput): Promise<{ id: string; url: string }>;
+  /** Null when Stripe has no such session. */
+  session(id: string): Promise<StripeSession | null>;
+  /** Ends an open session, so it can't be paid any more. Throws when it isn't open (paid, or ended already). */
+  expire(id: string): Promise<void>;
+}
+
+type Send = (mail: MailBody, env: Record<string, string | undefined>) => Promise<"sent" | "off" | "failed">;
+/** What `confirmPaid` needs besides the booking deps: Stripe, a mailer and the site's address for the links in the emails. */
+export type PayDeps = BookingDeps & { stripe: StripePort; sendMail: Send; base: string };
+
+/** A Checkout session id as Stripe makes them; anything else is never sent to Stripe. */
+const isSessionId = (id: unknown): id is string => typeof id === "string" && /^cs_[A-Za-z0-9_]{1,250}$/.test(id);
+const https = (url: string | null): string | null => {
+  if (!url) return null;
+  try {
+    return new URL(url).protocol === "https:" ? url : null;
+  } catch {
+    return null;
+  }
+};
+
+/**
+ * The Checkout page for a held booking: `{ url }`, or `gone` when the booking is not a live Pay here hold with at least
+ * Stripe's 30 minutes left, or its teacher can no longer take payment (`canTakePayment`, so an old Pay here offer of a
+ * teacher taken off the list can't take money). The session expires with the hold; its id is kept on the booking.
+ * `target.zone` (the browser's) rides in the metadata, for the time in the student's email.
+ */
+export async function startLessonCheckout(
+  d: BookingDeps & { stripe: StripePort },
+  target: { bookingId: string; purchaseId: string | null; zone?: string },
+  base: string,
+  now: Date,
+): Promise<{ url: string } | { error: "gone" }> {
+  const row = await d.repo.booking(target.bookingId);
+  if (!row || row.state !== "held" || row.pay !== "here" || row.stripeSessionId || !row.holdUntil || row.holdUntil.getTime() - now.getTime() < STRIPE_SHORTEST) return { error: "gone" };
+  const teacher = row.teacherId ? await d.auth.repo.userById(row.teacherId) : null;
+  const page = row.teacherId ? await d.repo.pageOf(row.teacherId) : null;
+  if (!teacher || !page || !canTakePayment(teacher, d.env)) return { error: "gone" };
+  const metadata: Record<string, string> = { kind: "booking", bookingId: row.id, purchaseId: target.purchaseId ?? "", ...(validZone(target.zone) ? { zone: target.zone } : {}) };
+  const session = await d.stripe.createSession({
+    mode: "payment",
+    line_items: [{ quantity: 1, price_data: { currency: CURRENCY, unit_amount: row.priceCents, tax_behavior: "inclusive", product_data: { name: `${row.name} with ${row.teacherName}` } } }],
+    customer_email: row.studentEmail,
+    client_reference_id: row.id,
+    metadata,
+    payment_intent_data: { metadata: { ...metadata }, receipt_email: row.studentEmail },
+    expires_at: Math.floor(row.holdUntil.getTime() / 1000),
+    adaptive_pricing: { enabled: false },
+    // Stripe fills in the session id; URLSearchParams would escape its braces
+    success_url: `${base}/api/booking/checkout/done?session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${base}/book/${encodeURIComponent(page.handle)}?left=${encodeURIComponent(row.id)}`,
+  });
+  await d.repo.updateBooking(row.id, { stripeSessionId: session.id });
+  return { url: session.url };
+}
+
+export type ConfirmResult = "booked" | "already" | "late-refund" | "unpaid" | "unknown";
+
+async function mail(d: PayDeps, body: MailBody, what: string): Promise<void> {
+  try {
+    await d.sendMail(body, d.env);
+  } catch (error) {
+    console.error(`[booking] the ${what} email was not sent: ${error instanceof Error ? error.message : String(error)}`);
+  }
+}
+
+/** Logs a session that can't be applied to its booking, and tells the admin address. Nothing is booked. */
+async function problem(d: PayDeps, s: StripeSession, bookingId: string, reason: string): Promise<{ result: "unknown"; booking: null }> {
+  console.error(`[booking] Stripe session ${s.id} for booking ${bookingId} not applied: ${reason}`);
+  await mail(d, paymentProblemEmail({ sessionId: s.id, bookingId, paymentId: s.paymentId, reason, base: d.base }, adminAddress(d.env), d.env), "admin's payment problem");
+  return { result: "unknown", booking: null };
+}
+
+/**
+ * Applies a paid Checkout session to its booking. Idempotent and safe to run twice at once (the webhook and the done
+ * route do): every write is conditional, and the emails follow only the write that moved the row.
+ *
+ * Read from Stripe: unknown, or not a booking's → `unknown`; its metadata must name a booking whose session it is, and
+ * the amount and currency must be the booking's price in `CURRENCY` (a mismatch is logged, mailed to the admin and
+ * `unknown`); not paid → `unpaid`. Then: booked already → `already`. Held, with a live hold or with the time still free
+ * → `booked` with the payment kept, the student, the teacher and the admin mailed. Anything else (the hold ended and the
+ * time went to someone else, or the booking was cancelled meanwhile) → `late-refund`: cancelled by `system` unless a person
+ * cancelled it first, the payment kept, a refund owed, the student and the admin mailed.
+ */
+export async function confirmPaid(d: PayDeps, sessionId: string, now: Date): Promise<{ result: ConfirmResult; booking: BookingView | null }> {
+  if (!isSessionId(sessionId)) return { result: "unknown", booking: null };
+  const s = await d.stripe.session(sessionId);
+  if (!s || s.metadata.kind !== "booking" || !s.metadata.bookingId) return { result: "unknown", booking: null };
+  const row = await d.repo.booking(s.metadata.bookingId);
+  if (!row) return problem(d, s, s.metadata.bookingId, "no such booking");
+  if (row.stripeSessionId !== null && row.stripeSessionId !== s.id) return problem(d, s, row.id, `the booking has another session, ${row.stripeSessionId}`);
+  if (!s.paid) return { result: "unpaid", booking: toView(row) };
+  if (row.pay !== "here" || s.amount !== row.priceCents || s.currency.toLowerCase() !== CURRENCY) {
+    return problem(d, s, row.id, `paid ${s.amount} ${s.currency}, the booking is ${row.priceCents} ${CURRENCY} (${row.pay})`);
+  }
+
+  const paid: Partial<BookingRow> = { stripeSessionId: s.id, stripePaymentId: s.paymentId, paidCents: s.amount, currency: s.currency.toLowerCase(), receiptUrl: https(s.receiptUrl), paidAt: now };
+  const page = row.teacherId ? await d.repo.pageOf(row.teacherId) : null;
+  const teacherZone = page?.availability.zone ?? "UTC";
+  const studentZone = validZone(s.metadata.zone) ? s.metadata.zone : teacherZone;
+
+  if (row.state === "booked") return { result: "already", booking: toView(row) };
+  if (row.state === "held") {
+    const moved = await d.repo.bookIfHeld(row.id, { state: "booked", ...paid }, page?.availability.gap ?? 0, now);
+    if (moved === "booked") {
+      const b = toView({ ...row, state: "booked", ...paid } as BookingRow);
+      // a Pay here booking never mints a sign-in: the student logs in with their email
+      await mail(d, bookedStudentEmail(b, row.studentEmail, studentZone, `${d.base}/login?next=/bookings`, d.env, false), "student's booked");
+      await mail(d, bookedTeacherEmail(b, row.teacherEmail, teacherZone, `${d.base}/booking`, d.env), "teacher's booked");
+      await mail(d, paidAdminEmail(b, adminAddress(d.env), d.env, { teacherEmail: row.teacherEmail, paymentId: s.paymentId, zone: teacherZone, base: d.base }), "admin's paid");
+      return { result: "booked", booking: b };
+    }
+    if (moved === "not-held") {
+      const now2 = await d.repo.booking(row.id);
+      if (now2?.state === "booked") return { result: "already", booking: toView(now2) };
+    }
+    // the time went to someone else: the system cancels, never over a person's cancel
+    await d.repo.cancelIfLive(row.id, { state: "cancelled", cancelledAt: now, cancelledBy: "system" });
+  }
+
+  const owed: Partial<BookingRow> = { ...paid, ...(row.purchaseId === null ? { refundOwedAt: now } : {}) };
+  const first = await d.repo.recordLatePayment(row.id, owed);
+  const after = await d.repo.booking(row.id);
+  const b = after ? toView(after) : null;
+  if (first && b) {
+    await mail(d, latePaymentEmail(b, "student", row.studentEmail, studentZone, d.env, d.base), "student's late payment");
+    await mail(d, latePaymentEmail(b, "admin", adminAddress(d.env), teacherZone, d.env, d.base, { paymentId: s.paymentId }), "admin's late payment");
+  }
+  // a repeat: the money came for a lesson cancelled before it was paid (late), or for one booked, paid and cancelled later (already)
+  const late = first || (!!after?.paidAt && !!after.cancelledAt && after.cancelledAt.getTime() <= after.paidAt.getTime());
+  return { result: late ? "late-refund" : "already", booking: b };
+}
+
+/**
+ * Frees the time of a session that was never paid: `checkout.session.expired`, and the student coming back from Stripe
+ * without paying. Read from Stripe first: a paid session is left for `confirmPaid`. An open one is ended at Stripe, so it
+ * can't be paid after the time is free; then the held booking is cancelled by `system` (only where no one cancelled it).
+ */
+export async function releaseHold(d: BookingDeps & { stripe: StripePort }, sessionId: string, now: Date): Promise<void> {
+  if (!isSessionId(sessionId)) return;
+  const s = await d.stripe.session(sessionId);
+  if (!s || s.metadata.kind !== "booking" || !s.metadata.bookingId || s.paid) return;
+  const row = await d.repo.booking(s.metadata.bookingId);
+  if (!row || row.state !== "held" || (row.stripeSessionId !== null && row.stripeSessionId !== s.id)) return;
+  try {
+    await d.stripe.expire(s.id);
+  } catch {
+    // not open any more: paid meanwhile (left to confirmPaid), or ended already
+    const again = await d.stripe.session(s.id);
+    if (!again || again.paid) return;
+  }
+  await d.repo.cancelIfLive(row.id, { state: "cancelled", cancelledAt: now, cancelledBy: "system" });
+}
+
+/** Records that the admin refunded a paid booking or purchase by hand. False for anyone without the admin permission, an unknown id, or a row never paid. A second mark keeps the first time. */
+export async function markRefunded(d: BookingDeps, admin: Account, id: string, kind: "booking" | "purchase", now: Date): Promise<boolean> {
+  if (!hasPermission(admin, "admin") || typeof id !== "string" || !id) return false;
+  if (kind === "booking") {
+    const row = await d.repo.booking(id);
+    if (!row?.paidAt) return false;
+    if (!row.refundedAt) await d.repo.updateBooking(id, { refundedAt: now });
+    return true;
+  }
+  if (kind !== "purchase") return false;
+  const row = await d.repo.purchase(id);
+  if (!row?.paidAt) return false;
+  // a refunded package is closed: its lessons left can't be booked
+  if (!row.refundedAt) await d.repo.updatePurchase(id, { refundedAt: now, state: "closed", closedAt: row.closedAt ?? now });
+  return true;
+}
+
+const refundOf = (r: { refundOwedAt: Date | null; refundedAt: Date | null }): AdminPaid["refund"] => (r.refundedAt ? "done" : r.refundOwedAt ? "owed" : "none");
+
+function paidBooking(r: BookingRow): AdminPaid {
+  return {
+    kind: "booking", id: r.id, teacherName: r.teacherName, teacherEmail: r.teacherEmail, studentName: r.studentName, studentEmail: r.studentEmail,
+    name: r.name, minutes: r.minutes, lessons: 1, start: r.startsAt.toISOString(), state: r.state, paidCents: r.paidCents ?? 0, currency: r.currency ?? CURRENCY,
+    paidAt: (r.paidAt ?? r.createdAt).toISOString(), paymentId: r.stripePaymentId, receiptUrl: https(r.receiptUrl), refund: refundOf(r),
+    refundOwedAt: r.refundOwedAt?.toISOString() ?? null, refundedAt: r.refundedAt?.toISOString() ?? null,
+  };
+}
+
+function paidPurchase(r: PurchaseRow): AdminPaid {
+  return {
+    kind: "purchase", id: r.id, teacherName: r.teacherName, teacherEmail: r.teacherEmail, studentName: r.studentName, studentEmail: r.studentEmail,
+    name: r.name, minutes: r.minutes, lessons: r.lessons, start: null, state: r.state, paidCents: r.paidCents ?? 0, currency: r.currency ?? CURRENCY,
+    paidAt: (r.paidAt ?? r.createdAt).toISOString(), paymentId: r.stripePaymentId, receiptUrl: https(r.receiptUrl), refund: refundOf(r),
+    refundOwedAt: r.refundOwedAt?.toISOString() ?? null, refundedAt: r.refundedAt?.toISOString() ?? null,
+  };
+}
+
+/** Every paid booking and purchase for the admin list: refund owed first (oldest owed first), then newest paid first. */
+export async function paidList(d: BookingDeps): Promise<AdminPaid[]> {
+  const { bookings, purchases } = await d.repo.paidRows();
+  const all = [...bookings.map(paidBooking), ...purchases.map(paidPurchase)];
+  const owed = all.filter((x) => x.refund === "owed").sort((a, b) => Date.parse(a.refundOwedAt!) - Date.parse(b.refundOwedAt!));
+  const rest = all.filter((x) => x.refund !== "owed").sort((a, b) => Date.parse(b.paidAt) - Date.parse(a.paidAt));
+  return [...owed, ...rest];
+}

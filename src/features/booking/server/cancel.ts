@@ -10,7 +10,7 @@ import type { BookingDeps } from "./setup";
  * (`http.ts`) calls `cancelBooking` and mails the three people (`cancelledEmail` in `mail.ts`).
  */
 
-const isUuid = (id: string): boolean => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+export const isUuid = (id: string): boolean => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
 const FAR = new Date("2100-01-01T00:00:00.000Z");
 
 const live = (b: BookingRow, now: Date) => b.state === "booked" || (b.state === "held" && b.holdUntil !== null && b.holdUntil > now);

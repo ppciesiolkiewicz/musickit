@@ -6,8 +6,10 @@ import { memoryRepo } from "@/features/account/server/repo.memory";
 import { LOGGED_OUT_WORDS } from "@/features/students/model/words";
 import { defaultAvailability } from "../model/availability";
 import { SETUP_WORDS } from "../model/words";
-import { availabilityRoute, bookRoute, linkOpenRoute, linkPeekRoute, mineRoute, publicPageRoute, slotsRoute, offerDeleteRoute, offerOrderRoute, offerRoute, pageGetRoute, pagePutRoute, photoGetRoute, photoPostRoute, undoRoute, type BookingHttpDeps, type PhotoStore } from "./http";
+import { adminPaidRoute, adminRefundedRoute, availabilityRoute, bookRoute, bookingStripeEvent, checkoutDoneRoute, checkoutLeftRoute, linkOpenRoute, linkPeekRoute, mineRoute, publicPageRoute, slotsRoute, offerDeleteRoute, offerOrderRoute, offerRoute, pageGetRoute, pagePutRoute, photoGetRoute, photoPostRoute, undoRoute, type BookingHttpDeps, type PhotoStore } from "./http";
 import { memoryBookingRepo } from "./repo.memory";
+import type { StripePort, StripeSession } from "./pay";
+import type { Account } from "@/features/account/model";
 
 const T0 = new Date("2026-12-02T00:00:00.000Z");
 const plan = (id: string): Plan => ({ id, name: id, role: "teacher", monthCents: 0, yearCents: 0, trialDays: 0, students: 5, extraStudents: 0, autoplansPerMonth: 0, batch: false, enabled: true, sort: 1 });
@@ -270,7 +272,7 @@ test("sendMail throwing leaves the lesson booked and answers mail failed", async
   assert.equal((await h.repo.booking(body.booking.id))?.state, "booked");
 });
 
-test("POST book: errors carry status and words; a Pay here offer is 403 and leaves no row", async () => {
+test("POST book: errors carry status and words; a Pay here offer of a teacher who can't take payment is 403 and leaves no row", async () => {
   const { h } = await bookable({ pay: "here" });
   const closed = await bookRoute(h, call("/api/book/tess-guitar", "POST", null, BODY), "tess-guitar");
   assert.equal(closed.status, 403);
@@ -307,4 +309,143 @@ test("GET my bookings: 401 signed out; only the account's own", async () => {
   const after = await read(await mineRoute(h, call("/api/booking/mine", "GET", student.cookie)));
   assert.equal(after.upcoming.length, 1);
   assert.equal(after.upcoming[0].studentEmail, "sam@example.com");
+});
+
+/* ---- Pay here through the routes ---- */
+
+/** A stand-in Stripe: sessions made by the route, paid by the test. `failing` makes createSession throw. */
+function stripeStub() {
+  const sessions = new Map<string, StripeSession>();
+  const state = { failing: false, n: 0 };
+  const port: StripePort = {
+    async createSession(input) {
+      if (state.failing) throw new Error("stripe down");
+      const id = `cs_test_${++state.n}`;
+      sessions.set(id, { id, paid: false, paymentId: null, amount: input.line_items[0].price_data.unit_amount, currency: "aud", receiptUrl: null, metadata: { ...input.metadata } });
+      return { id, url: `https://checkout.stripe.com/c/pay/${id}` };
+    },
+    async session(id) {
+      const s = sessions.get(id);
+      return s ? { ...s } : null;
+    },
+    async expire(id) {
+      if (sessions.get(id)?.paid) throw new Error("not open");
+    },
+  };
+  const pay = (id: string) => Object.assign(sessions.get(id)!, { paid: true, paymentId: "pi_1", receiptUrl: "https://pay.stripe.com/receipts/1" });
+  return { port, sessions, state, pay };
+}
+
+async function payable() {
+  const b = await bookable({ pay: "here" });
+  const stripe = stripeStub();
+  b.h.env = { NODE_ENV: "test", STRIPE_ENABLED: "true", BOOKING_PAY_HERE_NAMES: "tess", BOOKING_ADMIN_EMAIL: "admin@example.com" };
+  b.h.stripe = stripe.port;
+  b.h.validId = (id) => /^o\d+$/.test(id);
+  const teacherId = (await b.h.repo.pageByHandle("tess-guitar"))!.teacherId;
+  const rows = () => b.h.repo.bookingsOfTeacher(teacherId, new Date(0), new Date(Date.parse(WED) + 86_400_000));
+  return { ...b, stripe, rows };
+}
+
+test("POST book, Pay here: held, answers Stripe's page, mails nothing yet", async () => {
+  const { h, sent, rows, stripe } = await payable();
+  const res = await bookRoute(h, call("/api/book/tess-guitar", "POST", null, BODY), "tess-guitar");
+  assert.equal(res.status, 200);
+  const body = await read(res);
+  assert.deepEqual(Object.keys(body), ["checkout"]);
+  assert.match(body.checkout, /^https:\/\/checkout\.stripe\.com\//);
+  const [row] = await rows();
+  assert.equal(row.state, "held");
+  assert.equal(row.stripeSessionId, "cs_test_1");
+  assert.equal(stripe.sessions.get("cs_test_1")?.metadata.zone, "America/New_York");
+  assert.equal(sent.length, 0);
+});
+
+test("POST book, Pay here: a Checkout that can't be made frees the time, deletes the account it made, answers checkout-failed", async () => {
+  const { h, rows, stripe } = await payable();
+  stripe.state.failing = true;
+  const res = await bookRoute(h, call("/api/book/tess-guitar", "POST", null, BODY), "tess-guitar");
+  assert.equal(res.status, 502);
+  assert.equal((await read(res)).code, "checkout-failed");
+  assert.deepEqual((await rows()).map((r) => [r.state, r.cancelledBy]), [["cancelled", "system"]]);
+  assert.equal(await h.auth.repo.userByEmail("nina@example.com"), null);
+  stripe.state.failing = false;
+  assert.equal((await bookRoute(h, call("/api/book/tess-guitar", "POST", null, BODY), "tess-guitar")).status, 200, "the time is free again");
+});
+
+test("POST book, Pay here: no Stripe on the site is pay-here-closed", async () => {
+  const { h, rows } = await payable();
+  h.stripe = null;
+  const res = await bookRoute(h, call("/api/book/tess-guitar", "POST", null, BODY), "tess-guitar");
+  assert.equal(res.status, 403);
+  assert.equal((await read(res)).code, "pay-here-closed");
+  assert.deepEqual(await rows(), []);
+});
+
+test("checkout done: confirms from Stripe and answers only with a redirect", async () => {
+  const { h, rows, stripe, sent } = await payable();
+  await bookRoute(h, call("/api/book/tess-guitar", "POST", null, BODY), "tess-guitar");
+  const done = (id: string) => checkoutDoneRoute(h, call(`/api/booking/checkout/done?session_id=${id}`, "GET", null));
+  const unpaid = await done("cs_test_1");
+  assert.equal(unpaid.status, 303);
+  assert.equal(unpaid.headers.get("location"), "http://localhost:3000/book/tess-guitar?unpaid=1");
+  stripe.pay("cs_test_1");
+  const ok = await done("cs_test_1");
+  const [row] = await rows();
+  assert.equal(ok.headers.get("location"), `http://localhost:3000/book/tess-guitar?booked=${row.id}`);
+  assert.equal(row.state, "booked");
+  assert.equal(await ok.text(), "");
+  assert.equal(sent.length, 3);
+  // a repeat, and a webhook after it, change nothing
+  await done("cs_test_1");
+  assert.equal((await bookingStripeEvent(h, call("/api/stripe/webhook", "POST", null), "checkout.session.completed", "cs_test_1")).status, 200);
+  assert.equal(sent.length, 3);
+  assert.equal((await done("cs_nope")).headers.get("location"), "http://localhost:3000/bookings");
+  assert.equal((await done("<script>")).headers.get("location"), "http://localhost:3000/bookings");
+});
+
+test("the webhook: completed books, expired frees the time; a failure answers 500 so Stripe sends it again", async () => {
+  const { h, rows, stripe, sent } = await payable();
+  await bookRoute(h, call("/api/book/tess-guitar", "POST", null, BODY), "tess-guitar");
+  assert.equal((await bookingStripeEvent(h, call("/api/stripe/webhook", "POST", null), "checkout.session.expired", "cs_test_1")).status, 200);
+  assert.deepEqual((await rows()).map((r) => r.state), ["cancelled"]);
+  await bookRoute(h, call("/api/book/tess-guitar", "POST", null, { ...BODY, email: "bo@example.com" }), "tess-guitar");
+  stripe.pay("cs_test_2");
+  assert.equal((await bookingStripeEvent(h, call("/api/stripe/webhook", "POST", null), "checkout.session.completed", "cs_test_2")).status, 200);
+  assert.deepEqual((await rows()).map((r) => r.state).sort(), ["booked", "cancelled"]);
+  assert.equal(sent.length, 3);
+  const broken = { ...h, stripe: { ...stripe.port, session: async () => { throw new Error("stripe down"); } } };
+  assert.equal((await bookingStripeEvent(broken, call("/api/stripe/webhook", "POST", null), "checkout.session.completed", "cs_test_2")).status, 500);
+});
+
+test("checkout left: frees an unpaid hold, never a paid one; cross-origin is refused", async () => {
+  const { h, rows, stripe } = await payable();
+  await bookRoute(h, call("/api/book/tess-guitar", "POST", null, BODY), "tess-guitar");
+  const [row] = await rows();
+  assert.equal((await checkoutLeftRoute(h, call("/api/booking/checkout/left", "POST", null, { bookingId: row.id }, { origin: "http://evil.example.com" }))).status, 403);
+  stripe.pay("cs_test_1");
+  assert.deepEqual(await read(await checkoutLeftRoute(h, call("/api/booking/checkout/left", "POST", null, { bookingId: row.id }))), { free: false });
+  assert.equal((await rows())[0].state, "held");
+  stripe.sessions.get("cs_test_1")!.paid = false;
+  assert.deepEqual(await read(await checkoutLeftRoute(h, call("/api/booking/checkout/left", "POST", null, { bookingId: row.id }))), { free: true });
+  assert.deepEqual(await read(await checkoutLeftRoute(h, call("/api/booking/checkout/left", "POST", null, { bookingId: "junk" }))), { free: false });
+});
+
+test("admin: the paid list, and Mark refunded only for an admin, same-origin", async () => {
+  const { h, rows, stripe } = await payable();
+  await bookRoute(h, call("/api/book/tess-guitar", "POST", null, BODY), "tess-guitar");
+  stripe.pay("cs_test_1");
+  await checkoutDoneRoute(h, call("/api/booking/checkout/done?session_id=cs_test_1", "GET", null));
+  const [row] = await rows();
+  const list = await read(await adminPaidRoute(h));
+  assert.deepEqual(list.paid.map((p: { id: string; paymentId: string }) => [p.id, p.paymentId]), [[row.id, "pi_1"]]);
+  const admin = { id: "a1", permissions: ["admin"] } as unknown as Account;
+  const nobody = { id: "a2", permissions: [] } as unknown as Account;
+  const mark = (who: Account | null, headers: Record<string, string> = {}) => adminRefundedRoute(h, call(`/api/admin/bookings/${row.id}/refunded`, "POST", null, { kind: "booking" }, headers), who, row.id);
+  assert.equal((await mark(admin, { origin: "http://evil.example.com" })).status, 403);
+  assert.equal((await mark(nobody)).status, 404);
+  assert.equal((await mark(null)).status, 404);
+  assert.equal((await rows())[0].refundedAt, null);
+  assert.equal((await mark(admin)).status, 200);
+  assert.deepEqual((await rows())[0].refundedAt, T0);
 });

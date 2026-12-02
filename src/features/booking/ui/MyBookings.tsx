@@ -15,6 +15,16 @@ import { deviceZone, longWhen, zoneName } from "./SlotPicker";
 
 export type MineState = { kind: "loading" } | { kind: "failed"; code: string; error: string } | { kind: "ready"; upcoming: BookingView[]; past: BookingView[] };
 
+/** Only an https address is drawn as a link: a receipt is Stripe's page, never a script or another scheme. */
+export function isHttps(url: string | null): boolean {
+  if (!url) return false;
+  try {
+    return new URL(url).protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 /** How the lesson is paid, or how it ended. */
 function stateLine(b: BookingView): string {
   if (b.state === "cancelled") {
@@ -22,8 +32,9 @@ function stateLine(b: BookingView): string {
     return b.refund === "owed" ? `${by} · ${W.refundOwed}` : b.refund === "done" ? `${by} · ${W.refunded}` : by;
   }
   if (b.state === "held") return W.waiting;
+  if (b.priceCents === 0) return W.free;
   if (b.pay === "here") return b.paid ? W.paidHere : W.waiting;
-  return b.priceCents === 0 ? W.free : W.payTeacherLine(b.teacherName, dollars(b.priceCents));
+  return W.payTeacherLine(b.teacherName, dollars(b.priceCents));
 }
 
 function Row({ b, zone, now, onCancel }: { b: BookingView; zone: string; now?: Date; onCancel?: (b: BookingView) => void }) {
@@ -34,7 +45,7 @@ function Row({ b, zone, now, onCancel }: { b: BookingView; zone: string; now?: D
         <span className="wrap-break-word text-sm text-slate-300">{W.withTeacher(b.offerName, b.teacherName)} · {W.minutes(b.minutes)}</span>
         <span className="text-xs text-slate-400">{stateLine(b)}</span>
         {b.note && <span className="whitespace-pre-line wrap-break-word text-xs text-slate-400">{W.yourNote(b.note)}</span>}
-        {b.receiptUrl && <a href={b.receiptUrl} target="_blank" rel="noreferrer" className="w-fit text-xs text-sky-300 underline-offset-2 hover:underline">{W.receipt}</a>}
+        {isHttps(b.receiptUrl) && <a href={b.receiptUrl!} target="_blank" rel="noreferrer" className="w-fit text-xs text-sky-300 underline-offset-2 hover:underline">{W.receipt}</a>}
       </div>
       {onCancel && b.state !== "cancelled" && (!now || Date.parse(b.start) > now.getTime()) && <Button size="sm" className="self-start" onClick={() => onCancel(b)}>{W.cancel}</Button>}
     </li>

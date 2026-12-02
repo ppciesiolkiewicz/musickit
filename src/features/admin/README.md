@@ -1,6 +1,6 @@
 # Admin
 
-`/admin` is a hub (`src/app/admin/page.tsx`) over three parts: `/admin/admin` (running the app: messages, users, invites;
+`/admin` is a hub (`src/app/admin/page.tsx`) over three parts: `/admin/admin` (running the app: messages, users, invites, paid lessons;
 the `admin` permission), `/admin/content` (the tools for writing lessons; the `content` permission; its pages and frame live in `src/features/devtools`) and `/admin/dev` (the tools for building
 the app: the prompt, player data, the code; the `dev` permission; `src/features/devtools`). The hub opens to any of the
 three permissions and shows a card for each part the viewer may open (`hub.ts`). Open in development, and in production to a signed-in account with the permission
@@ -21,7 +21,8 @@ read by `next.config.ts`. Rules: `CLAUDE.md`.
   `users/UserDetail.tsx`. `users/Answers.tsx` draws a questionnaire's answers, here and in the list's fold.
 - `users/PermissionTicks.tsx`: one person's Dev, Content, Admin and Notes boxes on the users list; `users/messages.ts` holds what it says when a save fails.
 - `users/DeleteUser.tsx`: Delete on a users row and its question; `users/deleteLines.ts` turns the count of what goes into its lines.
-- Routes: `src/app/api/admin/messages`, `src/app/api/admin/invites`, `src/app/api/admin/users` (PATCH a person's permissions), `src/app/api/admin/users/[id]` (GET what deleting the account takes, DELETE it).
+- Routes: `src/app/api/admin/messages`, `src/app/api/admin/invites`, `src/app/api/admin/users` (PATCH a person's permissions), `src/app/api/admin/users/[id]` (GET what deleting the account takes, DELETE it), `src/app/api/admin/bookings` (GET the paid lessons) and `src/app/api/admin/bookings/[id]/refunded` (POST Mark refunded).
+- Paid lessons (`/admin/admin/bookings`) is drawn by the booking feature (`features/booking/ui/AdminBookings.tsx`, its words in `ADMIN_WORDS`); its registry entry reads those words.
 
 ## Users (`/admin/admin/users`)
 

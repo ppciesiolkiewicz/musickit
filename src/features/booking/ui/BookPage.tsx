@@ -6,7 +6,7 @@ import Icon from "@/components/Icon";
 import { Button, Notice, btn } from "@/components/ui";
 import { dollars } from "@/features/account/plans";
 import { loginHref } from "@/lib/publicPaths";
-import { fetchPublicPage, fetchSlots, postBooking } from "../client";
+import { fetchPublicPage, fetchSlots, postBooking, postCheckoutLeft } from "../client";
 import { PAGE_LIMITS } from "../model/page";
 import type { BookedAnswer, PublicPage } from "../model/types";
 import { BOOK_WORDS, MAIL_WORDS, STUDENT_WORDS as W } from "../model/words";
@@ -17,6 +17,22 @@ import { SlotPickerView, deviceZone, longWhen, shortWhen, zoneName } from "./Slo
 export type Load = { kind: "loading" } | { kind: "refused"; code: string; error: string } | { kind: "failed"; error: string } | { kind: "ready"; page: PublicPage };
 export type Slots = { kind: "idle" } | { kind: "loading" } | { kind: "failed"; error: string } | { kind: "ready"; starts: string[] };
 export type BookForm = { name: string; email: string; note: string };
+/**
+ * Back from Stripe's payment page, read from the address the server or Stripe sent: `?booked=` (paid and booked),
+ * `?unpaid=1`, `?late=1` (paid for a lesson that can't be booked, refund owed), `?left=<id>` (came back without paying;
+ * `free` once the hold is released, null while asking).
+ */
+export type Back = { kind: "paid" } | { kind: "unpaid" } | { kind: "late" } | { kind: "left"; free: boolean | null };
+
+/** What the address says about a return from Stripe, and the booking id to release for `left`. */
+export function backFrom(search: string): { back: Back; leftId: string | null } | null {
+  const q = new URLSearchParams(search);
+  if (q.get("booked")) return { back: { kind: "paid" }, leftId: null };
+  if (q.get("late")) return { back: { kind: "late" }, leftId: null };
+  if (q.get("unpaid")) return { back: { kind: "unpaid" }, leftId: null };
+  const left = q.get("left");
+  return left ? { back: { kind: "left", free: null }, leftId: left } : null;
+}
 type PageOffer = PublicPage["offers"][number];
 
 /** Codes the page load draws as a state of the page rather than a failure. */
@@ -39,6 +55,10 @@ export type BookPageProps = {
   sending: boolean;
   error: { code: string; error: string } | null;
   booked: BookedAnswer | null;
+  /** back from Stripe's payment page */
+  back?: Back | null;
+  /** on the way to Stripe's payment page */
+  paying?: boolean;
   onRetry: () => void;
   /** choosing an offer, or choosing it again to load its times after a failure */
   onOffer: (id: string) => void;
@@ -55,8 +75,8 @@ function offerLine(o: PageOffer, teacher: string): string {
 
 /** The payment line of a booked lesson, as the email says it. */
 function payLine(b: BookedAnswer["booking"]): string {
-  if (b.pay === "here") return MAIL_WORDS.pay.paidHere(dollars(b.priceCents));
   if (b.priceCents === 0) return MAIL_WORDS.pay.free;
+  if (b.pay === "here") return MAIL_WORDS.pay.paidHere(dollars(b.priceCents));
   return MAIL_WORDS.pay.studentPays(b.teacherName, dollars(b.priceCents));
 }
 
@@ -175,6 +195,24 @@ function Booked({ booked, zone, onAgain }: { booked: BookedAnswer; zone: string;
   );
 }
 
+/** Back from Stripe's payment page: what happened to the lesson, and the way on. */
+function BackView({ back, signedIn, onAgain }: { back: Back; signedIn: boolean; onAgain: () => void }) {
+  const heading = back.kind === "paid" ? W.bookedHeading : back.kind === "unpaid" ? W.unpaidHeading : back.kind === "left" ? W.leftHeading : W.lateHeading;
+  const lead = back.kind === "paid" ? W.paidLead : back.kind === "unpaid" ? W.unpaidLead : back.kind === "late" ? W.lateLead : back.free === null ? null : back.free ? W.leftLead : W.leftHeld;
+  return (
+    <section className={panel} aria-live="polite">
+      <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-100">
+        <Icon name={back.kind === "paid" ? "check" : "alert-triangle"} size={18} className={back.kind === "paid" ? "text-sky-300" : "text-amber-300"} />{heading}
+      </h2>
+      {lead ? <p className="mt-3 text-sm text-slate-300">{lead}</p> : <p role="status" className="mt-3 text-sm text-slate-400">{W.leftChecking}</p>}
+      <div className="mt-4 flex flex-wrap gap-2">
+        {signedIn && back.kind !== "left" && <Link href="/bookings" className={`${btn} ${back.kind === "paid" ? primary : ""}`}>{W.seeBookings}</Link>}
+        <Button className={back.kind === "paid" ? "" : primary} onClick={onAgain}>{back.kind === "paid" ? W.bookAnother : W.chooseAgain}</Button>
+      </div>
+    </section>
+  );
+}
+
 /**
  * `/book/<handle>` as drawn from its state, so tests draw every state without a server. Top to bottom: the teacher,
  * the offers, the times of the chosen offer in the browser's zone, the form (name and email and the free-account line
@@ -200,13 +238,15 @@ export function BookPageView(p: BookPageProps) {
     );
   }
   if (p.booked) return <Booked booked={p.booked} zone={p.zone} onAgain={p.onAgain} />;
+  if (p.back) return <BackView back={p.back} signedIn={load.page.signedIn} onAgain={p.onAgain} />;
 
   const page = load.page;
   const offer = page.offers.find((o) => o.id === p.offerId) ?? null;
   const fieldError = (code: string) => (p.error?.code === code ? p.error.error : null);
   const buttonError = p.error && !FIELDS.has(p.error.code) ? p.error : null;
   const set = (k: keyof BookForm, v: string) => p.onForm({ ...p.form, [k]: v });
-  const canBook = !page.own && !!offer && !offer.used && !!p.start && !p.sending;
+  const canBook = !page.own && !!offer && !offer.used && !!p.start && !p.sending && !p.paying;
+  const payHere = !!offer && offer.pay === "here" && offer.priceCents > 0;
 
   return (
     <div className="flex flex-col gap-4">
@@ -253,7 +293,8 @@ export function BookPageView(p: BookPageProps) {
             ) : (
               !page.own && <p className="text-sm text-slate-400">{W.chooseTime}</p>
             )}
-            <Button type="submit" className={`${primary} self-start`} disabled={!canBook}>{p.sending ? W.booking : W.book}</Button>
+            {payHere && !page.own && <p className={help}>{W.payNote}</p>}
+            <Button type="submit" className={`${primary} self-start`} disabled={!canBook}>{p.paying ? W.toPayment : p.sending ? W.booking : W.book}</Button>
             {page.own && <p className={help}>{BOOK_WORDS["own-page"]}</p>}
             {buttonError && (
               <p role="alert" className={errorLine}>
@@ -283,6 +324,10 @@ export default function BookPage({ handle }: { handle: string }) {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<{ code: string; error: string } | null>(null);
   const [booked, setBooked] = useState<BookedAnswer | null>(null);
+  // the page is drawn on the server as Loading…, so reading the address here draws the same first
+  const [arrived] = useState(() => (typeof window === "undefined" ? null : backFrom(window.location.search)));
+  const [back, setBack] = useState<Back | null>(arrived?.back ?? null);
+  const [paying, setPaying] = useState(false);
   const [asked, setAsked] = useState(0);
   /** the latest times asked for; an older answer arriving late is dropped */
   const slotAsk = useRef(0);
@@ -313,6 +358,28 @@ export default function BookPage({ handle }: { handle: string }) {
     };
   }, [handle, asked, loadSlots]);
 
+  // back from Stripe: take the question off the address so a reload doesn't ask again, and free a hold left unpaid
+  useEffect(() => {
+    if (!arrived) return;
+    window.history.replaceState(null, "", window.location.pathname);
+    if (arrived.leftId) {
+      void postCheckoutLeft(arrived.leftId).then((r) => {
+        setBack({ kind: "left", free: r.ok && r.free });
+        // the time may be free again: the times shown after Choose a time are loaded fresh
+        if (r.ok && r.free) setAsked((n) => n + 1);
+      });
+    }
+  }, [arrived]);
+
+  // the browser's Back from Stripe can bring this page back as it was left: on the way to pay
+  useEffect(() => {
+    const shown = (e: PageTransitionEvent) => {
+      if (e.persisted) setPaying(false);
+    };
+    window.addEventListener("pageshow", shown);
+    return () => window.removeEventListener("pageshow", shown);
+  }, []);
+
   const reload = () => {
     setLoad({ kind: "loading" });
     setAsked((n) => n + 1);
@@ -336,13 +403,18 @@ export default function BookPage({ handle }: { handle: string }) {
     setError(null);
     const r = await postBooking(handle, { offerId, start, zone, ...(form.note.trim() ? { note: form.note.trim() } : {}), ...(signedIn ? {} : { name, email }) });
     setSending(false);
+    if (r.ok && "checkout" in r) {
+      setPaying(true);
+      window.location.assign(r.checkout);
+      return;
+    }
     if (r.ok) {
       setBooked({ booking: r.booking, account: r.account, mail: r.mail });
       window.scrollTo({ top: 0 });
       return;
     }
     setError({ code: r.code, error: r.error });
-    if (r.code === "slot-taken" || r.code === "slot") {
+    if (r.code === "slot-taken" || r.code === "slot" || r.code === "checkout-failed") {
       setStart(null);
       loadSlots(offerId);
     }
@@ -350,6 +422,7 @@ export default function BookPage({ handle }: { handle: string }) {
 
   const again = () => {
     setBooked(null);
+    setBack(null);
     setStart(null);
     setError(null);
     setForm((f) => ({ ...f, note: "" }));
@@ -357,7 +430,7 @@ export default function BookPage({ handle }: { handle: string }) {
   };
 
   return (
-    <BookPageView handle={handle} load={load} offerId={offerId} slots={slots} start={start} zone={zone} form={form} sending={sending} error={error} booked={booked}
+    <BookPageView handle={handle} load={load} offerId={offerId} slots={slots} start={start} zone={zone} form={form} sending={sending} error={error} booked={booked} back={back} paying={paying}
       onRetry={reload} onOffer={chooseOffer} onStart={(s) => { setStart(s); setError(null); }} onForm={(f) => { setForm(f); setError((e) => (e && FIELDS.has(e.code) ? null : e)); }}
       onBook={() => void book()} onAgain={again} />
   );

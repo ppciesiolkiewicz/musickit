@@ -303,6 +303,7 @@ export const BOOK_WORDS = {
   "too-many": "attunr can't take this booking without a login right now. Log in to book, or try again later.",
   "no-lessons": "There are no lessons left on that package.",
   "pay-here-closed": "Paying for a lesson through attunr isn't open yet. Choose another lesson on this page.",
+  "checkout-failed": "attunr couldn't open the payment page, so the lesson isn't booked and the time is free again. Try again in a moment.",
   gone: "This link is too old or was already used. If you've opened it before, log in with your email address to see your bookings.",
   "bad-request": SETUP_WORDS["bad-request"],
   forbidden: SETUP_WORDS.forbidden,
@@ -336,7 +337,7 @@ export const STUDENT_WORDS = {
   minutes: (n: number) => `${n} minutes`,
   free: "Free",
   payTeacher: (teacher: string) => `You pay ${teacher} directly`,
-  payHere: "You pay on attunr when you book",
+  payHere: "You pay attunr when you book",
   once: "Each student can book it once",
   used: "You've booked this already. Each student can book it once.",
 
@@ -369,6 +370,21 @@ export const STUDENT_WORDS = {
   chooseTime: "Choose a time above to book this lesson.",
   book: "Book lesson",
   booking: "Booking…",
+  /** By Book lesson for a lesson paid through attunr. */
+  payNote: "Book lesson opens Stripe's payment page. You pay attunr in Australian dollars, GST included. The time is held for you for 30 minutes while you pay.",
+  toPayment: "Opening the payment page…",
+
+  // back from Stripe's payment page
+  paidLead: "Your lesson is booked and paid. An email with the details is on its way, and Stripe emails your receipt.",
+  unpaidHeading: "Payment not received",
+  unpaidLead: "attunr hasn't received your payment yet, so the lesson isn't booked. If the payment goes through, you'll get an email saying the lesson is booked.",
+  leftHeading: "Lesson not booked",
+  leftLead: "You left the payment page without paying, so the lesson isn't booked and the time is free again.",
+  leftChecking: "Freeing the time…",
+  leftHeld: "You left the payment page without paying, so the lesson isn't booked. The time stays held for up to 30 minutes, then it's free again.",
+  lateHeading: "Lesson not booked",
+  lateLead: "Your payment came through after the lesson was cancelled or its time went to someone else, so the lesson isn't booked. attunr will refund you in full. attunr makes refunds by hand, so it doesn't happen straight away. An email with the details is on its way.",
+  chooseAgain: "Choose a time",
 
   // booked
   bookedHeading: "Lesson booked",
@@ -487,6 +503,34 @@ export const MAIL_WORDS = {
     teacher: { see: "See your bookings on your Booking page:", button: "Open Booking", footer: "You got this email because your attunr booking page is on." },
     admin: { footer: "You got this email because you're the booking admin address." },
   },
+  /** To the admin when a lesson is paid through attunr. */
+  paidAdmin: {
+    subject: (student: string, teacher: string) => `Lesson paid: ${student} with ${teacher}`,
+    lead: (student: string, studentEmail: string, price: string, teacher: string, teacherEmail: string) => `${student} (${studentEmail}) paid ${price} through attunr for a lesson with ${teacher} (${teacherEmail}).`,
+    payment: (id: string) => `Stripe payment: ${id}`,
+    teacherOwed: "Pay the teacher their share by hand.",
+  },
+  /** Money that came for a lesson that can't be booked: the hold ended and the time went to someone else, or it was cancelled first. */
+  late: {
+    subject: {
+      student: (teacher: string) => `Your lesson with ${teacher} isn't booked`,
+      admin: (student: string) => `Refund owed: ${student} paid for a lesson that isn't booked`,
+    },
+    lead: {
+      student: (teacher: string) => `Your payment for the lesson with ${teacher} came through after the lesson was cancelled or its time went to someone else, so the lesson isn't booked.`,
+      admin: (student: string, email: string, teacher: string) => `${student} (${email}) paid for a lesson with ${teacher} after it was cancelled or its time went to someone else. It isn't booked.`,
+    },
+    again: "To book another time, open the teacher's booking page again.",
+  },
+  /** To the admin: a Stripe payment that doesn't match its booking. Nothing was booked. */
+  problem: {
+    subject: (sessionId: string) => `Payment to check: ${sessionId}`,
+    lead: "A Stripe payment for a lesson doesn't match its booking, so attunr didn't book the lesson. Check it in Stripe, and refund it if it was paid.",
+    session: (id: string) => `Stripe Checkout session: ${id}`,
+    payment: (id: string) => `Stripe payment: ${id}`,
+    booking: (id: string) => `Booking: ${id}`,
+    reason: (why: string) => `What doesn't match: ${why}`,
+  },
 } as const;
 
 /**
@@ -547,4 +591,41 @@ export const BOOKINGS_WORDS = {
   keep: "Keep lesson",
   done: "Lesson cancelled.",
   doneMailFailed: "Lesson cancelled, but attunr couldn't send every email. Tell the other person yourself.",
+} as const;
+
+/**
+ * Every line of the admin list of paid lessons and packages (`/admin/admin/bookings`), and the `error` line of its two
+ * routes. Refunds are made by hand in Stripe; Mark refunded only records it.
+ */
+export const ADMIN_WORDS = {
+  label: "Paid lessons",
+  desc: "Every lesson and package paid through attunr, with refunds owed first: who paid whom, what, when and the Stripe payment.",
+  loading: "Loading paid lessons…",
+  tryAgain: "Try again",
+  empty: "No payments yet. When a student pays for a lesson through attunr, it shows here.",
+  owedHeading: (n: number) => `Refund owed (${n})`,
+  paidHeading: (n: number) => `Paid (${n})`,
+  paid: (who: string, price: string, teacher: string) => `${who} paid ${price} to attunr for ${teacher}`,
+  what: { booking: (name: string, minutes: number) => `${name}, ${minutes} minutes`, purchase: (name: string, lessons: number, minutes: number) => `${name}, ${lessons} lessons of ${minutes} minutes` },
+  lessonAt: (when: string) => `Lesson: ${when}`,
+  paidAt: (when: string) => `Paid: ${when}`,
+  payment: (id: string) => `Stripe payment: ${id}`,
+  noPayment: "Stripe payment: not recorded",
+  receipt: "Receipt",
+  state: { booked: "Booked", held: "Held", cancelled: "Cancelled", active: "Active", closed: "Closed" } as Record<string, string>,
+  owed: (since: string) => `Refund owed since ${since}`,
+  refunded: (at: string) => `Refunded ${at}`,
+  mark: "Mark refunded",
+  askTitle: "Mark this payment refunded?",
+  askBody: (who: string, price: string) => `Do this after you've refunded ${who} ${price} in Stripe. attunr only records it: no money moves.`,
+  askPackage: "A refunded package is closed, so its lessons left can't be booked.",
+  confirm: "Mark refunded",
+  marking: "Marking…",
+  keep: "Not yet",
+  done: "Marked refunded.",
+  errors: {
+    "not-found": "That payment isn't there any more. Reload the page.",
+    "bad-request": SETUP_WORDS["bad-request"],
+    failed: SETUP_WORDS.failed,
+  },
 } as const;

@@ -50,8 +50,8 @@ const refused = (error: BookError): Refused => ({ ok: false, error });
 
 export type Booked =
   | { ok: true; state: "booked"; booking: BookingView; account: "signed-in" | "existing" | "new"; signInToken: string | null }
-  /** Pay here: Task 10 turns this into a Checkout URL. */
-  | { ok: true; state: "held"; bookingId: string; purchaseId: string | null }
+  /** Pay here: the route makes the Checkout session (`startLessonCheckout`). `made`: this booking made the account, so a Checkout that can't start deletes it again (`unmake`). */
+  | { ok: true; state: "held"; bookingId: string; purchaseId: string | null; made: boolean }
   | Refused;
 
 export function toView(r: BookingRow): BookingView {
@@ -151,7 +151,7 @@ async function bookerOf(d: BookingDeps, viewer: Account | null, name: string, em
 }
 
 /** Deletes an account this booking made, logging (not throwing) when that fails too. */
-async function unmake(d: BookingDeps, id: string): Promise<void> {
+export async function unmake(d: BookingDeps, id: string): Promise<void> {
   try {
     await d.auth.repo.deleteUser(id);
   } catch (error) {
@@ -232,7 +232,8 @@ async function bookFor(
   const at = b.at;
 
   if (booker.made) await d.auth.repo.acceptTerms(studentId, termsVersion(d.env.STRIPE_ENABLED === "true"), now);
-  const held = offer.pay === "here";
+  // a free lesson has nothing to pay, whichever way it is paid: booked at once
+  const held = offer.pay === "here" && offer.priceCents > 0;
   const row: BookingRow = {
     id: d.newId(), teacherId: teacher.id, studentId, teacherName: teacher.name, teacherEmail: teacher.email,
     // the name typed on the form, never the account's: a stranger must not read back an account's name by its email
@@ -244,7 +245,7 @@ async function bookFor(
     stripeSessionId: null, stripePaymentId: null, paidCents: null, currency: null, receiptUrl: null, paidAt: null, refundOwedAt: null, refundedAt: null,
   };
   if ((await d.repo.insertBooking(row, page.availability.gap, now)) === "taken") return refused("slot-taken");
-  if (held) return { ok: true, state: "held", bookingId: row.id, purchaseId: null };
+  if (held) return { ok: true, state: "held", bookingId: row.id, purchaseId: null, made: booker.made };
 
   let signInToken: string | null = null;
   if (booker.made) {

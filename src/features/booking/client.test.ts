@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CLIENT_WORDS, deleteOffer, fetchTeacherBookings, postCancel, fetchBookingLink, fetchMyBookings, fetchPublicPage, fetchSlots, postBooking, postBookingLink, fetchSetup, postOffer, postPhoto, postUndo, putAvailability, putOffer, putOfferOrder, putPage } from "./client";
+import { CLIENT_WORDS, deleteOffer, fetchTeacherBookings, postCancel, fetchBookingLink, fetchMyBookings, fetchPublicPage, fetchSlots, postBooking, postBookingLink, postCheckoutLeft, fetchAdminPaid, postRefunded, fetchSetup, postOffer, postPhoto, postUndo, putAvailability, putOffer, putOfferOrder, putPage } from "./client";
 import { defaultAvailability } from "./model/availability";
 import type { PageSettings } from "./model/types";
 
@@ -91,4 +91,17 @@ test("cancelling: posts the line and zone to the booking's own path; a refusal k
   assert.equal((await postCancel("b1", "", "UTC", answer(200, { booking: view, mail: "sent" }))).ok, false);
   assert.deepEqual(await fetchTeacherBookings(answer(200, { upcoming: [view], past: [], cancelled: [] })), { ok: true, upcoming: [view], past: [], cancelled: [] });
   assert.equal((await fetchTeacherBookings(answer(200, { upcoming: [{}], past: [], cancelled: [] }))).ok, false);
+});
+
+test("Pay here calls: Stripe's page only when https; left, the admin list and Mark refunded", async () => {
+  const answerOf = (status: number, body: unknown): typeof fetch => (async () => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } })) as typeof fetch;
+  assert.deepEqual(await postBooking("tess", { offerId: "o1", start: "x" }, answerOf(200, { checkout: "https://checkout.stripe.com/c/pay/cs_1" })), { ok: true, checkout: "https://checkout.stripe.com/c/pay/cs_1" });
+  assert.equal((await postBooking("tess", { offerId: "o1", start: "x" }, answerOf(200, { checkout: "javascript:alert(1)" }))).ok, false);
+  assert.deepEqual(await postCheckoutLeft("b1", answerOf(200, { free: true })), { ok: true, free: true });
+  assert.deepEqual(await postCheckoutLeft("b1", answerOf(200, {})), { ok: true, free: false });
+  const paid = { kind: "booking", id: "b1", paidCents: 5000, paidAt: "2026-12-02T00:00:00.000Z", refund: "owed" };
+  assert.deepEqual(await fetchAdminPaid(answerOf(200, { paid: [paid] })), { ok: true, paid: [paid] });
+  assert.equal((await fetchAdminPaid(answerOf(200, { paid: [{ id: 1 }] }))).ok, false);
+  assert.deepEqual(await postRefunded("b1", "booking", answerOf(200, { ok: true })), { ok: true });
+  assert.deepEqual(await postRefunded("b1", "booking", answerOf(404, { error: "Gone.", code: "not-found" })), { ok: false, code: "not-found", error: "Gone." });
 });

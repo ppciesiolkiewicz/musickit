@@ -28,8 +28,8 @@ export function lessonTime(iso: string, zone: string): string {
 }
 
 function payLine(b: BookingView, to: "student" | "teacher"): string {
-  if (b.pay === "here") return W.pay.paidHere(dollars(b.priceCents));
   if (b.priceCents === 0) return W.pay.free;
+  if (b.pay === "here") return W.pay.paidHere(dollars(b.priceCents));
   return to === "student" ? W.pay.studentPays(b.teacherName, dollars(b.priceCents)) : W.pay.teacherPaid(b.studentName, dollars(b.priceCents));
 }
 
@@ -145,5 +145,81 @@ export function cancelledEmail(b: BookingView, to: "student" | "teacher" | "admi
       ],
       footer,
     }),
+  };
+}
+
+/**
+ * To the admin when a lesson is paid through attunr: who paid what to whom, the lesson, the time in `zone` (the
+ * teacher's) and the Stripe payment id. Paying the teacher is by hand.
+ */
+export function paidAdminEmail(b: BookingView, address: string, env: Env, extra: { teacherEmail: string; paymentId: string | null; zone: string; base: string }): MailBody {
+  const P = W.paidAdmin;
+  const time = lessonTime(b.start, extra.zone);
+  const subject = P.subject(b.studentName, b.teacherName);
+  const lead = P.lead(b.studentName, b.studentEmail, dollars(b.priceCents), b.teacherName, extra.teacherEmail);
+  const facts = [W.lesson(b.offerName, b.minutes), W.when(time), ...(extra.paymentId ? [P.payment(extra.paymentId)] : [])];
+  return {
+    from: from(env),
+    to: [address],
+    subject,
+    text: `${lead}\n\n${facts.join("\n")}\n\n${P.teacherOwed}\n\n${W.cancelled.admin.footer}\n`,
+    html: emailPage({
+      title: subject,
+      preheader: lead,
+      origin: extra.base,
+      rows: [row.text(lead, 12), ...facts.map((f) => row.text(f, 4)), row.text(P.teacherOwed, 12)],
+      footer: W.cancelled.admin.footer,
+    }),
+  };
+}
+
+/**
+ * Money came for a lesson that can't be booked (the hold ended and the time went to someone else, or it was cancelled
+ * before the payment landed): to the student (a full refund, no date promised) or to the admin (a refund owed, with
+ * the Stripe payment id). `base` is the site's address.
+ */
+export function latePaymentEmail(b: BookingView, to: "student" | "admin", address: string, zone: string, env: Env, base: string, extra: { paymentId?: string | null } = {}): MailBody {
+  const L = W.late;
+  const C = W.cancelled;
+  const price = dollars(b.priceCents);
+  const time = lessonTime(b.start, zone);
+  const subject = to === "student" ? L.subject.student(b.teacherName) : L.subject.admin(b.studentName);
+  const lead = to === "student" ? L.lead.student(b.teacherName) : L.lead.admin(b.studentName, b.studentEmail, b.teacherName);
+  const refund = to === "student" ? C.refund.student(price) : C.refund.admin(b.studentName, price);
+  const facts = [W.lesson(b.offerName, b.minutes), W.when(time), ...(to === "admin" && extra.paymentId ? [W.paidAdmin.payment(extra.paymentId)] : [])];
+  const after = to === "student" ? [L.again] : [];
+  const footer = to === "student" ? C.student.footer : C.admin.footer;
+  return {
+    from: from(env),
+    to: [address],
+    subject,
+    text: `${to === "student" ? `${C.hi(b.studentName)}\n\n` : ""}${lead}\n\n${facts.join("\n")}\n\n${[refund, ...after].join("\n")}\n\n${footer}\n`,
+    html: emailPage({
+      title: subject,
+      preheader: lead,
+      origin: base,
+      rows: [
+        ...(to === "student" ? [row.heading(C.hi(b.studentName))] : []),
+        row.text(lead, 12),
+        ...facts.map((f) => row.text(f, 4)),
+        row.text(refund, 12),
+        ...after.map((a) => row.text(a)),
+      ],
+      footer,
+    }),
+  };
+}
+
+/** To the admin: a Stripe payment that doesn't match its booking (amount, currency, or which booking). Nothing was booked. */
+export function paymentProblemEmail(p: { sessionId: string; bookingId: string; paymentId: string | null; reason: string; base: string }, address: string, env: Env): MailBody {
+  const P = W.problem;
+  const lines = [P.session(p.sessionId), ...(p.paymentId ? [P.payment(p.paymentId)] : []), P.booking(p.bookingId), P.reason(p.reason)];
+  const subject = P.subject(p.sessionId);
+  return {
+    from: from(env),
+    to: [address],
+    subject,
+    text: `${P.lead}\n\n${lines.join("\n")}\n\n${W.cancelled.admin.footer}\n`,
+    html: emailPage({ title: subject, preheader: P.lead, origin: p.base, rows: [row.text(P.lead, 12), ...lines.map((l) => row.text(l, 4))], footer: W.cancelled.admin.footer }),
   };
 }

@@ -1,7 +1,7 @@
 import { accountHeaders, isAccountChanged } from "@/features/userData/client/accountHeader";
 import { CLIENT_WORDS, type Failure } from "@/features/students/client";
 import type { Availability } from "./model/availability";
-import type { BookedAnswer, BookingView, CancelledAnswer, MyBookings, TeacherBookings, Offer, PageSettings, PublicPage, TeacherSetup } from "./model/types";
+import type { AdminPaid, BookedAnswer, BookingView, CancelledAnswer, MyBookings, TeacherBookings, Offer, PageSettings, PublicPage, TeacherSetup } from "./model/types";
 
 /**
  * The page's typed calls to the booking routes (`server/http.ts`). None throws: each answers `{ ok: true, …setup }` or
@@ -142,13 +142,25 @@ export async function fetchSlots(handle: string, offerId: string, fetcher: typeo
 /** What the booking form sends. `name` and `email` only when signed out; `zone` is the device's, for the time in the student's email. */
 export type BookingInput = { offerId: string; start: string; name?: string; email?: string; note?: string; zone?: string };
 
+/** Stripe's hosted Checkout: only an https address is followed. */
+const isCheckout = (url: unknown): url is string => {
+  if (typeof url !== "string") return false;
+  try {
+    return new URL(url).protocol === "https:";
+  } catch {
+    return false;
+  }
+};
+
 /**
  * `POST /api/book/<handle>`: books the lesson. `slot-taken` means someone else booked the time meanwhile: show the times
- * again. `mail: "failed"` means the lesson is booked but the email did not go.
+ * again. `mail: "failed"` means the lesson is booked but the email did not go. A Pay here lesson answers `checkout`,
+ * Stripe's payment page to go to; `checkout-failed` means it couldn't be made and the time is free again.
  */
-export async function postBooking(handle: string, input: BookingInput, fetcher: typeof fetch = fetch): Promise<({ ok: true } & BookedAnswer) | Failure> {
+export async function postBooking(handle: string, input: BookingInput, fetcher: typeof fetch = fetch): Promise<({ ok: true } & BookedAnswer) | { ok: true; checkout: string } | Failure> {
   const r = await send(path(handle), "POST", input, fetcher);
   if ("ok" in r) return r;
+  if ("checkout" in r.body) return isCheckout(r.body.checkout) ? { ok: true, checkout: r.body.checkout } : failure("failed");
   const { booking, account, mail } = r.body;
   if (!isView(booking) || (account !== "signed-in" && account !== "email") || (mail !== "sent" && mail !== "off" && mail !== "failed")) return failure("failed");
   return { ok: true, booking, account, mail };
@@ -197,4 +209,30 @@ export async function postCancel(id: string, line: string, zone: string, fetcher
   const { booking, refundOwed, mail } = r.body;
   if (!isView(booking) || typeof refundOwed !== "boolean" || (mail !== "sent" && mail !== "off" && mail !== "failed")) return failure("failed");
   return { ok: true, booking, refundOwed, mail };
+}
+
+/** `POST /api/booking/checkout/left { bookingId }`: the student came back from Stripe without paying. `free`: the held time is free again. */
+export async function postCheckoutLeft(bookingId: string, fetcher: typeof fetch = fetch): Promise<{ ok: true; free: boolean } | Failure> {
+  const r = await send("/api/booking/checkout/left", "POST", { bookingId }, fetcher);
+  if ("ok" in r) return r;
+  return { ok: true, free: r.body.free === true };
+}
+
+const isPaid = (x: unknown): x is AdminPaid => {
+  const p = x as AdminPaid | null;
+  return !!p && (p.kind === "booking" || p.kind === "purchase") && typeof p.id === "string" && typeof p.paidCents === "number" && typeof p.paidAt === "string" && typeof p.refund === "string";
+};
+
+/** `GET /api/admin/bookings`: every paid lesson and package, refund owed first. */
+export async function fetchAdminPaid(fetcher: typeof fetch = fetch): Promise<{ ok: true; paid: AdminPaid[] } | Failure> {
+  const r = await send("/api/admin/bookings", "GET", undefined, fetcher);
+  if ("ok" in r) return r;
+  const paid = r.body.paid;
+  return Array.isArray(paid) && paid.every(isPaid) ? { ok: true, paid } : failure("failed");
+}
+
+/** `POST /api/admin/bookings/<id>/refunded { kind }`: records a refund made by hand in Stripe. */
+export async function postRefunded(id: string, kind: AdminPaid["kind"], fetcher: typeof fetch = fetch): Promise<{ ok: true } | Failure> {
+  const r = await send(`/api/admin/bookings/${encodeURIComponent(id)}/refunded`, "POST", { kind }, fetcher);
+  return "ok" in r ? r : { ok: true };
 }

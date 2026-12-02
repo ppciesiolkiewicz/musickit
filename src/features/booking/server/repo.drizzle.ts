@@ -1,4 +1,4 @@
-import { and, desc, eq, gt, gte, isNotNull, lt, ne, or, sql } from "drizzle-orm";
+import { and, desc, eq, gt, gte, isNotNull, isNull, lt, ne, or, sql } from "drizzle-orm";
 import type { Db } from "@/lib/db/client";
 import { bookingOffers, bookingPages, bookingPurchases, bookings } from "@/lib/db/schema";
 import type { BookingRepo, BookingRow, OfferRow, PageRow, PurchaseRow } from "./repo";
@@ -85,6 +85,31 @@ export function drizzleBookingRepo(db: Db): BookingRepo {
       const set = { ...patch };
       delete set.id;
       const moved = await db.update(bookings).set(set).where(and(eq(bookings.id, id), ne(bookings.state, "cancelled"))).returning({ id: bookings.id });
+      return moved.length > 0;
+    },
+    async bookIfHeld(id, patch, gapMinutes, now) {
+      const set = { ...patch };
+      delete set.id;
+      return db.transaction(async (tx) => {
+        const [row] = await tx.select({ teacherId: bookings.teacherId, startsAt: bookings.startsAt, endsAt: bookings.endsAt, state: bookings.state }).from(bookings).where(eq(bookings.id, id)).limit(1);
+        if (!row || row.state !== "held") return "not-held" as const;
+        // the lock `insertBooking` takes: a new booking and this one run one after the other
+        await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${row.teacherId ?? ""}))`);
+        const from = new Date(row.startsAt.getTime() - gapMinutes * MIN);
+        const to = new Date(row.endsAt.getTime() + gapMinutes * MIN);
+        const clash = await tx.select({ id: bookings.id }).from(bookings)
+          .where(and(row.teacherId ? eq(bookings.teacherId, row.teacherId) : sql`false`, ne(bookings.id, id), liveAt(now), lt(bookings.startsAt, to), gt(bookings.endsAt, from)))
+          .limit(1);
+        if (clash.length > 0) return "taken" as const;
+        // only a row still held moves: the loser of two at once, or a cancel that came first, changes nothing
+        const moved = await tx.update(bookings).set(set).where(and(eq(bookings.id, id), eq(bookings.state, "held"))).returning({ id: bookings.id });
+        return moved.length > 0 ? ("booked" as const) : ("not-held" as const);
+      });
+    },
+    async recordLatePayment(id, patch) {
+      const set = { ...patch };
+      delete set.id;
+      const moved = await db.update(bookings).set(set).where(and(eq(bookings.id, id), eq(bookings.state, "cancelled"), isNull(bookings.paidAt))).returning({ id: bookings.id });
       return moved.length > 0;
     },
     async bookingBySession(sessionId) {

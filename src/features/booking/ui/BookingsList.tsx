@@ -22,8 +22,9 @@ function stateLine(b: BookingView): string {
     return b.refund === "owed" ? `${by} · ${W.refundOwed}` : b.refund === "done" ? `${by} · ${W.refunded}` : by;
   }
   if (b.state === "held") return W.waiting;
+  if (b.priceCents === 0) return W.free;
   if (b.pay === "here") return b.paid ? W.paidHere : W.waiting;
-  return b.priceCents === 0 ? W.free : `${W.payTeacher}, ${dollars(b.priceCents)}`;
+  return `${W.payTeacher}, ${dollars(b.priceCents)}`;
 }
 
 function Row({ b, zone, now, onCancel }: { b: BookingView; zone: string; now: Date; onCancel?: (b: BookingView) => void }) {

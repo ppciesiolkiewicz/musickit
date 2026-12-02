@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { BookingView, PublicPage } from "../model/types";
 import { BOOK_WORDS, STUDENT_WORDS as W } from "../model/words";
-import { BookPageView, type BookPageProps } from "./BookPage";
+import { BookPageView, backFrom, type BookPageProps } from "./BookPage";
 import { MyBookingsView } from "./MyBookings";
 import { OpenBookingsView } from "./OpenBookings";
 import { SlotPickerView, groupByDay } from "./SlotPicker";
@@ -162,4 +162,44 @@ test("the sign-in link page: one button, and a dead link says so with Log in", (
   assert.ok(button(ready, W.openButton));
   const gone = unescape(renderToStaticMarkup(<OpenBookingsView state={{ kind: "gone", error: BOOK_WORDS.gone }} onOpen={noop} onRetry={noop} />));
   assert.ok(gone.includes(BOOK_WORDS.gone) && gone.includes(`href="/login?next=${encodeURIComponent("/bookings")}"`));
+});
+
+test("Pay here: the line by Book lesson says who is paid, where, in what, and the hold", () => {
+  const paid = view({ offerId: "o2", start: STARTS[0] });
+  assert.ok(paid.includes(W.payNote));
+  assert.match(W.payNote, /Stripe/);
+  assert.match(W.payNote, /attunr/);
+  assert.match(W.payNote, /Australian dollars, GST included/);
+  assert.ok(!view({ offerId: "o1", start: STARTS[0] }).includes(W.payNote));
+  assert.ok(!view({ offerId: "o2", load: { kind: "ready", page: page({ offers: [offer, { ...here, priceCents: 0 }] }) } }).includes(W.payNote), "a free lesson has nothing to pay");
+  const going = view({ offerId: "o2", start: STARTS[0], paying: true });
+  assert.match(button(going, W.toPayment) ?? "", / disabled=""/);
+});
+
+test("back from Stripe: booked and paid, not received, left without paying, and paid too late", () => {
+  const paid = view({ back: { kind: "paid" }, load: { kind: "ready", page: page({ signedIn: true }) } });
+  assert.ok(paid.includes(W.bookedHeading) && paid.includes(W.paidLead) && paid.includes('href="/bookings"') && button(paid, W.bookAnother));
+  assert.ok(view({ back: { kind: "unpaid" } }).includes(W.unpaidLead));
+  assert.ok(view({ back: { kind: "left", free: null } }).includes(W.leftChecking));
+  assert.ok(view({ back: { kind: "left", free: true } }).includes(W.leftLead));
+  assert.ok(view({ back: { kind: "left", free: false } }).includes(W.leftHeld));
+  const late = view({ back: { kind: "late" } });
+  assert.ok(late.includes(W.lateLead) && button(late, W.chooseAgain));
+  assert.ok(!late.includes('href="/bookings"'), "signed out: no link to a list they can't open");
+  assert.deepEqual(backFrom("?booked=b1"), { back: { kind: "paid" }, leftId: null });
+  assert.deepEqual(backFrom("?left=b1"), { back: { kind: "left", free: null }, leftId: "b1" });
+  assert.deepEqual(backFrom("?unpaid=1"), { back: { kind: "unpaid" }, leftId: null });
+  assert.deepEqual(backFrom("?late=1"), { back: { kind: "late" }, leftId: null });
+  assert.equal(backFrom(""), null);
+});
+
+test("My bookings: paid, refund owed and refunded, and the receipt only as an https link", () => {
+  const html = mine({ state: { kind: "ready", upcoming: [bookingView({ pay: "here", paid: true, receiptUrl: "https://pay.stripe.com/receipts/r1" })], past: [
+    bookingView({ id: "b2", pay: "here", paid: true, state: "cancelled", cancelledBy: "student", refund: "owed", receiptUrl: "javascript:alert(1)" }),
+    bookingView({ id: "b3", pay: "here", paid: true, state: "cancelled", cancelledBy: "teacher", refund: "done" }),
+  ] } });
+  assert.ok(html.includes(W.paidHere) && html.includes(W.refundOwed) && html.includes(W.refunded));
+  assert.ok(html.includes('href="https://pay.stripe.com/receipts/r1"'));
+  assert.ok(!html.includes("javascript:"));
+  assert.equal((html.match(new RegExp(`>${W.receipt}<`, "g")) ?? []).length, 1);
 });

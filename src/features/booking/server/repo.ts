@@ -132,6 +132,18 @@ export interface BookingRepo {
    * only a real transition.
    */
   cancelIfLive(id: string, patch: Partial<BookingRow>): Promise<boolean>;
+  /**
+   * A paid hold becomes booked: inside one transaction holding the teacher's lock (as `insertBooking`), and only where
+   * the row is still `held`. "taken" when another booked or live-held row overlaps [startsAt - gap, endsAt + gap) (the
+   * hold ended and the time went to someone else); "not-held" when the row is gone or no longer held (booked or
+   * cancelled meanwhile). Two at once: exactly one gets "booked".
+   */
+  bookIfHeld(id: string, patch: Partial<BookingRow>, gapMinutes: number, now: Date): Promise<"booked" | "taken" | "not-held">;
+  /**
+   * Writes the payment `patch` onto a cancelled row that has none yet (`paidAt` null), in one conditional UPDATE, and
+   * answers whether it wrote: money that came for a lesson that can't be booked is recorded once.
+   */
+  recordLatePayment(id: string, patch: Partial<BookingRow>): Promise<boolean>;
   bookingBySession(sessionId: string): Promise<BookingRow | null>;
   bookingsOfTeacher(teacherId: string, from: Date, to: Date): Promise<BookingRow[]>;
   bookingsOfStudent(studentId: string): Promise<BookingRow[]>;
