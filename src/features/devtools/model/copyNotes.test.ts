@@ -31,6 +31,11 @@ test("groups the Markdown by route", () => {
   assert.ok(copyNotesMarkdown([note({})], { origin: "http://localhost:3000" }).startsWith('## /plan\n\nhttp://localhost:3000/plan\n\n- "Sing'));
 });
 
+test("names who added a note, and keeps it through readCopyNotes", () => {
+  const [n] = readCopyNotes([note({ by: "Pio" })]);
+  assert.ok(copyNotesMarkdown([n]).includes('- "Sing with the mic" (button, by Pio)\n'));
+});
+
 test("re-pins and clears by page or all", () => {
   const l = [note({}), note({ id: "2", route: "/tuner" })];
   assert.deepEqual(repinCopyNotes(l, "abc").map((n) => n.head), ["abc", "abc"]);

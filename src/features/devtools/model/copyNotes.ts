@@ -58,6 +58,8 @@ export interface CopyNote {
   /** the checkout's HEAD (short) when noted or last re-pinned; absent when git wasn't there */
   head?: string;
   section?: NoteSection;
+  /** who added it: their account's name, read from the database (`dev_notes.author_id`); absent when nobody signed in saved it */
+  by?: string;
 }
 
 const isSection = (s: unknown): s is NoteSection => {
@@ -176,7 +178,7 @@ export function copyNotesMarkdown(notes: CopyNote[], opts: MarkdownOpts = {}): s
     !a.section || !b.section ? Number(!!a.section) - Number(!!b.section) :
       a.section.example.localeCompare(b.section.example) || a.section.address.localeCompare(b.section.address) || a.section.index - b.section.index || a.at.localeCompare(b.at);
   const line = (n: CopyNote) => {
-    const at = n.head && opts.head && n.head !== opts.head ? `, at ${n.head}` : "";
+    const at = `${n.by ? `, by ${n.by}` : ""}${n.head && opts.head && n.head !== opts.head ? `, at ${n.head}` : ""}`;
     const s = n.section;
     if (!s) return `- "${n.text}" (${n.where}${at})\n${contextLines(n.context).map((l) => `  ${l}\n`).join("")}  → ${n.note.replace(/\n/g, "\n    ")}`;
     const file = opts.files?.[s.example]?.path;

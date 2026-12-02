@@ -568,10 +568,12 @@ export const payments = pgTable(
 
 /**
  * The dev notes (`CopyNote` in features/devtools/model/copyNotes.ts): notes on the app's text, one shared list for
- * everyone who writes them (the Notes button in development, /admin/content/notes). The note itself is the JSON; no author.
+ * everyone who writes them (the Notes button in development, /admin/content/notes). The note itself is the JSON; its
+ * author is `authorId`, set when the note is first saved and kept through edits (null for a note saved without a session).
  */
 export const devNotes = pgTable("dev_notes", {
   id: text("id").primaryKey(),
   note: jsonb("note").notNull(),
+  authorId: uuid("author_id").references(() => users.id, { onDelete: "set null" }),
   updatedAt: at("updated_at").notNull().defaultNow(),
 }).enableRLS();

@@ -1,0 +1,2 @@
+ALTER TABLE "dev_notes" ADD COLUMN "author_id" uuid;--> statement-breakpoint
+ALTER TABLE "dev_notes" ADD CONSTRAINT "dev_notes_author_id_users_id_fk" FOREIGN KEY ("author_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;
