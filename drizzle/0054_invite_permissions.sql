@@ -1,0 +1,2 @@
+ALTER TABLE "teacher_invites" ADD COLUMN "permissions" text[] DEFAULT '{}'::text[] NOT NULL;--> statement-breakpoint
+ALTER TABLE "teacher_invites" ADD CONSTRAINT "teacher_invites_permissions_known" CHECK ("teacher_invites"."permissions" <@ array['dev','content','admin']::text[]);

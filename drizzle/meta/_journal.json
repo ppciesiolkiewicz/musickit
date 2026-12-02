@@ -379,6 +379,13 @@
       "when": 1796182698095,
       "tag": "0053_dev_notes_author",
       "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1796183299283,
+      "tag": "0054_invite_permissions",
+      "breakpoints": true
     }
   ]
 }

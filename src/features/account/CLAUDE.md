@@ -33,8 +33,9 @@
 - **A join code (`JOIN_CODES`) is the one way onto the IndieAppCircle plan**, once per account, for its days. Every check of an
   account's plan goes through `onPlanNow` (or `toAccount`, with the rule's `deps.now()`), so an ended plan is no plan.
 - **A token is stored as its hash, used once, and never logged** (exceptions: the development log-in link is logged;
-  a teacher invite also keeps its token, so /admin/admin/invites can copy the link again: it only puts someone on the free
-  Teacher Demo plan, once, and only admins can read it).
+  a teacher invite also keeps its token, so /admin/admin/invites can copy the link again: it puts someone on a free demo
+  plan, once, and only admins can read it. An invite may also carry permissions, which `joinWithInvite` adds to the
+  account that joins and never takes away; its link is then worth as much as those permissions).
 - **Where to go next is checked with `safeNext`**, wherever it comes from. Never redirect to a raw `next`.
 - **`server/` is server only.** Nothing in `ui/` or any client file imports from it; pages (server components) may.
 - **This folder imports no feature.** Plan, progress, dev tools and the site nav import it.

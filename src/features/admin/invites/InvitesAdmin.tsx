@@ -3,11 +3,14 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { inviteEmail, type InviteKind } from "@/features/account/emailHtml";
 import { PERSONAL_DEMO_PLAN_ID } from "@/features/account/plans";
+import { PERMISSION_LABEL, PERMISSIONS, type Permission } from "@/features/account/model";
 
 type Invite = {
   id: string;
   planId: string;
   note: string;
+  /** Added to the account that joins with it. */
+  permissions: Permission[];
   /** The `/join/<token>` link; null for invites made before links were kept. */
   link: string | null;
   createdAt: string;
@@ -35,7 +38,7 @@ async function call(url: string, init?: RequestInit): Promise<{ ok: boolean; bod
 const errorIn = (r: { body: Record<string, unknown> }) => (typeof r.body.error === "string" ? r.body.error : "Something went wrong.");
 
 /**
- * /admin/admin/invites: make an invite, copy its link, and see who joined with each. A teacher invite gives the Teacher Demo
+ * /admin/admin/invites: make an invite (optionally adding dev, content or admin permissions to whoever joins), copy its link, and see who joined with each. A teacher invite gives the Teacher Demo
  * plan (2 students, free, never offered); a personal invite the Personal Demo plan (a player's own, free, never offered). Each row's Copy link copies its link again (not for invites made before links were kept), and
  * Copy email copies the invite email (`inviteEmail`) to paste into a mail program: as HTML, so it pastes drawn, and as its
  * source for a plain-text box.
@@ -44,6 +47,7 @@ export default function InvitesAdmin() {
   const [invites, setInvites] = useState<Invite[] | null>(null);
   const [note, setNote] = useState("");
   const [kind, setKind] = useState<InviteKind>("teacher");
+  const [permissions, setPermissions] = useState<Permission[]>([]);
   const [made, setMade] = useState<{ link: string; note: string; kind: InviteKind } | null>(null);
   /** What was copied last: the new invite ("made") or an invite's id, then ":link" or ":email". */
   const [copied, setCopied] = useState<string | null>(null);
@@ -66,12 +70,13 @@ export default function InvitesAdmin() {
     e.preventDefault();
     setBusy(true);
     setError(null);
-    const r = await call("/api/admin/invites", { method: "POST", body: JSON.stringify({ note, kind }) });
+    const r = await call("/api/admin/invites", { method: "POST", body: JSON.stringify({ note, kind, permissions }) });
     setBusy(false);
     if (!r.ok) return setError(errorIn(r));
     setMade({ link: String(r.body.link), note, kind });
     setCopied(null);
     setNote("");
+    setPermissions([]);
     void load();
   };
 
@@ -131,6 +136,27 @@ export default function InvitesAdmin() {
             ))}
           </div>
         </fieldset>
+        <fieldset className="flex flex-col gap-1">
+          <legend className="text-xs font-medium text-slate-400">Permissions</legend>
+          <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm">
+            {PERMISSIONS.map((p) => (
+              <label key={p} className="flex items-center gap-1 text-slate-300">
+                <input
+                  type="checkbox"
+                  checked={permissions.includes(p)}
+                  onChange={() => setPermissions((was) => (was.includes(p) ? was.filter((x) => x !== p) : PERMISSIONS.filter((x) => x === p || was.includes(x))))}
+                  className="accent-amber-400"
+                />
+                {PERMISSION_LABEL[p]}
+              </label>
+            ))}
+          </div>
+          <p className="text-xs text-slate-500">
+            {permissions.length
+              ? "Whoever joins with the link also gets these, as on the Users page. Anyone with the link can use it, so send it only to that person."
+              : "None: the link gives only the plan."}
+          </p>
+        </fieldset>
         <label className="flex flex-col gap-1 text-xs font-medium text-slate-400">
           Who it&apos;s for
           <input
@@ -166,6 +192,11 @@ export default function InvitesAdmin() {
               <li key={i.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 text-sm">
                 <span className="min-w-0 flex-1 text-slate-200">{i.note || <span className="text-slate-500">No name</span>}</span>
                 <span className="rounded-full border border-slate-700 px-2 py-0.5 text-xs text-slate-400">{kindOf(i) === "personal" ? "Personal" : "Teacher"}</span>
+                {i.permissions.length > 0 && (
+                  <span className="rounded-full border border-amber-500/40 px-2 py-0.5 text-xs text-amber-200" title="Added to the account that joins">
+                    {i.permissions.map((p) => PERMISSION_LABEL[p]).join(", ")}
+                  </span>
+                )}
                 <span className="text-xs text-slate-500">Made {when(i.createdAt)}</span>
                 {i.claimedBy ? (
                   <span className="text-xs text-emerald-300">Joined {i.claimedAt ? when(i.claimedAt) : ""}: {i.claimedBy.name} ({i.claimedBy.email})</span>

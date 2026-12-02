@@ -2,6 +2,7 @@ import { permissionGate } from "@/features/devtools/server/access";
 import { joinHref } from "@/features/account/loginGuard";
 import { auth, json, readJson, sameOrigin } from "@/features/account/server/http";
 import { SITE_URL } from "@/lib/site";
+import { cleanPermissions } from "@/features/account/model";
 import { listInvites, makeInvite } from "@/features/account/server/invites";
 
 export const runtime = "nodejs";
@@ -36,7 +37,10 @@ export async function GET(req: Request) {
   return json({ invites });
 }
 
-/** A new invite: JSON `{ note, kind }`, kind "teacher" (Teacher Demo, the default) or "personal" (Personal Demo). Answers `{ invite, link }`. */
+/**
+ * A new invite: JSON `{ note, kind, permissions }`, kind "teacher" (Teacher Demo, the default) or "personal" (Personal
+ * Demo), permissions any of "dev", "content", "admin" (added to the account that joins). Answers `{ invite, link }`.
+ */
 export async function POST(req: Request) {
   const gate = await permissionGate(req, "admin");
   if (gate) return gate;
@@ -44,7 +48,9 @@ export async function POST(req: Request) {
   const deps = auth();
   if (!deps) return json({ error: NO_DB }, 503);
   const body = await readJson(req);
-  const { token, invite } = await makeInvite(deps, body?.note, body?.kind);
+  const permissions = cleanPermissions(body?.permissions ?? []);
+  if (!permissions) return json({ error: "Those permissions aren't known. Choose from Dev, Content and Admin." }, 400);
+  const { token, invite } = await makeInvite(deps, body?.note, body?.kind, permissions);
   return json({ invite, link: `${linkBase(req)}${joinHref(token)}` });
 }
 

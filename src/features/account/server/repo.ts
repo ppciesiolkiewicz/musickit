@@ -83,6 +83,8 @@ export interface InviteRow {
   note: string;
   /** The token in the link, so /admin/invites can copy it again; null for invites made before it was kept. */
   token: string | null;
+  /** What of /admin joining adds to the account. */
+  permissions: Permission[];
   createdAt: Date;
   /** The account that joined with it, and when; null while no one has. */
   claimedBy: { id: string; email: string; name: string } | null;
@@ -182,7 +184,7 @@ export interface AuthRepo {
   /** The student's teacher, or null. */
   teacherOf(studentId: string): Promise<UserRow | null>;
   /** Stores a new teacher invite: its token, and the token's hash to find it by. */
-  createInvite(input: { token: string; tokenHash: string; planId: string; note: string }, now: Date): Promise<InviteRow>;
+  createInvite(input: { token: string; tokenHash: string; planId: string; note: string; permissions: Permission[] }, now: Date): Promise<InviteRow>;
   /** Every teacher invite, newest first. */
   listInvites(): Promise<InviteRow[]>;
   /** The invite with this token hash, used or not. */

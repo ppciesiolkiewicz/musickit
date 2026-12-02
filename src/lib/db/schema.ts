@@ -200,7 +200,7 @@ export const teacherStudents = pgTable(
  * A link we send a teacher to try the app on a plan no one can choose (`plan_id`, the Teacher Demo: 2 students, free).
  * Made on /admin/invites; `token_hash` is the SHA-256 of the token in the link, used to look it up. `token` is the token
  * itself, kept so /admin/invites can copy the link again (null for invites made before it was kept). `note` says who it
- * was for. Used once: `claimed_by` and `claimed_at` are set when a signed-in person opens it and joins.
+ * was for; `permissions` are added to the account that joins. Used once: `claimed_by` and `claimed_at` are set when a signed-in person opens it and joins.
  */
 export const teacherInvites = pgTable(
   "teacher_invites",
@@ -210,11 +210,16 @@ export const teacherInvites = pgTable(
     token: text("token"),
     planId: text("plan_id").notNull().references(() => plans.id),
     note: text("note").notNull().default(""),
+    /** What of /admin joining gives on top of the plan: any of `dev`, `content`, `admin`, added to what the account has. */
+    permissions: text("permissions").array().$type<Permission[]>().notNull().default(sql`'{}'::text[]`),
     createdAt: at("created_at").notNull().defaultNow(),
     claimedBy: uuid("claimed_by").references(() => users.id, { onDelete: "set null" }),
     claimedAt: at("claimed_at"),
   },
-  (t) => [index("teacher_invites_created").on(t.createdAt)],
+  (t) => [
+    index("teacher_invites_created").on(t.createdAt),
+    check("teacher_invites_permissions_known", sql`${t.permissions} <@ array['dev','content','admin']::text[]`),
+  ],
 ).enableRLS();
 
 /** One JSON document of a player's data per kind (their notes, their plans, and so on). */

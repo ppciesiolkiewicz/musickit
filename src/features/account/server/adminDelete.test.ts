@@ -21,7 +21,7 @@ test("the preview counts what goes with the account", async () => {
   const { repo, deps, kim, actor } = await setup();
   const kid = (await repo.createUser({ email: "kid@school.test", name: "Kid", role: "student" }, NOW))!;
   await repo.addStudent(kim.id, kid.id, NOW);
-  const invite = await repo.createInvite({ token: "tok", tokenHash: "hash", planId: "teacher-demo", note: "Kim" }, NOW);
+  const invite = await repo.createInvite({ token: "tok", tokenHash: "hash", planId: "teacher-demo", note: "Kim", permissions: [] }, NOW);
   await repo.claimInvite("hash", kim.id, NOW);
   await repo.createSession({ tokenHash: "s", userId: kim.id, userAgent: null, expiresAt: new Date(NOW.getTime() + 1e9) }, NOW);
   const r = await previewDelete(deps, actor, kim.id);
@@ -37,8 +37,8 @@ test("deleting takes the account, its sessions, the invite it joined with and it
   const { repo, deps, kim, actor, invites, tokens, sessions, users } = await setup();
   const kid = (await repo.createUser({ email: "kid@school.test", name: "Kid", role: "student" }, NOW))!;
   await repo.addStudent(kim.id, kid.id, NOW);
-  await repo.createInvite({ token: "tok", tokenHash: "hash", planId: "teacher-demo", note: "Kim" }, NOW);
-  await repo.createInvite({ token: "tok2", tokenHash: "hash2", planId: "teacher-demo", note: "Someone else" }, NOW);
+  await repo.createInvite({ token: "tok", tokenHash: "hash", planId: "teacher-demo", note: "Kim", permissions: [] }, NOW);
+  await repo.createInvite({ token: "tok2", tokenHash: "hash2", planId: "teacher-demo", note: "Someone else", permissions: [] }, NOW);
   await repo.claimInvite("hash", kim.id, NOW);
   await repo.createSession({ tokenHash: "s", userId: kim.id, userAgent: null, expiresAt: new Date(NOW.getTime() + 1e9) }, NOW);
   await repo.createToken({ kind: "email_link", tokenHash: "et", codeHash: null, email: kim.email, name: null, role: null, provider: null, providerAccountId: null, next: null, expiresAt: new Date(NOW.getTime() + 1e6) }, NOW);

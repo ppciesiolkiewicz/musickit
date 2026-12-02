@@ -221,3 +221,17 @@ test("an unknown word is not a code", async () => {
   assert.equal((await viewInvite(deps, ann, "INDIEAPP")).state, "not-found");
   assert.deepEqual(await joinWithInvite(deps, ann, "toString", { name: "Ann", acceptTerms: true }), { ok: false, error: "not-found" });
 });
+
+test("an invite's permissions are added to the account that joins, and none are taken away", async () => {
+  const { deps, person } = setup();
+  const { token, invite } = await makeInvite(deps, "Dee", "personal", ["content", "admin"]);
+  assert.deepEqual(invite.permissions, ["content", "admin"]);
+  const dee = await person("dee@school.com", "student");
+  await deps.repo.setPermissions(dee.id, ["dev"], deps.now());
+  const r = await joinWithInvite(deps, dee, token, {});
+  assert.ok(r.ok);
+  assert.deepEqual(r.account.permissions, ["dev", "content", "admin"]);
+  const plain = await person("pat@school.com", "student");
+  assert.ok((await joinWithInvite(deps, plain, (await makeInvite(deps, "")).token, {})).ok);
+  assert.deepEqual((await deps.repo.userById(plain.id))?.permissions, [], "an invite with none gives none");
+});

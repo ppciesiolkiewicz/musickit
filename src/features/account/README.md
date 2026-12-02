@@ -122,6 +122,10 @@ name (Google's is filled in) and choose a plan, with no payment; the three main 
   the page (`ui/JoinSetup.tsx`: name, email updates, the voice-care box, `ui/VoiceCare.tsx`, shared with setup, whose notes are on their own public page, `/voice-care`; terms agreed by logging in), then joins and
   goes to /plan. A set-up account presses Join. A teacher who joins becomes a student (an owner stays an owner).
   `inviteEmail(link, kind)` has the words for each.
+- Invite permissions (migration `0054_invite_permissions`, `teacher_invites.permissions`): either kind of invite may
+  also carry any of `dev`, `content`, `admin`, ticked on /admin/admin/invites and listed on its row. Joining adds them
+  to what the account has (`setPermissions`, never removing one); joining again changes nothing. The POST checks them
+  with `cleanPermissions` and refuses an unknown one (400). Join codes carry none.
 - Join codes (`JOIN_CODES` in `server/invites.ts`, 2026-11-25): a word in place of a token in a `/join/<code>` link,
   for a place we list the app. `INDIEAPPCIRCLE` (`/join/INDIEAPPCIRCLE`, any case) puts the account on the IndieAppCircle
   plan (`INDIEAPPCIRCLE_PLAN_ID`: student, free, `enabled` false, migration `0049_indieappcircle_code`) for 60 days,

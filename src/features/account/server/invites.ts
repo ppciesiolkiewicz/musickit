@@ -1,4 +1,4 @@
-import { cleanName, type Account } from "../model";
+import { cleanName, PERMISSIONS, type Account, type Permission } from "../model";
 import { planEnded } from "../billing";
 import { INDIEAPPCIRCLE_PLAN_ID, PERSONAL_DEMO_PLAN_ID, roleOnPlan, TAUGHT_PLAN_ID, TEACHER_DEMO_PLAN_ID, type Plan } from "../plans";
 import { termsVersion } from "../terms";
@@ -31,12 +31,18 @@ export const kindOf = (plan: Pick<Plan, "role">): InviteKind => (plan.role === "
 
 /**
  * A new invite: onto the Teacher Demo plan, or the Personal Demo with `kind` "personal" (anything else is a teacher
- * invite, as before kinds). `note` says who it is for. The token is kept so the link can be copied again.
+ * invite, as before kinds). `note` says who it is for. `permissions` (none when left out) are added to the account that
+ * joins (checked by the caller with `cleanPermissions`). The token is kept so the link can be copied again.
  */
-export async function makeInvite(deps: AuthDeps, note: unknown, kind: unknown = "teacher"): Promise<{ token: string; invite: InviteListing }> {
+export async function makeInvite(
+  deps: AuthDeps,
+  note: unknown,
+  kind: unknown = "teacher",
+  permissions: Permission[] = [],
+): Promise<{ token: string; invite: InviteListing }> {
   const token = deps.token();
   const planId = PLAN_OF[kind === "personal" ? "personal" : "teacher"];
-  const invite = await deps.repo.createInvite({ token, tokenHash: hashToken(token), planId, note: cleanName(note) }, deps.now());
+  const invite = await deps.repo.createInvite({ token, tokenHash: hashToken(token), planId, note: cleanName(note), permissions }, deps.now());
   return { token, invite: listing(invite) };
 }
 
@@ -152,13 +158,17 @@ export async function joinWithInvite(
     // the person's own invite on the code's plan, made only now that they join, then claimed like any other
     const own = deps.token();
     hash = hashToken(own);
-    await deps.repo.createInvite({ token: own, tokenHash: hash, planId: plan.id, note: code }, now);
+    await deps.repo.createInvite({ token: own, tokenHash: hash, planId: plan.id, note: code, permissions: [] }, now);
   }
   if (!hash || !(await deps.repo.claimInvite(hash, user.id, now))) return { ok: false, error: "used" };
   if (setup) {
     await deps.repo.updateUserName(user.id, name, now);
     await deps.repo.acceptTerms(user.id, termsVersion(paymentsOn), now);
     if (typeof input.emailUpdates === "boolean") await deps.repo.setEmailUpdates(user.id, input.emailUpdates, now);
+  }
+  // the invite's permissions join what the account has; joining never takes one away
+  if (invite && invite.permissions.some((p) => !user.permissions.includes(p))) {
+    await deps.repo.setPermissions(user.id, PERMISSIONS.filter((p) => user.permissions.includes(p) || invite.permissions.includes(p)), now);
   }
   const endsAt = code ? new Date(now.getTime() + JOIN_CODES[code].days * DAY) : null;
   const moved = await deps.repo.setUserPlan(user.id, plan.id, user.billing, roleOnPlan(user.role, plan), now, endsAt);
