@@ -123,7 +123,7 @@ export const AI_WORDS = {
   check: "Check for changes",
   checking: "Checking…",
   saveFirstTitle: "Save your changes first?",
-  saveFirstBody: "A change from your AI agent is saved over your saved hours. Save your changes to the hours first, or discard them.",
+  saveFirstBody: "A change from your AI agent replaces your saved hours. Save your changes to the hours first, or discard them.",
   saveFirst: "Save changes",
   discardFirst: "Discard changes",
   keepEditing: "Keep editing",
@@ -137,7 +137,7 @@ export const SETUP_WORDS = {
   page: "Check your page details. The bio can be up to 600 characters, and each list can have up to 8 items of up to 24 characters.",
   offer: "Check the offer. It needs a name, a length in quarter hours from 15 to 180 minutes, and a price from $0 to $2,000. A package has 2 to 50 lessons and can't be bought only once.",
   "offers-full": "You can have up to 10 offers. Delete one to add another.",
-  "pay-here-closed": "Taking payment through attunr isn't open for your account yet. Set the offer to be paid to you directly.",
+  "pay-here-closed": "Taking payment through attunr isn't open for your account yet. Choose Pay the teacher for the offer instead.",
   "cannot-enable": "To switch your page on, it needs a page address, at least one offer that is on, and some hours to teach.",
   availability: "Check your hours. Times are on quarter hours, and each start comes before its end.",
   "nothing-to-undo": "There is no change from your AI agent to undo.",
@@ -198,7 +198,7 @@ export const PAGE_WORDS = {
   needs: (parts: { page: boolean; offer: boolean; hours: boolean }) => {
     const todo = [
       ...(parts.page ? ["save the page"] : []),
-      ...(parts.offer ? ["add an offer and switch it on"] : []),
+      ...(parts.offer ? ["add an offer that is on"] : []),
       ...(parts.hours ? ["add your hours on the Availability tab"] : []),
     ];
     return `To switch your page on, ${and(todo)}.`;

@@ -71,7 +71,7 @@ test("a first visit: the address from the name, the not-saved bar, and the switc
   assert.ok(button(html, ">Save<"), "a Save button");
   const sw = buttons(html).find((b) => b.includes('role="checkbox"'));
   assert.match(sw!, / disabled=""/);
-  assert.match(html, /To switch your page on, save the page, add an offer and switch it on and add your hours on the Availability tab\./);
+  assert.match(html, /To switch your page on, save the page, add an offer that is on and add your hours on the Availability tab\./);
   assert.doesNotMatch(html, /Copy link/, "no link to copy before the page is saved");
 });
 
@@ -93,7 +93,7 @@ test("a filled page: the full link with Copy link, who can book, the bio counter
 test("the switch: disabled with its reason when the page can't be on, free when it can", () => {
   const noOffer = settings({ offers: [{ ...offer, enabled: false }] });
   assert.match(buttons(noOffer).find((b) => b.includes('role="checkbox"'))!, / disabled=""/);
-  assert.match(noOffer, /To switch your page on, add an offer and switch it on\./);
+  assert.match(noOffer, /To switch your page on, add an offer that is on\./);
   const noHours = settings({ availability: defaultAvailability(SYD) });
   assert.match(noHours, /To switch your page on, add your hours on the Availability tab\./);
   const ok = settings();
