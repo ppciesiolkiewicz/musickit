@@ -1,0 +1,107 @@
+import type { BookingRepo, BookingRow, OfferRow, PageRow, PurchaseRow } from "./repo";
+
+const MIN = 60_000;
+const live = (b: BookingRow, now: Date) => b.state === "booked" || (b.state === "held" && b.holdUntil !== null && b.holdUntil > now);
+const copyPage = (p: PageRow): PageRow => structuredClone(p);
+
+/** Bookings in Maps, for tests. Each method that checks and writes does it in one synchronous block, as the drizzle twin does under its lock. */
+export function memoryBookingRepo(): BookingRepo {
+  const pages = new Map<string, PageRow>();
+  const offers = new Map<string, OfferRow>();
+  const bookings = new Map<string, BookingRow>();
+  const purchases = new Map<string, PurchaseRow>();
+  const byStart = (a: BookingRow, b: BookingRow) => a.startsAt.getTime() - b.startsAt.getTime();
+  const newest = <T extends { paidAt: Date | null }>(a: T, b: T) => (b.paidAt?.getTime() ?? 0) - (a.paidAt?.getTime() ?? 0);
+
+  return {
+    async pageOf(teacherId) {
+      const p = pages.get(teacherId);
+      return p ? copyPage(p) : null;
+    },
+    async pageByHandle(handle) {
+      for (const p of pages.values()) if (p.handle === handle) return copyPage(p);
+      return null;
+    },
+    async savePage(row) {
+      for (const p of pages.values()) if (p.handle === row.handle && p.teacherId !== row.teacherId) return "handle-taken";
+      pages.set(row.teacherId, copyPage(row));
+      return "ok";
+    },
+    async offersOf(teacherId) {
+      return [...offers.values()].filter((o) => o.teacherId === teacherId).sort((a, b) => a.sort - b.sort || a.createdAt.getTime() - b.createdAt.getTime()).map((o) => ({ ...o }));
+    },
+    async saveOffer(row) {
+      offers.set(row.id, { ...row });
+    },
+    async deleteOffer(teacherId, id) {
+      if (offers.get(id)?.teacherId === teacherId) offers.delete(id);
+    },
+    async insertBooking(row, gapMinutes, now) {
+      const from = row.startsAt.getTime() - gapMinutes * MIN;
+      const to = row.endsAt.getTime() + gapMinutes * MIN;
+      for (const b of bookings.values()) {
+        if (b.teacherId !== row.teacherId || !live(b, now)) continue;
+        if (b.startsAt.getTime() < to && b.endsAt.getTime() > from) return "taken";
+      }
+      bookings.set(row.id, { ...row });
+      return "ok";
+    },
+    async booking(id) {
+      const b = bookings.get(id);
+      return b ? { ...b } : null;
+    },
+    async updateBooking(id, patch) {
+      const b = bookings.get(id);
+      if (b) bookings.set(id, { ...b, ...patch, id });
+    },
+    async bookingBySession(sessionId) {
+      for (const b of bookings.values()) if (b.stripeSessionId === sessionId) return { ...b };
+      return null;
+    },
+    async bookingsOfTeacher(teacherId, from, to) {
+      return [...bookings.values()].filter((b) => b.teacherId === teacherId && b.startsAt >= from && b.startsAt < to).sort(byStart).map((b) => ({ ...b }));
+    },
+    async bookingsOfStudent(studentId) {
+      return [...bookings.values()].filter((b) => b.studentId === studentId).sort(byStart).map((b) => ({ ...b }));
+    },
+    async busyOf(teacherId, from, to, now) {
+      return [...bookings.values()]
+        .filter((b) => b.teacherId === teacherId && live(b, now) && b.startsAt < to && b.endsAt > from)
+        .sort(byStart)
+        .map((b) => ({ start: b.startsAt, end: b.endsAt }));
+    },
+    async countLive({ teacherId, studentId, offerId, now = new Date() }) {
+      return [...bookings.values()].filter((b) => b.teacherId === teacherId && b.studentId === studentId && (offerId === undefined || b.offerId === offerId) && live(b, now)).length;
+    },
+    async insertPurchase(row) {
+      purchases.set(row.id, { ...row });
+    },
+    async purchase(id) {
+      const p = purchases.get(id);
+      return p ? { ...p } : null;
+    },
+    async updatePurchase(id, patch) {
+      const p = purchases.get(id);
+      if (p) purchases.set(id, { ...p, ...patch, id });
+    },
+    async purchaseBySession(sessionId) {
+      for (const p of purchases.values()) if (p.stripeSessionId === sessionId) return { ...p };
+      return null;
+    },
+    async purchasesOf({ teacherId, studentId }) {
+      return [...purchases.values()]
+        .filter((p) => (teacherId === undefined || p.teacherId === teacherId) && (studentId === undefined || p.studentId === studentId))
+        .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+        .map((p) => ({ ...p }));
+    },
+    async usedLessons(purchaseId, now) {
+      return [...bookings.values()].filter((b) => b.purchaseId === purchaseId && live(b, now)).length;
+    },
+    async paidRows() {
+      return {
+        bookings: [...bookings.values()].filter((b) => b.paidAt).sort(newest).map((b) => ({ ...b })),
+        purchases: [...purchases.values()].filter((p) => p.paidAt).sort(newest).map((p) => ({ ...p })),
+      };
+    },
+  };
+}

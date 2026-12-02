@@ -58,7 +58,7 @@ export interface PlanRequest {
   createdAt: Date;
 }
 
-export type TokenKind = "email_link" | "signup" | "claim";
+export type TokenKind = "email_link" | "signup" | "claim" | "booking" | "availability";
 
 /** A short-lived single-use proof (see `authTokens` in lib/db/schema.ts). */
 export interface TokenRow {

@@ -148,7 +148,7 @@ export const sessions = pgTable(
   (t) => [index("sessions_user").on(t.userId), index("sessions_expires").on(t.expiresAt)],
 ).enableRLS();
 
-export const authTokenKind = pgEnum("auth_token_kind", ["email_link", "signup", "claim"]);
+export const authTokenKind = pgEnum("auth_token_kind", ["email_link", "signup", "claim", "booking", "availability"]);
 
 /**
  * Short-lived, single-use proofs. `email_link`: the link mailed to log in or register (name and role are set when it
@@ -582,3 +582,137 @@ export const devNotes = pgTable("dev_notes", {
   authorId: uuid("author_id").references(() => users.id, { onDelete: "set null" }),
   updatedAt: at("updated_at").notNull().defaultNow(),
 }).enableRLS();
+
+/**
+ * A teacher's booking page (`features/booking`): the handle in its address, who may book, what students read, and the
+ * hours the teacher teaches (`availability`, an `Availability` in the teacher's zone). `prev_availability` is the config
+ * before the last AI change, kept so it can be undone; `ai_change` is the line the teacher confirmed. Free slots are
+ * worked out from `availability` and the booked rows, never stored. No row: no page.
+ */
+export const bookingPages = pgTable("booking_pages", {
+  teacherId: uuid("teacher_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
+  handle: text("handle").notNull().unique(),
+  enabled: boolean("enabled").notNull(),
+  /** "anyone" or "students" (only the teacher's own students). */
+  audience: text("audience").notNull(),
+  photoUrl: text("photo_url"),
+  bio: text("bio").notNull(),
+  styles: text("styles").array().notNull(),
+  levels: text("levels").array().notNull(),
+  tags: text("tags").array().notNull(),
+  availability: jsonb("availability").notNull(),
+  prevAvailability: jsonb("prev_availability"),
+  aiChange: text("ai_change"),
+  aiChangedAt: at("ai_changed_at"),
+  updatedAt: at("updated_at").notNull().defaultNow(),
+}, (t) => [check("booking_pages_audience", sql`${t.audience} in ('anyone', 'students')`)]).enableRLS();
+
+/** What a teacher sells on their page: a single lesson or a package of lessons (`Offer` in features/booking/model/types.ts). */
+export const bookingOffers = pgTable("booking_offers", {
+  id: uuid("id").primaryKey(),
+  teacherId: uuid("teacher_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  /** "lesson" or "package". */
+  kind: text("kind").notNull(),
+  name: text("name").notNull(),
+  description: text("description").notNull(),
+  minutes: integer("minutes").notNull(),
+  lessons: integer("lessons").notNull(),
+  /** Australian dollars in cents, GST included. */
+  priceCents: integer("price_cents").notNull(),
+  /** "here" (paid through the app) or "teacher" (paid to the teacher). */
+  pay: text("pay").notNull(),
+  once: boolean("once").notNull(),
+  enabled: boolean("enabled").notNull(),
+  sort: integer("sort").notNull(),
+  createdAt: at("created_at").notNull().defaultNow(),
+}, (t) => [
+  index("booking_offers_teacher").on(t.teacherId),
+  check("booking_offers_kind", sql`${t.kind} in ('lesson', 'package')`),
+  check("booking_offers_pay", sql`${t.pay} in ('here', 'teacher')`),
+]).enableRLS();
+
+/**
+ * A student's package of lessons. A row is a record of a sale, so it outlives the accounts: the people are copied in
+ * (name and email) and the ids go to null when an account is deleted. `offer_id` has no foreign key for the same reason.
+ * `held` while the payment is open (until `hold_until`), `active` once paid or taken, `closed` when used up or refunded.
+ */
+export const bookingPurchases = pgTable("booking_purchases", {
+  id: uuid("id").primaryKey(),
+  teacherId: uuid("teacher_id").references(() => users.id, { onDelete: "set null" }),
+  studentId: uuid("student_id").references(() => users.id, { onDelete: "set null" }),
+  teacherName: text("teacher_name").notNull(),
+  teacherEmail: text("teacher_email").notNull(),
+  studentName: text("student_name").notNull(),
+  studentEmail: text("student_email").notNull(),
+  offerId: uuid("offer_id"),
+  name: text("name").notNull(),
+  minutes: integer("minutes").notNull(),
+  lessons: integer("lessons").notNull(),
+  priceCents: integer("price_cents").notNull(),
+  pay: text("pay").notNull(),
+  /** "held", "active" or "closed". */
+  state: text("state").notNull(),
+  holdUntil: at("hold_until"),
+  stripeSessionId: text("stripe_session_id").unique(),
+  stripePaymentId: text("stripe_payment_id"),
+  paidCents: integer("paid_cents"),
+  currency: text("currency"),
+  receiptUrl: text("receipt_url"),
+  paidAt: at("paid_at"),
+  refundOwedAt: at("refund_owed_at"),
+  refundedAt: at("refunded_at"),
+  createdAt: at("created_at").notNull().defaultNow(),
+  closedAt: at("closed_at"),
+}, (t) => [
+  index("booking_purchases_teacher").on(t.teacherId),
+  index("booking_purchases_student").on(t.studentId),
+  check("booking_purchases_pay", sql`${t.pay} in ('here', 'teacher')`),
+  check("booking_purchases_state", sql`${t.state} in ('held', 'active', 'closed')`),
+]).enableRLS();
+
+/**
+ * One lesson at one time. Kept like a sale: names and emails are copied in, ids go to null with the account, `offer_id`
+ * has no foreign key. `held` while a payment is open (until `hold_until`; a held row whose hold has ended blocks
+ * nothing), `booked` once confirmed, `cancelled` after. `purchase_id` is set when the lesson is one of a package.
+ */
+export const bookings = pgTable("bookings", {
+  id: uuid("id").primaryKey(),
+  teacherId: uuid("teacher_id").references(() => users.id, { onDelete: "set null" }),
+  studentId: uuid("student_id").references(() => users.id, { onDelete: "set null" }),
+  teacherName: text("teacher_name").notNull(),
+  teacherEmail: text("teacher_email").notNull(),
+  studentName: text("student_name").notNull(),
+  studentEmail: text("student_email").notNull(),
+  offerId: uuid("offer_id"),
+  purchaseId: uuid("purchase_id").references(() => bookingPurchases.id),
+  name: text("name").notNull(),
+  minutes: integer("minutes").notNull(),
+  priceCents: integer("price_cents").notNull(),
+  pay: text("pay").notNull(),
+  startsAt: at("starts_at").notNull(),
+  endsAt: at("ends_at").notNull(),
+  /** "held", "booked" or "cancelled". */
+  state: text("state").notNull(),
+  holdUntil: at("hold_until"),
+  note: text("note").notNull(),
+  cancelledAt: at("cancelled_at"),
+  /** "teacher", "student" or "system". */
+  cancelledBy: text("cancelled_by"),
+  cancelLine: text("cancel_line"),
+  stripeSessionId: text("stripe_session_id").unique(),
+  stripePaymentId: text("stripe_payment_id"),
+  paidCents: integer("paid_cents"),
+  currency: text("currency"),
+  receiptUrl: text("receipt_url"),
+  paidAt: at("paid_at"),
+  refundOwedAt: at("refund_owed_at"),
+  refundedAt: at("refunded_at"),
+  createdAt: at("created_at").notNull().defaultNow(),
+}, (t) => [
+  index("bookings_teacher_starts").on(t.teacherId, t.startsAt),
+  index("bookings_student_starts").on(t.studentId, t.startsAt),
+  index("bookings_purchase").on(t.purchaseId),
+  check("bookings_pay", sql`${t.pay} in ('here', 'teacher')`),
+  check("bookings_state", sql`${t.state} in ('held', 'booked', 'cancelled')`),
+  check("bookings_cancelled_by", sql`${t.cancelledBy} is null or ${t.cancelledBy} in ('teacher', 'student', 'system')`),
+]).enableRLS();

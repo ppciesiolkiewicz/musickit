@@ -1,0 +1,129 @@
+import type { Availability } from "../model/availability";
+import type { Audience, OfferKind, Pay } from "../model/types";
+
+/** The teacher's page. `availability` is the hours; `prevAvailability` is what they were before the last AI change. */
+export type PageRow = {
+  teacherId: string;
+  handle: string;
+  enabled: boolean;
+  audience: Audience;
+  photoUrl: string | null;
+  bio: string;
+  styles: string[];
+  levels: string[];
+  tags: string[];
+  availability: Availability;
+  prevAvailability: Availability | null;
+  aiChange: string | null;
+  aiChangedAt: Date | null;
+  updatedAt: Date;
+};
+
+export type OfferRow = {
+  id: string;
+  teacherId: string;
+  kind: OfferKind;
+  name: string;
+  description: string;
+  minutes: number;
+  lessons: number;
+  priceCents: number;
+  pay: Pay;
+  once: boolean;
+  enabled: boolean;
+  sort: number;
+  createdAt: Date;
+};
+
+/** The payment columns a purchase and a booking share. */
+type PaidFields = {
+  stripeSessionId: string | null;
+  stripePaymentId: string | null;
+  paidCents: number | null;
+  currency: string | null;
+  receiptUrl: string | null;
+  paidAt: Date | null;
+  refundOwedAt: Date | null;
+  refundedAt: Date | null;
+};
+
+/** The people on a sale are copied in, so a row outlives the accounts: the ids go to null when an account is deleted. */
+type Parties = {
+  teacherId: string | null;
+  studentId: string | null;
+  teacherName: string;
+  teacherEmail: string;
+  studentName: string;
+  studentEmail: string;
+};
+
+export type PurchaseState = "held" | "active" | "closed";
+
+export type PurchaseRow = Parties & PaidFields & {
+  id: string;
+  offerId: string | null;
+  name: string;
+  minutes: number;
+  lessons: number;
+  priceCents: number;
+  pay: Pay;
+  state: PurchaseState;
+  holdUntil: Date | null;
+  createdAt: Date;
+  closedAt: Date | null;
+};
+
+export type BookingRowState = "held" | "booked" | "cancelled";
+
+export type BookingRow = Parties & PaidFields & {
+  id: string;
+  offerId: string | null;
+  purchaseId: string | null;
+  name: string;
+  minutes: number;
+  priceCents: number;
+  pay: Pay;
+  startsAt: Date;
+  endsAt: Date;
+  state: BookingRowState;
+  holdUntil: Date | null;
+  note: string;
+  cancelledAt: Date | null;
+  cancelledBy: "teacher" | "student" | "system" | null;
+  cancelLine: string | null;
+  createdAt: Date;
+};
+
+/** Where bookings are kept: Postgres (`repo.drizzle.ts`) or memory for tests (`repo.memory.ts`). */
+export interface BookingRepo {
+  pageOf(teacherId: string): Promise<PageRow | null>;
+  pageByHandle(handle: string): Promise<PageRow | null>;
+  /** "handle-taken" when another teacher has the handle. */
+  savePage(row: PageRow): Promise<"ok" | "handle-taken">;
+  offersOf(teacherId: string): Promise<OfferRow[]>;
+  saveOffer(row: OfferRow): Promise<void>;
+  deleteOffer(teacherId: string, id: string): Promise<void>;
+  /**
+   * Inside one transaction holding a lock for this teacher: refuses when a booked row, or a held row whose hold has not
+   * ended at `now`, overlaps [startsAt - gap, endsAt + gap).
+   */
+  insertBooking(row: BookingRow, gapMinutes: number, now: Date): Promise<"ok" | "taken">;
+  booking(id: string): Promise<BookingRow | null>;
+  updateBooking(id: string, patch: Partial<BookingRow>): Promise<void>;
+  bookingBySession(sessionId: string): Promise<BookingRow | null>;
+  bookingsOfTeacher(teacherId: string, from: Date, to: Date): Promise<BookingRow[]>;
+  bookingsOfStudent(studentId: string): Promise<BookingRow[]>;
+  /** Booked, and held with a live hold: the lessons that are in the way. */
+  busyOf(teacherId: string, from: Date, to: Date, now: Date): Promise<{ start: Date; end: Date }[]>;
+  /** Booked or live-held, past ones included. `now` defaults to the present. */
+  countLive(input: { teacherId: string; studentId: string; offerId?: string; now?: Date }): Promise<number>;
+  insertPurchase(row: PurchaseRow): Promise<void>;
+  purchase(id: string): Promise<PurchaseRow | null>;
+  updatePurchase(id: string, patch: Partial<PurchaseRow>): Promise<void>;
+  purchaseBySession(sessionId: string): Promise<PurchaseRow | null>;
+  purchasesOf(input: { teacherId?: string; studentId?: string }): Promise<PurchaseRow[]>;
+  /** A purchase's booked and live-held bookings. */
+  usedLessons(purchaseId: string, now: Date): Promise<number>;
+  /** Every row with `paidAt`, newest first. */
+  paidRows(): Promise<{ bookings: BookingRow[]; purchases: PurchaseRow[] }>;
+}

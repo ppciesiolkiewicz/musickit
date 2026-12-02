@@ -1,0 +1,134 @@
+import { and, desc, eq, gt, gte, isNotNull, lt, or, sql } from "drizzle-orm";
+import type { Db } from "@/lib/db/client";
+import { bookingOffers, bookingPages, bookingPurchases, bookings } from "@/lib/db/schema";
+import type { BookingRepo, BookingRow, OfferRow, PageRow, PurchaseRow } from "./repo";
+
+const MIN = 60_000;
+
+/** A booked row, or a held one whose hold has not ended at `now`. */
+const liveAt = (now: Date) => or(eq(bookings.state, "booked"), and(eq(bookings.state, "held"), gt(bookings.holdUntil, now)));
+
+const page = (r: typeof bookingPages.$inferSelect) => r as unknown as PageRow;
+const offer = (r: typeof bookingOffers.$inferSelect) => r as OfferRow;
+const purchaseRow = (r: typeof bookingPurchases.$inferSelect) => r as PurchaseRow;
+const bookingRow = (r: typeof bookings.$inferSelect) => r as BookingRow;
+
+/** The repo over Postgres. */
+export function drizzleBookingRepo(db: Db): BookingRepo {
+  return {
+    async pageOf(teacherId) {
+      const [r] = await db.select().from(bookingPages).where(eq(bookingPages.teacherId, teacherId)).limit(1);
+      return r ? page(r) : null;
+    },
+    async pageByHandle(handle) {
+      const [r] = await db.select().from(bookingPages).where(eq(bookingPages.handle, handle)).limit(1);
+      return r ? page(r) : null;
+    },
+    async savePage(row) {
+      // the unique index on handle decides, so two teachers saving the same handle at once give one "ok"
+      const rows = await db.insert(bookingPages).values(row).onConflictDoUpdate({ target: bookingPages.teacherId, set: { ...row } })
+        .returning({ id: bookingPages.teacherId }).catch((e: unknown) => {
+          if (isUniqueViolation(e)) return null;
+          throw e;
+        });
+      return rows ? "ok" : "handle-taken";
+    },
+    async offersOf(teacherId) {
+      const rows = await db.select().from(bookingOffers).where(eq(bookingOffers.teacherId, teacherId)).orderBy(bookingOffers.sort, bookingOffers.createdAt);
+      return rows.map(offer);
+    },
+    async saveOffer(row) {
+      await db.insert(bookingOffers).values(row).onConflictDoUpdate({ target: bookingOffers.id, set: { ...row } });
+    },
+    async deleteOffer(teacherId, id) {
+      await db.delete(bookingOffers).where(and(eq(bookingOffers.id, id), eq(bookingOffers.teacherId, teacherId)));
+    },
+    async insertBooking(row, gapMinutes, now) {
+      return db.transaction(async (tx) => {
+        // one lock a teacher, held to the end of the transaction: two bookings for one teacher run one after the other
+        await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${row.teacherId ?? ""}))`);
+        const from = new Date(row.startsAt.getTime() - gapMinutes * MIN);
+        const to = new Date(row.endsAt.getTime() + gapMinutes * MIN);
+        const clash = await tx.select({ id: bookings.id }).from(bookings)
+          .where(and(row.teacherId ? eq(bookings.teacherId, row.teacherId) : sql`false`, liveAt(now), lt(bookings.startsAt, to), gt(bookings.endsAt, from)))
+          .limit(1);
+        if (clash.length > 0) return "taken" as const;
+        await tx.insert(bookings).values(row);
+        return "ok" as const;
+      });
+    },
+    async booking(id) {
+      const [r] = await db.select().from(bookings).where(eq(bookings.id, id)).limit(1);
+      return r ? bookingRow(r) : null;
+    },
+    async updateBooking(id, patch) {
+      const set = { ...patch };
+      delete set.id;
+      if (Object.keys(set).length === 0) return;
+      await db.update(bookings).set(set).where(eq(bookings.id, id));
+    },
+    async bookingBySession(sessionId) {
+      const [r] = await db.select().from(bookings).where(eq(bookings.stripeSessionId, sessionId)).limit(1);
+      return r ? bookingRow(r) : null;
+    },
+    async bookingsOfTeacher(teacherId, from, to) {
+      const rows = await db.select().from(bookings)
+        .where(and(eq(bookings.teacherId, teacherId), gte(bookings.startsAt, from), lt(bookings.startsAt, to))).orderBy(bookings.startsAt);
+      return rows.map(bookingRow);
+    },
+    async bookingsOfStudent(studentId) {
+      const rows = await db.select().from(bookings).where(eq(bookings.studentId, studentId)).orderBy(bookings.startsAt);
+      return rows.map(bookingRow);
+    },
+    async busyOf(teacherId, from, to, now) {
+      const rows = await db.select({ start: bookings.startsAt, end: bookings.endsAt }).from(bookings)
+        .where(and(eq(bookings.teacherId, teacherId), liveAt(now), lt(bookings.startsAt, to), gt(bookings.endsAt, from))).orderBy(bookings.startsAt);
+      return rows;
+    },
+    async countLive({ teacherId, studentId, offerId, now = new Date() }) {
+      const [r] = await db.select({ n: sql<number>`count(*)::int` }).from(bookings)
+        .where(and(eq(bookings.teacherId, teacherId), eq(bookings.studentId, studentId), offerId === undefined ? undefined : eq(bookings.offerId, offerId), liveAt(now)));
+      return r?.n ?? 0;
+    },
+    async insertPurchase(row) {
+      await db.insert(bookingPurchases).values(row);
+    },
+    async purchase(id) {
+      const [r] = await db.select().from(bookingPurchases).where(eq(bookingPurchases.id, id)).limit(1);
+      return r ? purchaseRow(r) : null;
+    },
+    async updatePurchase(id, patch) {
+      const set = { ...patch };
+      delete set.id;
+      if (Object.keys(set).length === 0) return;
+      await db.update(bookingPurchases).set(set).where(eq(bookingPurchases.id, id));
+    },
+    async purchaseBySession(sessionId) {
+      const [r] = await db.select().from(bookingPurchases).where(eq(bookingPurchases.stripeSessionId, sessionId)).limit(1);
+      return r ? purchaseRow(r) : null;
+    },
+    async purchasesOf({ teacherId, studentId }) {
+      const rows = await db.select().from(bookingPurchases)
+        .where(and(teacherId === undefined ? undefined : eq(bookingPurchases.teacherId, teacherId), studentId === undefined ? undefined : eq(bookingPurchases.studentId, studentId)))
+        .orderBy(desc(bookingPurchases.createdAt));
+      return rows.map(purchaseRow);
+    },
+    async usedLessons(purchaseId, now) {
+      const [r] = await db.select({ n: sql<number>`count(*)::int` }).from(bookings).where(and(eq(bookings.purchaseId, purchaseId), liveAt(now)));
+      return r?.n ?? 0;
+    },
+    async paidRows() {
+      const [b, p] = await Promise.all([
+        db.select().from(bookings).where(isNotNull(bookings.paidAt)).orderBy(desc(bookings.paidAt)),
+        db.select().from(bookingPurchases).where(isNotNull(bookingPurchases.paidAt)).orderBy(desc(bookingPurchases.paidAt)),
+      ]);
+      return { bookings: b.map(bookingRow), purchases: p.map(purchaseRow) };
+    },
+  };
+}
+
+/** Postgres error 23505, which drizzle may wrap in a `cause`. */
+function isUniqueViolation(e: unknown): boolean {
+  const code = (x: unknown) => (x && typeof x === "object" ? (x as { code?: unknown }).code : undefined);
+  return code(e) === "23505" || code((e as { cause?: unknown } | null)?.cause) === "23505";
+}

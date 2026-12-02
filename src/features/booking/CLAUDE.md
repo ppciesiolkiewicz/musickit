@@ -8,3 +8,5 @@
 - **A change is read back before it is saved.** `describeChange` writes the line the teacher confirms.
 - **Who may use Pay here comes from the environment.** `canTakePayment` reads `BOOKING_PAY_HERE_NAMES`; no name or address is written in code.
 - **Page and offer input is cleaned, never trimmed to fit.** `cleanPage` and `cleanOffer` return null on any bad field; chips are trimmed and de-duplicated first.
+- **A lesson is inserted only through `insertBooking`.** It holds a per-teacher lock and checks overlap in the same transaction; never write a `bookings` row any other way, and never check free time in one call and insert in another.
+- **A sale is a record.** Purchases and bookings copy names and emails, ids go to null when an account is deleted, and `offer_id` has no foreign key. A held row blocks only while `hold_until` is in the future.
