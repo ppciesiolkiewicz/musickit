@@ -1,0 +1,150 @@
+import { type Availability, cleanAvailability, type DateSpan, type DatedRange, type Range, WEEKDAYS, type Weekday } from "./availability";
+import { DAY_NAMES, LINES, MONTH_NAMES, REASONS } from "./words";
+
+export type AvailabilityOp =
+  | { op: "set_weekly"; day: Weekday; ranges: Range[] }
+  | { op: "add_hours"; date: string; from: string; to: string }
+  | { op: "remove_hours"; date: string }
+  | { op: "add_days_off"; from: string; to: string }
+  | { op: "remove_days_off"; from: string; to: string };
+export const MAX_OPS = 50;
+export type ParsedChange = { ok: true; ops: AvailabilityOp[] } | { ok: false; reason: string };
+
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const minutes = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
+
+function isDate(d: unknown): d is string {
+  if (typeof d !== "string" || !DATE.test(d)) return false;
+  const t = new Date(`${d}T00:00:00Z`);
+  return !Number.isNaN(t.getTime()) && t.toISOString().slice(0, 10) === d;
+}
+const isTime = (t: unknown): t is string => typeof t === "string" && TIME.test(t) && minutes(t) % 15 === 0;
+
+/** The JSON inside a Markdown code fence, or the text itself. */
+function unfence(text: string): string {
+  const m = text.trim().match(/^```[a-zA-Z]*\s*\n([\s\S]*?)\n?```$/);
+  return (m ? m[1] : text).trim();
+}
+
+/** The reason a pair of times is wrong, or null. */
+function hoursFault(i: number, o: { from?: unknown; to?: unknown }): string | null {
+  if (!isTime(o.from)) return REASONS.badTime(i, "from", o.from);
+  if (!isTime(o.to)) return REASONS.badTime(i, "to", o.to);
+  return minutes(o.from) < minutes(o.to) ? null : REASONS.hoursOrder(i);
+}
+
+function spanFault(i: number, o: { from?: unknown; to?: unknown }): string | null {
+  if (!isDate(o.from)) return REASONS.badDate(i, "from", o.from);
+  if (!isDate(o.to)) return REASONS.badDate(i, "to", o.to);
+  return o.from <= o.to ? null : REASONS.spanOrder(i);
+}
+
+/** An op, or the reason it is wrong. `i` counts from 1. */
+function parseOp(i: number, raw: unknown): { op: AvailabilityOp } | { reason: string } {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return { reason: REASONS.notObject(i) };
+  const o = raw as Record<string, unknown>;
+  switch (o.op) {
+    case "set_weekly": {
+      if (typeof o.day !== "string" || !(WEEKDAYS as readonly string[]).includes(o.day)) return { reason: REASONS.badDay(i, o.day) };
+      if (!Array.isArray(o.ranges)) return { reason: REASONS.badRanges(i) };
+      const ranges: Range[] = [];
+      for (const r of o.ranges) {
+        if (!r || typeof r !== "object") return { reason: REASONS.badRanges(i) };
+        const fault = hoursFault(i, r as Record<string, unknown>);
+        if (fault) return { reason: fault };
+        ranges.push({ from: (r as Range).from, to: (r as Range).to });
+      }
+      return { op: { op: "set_weekly", day: o.day as Weekday, ranges } };
+    }
+    case "add_hours": {
+      if (!isDate(o.date)) return { reason: REASONS.badDate(i, "date", o.date) };
+      const fault = hoursFault(i, o);
+      if (fault) return { reason: fault };
+      return { op: { op: "add_hours", date: o.date, from: o.from as string, to: o.to as string } };
+    }
+    case "remove_hours":
+      if (!isDate(o.date)) return { reason: REASONS.badDate(i, "date", o.date) };
+      return { op: { op: "remove_hours", date: o.date } };
+    case "add_days_off":
+    case "remove_days_off": {
+      const fault = spanFault(i, o);
+      if (fault) return { reason: fault };
+      return { op: { op: o.op, from: o.from as string, to: o.to as string } };
+    }
+    default:
+      return { reason: REASONS.unknownOp(i, o.op) };
+  }
+}
+
+/** The ops in a request body `{ changes: [...] }` (an object, a JSON string, or JSON in a code fence), or why not. Nothing partial. */
+export function parseChange(raw: unknown): ParsedChange {
+  let body = raw;
+  if (typeof raw === "string") {
+    try {
+      body = JSON.parse(unfence(raw));
+    } catch {
+      return { ok: false, reason: REASONS.notJson };
+    }
+  }
+  const list = body && typeof body === "object" ? (body as Record<string, unknown>).changes : undefined;
+  if (!Array.isArray(list)) return { ok: false, reason: REASONS.noList };
+  if (list.length === 0) return { ok: false, reason: REASONS.empty };
+  if (list.length > MAX_OPS) return { ok: false, reason: REASONS.tooMany(list.length, MAX_OPS) };
+  const ops: AvailabilityOp[] = [];
+  for (let n = 0; n < list.length; n++) {
+    const r = parseOp(n + 1, list[n]);
+    if ("reason" in r) return { ok: false, reason: r.reason };
+    ops.push(r.op);
+  }
+  return { ok: true, ops };
+}
+
+/** The availability with the ops applied in order, or null when the result is not a valid availability (too many entries). */
+export function applyChange(av: Availability, ops: AvailabilityOp[]): Availability | null {
+  let weekly = { ...av.weekly };
+  let extra: DatedRange[] = av.extra.map((e) => ({ ...e }));
+  let off: DateSpan[] = av.off.map((o) => ({ ...o }));
+  for (const o of ops) {
+    if (o.op === "set_weekly") weekly = { ...weekly, [o.day]: o.ranges.map((r) => ({ ...r })) };
+    else if (o.op === "add_hours") extra.push({ date: o.date, from: o.from, to: o.to });
+    else if (o.op === "remove_hours") extra = extra.filter((e) => e.date !== o.date);
+    else if (o.op === "add_days_off") off.push({ from: o.from, to: o.to });
+    else off = off.filter((s) => !(s.from >= o.from && s.to <= o.to));
+  }
+  return cleanAvailability({ ...av, weekly, extra, off });
+}
+
+const clock = (hhmm: string) => {
+  const h = Number(hhmm.slice(0, 2));
+  const m = hhmm.slice(3, 5);
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return `${h12}${m === "00" ? "" : `:${m}`}${h < 12 ? "am" : "pm"}`;
+};
+const times = (r: Range) => LINES.timeTo(clock(r.from), clock(r.to));
+const day = (date: string) => `${new Date(`${date}T00:00:00Z`).getUTCDate()} ${MONTH_NAMES[Number(date.slice(5, 7)) - 1]} ${date.slice(0, 4)}`;
+const dated = (date: string) => {
+  const wd = WEEKDAYS[(new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7];
+  return `${DAY_NAMES[wd].slice(0, 3)} ${day(date)}`;
+};
+const span = (from: string, to: string) => (from === to ? LINES.spanOne(dated(from)) : LINES.spanJoin(dated(from), dated(to)));
+
+/** One short line per op, joined with "; ", for the teacher to read back. */
+export function describeChange(ops: AvailabilityOp[]): string {
+  return ops
+    .map((o) => {
+      switch (o.op) {
+        case "set_weekly":
+          return o.ranges.length === 0 ? LINES.weeklyCleared(DAY_NAMES[o.day]) : LINES.weekly(DAY_NAMES[o.day], o.ranges.map(times).join(LINES.hoursJoin));
+        case "add_hours":
+          return LINES.addHours(dated(o.date), times(o));
+        case "remove_hours":
+          return LINES.removeHours(dated(o.date));
+        case "add_days_off":
+          return LINES.daysOff(span(o.from, o.to));
+        case "remove_days_off":
+          return LINES.removeDaysOff(span(o.from, o.to));
+      }
+    })
+    .join("; ");
+}
