@@ -100,7 +100,10 @@ export default defineConfig({
   // payments: one at a time, so the dev server isn't compiling for one test while another fills a form
   workers: STRIPE ? 1 : undefined,
   forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 1 : 0,
+  // one more try: the test server is `next dev`, which now and then reloads a page under a test while it builds
+  // another. A test that passes on its second try is reported as flaky, not passed. None for the payments run, whose
+  // sandbox tests make real Stripe objects.
+  retries: STRIPE ? 0 : 1,
   reporter: [
     ["list"],
     ["html", { open: "never", outputFolder: STRIPE ? "playwright-report-stripe" : "playwright-report" }],
