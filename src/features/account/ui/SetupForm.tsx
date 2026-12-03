@@ -21,6 +21,8 @@ import { VOICE_CARE_ERROR, VoiceCareBox } from "./VoiceCare";
  * since on a phone the name sits a screen above the button. The terms of use box is never ticked for them, and Continue
  * needs it; its link opens /terms in a new tab, so nothing typed here is lost. Another feature can add a box first among the
  * boxes (`boxes`) and fields to the saved body (`extra`): the daily reminder does (`reminders/ui/SetupWithReminder`).
+ * A teacher's student (`Account.taught`) is on the teacher's plan already, so for them there is no Plan part: the name
+ * (the teacher typed it, to keep or change), the boxes and the terms, then on to `next`.
  */
 export default function SetupForm({ next, start, boxes, extra, payments = false }: {
   next: string;
@@ -40,6 +42,8 @@ export default function SetupForm({ next, start, boxes, extra, payments = false 
   const [billing, setBilling] = useState<Billing | null>(null);
   const [audience, setAudience] = useState<Audience | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // the plans failing to load matters only to an account that picks one
+  const [plansError, setPlansError] = useState<string | null>(null);
   const [nameError, setNameError] = useState<string | null>(null);
   const [planError, setPlanError] = useState<string | null>(null);
   const [emails, setEmails] = useState<boolean | null>(null);
@@ -59,13 +63,14 @@ export default function SetupForm({ next, start, boxes, extra, payments = false 
     void send("/api/account/plan", "GET").then((r) => {
       if (!live) return;
       if (r.ok) setPlans(r.body as unknown as Loaded);
-      else setError(errorOf(r));
+      else setPlansError(errorOf(r));
     });
     return () => void (live = false);
   }, []);
 
   if (!accountLoaded || !account) return <Card><p className="text-sm text-slate-500">Loading…</p></Card>;
 
+  const taught = account.taught;
   const askName = account.name === emailName(account.email);
   const shown = name ?? (askName ? "" : account.name);
   const chosen = planId ?? plans?.current ?? null;
@@ -81,7 +86,7 @@ export default function SetupForm({ next, start, boxes, extra, payments = false 
   const save = async (e: FormEvent) => {
     e.preventDefault();
     const noName = !shown.trim();
-    const noPlan = !chosenPlan && !!plans;
+    const noPlan = !taught && !chosenPlan && !!plans;
     setNameError(noName ? "Please type your name." : null);
     setPlanError(noPlan ? "Please pick a plan." : null);
     setTermsError(terms ? null : "Please agree to the terms of use.");
@@ -91,9 +96,10 @@ export default function SetupForm({ next, start, boxes, extra, payments = false 
     setCareError(care ? null : VOICE_CARE_ERROR);
     if (!terms) return showTerms();
     if (!care) return careRef.current?.focus();
-    if (!chosenPlan) return;
+    if (!taught && !chosenPlan) return;
     setBusy(true);
-    const r = await send("/api/account/setup", "POST", { name: shown, planId: chosenPlan.id, billing: shownBilling, emailUpdates: shownEmails, acceptTerms: terms, ...extra?.() });
+    const plan = chosenPlan ? { planId: chosenPlan.id, billing: shownBilling } : {};
+    const r = await send("/api/account/setup", "POST", { name: shown, ...(taught ? {} : plan), emailUpdates: shownEmails, acceptTerms: terms, ...extra?.() });
     // payments on and a paid plan with no subscription: on to Stripe's Checkout, which comes back to `next`
     if (r.ok && (r.body.account as { needsPayment?: boolean } | undefined)?.needsPayment) {
       const paid = await send("/api/account/checkout", "POST", { next });
@@ -148,7 +154,7 @@ export default function SetupForm({ next, start, boxes, extra, payments = false 
           <ErrorLine id="setup-name-error">{nameError}</ErrorLine>
         </div>
 
-        <fieldset
+        {!taught && <fieldset
           ref={plansRef}
           aria-invalid={!!planError}
           aria-describedby={planError ? "setup-plan-error" : undefined}
@@ -167,7 +173,8 @@ export default function SetupForm({ next, start, boxes, extra, payments = false 
             <p>Sign up now to keep the early price and get a longer free trial when paid plans start.</p>
             <p>Something broken or confusing? Tell us with Send feedback in the profile menu. You can change your plan any time on your account page.</p>
           </div>}
-          {!plans && !error && <p className="text-sm text-slate-500">Loading plans…</p>}
+          {!plans && !plansError && <p className="text-sm text-slate-500">Loading plans…</p>}
+          <ErrorLine>{plansError}</ErrorLine>
           {plans && (
             <>
               <AudienceSwitch audience={shownAudience} onChange={(a) => { setAudience(a); setPlanError(null); setError(null); }} />
@@ -187,7 +194,7 @@ export default function SetupForm({ next, start, boxes, extra, payments = false 
               ))}
             </div>
           )}
-        </fieldset>
+        </fieldset>}
 
         <div className="flex flex-col gap-4 border-t border-slate-800 pt-5 metal-rule">
           {boxes}
@@ -216,7 +223,7 @@ export default function SetupForm({ next, start, boxes, extra, payments = false 
         </div>
 
         <ErrorLine>{error}</ErrorLine>
-        <button type="submit" disabled={busy || !plans} className={`${PRIMARY} sm:w-auto sm:self-end sm:px-12`}>{busy ? "Saving…" : plans?.payments && chosenPlan && paidThroughCheckout(chosenPlan, shownBilling) ? "Continue to payment" : "Continue"}</button>
+        <button type="submit" disabled={busy || (!plans && !taught)} className={`${PRIMARY} sm:w-auto sm:self-end sm:px-12`}>{busy ? "Saving…" : !taught && plans?.payments && chosenPlan && paidThroughCheckout(chosenPlan, shownBilling) ? "Continue to payment" : "Continue"}</button>
       </form>
     </Card>
   );

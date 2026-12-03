@@ -462,6 +462,24 @@ test("toAccount marks a student put on the taught plan", async () => {
   assert.equal(toAccount({ ...user, planId: "taught" }).taught, true);
 });
 
+test("a teacher's student sets up once, the name and the terms, and stays on the teacher's plan whatever is sent", async () => {
+  const { repo, deps } = setup();
+  const now = deps.now();
+  const kid = (await repo.createUser({ email: "kid@school.com", name: "Kid", role: "student" }, now))!;
+  const taught = (await repo.setUserPlan(kid.id, "taught", "year", "student", now))!;
+  const account = toAccount(taught);
+  assert.equal(account.needsSetup, true, "no terms yet");
+  assert.equal(pathAfterSignIn({ next: "/welcome", account }), "/account/setup?next=%2Fwelcome");
+
+  assert.deepEqual(await setUpAccount(deps, account, { name: "Kid", planId: undefined, billing: undefined, acceptTerms: false }), { ok: false, error: "terms" });
+  const done = await setUpAccount(deps, account, { name: "Kit", planId: "teacher-pro", billing: "month", acceptTerms: true });
+  assert.ok(done.ok);
+  assert.deepEqual([done.account.name, done.account.role, done.account.taught, done.account.needsSetup], ["Kit", "student", true, false]);
+  const row = await repo.userById(kid.id);
+  assert.deepEqual([row?.planId, row?.billing], ["taught", "year"], "no plan of their own");
+  assert.equal(pathAfterSignIn({ next: "/welcome", account: done.account }), "/welcome");
+});
+
 test("toAccount carries the permissions", async () => {
   const { repo, deps } = setup();
   const user = await repo.createUser({ email: "dev@school.com", name: "Dev", role: "student" }, deps.now());

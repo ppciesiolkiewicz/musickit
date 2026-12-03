@@ -1,5 +1,5 @@
 import { can, cleanEmail, cleanName, type Account } from "@/features/account/model";
-import { safeNext, type AuthDeps } from "@/features/account/server/auth";
+import { pathAfterSignIn, safeNext, type AuthDeps } from "@/features/account/server/auth";
 import { NO_ACCOUNTS, baseUrl, json, readJson, resultCookies, sameOrigin } from "@/features/account/server/http";
 import type { sendMail as sendMailFn } from "@/features/account/server/mail";
 import { devOnly } from "@/features/devtools/gate";
@@ -225,7 +225,10 @@ export async function claimPeekRoute(h: StudentsHttpDeps, req: Request): Promise
   }
 }
 
-/** POST /api/auth/claim { token }: spends the link and signs the student in. Used signed out. */
+/**
+ * POST /api/auth/claim { token }: spends the link and signs the student in. Used signed out. `next` is /welcome, by way
+ * of /account/setup while the student hasn't agreed to the terms (`pathAfterSignIn`).
+ */
 export async function claimOpenRoute(h: StudentsHttpDeps, req: Request): Promise<Response> {
   if (!sameOrigin(req)) return json({ error: FORBIDDEN, code: "forbidden" }, 403);
   const body = await readJson(req);
@@ -233,7 +236,8 @@ export async function claimOpenRoute(h: StudentsHttpDeps, req: Request): Promise
   try {
     const result = await openClaim(h.auth, body.token, req.headers.get("user-agent"));
     if (!result) return fail("gone", 410);
-    return json({ next: safeNext(result.next) ?? "/welcome" }, 200, resultCookies(result, h.env));
+    // the first time, account setup (name and terms, no plan to pick) and then the welcome page
+    return json({ next: safeNext(pathAfterSignIn(result)) ?? "/welcome" }, 200, resultCookies(result, h.env));
   } catch (error) {
     return unexpected("claim", error, []);
   }

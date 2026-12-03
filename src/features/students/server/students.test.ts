@@ -55,7 +55,8 @@ test("a student is made on the taught plan, with the answers in a plan document 
   assert.equal(user?.name, "Ben Ray");
   assert.equal(user?.role, "student");
   assert.equal(user?.planId, TAUGHT_PLAN_ID);
-  assert.equal(toAccount(user!).needsSetup, false);
+  // no plan to pick, but the name and the terms, once, on the first sign-in
+  assert.equal(toAccount(user!).needsSetup, true);
   assert.equal((await s.repo.teacherOf(r.studentId))?.id, s.teacher.id);
   const doc = (await readDocVersioned(s.userData, r.studentId, "plan")).data as PlanState;
   assert.deepEqual(doc.answers?.topics, { "guitar-scales": 1 });

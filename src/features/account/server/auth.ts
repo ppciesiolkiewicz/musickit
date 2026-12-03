@@ -57,7 +57,8 @@ export const toAccount = (row: UserRow, paymentsOn = paymentsEnabled(), now = ne
   const needsPayment = mustPay(u, paymentsOn);
   return {
     id: u.id, name: u.name, email: u.email, role: u.role, permissions: u.permissions, createdAt: u.createdAt.toISOString(),
-    needsSetup: u.planId === null || needsPayment,
+    // a teacher's student comes on the teacher's plan, and sets the rest up once: their name and the terms
+    needsSetup: u.planId === null || needsPayment || (u.planId === TAUGHT_PLAN_ID && u.termsAcceptedAt === null),
     // only with payments on: off, the account is as it was before payments
     ...(paymentsOn ? { needsPayment, subscribed: u.stripeSubscriptionId !== null && isLive(u.subscriptionStatus), paymentExempt: u.paymentExempt } : {}),
     emailUpdates: u.emailUpdatesAt !== null, taught: u.planId === TAUGHT_PLAN_ID,
@@ -302,7 +303,8 @@ export type SetupError = "name" | "terms" | "plan";
 /**
  * /account/setup: the account's name and plan, in one step; a new account has no plan and must choose one. The plan is
  * checked before anything changes, so a bad plan leaves the name as it was. Choosing the plan the account is already on,
- * paid the same way, keeps it. The terms of use must be agreed to (`acceptTerms: true`), every time, and the version
+ * paid the same way, keeps it. A teacher's student (the `taught` plan) chooses none: whatever plan is sent, it stays on
+ * the teacher's. The terms of use must be agreed to (`acceptTerms: true`), every time, and the version
  * shown on /terms is saved (`termsVersion`: the paid terms with payments on, else the beta terms).
  */
 export async function setUpAccount(deps: AuthDeps, account: Account, input: { name: unknown; planId: unknown; billing: unknown; emailUpdates?: unknown; acceptTerms?: unknown }, paymentsOn = paymentsEnabled()): Promise<{ ok: true; account: Account } | { ok: false; error: SetupError }> {
@@ -312,7 +314,7 @@ export async function setUpAccount(deps: AuthDeps, account: Account, input: { na
   const found = await deps.repo.userById(account.id);
   if (!found) return { ok: false, error: "plan" };
   const had = onPlanNow(found, deps.now());
-  const keeps = had.planId !== null && input.planId === had.planId && input.billing === had.billing;
+  const keeps = had.planId === TAUGHT_PLAN_ID || (had.planId !== null && input.planId === had.planId && input.billing === had.billing);
   const plan = keeps ? null : canChoose(await deps.repo.listPlans(), had, input.planId, input.billing);
   if (!keeps && !plan) return { ok: false, error: "plan" };
   let user = await deps.repo.updateUserName(account.id, name, deps.now());

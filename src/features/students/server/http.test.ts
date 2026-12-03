@@ -306,7 +306,8 @@ test("claim: GET peeks without spending; POST signs in with cookies and { next }
   assert.equal(evil.status, 403);
   const r = await claimOpenRoute(s.h, call("/api/auth/claim", "POST", null, { token: tok1 }));
   assert.equal(r.status, 200);
-  assert.deepEqual(await r.json(), { next: "/welcome" });
+  // the student hasn't agreed to the terms yet: setup first, then the welcome page
+  assert.deepEqual(await r.json(), { next: "/account/setup?next=%2Fwelcome" });
   const cookies = r.headers.getSetCookie();
   assert.ok(cookies.some((c) => c.startsWith("mk_session=") && c.includes("HttpOnly")));
   const again = await claimOpenRoute(s.h, call("/api/auth/claim", "POST", null, { token: tok1 }));
