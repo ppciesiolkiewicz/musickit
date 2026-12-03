@@ -58,7 +58,8 @@ export default function CopyNotes() {
  * page shows example sections, how many are on changed ones), HEAD, note a text, re-pin all to HEAD, clear all, copy all;
  * "N on this page" opens a modal with this page's notes. On the page, each text note marks its text (`TextNoteMarks`). Opening the bar turns on
  * note mode ("Note a text" toggles it): hover outlines the block under the pointer (`blockOf`: a text block, list or box that holds text itself),
- * a click (which does nothing else then) opens a box for a note on it, keeping its text and its place in the page. The A key
+ * a click (which does nothing else then) opens a box for a note on it, keeping its text and its place in the page. Selecting
+ * text is not a click on a block, and while the box holds text a click leaves it as it is. The A key
  * (outside a text box) toggles note mode too. The pencils on /admin/content/library sections add to the same notes. All pages' notes are on /admin/content/notes.
  */
 function NotesBar() {
@@ -81,6 +82,11 @@ function NotesBar() {
   // the note a mark on the page opened the modal at
   const [picked, setPicked] = useState<string | null>(null);
   const hot = useRef<HTMLElement | null>(null);
+  // the note being written, read by the page's click handler: a click never throws away what is typed
+  const typed = useRef("");
+  useEffect(() => {
+    typed.current = target ? draft : "";
+  }, [target, draft]);
   // whether anything of the notes UI is showing, for the N key
   const shut = useRef(false);
   shut.current = open || on || list;
@@ -99,9 +105,13 @@ function NotesBar() {
     };
     const click = (e: MouseEvent) => {
       if (e.target instanceof Element && e.target.closest(`[${ROOT}]`)) return;
+      // a click that ends a drag over text is a selection (to copy from), not a pick: leave it to the page
+      if (!(window.getSelection()?.isCollapsed ?? true)) return;
       // in note mode a click on the page only notes: one that hits no block does nothing
       e.preventDefault();
       e.stopPropagation();
+      // a note with text in it stays open on its block; Save or Cancel it first
+      if (typed.current.trim()) return;
       const el = pick(e);
       if (!el) return;
       const text = squeeze(el.innerText);
