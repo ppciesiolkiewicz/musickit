@@ -24,12 +24,12 @@ export const everyInterval: CourseArticle = {
     { type: "care", text: "_Keep the sound low, and take a break when your ears get tired._" },
 
     { type: "exercise", title: "1. Every interval from one note", lines: [
-      "The fret diagram below shows one octave of the G major scale, from {{1}} up to the {{1}} above it. Press the Island 1 button under the fret diagram to hear it.",
+      "The neck diagram below shows one octave of the G major scale, from {{1}} up to the {{1}} above it. Press the Island 1 button under the neck diagram to hear it.",
       "Now play {{1}} and one other note, back and forth: {{1}} and {{2}}, next {{1}} and {{3}}, and so on up to the top.",
       "Say each interval's name as you play it. The name is the upper note's number: {{1}} up to {{3}} is a 3rd, {{1}} up to {{6}} is a 6th.",
     ], tool: { type: "scale-neck", scale: "major-ionian", key: "g", islands: { notes: ["1", "2", "3", "4", "5", "6", "7", "8"], count: 1 } }, between: [
       "The 2nd, 3rd, 6th and 7th you just played are the major ones. Lower one of them by a half step and it becomes minor.",
-      "The second fret diagram shows the three minor ones the G minor scale has: {{b3}}, {{b6}} and {{b7}}, named Me, Le and Te. Press the Island 1 button under it to hear them, and play {{1}} up to each one.",
+      "The second neck diagram shows the three minor ones the G minor scale has: {{b3}}, {{b6}} and {{b7}}, named Me, Le and Te. Press the Island 1 button under it to hear them, and play {{1}} up to each one.",
     ], beside: { type: "scale-neck", scale: "natural-minor-aeolian", key: "g", islands: { notes: ["1", "b3", "b6", "b7"], count: 1 } }, after: [
       "The 4th, the 5th and the octave are never major or minor. They're called perfect, which is why the ear game further down writes them P4, P5 and P8.",
       "Two intervals are in neither scale. The minor 2nd is the half step, one fret up from {{1}}. The tritone is six frets up, halfway to the octave. Play both along one string.",

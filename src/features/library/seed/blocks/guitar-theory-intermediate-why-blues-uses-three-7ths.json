@@ -71,7 +71,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "The neck below shows the notes of {{chord:I7}}. Tap them from the lowest note to the highest and back.\nThe ringed {{3}} is {{c-sharp}} and the ringed {{b7}} is {{g}}. {{g}} is in the A minor pentatonic scale and {{c-sharp}} is not, so over this chord a blues solo often slides from {{c}} up to {{c-sharp}}.\nPractice until you can find the ringed {{3}} without looking for it."
+            "text": "The neck diagram below shows the notes of {{chord:I7}}. Tap them from the lowest note to the highest and back.\nThe ringed {{3}} is {{c-sharp}} and the ringed {{b7}} is {{g}}. {{g}} is in the A minor pentatonic scale and {{c-sharp}} is not, so over this chord a blues solo often slides from {{c}} up to {{c-sharp}}.\nPractice until you can find the ringed {{3}} without looking for it."
           },
           {
             "type": "tool",

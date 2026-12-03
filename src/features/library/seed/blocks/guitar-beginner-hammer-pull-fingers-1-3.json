@@ -29,7 +29,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the metronome at {{=bpm}} and follow the tab. Pick the first note once, then hammer finger 3 on and pull it off, one note per beat, with no more picking. Finger 1 stays down the whole time.\nPractice until both notes are equally loud."
+            "text": "Press Play below to start the metronome at {{=bpm}} and follow the tab. Pick the first note once, then play a hammer-on with finger 3 and a pull-off back to finger 1, one note per beat, with no more picking. Finger 1 stays down the whole time.\nPractice until both notes are equally loud."
           },
           {
             "type": "tool",
@@ -50,7 +50,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the metronome. The trill is now lower on the neck, where the frets are further apart, so finger 3 has to reach.\nIf finger 3 lands short of its fret, move your thumb along the back of the neck until it reaches.\n_Stop and shake out your hand when it aches._"
+            "text": "Press Play below to start the metronome. The trill is now lower on the neck, where the frets are further apart, so finger 3 has to reach.\nIf finger 3 lands short of its fret, move your thumb along the back of the neck until it reaches."
           },
           {
             "type": "tool",

@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "{{chord:I7}} is the 1st chord of the blues in A, built on {{1}}, and {{chord:IV7}} is the 4th chord, built on {{4}}. The neck below has the notes of the A minor pentatonic scale, with the ringed {{b3}} and one added note, {{c-sharp}}. {{c-sharp}} is not in the scale: it is the 3rd of {{chord:I7}}, so it fits that chord."
+            "text": "{{chord:I7}} is the 1st chord of the blues in A, built on {{1}}, and {{chord:IV7}} is the 4th chord, built on {{4}}. The neck diagram below has the notes of the A minor pentatonic scale, with the ringed {{b3}} and one added note, {{c-sharp}}. {{c-sharp}} is not in the scale: it is the 3rd of {{chord:I7}}, so it fits that chord."
           },
           {
             "type": "tool",

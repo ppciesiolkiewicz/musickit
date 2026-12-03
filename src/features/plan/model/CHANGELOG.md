@@ -10,6 +10,16 @@ Add an entry here in the same commit that raises a version, newest first: the ve
 
 ## Prompt
 
+### 29 (2026-12-04)
+
+- The care line is for the voice only: no line for hands, wrists or fingertips, underlined or plain. A line on how to practice may stay, plain.
+- The picture of the guitar neck is "the neck diagram" on every page; "the neck" alone is the guitar's own neck. The position example says "The neck diagram below shows…".
+- A picture is introduced by what it shows, named outright ("the G major chord twice", never "one major chord twice"), and what is on the screen comes before its name.
+- A step that asks for a change names what to change to, says why those, and shows each on the screen.
+- Every diagram on the screen has a step. `caged-neck` takes `panels`: with `shapes`, which of a shape's four diagrams are drawn (`["chord"]` for the chord alone).
+- A technique is named by its explained word: "play a hammer-on with finger 3 and a pull-off back to finger 1".
+- A warm-up may say the highest level whose run takes it (`warmUpTo` beside `warmUpPart`): down-up picking on the open strings leaves the run above beginner.
+
 ### 28 (2026-11-28)
 
 - "Then" once in a while, never twice in a row: the next step joins with "now", "next", a short lead-in, or nothing.
@@ -172,6 +182,15 @@ Everything before the prompt had a version.
 
 ## Teaching
 
+### 23 (2026-12-04)
+
+- `teaching-voice`: the underlined care line is for the voice only. No care line for hands, wrists or fingertips, underlined or plain ("stop when your hand aches", "shake out your hand"); a line on how to practise may stay, plain.
+- `teaching-voice`: one name for the picture of the neck, "the neck diagram". Never "the fret diagram", and never "the neck" alone for the picture.
+- `teaching-voice`: a technique is named by its explained word (hammer-on, pull-off, trill), so the app adds its note.
+- `teaching-voice`: a picture's sentence names what it shows ("the G major chord twice", "four variants of the G chord"), and says what is on the screen before naming it. A step that asks for a change names what to change to, says why, and shows each on the screen.
+- `teaching-voice`: every diagram on the screen has a step in the text; one with none is hidden.
+- `review-teaching-text` checks all five. `course-article`: a guitar page has no care block for hands.
+
 ### 22 (2026-11-29)
 
 - `teaching-voice`: one solfège rule for minor. Do is always the home note of the key, major or minor; a minor key is Do Re Me Fa Sol Le Te (♭3 Me, ♭6 Le, ♭7 Te). La is the 6th note of a major key, never a minor home: relative keys are "the same notes, a different home note". A chord's notes inside a key are named from the key's Do; counted from the chord's own root they are degree numbers (R, ♭3, 5), never solfège.
@@ -314,6 +333,10 @@ Everything before versions were kept.
 ## Article voice
 
 The `article-voice` skill, `ARTICLE_VOICE_VERSION` in `src/features/articles/model.ts`. Versions 1 to 5 were `src/features/articles/VOICE.md`.
+
+### 9 (2026-12-04)
+
+- "What every article has": the care lines are for a page with singing only. A guitar page has no care line for hands, wrists or fingertips.
 
 ### 8 (2026-11-28)
 

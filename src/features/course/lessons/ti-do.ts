@@ -16,7 +16,7 @@ export const tiDo: CourseArticle = {
     ] },
 
     { type: "exercise", title: "1. Stop on Ti", lines: [
-      "The fret diagram below shows the notes of the G major scale. The ringed dots are F♯: Ti.",
+      "The neck diagram below shows the notes of the G major scale. The ringed dots are F♯: Ti.",
       "Start on Do on the D string, 5th fret, and play the dots up to the high e string. Stop on the ringed Ti at its 2nd fret, one fret under the top G.",
       "Let Ti ring and wait a moment. Now play the G above it: Do.",
     ], tool: { type: "scale-neck", scale: "major-ionian", key: "g", placement: { by: "open" }, highlight: ["7"] }, after: [
@@ -40,7 +40,7 @@ export const tiDo: CourseArticle = {
     { type: "exercise", title: "4. Play Ti over D7", lines: [
       "Press the Play button below to start the backing track: the G, C and D7 chords, then the G chord again, round and round.",
     ], tool: { type: "backing-track", key: "g", numerals: ["I", "IV", "V7", "I"], style: "ballad", bpm: 60, parts: { drums: "on", bass: "off", keys: "always" } }, between: [
-      "The fret diagram below shows Do and the ringed Ti. Use the pair on the high e string: Do at the 3rd fret, Ti at the 2nd.",
+      "The neck diagram below shows Do and the ringed Ti. Use the pair on the high e string: Do at the 3rd fret, Ti at the 2nd.",
       "Play Do, one note per beat, over the G and C chords. When D7 comes, step down to Ti, and step back up to Do as the G chord comes round.",
       "If you come in late, wait on Do and catch the next D7.",
     ], beside: { type: "scale-neck", scale: "major-ionian", key: "g", placement: { by: "open" }, enable: ["7", "1"], others: "hidden", highlight: ["7"] }, after: [

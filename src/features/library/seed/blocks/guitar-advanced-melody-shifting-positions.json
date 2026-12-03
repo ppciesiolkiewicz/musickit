@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "The neck below frames two positions of the {{=key}} major scale that sit side by side, with the {{1}} notes ringed. Press Play below to hear the framed notes run up and back down, then play them yourself, from the lowest note up to the highest and back.\nPractice until you can see where the lower position ends and the upper one starts."
+            "text": "The neck diagram below frames two positions of the {{=key}} major scale that sit side by side, with the {{1}} notes ringed. Press Play below to hear the framed notes run up and back down, then play them yourself, from the lowest note up to the highest and back.\nPractice until you can see where the lower position ends and the upper one starts."
           },
           {
             "type": "tool",

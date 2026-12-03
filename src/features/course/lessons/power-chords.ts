@@ -14,7 +14,6 @@ export const powerChords: CourseArticle = {
 
     { type: "h2", text: "A bigger stretch" },
     { type: "p", text: "Finger 1 holds the root, and fingers 3 and 4 sit two frets higher. That's a wider hand than any open chord asks for, so keep your thumb behind the neck and your wrist loose." },
-    { type: "care", text: "_If the stretch hurts, stop and shake out your hand._" },
 
     { type: "exercise", title: "1. The octave on top", lines: [
       "The chord boxes below show the chords E5, G5 and A5 on the three lowest strings. Press the Intervals button under a chord box to see its notes: R, 5, and R again.",

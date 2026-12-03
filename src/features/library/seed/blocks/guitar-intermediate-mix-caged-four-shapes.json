@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Each row of panels below is the chord of {{=key}} in one shape: the C, A, G and E shapes, in the order they come up the neck. Play the chord of each row from the lowest row to the highest, and say the shape's letter as you play it.\nPractice until you can go up and back down without stopping to look for the next shape."
+            "text": "Each neck diagram below is the chord of {{=key}} in one shape: the C, A, G and E shapes, in the order they come up the neck. Play the chord of each neck diagram from the first to the last, and say the shape's letter as you play it.\nPractice until you can go up and back down without stopping to look for the next shape."
           },
           {
             "type": "tool",
@@ -43,6 +43,9 @@
                 "A",
                 "G",
                 "E"
+              ],
+              "panels": [
+                "chord"
               ]
             }
           }
@@ -55,7 +58,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "The neck below shows every note of the chord of {{=key}} on the whole neck. Find each {{1}} from the lowest one up the neck to the E shape: each one belongs to two shapes next to each other.\nPlay from one {{1}} to the next up the neck, and name the two shapes that meet there."
+            "text": "The neck diagram below shows every note of the chord of {{=key}} on the whole neck. Find each {{1}} from the lowest one up the neck to the E shape: each one belongs to two shapes next to each other.\nPlay from one {{1}} to the next up the neck, and name the two shapes that meet there."
           },
           {
             "type": "tool",
@@ -105,6 +108,9 @@
                 "A",
                 "G",
                 "E"
+              ],
+              "panels": [
+                "chord"
               ]
             }
           }

@@ -66,7 +66,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "The neck below shows only the crossing: position 1 of the {{=key}} minor pentatonic scale on the low strings, position 2 on the high strings. Start on {{1}} on the low E string and climb position 1. On the G string, slide from the ringed {{4}} up to the ringed {{5}} and finish the climb in position 2.\nCome back down the same way, sliding from {{5}} down to {{4}}.\nOnce the slide lands without looking, press another string beside Cross on under the neck and make the crossing there: same move, new drill."
+            "text": "The neck diagram below shows only the crossing: position 1 of the {{=key}} minor pentatonic scale on the low strings, position 2 on the high strings. Start on {{1}} on the low E string and climb position 1. On the G string, slide from the ringed {{4}} up to the ringed {{5}} and finish the climb in position 2.\nCome back down the same way, sliding from {{5}} down to {{4}}.\nOnce the slide lands without looking, press another string beside Cross on under the neck and make the crossing there: same move, new drill."
           },
           {
             "type": "tool",

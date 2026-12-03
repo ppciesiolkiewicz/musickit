@@ -10,7 +10,6 @@ export const guideTones: CourseArticle = {
   blocks: [
     { type: "p", text: "The guide tones are the 3rd and the 7th of a chord: the two notes of a shell above its root, the pair the [Comping](/course/11/comping) section plays apart from the root. They do more than fill a chord." },
     { type: "p", text: "The 3rd says major or minor, the 7th says which kind of 7th chord. Through a ii–V–I each of them stays put or slides down one step, so two short lines carry all three chords. Find them, and your fills and solos start to follow the changes." },
-    { type: "care", text: "_Rest your hand when your thumb or wrist starts to ache._" },
 
     { type: "exercise", title: "1. Two notes per chord", lines: [
       "Here's the ii–V–I in C again: Dm7, G7, then two bars of Cmaj7. Press the Play button below to start the backing track, and play only the 3rd and the 7th of each chord from the tab, one note per beat.",

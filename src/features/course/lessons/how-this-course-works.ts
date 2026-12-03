@@ -29,7 +29,6 @@ export const howThisCourseWorks: CourseArticle = {
       "**Repeat it until you stop thinking about it.** That's muscle memory: your fingers go to the chord while your head is somewhere else.",
       "**A rough order, not a ladder.** Nothing has to be perfect before you move on, and you can always come back.",
     ] },
-    { type: "care", text: "_Stop and shake out your hand as soon as it aches._" },
 
     { type: "exercise", title: "A first taste: the Em chord", lines: [
       "Press the Play button under the chord box below to hear the Em chord.",

@@ -13,7 +13,6 @@ export const position1Triads: CourseArticle = {
     { type: "p", text: "How small can a chord get and still be that chord? Three notes: a root, a 3rd and a 5th, one on each string. That's a triad. A full open chord is the same three notes with some of them played twice, as the [What a chord is](/course/2/what-is-a-chord) section shows." },
     { type: "p", text: "On the G, B and high e strings, the open chords of E minor and G major shrink to shapes of one, two or three fingers, all within the first four frets. They sit so close together that many changes move a single finger, which is the best way I know to see why these chords belong together." },
     { type: "p", text: "Tune first — [tuner](/tuner). On three thin strings, one that's out is easy to hear." },
-    { type: "care", text: "_Rest your hand when your fingertips get sore._" },
 
     { type: "exercise", title: "1. Three major triads", lines: [
       "The chord boxes below show the C, D and G chords as triads on the G, B and high e strings. Press a chord box to hear it, then play it: strum only those three strings.",

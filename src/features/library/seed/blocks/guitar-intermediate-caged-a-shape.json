@@ -114,7 +114,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play on the two chord panels below to hear {{=key}} in the A shape, then higher up in the E shape. Play one, then the other, on your guitar.\nWhen you change the shape, the chord keeps its name and its notes, and only their places on the neck are new."
+            "text": "Press the Play button on each of the two neck diagrams below to hear {{=key}} in the A shape, then higher up in the E shape. Play one, then the other, on your guitar.\nWhen you change the shape, the chord keeps its name and its notes, and only their places on the neck are new."
           },
           {
             "type": "tool",
@@ -125,6 +125,9 @@
               "shapes": [
                 "A",
                 "E"
+              ],
+              "panels": [
+                "chord"
               ]
             }
           }

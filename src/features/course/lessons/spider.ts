@@ -14,7 +14,6 @@ export const spider: CourseArticle = {
       "Press each string just behind its fret, with the tip of your finger.",
       "Short and often beats long and sore: a few minutes a day is plenty.",
     ] },
-    { type: "care", text: "_Stop and shake out your hand as soon as it aches._" },
 
     { type: "exercise", title: "1. The spider at the 5th fret", lines: [
       "The frets are closer together at the 5th fret, so four fingers reach four frets without a stretch.",

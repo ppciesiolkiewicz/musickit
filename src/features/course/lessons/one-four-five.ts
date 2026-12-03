@@ -13,10 +13,9 @@ export const oneFourFive: CourseArticle = {
       "Tune your guitar first — [tuner](/tuner).",
       "Keep your strumming hand loose, and strum lightly.",
     ] },
-    { type: "care", text: "_Stop and shake out your hand as soon as it aches._" },
 
     { type: "exercise", title: "1. Three notes: 1, 4, 5 and home", lines: [
-      "The fret diagram below shows the notes of the G major scale. All but {{1}}, {{4}} and {{5}} are faded: those three are G, C and D, or Do, Fa and Sol.",
+      "The neck diagram below shows the notes of the G major scale. All but {{1}}, {{4}} and {{5}} are faded: those three are G, C and D, or Do, Fa and Sol.",
       "Start on the ringed {{1}} on the low E string, and play {{4}} beside it on the A string. Next comes {{5}}, two frets up the A string, and the ringed {{1}} beside it on the D string.",
       "Say the note names as you play: Do, Fa, Sol, Do.",
     ], tool: { type: "scale-neck", scale: "major-ionian", key: "g", placement: { by: "open" }, enable: ["1", "4", "5"], highlight: ["1"] }, after: [

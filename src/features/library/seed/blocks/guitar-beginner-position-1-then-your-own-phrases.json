@@ -67,7 +67,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now only the three {{1}} notes are in play, and the other dots are faded. Tap a {{1}} on the neck below to hear it, then play it on your guitar, and hop between the three in any order.\nPractice until you can find each one without looking.\n{{?key}}In another key the dots sit on other frets, and the three roots keep their places among them."
+            "text": "Now only the three {{1}} notes are in play, and the other dots are faded. Tap a {{1}} on the neck diagram below to hear it, then play it on your guitar, and hop between the three in any order.\nPractice until you can find each one without looking.\n{{?key}}In another key the dots sit on other frets, and the three roots keep their places among them."
           },
           {
             "type": "tool",

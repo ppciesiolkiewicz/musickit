@@ -17,8 +17,8 @@ export const intervals: CourseArticle = {
 
     { type: "exercise", title: "1. Half steps and whole steps", lines: [
       "The smallest interval is a half step: one fret, or one note on the piano to the very next one. Two half steps make a whole step: two frets.",
-      "The fret diagram below shows the notes of the A major scale. The framed notes are {{1}}, {{2}}, {{3}} and {{4}}: Do, Re, Mi and Fa.",
-      "Press the Island 1 button under the fret diagram to hear them, then play them on your guitar.",
+      "The neck diagram below shows the notes of the A major scale. The framed notes are {{1}}, {{2}}, {{3}} and {{4}}: Do, Re, Mi and Fa.",
+      "Press the Island 1 button under the neck diagram to hear them, then play them on your guitar.",
     ], tool: { type: "scale-neck", scale: "major-ionian", key: "a", islands: { notes: ["1", "2", "3", "4"], count: 1 } }, after: [
       "{{1}} to {{2}} and {{2}} to {{3}} are whole steps: two frets each. {{3}} to {{4}} is a half step: listen for how close those two notes sound.",
       "Here {{4}} is the open D string. It's the same note as the faded {{4}} one fret above {{3}} on the A string.",
@@ -27,9 +27,9 @@ export const intervals: CourseArticle = {
 
     { type: "exercise", title: "2. The 5th and the octave", lines: [
       "Two bigger intervals are worth knowing by shape. The first is the 5th, Do to Sol.",
-      "Press the Island 1 button under the first fret diagram to hear {{1}} and {{5}}: the open A string, then one string up and two frets up.",
+      "Press the Island 1 button under the first neck diagram to hear {{1}} and {{5}}: the open A string, then one string up and two frets up.",
     ], tool: { type: "scale-neck", scale: "major-ionian", key: "a", islands: { notes: ["1", "5"], count: 1 } }, between: [
-      "The second is the octave: the same note, higher. Press the Island 1 button under the second fret diagram to hear Do and the Do above: two strings up and two frets up.",
+      "The second is the octave: the same note, higher. Press the Island 1 button under the second neck diagram to hear Do and the Do above: two strings up and two frets up.",
     ], beside: { type: "scale-neck", scale: "major-ionian", key: "a", islands: { notes: ["1", "8"], count: 1 } }, after: [
       "Play each pair one note after the other, then both notes together.",
       "Practice until your fingers find the 5th and the octave without you counting frets.",

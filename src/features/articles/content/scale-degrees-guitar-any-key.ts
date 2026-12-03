@@ -19,7 +19,7 @@ export const scaleDegreesGuitarAnyKey: Article = {
     { type: "list", items: [
       "Tune your guitar first — [tuner](/tuner).",
       "Tap any dot on the neck to hear it. Each dot is labelled by how far it is from Do, as an interval or in solfège: the root is {{1}}, R or Do, and the 2nd is {{2}}, Re.",
-      "Each island has a frame and a number. Press its button under the fret diagram, Island 1 for the first, to hear it.",
+      "Each island has a frame and a number. Press its button under the neck diagram, Island 1 for the first, to hear it.",
     ] },
     { type: "p", text: "Use the Labels selector at the bottom of this page to switch every dot between intervals and solfège." },
 

@@ -7,7 +7,6 @@ export const iiVI: CourseArticle = {
   blocks: [
     { type: "p", text: "Dm7, G7 and Cmaj7, played in that order, are the ii–V–I, and jazz is full of them: most standards are built from one ii–V–I after another. The [Shell voicings](/course/11/shells) section has the shapes." },
     { type: "p", text: "Once you can hear one coming, a page of jazz chords turns into a few short moves home. Here's the move in a major key, then in a minor one." },
-    { type: "care", text: "_Rest your hand when your thumb or wrist starts to ache._" },
 
     { type: "exercise", title: "1. Three chords from C major", lines: [
       "Build a 7th chord on three notes of the C major scale, the way you did in [Chords from the scale](/course/5/chords-from-scale) with one more note on top. Dm7 is the 2nd chord of the key, built on {{2}}. G7 is the 5th chord, built on {{5}}. Cmaj7 is the 1st chord, built on {{1}}.",

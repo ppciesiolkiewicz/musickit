@@ -268,6 +268,12 @@
         "description": "the shapes to show, from \"C\", \"A\", \"G\", \"E\", \"D\"; absent: all five on the whole neck"
       },
       {
+        "name": "panels",
+        "type": "string[]",
+        "required": false,
+        "description": "with `shapes`: which of each shape's four diagrams to draw, from \"chord\", \"arpeggio\", \"pentatonic\", \"scale\"; absent: all\nfour. Name only the ones the text gives a step for: `[\"chord\"]` where the exercise is about the chord in each shape"
+      },
+      {
         "name": "islands",
         "type": "boolean | \"only\"",
         "required": false,

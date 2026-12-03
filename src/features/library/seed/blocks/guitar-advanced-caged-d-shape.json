@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "The first neck below shows the D shape where it starts, as the open D chord. Play the chord, then its arpeggio from the lowest {{1}} to the highest and back down."
+            "text": "The first neck diagram below shows the D shape where it starts, as the open D chord. Play the chord, then its arpeggio from the lowest {{1}} to the highest and back down."
           },
           {
             "type": "tool",
@@ -40,12 +40,16 @@
               "scale": "major-ionian",
               "shapes": [
                 "D"
+              ],
+              "panels": [
+                "chord",
+                "arpeggio"
               ]
             }
           },
           {
             "type": "text",
-            "text": "The second neck shows the same shape moved up the neck. Play it the same way: the chord, then its arpeggio.\nWhen the shape moves up, it keeps its outline, and finger 1 frets the note the open D string gave you."
+            "text": "The second neck diagram shows the same shape moved up the neck. Play it the same way: the chord, then its arpeggio.\nWhen the shape moves up, it keeps its outline, and finger 1 frets the note the open D string gave you."
           },
           {
             "type": "tool",
@@ -55,6 +59,10 @@
               "scale": "major-ionian",
               "shapes": [
                 "D"
+              ],
+              "panels": [
+                "chord",
+                "arpeggio"
               ]
             }
           }
@@ -67,7 +75,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "The neck below shows {{chord:I}} in three shapes, in the order they sit up the neck: E, D, then C. Play the E shape, then the D shape, and find the {{1}} on the D string that both hold.\nThen go on to the C shape: it shares the {{1}} on the B string with the D shape.\nPractice until you can go from shape to shape through the shared {{1}} without stopping."
+            "text": "The neck diagram below shows {{chord:I}} in three shapes, in the order they sit up the neck: E, D, then C. Play the E shape, then the D shape, and find the {{1}} on the D string that both hold.\nThen go on to the C shape: it shares the {{1}} on the B string with the D shape.\nPractice until you can go from shape to shape through the shared {{1}} without stopping."
           },
           {
             "type": "tool",
@@ -79,6 +87,9 @@
                 "E",
                 "D",
                 "C"
+              ],
+              "panels": [
+                "chord"
               ]
             }
           }

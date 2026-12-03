@@ -68,7 +68,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play on the two chord panels below to hear {{=key}} in the {{=shape}} shape, then in the {{=next}} shape just above it. Play one, then the other, on your guitar: the root on the {{=string}} is the same note in both, and that is where the two shapes join.\nPractice until your hand finds that root from either shape.\n{{?key}}In another key both shapes move along the neck and still join on the {{=string}}."
+            "text": "Press the Play button on each of the two neck diagrams below to hear {{=key}} in the {{=shape}} shape, then in the {{=next}} shape just above it. Play one, then the other, on your guitar: the root on the {{=string}} is the same note in both, and that is where the two shapes join.\nPractice until your hand finds that root from either shape.\n{{?key}}In another key both shapes move along the neck and still join on the {{=string}}."
           },
           {
             "type": "tool",
@@ -79,6 +79,9 @@
               "shapes": [
                 "C",
                 "A"
+              ],
+              "panels": [
+                "chord"
               ]
             }
           }

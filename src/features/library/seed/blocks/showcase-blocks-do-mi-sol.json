@@ -32,7 +32,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "The neck below shows the {{=key}} major scale near the open strings, with only {{1}} in play. Find it on the A string, then on the B string, and hop between the two.\nPractice until your hand finds each {{1}} without you looking at the neck."
+            "text": "The neck diagram below shows the {{=key}} major scale near the open strings, with only {{1}} in play. Find it on the A string, then on the B string, and hop between the two.\nPractice until your hand finds each {{1}} without you looking at the neck."
           },
           {
             "type": "tool",
@@ -57,7 +57,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "{{3}} joins it, ringed on the neck below. From each {{1}}, find the nearest {{3}} above it. Play the pair, then play it backwards.\nPractice until you find the {{3}} above any {{1}} without searching for it."
+            "text": "{{3}} joins it, ringed on the neck diagram below. From each {{1}}, find the nearest {{3}} above it. Play the pair, then play it backwards.\nPractice until you find the {{3}} above any {{1}} without searching for it."
           },
           {
             "type": "tool",
@@ -86,7 +86,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "{{5}} joins them, ringed on the neck below. Start on the lowest {{1}} and play {{1}}, {{3}}, {{5}}, then back down through {{3}} to {{1}}.\nPractice until you can play it without looking at the neck."
+            "text": "{{5}} joins them, ringed on the neck diagram below. Start on the lowest {{1}} and play {{1}}, {{3}}, {{5}}, then back down through {{3}} to {{1}}.\nPractice until you can play it without looking at the neck."
           },
           {
             "type": "tool",

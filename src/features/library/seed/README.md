@@ -80,7 +80,7 @@ set a key and a position). The prompt names each of the five by its file id, the
   drill (1 to 2 minutes; the run of a day is 5 to 8) that opens the voice or the guitar part of a day. It is no step on
   the path: its choices have `"steps": []`, and it needs no concept. `warmUpPart` is its place in the run: voice 1
   breath, 2 lip rolls, 3 scales and intervals; guitar 1 loose hands, 2 the spider and picking, 3 finger work. A choice's
-  `level` is the lowest level that gets it (`new` for everyone). The composer picks it by its kind, one of each part,
+  `level` is the lowest level that gets it (`new` for everyone). `"warmUpTo": "beginner"` beside `warmUpPart` is the highest level that gets it, for a drill that is too easy later (down-up picking on the open strings); without it the warm-up stays at every level from its own up. The composer picks it by its kind, one of each part,
   turning with the date (`plan/model/warmUp.ts`); one with `"key": "any"` in its `moves` opens in a key of the exercises that follow it or a key a fifth away, another one each time it comes round; the title names the drill, never "Warm-up". The path's own block of a
   drill (the spider) stays a separate file: `kind` is the block's, not a choice's.
 - An exercise stands alone: the composer hands out one block at a time, so its title, headings, text and why name no
@@ -130,8 +130,8 @@ set a key and a position). The prompt names each of the five by its file id, the
   or positions): the text says what to look or listen for between them. The text names the selector by its label ("Use
   the Stage selector below to change the tempo"), never a chip, sits above the selector, says what Play starts again
   after a change, and names no tempo, key or position as the only one.
-- A line written between underscores is underlined on the page. It is a care line only (don't reach for high notes, don't
-  push, stop when it hurts): one short sentence on a line of its own, at most one in an exercise. A beginner's singing
+- A line written between underscores is underlined on the page. It is a care line for the voice only (don't reach for high notes, don't
+  push; never one for hands, wrists or fingertips): one short sentence on a line of its own, at most one in an exercise. A beginner's singing
   exercise has one where the singer could wander up the staff, with the words "reach for high notes", which the app explains.
 - A tool that takes a `level` is set to the exercise's level or to its own harder settings, never left at an easier default. To let the student step up, a choice with `level` options (easiest first, option 1 the level the tool is written at) sits before the tool; its chips are stages, so the text names "the Stage selector" and says what the next stage adds, not the level's name.
 - No mental shortcuts: the short name a teacher would say is written out the first time ("play position 1 of the A minor

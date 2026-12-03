@@ -16,8 +16,8 @@ export const stepMelodies: CourseArticle = {
     ] },
 
     { type: "exercise", title: "1. Do, Re and Mi", lines: [
-      "The fret diagram below shows the notes of the G major scale. The framed notes are Do, Re and Mi, starting on the open G string.",
-      "Press the Island 1 button under the fret diagram to hear them, then play them on your guitar: Do, Re, Mi, and back down to Do.",
+      "The neck diagram below shows the notes of the G major scale. The framed notes are Do, Re and Mi, starting on the open G string.",
+      "Press the Island 1 button under the neck diagram to hear them, then play them on your guitar: Do, Re, Mi, and back down to Do.",
       "Say each note's name as you play it.",
     ], tool: { type: "scale-neck", scale: "major-ionian", key: "g", islands: { notes: ["1", "2", "3"], count: 1 } }, after: [
       "Practice until the names come without you thinking.",
@@ -31,7 +31,7 @@ export const stepMelodies: CourseArticle = {
     ] },
 
     { type: "exercise", title: "3. Up to Sol", lines: [
-      "Now the framed notes go two steps further: Do, Re, Mi, Fa and Sol. Press the Island 1 button under the fret diagram below to hear them.",
+      "Now the framed notes go two steps further: Do, Re, Mi, Fa and Sol. Press the Island 1 button under the neck diagram below to hear them.",
       "Play from Do up to Sol one step at a time, then step back down.",
       "Listen for the step from Mi to Fa: it is smaller than the others, one fret on the B string.",
     ], tool: { type: "scale-neck", scale: "major-ionian", key: "g", islands: { notes: ["1", "2", "3", "4", "5"], count: 1 } }, after: [

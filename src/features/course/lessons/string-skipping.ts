@@ -13,7 +13,6 @@ export const stringSkipping: CourseArticle = {
       "Tune your guitar first — [tuner](/tuner).",
       "Keep the strokes small: the pick only needs to pass the string.",
     ] },
-    { type: "care", text: "_Rest your hand when your wrist starts to ache._" },
 
     { type: "exercise", title: "1. Down, then down and up", lines: [
       "Press the Play button below to start the metronome. Pick each open string four times with downstrokes, across all six strings and back, as the tab shows.",

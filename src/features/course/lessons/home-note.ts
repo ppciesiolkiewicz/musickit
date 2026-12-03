@@ -17,17 +17,17 @@ export const homeNote: CourseArticle = {
     ] },
 
     { type: "exercise", title: "1. Do in three places", lines: [
-      "The fret diagram below shows three G notes close together on the neck: Do, three times. Tap each dot to hear it.",
+      "The neck diagram below shows three G notes close together on the neck: Do, three times. Tap each dot to hear it.",
       "Now play the three on your guitar, low to high.",
       "Listen for the same note each time, only lower or higher.",
     ], tool: { type: "scale-neck", scale: "major-ionian", key: "g", placement: { by: "open" }, enable: ["1"], others: "hidden" }, after: [
-      "Practice until your finger goes to each Do without you looking at the fret diagram.",
+      "Practice until your finger goes to each Do without you looking at the neck diagram.",
     ] },
 
     { type: "exercise", title: "2. Every note leans home", lines: [
       "Press the Play button below to start the drone on G.",
     ], tool: { type: "backing-band", bpm: 60, key: "g", parts: { drone: "always" } }, between: [
-      "On the fret diagram below, the ringed dots are Do. Find the one on the D string, at the 5th fret. Play Re, on the G string at the 2nd fret, and hold it against the drone. Now step back down to Do.",
+      "On the neck diagram below, the ringed dots are Do. Find the one on the D string, at the 5th fret. Play Re, on the G string at the 2nd fret, and hold it against the drone. Now step back down to Do.",
       "Next, play Ti, one fret under Do on the D string, and step up to Do. Try Mi and Fa on the G string and Sol on the B string the same way, each followed by Do.",
       "Listen for which notes want to move and which can rest. Re and Ti pull hardest. Mi and Sol can stay where they are.",
     ], beside: { type: "scale-neck", scale: "major-ionian", key: "g", placement: { by: "open" }, enable: ["7", "1", "2", "3", "4", "5"], highlight: ["1"] }, after: [

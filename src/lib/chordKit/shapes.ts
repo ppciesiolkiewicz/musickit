@@ -103,9 +103,9 @@ export const SHAPES: Shape[] = [
   {rs:6,suf:'sus4',fam:'sus',ext:'triad',f:[0,2,2,2,0,0],fg:[1,2,3,4,1,1],tags:['rock','pop','sus','barre'],exp:[0,5,7],n:{5:'4'}},
   {rs:6,suf:'sus2',fam:'sus',ext:'triad',f:[0,2,4,4,0,0],tags:['rock','pop','sus','barre'],exp:[0,2,7],n:{2:'2'}},
   {rs:6,suf:'m(maj7)',fam:'minor',ext:'7',f:[0,2,1,0,0,0],fg:[1,3,2,1,1,1],tags:['jazz','bossa','barre'],exp:[0,3,7,11],note:'Dark minor-major colour.'},
-  {rs:6,suf:'maj7',v:'drop 3',fam:'major',ext:'7',f:[0,N,1,1,0,N],tags:['jazz','bossa','compact'],exp:[0,4,7,11]},
-  {rs:6,suf:'7',v:'drop 3',fam:'dominant',ext:'7',f:[0,N,0,1,0,N],tags:['jazz','bossa','funk','compact'],exp:[0,4,7,10]},
-  {rs:6,suf:'m7',v:'drop 3',fam:'minor',ext:'7',f:[0,N,0,0,0,N],tags:['jazz','bossa','soul','compact'],exp:[0,3,7,10]},
+  {rs:6,suf:'maj7',v:'drop 3',fam:'major',ext:'7',f:[0,N,1,1,0,N],fg:[1,N,3,4,2,N],tags:['jazz','bossa','compact'],exp:[0,4,7,11]},
+  {rs:6,suf:'7',v:'drop 3',fam:'dominant',ext:'7',f:[0,N,0,1,0,N],fg:[1,N,2,4,3,N],tags:['jazz','bossa','funk','compact'],exp:[0,4,7,10]},
+  {rs:6,suf:'m7',v:'drop 3',fam:'minor',ext:'7',f:[0,N,0,0,0,N],fg:[1,N,2,3,4,N],tags:['jazz','bossa','soul','compact'],exp:[0,3,7,10]},
   {rs:6,suf:'7♭9',fam:'dominant',ext:'9',f:[0,-1,0,-2,N,N],tags:['jazz','bossa','altered','compact'],exp:[0,1,4,10],n:{1:'♭9'}},
 
   {rs:5,suf:'6',  fam:'major',ext:'6',f:[N,0,2,2,2,2],fg:[N,1,3,3,3,3],tags:['jazz','bossa','pop','barre'],exp:[0,4,7,9],n:{9:'6'}},

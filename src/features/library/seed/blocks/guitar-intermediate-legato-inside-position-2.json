@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the metronome at {{=bpm}}, and follow the tab: pick once, then hammer on and pull off with no more picking.\nThese are the two notes on the G string of the position in the next tool, so your hand is already where it will play.\nPractice until the hammered note is as loud as the picked one."
+            "text": "Press Play below to start the metronome at {{=bpm}}, and follow the tab: pick once, then play a hammer-on and a pull-off with no more picking.\nThese are the two notes on the G string of the position in the next tool, so your hand is already where it will play.\nPractice until the hammered note is as loud as the picked one."
           },
           {
             "type": "tool",
@@ -51,7 +51,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "The neck below shows the A minor pentatonic scale in one position: each dot is a note to play, and the ringed dots are the {{1}} notes. Start on the lowest dot on the low E string and play up to the high e string at your own pace: pick the lower note on each string and hammer on to the higher one. Coming back down, pick the higher note and pull off to the lower one.\nPractice until the position is in your muscle memory: your fretting hand hammers and pulls without you thinking about which string comes next."
+            "text": "The neck diagram below shows the A minor pentatonic scale in one position: each dot is a note to play, and the ringed dots are the {{1}} notes. Start on the lowest dot on the low E string and play up to the high e string at your own pace: pick the lower note on each string and play a hammer-on to the higher one. Coming back down, pick the higher note and play a pull-off to the lower one.\nPractice until the position is in your muscle memory: your fretting hand hammers and pulls without you thinking about which string comes next."
           },
           {
             "type": "tool",

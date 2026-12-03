@@ -21,7 +21,6 @@ export const barresEveryKey: CourseArticle = {
       "Keep finger 1 straight and close to the fret, rolled a little onto its bony side.",
       "A barre is easier a few frets up the neck. If fret 1 won't ring, play the same shape at fret 5 first.",
     ] },
-    { type: "care", text: "_Barres tire the hand fast: stop and shake it out when it aches._" },
 
     { type: "exercise", title: "1. Root on the low E string", lines: [
       "The chord boxes below show the E chord and three barre chords made from it: F, G and A. Press a chord box below to hear it, and play it on your guitar.",

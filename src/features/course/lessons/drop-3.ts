@@ -20,7 +20,6 @@ export const drop3: CourseArticle = {
 
     { type: "h2", text: "Keeping the A string quiet" },
     { type: "p", text: "Let the finger on the low E string lean over until its underside touches the A string. If you play with your fingers, your thumb takes the root and three fingers pluck the rest, so the A string is never struck at all." },
-    { type: "care", text: "_Four separate fingers is new work for your hand: rest it as soon as it aches._" },
 
     { type: "exercise", title: "1. One shape, open and at fret 5", lines: [
       "The chord boxes below show Em7 and Am7 as drop 3 chords. Press the Intervals button under a chord box to see its notes: R on the low E string, then ♭7, ♭3 and 5.",

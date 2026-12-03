@@ -29,7 +29,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "The neck below holds the notes of the {{=key}} minor pentatonic scale, a little up the neck. On the G string, play the ringed {{5}} and keep its sound in your ear. Then bend {{4}}, the note under it on the same string, up until it sounds the same.\nPractice until the bend stops on the sound of {{5}} without you checking."
+            "text": "The neck diagram below holds the notes of the {{=key}} minor pentatonic scale, a little up the neck. On the G string, play the ringed {{5}} and keep its sound in your ear. Then bend {{4}}, the note under it on the same string, up until it sounds the same.\nPractice until the bend stops on the sound of {{5}} without you checking."
           },
           {
             "type": "tool",

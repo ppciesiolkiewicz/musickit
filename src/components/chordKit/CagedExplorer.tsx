@@ -188,7 +188,7 @@ export function CagedNeckMap({ rootPc, quality, islands = false }: { rootPc: num
 }
 
 /** One box on its own, for the teacher studio: its title, then the chord, arpeggio, pentatonic and scale in one row. */
-export function CagedBoxPanels({ rootPc, quality, letter }: { rootPc: number; quality: CagedQuality; letter: CagedBox["letter"] }) {
+export function CagedBoxPanels({ rootPc, quality, letter, panels }: { rootPc: number; quality: CagedQuality; letter: CagedBox["letter"]; /** the diagrams to draw, in this order; absent: all four */ panels?: PanelName[] }) {
   const [labelSystem] = useLabelSystem();
   const boxes = useMemo(() => cagedBoxes(rootPc, quality), [rootPc, quality]);
   const notes = useMemo(() => layerNotes(rootPc, quality, "triad"), [rootPc, quality]);
@@ -202,7 +202,7 @@ export function CagedBoxPanels({ rootPc, quality, letter }: { rootPc: number; qu
         {box.letter} shape · root on {STRING_PLAIN[box.shape.rs]}
         <span className="ml-auto text-sm font-normal text-slate-400">{box.chordName} · frets {box.from}–{box.to}</span>
       </h2>
-      <BoxPanels box={box} rootPc={rootPc} quality={quality} arpKind="triad" labelSystem={labelSystem} badges notes={notes} className="grid grid-cols-2 gap-3 @4xl:grid-cols-4" />
+      <BoxPanels box={box} rootPc={rootPc} quality={quality} arpKind="triad" labelSystem={labelSystem} badges notes={notes} only={panels} className={panels && panels.length < 3 ? "grid max-w-md grid-cols-1 gap-3" : "grid grid-cols-2 gap-3 @4xl:grid-cols-4"} />
     </section>
   );
 }
@@ -412,8 +412,12 @@ function BoxCard({ box, index, rootPc, quality, arpKind, labelSystem, badges, no
 }
 
 /** A box's four necks side by side: its chord, arpeggio, pentatonic and scale, each with Play (and a tune for the scales). */
-function BoxPanels({ box, rootPc, quality, arpKind, labelSystem, badges, notes, className = "grid gap-3 sm:grid-cols-2 xl:grid-cols-4" }: {
-  box: CagedBox; rootPc: number; quality: CagedQuality; arpKind: ArpKind; labelSystem: LabelSystem; badges: boolean; notes: ReturnType<typeof layerNotes>; className?: string;
+/** A shape's diagrams by the names a tool gives them. */
+export type PanelName = "chord" | "arpeggio" | "pentatonic" | "scale";
+const PANEL_KEY: Record<PanelName, string> = { chord: "chord", arpeggio: "arp", pentatonic: "pent", scale: "scale" };
+
+function BoxPanels({ box, rootPc, quality, arpKind, labelSystem, badges, notes, only: wanted, className = "grid gap-3 sm:grid-cols-2 xl:grid-cols-4" }: {
+  box: CagedBox; rootPc: number; quality: CagedQuality; arpKind: ArpKind; labelSystem: LabelSystem; badges: boolean; notes: ReturnType<typeof layerNotes>; /** the diagrams to draw, in this order; absent: all four */ only?: PanelName[]; className?: string;
 }) {
   const th = CAGED_THEORY[quality];
   const ctx = useMemo(() => cagedContext(rootPc, quality), [rootPc, quality]);
@@ -431,9 +435,10 @@ function BoxPanels({ box, rootPc, quality, arpKind, labelSystem, badges, notes, 
     { key: "pent", title: th.pentName, layers: only("pent"), notes: notes.pent.join(" "), onPlay: () => strum(ladderMidi(rootPc, th.pent), { gapMs: 220, holdMs: 500 }), onTune: (id: string) => playTune(th.pent, id) },
     { key: "scale", title: th.scaleName, layers: only("scale"), notes: notes.scale.join(" "), onPlay: () => strum(ladderMidi(rootPc, th.scale), { gapMs: 200, holdMs: 500 }), onTune: (id: string) => playTune(th.scale, id) },
   ];
+  const shown = wanted?.length ? wanted.flatMap((w) => panels.filter((p) => p.key === PANEL_KEY[w])) : panels;
   return (
     <div className={className}>
-      {panels.map((p) => (
+      {shown.map((p) => (
         <div key={p.key} className="flex min-w-0 flex-col gap-1.5 rounded-xl border border-slate-800 bg-slate-950/70 p-2">
           <div className="flex items-center gap-2">
             <h3 className="text-sm font-medium text-slate-100">{p.title}</h3>

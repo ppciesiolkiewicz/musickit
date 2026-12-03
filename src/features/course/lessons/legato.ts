@@ -13,7 +13,6 @@ export const legato: CourseArticle = {
       "A hammer-on needs a firm, quick finger, not a hard squeeze. Let the fingertip land and stay.",
       "Keep finger 1 pressed on its fret the whole time: the pull-off lands on it.",
     ] },
-    { type: "care", text: "_Rest your hand as soon as it gets tired._" },
 
     { type: "exercise", title: "1. Fingers 1 and 2 on the G string", lines: [
       "Press the Play button below to start the metronome and follow the tab: the G string, fret 5 with finger 1 and fret 6 with finger 2.",

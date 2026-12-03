@@ -40,7 +40,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play above to start the backing track: a slow 12-bar blues in {{=key}} minor. The neck below shows positions 1 and 2 of the {{=key}} minor pentatonic scale. Play short phrases from it and put one bend in each: the ringed {{4}} up to {{5}}, or the ringed {{b7}} up to {{1}}. Hold the bend and let the backing track move under it before you go on.\nPractice until each bend reaches its note and stays there."
+            "text": "Press Play above to start the backing track: a slow 12-bar blues in {{=key}} minor. The neck diagram below shows positions 1 and 2 of the {{=key}} minor pentatonic scale. Play short phrases from it and put one bend in each: the ringed {{4}} up to {{5}}, or the ringed {{b7}} up to {{1}}. Hold the bend and let the backing track move under it before you go on.\nPractice until each bend reaches its note and stays there."
           },
           {
             "type": "tool",

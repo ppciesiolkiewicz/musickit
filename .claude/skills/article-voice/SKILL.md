@@ -1,6 +1,6 @@
 ---
 name: article-voice
-version: 8
+version: 9
 description: How musickit articles sound - the public /learn articles and the course sections at /course written in their style. Friendly, short, "I", ideas to try at the end. Its exercises are written in teaching-voice, which it loads first. Use whenever writing or editing the prose of a /learn article or a course section (src/features/articles/content, src/features/course/lessons), alone or from the course-article skill. Plan, block and seed text is teaching-voice alone.
 ---
 
@@ -35,7 +35,7 @@ Each /learn article's seed file records the version of this voice it was written
 
 ## Diagrams and text take turns
 
-- Introduce a diagram by its kind and place: "The fret diagram below shows the notes of the A major scale.", never "Under this is the neck with…".
+- Introduce a diagram by its kind and place: "The neck diagram below shows the notes of the A major scale.", never "Under this is the neck with…".
 - A link that leaves the article (the tuner, the voice-care notes) opens in a new tab, and the page draws an icon after it. Don't write "opens in a new tab": "Tune your guitar first — [tuner](/tuner)."
 
 - One or two diagrams, then text. Never a wall of diagrams: text comes before each diagram, between two of them (an
@@ -46,8 +46,8 @@ Each /learn article's seed file records the version of this voice it was written
 ## What every article has
 
 - An opening that says why the thing matters to the reader's voice or hands, in one or two short paragraphs.
-- Looking after your voice (or hands) before the exercises, linking to [Look after your voice](/voice-care) and, for singing,
-  the warm-ups article.
+- On a page with singing: looking after your voice before the exercises, linking to [Look after your voice](/voice-care) and
+  the warm-ups article. A guitar page has no care line for hands, wrists or fingertips ("The underlined line" in teaching-voice).
 - Exercises on the page with the app's own tools, each with its heading, what to press, what to sing or play, and one feel to
   reach or one thing to do when it goes wrong.
 - "Make it your own" at the end: a short list of variations, then one line on what gets easier.

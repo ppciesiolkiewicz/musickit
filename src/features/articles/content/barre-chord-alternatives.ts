@@ -24,19 +24,19 @@ export const barreChordAlternatives: Article = {
       "Press the Play button under a chord box to hear it strummed.",
     ] },
 
-    { type: "exercise", title: "1. Fmaj7 for F", lines: [
-      "Fmaj7 is F with one more note: E, the 7th, on the open high e string. No barre, and it sounds softer and dreamier than F.",
-      "That softness is the catch. In a gentle song Fmaj7 often sounds better than F; in a bright, hard one it can sound too sweet. Try it in the song before you keep it.",
-      "Press the Play button under F below, then under Fmaj7, and listen for the open e ringing on top.",
-    ], tool: { type: "chord-shapes", chords: ["F", "Fmaj7"], frets: ["1 3 3 2 1 1", "x x 3 2 1 0"] }, between: [
+    { type: "exercise", title: "1. F on three strings", lines: [
+      "You don't need the barre to play F. Fret only the D, G and B strings and you have all three notes of the chord: {{1}}, {{3}} and {{5}}. It fits anywhere the barre does.",
+      "Press the Play button under each chord box below to hear the barre, then the three strings.",
+    ], tool: { type: "chord-shapes", chords: ["F", "F"], frets: ["1 3 3 2 1 1", "x x 3 2 1 x"] }, between: [
       "Try playing it in a song. Press the Play button below to start the metronome, and strum each chord for a bar.",
-    ], beside: { type: "strum-along", chords: ["C", "G", "Am", "Fmaj7"], bpm: 60 }, parts: [
-      { title: "Plain F", lines: [
-        "Leave out the high e string and Fmaj7 becomes F: only {{1}}, {{3}} and {{5}} are left.",
-        "Press the Play button under each chord box below and listen for the {{7}} dropping out.",
-      ], tool: { type: "chord-shapes", chords: ["Fmaj7", "F"], frets: ["x x 3 2 1 0", "x x 3 2 1 x"] } },
+    ], beside: { type: "strum-along", chords: ["C", "G", "Am", "F"], bpm: 60 }, parts: [
+      { title: "Fmaj7", lines: [
+        "Let the open high e string ring with the same three fingers and you get Fmaj7, a richer sound.",
+        "It doesn't fit every song in place of F. Use it where it sounds right, and leave the high e string out where it doesn't.",
+        "Press the Play button under each chord box below and listen for the {{7}} on top.",
+      ], tool: { type: "chord-shapes", chords: ["F", "Fmaj7"], frets: ["x x 3 2 1 x", "x x 3 2 1 0"] } },
       { title: "Movable shapes", lines: [
-        "Plain F has no open strings, so it's a movable shape: slide it up two frets for G, and two more for A.",
+        "The three-string F has no open strings, so it's a movable shape: slide it up two frets for G, and two more for A.",
       ], tool: { type: "chord-shapes", chords: ["F", "G", "A"], frets: ["x x 3 2 1 x", "x x 5 4 3 x", "x x 7 6 5 x"] } },
     ] },
 
@@ -121,7 +121,7 @@ export const barreChordAlternatives: Article = {
 
     { type: "exercise", title: "7. The maj7 shape on the low E", lines: [
       "For a major chord with its root on the low E string, there's the maj7 shape: four fingers, one on each note, and no barre. Your first finger takes the low E and touches the A string lightly to keep it quiet.",
-      "Fmaj7 here is the same soft F as in exercise 1, down on the low strings. Press the Play button under Fmaj7 below to hear it.",
+      "Fmaj7 here is the Fmaj7 from exercise 1, down on the low strings. Press the Play button under Fmaj7 below to hear it.",
     ], tool: { type: "chord-shapes", chords: ["Fmaj7"], frets: ["1 x 2 2 1 x | 1 x 3 4 2 x"] }, parts: [
       { title: "Movable shapes", lines: [
         "Slide it up two frets for Gmaj7, and two more for Amaj7.",
@@ -140,7 +140,7 @@ export const barreChordAlternatives: Article = {
 
     { type: "h2", text: "Summary" },
     { type: "list", items: [
-      "**F:** Fmaj7, softer, so try it in the song first. Leave out the high e and it's plain F.",
+      "**F:** F on the D, G and B strings, which fits anywhere. Let the open high e string ring for Fmaj7 where its richer sound suits the song.",
       "**B:** B7, where the song goes on to E or Em.",
       "**A minor barre:** the open Am shape moved up, on the top four strings, or the open Dm shape moved up (Fm, Gm). For a jazzier sound, the m7 shape on the low E.",
       "**A major barre:** a triad on the top three strings (B♭ is the B triad one fret down), or the open D shape moved up.",

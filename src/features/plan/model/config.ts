@@ -222,6 +222,7 @@ export function parseExercise(raw: unknown, where: string, entries: CatalogueEnt
     // a warm-up is no step on the path: it opens its area's part of a day, picked by its kind
     ex.kind = "warm-up";
     if (e.warmUpPart === 1 || e.warmUpPart === 2 || e.warmUpPart === 3) ex.warmUpPart = e.warmUpPart;
+    if (e.warmUpTo === "new" || e.warmUpTo === "beginner" || e.warmUpTo === "intermediate" || e.warmUpTo === "advanced") ex.warmUpTo = e.warmUpTo;
     if (Array.isArray(e.steps) && e.steps.length) warnings.push(`${where}: a warm-up names no steps; left them out.`);
   } else Object.assign(ex, stepTags(e, ex, where, warnings));
   const untagged = [!ex.level && "level", !ex.area && "area", !tags.length && "kind", !ex.topic && "topic"].filter(Boolean);

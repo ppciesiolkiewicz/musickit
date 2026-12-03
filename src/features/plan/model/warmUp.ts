@@ -79,7 +79,7 @@ export function warmUpKeys(pool: number[], turn: number): PlayerKeys | null {
 
 /**
  * An area's warm-up run for one day. From the area's warm-up blocks at or under the player's level (one choice a
- * block: the highest that fits), it goes round the parts in order (1, 2, 3) taking one block of each, again and again,
+ * block: the highest that fits; a block with `warmUpTo` only up to that level), it goes round the parts in order (1, 2, 3) taking one block of each, again and again,
  * while the next one still fits in `cap` minutes. Which block of a part comes first turns with `day` (`dayNumber`), so
  * the run changes from day to day; `turns` says how many times round each pick's part is. `barred` blocks (kept from an earlier try of the day) are never taken.
  */
@@ -88,6 +88,8 @@ export function warmUpRun<C extends WarmUpChoice>(input: { area: Area; level: Le
   const byBlock = new Map<string, C>();
   for (const c of [...blocks].sort((a, b) => a.choiceId.localeCompare(b.choiceId))) {
     if (!isWarmUp(c.exercise) || c.exercise.area !== area || rank(c.exercise.level) > rank(level) || barred?.has(c.blockId)) continue;
+    // too easy for this player: the block says the highest level it warms up (`warmUpTo`)
+    if (c.exercise.warmUpTo && rank(c.exercise.warmUpTo) < rank(level)) continue;
     const have = byBlock.get(c.blockId);
     if (!have || rank(c.exercise.level) > rank(have.exercise.level)) byBlock.set(c.blockId, c);
   }

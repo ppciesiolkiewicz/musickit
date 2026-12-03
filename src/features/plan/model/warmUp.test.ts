@@ -119,3 +119,24 @@ test("the seed's warm-ups: voice and guitar each have every part, each names no 
   // a brand new player still gets a run in each area
   for (const area of ["voice", "guitar"]) assert.ok(warmUps.some((f) => f.exercise.area === area && f.choices.some((c) => c.level === "new")), area);
 });
+
+test("warmUpRun: a block with warmUpTo leaves the run above that level", () => {
+  const easy = warm("open", 2, 1, "beginner");
+  easy.exercise.warmUpTo = "beginner";
+  const blocks = [warm("b1", 1), easy];
+  assert.deepEqual(ids(run({ blocks, level: "beginner" })), ["b1", "open"]);
+  for (const level of ["intermediate", "advanced"] as const) {
+    const r = run({ blocks, level });
+    assert.deepEqual(ids(r), ["b1"], level);
+    assert.equal(r.pool, 1, level);
+  }
+});
+
+test("the down-up warm-up says its highest level, and the parser and the stored block keep it", () => {
+  const f = SEED_BLOCKS.find((b) => b.id === "guitar-warm-up-down-up-on-open-strings")!;
+  assert.equal(f.exercise.warmUpTo, "beginner");
+  const { block } = parseExercise({ ...f.exercise, level: "beginner", minutes: 2 }, f.id, catalogue());
+  assert.equal(block?.warmUpTo, "beginner");
+  assert.equal(blockKeyOf(block!).content.warmUpTo, "beginner");
+  assert.equal(cleanExercise({ ...block!, kind: undefined } as PlanExercise).warmUpTo, undefined);
+});

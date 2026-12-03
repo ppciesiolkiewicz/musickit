@@ -28,10 +28,11 @@ import TempoTool from "./TempoTool";
 
 /**
  * Chord boxes in an article: three to a row (two on a phone), as wide as the row allows and centred, so two or one sit in
- * the middle. Applied from outside, so the plan's chord-shapes keep their own size.
+ * the middle. Applied from outside, so the plan's chord-shapes keep their own size: there the row is a grid of even rows
+ * (`perRow` in chord-shapes), here it is made a wrapping flex row again, which these widths are written for.
  */
 const BIG_CHORDS =
-  "[&_[data-tour=chord-shapes-chords]]:justify-center [&_[data-tour=chord-shapes-chords]>div]:w-[calc((100%-0.75rem)/2)] sm:[&_[data-tour=chord-shapes-chords]>div]:w-[calc((100%-1.5rem)/3)]";
+  "[&_[data-tour=chord-shapes-chords]]:flex [&_[data-tour=chord-shapes-chords]]:flex-wrap [&_[data-tour=chord-shapes-chords]]:justify-center [&_[data-tour=chord-shapes-chords]>div]:w-[calc((100%-0.75rem)/2)] sm:[&_[data-tour=chord-shapes-chords]>div]:w-[calc((100%-1.5rem)/3)]";
 
 /** Tools as long as the neck: on a wide screen they reach out past the column into the spare room (`bleed`), none on a phone. */
 const WIDE = new Set<string>(["caged-neck"]);

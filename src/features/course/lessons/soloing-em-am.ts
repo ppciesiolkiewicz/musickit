@@ -21,10 +21,9 @@ export const soloingEmAm: CourseArticle = {
       "Tune your guitar first — [tuner](/tuner).",
       "Set your guitar a little quieter than the backing track, so you hear the chord change under you.",
     ] },
-    { type: "care", text: "_Rest your fretting hand whenever it feels tight._" },
 
     { type: "exercise", title: "1. Two notes to aim for", lines: [
-      "The fret diagram below shows the notes of the E minor pentatonic scale on the open strings and the first three frets. Two notes are ringed: {{1}} is E, the root of the Em chord, and {{4}} is A, the root of the Am chord.",
+      "The neck diagram below shows the notes of the E minor pentatonic scale on the open strings and the first three frets. Two notes are ringed: {{1}} is E, the root of the Em chord, and {{4}} is A, the root of the Am chord.",
       "Play the open D string, then the ringed {{1}} two frets up the same string: a two-note phrase that ends on the root of the Em chord.",
       "Now play the open G string and the ringed {{4}} two frets up it. It's the same move one string higher, and it ends on the root of the Am chord.",
     ], tool: { type: "scale-neck", scale: "minor-pentatonic", key: "e", placement: { by: "open" }, highlight: ["1", "4"] }, after: [
@@ -34,7 +33,7 @@ export const soloingEmAm: CourseArticle = {
 
     { type: "exercise", title: "2. Land on the root", key: "e", lines: [
       "Press the Play button below to start the backing track: two bars of the Em chord, then two bars of the Am chord, round and round.",
-      "The neck below shows the same scale along its whole length, and the ringed note is the root of the chord playing now: {{1}} over the Em chord, {{4}} over the Am chord. The line above the neck names the note to land on.",
+      "The neck diagram below shows the same scale along its whole length, and the ringed note is the root of the chord playing now: {{1}} over the Em chord, {{4}} over the Am chord. The line above the neck names the note to land on.",
       "Make up short phrases from the dots on the open strings and the first three frets, and end one on a ringed note each time the chord changes.",
     ], tool: jam(["1"], ["1"]), after: [
       "If you miss a change, stop, wait for the next chord and start a new phrase there.",
@@ -55,7 +54,7 @@ export const soloingEmAm: CourseArticle = {
       "Over the Em chord, play a short phrase that stops on {{b7}} or {{4}}, a note the chord doesn't have: that's the question. Leave a gap.",
       "When the Am chord arrives, answer with a phrase that ends on {{4}}, its root.",
     ], tool: { type: "backing-track", key: "e", chords: ["Em", "Em", "Am", "Am"], style: "ballad", bpm: 60 }, between: [
-      "The fret diagram below has the same five notes, with {{1}} and {{4}} ringed again.",
+      "The neck diagram below has the same five notes, with {{1}} and {{4}} ringed again.",
     ], beside: { type: "scale-neck", scale: "minor-pentatonic", key: "e", placement: { by: "open" }, highlight: ["1", "4"] }, after: [
       "If the answer runs out of room, make the question shorter.",
       "Listen for the question sounding unfinished, and the answer closing it.",

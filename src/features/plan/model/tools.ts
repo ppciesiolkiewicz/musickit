@@ -116,7 +116,7 @@ type PlanToolProps =
   /** the chord on `degree` (1-7) of the scale, with its sus and extended chords around it */
   | { type: "chord-circle"; key: number; scale: string; degree: number }
   /** the CAGED shapes of the key's major or minor chord: `shapes` stacked in CAGED order; absent: all five on the whole neck */
-  | { type: "caged-neck"; key: number; scale: string; shapes?: CagedLetter[]; /** on the whole neck: frame each shape's whole chord, all six strings high ("only": frame each shape's island, the other notes faded); the islands' notes ringed; written by a person, never offered to the AI */ islands?: true | "only" }
+  | { type: "caged-neck"; key: number; scale: string; shapes?: CagedLetter[]; /** with `shapes`: which of a shape's four diagrams are drawn, in the order written; absent: all four */ panels?: CagedPanel[]; /** on the whole neck: frame each shape's whole chord, all six strings high ("only": frame each shape's island, the other notes faded); the islands' notes ringed; written by a person, never offered to the AI */ islands?: true | "only" }
   /** the key's 3rds or 6ths on one pair of strings (`strings`: guitar numbers, the lower string first), from fret `from` (absent: 0) to fret `to` (absent: the last fret drawn, 17) */
   | { type: "double-stops-neck"; key: number; scale: string; interval: DyadName; strings: string; level?: ToolLevel; from?: number; to?: number }
   | { type: "chord-shapes"; chords: string[]; voicing?: Voicing; /** per chord, exact frets written by a person ("5 7 7 5 x x"); never offered to the AI */ frets?: (string | null)[] }
@@ -343,6 +343,19 @@ const addOf = (t: Record<string, unknown>, d: Diag): number[] => {
 
 /** A scale-neck's islands: degrees as written, in order (the ones before the root sit under it), the root added when missing. */
 export type Islands = { notes: number[]; count?: number };
+/** A diagram of one CAGED shape, as caged-neck's `panels` names them. */
+export type CagedPanel = "chord" | "arpeggio" | "pentatonic" | "scale";
+const CAGED_PANELS: CagedPanel[] = ["chord", "arpeggio", "pentatonic", "scale"];
+
+/** caged-neck's `panels`: the diagrams to draw for each shape, each once; nothing when it is absent, empty or names all four. */
+const cagedPanelsOf = (v: unknown, d: Diag): { panels?: CagedPanel[] } => {
+  if (v == null) return {};
+  const list = (Array.isArray(v) ? v : [v]) as unknown[];
+  const panels = [...new Set(list.filter((x): x is CagedPanel => CAGED_PANELS.includes(x as CagedPanel)))];
+  if (panels.length < list.length && !d.stored) d.notes.push("dropped caged-neck panels that are not chord, arpeggio, pentatonic or scale.");
+  return panels.length && panels.length < CAGED_PANELS.length ? { panels } : {};
+};
+
 const islandsOf = (v: unknown, d: Diag): { islands?: Islands } => {
   if (v == null) return {};
   const o = (v && typeof v === "object" && !Array.isArray(v) ? v : { notes: v }) as Record<string, unknown>;
@@ -514,7 +527,7 @@ const PARSERS: { [N in ToolName]: ToolSpec } = {
   "caged-neck": {
     parse(t, d) {
       const sk = scaleKey(t, d);
-      return sk && { type: "caged-neck", ...sk, ...opt("shapes", shapesOf(t.shapes, d)), ...(t.islands === true || t.islands === "only" ? { islands: t.islands } : {}) };
+      return sk && { type: "caged-neck", ...sk, ...opt("shapes", shapesOf(t.shapes, d)), ...(t.islands === true || t.islands === "only" ? { islands: t.islands } : {}), ...cagedPanelsOf(t.panels, d) };
     },
   },
   "double-stops-neck": {

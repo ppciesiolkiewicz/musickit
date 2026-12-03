@@ -36,8 +36,8 @@ export const fretboardBigPicture: CourseArticle = {
     ] },
 
     { type: "exercise", title: "1. The path: 1, 4, 5 and home", lines: [
-      "The fret diagram below shows the notes of the G major scale. Two small groups of notes are framed, and each holds {{1}}, {{4}} and {{5}}: G, C and D.",
-      "Press the Island 1 button under the fret diagram to hear {{1}}, {{4}}, {{5}} and the {{1}} above. Then press the Island 2 button.",
+      "The neck diagram below shows the notes of the G major scale. Two small groups of notes are framed, and each holds {{1}}, {{4}} and {{5}}: G, C and D.",
+      "Press the Island 1 button under the neck diagram to hear {{1}}, {{4}}, {{5}} and the {{1}} above. Then press the Island 2 button.",
       "Listen for the last note: after {{5}}, the high {{1}} sounds like arriving home.",
     ], tool: { type: "scale-neck", scale: "major-ionian", key: "g", islands: { notes: ["1", "4", "5"], count: 2 } }, after: [
       "Island 2 is the same path in another place on the neck: the same three notes, and the same sound.",

@@ -19,7 +19,7 @@ export const singThenFind: CourseArticle = {
       "Look away from the tab below, then press the Play button to hear the tune. It's three long notes: Mi, Re and Do.",
       "Listen a few times, until you can hear the tune in your head with the sound off.",
     ], tool: { type: "guitar-play-along", shape: { shape: "melody", tune: 3, key: "g" }, bpm: 50, view: "tab" }, between: [
-      "Now find it. Every dot on the fret diagram below is a note of G major, and the ringed dots are G, your Do. Play the ringed dot on the D string, at the 5th fret: that's Do.",
+      "Now find it. Every dot on the neck diagram below is a note of G major, and the ringed dots are G, your Do. Play the ringed dot on the D string, at the 5th fret: that's Do.",
       "The tune's first note, Mi, is higher. Try the dots on the G string one at a time until the note you play matches it. Find Re the same way, and come home to Do.",
     ], beside: { type: "scale-neck", scale: "major-ionian", key: "g", placement: { by: "open" }, highlight: ["1"] }, after: [
       "Time to check: go back to the tab above, press its Play button and play along.",

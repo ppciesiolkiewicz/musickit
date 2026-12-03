@@ -29,7 +29,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the metronome at {{=bpm}}, and follow the tab. Pick the first note once, then hammer finger {{=upper}} on and pull it off to finger {{=lower}}, one note per beat, with no more picking.\nPractice until the pulled-off note sounds as loud as the hammered one.\n_Rest your hand when it gets tired, then go again._"
+            "text": "Press Play below to start the metronome at {{=bpm}}, and follow the tab. Pick the first note once, then play a hammer-on with finger {{=upper}} and a pull-off back to finger {{=lower}}, one note per beat, with no more picking.\nPractice until the pulled-off note sounds as loud as the hammered one.\nRest your hand when it gets tired, then go again."
           },
           {
             "type": "tool",

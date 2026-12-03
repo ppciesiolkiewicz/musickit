@@ -61,7 +61,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "The note that changed is {{6}}: tap it on the neck below to hear it. The neck shows the {{=key}} Dorian scale in the position with {{1}} on the low E string. Start on the ringed {{1}} on the low E string, play up to the high e string and back down, then make up short phrases that pass through {{6}}.\nPractice until your fingers reach for {{6}} without you looking for it."
+            "text": "The note that changed is {{6}}: tap it on the neck diagram below to hear it. The neck shows the {{=key}} Dorian scale in the position with {{1}} on the low E string. Start on the ringed {{1}} on the low E string, play up to the high e string and back down, then make up short phrases that pass through {{6}}.\nPractice until your fingers reach for {{6}} without you looking for it."
           },
           {
             "type": "tool",

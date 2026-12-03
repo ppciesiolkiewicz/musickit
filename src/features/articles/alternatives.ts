@@ -77,7 +77,7 @@ export function barreAlternatives(query: string): AlternativesResult {
     if (R === 11) items.push({ title: "B7", text: "Adds the ♭7. Fits where B goes to E or Em.", chord: "B7", frets: "x 2 1 2 0 2" });
     const mid = lowestTriad(R, false, "432");
     if (mid) items.push({ title: "Three strings in the middle", text: "The chord's three notes on the D, G and B strings, and nothing else. Slide it along the neck for other chords.", chord: name, frets: mid });
-    if (R === 5) items.push({ title: "Fmaj7", text: "Adds the 7th on the open high e string. Softer than F, so try it in the song first.", chord: "Fmaj7", frets: "x x 3 2 1 0" });
+    if (R === 5) items.push({ title: "Fmaj7", text: "The three-string F with the open high e string added. Richer than F, but it doesn't fit every song: leave the high e string out where it doesn't.", chord: "Fmaj7", frets: "x x 3 2 1 0" });
     items.push({ title: "maj7, root on the low E", text: "Adds the 7th. Softer and dreamier than the barre.", chord: `${root}maj7`, frets: fretsOf([e, null, e + 1, e + 1, e, null]) });
   }
   const top = lowestTriad(R, minor, "321");

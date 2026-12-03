@@ -9,10 +9,9 @@ export const eMinorPentatonic: CourseArticle = {
     { type: "p", text: "Five notes are enough for a riff, a fill or a whole solo. The E minor pentatonic scale is the E minor scale with two of its seven notes left out, and almost nothing you play with the five that stay clashes with the chords of the key." },
     { type: "p", text: "Next to the open strings it's also the easiest scale on the guitar: two notes on every string, and one of them is the open string." },
     { type: "p", text: "Tune your guitar first — [tuner](/tuner)." },
-    { type: "care", text: "_Rest your hand when your fingers start to ache._" },
 
     { type: "exercise", title: "1. Seven notes, two left out", lines: [
-      "The fret diagram below shows the notes of the E minor scale next to the open strings. Two of its seven notes are faded: {{2}} and {{b6}}, the notes F♯ and C.",
+      "The neck diagram below shows the notes of the E minor scale next to the open strings. Two of its seven notes are faded: {{2}} and {{b6}}, the notes F♯ and C.",
       "Play the notes that aren't faded, from the open low E string up to the ringed {{1}} on the D string.",
     ], tool: { type: "scale-neck", scale: "natural-minor-aeolian", key: "e", placement: { by: "open" }, enable: ["1", "b3", "4", "5", "b7"], highlight: ["1"] }, after: [
       "Each faded note sits one fret from a note that stays: F♯ just under G, and C just over B. Without them, no two notes are closer than two frets, so no two of them clash.",
@@ -20,8 +19,8 @@ export const eMinorPentatonic: CourseArticle = {
     ] },
 
     { type: "exercise", title: "2. Two notes on every string", lines: [
-      "Now the fret diagram below shows only the five notes: the E minor pentatonic scale next to the open strings. Each dot is a note to play, and the ringed dots are {{1}}.",
-      "Press the Play button over the fret diagram below to hear the scale go up and back down.",
+      "Now the neck diagram below shows only the five notes: the E minor pentatonic scale next to the open strings. Each dot is a note to play, and the ringed dots are {{1}}.",
+      "Press the Play button over the neck diagram below to hear the scale go up and back down.",
     ], tool: { type: "scale-neck", scale: "minor-pentatonic", key: "e", placement: { by: "open" }, highlight: ["1"] }, between: [
       "Press the Play button below to start the metronome at 60 bpm.",
       "Start on the open low E string and play both notes on each string up to the high e string, one note per beat. Now come back down the same way. Play fret 2 with finger 2 and fret 3 with finger 3.",
@@ -32,7 +31,7 @@ export const eMinorPentatonic: CourseArticle = {
 
     { type: "exercise", title: "3. The Em chord inside the scale", lines: [
       "Three of the five notes are the notes of the Em chord: {{1}}, {{b3}} and {{5}}, the notes E, G and B. The [Arpeggios](/course/5/arpeggios) section plays them one at a time.",
-      "In the fret diagram below the other two notes are faded. Play only the three chord notes, from the open low E string up to the high e string and back.",
+      "In the neck diagram below the other two notes are faded. Play only the three chord notes, from the open low E string up to the high e string and back.",
     ], tool: { type: "scale-neck", scale: "minor-pentatonic", key: "e", placement: { by: "open" }, enable: ["1", "b3", "5"], highlight: ["1"] }, after: [
       "The faded dots are {{4}} and {{b7}}, the notes A and D. Each one sits between two notes of the chord, so a line can pass through it on the way from one chord note to the next.",
       "Now play all five notes again and stop on {{1}}, {{b3}} or {{5}}. Listen for the line coming to rest there.",
@@ -41,7 +40,7 @@ export const eMinorPentatonic: CourseArticle = {
     { type: "exercise", title: "4. Three notes, one riff", lines: [
       "A riff is a short phrase played again and again. Press the Play button below to start the backing track: drums and bass in E.",
     ], tool: { type: "backing-band", bpm: 65, key: "e", parts: { drums: "on", bass: "on" } }, between: [
-      "Pick three dots that sit next to each other in the fret diagram below: the open low E string, fret 3 on the same string and the open A string, say.",
+      "Pick three dots that sit next to each other in the neck diagram below: the open low E string, fret 3 on the same string and the open A string, say.",
       "Play them in an order and a rhythm you can repeat, and loop them over the backing track.",
     ], beside: { type: "scale-neck", scale: "minor-pentatonic", key: "e", placement: { by: "open" }, highlight: ["1"] }, after: [
       "If the riff falls apart, play one note per beat until you're back in time.",

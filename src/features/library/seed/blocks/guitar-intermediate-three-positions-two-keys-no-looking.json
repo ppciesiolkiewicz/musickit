@@ -31,7 +31,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the metronome at {{=bpm}}. Play positions 1 to 3 of the {{=key}} minor pentatonic scale and back, one note per beat, with your eyes off the screen. Then check the neck below for any note you were not sure of.\nThe goal of this practice is to cross from one position to the next without looking at the neck."
+            "text": "Press Play below to start the metronome at {{=bpm}}. Play positions 1 to 3 of the {{=key}} minor pentatonic scale and back, one note per beat, with your eyes off the screen. Then check the neck diagram below for any note you were not sure of.\nThe goal of this practice is to cross from one position to the next without looking at the neck."
           },
           {
             "type": "tool",

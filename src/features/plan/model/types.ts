@@ -25,6 +25,8 @@ export interface Block {
   kind?: "warm-up";
   /** Only with `kind`: where in its area's warm-up run it goes, 1 first (voice: breath, lip rolls, scales and intervals; guitar: loose hands, the spider, finger work). */
   warmUpPart?: WarmUpPart;
+  /** Only with `kind`: the highest level whose warm-up run takes it. A drill that is too easy above that level (down-up picking on open strings) leaves the run there; one without it stays at every level from its own up. */
+  warmUpTo?: Level;
   cells: Cell[];
 }
 

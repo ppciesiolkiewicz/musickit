@@ -1,6 +1,6 @@
 ---
 name: course-article
-version: 22
+version: 23
 description: Write or rewrite a section (article) of the course at /course - one file per section in src/features/course/lessons, written like a /learn article with live tools and exercises - fill in planned sections, keep the learning path (/admin/content/path) that points at it true, or edit an old section still written with course blocks. Use when asked to write a course article, lesson or section, fill a planned section, or point a glossary word at a new article.
 ---
 
@@ -31,7 +31,7 @@ The sung sections are in the singing course: one stage, `src/features/course/sta
 2. **Read the path.** Find the tracks whose course page is this section: `grep -n '"/course/<stage>/<slug>"\|course("<stage>", "<slug>")' src/features/plan/model/concepts.ts` gives the old concept ids in `OLD_COURSES`; the track in `src/features/plan/model/path.ts` that `merges` them is the one. Read its steps (name, level, `holds`) and the steps it lists in `after`. The section teaches the track's first steps, in the path's order: what the track's first step holds is the page's first exercise, and a step marked "after" another track's step is not assumed before the page has linked that track's course page. Look at `/admin/content/path?concept=<track id>` on the dev server: the node shows the section as planned now and written once you're done. If no track names the section, say so in your report.
 3. **Find the library's blocks.** `mcp__musickit-library__find_blocks` (or `grep -l '"<track id>"' src/features/library/seed/blocks/*.json`) lists the seed exercises tagged with the track. Reuse their tool set-ups and wording where they fit, so the page and the plan practise the same thing the same way.
 4. **Get the facts from the calculator.** Run `npm run -s theory -- …` for every key, chord, scale, position or fret you name or draw. Draw from its output, never from memory. If it can't answer, say so; don't guess.
-5. **Write the page** as article-voice's "What every article has": the opening (why it matters, from the section before), care for voice or hands, two to four exercises with live tools in the path's step order, "Make it your own", one closing line on what gets easier. Keep it about as long as its neighbours.
+5. **Write the page** as article-voice's "What every article has": the opening (why it matters, from the section before), care for the voice on a singing page (never a care line for hands), two to four exercises with live tools in the path's step order, "Make it your own", one closing line on what gets easier. Keep it about as long as its neighbours.
 6. **Keep the `about` line true.** It is one or two plain sentences on what the page teaches. The AI plan's link list shows it too.
 7. **Glossary.** If this section now explains a glossary word better than the word's current `href`, repoint it. If it introduces a word a beginner won't know, add a `Term` (the first form is the name the AI prompt uses, `short` is one plain line) and run `glossary.test.ts`.
 8. **Verify.**

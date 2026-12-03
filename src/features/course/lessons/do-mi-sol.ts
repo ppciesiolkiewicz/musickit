@@ -16,8 +16,8 @@ export const doMiSol: CourseArticle = {
     ] },
 
     { type: "exercise", title: "1. Skip through the chord", lines: [
-      "The fret diagram below shows the notes of the G major scale. The framed notes are Do, Mi and Sol.",
-      "Press the Island 1 button under the fret diagram to hear them, then play them on your guitar: Do, Mi, Sol, and back down through Mi to Do.",
+      "The neck diagram below shows the notes of the G major scale. The framed notes are Do, Mi and Sol.",
+      "Press the Island 1 button under the neck diagram to hear them, then play them on your guitar: Do, Mi, Sol, and back down through Mi to Do.",
       "Next, leave Mi out: skip straight from Do to Sol and back.",
     ], tool: { type: "scale-neck", scale: "major-ionian", key: "g", islands: { notes: ["1", "3", "5"], count: 1 } }, after: [
       "Practice until you can play the three in any order without looking for them.",

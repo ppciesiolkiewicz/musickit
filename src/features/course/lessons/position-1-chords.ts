@@ -14,7 +14,6 @@ export const position1Chords: CourseArticle = {
       "Tune your guitar first — [tuner](/tuner).",
       "B7 uses all four fingers. Press only as hard as the strings need to ring.",
     ] },
-    { type: "care", text: "_Shake out your hand when it starts to ache._" },
 
     { type: "exercise", title: "1. Six chords in one place", lines: [
       "The chord boxes below show the six chords of this stage. Press a chord box to hear it, and play it on your guitar.",

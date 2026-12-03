@@ -31,7 +31,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "The three major chords of {{=key}} major meet in one area of the neck. {{chord:I}} is the 1st chord of the key, built on {{1}}, here in the E shape. {{chord:IV}} is the 4th chord, built on {{4}}, in the A shape. {{chord:V}} is the 5th chord, built on {{5}}, in the C shape.\nThe necks below show the three in that order. Play each chord, and check that your hand stays over the same frets.\nPractice until each change is a new shape and not a move along the neck."
+            "text": "The three major chords of {{=key}} major meet in one area of the neck. {{chord:I}} is the 1st chord of the key, built on {{1}}, here in the E shape. {{chord:IV}} is the 4th chord, built on {{4}}, in the A shape. {{chord:V}} is the 5th chord, built on {{5}}, in the C shape.\nThe neck diagrams below show the three in that order. Play each chord, and check that your hand stays over the same frets.\nPractice until each change is a new shape and not a move along the neck."
           },
           {
             "type": "tool",
@@ -41,6 +41,9 @@
               "scale": "major-ionian",
               "shapes": [
                 "E"
+              ],
+              "panels": [
+                "chord"
               ]
             }
           },
@@ -52,6 +55,9 @@
               "scale": "major-ionian",
               "shapes": [
                 "A"
+              ],
+              "panels": [
+                "chord"
               ]
             }
           },
@@ -63,6 +69,9 @@
               "scale": "major-ionian",
               "shapes": [
                 "C"
+              ],
+              "panels": [
+                "chord"
               ]
             }
           }

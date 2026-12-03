@@ -21,7 +21,6 @@ export const bmBarre: CourseArticle = {
       "Keep finger 1 straight and close to the fret, and roll it a little onto its bony side.",
       "Let the weight of your arm pull the finger into the strings. Your thumb only rests behind the neck.",
     ] },
-    { type: "care", text: "_Stop and shake out your hand when it aches._" },
 
     { type: "exercise", title: "1. Am, two frets up", lines: [
       "The chord boxes below show the Am chord and the Bm chord. Press a chord box to hear it.",

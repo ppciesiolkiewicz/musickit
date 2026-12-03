@@ -65,7 +65,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the drone on {{=key}}. On the neck below, make up a two-bar tune that passes through the ringed {{6}} and ends on {{1}}.\nPractice until the tune comes out the same each time, then change one note."
+            "text": "Press Play below to start the drone on {{=key}}. On the neck diagram below, make up a two-bar tune that passes through the ringed {{6}} and ends on {{1}}.\nPractice until the tune comes out the same each time, then change one note."
           },
           {
             "type": "tool",

@@ -15,12 +15,11 @@ export const bendsAndSlides: CourseArticle = {
       "Hook your thumb over the top of the neck and turn your wrist. The push comes from the wrist, not from the fingertip.",
       "Push the G and B strings up, towards the thick strings.",
     ] },
-    { type: "care", text: "_Stop when your fingertips sting: a bend presses the string hard into them._" },
 
     { type: "exercise", title: "1. A slide up the G string", lines: [
-      "The fret diagram below shows the notes of the E minor pentatonic scale between fret 2 and fret 5. Only {{4}} and {{5}} are in play, and the other dots are faded.",
+      "The neck diagram below shows the notes of the E minor pentatonic scale between fret 2 and fret 5. Only {{4}} and {{5}} are in play, and the other dots are faded.",
       "On the G string, press {{4}} with finger 1 and pick it. Keep the finger pressed and slide it up two frets to the ringed {{5}}, without picking again.",
-      "Tap the ringed {{5}} on the fret diagram below to hear the note the slide should end on.",
+      "Tap the ringed {{5}} on the neck diagram below to hear the note the slide should end on.",
     ], tool: { type: "scale-neck", scale: "minor-pentatonic", key: "e", boxes: [2], enable: ["4", "5"], highlight: ["5"] }, between: [
       "Now the slide in time. Press the Play button below to start the metronome. Pick {{4}} on one beat and land on {{5}} on the next one.",
       "If the slide lands early, wait longer on the first note and move just before the beat.",
@@ -29,8 +28,8 @@ export const bendsAndSlides: CourseArticle = {
     ] },
 
     { type: "exercise", title: "2. A half-step bend", lines: [
-      "A half-step bend raises a note to the sound of the next fret up. The fret diagram below shows two notes of the E minor scale, on two strings. Use the G string: {{5}}, where the slide ended, and the ringed {{b6}} one fret above it.",
-      "Tap the ringed {{b6}} on the G string in the fret diagram below to hear the sound to reach.",
+      "A half-step bend raises a note to the sound of the next fret up. The neck diagram below shows two notes of the E minor scale, on two strings. Use the G string: {{5}}, where the slide ended, and the ringed {{b6}} one fret above it.",
+      "Tap the ringed {{b6}} on the G string in the neck diagram below to hear the sound to reach.",
       "Now put finger 3 on {{5}}, with fingers 1 and 2 behind it. Pick it, then push the string up until the note sounds like the one you tapped.",
     ], tool: { type: "scale-neck", scale: "natural-minor-aeolian", key: "e", boxes: [2], enable: ["5", "b6"], highlight: ["b6"], others: "hidden" }, after: [
       "If you can't tell whether the bend got there, play the ringed {{b6}} on its own fret and bend again straight after.",
@@ -40,7 +39,7 @@ export const bendsAndSlides: CourseArticle = {
     { type: "exercise", title: "3. A whole-step bend to the home note", lines: [
       "A whole-step bend goes twice as far, to the sound of two frets up. Press the Play button below to start the drone on E, the home note of the key.",
     ], tool: { type: "backing-band", bpm: 60, key: "e", parts: { drone: "always" } }, between: [
-      "On the B string in the fret diagram below, find {{b7}} and, two frets above it, the ringed {{1}}: the home note again.",
+      "On the B string in the neck diagram below, find {{b7}} and, two frets above it, the ringed {{1}}: the home note again.",
       "Slide from {{b7}} up to the ringed {{1}} first, to hear where the bend has to end.",
       "Now put finger 3 back on {{b7}}, with fingers 1 and 2 behind it. Pick it, and push the string up until it sounds like the ringed {{1}}.",
     ], beside: { type: "scale-neck", scale: "minor-pentatonic", key: "e", boxes: [2], enable: ["b7", "1"], highlight: ["1"], others: "hidden" }, after: [
@@ -52,7 +51,7 @@ export const bendsAndSlides: CourseArticle = {
       "Slides and bends sound best when they end on a note of the chord playing.",
       "Press the Play button below to start the backing track: two bars of the Em chord, then two bars of the Am chord, with the chord box playing lit.",
     ], tool: { type: "backing-track", key: "e", chords: ["Em", "Em", "Am", "Am"], style: "ballad", bpm: 60 }, between: [
-      "The fret diagram below shows the notes of the E minor pentatonic scale between fret 2 and fret 5, and one note from outside it, {{b6}}. The three notes your slide and bends end on are ringed: {{5}}, {{b6}} and {{1}}.",
+      "The neck diagram below shows the notes of the E minor pentatonic scale between fret 2 and fret 5, and one note from outside it, {{b6}}. The three notes your slide and bends end on are ringed: {{5}}, {{b6}} and {{1}}.",
       "{{5}} and {{1}} are notes of the Em chord. {{1}} is in the Am chord too, and so is {{b6}}.",
       "Make up short phrases from the dots, and put one slide or one bend in each.",
     ], beside: { type: "scale-neck", scale: "minor-pentatonic", key: "e", boxes: [2], add: ["c"], highlight: ["1", "5"] }, after: [

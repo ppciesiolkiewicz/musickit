@@ -16,7 +16,7 @@ export const laMinorHome: CourseArticle = {
     ], tool: { type: "chord-shapes", chords: ["G", "Em"] } },
 
     { type: "exercise", title: "2. Rest on Do, rest on La", lines: [
-      "The fret diagram below shows notes of the G major scale. The ringed dots are Do and La.",
+      "The neck diagram below shows notes of the G major scale. The ringed dots are Do and La.",
       "Start on Mi, on the G string at the 4th fret, and play Mi, Re, Do: the line stops on the ringed Do on the D string, and rests there. Now play Do, Ti, La down the D string, and stop on the ringed La at the 2nd fret.",
       "Listen to each last note as it rings. Do sounds bright and finished. La sounds finished too, but darker.",
     ], tool: { type: "scale-neck", scale: "major-ionian", key: "g", placement: { by: "open" }, enable: ["6", "7", "1", "2", "3"], highlight: ["1", "6"] } },
@@ -27,7 +27,7 @@ export const laMinorHome: CourseArticle = {
     { type: "exercise", title: "3. E as Do", lines: [
       "Press the Play button below to start the drone on E, the new Do.",
     ], tool: { type: "backing-band", bpm: 60, key: "e", parts: { drone: "always" } }, between: [
-      "The fret diagram below shows the same five notes, named from E. The ringed dots are Do. Play from Do on the D string, 2nd fret, up to Sol on the G string, 4th fret, one note at a time, and come back down to Do.",
+      "The neck diagram below shows the same five notes, named from E. The ringed dots are Do. Play from Do on the D string, 2nd fret, up to Sol on the G string, 4th fret, one note at a time, and come back down to Do.",
       "Listen for the drone under each note: the same five notes as before, with a new home.",
     ], beside: { type: "scale-neck", scale: "natural-minor-aeolian", key: "e", placement: { by: "open" }, enable: ["1", "2", "b3", "4", "5"], highlight: ["1"] }, after: [
       "Practice until E sounds like the note the line has to end on.",

@@ -20,7 +20,6 @@ export const cagedSystemGuitar: Article = {
       "Tune your guitar first — [tuner](/tuner).",
       "Pluck only the strings your fingers press, one at a time or together. You won't need a barre until the last step of each part.",
     ] },
-    { type: "care", text: "_Rest your hand when your thumb or wrist starts to ache._" },
 
     { type: "h2", text: "Major chords" },
 

@@ -25,7 +25,7 @@
     "cells": [
       {
         "type": "text",
-        "text": "The neck below shows the {{=key}} minor pentatonic scale in one position, and the ringed dots are the notes of {{chord:i}}: {{1}}, {{b3}} and {{5}}. Start on the lowest ringed {{1}} and play only the ringed notes up to the high e string and back down, leaving the other two notes of the scale out."
+        "text": "The neck diagram below shows the {{=key}} minor pentatonic scale in one position, and the ringed dots are the notes of {{chord:i}}: {{1}}, {{b3}} and {{5}}. Start on the lowest ringed {{1}} and play only the ringed notes up to the high e string and back down, leaving the other two notes of the scale out."
       },
       {
         "type": "tool",

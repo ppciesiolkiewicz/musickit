@@ -17,7 +17,6 @@ export const comping: CourseArticle = {
   blocks: [
     { type: "p", text: "Comping is playing the chords behind someone else's tune. They have the melody, and you play the chords under it with the shells from the [Jazz standards](/course/11/jazz-standards) section." },
     { type: "p", text: "Good comping is mostly space. Short chords in a set rhythm tell the singer where the beat and the chord are, and the gaps between them leave room for the tune." },
-    { type: "care", text: "_Rest your hand when your thumb or wrist starts to ache._" },
 
     { type: "exercise", title: "1. Short chords on 2 and 4", lines: [
       "Here's the ii–V–I in C as shells. Dm7 and Cmaj7 have their root on the A string, G7 on the low E string. Press a chord box below to hear it.",

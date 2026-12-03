@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the drone on {{=key}}. Under it is the neck with the notes of the {{=key}} minor pentatonic scale, with {{4}} and {{5}} ringed. On the G string, play the ringed {{5}}, then bend the ringed {{4}} two frets under it until it sounds the same.\nPush the string with three fingers behind each other, and stop the bend where the two notes match.\n_Stop and shake out your hand when your fingertips hurt._"
+            "text": "Press Play below to start the drone on {{=key}}. Under it is the neck with the notes of the {{=key}} minor pentatonic scale, with {{4}} and {{5}} ringed. On the G string, play the ringed {{5}}, then bend the ringed {{4}} two frets under it until it sounds the same.\nPush the string with three fingers behind each other, and stop the bend where the two notes match."
           },
           {
             "type": "tool",

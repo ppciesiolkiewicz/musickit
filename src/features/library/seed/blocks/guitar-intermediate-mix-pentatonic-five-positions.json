@@ -70,7 +70,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "The neck below shows the same notes in the same five places, now as a major pentatonic scale: its {{1}} is the note three frets above the minor scale's root. Play each position up and back down again, and this time start and end on a ringed {{1}}.\nWhen you change from minor to major, no finger moves: only the note you start and end on is new."
+            "text": "The neck diagram below shows the same notes in the same five places, now as a major pentatonic scale: its {{1}} is the note three frets above the minor scale's root. Play each position up and back down again, and this time start and end on a ringed {{1}}.\nWhen you change from minor to major, no finger moves: only the note you start and end on is new."
           },
           {
             "type": "tool",

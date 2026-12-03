@@ -16,11 +16,10 @@ export const position1Arpeggios: CourseArticle = {
     { type: "p", text: "Strum a chord and its notes arrive all at once. Pick the same notes one at a time and you have an arpeggio: the chord, spread out into a line." },
     { type: "p", text: "It's how a chord gets into a melody, a fill or a solo. The notes that always fit over a chord are the chord's own, and next to the open strings they sit under shapes your hand already knows." },
     { type: "p", text: "Tune your guitar first — [tuner](/tuner)." },
-    { type: "care", text: "_Pick lightly, and rest your hands as soon as they ache._" },
 
     { type: "exercise", title: "1. The Em chord, note by note", key: "e", lines: [
-      "The fret diagram below shows the Em arpeggio next to the open strings. It has only three different notes: {{1}}, {{b3}} and {{5}}. The ringed dots are {{1}}.",
-      "Press the Play button over the fret diagram to hear the arpeggio go up and back down.",
+      "The neck diagram below shows the Em arpeggio next to the open strings. It has only three different notes: {{1}}, {{b3}} and {{5}}. The ringed dots are {{1}}.",
+      "Press the Play button over the neck diagram to hear the arpeggio go up and back down.",
       "Now play it yourself. Start on the open low E string and play every dot up to fret 3 on the high e string, and come back down the same way. Play fret 2 with finger 2 and fret 3 with finger 3.",
     ], tool: { type: "arpeggio-neck", chord: "Em", placement: { by: "open" }, highlight: ["1"] }, after: [
       "The labels say what each note does in the chord, counted from the chord's root: {{1}} is E, the root, {{b3}} is G, the 3rd of a minor chord, and {{5}} is B, the 5th. The [What a chord is](/course/2/what-is-a-chord) section stacks a chord from the same three.",
@@ -28,7 +27,7 @@ export const position1Arpeggios: CourseArticle = {
     ] },
 
     { type: "exercise", title: "2. The Am chord, counted from A", key: "a", lines: [
-      "Every chord has an arpeggio of its own. The fret diagram below shows the one for the Am chord: {{1}}, {{b3}} and {{5}} again, on new frets.",
+      "Every chord has an arpeggio of its own. The neck diagram below shows the one for the Am chord: {{1}}, {{b3}} and {{5}} again, on new frets.",
       "Start on the open A string and play every dot up to the open high e string and back.",
     ], tool: { type: "arpeggio-neck", chord: "Am", placement: { by: "open" }, highlight: ["1"] }, after: [
       "The labels count from the chord's own root, so the ringed {{1}} is now A, the root of the Am chord. {{b3}} is C, the 3rd, and {{5}} is E, the 5th.",
@@ -37,7 +36,7 @@ export const position1Arpeggios: CourseArticle = {
 
     { type: "exercise", title: "3. The G chord: a major arpeggio", key: "g", lines: [
       "The G chord is major, so its arpeggio is {{1}}, {{3}} and {{5}}. The {{3}} is a major 3rd: one fret further from the root than the minor 3rd of the Em and Am chords.",
-      "The fret diagram below shows the G arpeggio on the top three strings. Start on the open G string, the lower ringed {{1}}, and play every dot up to fret 3 on the high e string and back.",
+      "The neck diagram below shows the G arpeggio on the top three strings. Start on the open G string, the lower ringed {{1}}, and play every dot up to fret 3 on the high e string and back.",
     ], tool: { type: "arpeggio-neck", chord: "G", placement: { by: "open" }, highlight: ["1"] }, after: [
       "Here {{1}} is G, the root, {{3}} is B, the 3rd, and {{5}} is D, the 5th.",
       "That one fret is all that separates a major chord from a minor one. The [Major or minor?](/course/3/major-or-minor) section trains your ear on it.",

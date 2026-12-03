@@ -1,6 +1,6 @@
 import type { CourseArticle } from "../model";
 
-/** One bar of the play-along: the chord's root, its 3rd, its 5th and its 3rd again, one note a beat, taken from the arpeggio the fret diagrams draw (`box`). */
+/** One bar of the play-along: the chord's root, its 3rd, its 5th and its 3rd again, one note a beat, taken from the arpeggio the neck diagrams draw (`box`). */
 const bar = (chord: string, third: "3" | "b3", box: number) => ({ chord, steps: ["1", third, "5", third], place: { box } });
 
 /**
@@ -17,14 +17,13 @@ export const position2Arpeggios: CourseArticle = {
     { type: "p", text: "Hold a barre chord and you're holding an arpeggio you haven't played yet. Pick the strings one at a time and the chord turns into a line." },
     { type: "p", text: "Frets 2 to 5 hold two of them: the G arpeggio in the shape of the G barre chord, and the Bm arpeggio in the shape of the Bm barre chord." },
     { type: "p", text: "Use one finger per fret: finger 1 plays fret 2, and so on up to finger 4 on fret 5. Tune your guitar first — [tuner](/tuner)." },
-    { type: "care", text: "_If the reach to fret 5 hurts, stop and shake out your hand._" },
 
     { type: "exercise", title: "1. The G arpeggio in the E shape", key: "g", lines: [
       "The chord box below shows the G barre chord from the [Barres in every key](/course/6/barres-every-key) section. It's the open E chord moved up three frets, so players call it the E shape.",
       "Press the chord box below to hear it.",
     ], tool: { type: "chord-shapes", chords: ["G"], frets: ["3 5 5 4 3 3"] }, between: [
-      "The fret diagram below shows the G arpeggio in the same frets: {{1}}, {{3}} and {{5}}. The ringed dots are {{1}}.",
-      "Press the Play button over the fret diagram to hear the arpeggio go up and back down.",
+      "The neck diagram below shows the G arpeggio in the same frets: {{1}}, {{3}} and {{5}}. The ringed dots are {{1}}.",
+      "Press the Play button over the neck diagram to hear the arpeggio go up and back down.",
       "Now play it yourself. Start on the ringed {{1}} on the low E string, play every dot up to the ringed {{1}} on the high e string, and come back down the same way.",
     ], beside: { type: "arpeggio-neck", chord: "G", placement: { by: "root", string: 6 }, highlight: ["1"] }, after: [
       "Six of the seven dots are the barre chord itself. The seventh is the {{3}} at fret 2 of the A string, under finger 1.",
@@ -33,7 +32,7 @@ export const position2Arpeggios: CourseArticle = {
 
     { type: "exercise", title: "2. The Bm arpeggio in the A shape", key: "b", lines: [
       "The Bm barre chord is the open Am chord moved up two frets: the A shape, with its root on the A string. The arpeggio of a minor chord is {{1}}, {{b3}} and {{5}}.",
-      "The fret diagram below shows the Bm arpeggio. Start on the ringed {{1}} at fret 2 of the A string, play every dot up to the high e string, and come back.",
+      "The neck diagram below shows the Bm arpeggio. Start on the ringed {{1}} at fret 2 of the A string, play every dot up to the high e string, and come back.",
       "The second dot is an open string: {{b3}} is the open D string. Pick it open, and press fret 4 on the same string for {{5}}.",
     ], tool: { type: "arpeggio-neck", chord: "Bm", placement: { by: "root", string: 5 }, highlight: ["1"] }, after: [
       "Next, hold the [Bm barre](/course/6/bm-barre) and pick it from the A string up, one string at a time. Those five notes are the five fretted dots.",

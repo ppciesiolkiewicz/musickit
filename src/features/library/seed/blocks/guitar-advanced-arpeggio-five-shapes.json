@@ -29,7 +29,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "The neck below shows every {{1}}, {{3}} and {{5}} of the C major chord, and under it the shapes those notes fall into. Play the shapes one at a time, from the lowest on the neck to the highest: in each, start on its lowest note, play up to its highest and come back down.\nSay the CAGED letter of each shape as you play it."
+            "text": "The neck diagram below shows every {{1}}, {{3}} and {{5}} of the C major chord, and under it the shapes those notes fall into. Play the shapes one at a time, from the lowest on the neck to the highest: in each, start on its lowest note, play up to its highest and come back down.\nSay the CAGED letter of each shape as you play it."
           },
           {
             "type": "tool",
@@ -51,7 +51,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Each neck below shows two neighbouring shapes as one, and the notes both shapes hold have a dashed ring. On the first neck, climb the lower shape, step onto a note with a dashed ring and carry on up the higher shape.\nDo the same on the second neck, then come back down through both.\nIf you stop at a dashed ring, play only the notes around it until the step across feels like one move."
+            "text": "Each neck diagram below shows two neighbouring shapes as one, and the notes both shapes hold have a dashed ring. On the first neck diagram, climb the lower shape, step onto a note with a dashed ring and carry on up the higher shape.\nDo the same on the second neck diagram, then come back down through both.\nIf you stop at a dashed ring, play only the notes around it until the step across feels like one move."
           },
           {
             "type": "tool",
@@ -117,7 +117,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "The neck below shows the D major arpeggio, with no seams marked. Play it from the lowest shape to the highest and back, and cross where two shapes share a note.\nOn D the shapes follow each other in the same order up the neck as on C, and each seam is in the same place inside its two shapes."
+            "text": "The neck diagram below shows the D major arpeggio, with no seams marked. Play it from the lowest shape to the highest and back, and cross where two shapes share a note.\nOn D the shapes follow each other in the same order up the neck as on C, and each seam is in the same place inside its two shapes."
           },
           {
             "type": "tool",

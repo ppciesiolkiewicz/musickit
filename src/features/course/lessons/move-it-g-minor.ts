@@ -18,12 +18,11 @@ export const moveItGMinor: CourseArticle = {
       "Tune your guitar first — [tuner](/tuner).",
       "Every note is fretted from here on, which is harder work than letting open strings ring. Take it slowly.",
     ] },
-    { type: "care", text: "_Shake out your fretting hand between tries, and stop if it hurts._" },
 
     { type: "exercise", title: "1. Five notes, three frets up", lines: [
-      "The fret diagram below shows the E minor pentatonic scale next to the open strings, as the [E minor pentatonic](/course/5/pentatonic) section plays it. Play it from the open low E string up to the high e string and back, two notes on each string.",
+      "The neck diagram below shows the E minor pentatonic scale next to the open strings, as the [E minor pentatonic](/course/5/pentatonic) section plays it. Play it from the open low E string up to the high e string and back, two notes on each string.",
     ], tool: { type: "scale-neck", scale: "minor-pentatonic", key: "e", placement: { by: "open" }, highlight: ["1"] }, between: [
-      "Now the same shape three frets higher: the fret diagram below shows the G minor pentatonic scale, from fret 3 to fret 6.",
+      "Now the same shape three frets higher: the neck diagram below shows the G minor pentatonic scale, from fret 3 to fret 6.",
       "Finger 1 plays every note on fret 3, where the open strings were. Play fret 5 with finger 3 and fret 6 with finger 4.",
       "Start on fret 3 of the low E string and play both notes on each string up to the high e string and back.",
     ], beside: gMinorPentatonic(["1"]), after: [
@@ -34,7 +33,7 @@ export const moveItGMinor: CourseArticle = {
     ] },
 
     { type: "exercise", title: "2. The whole G minor scale", lines: [
-      "The pentatonic scale is five notes of a seven-note scale. The fret diagram below shows all seven notes of the G minor scale, with the two extra ones ringed: {{2}} and {{b6}}.",
+      "The pentatonic scale is five notes of a seven-note scale. The neck diagram below shows all seven notes of the G minor scale, with the two extra ones ringed: {{2}} and {{b6}}.",
       "Play it from fret 3 on the low E string up to the high e string and back.",
     ], tool: { type: "scale-neck", scale: "natural-minor-aeolian", key: "g", placement: { by: "root", string: 6 }, highlight: ["2", "b6"] }, after: [
       "It's the E minor scale from the open strings, three frets up, with one dot on a different string: the {{2}} on fret 2 of the G string.",
@@ -45,7 +44,7 @@ export const moveItGMinor: CourseArticle = {
       "Press the Play button below to start the backing track: two bars of the Gm chord and two bars of the Cm chord, round and round, with the chord box playing lit.",
       "They're the Em and Am chords of the [soloing section](/course/5/soloing), three frets up.",
     ], tool: { type: "backing-track", key: "g", chords: ["Gm", "Gm", "Cm", "Cm"], style: "ballad", bpm: 60 }, between: [
-      "The fret diagram below is the G minor pentatonic scale again, with {{1}} and {{4}} ringed: G, the root of the Gm chord, and C, the root of the Cm chord.",
+      "The neck diagram below is the G minor pentatonic scale again, with {{1}} and {{4}} ringed: G, the root of the Gm chord, and C, the root of the Cm chord.",
       "Make up short phrases from the dots. End one on the ringed {{1}} while the Gm chord box is lit, and the next on the ringed {{4}} once the Cm chord box lights up.",
     ], beside: gMinorPentatonic(["1", "4"]), after: [
       "If you lose your place, stop on a ringed note and wait for the next chord.",

@@ -17,7 +17,6 @@ export const barreSongs: CourseArticle = {
     { type: "p", text: "A barre chord on its own is one problem. A barre chord in a song is a different one: it has to arrive on time, straight after an easy open chord." },
     { type: "p", text: "So this section is about the changes. Two well-known songs set the work. Let It Be by The Beatles needs the F barre, and Creep by Radiohead needs two barres its key doesn't have: the B and Cm chords." },
     { type: "p", text: "A song is long, and a barre held all the way through one is hard work. It's fine to let a barre go for a beat to keep time." },
-    { type: "care", text: "_Stop and shake out your hand when it aches._" },
     { type: "guide", slug: "barre-chord-alternatives", text: "When your hand has had enough, play an easier chord in the barre's place and keep the song going." },
 
     { type: "exercise", title: "1. Into the F chord and out", lines: [

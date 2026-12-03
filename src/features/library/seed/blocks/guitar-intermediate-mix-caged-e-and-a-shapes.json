@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Each row below is the chord of {{=key}} in one shape: the E shape, with its root on the low E string, then the A shape, with its root on the A string. Press Play on the CAGED / Chord panel of each row to hear it. Then play one shape and the other, and say which string holds the root each time.\nPractice until you find the root of either shape without looking.\n{{?key}}In another key both shapes slide along the neck, and the root stays on the low E string in the E shape and on the A string in the A shape."
+            "text": "The two neck diagrams below show the chord of {{=key}} in two shapes: the A shape, with its root on the A string, and the E shape, with its root on the low E string. Press the Play button on each neck diagram to hear the chord. Then play one shape and the other, and say which string holds the root each time.\nPractice until you find the root of either shape without looking.\n{{?key}}In another key both shapes slide along the neck, and the root stays on the low E string in the E shape and on the A string in the A shape."
           },
           {
             "type": "tool",
@@ -41,6 +41,9 @@
               "shapes": [
                 "E",
                 "A"
+              ],
+              "panels": [
+                "chord"
               ]
             }
           }
