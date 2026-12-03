@@ -1,4 +1,4 @@
-import { test as base, type TestInfo } from "@playwright/test";
+import { test as base, type Page, type TestInfo } from "@playwright/test";
 
 export { expect } from "@playwright/test";
 
@@ -72,4 +72,12 @@ export async function step<T>(title: string, body: () => Promise<T>, note?: stri
     if (VIDEO) await new Promise((r) => setTimeout(r, 1200));
     return result;
   });
+}
+
+/**
+ * Waits until the page has stopped loading, so its buttons work. The test server is `next dev`: on a cold or busy
+ * server a page draws its HTML well before React takes it over (hydrates), and a press in between does nothing.
+ */
+export async function settled(page: Page) {
+  await page.waitForLoadState("networkidle", { timeout: 45_000 });
 }

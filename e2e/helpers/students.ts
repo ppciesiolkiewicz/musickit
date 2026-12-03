@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { expect, type Page } from "@playwright/test";
 import { asNewPlayer } from "./auth";
+import { settled } from "./test";
 import { db } from "./stripe";
 
 // What the teacher and student specs share: a teacher account, a student added through the route the form calls, and
@@ -45,6 +46,7 @@ export async function setClaimToken(email: string): Promise<string> {
 export async function claimAs(page: Page, name: string, token: string) {
   await page.context().clearCookies();
   await page.goto(`/claim?token=${token}`);
+  await settled(page);
   await page.getByRole("button", { name: `Log in as ${name}` }).click({ timeout: 30_000 });
   await expect(page).toHaveURL(/\/account\/setup/, { timeout: 30_000 });
 }

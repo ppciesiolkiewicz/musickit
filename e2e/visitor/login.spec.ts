@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { about, expect, step, test } from "../helpers/test";
+import { about, expect, settled, step, test } from "../helpers/test";
 import { asNewPlayer, newEmail } from "../helpers/auth";
 import { db } from "../helpers/stripe";
 
@@ -11,6 +11,7 @@ test.use({ launchOptions: { slowMo: 150 } });
 
 /** Fills the email on /login and sends it; answers the code the development notice shows. */
 async function askForCode(page: Page, email: string): Promise<string> {
+  await settled(page);
   await page.getByLabel("Email").fill(email);
   await page.getByRole("button", { name: "Email me a log-in link" }).click();
   await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible({ timeout: 30_000 });
@@ -110,6 +111,7 @@ test.describe("Happy path", () => {
         await asNewPlayer(page, undefined, "logout");
         await page.goto("/account");
         await expect(page.getByRole("button", { name: "Log out" })).toBeVisible({ timeout: 30_000 });
+        await settled(page);
       });
 
       await step("Press Log out", async () => {

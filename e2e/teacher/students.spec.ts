@@ -1,5 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
-import { about, expect, step, test } from "../helpers/test";
+import { about, expect, settled, step, test } from "../helpers/test";
 import { newEmail } from "../helpers/auth";
 import { addByApi, asTeacher, claimAs, setClaimToken } from "../helpers/students";
 
@@ -39,6 +39,7 @@ test.describe("Happy path", () => {
         await asTeacher(page, "teacher-add");
         await page.goto("/students");
         await expect(page.getByRole("button", { name: "Add a student" })).toBeVisible({ timeout: 30_000 });
+        await settled(page);
       });
 
       const modal = addModal(page);
@@ -150,7 +151,9 @@ test.describe("Edge cases", () => {
       await step("A teacher opens Add a student", async () => {
         await asTeacher(page, "teacher-check");
         await page.goto("/students");
-        await page.getByRole("button", { name: "Add a student" }).click({ timeout: 30_000 });
+        await expect(page.getByRole("button", { name: "Add a student" })).toBeVisible({ timeout: 30_000 });
+        await settled(page);
+        await page.getByRole("button", { name: "Add a student" }).click();
       });
 
       const modal = addModal(page);

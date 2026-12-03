@@ -1,4 +1,4 @@
-import { about, expect, step, test } from "../helpers/test";
+import { about, expect, settled, step, test } from "../helpers/test";
 import { newEmail } from "../helpers/auth";
 import { addByApi, asTeacher, claimAs, setClaimToken, today } from "../helpers/students";
 
@@ -33,6 +33,7 @@ test.describe("Happy path", () => {
           await page.context().clearCookies();
           await page.goto(`/claim?token=${token}`);
           await expect(page.getByText("This is Ana's attunr account. Your teacher made it for you.")).toBeVisible({ timeout: 30_000 });
+          await settled(page);
         },
         "The page only reads whose account it is; nothing is used up until she presses the button.",
       );
