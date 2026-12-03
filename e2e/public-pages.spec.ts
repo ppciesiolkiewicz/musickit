@@ -1,11 +1,22 @@
 import type { Page } from "@playwright/test";
-import { expect, step, test, VIDEO } from "./helpers/test";
+import { about, expect, step, test, VIDEO } from "./helpers/test";
 
 // Public pages load, draw a heading, log no errors and don't scroll sideways (E2E5).
-const PAGES = ["/", "/schools", "/faq", "/terms", "/privacy", "/demo", "/login"];
+const PAGES: Record<string, string> = {
+  "/": "the home page for solo musicians",
+  "/schools": "the page for music schools and teachers",
+  "/faq": "the questions and answers",
+  "/terms": "the terms of use",
+  "/privacy": "the privacy policy",
+  "/demo": "the demos a visitor can try without an account",
+  "/login": "Log in, where every account starts",
+};
 
-for (const path of PAGES) {
-  test(`${path} loads cleanly`, async ({ page }) => {
+for (const [path, what] of Object.entries(PAGES)) {
+  const aboutText =
+    `A visitor with no account opens ${path}, ${what}. It must answer, draw its heading, ` +
+    "fit the screen with no sideways scroll, and log no errors in the console.";
+  test(`${path} loads cleanly`, about(aboutText), async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
     page.on("console", (m) => {

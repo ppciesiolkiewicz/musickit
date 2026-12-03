@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, step, test } from "./helpers/test";
+import { about, expect, step, test } from "./helpers/test";
 import { account, asNewPlayer } from "./helpers/auth";
 import { db } from "./helpers/stripe";
 
@@ -69,7 +69,12 @@ async function addTeacherWeekAndOldReview(userId: string, suffix: string) {
 /** The row of the users list for `email`: the <tbody> holding the name row and its fold. */
 const userRow = (page: Page, email: string) => page.locator("tbody").filter({ has: page.getByRole("cell", { name: email, exact: true }) });
 
-test("the users list counts an account's comments and its name opens the account's page", async ({ page }) => {
+test(
+  "the users list counts an account's comments and its name opens the account's page",
+  about(
+    "An admin looks for one player in the users list. The player's row counts what they wrote (the questionnaire's notes and their notes on a week); opening the row links to their own page, and that page leads back to the list.",
+  ),
+  async ({ page }) => {
   const { email, account: a } = await step("A player answers the questionnaire and writes notes on their week", async () => {
     const player = await asNewPlayer(page, undefined, "admin-list");
     await savePlanDoc(page, playerDoc("list"));
@@ -105,7 +110,12 @@ test("the users list counts an account's comments and its name opens the account
   });
 });
 
-test("an account's page shows every comment, the questionnaires and every plan with its ratings", async ({ page }) => {
+test(
+  "an account's page shows every comment, the questionnaires and every plan with its ratings",
+  about(
+    "An admin opens one player's page to see how they are doing: every comment they and their teacher wrote, each questionnaire they answered, and every plan with the stars they gave its exercises.",
+  ),
+  async ({ page }) => {
   const { account: a } = await step("A player with two weeks, ratings, a teacher's week and an old review", async () => {
     const player = await asNewPlayer(page, undefined, "admin-page");
     await savePlanDoc(page, playerDoc("page"));
@@ -166,7 +176,12 @@ test("an account's page shows every comment, the questionnaires and every plan w
   });
 });
 
-test("the player never sees the teacher's comment, and their next save keeps it but drops the old review", async ({ page }) => {
+test(
+  "the player never sees the teacher's comment, and their next save keeps it but drops the old review",
+  about(
+    "A teacher wrote a private comment on a player's week. The player's own copy of their plan comes without it, and when the player saves, the comment is still kept for the admin page; an old review the app no longer uses is dropped.",
+  ),
+  async ({ page }) => {
   const { email, account: a } = await step("A player with a teacher's week (with a comment) and an old review", async () => {
     const player = await asNewPlayer(page, undefined, "admin-save");
     await savePlanDoc(page, playerDoc("save"));
@@ -207,7 +222,12 @@ test("the player never sees the teacher's comment, and their next save keeps it 
   });
 });
 
-test("a new account's page says there is nothing yet, and the list shows no count", async ({ page }) => {
+test(
+  "a new account's page says there is nothing yet, and the list shows no count",
+  about(
+    "A player who has just signed up has answered nothing yet. Their admin page says so in each part instead of showing empty boxes, and their row in the users list has no count.",
+  ),
+  async ({ page }) => {
   const { email, a } = await step("A new player who has answered nothing", async () => {
     const { email } = await asNewPlayer(page, undefined, "admin-empty");
     return { email, a: await account(page) };
@@ -230,7 +250,12 @@ test("a new account's page says there is nothing yet, and the list shows no coun
 });
 
 // The page streams behind the admin layout, so `notFound()` answers 200 with the not-found page, not a 404 status.
-test("an id with no account shows Page not found", async ({ page }) => {
+test(
+  "an id with no account shows Page not found",
+  about(
+    "An admin opens an account page by an id no account has, from an old link say. The page says Page not found rather than breaking.",
+  ),
+  async ({ page }) => {
   await step("An account page for an id nobody has shows Page not found", async () => {
     await page.goto("/admin/admin/users/00000000-0000-4000-8000-000000000000");
     await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible({ timeout: 30_000 });

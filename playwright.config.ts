@@ -23,6 +23,8 @@ if (!/@(127\.0\.0\.1|localhost):/.test(DATABASE_URL)) throw new Error("e2e needs
 const STRIPE = process.env.E2E_STRIPE === "1";
 // `npm run e2e:video`: every test recorded at full size with its clicks shown, and the videos
 // gathered into a player at e2e/recordings/index.html that captions each step (e2e/helpers/recordings-reporter.ts).
+// The HTML report's index page (npx playwright show-report) gets a ▶ Video button on each recorded row too, which
+// plays it in place with the test's about and its steps. A test says what it is about with `about("…")` (helpers/test.ts).
 const VIDEO = process.env.E2E_VIDEO === "1";
 const video = (size: { width: number; height: number }) =>
   VIDEO

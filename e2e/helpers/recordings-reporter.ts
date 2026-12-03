@@ -1,10 +1,13 @@
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
-import type { Reporter, TestCase, TestResult, TestStep } from "@playwright/test/reporter";
+import type { FullConfig, Reporter, TestCase, TestResult, TestStep } from "@playwright/test/reporter";
 
 // With E2E_VIDEO=1 (npm run e2e:video) this copies each test's video to e2e/recordings/<spec>/ and writes
 // e2e/recordings/index.html: a player with every recording, its steps listed beside it, a click on a step jumping
 // to it. The folder is git-ignored. Recordings of specs a run leaves out stay listed, from manifest.json.
+// Each test's `about` and each step's note (e2e/helpers/test.ts) are shown with it. The player and its videos are also
+// copied into the HTML report's folder, and the report's index page gets a ▶ on each recorded test's row that plays
+// its video right there, with its about and steps (e2e/helpers/report-inline.js), no navigating away.
 // Nothing is written until the last test has run: a file appearing in the repo while `next dev` serves the tests
 // makes it rebuild and reload every open page, which fails the tests that had one open.
 
@@ -12,6 +15,8 @@ const DIR = "e2e/recordings";
 
 interface Recording {
   key: string;
+  /** Playwright's test id, which the HTML report's rows link by (#?testId=…) */
+  testId?: string;
   spec: string;
   title: string;
   project: string;
@@ -19,7 +24,9 @@ interface Recording {
   seconds: number;
   video: string;
   error?: string;
-  steps: { title: string; at: number; depth: number }[];
+  /** what the test is about, from its `about` details */
+  about?: string;
+  steps: { title: string; at: number; depth: number; note?: string }[];
 }
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 70) || "home";
@@ -31,6 +38,17 @@ function stepsOf(steps: TestStep[], from: number, depth = 0): Recording["steps"]
       { title: s.title, at: Math.max(0, (s.startTime.getTime() - from) / 1000), depth },
       ...stepsOf(s.steps, from, depth + 1),
     ]);
+}
+
+/** The notes `step(title, body, note)` left as annotations, put on their steps by title. */
+function withNotes(steps: Recording["steps"], annotations: { type: string; description?: string }[]): Recording["steps"] {
+  const notes = new Map<string, string>();
+  for (const a of annotations) {
+    if (a.type !== "step-note" || !a.description) continue;
+    const { title, note } = JSON.parse(a.description) as { title: string; note: string };
+    notes.set(title, note);
+  }
+  return steps.map((s) => (notes.has(s.title) ? { ...s, note: notes.get(s.title) } : s));
 }
 
 export default class RecordingsReporter implements Reporter {
@@ -54,6 +72,7 @@ export default class RecordingsReporter implements Reporter {
     const start = Number(test.annotations.find((a) => a.type === "video-start")?.description ?? result.startTime.getTime());
     this.recordings.set(`${spec}/${test.title}/${project}`, {
       key: `${spec}/${test.title}/${project}`,
+      testId: test.id,
       spec,
       title: test.title,
       project,
@@ -61,8 +80,16 @@ export default class RecordingsReporter implements Reporter {
       seconds: result.duration / 1000,
       video: file,
       error: result.error?.message?.replace(/\u001b\[[0-9;]*m/g, "").split("\n")[0],
-      steps: stepsOf(result.steps, start),
+      about: test.annotations.find((a) => a.type === "about")?.description,
+      steps: withNotes(stepsOf(result.steps, start), result.annotations),
     });
+  }
+
+  private outputFolder = "playwright-report";
+
+  onConfigure(config: FullConfig) {
+    const html = config.reporter.find(([name]) => name === "html")?.[1] as { outputFolder?: string } | undefined;
+    if (html?.outputFolder) this.outputFolder = html.outputFolder;
   }
 
   onEnd() {
@@ -75,6 +102,23 @@ export default class RecordingsReporter implements Reporter {
     writeFileSync(join(DIR, "manifest.json"), JSON.stringify(all, null, 2));
     writeFileSync(join(DIR, "index.html"), page(all));
     console.log(`\nRecordings: ${join(process.cwd(), DIR, "index.html")}`);
+  }
+
+  // After every reporter's onEnd, so the HTML report has written (and first emptied) its folder.
+  async onExit() {
+    if (!this.recordings.size || !existsSync(this.outputFolder)) return;
+    const to = join(this.outputFolder, "recordings");
+    cpSync(DIR, to, { recursive: true });
+    // this run's tests, by the ids the report links them with
+    const byId = Object.fromEntries([...this.recordings.values()].filter((r) => r.testId).map((r) => [r.testId, r]));
+    const script = readFileSync("e2e/helpers/report-inline.js", "utf8");
+    writeFileSync(join(to, "inline.js"), `window.__recordings = ${JSON.stringify(byId).replace(/</g, "\\u003c")};\n${script}`);
+    const index = join(this.outputFolder, "index.html");
+    if (existsSync(index)) {
+      const html = readFileSync(index, "utf8");
+      if (!html.includes("recordings/inline.js")) writeFileSync(index, html.replace(/<\/body>|$/, (end) => `<script src="recordings/inline.js"></script>${end}`));
+    }
+    console.log(`Videos play on the report's index page: npx playwright show-report ${this.outputFolder}`);
   }
 
   printsToStdio() {
@@ -101,6 +145,9 @@ const page = (all: Recording[]) => `<!doctype html>
   header { grid-column:1 / -1; }
   header h1 { font-size:20px; margin:0 0 4px; font-weight:600; }
   header p { margin:0; color:var(--dim); }
+  header p.about { color:var(--text); margin-top:8px; max-width:75ch; font-size:15px; }
+  .caption .note { display:block; color:var(--dim); font-size:14px; margin-top:4px; }
+  ol .note { display:block; color:var(--dim); font-size:12px; margin-top:2px; }
   .error { color:var(--bad); margin-top:6px; font-family:ui-monospace, monospace; font-size:12px; }
   .stage { background:#000; border-radius:8px 8px 0 0; display:flex; justify-content:center; }
   .caption { background:var(--panel); border:1px solid var(--line); border-top:0; border-radius:0 0 8px 8px; padding:10px 14px; min-height:44px; font-size:16px; }
@@ -121,7 +168,7 @@ const page = (all: Recording[]) => `<!doctype html>
 <body>
 <nav id="list"></nav>
 <main>
-  <header><h1 id="title"></h1><p id="meta"></p><div class="error" id="error"></div></header>
+  <header><h1 id="title"></h1><p id="meta"></p><p class="about" id="about"></p><div class="error" id="error"></div></header>
   <div>
     <div class="stage"><video id="video" controls autoplay muted></video></div>
     <div class="caption" id="caption" aria-live="polite"></div>
@@ -158,14 +205,16 @@ function open(i) {
   current = i; const r = all[i];
   $("title").textContent = r.title;
   $("meta").textContent = r.spec + " · " + r.project + " · " + (bad(r) ? "failed" : r.status) + " · " + r.seconds.toFixed(1) + " s";
+  $("about").textContent = r.about || "";
   $("error").textContent = r.error || "";
   video.src = r.video; video.playbackRate = rate;
   const ol = $("steps"); ol.innerHTML = "<h3>Steps</h3>";
   if (!r.steps.length) ol.innerHTML += '<li class="empty">This test has no named steps.</li>';
   r.steps.forEach((s) => {
     const li = document.createElement("li"), b = document.createElement("button");
-    b.innerHTML = "<time></time><span></span>";
-    b.children[0].textContent = mmss(s.at); b.children[1].textContent = s.title;
+    b.innerHTML = "<time></time><span><span></span><span class=\"note\"></span></span>";
+    b.children[0].textContent = mmss(s.at); b.children[1].children[0].textContent = s.title;
+    b.children[1].children[1].textContent = s.note || "";
     b.style.paddingLeft = 10 + s.depth * 16 + "px";
     b.onclick = () => { video.currentTime = s.at; video.play(); };
     li.append(b); ol.append(li);
@@ -189,10 +238,11 @@ document.querySelectorAll("[data-rate]").forEach((b) => b.onclick = () => {
 });
 function caption(now) {
   const steps = all[current].steps, c = $("caption");
-  if (now < 0) { c.textContent = steps.length ? "Setting up…" : ""; return; }
-  c.innerHTML = "<small></small><span></span>";
+  if (now < 0) { c.textContent = all[current].about || (steps.length ? "Setting up…" : ""); return; }
+  c.innerHTML = "<small></small><span></span><span class=\"note\"></span>";
   c.children[0].textContent = "Step " + (now + 1) + " of " + steps.length;
   c.children[1].textContent = steps[now].title;
+  c.children[2].textContent = steps[now].note || "";
 }
 const fromHash = () => Math.max(0, Math.min(Number(location.hash.slice(1)) || 0, all.length - 1));
 window.onhashchange = () => { if (fromHash() !== current) open(fromHash()); };
