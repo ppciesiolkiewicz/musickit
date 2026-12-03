@@ -2,6 +2,7 @@ import { NO_ACCOUNTS, json, readJson } from "@/features/account/server/http";
 import { retargetContentVideo } from "@/features/contentVideos/server/access";
 import { contentVideos } from "@/features/contentVideos/server/http";
 import { permissionCheck } from "@/features/devtools/server/access";
+import { CONTENT_EDIT } from "@/features/devtools/gate";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -15,7 +16,7 @@ type Ctx = { params: Promise<{ id: string }> };
  */
 export async function PUT(req: Request, { params }: Ctx) {
   const { id } = await params;
-  const gate = await permissionCheck(req, "content");
+  const gate = await permissionCheck(req, CONTENT_EDIT);
   if (!gate.ok) return gate.response;
   const store = contentVideos();
   if (!store) return json({ error: NO_ACCOUNTS }, 503);

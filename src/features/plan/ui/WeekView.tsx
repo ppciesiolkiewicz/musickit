@@ -1,6 +1,7 @@
 "use client";
 
-import { useLevelAtLeast } from "@/features/guide/Tier";
+import { useAccount } from "@/features/account/useAccount";
+import { contentEditUi } from "@/features/devtools/gate";
 import { dayPages, pageOf, sectionStarts } from "../model/sections";
 import { shownTitle } from "../model/moves";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
@@ -113,7 +114,7 @@ export const VIDEOS_FAILED = "The exercise videos could not be loaded. The exerc
  * floating timer that counts down the whole day (`DayTimer`), and the day's content videos (`useDayVideos`: a Watch video
  * button above each tool with one, each video at its first place in the day only; a failed lookup says so, with Try again), its used time saved apart from the plan (`times`, `onTime`). The
  * card in view (the one across the middle of the screen, or the last one once the page is scrolled to the end) is the exercise
- * the timer names and counts time for, and it is lifted a little. With `onEdit` the day has Edit (`DayEditor`). Without `onRate`
+ * the timer names and counts time for, and it is lifted a little. With `onEdit` the day has Edit (dev) (`DayEditor`), for development and the content or admin permission (`contentEditUi`). Without `onRate`
  * the cards have no stars (a past day, read-only). The week's strip and today's plan (`DayPlan`) both draw a day with it.
  */
 export function DayPanel({ plan, day, heading, timerLabel, autoStart, onRate, ratedBy, times = [], onTime, onEdit, editLocked = false, onEditing, readOnly = false }: {
@@ -207,8 +208,9 @@ export function DayPanel({ plan, day, heading, timerLabel, autoStart, onRate, ra
     return JSON.stringify(kept[i]) === JSON.stringify(asks) && was.ids === ids ? was : { ids, asks: { ...kept, [i]: asks } };
   }), [ids]);
   const videos = useDayVideos(d.exercises, drawn);
-  // changing the day's exercises is for a player who knows the tools: the Advanced view
-  const canEdit = useLevelAtLeast("advanced");
+  // changing the day's exercises is content work: development, or the content or admin permission (marked "(dev)")
+  const { account, loaded } = useAccount();
+  const canEdit = contentEditUi(account, loaded);
   return (
     <>
       <div data-tour={readOnly ? undefined : "plan-day"} className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -224,6 +226,7 @@ export function DayPanel({ plan, day, heading, timerLabel, autoStart, onRate, ra
           }} className="ml-auto inline-flex items-center gap-1.5 rounded-md border border-slate-700 px-2.5 py-1 text-xs text-slate-200 hover:border-slate-500 disabled:opacity-40">
             <Icon name="pencil" size={12} />
             Edit
+            <span className="text-[10px] uppercase tracking-wider text-amber-300/80">(dev)</span>
           </button>
         )}
       </div>

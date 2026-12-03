@@ -157,6 +157,6 @@ An exercise opened on `/admin/content/library` (its row, `LibraryItem` → `Exam
 | `[id]/file` GET | anyone | The file with Range, no session, no cookies, cached `public, max-age=3600` (a deleted video may play from a cache for up to an hour). A bad or unknown id, or a site with no database or store, is a 404. |
 | `lookup` POST | anyone | `{ blocks: [{ key, blockId?, cells: [{ cell, tool, step }] }] }` (at most 60 blocks) answers `{ blocks: { [key]: [{ cell, id, from, repeat }] }, videos: { [id]: PlayInfo } }`, never cached. No database: empty. 400 for a bad body; 502 (logged) when the repo throws. |
 
-Signed out with the `content` permission (development opens it to everyone), a save answers 401 "Log in to save a video.": `recorded_by` needs an account. A request that isn't a GET and doesn't come from this site is treated as signed out (`permissionCheck`), so in production it is a 404.
+Signed out with the `content` or `admin` permission (development opens it to everyone), a save answers 401 "Log in to save a video.": `recorded_by` needs an account. A request that isn't a GET and doesn't come from this site is treated as signed out (`permissionCheck`), so in production it is a 404.
 
 Still to check against the real store (no Blob token locally): an upload to `content/videos/tool:<key>/…` (the colon in the path), a ranged `get` answering 206, and the whole Save for players path on screen.

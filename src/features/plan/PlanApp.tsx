@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Icon from "@/components/Icon";
-import { Button, Modal } from "@/components/ui";
+import { Button, Modal, SettingsRow } from "@/components/ui";
 import { DEFAULT_ANSWERS, levelOf } from "./intake/answers";
 import { randomId } from "./model/exerciseIds";
 import { recordAnswers } from "./model/answersHistory";
@@ -12,7 +12,7 @@ import { storedPlans } from "./model/schedule";
 import type { PlanAnswers, StoredPlan } from "./model/types";
 import ReminderControl from "@/features/reminders/ui/ReminderControl";
 import { useAllPlanTimes, usePlan, usePlanStore, usePlanTimes } from "./store/usePlan";
-import { BIG, PlanLabels, PlanSettings, SharePlan, rateHandler } from "./ui/planPieces";
+import { BIG, PlanSettings, SharePlan, rateHandler } from "./ui/planPieces";
 import GivenPlans from "./ui/GivenPlans";
 import { outcome } from "./model/outcome";
 import { mergeTimes } from "./model/trackerView";
@@ -134,7 +134,7 @@ export default function PlanApp() {
 
   if (taught) {
     // the teacher's week, live as on its own page (keyed by id: a newer week starts on its own day); the reminder reads it too
-    const controls = <PlanSettings><ReminderControl /><ViewSwitch /></PlanSettings>;
+    const controls = <PlanSettings><SettingsRow label="Reminder"><ReminderControl /></SettingsRow><ViewSwitch look="row" /></PlanSettings>;
     return (
       <>
         <TaughtPlanView view={taughtView(state, today)} week={(p) => <LiveGivenPlan key={p.id} id={p.id} date={today} controls={() => controls} />} streak={streak} given={state.given} />
@@ -202,7 +202,7 @@ export default function PlanApp() {
   const controls = (<>
     <SharePlan planId={plan.id} />
     {changeAnswers}
-    <PlanSettings><ReminderControl /><ViewSwitch /></PlanSettings>
+    <PlanSettings><SettingsRow label="Reminder"><ReminderControl /></SettingsRow><ViewSwitch look="row" /></PlanSettings>
   </>);
   return (
     <FixedLabelRoot value="scale">
@@ -212,7 +212,7 @@ export default function PlanApp() {
           plan={plan}
           streak={streak}
           controls={controls}
-          notice={<>{answersSaved && <AnswersSaved onClose={() => setAnswersSaved(false)} />}{progress.loaded && <ViewOffer daysDone={daysDone} />}<PlanLabels /></>}
+          notice={<>{answersSaved && <AnswersSaved onClose={() => setAnswersSaved(false)} />}{progress.loaded && <ViewOffer daysDone={daysDone} />}</>}
           onAnother={day.another}
           asking={day.asking}
           none={day.none}

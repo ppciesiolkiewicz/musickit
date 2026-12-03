@@ -59,7 +59,7 @@ export default function ReminderControl() {
     // the error floats below the switch, so the header row keeps one height
     <div className="relative">
       {/* one line down to a 320 px phone: the label never wraps, and under 340 px the icon gives its room to it */}
-      <div className={`flex h-10 items-center gap-2 whitespace-nowrap rounded-lg border px-2.5 transition-colors sm:gap-2.5 sm:px-3 [&_[role=checkbox]]:text-sm ${tone}`}>
+      <div className={`flex h-8 items-center gap-2 whitespace-nowrap rounded-lg border px-2.5 transition-colors sm:gap-2.5 sm:px-3 [&_[role=checkbox]]:text-sm ${tone}`}>
         <Icon name={r.enabled ? "bell" : "bell-off"} size={16} className={`max-[339px]:hidden ${r.enabled ? "text-amber-300" : "text-slate-500"}`} />
         <Checkbox checked={r.enabled} onChange={(on) => void save({ ...r, enabled: on, zone: zoneHere() })} title="An email once a day at this time, while today's plan isn't done.">
           Email me at
@@ -67,7 +67,7 @@ export default function ReminderControl() {
         <select
           value={r.time}
           onChange={(e) => void save({ ...r, time: e.target.value, zone: zoneHere() })}
-          className="rounded-md border border-slate-700 bg-slate-950/60 px-1.5 py-1 text-sm text-slate-100"
+          className="rounded-md border border-slate-700 bg-slate-950/60 px-1.5 py-0.5 text-sm text-slate-100"
           aria-label="Reminder email time"
         >
           {QUARTER_TIMES.map((t) => <option key={t} value={t}>{t}</option>)}

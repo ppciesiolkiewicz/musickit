@@ -23,6 +23,17 @@ export const devUi = (env: Env = { NODE_ENV: process.env.NODE_ENV, NEXT_PUBLIC_D
 export const notesUi = (account: Account | null, loaded: boolean, env: Env = { NODE_ENV: process.env.NODE_ENV, NEXT_PUBLIC_DEV_UI: process.env.NEXT_PUBLIC_DEV_UI }): boolean =>
   devUi(env) || (!devOnly(env) && loaded && NOTES_PERMISSIONS.some((p) => hasPermission(account, p)));
 
+/** Who may change exercise content (a block's riff, content videos, a plan day's exercises): content or admin. */
+export const CONTENT_EDIT = ["content", "admin"] as const satisfies readonly Permission[];
+
+/**
+ * Controls that change exercise content on a player's page (a plan day's Edit): in development, and in production for a
+ * signed-in account with `content` or `admin` (`CONTENT_EDIT`, the ones the content routes let in). Until the session is
+ * `loaded`, nobody.
+ */
+export const contentEditUi = (account: Account | null, loaded: boolean, env: Env = { NODE_ENV: process.env.NODE_ENV }): boolean =>
+  devOnly(env) || (loaded && CONTENT_EDIT.some((p) => hasPermission(account, p)));
+
 /** First line of every /api/dev handler: a 404 in production, else null. */
 export function devGate(env: Env = process.env): Response | null {
   return devOnly(env) ? null : new Response("Not found", { status: 404 });

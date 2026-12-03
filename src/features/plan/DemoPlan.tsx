@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { VoicePicker } from "@/features/exercises/basics/voiceChoice";
 import ViewSwitch from "@/features/guide/ViewSwitch";
+import { PlanSettings } from "./ui/planPieces";
 import { LiveGivenPlan } from "./GivenPlan";
 import { localDate } from "./model/schedule";
 import { EMPTY_STATE, type PlanConfig, type PlanState } from "./model/types";
@@ -28,7 +29,7 @@ export default function DemoPlan({ config }: { config: PlanConfig }) {
     <VoicePicker data={config}>
       <PlanStoreProvider store={store}>
         <ProgressStoreProvider store={progress}>
-          <LiveGivenPlan id={DEMO_ID} date={today} controls={() => <ViewSwitch />} />
+          <LiveGivenPlan id={DEMO_ID} date={today} controls={() => <PlanSettings><ViewSwitch look="row" /></PlanSettings>} />
         </ProgressStoreProvider>
       </PlanStoreProvider>
     </VoicePicker>

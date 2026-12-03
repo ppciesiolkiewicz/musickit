@@ -22,10 +22,10 @@ const oneDay = sanitiseState({
 }).given[0];
 
 const draw = (p: typeof plan | undefined, date: string) =>
-  renderToStaticMarkup(<GivenPlanView plan={p} date={date} day={null} onDay={() => {}} onRate={() => {}} times={[]} onTime={() => {}} onEdit={() => {}} controls={null} labels={null} />);
+  renderToStaticMarkup(<GivenPlanView plan={p} date={date} day={null} onDay={() => {}} onRate={() => {}} times={[]} onTime={() => {}} onEdit={() => {}} controls={null} />);
 
 const view = (id: string, date: string) =>
-  renderToStaticMarkup(<GivenPlanView plan={state.given.find((p) => p.id === id)} date={date} day={null} onDay={() => {}} onRate={() => {}} times={[]} onTime={() => {}} onEdit={() => {}} controls={null} labels={null} />);
+  renderToStaticMarkup(<GivenPlanView plan={state.given.find((p) => p.id === id)} date={date} day={null} onDay={() => {}} onRate={() => {}} times={[]} onTime={() => {}} onEdit={() => {}} controls={null} />);
 
 test("a given plan's page draws its week: the seven days, today marked, the day's exercises", () => {
   assert.ok(plan, "the seed plan parses as a stored plan");
@@ -120,7 +120,7 @@ test("without onRate, onTime and onEdit (a teacher looking): the week as the pla
   const live = view("given-1", "2026-11-17");
   assert.match(live, /How did it go\?/);
   assert.match(live, /Reset the day&#x27;s timer/);
-  const html = renderToStaticMarkup(<GivenPlanView plan={plan} date="2026-11-17" day={null} onDay={() => {}} controls={null} labels={null} />);
+  const html = renderToStaticMarkup(<GivenPlanView plan={plan} date="2026-11-17" day={null} onDay={() => {}} controls={null} />);
   assert.equal(html.match(/role="tab"/g)?.length, 7, "the days can still be opened");
   assert.match(html, /Day 3 of 7 · started 15 November/);
   assert.match(html, /Tuesday 17 Nov 2026: /);

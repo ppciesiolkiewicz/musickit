@@ -26,7 +26,7 @@ const draw = (s = state, date = TODAY) =>
   renderToStaticMarkup(
     <TaughtPlanView
       view={taughtView(s, date)}
-      week={(p: StoredPlan) => <GivenPlanView plan={p} date={date} day={null} onDay={() => {}} onRate={() => {}} times={[]} onTime={() => {}} onEdit={() => {}} controls={null} labels={null} />}
+      week={(p: StoredPlan) => <GivenPlanView plan={p} date={date} day={null} onDay={() => {}} onRate={() => {}} times={[]} onTime={() => {}} onEdit={() => {}} controls={null} />}
       streak={null}
       given={s.given}
     />,
@@ -82,7 +82,7 @@ test("Plans shared with you leaves out the weeks a teacher made", () => {
 });
 
 test("a teacher's week on its own page (no `from`) draws, with a title from its dates", () => {
-  const html = renderToStaticMarkup(<GivenPlanView plan={state.given[0]} date={TODAY} day={null} onDay={() => {}} controls={null} labels={null} />);
+  const html = renderToStaticMarkup(<GivenPlanView plan={state.given[0]} date={TODAY} day={null} onDay={() => {}} controls={null} />);
   assert.match(html, /Week of 16 November/);
   assert.equal(html.match(/role="tab"/g)?.length, 7);
 });

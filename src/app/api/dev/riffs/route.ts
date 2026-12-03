@@ -2,7 +2,7 @@ import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { checkEdit, keptRiff, riffBlockOf, riffChangedSince, riffInFile, riffsOf, type RiffBlock, type RiffEdit } from "@/features/devtools/riff/blocks";
 import { drizzleContentVideoRepo } from "@/features/contentVideos/server/repo.drizzle";
-import { devOnly } from "@/features/devtools/gate";
+import { CONTENT_EDIT, devOnly } from "@/features/devtools/gate";
 import { permissionCheck, permissionGate } from "@/features/devtools/server/access";
 import { NO_ACCOUNTS } from "@/features/account/server/http";
 import { SEED_BLOCKS, type SeedBlockFile } from "@/features/library/seed";
@@ -85,7 +85,7 @@ export async function GET(req: Request) {
  * Nothing is written when the edit doesn't pass `checkEdit`. The seed file is left; `npm run db:pull-riffs` writes it.
  */
 export async function PUT(req: Request) {
-  const gate = await permissionCheck(req, "content");
+  const gate = await permissionCheck(req, CONTENT_EDIT);
   if (!gate.ok) return gate.response;
   if (!gate.account) return fail("Log in to save a riff.", 401);
   const db = getDb();

@@ -3,7 +3,7 @@
 import { useCallback, useState, type ReactNode } from "react";
 import Link from "next/link";
 import Icon from "@/components/Icon";
-import { Button, Chip, ChipRow } from "@/components/ui";
+import { Button, Chip, SettingsRow } from "@/components/ui";
 import SharePopover, { ShareRefused } from "@/features/teachers/studio/SharePopover";
 import { useAccount } from "@/features/account/useAccount";
 import { Tier } from "@/features/guide/Tier";
@@ -19,7 +19,7 @@ import { usePlanStore } from "../store/usePlan";
 
 /**
  * The pieces today's plan (`PlanApp`) and a given plan's page (`GivenPlan`) share: the rating handler (`rateHandler`), Share plan and the
- * Labels control. Each page says which plan they act on.
+ * header's settings with their Labels row. Each page says which plan they act on.
  */
 
 const NOT_SAVED = "Your latest change isn't saved yet, so the plan wasn't shared. Wait a moment, then press Share again.";
@@ -51,11 +51,17 @@ export function rateHandler(plan: StoredPlan | null, setPlan: (change: (p: Store
  * first (the invite is made from the stored plan, so the latest change has to land); without a teacher account, what one does.
  */
 /**
- * The header's settings (the reminder, the View switch): one group after the plan's actions, pushed to the right edge
- * from `sm` and set off by a thin rule, so a setting never reads as an action on the plan.
+ * The header's settings: one panel on a row of its own under the plan's actions (`basis-full` in the header's row), so a
+ * setting never reads as an action on the plan. One `SettingsRow` each, the host's first (Reminder, View), then Labels
+ * (`PlanLabels`), every label in one column.
  */
 export function PlanSettings({ children }: { children: ReactNode }) {
-  return <div className="flex flex-wrap items-center gap-3 sm:ml-auto sm:border-l sm:border-slate-800 sm:pl-3">{children}</div>;
+  return (
+    <section aria-label="Settings" className="flex basis-full flex-col gap-1.5 rounded-xl border border-slate-800 bg-slate-900/60 px-3 py-2.5">
+      {children}
+      <PlanLabels />
+    </section>
+  );
 }
 
 export function SharePlan({ planId }: { planId: string }) {
@@ -90,20 +96,17 @@ export const LABELS_LINE = "Labels sets how the exercises on this page name each
 
 /**
  * The exercises set their own keys and always count from the scale's root, so the only setting is how notes are labelled:
- * the Labels selector in a section of its own under the plan's header, above the exercises, with a line on what it does.
- * It changes the app's one label setting (`useLabelSystem`). Shown from Standard: in Simple the exercises keep the saved
- * labels (note names for a new player).
+ * the Labels row of the header's settings (`PlanSettings`), with what it does behind its (i). It changes the app's one
+ * label setting (`useLabelSystem`). Shown from Standard: in Simple the exercises keep the saved labels (note names for a
+ * new player).
  */
 export function PlanLabels() {
   const [system, set] = useLabelSystem();
   return (
     <Tier min="standard">
-      <section aria-label="Labels" className="flex flex-col gap-2 rounded-xl border border-slate-800 bg-slate-900/60 p-3">
-        <ChipRow label="Labels">
-          {LABEL_SYSTEMS.map((s) => <Chip key={s.id} on={system === s.id} onClick={() => set(s.id)} title={s.hint}>{s.label}</Chip>)}
-        </ChipRow>
-        <p className="max-w-3xl text-sm text-slate-400">{LABELS_LINE}</p>
-      </section>
+      <SettingsRow label="Labels" info={<p>{LABELS_LINE}</p>}>
+        {LABEL_SYSTEMS.map((s) => <Chip key={s.id} on={system === s.id} onClick={() => set(s.id)} title={s.hint}>{s.label}</Chip>)}
+      </SettingsRow>
     </Tier>
   );
 }

@@ -3,6 +3,7 @@ import { NO_ACCOUNTS, json, readJson } from "@/features/account/server/http";
 import { completeContentUpload, listContentVideos } from "@/features/contentVideos/server/access";
 import { contentVideos } from "@/features/contentVideos/server/http";
 import { permissionCheck } from "@/features/devtools/server/access";
+import { CONTENT_EDIT } from "@/features/devtools/gate";
 import type { BlobLookup } from "@/features/videos/server/access";
 import { NO_VIDEO_STORE } from "@/features/videos/server/words";
 import { blobToken } from "@/lib/blob";
@@ -12,7 +13,7 @@ export const dynamic = "force-dynamic";
 
 /** Every content video, newest first: { videos }. */
 export async function GET(req: Request) {
-  const gate = await permissionCheck(req, "content");
+  const gate = await permissionCheck(req, CONTENT_EDIT);
   if (!gate.ok) return gate.response;
   const store = contentVideos();
   if (!store) return json({ error: NO_ACCOUNTS }, 503);
@@ -21,7 +22,7 @@ export async function GET(req: Request) {
 
 /** After an upload finished: JSON { id, title, note, type, seconds, width, height, path, madeFor, target, overlay? }. Saves the row: { video, lost }. */
 export async function POST(req: Request) {
-  const gate = await permissionCheck(req, "content");
+  const gate = await permissionCheck(req, CONTENT_EDIT);
   if (!gate.ok) return gate.response;
   if (!gate.account) return json({ error: "Log in to save a video." }, 401);
   const token = blobToken(process.env);
