@@ -93,3 +93,14 @@ export async function getJson<T = Record<string, unknown>>(page: Page, url: stri
     return { status: r.status, body: await r.json().catch(() => null) };
   }, url);
 }
+
+/** POSTs `data` as JSON from inside the page (see getJson): { status, body }. */
+export async function postJson<T = Record<string, unknown>>(page: Page, url: string, data: unknown): Promise<{ status: number; body: T }> {
+  return page.evaluate(
+    async ([u, d]) => {
+      const r = await fetch(u as string, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(d) });
+      return { status: r.status, body: await r.json().catch(() => null) };
+    },
+    [url, data] as const,
+  );
+}

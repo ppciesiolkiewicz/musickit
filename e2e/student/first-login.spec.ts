@@ -1,4 +1,4 @@
-import { about, expect, getJson, settled, step, test } from "../helpers/test";
+import { about, expect, getJson, postJson, settled, step, test } from "../helpers/test";
 import { newEmail } from "../helpers/auth";
 import { addByApi, asTeacher, claimAs, setClaimToken, today } from "../helpers/students";
 
@@ -121,8 +121,8 @@ test.describe("Edge cases", () => {
         await addByApi(page, "Dan", studentEmail);
         await claimAs(page, "Dan", await setClaimToken(studentEmail));
         // setup through its route (the happy path goes through the form)
-        const setup = await page.request.post("/api/account/setup", { data: { name: "Dan", acceptTerms: true, emailUpdates: false } });
-        expect(setup.ok(), `setup: ${await setup.text()}`).toBe(true);
+        const setup = await postJson(page, "/api/account/setup", { name: "Dan", acceptTerms: true, emailUpdates: false });
+        expect(setup.status, `setup: ${JSON.stringify(setup.body)}`).toBe(200);
       });
 
       await step(
