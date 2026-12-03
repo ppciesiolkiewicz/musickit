@@ -15,7 +15,7 @@ import { dayTime, elapsedOn, spentOn, type DayTime } from "../model/planTime";
 import { addDays, dayProgress, doneKey, practiceDays } from "../model/schedule";
 import { dayName } from "../model/today";
 import type { StoredPlan } from "../model/types";
-import type { Stars } from "@/features/progress/stars";
+import { STARS, starText, type Stars } from "@/features/progress/stars";
 import type { CellAsk } from "@/features/contentVideos/model/slot";
 import { useDayVideos } from "./useDayVideos";
 
@@ -330,6 +330,13 @@ export function DayPanel({ plan, day, heading, timerLabel, autoStart, onRate, ra
           onRate={() => rateMissing(asking.missing[0])}
           onGo={() => { const to = asking.next; setAsking(null); if (to !== null) turn(to); }}
           onClose={() => setAsking(null)}
+          onMarkAll={onRate && ((stars) => {
+            // every exercise the notice counts (the page's from Next, the whole day's from Finish day) gets the same stars
+            asking.missing.forEach((i) => onRate(day, i, stars));
+            const to = asking.next;
+            setAsking(null);
+            if (to !== null) turn(to);
+          })}
         />
       )}
 
@@ -354,16 +361,29 @@ export function DayPanel({ plan, day, heading, timerLabel, autoStart, onRate, ra
 
 /**
  * Asked when Next or Finish day is pressed with exercises on that page (or day) not rated: Add missing ratings brings the
- * first one's stars into view; from Next, Go to <page> turns the page anyway.
+ * first one's stars into view; from Next, Go to <page> turns the page anyway. Mark all as gives every one of them the same
+ * stars at once (from Next, then turns the page).
  */
-function RateFirst({ missing, where, goLabel, onRate, onGo, onClose }: {
+function RateFirst({ missing, where, goLabel, onRate, onGo, onClose, onMarkAll }: {
   missing: number; where: "page" | "day"; goLabel: string | null; onRate: () => void; onGo: () => void; onClose: () => void;
+  onMarkAll?: (stars: Stars) => void;
 }) {
   return (
     <Modal title="Rate each exercise" narrow onClose={onClose}>
       <div className="flex flex-col gap-3 text-sm text-slate-300">
         <p>Your stars decide what goes into your next plan. {missing === 1 ? "1 exercise" : `${missing} exercises`} on this {where} {missing === 1 ? "has" : "have"} no rating yet.</p>
         <p>Give each one stars under How did it go?</p>
+        {onMarkAll && (
+          <div role="group" aria-label={missing === 1 ? "Mark it as" : `Mark all ${missing} as`} className="flex flex-wrap items-center gap-1.5">
+            <span className="mr-1 text-slate-400">{missing === 1 ? "Or mark it as:" : `Or mark all ${missing} as:`}</span>
+            {STARS.map((s) => (
+              <button key={s} type="button" onClick={() => onMarkAll(s)} title={starText(s)} aria-label={starText(s)}
+                className="rounded-md border border-slate-700 px-2 py-1 text-xs tabular-nums text-amber-200 hover:border-amber-400/60 hover:bg-amber-400/10">
+                {s}★
+              </button>
+            ))}
+          </div>
+        )}
         <div className="flex flex-wrap justify-end gap-2">
           {goLabel && <Button onClick={onGo}>{goLabel}</Button>}
           <Button onClick={onRate} className="!border-sky-500 !bg-sky-500 !font-semibold !text-slate-950 hover:!bg-sky-400">Add missing ratings</Button>
