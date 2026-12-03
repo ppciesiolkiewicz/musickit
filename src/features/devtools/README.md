@@ -183,6 +183,22 @@ come from the code, not the database (`model/stepBlocks.ts`), one per choice of 
 name blocks, so its exercises are among them): by the steps the choice names, then any whose tools say the step
 (`stepOf`), then those that only tag the track at the step's level, marked "level match only". A test holds that every step has a block.
 
+## Change previews (`/admin/content/changes`)
+
+What a set of content changes will look like before any file is changed. An agent writes one JSON file per set to
+`tmp/changes/<name>.json` at the repo root (gitignored) and the page draws it: each change as what the page says now beside
+what it will say, then the rules that change, the other places the same fix lands, and what was read one way and could be
+wrong. `?set=<name>` opens one; without it the page lists them, newest first. The files are read on every request
+(`server/changePreviews.ts`), so a rewritten preview shows on reload; where there is no `tmp/changes` (production) the list
+is empty.
+
+- The file's shape and its checks: `model/changePreview.ts` (`ChangePreview`, `parseChangePreview`; a file that doesn't read
+  says what is wrong with it). A side is one part or several: a seed block on disk by id or a whole seed file as it will be
+  (both drawn as the plan's exercise card, `prompt/ExamplePreview.tsx`), article blocks (drawn by `ArticleBody`), plain text
+  with `~~gone~~` and `++new++` words (`changeRuns`), or a small table.
+- The page: `changes/ChangesPage.tsx`. Two text sides sit beside each other; a side with a card takes the page's width.
+- How to write one, and when: the `change-preview` skill (`.claude/skills/change-preview`).
+
 ## Stories (`/admin/content/stories`)
 
 Every learning component in many set-ups (`stories/`). The sidebar has three sections: *AI Autoplan Tools* (every tool in
