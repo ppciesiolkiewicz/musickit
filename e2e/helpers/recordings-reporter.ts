@@ -1,5 +1,5 @@
 import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { basename, dirname, join } from "node:path";
+import { dirname, join, relative } from "node:path";
 import type { FullConfig, Reporter, TestCase, TestResult, TestStep } from "@playwright/test/reporter";
 
 // With E2E_VIDEO=1 (npm run e2e:video) this copies each test's video to e2e/recordings/<spec>/ and writes
@@ -17,7 +17,10 @@ interface Recording {
   key: string;
   /** Playwright's test id, which the HTML report's rows link by (#?testId=…) */
   testId?: string;
+  /** the spec's path under e2e/, without .spec.ts: "teacher/students"; its folder is who uses the app */
   spec: string;
+  /** the test.describe it sits in: "Happy path" or "Edge cases" */
+  group?: string;
   title: string;
   project: string;
   status: string;
@@ -51,6 +54,14 @@ function withNotes(steps: Recording["steps"], annotations: { type: string; descr
   return steps.map((s) => (notes.has(s.title) ? { ...s, note: notes.get(s.title) } : s));
 }
 
+/** The folders under e2e/, one per kind of person, in the order the app meets them. */
+const WHO = ["visitor", "student", "teacher", "admin"];
+const whoOrder = (spec: string) => {
+  const i = WHO.indexOf(spec.split("/")[0]);
+  return i < 0 ? WHO.length : i;
+};
+const groupOrder = (g?: string) => (g === "Happy path" ? 0 : g ? 1 : 2);
+
 export default class RecordingsReporter implements Reporter {
   private recordings = new Map<string, Recording>();
   /** test-results video → path under DIR, copied in onEnd */
@@ -59,13 +70,15 @@ export default class RecordingsReporter implements Reporter {
   onBegin() {
     const manifest = join(DIR, "manifest.json");
     if (!existsSync(manifest)) return;
-    for (const r of JSON.parse(readFileSync(manifest, "utf8")) as Recording[]) this.recordings.set(r.key, r);
+    // a spec moved or removed since leaves its old recordings out
+    for (const r of JSON.parse(readFileSync(manifest, "utf8")) as Recording[]) if (existsSync(`e2e/${r.spec}.spec.ts`)) this.recordings.set(r.key, r);
   }
 
   onTestEnd(test: TestCase, result: TestResult) {
     const video = result.attachments.find((a) => a.name === "video" && a.path)?.path;
     if (!video || !existsSync(video)) return;
-    const spec = basename(test.location.file).replace(/\.spec\.ts$/, "");
+    const spec = relative("e2e", test.location.file).replace(/\.spec\.ts$/, "");
+    const group = test.parent.type === "describe" ? test.parent.title : undefined;
     const project = test.parent.project()?.name ?? "";
     const file = `${spec}/${slug(test.title)}-${project}.webm`;
     this.copies.push([video, file]);
@@ -74,6 +87,7 @@ export default class RecordingsReporter implements Reporter {
       key: `${spec}/${test.title}/${project}`,
       testId: test.id,
       spec,
+      group,
       title: test.title,
       project,
       status: result.status,
@@ -94,7 +108,9 @@ export default class RecordingsReporter implements Reporter {
 
   onEnd() {
     if (!this.recordings.size) return;
-    const all = [...this.recordings.values()].sort((a, b) => a.spec.localeCompare(b.spec) || a.title.localeCompare(b.title) || a.project.localeCompare(b.project));
+    const all = [...this.recordings.values()].sort(
+      (a, b) => whoOrder(a.spec) - whoOrder(b.spec) || a.spec.localeCompare(b.spec) || groupOrder(a.group) - groupOrder(b.group) || a.title.localeCompare(b.title) || a.project.localeCompare(b.project),
+    );
     for (const [from, to] of this.copies) {
       mkdirSync(dirname(join(DIR, to)), { recursive: true });
       copyFileSync(from, join(DIR, to));
@@ -134,7 +150,11 @@ const page = (all: Recording[]) => `<!doctype html>
   * { box-sizing: border-box; }
   body { margin:0; background:var(--bg); color:var(--text); font:14px/1.45 system-ui, sans-serif; display:grid; grid-template-columns: 340px 1fr; height:100vh; }
   nav { border-right:1px solid var(--line); overflow:auto; padding:12px 0; }
-  nav h2 { font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--dim); margin:16px 16px 6px; }
+  nav h2 { font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--dim); margin:12px 16px 4px; }
+  nav h2.who { font-size:15px; letter-spacing:0; text-transform:none; color:var(--text); margin:22px 16px 2px; padding-top:10px; border-top:1px solid var(--line); }
+  nav h3 { font-size:11px; font-weight:600; margin:8px 16px 2px; }
+  nav h3.happy { color:var(--ok); }
+  nav h3.edge { color:#fdd663; }
   nav button { all:unset; display:flex; gap:8px; width:100%; box-sizing:border-box; padding:8px 16px; cursor:pointer; }
   nav button:hover { background:var(--panel); }
   nav button[aria-current] { background:#22303f; }
@@ -189,9 +209,12 @@ const bad = (r) => r.status !== "passed" && r.status !== "skipped";
 
 function list() {
   const nav = $("list"); nav.textContent = "";
-  let spec = "";
+  let who = "", spec = "", group = "";
   all.forEach((r, i) => {
-    if (r.spec !== spec) { spec = r.spec; const h = document.createElement("h2"); h.textContent = spec; nav.append(h); }
+    const w = r.spec.includes("/") ? r.spec.split("/")[0] : "";
+    if (w !== who) { who = w; spec = ""; const h = document.createElement("h2"); h.className = "who"; h.textContent = w ? w[0].toUpperCase() + w.slice(1) : "Other"; nav.append(h); }
+    if (r.spec !== spec) { spec = r.spec; group = ""; const h = document.createElement("h2"); h.textContent = r.spec.split("/").pop().replace(/-/g, " "); nav.append(h); }
+    if ((r.group || "") !== group) { group = r.group || ""; if (group) { const h = document.createElement("h3"); h.className = group === "Happy path" ? "happy" : "edge"; h.textContent = group; nav.append(h); } }
     const b = document.createElement("button");
     b.innerHTML = '<span class="dot' + (bad(r) ? " bad" : "") + '"></span><span></span><span class="tag"></span>';
     b.children[1].textContent = r.title; b.children[2].textContent = r.project;
@@ -204,7 +227,7 @@ function list() {
 function open(i) {
   current = i; const r = all[i];
   $("title").textContent = r.title;
-  $("meta").textContent = r.spec + " · " + r.project + " · " + (bad(r) ? "failed" : r.status) + " · " + r.seconds.toFixed(1) + " s";
+  $("meta").textContent = r.spec + (r.group ? " · " + r.group : "") + " · " + r.project + " · " + (bad(r) ? "failed" : r.status) + " · " + r.seconds.toFixed(1) + " s";
   $("about").textContent = r.about || "";
   $("error").textContent = r.error || "";
   video.src = r.video; video.playbackRate = rate;

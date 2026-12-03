@@ -88,6 +88,8 @@ const fakeStripe = {
 };
 
 export default defineConfig({
+  // a folder per kind of person (e2e/visitor, student, teacher, admin), a spec per flow, and in each spec
+  // test.describe("Happy path") first, then test.describe("Edge cases")
   testDir: STRIPE ? "e2e/stripe" : "e2e",
   testIgnore: STRIPE ? [] : ["stripe/**", "_probe/**"],
   // compiles the routes the specs open before any test, so no test meets a page mid-compile (e2e/helpers/warm-up.ts)

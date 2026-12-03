@@ -21,6 +21,14 @@ export const about = (text: string) => ({ annotation: { type: "about", descripti
 
 const aboutOf = (info: TestInfo) => info.annotations.find((a) => a.type === "about")?.description;
 
+/** "Teacher · students · Happy path · desktop": who (the spec's folder), the spec, its group and the project. */
+const where = (info: TestInfo) => {
+  const [who, spec] = info.file.split("/e2e/").pop()!.replace(/\.spec\.ts$/, "").split("/");
+  const parts = spec ? [who[0].toUpperCase() + who.slice(1), spec.replace(/-/g, " ")] : [who];
+  // titlePath: the file, any describe titles, then the test's own title
+  return [...parts, ...info.titlePath.slice(1, -1), info.project.name].join(" · ");
+};
+
 const card = (info: TestInfo) => `<!doctype html><meta charset="utf-8">
 <style>
   html, body { margin: 0; height: 100%; background: #111418; color: #e8eaed; font: 16px/1.45 system-ui, sans-serif; }
@@ -31,7 +39,7 @@ const card = (info: TestInfo) => `<!doctype html><meta charset="utf-8">
   p.about { color: #e8eaed; font-size: clamp(16px, 2vw, 20px); max-width: 60ch; }
 </style>
 <main>
-  <small>${esc(info.file.split("/").pop() ?? "")} · ${esc(info.project.name)}</small>
+  <small>${esc(where(info))}</small>
   <h1>${esc(info.title)}</h1>
   ${aboutOf(info) ? `<p class="about">${esc(aboutOf(info)!)}</p>` : ""}
   <p>Setting up the account and its data…</p>
