@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { about, expect, settled, step, test } from "../helpers/test";
+import { about, expect, getJson, settled, step, test } from "../helpers/test";
 import { asNewPlayer, newEmail } from "../helpers/auth";
 import { db } from "../helpers/stripe";
 
@@ -49,9 +49,9 @@ test.describe("Happy path", () => {
         "A new account goes to account setup",
         async () => {
           await expect(page).toHaveURL(/\/account\/setup/, { timeout: 30_000 });
-          const session = await (await page.request.get("/api/auth/session")).json();
-          expect(session.account.email).toBe(email);
-          expect(session.account.needsSetup).toBe(true);
+          const { body: session } = await getJson<{ account: Record<string, unknown> | null }>(page, "/api/auth/session");
+          expect(session.account?.email).toBe(email);
+          expect(session.account?.needsSetup).toBe(true);
         },
         "The session now belongs to the new email, and it has no plan yet.",
       );
@@ -117,7 +117,7 @@ test.describe("Happy path", () => {
       await step("Press Log out", async () => {
         await page.getByRole("button", { name: "Log out" }).click();
         await expect(page).toHaveURL(/\/$/, { timeout: 30_000 });
-        const session = await (await page.request.get("/api/auth/session")).json();
+        const { body: session } = await getJson<{ account: Record<string, unknown> | null }>(page, "/api/auth/session");
         expect(session.account).toBeNull();
       });
 
@@ -154,7 +154,7 @@ test.describe("Edge cases", () => {
       );
 
       await step("Still signed out", async () => {
-        const session = await (await page.request.get("/api/auth/session")).json();
+        const { body: session } = await getJson<{ account: Record<string, unknown> | null }>(page, "/api/auth/session");
         expect(session.account).toBeNull();
       });
 

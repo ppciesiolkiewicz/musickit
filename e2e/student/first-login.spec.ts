@@ -1,4 +1,4 @@
-import { about, expect, settled, step, test } from "../helpers/test";
+import { about, expect, getJson, settled, step, test } from "../helpers/test";
 import { newEmail } from "../helpers/auth";
 import { addByApi, asTeacher, claimAs, setClaimToken, today } from "../helpers/students";
 
@@ -63,15 +63,15 @@ test.describe("Happy path", () => {
       await step("Her welcome page", async () => {
         await expect(page).toHaveURL(/\/welcome$/, { timeout: 30_000 });
         await expect(page.getByRole("heading", { name: "Hello, Ana" })).toBeVisible({ timeout: 30_000 });
-        const session = await (await page.request.get("/api/auth/session")).json();
-        expect([session.account.needsSetup, session.account.taught]).toEqual([false, true]);
+        const { body: session } = await getJson<{ account: Record<string, unknown> | null }>(page, "/api/auth/session");
+        expect([session.account?.needsSetup, session.account?.taught]).toEqual([false, true]);
       });
 
       await step("Open your practice plan", async () => {
         await page.getByRole("link", { name: "Open your practice plan" }).click();
         await expect(page).toHaveURL(/\/plan$/, { timeout: 30_000 });
-        const session = await (await page.request.get("/api/auth/session")).json();
-        expect(session.account.email).toBe(studentEmail);
+        const { body: session } = await getJson<{ account: Record<string, unknown> | null }>(page, "/api/auth/session");
+        expect(session.account?.email).toBe(studentEmail);
       });
     },
   );
@@ -136,8 +136,8 @@ test.describe("Edge cases", () => {
       );
 
       await step("The students route refuses him", async () => {
-        const res = await page.request.get(`/api/students?today=${today()}`);
-        expect(res.status()).toBe(403);
+        const res = await getJson(page, `/api/students?today=${today()}`);
+        expect(res.status).toBe(403);
       });
     },
   );

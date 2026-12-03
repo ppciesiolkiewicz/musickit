@@ -81,3 +81,15 @@ export async function step<T>(title: string, body: () => Promise<T>, note?: stri
 export async function settled(page: Page) {
   await page.waitForLoadState("networkidle", { timeout: 45_000 });
 }
+
+/**
+ * GETs `url` from inside the page, with its cookies, as the app's own code does: { status, body }. Used instead of
+ * page.request, whose kept-alive connection the test server closes after a few idle seconds; the steps' pauses on
+ * the video make that likely, and the next call then fails with ECONNRESET.
+ */
+export async function getJson<T = Record<string, unknown>>(page: Page, url: string): Promise<{ status: number; body: T }> {
+  return page.evaluate(async (u) => {
+    const r = await fetch(u, { cache: "no-store" });
+    return { status: r.status, body: await r.json().catch(() => null) };
+  }, url);
+}
