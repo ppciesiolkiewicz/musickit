@@ -186,7 +186,7 @@ test("a new email makes one account (student, no plan, terms recorded) and a sig
   assert.equal(user.role, "student");
   assert.equal(user.planId, null);
   assert.deepEqual(user.termsAcceptedAt, NOW);
-  assert.equal(user.termsVersion, 5);
+  assert.equal(user.termsVersion, 7);
   assert.equal((await store.repo.listUsers()).length, before + 1);
 
   const again = await book(d, guest(lesson.id, WED(2)), null, NOW);

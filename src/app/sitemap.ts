@@ -29,7 +29,6 @@ const CHANGED = {
   "/theory/caged": "2026-11-27",
   "/tuner": "2026-11-27",
   "/theory/metronome-drone": "2026-11-27",
-  "/looper": "2026-11-28",
   /** the course's sections written as course blocks, which carry no date of their own (an article section has its `updated`) */
   course: "2026-11-28",
   /** every mode and pentatonic in every key, /theory/scales/<slug>/<key>: one date for them all, since they are drawn by the same code */
@@ -63,7 +62,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/course`, lastModified: day(sections.map((s) => s.day).sort().at(-1) ?? CHANGED.course), changeFrequency: "weekly", priority: 0.8 },
     ...sections.map((s) => ({ url: `${SITE_URL}${s.href}`, lastModified: day(s.day), changeFrequency: "monthly" as const, priority: 0.7 })),
     { url: `${SITE_URL}/explore`, lastModified: day(CHANGED["/explore"]), changeFrequency: "monthly", priority: 0.7 },
-    ...OPEN_TOOLS.map((t) => ({ url: `${SITE_URL}${t}`, lastModified: day(toolDay(t)), changeFrequency: "monthly" as const, priority: 0.8 })),
+    // /looper only redirects to the looper's own site now
+    ...OPEN_TOOLS.filter((t) => t !== "/looper").map((t) => ({ url: `${SITE_URL}${t}`, lastModified: day(toolDay(t)), changeFrequency: "monthly" as const, priority: 0.8 })),
     ...[...MODE_PAGES, ...PENTATONICS].flatMap((m) =>
       Array.from({ length: 12 }, (_, pc) => ({ url: `${SITE_URL}${scaleHref(m.slug, pc)}`, lastModified: day(CHANGED.scale), changeFrequency: "yearly" as const, priority: 0.6 })),
     ),

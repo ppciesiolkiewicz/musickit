@@ -5,6 +5,7 @@ import { A, LegalSections, Contact, type LegalSection } from "@/components/legal
 import { PRICING } from "@/features/account/pricing";
 import { TERMS_VERSIONS, termsVersion } from "@/features/account/terms";
 import { paymentsEnabled } from "@/features/account/server/paymentsEnabled";
+import { LOOPER_REPO_URL, LOOPER_URL } from "@/lib/site";
 
 /*
  * The terms of use. Public, linked from the footer and from the box a new account ticks on /account/setup. Plain English,
@@ -151,7 +152,8 @@ const SECTIONS: LegalSection[] = [
     title: "Our content and the app",
     body: (
       <>
-        <p>The app, its code, the course, the exercises and the design are ours, or licensed to us. You may use them for your own practice and teaching, and a school may use them for its lessons. You may not copy, resell or redistribute them outside attunr.</p>
+        <p>The app, its code (except the looper, below), the course, the exercises and the design are ours, or licensed to us. You may use them for your own practice and teaching, and a school may use them for its lessons. You may not copy, resell or redistribute them outside attunr.</p>
+        <p>The looper, at <a className="underline" href={LOOPER_URL}>looper.attunr.app</a>, is open source: its code is on <a className="underline" href={LOOPER_REPO_URL}>GitHub</a> under the MIT licence, and you may copy, change and share it under that licence. Its amp models and cabs come from TONE3000, also under the MIT licence.</p>
         <p>The sounds come from tonejs-instruments and Fluid R3 GM under CC BY 3.0, and the photos from Unsplash. Their own licences apply to them.</p>
         <p>Don&apos;t try to get into other people&apos;s accounts or data, overload the service, or take the app apart to copy it. We can block or close an account that does.</p>
       </>

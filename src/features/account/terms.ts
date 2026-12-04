@@ -17,12 +17,16 @@ export const TERMS_VERSIONS = {
   5: { updated: "28 November 2026" },
   /** the paid terms with the same changes */
   6: { updated: "28 November 2026" },
+  /** the beta terms with the looper's code open source under the MIT licence, and the amp models and cabs credited to TONE3000 (MIT) */
+  7: { updated: "4 December 2026" },
+  /** the paid terms with the same changes */
+  8: { updated: "4 December 2026" },
 } as const;
 
 export type TermsVersion = keyof typeof TERMS_VERSIONS;
 
 /** The version of the terms shown and agreed to now: the paid terms with payments on, else the beta terms. */
-export const termsVersion = (paymentsOn: boolean): TermsVersion => (paymentsOn ? 6 : 5);
+export const termsVersion = (paymentsOn: boolean): TermsVersion => (paymentsOn ? 8 : 7);
 
 /** The date the privacy policy (/privacy) last changed, shown on that page. Raise it when the policy changes: what we keep, why, or which company handles it. */
 export const PRIVACY_UPDATED = "28 November 2026";

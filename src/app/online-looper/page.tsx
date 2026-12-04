@@ -8,10 +8,11 @@ import SiteFooter from "@/components/landing/SiteFooter";
 import { DISPLAY, Eyebrow, H2, Mark } from "@/components/landing/Display";
 import { Check } from "@/components/landing/home/PracticeSections";
 import { loginHref } from "@/lib/publicPaths";
+import { LOOPER_URL } from "@/lib/site";
 import LooperStageMock from "./LooperStageMock";
 
 /*
- * The looper's product page: what the looper at /looper does, for someone who searched for a looper. The looper is an
+ * The looper's product page: what the looper at looper.attunr.app (LOOPER_URL; /looper redirects there) does, for someone who searched for a looper. The looper is an
  * open tool (OPEN_TOOLS in src/lib/publicPaths.ts), so Open the looper needs no account; the last section offers the
  * attunr account for the rest of the app. Every claim here is in spec/looper.md (or spec/nam.md):
  * say nothing the looper doesn't do.
@@ -27,7 +28,7 @@ export const metadata: Metadata = {
   ...shareMeta({ path: "/online-looper", title: "attunr Looper: record and stack loops in your browser", description: DESCRIPTION }),
 };
 
-const LOOPER = "/looper";
+const LOOPER = LOOPER_URL;
 
 type Card = { icon: IconName; title: string; text: string };
 
