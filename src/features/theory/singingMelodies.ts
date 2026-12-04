@@ -288,6 +288,12 @@ export const RUN_STAGES: Stage[] = [
 /** a run goes round this many keys, a semitone up each time, all on its one staff */
 export const RUN_KEYS = 5;
 
+/** The common keys (C, D, E, F, G and A major: four sharps or one flat at most), as pitch classes: the keys a run goes through with `RunKeys` "common". */
+export const COMMON_KEYS = [0, 2, 4, 5, 7, 9];
+
+/** Which keys a run goes through: absent, a semitone up each pass; "common", up through the common keys (`COMMON_KEYS`), for a page read by anyone (/learn). */
+export type RunKeys = "common";
+
 /** The runs, numbered on from the last melody. */
 export const RUNS: BookTune[] = bookOf(RUN_STAGES, BOOK.length + 1).map((t) => ({ ...t, keys: RUN_KEYS }));
 
@@ -324,27 +330,29 @@ export function placeTune(tune: MelodyNote[], ladder: Ladder, range: Range): Pla
  * A run through `keys` keys, a semitone up each time, as one tune, across the voice: the last pass's highest note on the
  * range's top, so the key it starts in comes from the range (and the run's shape), not from a key picked. Each pass sits
  * on the Do a semitone above the last, its notes spelled in that key. `ladderIn` builds the seven-note ladder of a key
- * over a range.
+ * over a range. With `through` "common" the passes go up through the common keys instead (`COMMON_KEYS`), the last one
+ * the highest common key whose top note is on or under the range's top: a tenor's five-note run goes E, F, G, A, C.
  */
-export function placeRun(tune: MelodyNote[], keys: number, ladderIn: (pc: number, range: Range) => Ladder, range: Range): PlacedNote[] {
-  return runPasses(tune, keys, ladderIn, range).flatMap((p) => p.notes);
+export function placeRun(tune: MelodyNote[], keys: number, ladderIn: (pc: number, range: Range) => Ladder, range: Range, through?: RunKeys): PlacedNote[] {
+  return runPasses(tune, keys, ladderIn, range, through).flatMap((p) => p.notes);
 }
 
 /** A run's passes as placeRun places them, each with its key's tonic and ladder (for its chords and its name). */
-export function runPasses(tune: MelodyNote[], keys: number, ladderIn: (pc: number, range: Range) => Ladder, range: Range): { pc: number; ladder: Ladder; notes: PlacedNote[] }[] {
+export function runPasses(tune: MelodyNote[], keys: number, ladderIn: (pc: number, range: Range) => Ladder, range: Range, through?: RunKeys): { pc: number; ladder: Ladder; notes: PlacedNote[] }[] {
   // semitones from Do up to the tune's highest step, the same in every key
   const probe = ladderIn(0, { low: RANGE_MIN, high: RANGE_MAX });
   const c = probe.notes.findIndex((n) => n.label === "R" && n.midi >= 60);
   const top = probe.notes[c + Math.max(...tune.map((n) => n.step))].midi - probe.notes[c].midi;
-  // the Do the first pass sits on
-  const root0 = range.high - (keys - 1) - top;
-  const pc0 = ((root0 % 12) + 12) % 12;
+  // the Do each pass sits on: a semitone apart up to the top, or the common keys under it, lowest first
+  const roots: number[] = [];
+  if (through === "common") for (let m = range.high - top; roots.length < keys; m--) { if (COMMON_KEYS.includes(((m % 12) + 12) % 12)) roots.unshift(m); }
+  else for (let k = 0; k < keys; k++) roots.push(range.high - (keys - 1) - top + k);
   const length = tune.at(-1)!.at + tune.at(-1)!.beats;
   const wide = { low: Math.max(RANGE_MIN, range.low - 12), high: range.high };
-  return Array.from({ length: keys }, (_, k) => {
-    const pc = (pc0 + k) % 12;
+  return roots.map((at, k) => {
+    const pc = ((at % 12) + 12) % 12;
     const l = ladderIn(pc, wide);
-    const root = l.notes.findIndex((n) => n.label === "R" && n.midi === root0 + k);
+    const root = l.notes.findIndex((n) => n.label === "R" && n.midi === at);
     return { pc, ladder: l, notes: tune.map((n) => ({ ...l.notes[Math.max(0, Math.min(l.notes.length - 1, root + n.step))], beats: n.beats, at: n.at + k * length })) };
   });
 }

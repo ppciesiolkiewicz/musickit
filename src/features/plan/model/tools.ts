@@ -126,7 +126,7 @@ type PlanToolProps =
   | { type: "interval-ears"; query: string; level?: ToolLevel; /** intervals may span more than an octave */ wide?: boolean }
   | { type: "arpeggio-neck"; chord: string; boxes?: number[]; part?: Degree[]; placement?: Placement; /** the arpeggios page's views instead of the box: the whole neck and/or its positions */ show?: NeckPart[]; /** with `show`: the root strings shown, 2-6 (6 = low E); absent: all */ roots?: number[] } & Marks
   | { type: "melody-singer"; tune: number; key: number; voice?: Voice; /** the tune's tempo, kept only when not 90 */ bpm?: number; chords?: false; metronome?: true }
-  | { type: "run-singer"; run: number; voice?: Voice; /** the run's tempo, kept only when not 90 */ bpm?: number; chords?: false; metronome?: true }
+  | { type: "run-singer"; run: number; voice?: Voice; /** the run's tempo, kept only when not 90 */ bpm?: number; chords?: false; metronome?: true; /** "common": up through the common keys, not a semitone each pass (`RunKeys`) */ keys?: "common" }
   | { type: "string-singer"; drill?: StringDrill; level?: ToolLevel; metronome?: false }
   | { type: "breathwork"; drill?: BreathDrill; level?: ToolLevel; from?: number; to?: number; seconds?: number; rounds?: number }
   | { type: "voice-hill"; where?: HillWhere; sound?: HillSound; seconds?: number; reps?: number; voice?: Voice }
@@ -461,7 +461,7 @@ const singer = (t: Record<string, unknown>, d: Diag, field: "tune" | "run", ok: 
   // the tempo is kept only when it is not the 90 a tune or a run plays at by itself
   const bpm = t.bpm != null ? intOr(d, "bpm", t.bpm, 40, 120, 90) : 90;
   const tempo = bpm !== 90 ? { bpm } : {};
-  const tool: PlanTool = field === "tune" ? { type: "melody-singer", tune: n as number, key: key!, ...tempo, ...rest } : { type: "run-singer", run: n as number, ...tempo, ...rest };
+  const tool: PlanTool = field === "tune" ? { type: "melody-singer", tune: n as number, key: key!, ...tempo, ...rest } : { type: "run-singer", run: n as number, ...tempo, ...rest, ...(t.keys === "common" ? { keys: "common" as const } : {}) };
   if (!exact) INEXACT_PICKS.add(tool);
   return tool;
 };

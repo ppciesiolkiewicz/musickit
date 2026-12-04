@@ -376,7 +376,7 @@ underscores across notes and explained words, and `ui/reader/NoteText.tsx` draws
 
 A letter in an exercise's text says what it is with a token (`splitNotes`, `model/noteText.ts`): `{{note:A}}` is a note
 (the same as `{{a}}`), `{{chord:Am7}}` a chord by its name, drawn with `ChordName` and its chord box, and `{{string:G}}` a
-guitar string, drawn as its name with the glossary's note (`E` low, `e` high). A named chord in a block with a key move
+guitar string, drawn as "G string" with the glossary's note (`E` low, `e` high; `{{strings:G,B,e}}` is a list, drawn "G, B and high e strings", a note on each name). A named chord in a block with a key move
 is a parser warning (`paramWarnings`), and in a title or heading the three are filled as plain names (`fillNames`). The
 glossary never marks a word inside a token.
 

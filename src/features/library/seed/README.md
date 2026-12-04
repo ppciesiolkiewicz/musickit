@@ -141,8 +141,9 @@ set a key and a position). The prompt names each of the five by its file id, the
   with it until" or "Keep going until". Hand repetition names muscle memory, an explained word.
 - The staff is never explained in the text (no "the five lines of music"): the app explains the word.
 - A letter that names a note, a chord or a string is a token, so the app draws it as what it is: `{{note:A}}`,
-  `{{chord:Am7}}` (a chord by its name, in a block with no key move), `{{string:A}}` (`E` the low E string, `e` the
-  high e string). The word after it stays in the text: "on the {{string:G}} and {{string:B}} strings".
+  `{{chord:Am7}}` (a chord by its name, in a block with no key move), `{{string:A}}` (drawn "A string", so the text never writes "string" after it; `E` the low E string, `e` the
+  high e string). Strings named together are one token: `{{strings:G,B}}`, drawn "G and B strings". For a note or a
+  chord the word after the token stays in the text: "the {{chord:A}} and {{chord:D}} chords".
 - A chord in the text is a chord token (`{{chord:I}}`, `{{chord:V7}}`), never a bare number ("the 1 chord", "the 1, 4
   and 5"). The first time a text counts chords it says each the long way: "{{chord:I}} is the 1st chord of the key,
   built on {{1}}"; after that the token or "the 1st chord".

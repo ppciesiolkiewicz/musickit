@@ -7,7 +7,7 @@
  */
 import { BEATS_PER_BAR, type MelodyNote } from "./singingMelody";
 import { RANGE_MIN, type Ladder, type Range } from "./singing";
-import { placeTune, runPasses, type PlacedNote } from "./singingMelodies";
+import { placeTune, runPasses, type PlacedNote, type RunKeys } from "./singingMelodies";
 
 export interface MelodyChord {
   /** beat it starts on, from the tune's beat 0 */
@@ -130,8 +130,8 @@ export function harmoniseTune(tune: MelodyNote[], ladder: Ladder, range: Range):
  * its whole-note Do over its home chord. With `intro` a bar of two chords comes first, the first key's home chord and
  * its V (two beats each), so the key is heard before the singing starts; everything after it moves a bar later.
  */
-export function harmoniseRun(tune: MelodyNote[], keys: number, ladderIn: (pc: number, range: Range) => Ladder, range: Range, { intro = false }: { intro?: boolean } = {}): { notes: PlacedNote[]; chords: MelodyChord[] } {
-  const passes = runPasses(tune, keys, ladderIn, range);
+export function harmoniseRun(tune: MelodyNote[], keys: number, ladderIn: (pc: number, range: Range) => Ladder, range: Range, { intro = false, through }: { intro?: boolean; /** the keys the passes go through (`runPasses`) */ through?: RunKeys } = {}): { notes: PlacedNote[]; chords: MelodyChord[] } {
+  const passes = runPasses(tune, keys, ladderIn, range, through);
   const length = tune.at(-1)!.at + tune.at(-1)!.beats;
   const barStart = length - BEATS_PER_BAR;
   const out = passes.map(({ ladder, notes }, k) => {

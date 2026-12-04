@@ -10,6 +10,11 @@ Add an entry here in the same commit that raises a version, newest first: the ve
 
 ## Prompt
 
+### 33 (2026-12-04)
+
+- `{{string:A}}` is drawn "A string": the text no longer writes "string" after the token. Strings named together are one token, `{{strings:G,B,e}}`, drawn "G, B and high e strings".
+- `run-singer` takes `keys: "common"`: the passes go up through the common keys (C, D, E, F, G and A major) under the top of the voice, not a semitone at a time. Its step then says each pass starts in a higher key.
+
 ### 32 (2026-12-04)
 
 - A letter is written as what it is: `{{note:A}}` the note, `{{chord:Am7}}` the chord by its name (no key move), `{{string:A}}` the guitar string (`E` low, `e` high). A named chord in a block with a key move is a parser warning.
@@ -195,6 +200,10 @@ Everything before the prompt had a version.
 
 ## Teaching
 
+### 27 (2026-12-04)
+
+- `teaching-voice`: `{{string:A}}` is drawn "A string", so the text never writes "string" after it; two or more strings named together are one token, `{{strings:G,B,e}}` ("G, B and high e strings"). `review-teaching-text` reports "string" after a string token and strings listed as separate tokens.
+
 ### 26 (2026-12-04)
 
 - `teaching-voice`: "A letter is written as what it is": `{{note:A}}`, `{{chord:A}}` and `{{string:A}}` in place of a bare letter for a note, a chord or a string; a key or a scale stays plain words. `review-teaching-text` reports a bare letter.
@@ -360,6 +369,10 @@ Everything before versions were kept.
 ## Article voice
 
 The `article-voice` skill, `ARTICLE_VOICE_VERSION` in `src/features/articles/model.ts`. Versions 1 to 5 were `src/features/articles/VOICE.md`.
+
+### 10 (2026-12-04)
+
+- "What every article has": common keys (C, D, E, F, G or A). A run goes up through them (`keys: "common"` on a `run-singer`) and its text says "Each pass starts in a higher key."
 
 ### 9 (2026-12-04)
 

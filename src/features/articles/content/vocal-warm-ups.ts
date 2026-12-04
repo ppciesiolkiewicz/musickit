@@ -6,7 +6,7 @@ export const vocalWarmUps: Article = {
   metaTitle: "Vocal Warm-ups for Beginners: Sing Along on the Page · attunr",
   description: "A five-minute vocal warm-up to sing right on this page, your voice drawn live as you sing: breathing, a buzz, lip rolls, a hum, the five-tone scale.",
   intro: "Five minutes, six warm-ups, sung right here with your mic. Breath first, then buzz, then sound.",
-  updated: "2026-11-27",
+  updated: "2026-12-04",
   sings: true,
   topics: ["singing"],
   blocks: [
@@ -52,9 +52,9 @@ export const vocalWarmUps: Article = {
 
     { type: "exercise", title: "6. The five-tone scale", lines: [
       "Last, a little run: **Do Re Mi Fa Sol Fa Mi Re Do.** It starts at 40 bpm, slow enough to hear each step.",
-      "Press the Play button below to hear the run: the mic starts with it. Sing along on \"oo\". Each pass starts a semitone higher.",
+      "Press the Play button below to hear the run: the mic starts with it. Sing along on \"oo\". Each pass starts in a higher key.",
       "Once it feels easy, use the Tempo selector above the run to speed it up.",
-    ], tool: { type: "run-singer", pick: { stage: "five", index: 0 }, voice: "tenor", bpm: 40 }, after: [
+    ], tool: { type: "run-singer", pick: { stage: "five", index: 0 }, voice: "tenor", bpm: 40, keys: "common" }, after: [
       "_Don't reach for high notes: let a pass go when its top stops feeling easy._",
     ] },
 

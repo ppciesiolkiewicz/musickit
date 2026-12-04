@@ -10,7 +10,7 @@ import type { PlainCell } from "./tools";
  * inline, and chords written as `{{chord:ii7}}` (a Roman numeral in the major key), drawn as the chord's name in the key
  * of the tool after the text, so the name moves with the key. Three tokens say outright what a letter is, so nothing has
  * to be guessed from the words round it: `{{note:A}}` (the same as `{{a}}`), `{{chord:Am7}}` (a chord by its name, for a
- * text whose key is the lesson) and `{{string:G}}` (a guitar string, drawn as its name with the glossary's note). Pure: which parts of a text are notes and chords, what
+ * text whose key is the lesson) and `{{string:G}}` (a guitar string, drawn as "G string" with the glossary's note; several at once are `{{strings:G,B,e}}`, drawn "G, B and high e strings"). Pure: which parts of a text are notes and chords, what
  * root they count from, and what each one is. Also the underlined
  * line: `_Don't reach for high notes._`, a care line the page draws over a low band of colour.
  */
@@ -18,14 +18,15 @@ import type { PlainCell } from "./tools";
 /** A guitar string, by the id of its glossary term. */
 export type StringId = "low-e-string" | "a-string" | "d-string" | "g-string" | "b-string" | "high-e-string";
 
-export type TextPart = string | { note: string } | { chord: string } | { named: string } | { string: StringId };
+export type TextPart = string | { note: string } | { chord: string } | { named: string } | { string: StringId } | { strings: StringId[] };
 
 const SHARP = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
 const SEMI_TEXT = ["1", "♭2", "2", "♭3", "3", "4", "♯4", "5", "♭6", "6", "♭7", "7"];
-const TOKEN = /\{\{([^{}]{1,16})\}\}/g;
+const TOKEN = /\{\{([^{}]{1,40})\}\}/g;
 const CHORD = /^chord:\s*(\S+)$/;
 const NOTE = /^note:\s*(\S+)$/;
 const STRING = /^string:\s*(\S+)$/;
+const STRINGS = /^strings:\s*(.+)$/;
 
 /** A `{{string:…}}` name as written: E is the low E string and e the high e string (case tells them apart); "low-e", "high-e" and 6 to 1 work too. */
 export function stringId(written: string): StringId | null {
@@ -38,8 +39,20 @@ export function stringId(written: string): StringId | null {
   return w.length === 1 && w !== "e" ? byName[w.toUpperCase()] ?? null : null;
 }
 
-/** What a string token shows: the string's name without the word "string", which the text writes after it ("the {{string:G}} and {{string:B}} strings"). */
+/** The strings of a `{{strings:…}}` list as written ("G,B,e", "G, B and e"): two or more, each a string; null when one of them is not. */
+export function stringIds(written: string): StringId[] | null {
+  const ids = written.split(/\s*,\s*(?:and\s+)?|\s+and\s+/).map((w) => stringId(w));
+  return ids.length > 1 && ids.every((id): id is StringId => id !== null) ? ids : null;
+}
+
+/** A string's name without the word "string": a token shows it with the word after it ("G string", "G, B and high e strings", `stringText`). */
 export const STRING_NAMES: Record<StringId, string> = { "low-e-string": "low E", "a-string": "A", "d-string": "D", "g-string": "G", "b-string": "B", "high-e-string": "high e" };
+
+/** What a string token says, the word with it: "A string" for one, "G, B and high e strings" for a list. */
+export function stringText(ids: StringId[]): string {
+  const names = ids.map((id) => STRING_NAMES[id]);
+  return names.length === 1 ? `${names[0]} string` : `${names.slice(0, -1).join(", ")} and ${names.at(-1)} strings`;
+}
 
 /** A `{{chord:…}}` written as a chord's name (A, F♯m, Gm7♭5), as the app writes it; null when it is not one. */
 export function namedChord(written: string): string | null {
@@ -74,7 +87,9 @@ export function splitNotes(text: string): TextPart[] {
     const token = NOTE.exec(raw)?.[1] ?? raw;
     const chord = CHORD.exec(token)?.[1];
     const string = STRING.exec(token)?.[1];
-    const part: TextPart | null = string !== undefined ? (stringId(string) ? { string: stringId(string)! } : null)
+    const strings = STRINGS.exec(token)?.[1];
+    const part: TextPart | null = strings !== undefined ? (stringIds(strings) ? { strings: stringIds(strings)! } : null)
+      : string !== undefined ? (stringId(string) ? { string: stringId(string)! } : null)
       : chord !== undefined ? (numeralChord(chord, 0) !== null ? { chord } : namedChord(chord) ? { named: namedChord(chord)! } : null)
       : readable(token) ? { note: token } : null;
     if (!part) continue;

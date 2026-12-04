@@ -1,6 +1,6 @@
 /**
  * A run from the singing page's runs book on a staff, moving up a semitone each pass, across a voice: its last pass tops
- * out on the voice's highest note, so the keys come from the voice, not picked. Play it, then sing it with the microphone. Pick the run from `runChoices()` (one per stage).
+ * out on the voice's highest note, so the keys come from the voice, not picked (with `keys` "common": the common keys under that top). Play it, then sing it with the microphone. Pick the run from `runChoices()` (one per stage).
  * @component run-singer basic
  */
 export interface RunSingerProps {
@@ -16,4 +16,6 @@ export interface RunSingerProps {
   chords?: boolean;
   /** the metronome heard from the start, on the tune's beats (beat 1 of each bar accented); default false. The student can switch it, the tune and the chords on and off in the player either way */
   metronome?: boolean;
+  /** "common": the passes go up through the common keys (C, D, E, F, G and A major) under the top of the voice, not a semitone at a time: for a page anyone reads, such as a /learn article. Omit it for the semitone climb */
+  keys?: "common";
 }

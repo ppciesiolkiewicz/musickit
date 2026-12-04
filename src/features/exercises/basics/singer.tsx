@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { getSharedPiano, wakeAudio } from "@/features/sound";
 import { useVoiceRange } from "./voiceChoice";
 import { VOICES, buildLadder, clefFor, tuneLadderFor, type Range, type Voice } from "@/features/theory/singing";
-import { BOOK, RUNS, placeRun, placeTune, runPasses } from "@/features/theory/singingMelodies";
+import { BOOK, RUNS, placeRun, placeTune, runPasses, type RunKeys } from "@/features/theory/singingMelodies";
 import { harmoniseRun, harmoniseTune, type MelodyChord } from "@/features/theory/melodyChords";
 import { BEATS_PER_BAR } from "@/features/theory/singingMelody";
 import SingAlong from "./sing-along/SingAlong";
@@ -22,15 +22,15 @@ const TAP_MS = 900;
  * the whole tune or a part of it, muted or heard, on an endless staff or a piano roll; tap a note to hear it. With `chords` (the default) the piano plays a chord a bar under it, named
  * over the staff, a run opens with a bar of its first key's I and V and announces each new key in its held-Do bar; with `metronome` the click is heard from the start (it can be
  * switched on and off in the player either way). `bpm` is the tempo (90 with none, kept inside `TUNE_BPM`). A run spans the voice, its last pass topping out on the range's top, so it
- * starts in the key that gives (`pc` is only a tune's); its title names the pass playing and its key. The singing page's
+ * starts in the key that gives (`pc` is only a tune's), or with `keys` "common" goes up through the common keys under that top; its title names the pass playing and its key. The singing page's
  * placement; nothing writes the address.
  */
-export function SingerView({ n, pc = 0, voice = "soprano", bpm: asked, chords = true, metronome = false }: { n: number; pc?: number; voice?: Voice; bpm?: number; chords?: boolean; metronome?: boolean }) {
+export function SingerView({ n, pc = 0, voice = "soprano", bpm: asked, chords = true, metronome = false, keys }: { n: number; pc?: number; voice?: Voice; bpm?: number; chords?: boolean; metronome?: boolean; /** a run's keys (`RunKeys`) */ keys?: RunKeys }) {
   const bpm = asked ? Math.min(TUNE_BPM.max, Math.max(TUNE_BPM.min, Math.round(asked))) : BPM;
   const tune = BOOK.find((t) => t.n === n) ?? RUNS.find((t) => t.n === n);
   const range = useVoiceRange(voice, "soprano");
   const clef = clefFor(range);
-  const { ladder, passes, notes, harmony } = useMemo(() => placeSinger(tune, pc, range, chords), [tune, pc, range, chords]);
+  const { ladder, passes, notes, harmony } = useMemo(() => placeSinger(tune, pc, range, chords, keys), [tune, pc, range, chords, keys]);
   const beat = 60000 / bpm;
   const [tapped, setTapped] = useState<number | null>(null);
   if (!tune || !notes.length) return null;
@@ -46,7 +46,7 @@ export function SingerView({ n, pc = 0, voice = "soprano", bpm: asked, chords = 
     }, TAP_MS);
   };
   return (
-    <SingAlong key={`${n}-${pc}-${voice}-${bpm}-${chords}-${metronome}`} notes={notes} chords={harmony} ladder={ladder} clef={clef} beatMs={beat} click={metronome} tapped={tapped} onNote={(i) => void tap(i)}
+    <SingAlong key={`${n}-${pc}-${voice}-${bpm}-${chords}-${metronome}-${keys}`} notes={notes} chords={harmony} ladder={ladder} clef={clef} beatMs={beat} click={metronome} tapped={tapped} onNote={(i) => void tap(i)}
       info={passes.length ? (at) => {
         // the pass playing, by its first beat; stopped, the keys the run goes through
         const k = at === null ? -1 : passes.findLastIndex((p) => p.notes[0].at <= at);
@@ -59,22 +59,22 @@ export function SingerView({ n, pc = 0, voice = "soprano", bpm: asked, chords = 
 type Tune = (typeof BOOK)[number] | (typeof RUNS)[number];
 
 /** A tune (or run) laid in a key and a range: its ladder, a run's passes, its notes and the chords under them (with `chords`). */
-function placeSinger(tune: Tune | undefined, pc: number, range: Range, chords: boolean) {
+function placeSinger(tune: Tune | undefined, pc: number, range: Range, chords: boolean, through?: RunKeys) {
   const ladderIn = (k: number, r: Range) => tuneLadderFor(buildLadder("major-ionian", k, r)!, k, r);
   const none: MelodyChord[] = [];
   if (!tune) return { ladder: ladderIn(pc, range), passes: [], notes: [], harmony: none };
   if (tune.keys) {
     // a warm-up run's last pass stays `headroom` under the voice's top; the staff keeps the whole range
     const top = tune.stage.headroom ? { ...range, high: range.high - tune.stage.headroom } : range;
-    const passes = runPasses(tune.notes, tune.keys, ladderIn, top);
+    const passes = runPasses(tune.notes, tune.keys, ladderIn, top, through);
     const ladder = ladderIn(passes[0].pc, range);
     if (chords) {
       // a bar of the first key's I and V before the run, so the key is heard before the singing starts
-      const h = harmoniseRun(tune.notes, tune.keys, ladderIn, top, { intro: true });
+      const h = harmoniseRun(tune.notes, tune.keys, ladderIn, top, { intro: true, through });
       const later = passes.map((p) => ({ ...p, notes: p.notes.map((x) => ({ ...x, at: x.at + BEATS_PER_BAR })) }));
       return { ladder, passes: later, notes: h.notes, harmony: h.chords };
     }
-    return { ladder, passes, notes: placeRun(tune.notes, tune.keys, ladderIn, top), harmony: none };
+    return { ladder, passes, notes: placeRun(tune.notes, tune.keys, ladderIn, top, through), harmony: none };
   }
   const ladder = ladderIn(pc, range);
   if (chords) {

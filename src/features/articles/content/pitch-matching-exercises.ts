@@ -42,20 +42,20 @@ export const pitchMatchingExercises: Article = {
 
     { type: "exercise", title: "3. The five-tone scale", lines: [
       "Do Re Mi Fa Sol and back down: **Do Re Mi Fa Sol Fa Mi Re Do.**",
-      "Press the Play button below to hear the run: the mic starts with it. Sing along on the note names, one step at a time. Each pass starts a semitone higher.",
-    ], tool: { type: "run-singer", pick: { stage: "five", index: 0 }, voice: "tenor", bpm: 40 } },
+      "Press the Play button below to hear the run: the mic starts with it. Sing along on the note names, one step at a time. Each pass starts in a higher key.",
+    ], tool: { type: "run-singer", pick: { stage: "five", index: 0 }, voice: "tenor", bpm: 40, keys: "common" } },
 
     { type: "exercise", title: "4. Agility: out from Do and back", lines: [
       "An agility warm-up: **Do Re Do, Do Mi Do, Do Fa Do, Do Sol Do.**",
       "Press the Play button below to hear the run: the mic starts with it. Sing along on the note names. Coming back to Do every time gives your ear a home to check against.",
-      "Each pass starts a semitone higher. Switch to \"oo\" when it gets high.",
-    ], tool: { type: "run-singer", pick: { stage: "out-from-do", index: 0 }, voice: "tenor", bpm: 40 } },
+      "Each pass starts in a higher key. Switch to \"oo\" when it gets high.",
+    ], tool: { type: "run-singer", pick: { stage: "out-from-do", index: 0 }, voice: "tenor", bpm: 40, keys: "common" } },
 
     { type: "exercise", title: "5. Agility: Do between each step", lines: [
       "Same notes, quicker: **Do Re Do Mi Do Fa Do Sol, then Fa Mi Re Do.**",
       "Press the Play button below to hear the run: the mic starts with it. Sing along on the note names, and listen for each jump landing straight on its note.",
       "Then try it on \"oo\" for fun: same jumps, no names to lean on.",
-    ], tool: { type: "run-singer", pick: { stage: "out-from-do", index: 1 }, voice: "tenor", bpm: 40 }, after: [
+    ], tool: { type: "run-singer", pick: { stage: "out-from-do", index: 1 }, voice: "tenor", bpm: 40, keys: "common" }, after: [
       "_Don't reach for high notes: let a pass go when its top stops feeling easy._",
     ] },
 

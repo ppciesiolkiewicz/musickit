@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { BOOK, DIFFICULTIES, RUNS, STAGES, dueNote, effortOf, parseTune, placeRun, placeTune, restBeats, runPasses } from "./singingMelodies";
+import { BOOK, COMMON_KEYS, DIFFICULTIES, RUNS, STAGES, dueNote, effortOf, parseTune, placeRun, placeTune, restBeats, runPasses } from "./singingMelodies";
 import { VOICES, buildLadder, tuneLadderFor, withNotesUnder, type Range } from "./singing";
 
 describe("the melody book", () => {
@@ -134,6 +134,19 @@ describe("a run's passes", () => {
     for (const v of Object.values(VOICES)) assert.equal(Math.max(...placeRun(RUNS[0].notes, RUNS[0].keys!, ladderIn, v).map((n) => n.midi)), v.high);
     // the shape as it was from C, now starting on D♭ so the fifth pass's Sol is the soprano's C6
     assert.deepEqual(run.map((n) => [n.midi - 13, n.at, n.beats]), [[60,0,0.5],[62,0.5,0.5],[64,1,0.5],[65,1.5,0.5],[67,2,0.5],[65,2.5,0.5],[64,3,0.5],[62,3.5,0.5],[60,4,4],[61,8,0.5],[63,8.5,0.5],[65,9,0.5],[66,9.5,0.5],[68,10,0.5],[66,10.5,0.5],[65,11,0.5],[63,11.5,0.5],[61,12,4],[62,16,0.5],[64,16.5,0.5],[66,17,0.5],[67,17.5,0.5],[69,18,0.5],[67,18.5,0.5],[66,19,0.5],[64,19.5,0.5],[62,20,4],[63,24,0.5],[65,24.5,0.5],[67,25,0.5],[68,25.5,0.5],[70,26,0.5],[68,26.5,0.5],[67,27,0.5],[65,27.5,0.5],[63,28,4],[64,32,0.5],[66,32.5,0.5],[68,33,0.5],[69,33.5,0.5],[71,34,0.5],[69,34.5,0.5],[68,35,0.5],[66,35.5,0.5],[64,36,4]]);
+  });
+
+  it("goes up through the common keys when asked, the last pass on or under the voice's top", () => {
+    // a tenor's warm-up run tops out 5 under C5: Sol of the last pass is G4 at most, so the last key is C
+    const top = { ...VOICES.tenor, high: VOICES.tenor.high - 5 };
+    assert.deepEqual(runPasses(RUNS[0].notes, 5, ladderIn, top, "common").map((p) => p.ladder.title), ["E major", "F major", "G major", "A major", "C major"]);
+    for (const v of Object.values(VOICES)) {
+      const passes = runPasses(RUNS[0].notes, 5, ladderIn, v, "common");
+      const midis = passes.flatMap((p) => p.notes.map((n) => n.midi));
+      assert.ok(passes.every((p) => COMMON_KEYS.includes(p.pc)), v.label);
+      assert.ok(Math.max(...midis) <= v.high && Math.min(...midis) >= v.low, v.label);
+      assert.deepEqual(passes.map((p) => p.notes[0].midi), [...passes.map((p) => p.notes[0].midi)].sort((a, b) => a - b), v.label);
+    }
   });
 
   it("keeps each pass's ladder beside its notes", () => {

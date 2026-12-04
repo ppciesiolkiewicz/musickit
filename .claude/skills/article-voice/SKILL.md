@@ -1,6 +1,6 @@
 ---
 name: article-voice
-version: 9
+version: 10
 description: How musickit articles sound - the public /learn articles and the course sections at /course written in their style. Friendly, short, "I", ideas to try at the end. Its exercises are written in teaching-voice, which it loads first. Use whenever writing or editing the prose of a /learn article or a course section (src/features/articles/content, src/features/course/lessons), alone or from the course-article skill. Plan, block and seed text is teaching-voice alone.
 ---
 
@@ -50,6 +50,7 @@ Each /learn article's seed file records the version of this voice it was written
   the warm-ups article. A guitar page has no care line for hands, wrists or fingertips ("The underlined line" in teaching-voice).
 - Exercises on the page with the app's own tools, each with its heading, what to press, what to sing or play, and one feel to
   reach or one thing to do when it goes wrong.
+- Common keys: C, D, E, F, G or A. A staff or a tune is set in one of them, and a run goes up through them (`keys: "common"` on a `run-singer`), so its text says "Each pass starts in a higher key.", never "a semitone higher". No pass opens in A♭ or B.
 - "Make it your own" at the end: a short list of variations, then one line on what gets easier.
 - No call to join in the text: a /learn page ends every article with the same card ("Join attunr for more interactive exercises and a
   curated practice plan for every day." and **Start your plan**, `JoinCard` in `src/features/articles/ui/ArticleView.tsx`, under Pio's note about who writes the articles). The articles speak as Pio: "I", not "we".

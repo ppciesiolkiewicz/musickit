@@ -29,6 +29,10 @@ describe("articles", () => {
     for (const a of ARTICLES) for (const b of a.blocks) for (const t of b.type === "exercise" ? [...(b.tool ? [b.tool] : []), ...(b.beside ? [b.beside] : []), ...(b.parts ?? []).flatMap((p) => (p.tool ? [p.tool] : []))] : b.type === "row" ? b.tools : []) assert.ok(parseTool(t), `${a.slug}: ${b.type}`);
   });
 
+  it("sing every run through the common keys", () => {
+    for (const a of ARTICLES) for (const b of a.blocks) if (b.type === "exercise" && b.tool?.type === "run-singer") assert.equal(b.tool.keys, "common", `${a.slug}: ${b.title}`);
+  });
+
   it("keep descriptions short enough for a search result, and link only to pages that exist", () => {
     const slugs = new Set(ARTICLES.map((a) => a.slug));
     for (const a of ARTICLES) {

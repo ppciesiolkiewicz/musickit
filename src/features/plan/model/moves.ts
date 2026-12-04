@@ -3,7 +3,7 @@ import { applyPart, follows, isOpen, partsOf } from "./choice";
 import { cleanKeys, hasKeySelector, type PlayerKeys } from "./keys";
 import { writtenKeyOf } from "./transpose";
 import { numeralChord } from "@/features/exercises/shapes/numerals";
-import { namedChord, stringId, STRING_NAMES, writtenName } from "./noteText";
+import { namedChord, stringId, stringIds, stringText, writtenName } from "./noteText";
 import { toolsOf, type Cell, type Choice, type PlainCell, type PlanTool } from "./tools";
 import type { Block } from "./types";
 
@@ -156,10 +156,13 @@ const CHORD_PARAM = /\{\{chord:\s*([^{}\s]+)\}\}/g;
 const fillChords = (text: string, key: number | null): string =>
   key === null || !text.includes("{{chord:") ? text : text.replace(CHORD_PARAM, (m, n: string) => numeralChord(n, key)?.replace(/^([A-G])b/, "$1♭").replace(/^([A-G])#/, "$1♯") ?? m);
 
-const NAMED = /\{\{(chord|string|note):\s*([^{}\s]+)\}\}/g;
-/** A title or heading with its `{{chord:Am7}}`, `{{string:G}}` and `{{note:A}}` tokens as plain names: a heading is one line of plain text. A numeral chord is left for `fillChords`. */
+const NAMED = /\{\{(chord|strings|string|note):\s*([^{}]+?)\s*\}\}/g;
+/** A title or heading with its `{{chord:Am7}}`, `{{string:G}}` ("G string"), `{{strings:G,B}}` ("G and B strings") and `{{note:A}}` tokens as plain names: a heading is one line of plain text. A numeral chord is left for `fillChords`. */
 export const fillNames = (text: string): string =>
-  !text.includes("{{") ? text : text.replace(NAMED, (m, kind: string, w: string) => (kind === "chord" ? namedChord(w) : kind === "string" ? (stringId(w) ? STRING_NAMES[stringId(w)!] : null) : writtenName(w)) ?? m);
+  !text.includes("{{") ? text : text.replace(NAMED, (m, kind: string, w: string) => {
+    const ids = kind === "strings" ? stringIds(w) : kind === "string" && stringId(w) ? [stringId(w)!] : null;
+    return (kind === "chord" ? namedChord(w) : kind === "note" ? writtenName(w) : ids && stringText(ids)) ?? m;
+  });
 
 /**
  * A block drawn in a version: every tool that follows a part moved to the value its selector is at (`at`; no selector:

@@ -1,6 +1,6 @@
 ---
 name: teaching-voice
-version: 26
+version: 27
 description: How musickit plan and block text sounds - plain, short, practical English for seed exercises and plans, the AI plan prompt's writing rules, glossary meanings, about lines and captions, and the exercises inside articles. Use whenever writing or editing that text, alone or from the exercise-example, course-article and review-teaching-text skills; the prose of a /learn article or a course section is article-voice, which loads this first. Its "Words about the app" section is also the house wording for interface copy (buttons, tour steps, notices, flow text), read alongside design:ux-copy.
 ---
 
@@ -84,8 +84,9 @@ It uses the same chordKit code the app draws with, so the text and the picture a
 - **A letter is written as what it is.** A, D, E, G and B each name a note, a chord and a string, and the app can't tell which from the words round it. So a letter that stands for one of them is a token, and the app draws each its own way:
   - `{{note:A}}` is the note, drawn as its dot (the same as `{{a}}`; `{{note:c-sharp}}`, `{{note:B♭}}`).
   - `{{chord:A}}`, `{{chord:Am7}}`, `{{chord:F♯m}}` is the chord by its name, drawn with a card that holds its chord box. It is for a block with no key move, where the chords are the lesson; in a block that moves key a chord is its number (`{{chord:I}}`, below).
-  - `{{string:A}}` is the string, drawn as its name with the string's note: `E` is the low E string and `e` the high e string ("low E", "A", "D", "G", "B", "high e").
-  - The word after the token stays in the text: "the {{chord:A}}, {{chord:G}} and {{chord:D}} chords", "on the {{string:G}}, {{string:B}} and {{string:e}} strings", "the {{note:G}} note on the {{string:E}} string".
+  - `{{string:A}}` is the string, drawn as "A string" with the string's note: the token brings the word "string", so the text never writes it after ("on the {{string:A}}"). `E` is the low E string and `e` the high e string ("low E string", "high e string").
+  - Two or more strings named together are one token, `{{strings:G,B,e}}`, drawn "G, B and high e strings": "string" is said once, never "the G string, B string and high e string".
+  - For a note or a chord the word after the token stays in the text: "the {{chord:A}}, {{chord:G}} and {{chord:D}} chords", "the {{note:G}} note on the {{string:E}}".
   - A key or a scale stays plain words ("A major", "the key of G", "the A minor pentatonic scale"). In a title or a heading the tokens are drawn as plain names.
 - **Call a thing what it is.** A note is called a note and a chord a chord: "start on the ringed {{1}} note on the low E string", not "start on the ringed {{1}} on the low E string".
 - Use note symbols: ♯ ♭ (C♯, B♭). Use "3rd", "5th", "♭7" in prose (exercise JSON writes degrees as `{{b7}}`). In chord names, write the chord the way the app does (Am7, G7, Cmaj7).
