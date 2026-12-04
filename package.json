@@ -14,6 +14,7 @@
     "docs:exercises": "tsx scripts/gen-exercise-docs.ts",
     "theory": "npx tsx scripts/theory.ts",
     "structure": "npx tsx scripts/structure.ts",
+    "view-tags": "npx tsx scripts/view-tags.ts",
     "compare-models": "npx tsx scripts/compare-models.ts",
     "publish-model-plans": "npx tsx scripts/publish-model-plans.ts",
     "db:up": "docker compose up -d --wait db",

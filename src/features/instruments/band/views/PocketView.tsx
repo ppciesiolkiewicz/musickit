@@ -36,8 +36,8 @@ export interface PocketProps {
 function DroneLine({ band, keyPc, levels, sound, onToggle }: { band: Band; keyPc: number; levels: boolean; sound: boolean; onToggle: () => void }) {
   const { rig, snap } = band;
   const drone = snap.parts.drone.state.drone;
-  const more = useLevelAtLeast("standard");
-  const mute = useLevelAtLeast("standard", snap.parts.drone.muted);
+  const more = useLevelAtLeast("standard", "Drone octave and Drone sound");
+  const mute = useLevelAtLeast("standard", "Drone mute", snap.parts.drone.muted);
   return (
     <Tool label="Drone">
       {/* its buttons; the volume is in the sound panel, or on a slider under them when there is none */}
@@ -75,9 +75,9 @@ function SequencerLine({ band, p, label, show, onToggle }: { band: Band; p: "dru
   const drone = snap.parts.drone.state.drone;
   const v = snap.parts[p];
   const inst = rig.instrument(p);
-  const more = useLevelAtLeast("standard");
-  const mute = useLevelAtLeast("standard", v.muted);
-  const grid = useLevelAtLeast("advanced") && show.patterns;
+  const more = useLevelAtLeast("standard", "Pattern selector and Groove");
+  const mute = useLevelAtLeast("standard", "Mute", v.muted);
+  const grid = useLevelAtLeast("advanced", "Pattern bar and step grid") && show.patterns;
   const groove = more && p === "drums" && show.groove;
   return (
     <Tool label={label}>
@@ -124,7 +124,7 @@ function SequencerLine({ band, p, label, show, onToggle }: { band: Band; p: "dru
 export default function PocketView({ band, config, show, pocket = {} }: ViewProps & { pocket?: PocketProps }) {
   const { stacked = false, clickAlways = false, onStatus, lines, className = "" } = pocket;
   // Standard: the click's mute (in view while muted, as with `clickAlways`) and its sliders button (tempo to type, volume, tap tempo)
-  const more = useLevelAtLeast("standard");
+  const more = useLevelAtLeast("standard", "Click mute and sliders button");
   const { rig, snap, restored, ready, start, toggle: togglePart } = band;
   const keyPc = config.keyPc ?? DEFAULT_DRONE.root;
   const has = (p: (typeof config.parts)[number]) => config.parts.includes(p);

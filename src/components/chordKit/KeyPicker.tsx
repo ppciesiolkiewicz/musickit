@@ -24,7 +24,7 @@ export function ModePicker({ familyIndex, modeIndex, onChange, look = "rows" }: 
   return (
     <>
       {/* Standard: the families beyond the major scale's modes, kept while one of them is picked */}
-      <Tier min="standard" force={familyIndex !== 0}>
+      <Tier min="standard" what="Scale family row" force={familyIndex !== 0}>
       <Row look={look} label="Scale family" info="Modes come in three families, named after the scale they are rotations of: the major scale, harmonic minor and melodic minor. Each family has seven modes, one starting on each note of the parent scale.">
         {FAMILIES.map((f, i) => (
           <Chip key={f.id} on={i === familyIndex} onClick={() => onChange(i, 0)}>{f.label}</Chip>

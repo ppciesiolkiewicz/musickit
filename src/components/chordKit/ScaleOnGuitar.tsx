@@ -51,11 +51,11 @@ export default function ScaleOnGuitar({ ctx, player, only, view }: { ctx: KeyCon
   const [v2, setV2] = useState<Set<string>>(new Set());
   const { active, running, play, playTimed, tap, stop } = player;
   // Standard: the shapes picker (kept while another shape than the first is picked), the extra notes (kept while they are off) and the sample melodies
-  const showShapes = useLevelAtLeast("standard", !only && !view && kind !== "pentatonic");
-  const showExtra = useLevelAtLeast("standard", !rings);
-  const showTunes = useLevelAtLeast("standard");
+  const showShapes = useLevelAtLeast("standard", "Shapes row", !only && !view && kind !== "pentatonic");
+  const showExtra = useLevelAtLeast("standard", "Extra notes row", !rings);
+  const showTunes = useLevelAtLeast("standard", "Sample melody buttons");
   // Advanced: a position's second fingering (kept on a position that shows it)
-  const showVariants = useLevelAtLeast("advanced");
+  const showVariants = useLevelAtLeast("advanced", "v1 and v2 buttons");
 
   const cells = useMemo(() => [...scaleCells(ctx), ...(only?.extra ?? [])], [ctx, only]);
   const pent = useMemo(() => only?.pent ?? pentatonicOf(ctx.steps), [ctx, only]);

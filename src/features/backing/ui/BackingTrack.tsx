@@ -108,7 +108,7 @@ export default function BackingTrack() {
  */
 export function BackingPlayer({ band, snap, group, scale: showScale = true, parts, tiered = false }: { band: Band; snap: BandSnapshot; group?: string; scale?: boolean; parts?: Partial<Record<Part, "on" | "off" | "always">>; tiered?: boolean }) {
   const { settings, playing, arrangement } = snap;
-  const showMixer = useLevelAtLeast("standard", !tiered || Object.values(settings.levels).some((l) => l.muted));
+  const showMixer = useLevelAtLeast("standard", "Mute and volume per part", !tiered || Object.values(settings.levels).some((l) => l.muted));
   const focus = useAudioFocus(playing, () => band.stop(), group);
   const style = findStyle(settings.style);
   const pos = useBandPosition(band, playing);

@@ -77,9 +77,9 @@ export function View({ keys: keysProp = [0], voice: own = "tenor", intervals = D
   const clef = clefFor(range);
   // Standard controls, each kept at Simple when the exercise sets it (several keys, the voice dot off); a hidden one
   // gives its default (the exercise's own setting), and what was picked returns when it shows again
-  const standard = useLevelAtLeast("standard");
-  const showKeys = useLevelAtLeast("standard", keysProp.length > 1) && picker;
-  const showDot = useLevelAtLeast("standard", !dotProp);
+  const standard = useLevelAtLeast("standard", "View switch, sung count and Accuracy setting");
+  const showKeys = useLevelAtLeast("standard", "Keys selector", keysProp.length > 1) && picker;
+  const showDot = useLevelAtLeast("standard", "Show my voice checkbox", !dotProp);
   const [lookPicked, setLook] = useState<Look>("roll");
   const look = options?.look ?? (standard ? lookPicked : "roll");
   const [dotPicked, setDot] = useState(dotProp);
@@ -108,7 +108,7 @@ export function View({ keys: keysProp = [0], voice: own = "tenor", intervals = D
   // full screen: a page modal (FullScreenFrame), Esc closes it
   const [full, setFull] = useState(false);
   // a Standard control; while it is open its button stays, so it can be closed
-  const canFull = useLevelAtLeast("standard", full);
+  const canFull = useLevelAtLeast("standard", "Full screen button", full);
   const closeFull = useCallback(() => setFull(false), []);
 
   const placed = useMemo(() => placeIn(pc, range, intervals, dir), [pc, range, intervals, dir]);

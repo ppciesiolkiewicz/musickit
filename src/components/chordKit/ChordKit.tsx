@@ -57,7 +57,7 @@ export default function ChordKit({ initialTab = "shapes", initialKey, syncUrl = 
         <KeyPicker look="bar" tonicPc={chordKey.tonicPc} onTonic={(pc) => setChordKey({ ...chordKey, tonicPc: pc })} />
         <ModePicker look="bar" familyIndex={chordKey.family} modeIndex={chordKey.mode} onChange={(f, m) => setChordKey({ tonicPc: chordKey.tonicPc, family: f, mode: m })} />
       </>}
-      <Tier min="standard"><LabelsRow info={COUNT_FROM_INFO} extra={<Tier min="advanced"><RootSelect /></Tier>} /></Tier>
+      <Tier min="standard" what="Labels row"><LabelsRow info={COUNT_FROM_INFO} extra={<Tier min="advanced" what="Count from selector"><RootSelect /></Tier>} /></Tier>
       <VolumeRow />
     </SettingsSection>
   );

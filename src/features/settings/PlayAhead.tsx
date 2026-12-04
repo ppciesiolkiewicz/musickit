@@ -25,7 +25,7 @@ const INFO = <>How far behind the playhead your voice is drawn. Raise it when yo
  */
 export function PlayAheadRow({ look = "bar" }: { look?: RowLook }) {
   const [ms, setMs] = usePlayAhead();
-  const shown = useLevelAtLeast("advanced", ms !== DOT_LAG_MS);
+  const shown = useLevelAtLeast("advanced", "Play-ahead", ms !== DOT_LAG_MS);
   const slider = (
     <span className="flex items-center gap-2">
       <Slider min={0} max={MAX_LAG_MS} step={10} value={ms} onChange={setMs} size="sm" className="w-40" aria-label="Play-ahead" />

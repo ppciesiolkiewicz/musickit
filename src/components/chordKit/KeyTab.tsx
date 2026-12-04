@@ -55,7 +55,7 @@ export default function KeyTab({ chordKey, onKey, pickers = true }: { chordKey: 
               </p>
             )}
           </div>
-          <Tier min="advanced">
+          <Tier min="advanced" what="Sus and extension chords section">
             <Section level={2} title={`Sus and extension chords in ${ctx.names[0]} ${ctx.modeName}`} defaultOpen={false} meta="from each chord">
               <ChordBubbles ctx={ctx} />
             </Section>

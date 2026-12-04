@@ -30,7 +30,7 @@ export default function TunerButton({ className = "" }: { className?: string }) 
   const [error, setError] = useState<string | null>(null);
   const [choice, setChoice] = useTunerChoice("musickit.tuner");
   // the reference pitch is an Advanced control, in view below that only while it is not 440 Hz
-  const showA4 = useLevelAtLeast("advanced", choice.a4 !== DEFAULT_CHOICE.a4);
+  const showA4 = useLevelAtLeast("advanced", "Reference pitch", choice.a4 !== DEFAULT_CHOICE.a4);
   const box = useRef<HTMLDivElement>(null);
   const stop = useRef<(() => void) | null>(null);
   const analyser = useRef<(() => AnalyserNode | null) | null>(null);

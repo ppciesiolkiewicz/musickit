@@ -14,7 +14,7 @@ export default function MetronomeBar({ engine, snap, ready }: { engine: LooperEn
   const m = snap.metronome;
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
-  const options = useLevelAtLeast("standard");
+  const options = useLevelAtLeast("standard", "Metronome options");
 
   useEffect(() => {
     if (!open) return;

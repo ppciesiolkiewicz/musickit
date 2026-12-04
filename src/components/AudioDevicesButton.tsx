@@ -58,8 +58,8 @@ export function AudioDevicesPanel({ inputs = true, outputs: withOutputs = true, 
   const [outputsOpen, setOutputsOpen] = useState(withOutputs !== "collapsed");
   // Advanced: the channel of a two-input device, and the output folded into the input chip's list (the nav's menu keeps its Output).
   // Each stays in view while it is set to something other than the default, so it can be put back.
-  const showChannels = useLevelAtLeast("advanced", choice.channel !== "both");
-  const showFoldedOutput = useLevelAtLeast("advanced", !!choice.output);
+  const showChannels = useLevelAtLeast("advanced", "Input channels", choice.channel !== "both");
+  const showFoldedOutput = useLevelAtLeast("advanced", "Output", !!choice.output);
 
   const refresh = useCallback(() => listAudioDevices().then(setList), []);
 

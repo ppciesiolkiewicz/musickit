@@ -126,7 +126,7 @@ export function View({ slug, pc, voice: own, notes, under = false, enable, highl
   const [setting] = useLabelSystem();
   const system = staffLabelSystem(labels, micButton, setting);
   // the settings are a Standard control; hidden, the saved accuracy and labels still hold and only the volume shows
-  const settings = useLevelAtLeast("standard");
+  const settings = useLevelAtLeast("standard", "Settings menu");
   const [cents] = useAccuracy();
   const { status } = useMicPitch(micOn && micButton && !external, undefined, onPitch);
   const listening = external ? external.listening : micOn;

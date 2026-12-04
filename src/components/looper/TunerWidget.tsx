@@ -18,7 +18,7 @@ export default function TunerWidget({ engine, snap, node: n, mute }: { engine: L
   const fed = snap.patch.links.some((l) => l.to === n.id);
   const read = hz !== null ? readHz(hz, choice) : null;
   // the reference pitch is an Advanced control, in view below that only while it is not 440 Hz
-  const showA4 = useLevelAtLeast("advanced", choice.a4 !== DEFAULT_CHOICE.a4);
+  const showA4 = useLevelAtLeast("advanced", "Reference pitch", choice.a4 !== DEFAULT_CHOICE.a4);
 
   return (
     <div className="flex flex-col items-center gap-2 px-3 py-2" data-patch-id={n.id}>

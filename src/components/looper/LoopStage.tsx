@@ -65,7 +65,7 @@ export default function LoopStage({ engine, snap, openSeqs, onToggleSeq, fill = 
   })();
   const fxGroup = snap.groups.find((g) => g.id === fxFor) ?? null;
   // Standard: the stage's own toolbar (auto layout and its help) and a group's effects
-  const standard = useLevelAtLeast("standard");
+  const standard = useLevelAtLeast("standard", "Auto layout, stage help and group effects");
 
   // The stage is drawn at 100% whatever the size of its widget or of a group: resizing shows more or less of it and never scales
   // loops, sequencers or text (the canvas zoom does that). The part past the widget scrolls.
@@ -154,8 +154,8 @@ function LoopCircle({ engine, ch, colour, stage, ready, busy, firstTake, baseBar
   const iconBox = useRef<HTMLSpanElement>(null);
   // Simple: the circle, the name, the volume, play and clear. Standard: mute and solo (each in view while it is on) and the
   // length of the next take. Advanced: the waveform editor.
-  const standard = useLevelAtLeast("standard");
-  const advanced = useLevelAtLeast("advanced");
+  const standard = useLevelAtLeast("standard", "Loop length, Mute and Solo");
+  const advanced = useLevelAtLeast("advanced", "Waveform and edits");
   const recording = ch.state === "recording" || ch.state === "armed";
   const isFreeTake = recording && ch.plan === 0 && (firstTake || ch.state === "recording");
   const running = ch.state === "recording" && ch.plan > 0; // a planned take runs to its end on its own
@@ -245,7 +245,7 @@ function SeqCircle({ engine, q, strip, colour, stage, open, onOpen, patchId = fa
   const on = q.playing && going;
   const arc = useRef<SVGCircleElement>(null);
   // Standard: the mute (in view while muted) and the button that opens its window (in view while the window is open)
-  const standard = useLevelAtLeast("standard");
+  const standard = useLevelAtLeast("standard", "Mute and the step grid or drone settings");
   const toggle = () => engine.do({ type: "sequencer.playing", id: q.id, on: !on });
   useEffect(() => {
     let raf = 0;
@@ -318,7 +318,7 @@ function GroupBox({ engine, g, stage, count, running, onFx }: { engine: LooperEn
   };
   const nextColour = GROUP_COLOURS[(GROUP_COLOURS.indexOf(g.colour) + 1) % GROUP_COLOURS.length];
   // the bus's effects are a Standard control
-  const effects = useLevelAtLeast("standard");
+  const effects = useLevelAtLeast("standard", "Bus effects");
   return (
     <div data-patch-id={`group:${g.id}`} onPointerDown={move} className="absolute cursor-grab rounded-xl border-2 active:cursor-grabbing" style={{ left: `${(g.x / STAGE_W) * 100}%`, top: `${(g.y / STAGE_H) * 100}%`, width: `${(g.w / STAGE_W) * 100}%`, height: `${(g.h / STAGE_H) * 100}%`, borderColor: `${g.colour}99`, background: `${g.colour}14` }}>
       <div onKeyDown={onKeyDown} tabIndex={0} role="group" aria-label={`Group ${g.name}. Alt and arrow keys move it, Alt Shift and arrows resize it.`} className="flex cursor-grab items-center gap-1.5 rounded-t-lg px-2.5 py-2 outline-none focus-visible:ring-2 focus-visible:ring-sky-400 active:cursor-grabbing" style={{ touchAction: "none", background: `${g.colour}26` }}>

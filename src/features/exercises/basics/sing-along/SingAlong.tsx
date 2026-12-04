@@ -117,8 +117,8 @@ export default function SingAlong({ notes, chords, ladder, clef, beatMs, click, 
   useCoverage({ hints: 9 });
   const total = notes[notes.length - 1].at + notes[notes.length - 1].beats;
   // looping a part is a Standard control; hidden, the clock loops the whole tune
-  const looping = useLevelAtLeast("standard");
-  const advanced = useLevelAtLeast("advanced");
+  const looping = useLevelAtLeast("standard", "Loop button and Accuracy setting");
+  const advanced = useLevelAtLeast("advanced", "Play-ahead and Share in the settings");
   const { focus, ...sa } = useSingAlong({ notes, chords, beatMs, total, click, listen, loopControl: looping });
   const [look, setLook] = useExerciseSetting("view");
   const [storedLag] = usePlayAhead();
@@ -129,7 +129,7 @@ export default function SingAlong({ notes, chords, ladder, clef, beatMs, click, 
   const full = fullProp ?? ownFull;
   const setFull = (on: boolean) => (onFull ? onFull(on) : setOwnFull(on));
   // full screen is a Standard control; while it is open its button stays, so it can be closed
-  const canFull = useLevelAtLeast("standard", full);
+  const canFull = useLevelAtLeast("standard", "Full screen button", full);
   // under the sliders button: accuracy at Standard, the play-ahead and sharing at Advanced; with none of them, no button
   const menu = [!hostSettings && looping && "accuracy", !hostSettings && advanced && "play-ahead", !!tools && advanced && "share"].filter((x): x is string => !!x);
   // the keys and the swipe read the latest of these, so their listener isn't put on again each render

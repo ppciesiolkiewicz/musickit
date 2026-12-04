@@ -75,7 +75,7 @@ function Neck({ slug, pc, positions: wanted, placement, cross: crossProp, add, e
     return first.filter((n) => numbers.includes(n));
   });
   // crossing is a Standard control, unless the exercise asks for one: hidden, nothing is crossed
-  const canCross = useLevelAtLeast("standard", !!crossProp);
+  const canCross = useLevelAtLeast("standard", "Cross over buttons", !!crossProp);
   const [picked, setCross] = useState<Crossing | null>(() => (crossProp ? { from: crossProp.from, to: crossProp.to, string: crossProp.string ? 6 - crossProp.string : CROSS_STRING } : null));
   const cross = canCross ? picked : null;
   const path = useMemo(() => {
@@ -87,7 +87,7 @@ function Neck({ slug, pc, positions: wanted, placement, cross: crossProp, add, e
   const upper = useMemo(() => [...places.values()].flatMap((all) => all.slice(1)).sort((a, b) => a.from - b.from), [places]);
   const [higher, setHigher] = useState(false);
   // a Standard control, kept at Simple while it is on, so it can be switched off
-  const canHigher = useLevelAtLeast("standard", higher);
+  const canHigher = useLevelAtLeast("standard", "Higher up the neck button", higher);
   const [pickedUpper, setPickedUpper] = useState<string[]>([]);
   const framed = useMemo((): ScalePosition[] => path
     ? [path.lower, path.upper]

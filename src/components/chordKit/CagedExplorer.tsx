@@ -51,7 +51,7 @@ export default function CagedExplorer({ initialRoot = DEFAULT_KEY_PC, initialQua
   const keyName = ctx.names[0];
 
   // Standard: triad or 7th arpeggio, kept while the 7th is picked
-  const showArpKind = useLevelAtLeast("standard", arpKind !== "triad");
+  const showArpKind = useLevelAtLeast("standard", "Arpeggio row", arpKind !== "triad");
   const criteria = !showArpKind ? undefined : (
     <SettingsRow label="Arpeggio" info="Triad uses the three notes of the chord (root, 3rd, 5th). 7th adds the seventh, giving a maj7 chord in major or m7 in minor.">
       <Chip on={arpKind === "triad"} onClick={() => setArpKind("triad")}>Triad</Chip>
@@ -60,7 +60,7 @@ export default function CagedExplorer({ initialRoot = DEFAULT_KEY_PC, initialQua
   );
   const [pocket, onPocket] = usePocketStatus();
   // the play-along tools are a Standard part of the page; they stay while one of them plays or the mic listens
-  const showPocket = useLevelAtLeast("standard", !!pocket && (pocket.playing.length > 0 || pocket.heard));
+  const showPocket = useLevelAtLeast("standard", "Click, drone, drums and bass", !!pocket && (pocket.playing.length > 0 || pocket.heard));
   const qualityPicker = (
     <Select size="sm" className="mr-1" value={quality} onChange={setQuality} aria-label="Major or minor"
       options={[{ value: "major" as const, label: "Major" }, { value: "minor" as const, label: "Minor" }]} />
@@ -70,7 +70,7 @@ export default function CagedExplorer({ initialRoot = DEFAULT_KEY_PC, initialQua
 
   return (
     <SettingsPanel side={side} criteria={criteria} name={keyAndScaleName(rootPc, undefined, quality === "major" ? "major" : "minor")} summary={<ScaleFacts pocket={showPocket ? pocket : null} />}
-      settings={<SettingsSection title="Settings" first><KeyRow tonicPc={rootPc} onTonic={setRootPc} scale={{ picker: qualityPicker }} /><Tier min="standard"><LabelsRow extra={<Tier min="advanced">{badgeChip}</Tier>} /></Tier></SettingsSection>}
+      settings={<SettingsSection title="Settings" first><KeyRow tonicPc={rootPc} onTonic={setRootPc} scale={{ picker: qualityPicker }} /><Tier min="standard" what="Labels row"><LabelsRow extra={<Tier min="advanced" what="Interval badges">{badgeChip}</Tier>} /></Tier></SettingsSection>}
       tools={showPocket ? <PocketSection keyPc={rootPc} side={side} onStatus={onPocket} /> : undefined}>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 metal-panel rounded-2xl border border-slate-800 bg-slate-900/40 px-3 py-2.5">
         <DegreeLegend />
@@ -275,7 +275,7 @@ function Overview({ boxes, keyName, quality, rootPc, arpKind, labelSystem, selec
           {keyName} {quality}: the five boxes up the neck
           <Info label="Reading the map">Every note of the chord on the whole neck. Each colour is one CAGED box, named after the open chord shape it is built around and numbered by position up the neck. On every string the colour changes halfway under a chord note, so each note sits on the edge between two boxes. The pattern repeats after the 12th fret. Tap a note to hear it.</Info>
         </span>
-        {!embedded && <Tier min="standard"><LabelSelect className="ml-auto" /></Tier>}
+        {!embedded && <Tier min="standard" what="Labels selector"><LabelSelect className="ml-auto" /></Tier>}
       </h2>
       {/* on a phone the neck keeps a playable size and scrolls sideways */}
       <div className="overflow-x-auto overscroll-x-contain pb-1 [--row:2.4rem] sm:overflow-visible sm:[--row:2.6rem]">
@@ -367,7 +367,7 @@ function BoxCard({ box, index, rootPc, quality, arpKind, labelSystem, badges, no
         lead={<>
           <span className="inline-block rounded px-1.5 text-base font-medium" style={{ background: LANE_COLOURS[index % 5], color: DOT_INK }}>{box.letter}</span>
           <span className="h-5 w-px bg-slate-700" aria-hidden />
-          <Tier min="standard" force={selected}>
+          <Tier min="standard" what="Select button" force={selected}>
             <Chip on={selected} onClick={onSelect} title="Highlight this box on the neck map">{selected ? "Selected" : "Select"}</Chip>
             <span className="h-5 w-px bg-slate-700" aria-hidden />
           </Tier>
@@ -378,7 +378,7 @@ function BoxCard({ box, index, rootPc, quality, arpKind, labelSystem, badges, no
         accent={LANE_COLOURS[index % 5]}
       >
         <BoxPanels box={box} rootPc={rootPc} quality={quality} arpKind={arpKind} labelSystem={labelSystem} badges={badges} notes={notes} />
-        {scaleChords.length > 0 && <Tier min="standard">
+        {scaleChords.length > 0 && <Tier min="standard" what="Chords inside this box section">
           <div className="mt-3">
             <Section level={2}
               title={`Chords inside this box (${scaleChords.length})`}
@@ -393,7 +393,7 @@ function BoxCard({ box, index, rootPc, quality, arpKind, labelSystem, badges, no
           </div>
         </Tier>}
 
-        {related.length > 0 && <Tier min="advanced">
+        {related.length > 0 && <Tier min="advanced" what="Other chords inside this box section">
           <div className="mt-3">
             <Section level={2} defaultOpen={false}
               title={`Other ${ctx.names[0]}${quality === "minor" ? " minor" : ""} chords inside this box (${related.length})`}
@@ -443,7 +443,7 @@ function BoxPanels({ box, rootPc, quality, arpKind, labelSystem, badges, notes, 
           <div className="flex items-center gap-2">
             <h3 className="text-sm font-medium text-slate-100">{p.title}</h3>
             <button type="button" className={`cursor-pointer ${play} ml-auto`} onClick={p.onPlay} aria-label={`Play the ${p.title}`}>▶ Play</button>
-            {"onTune" in p && p.onTune && <Tier min="standard"><TuneButton className={play} onPlay={p.onTune} title={`A short tune made from the ${p.title}, new every time`} /></Tier>}
+            {"onTune" in p && p.onTune && <Tier min="standard" what="Sample melody button"><TuneButton className={play} onPlay={p.onTune} title={`A short tune made from the ${p.title}, new every time`} /></Tier>}
           </div>
           <BoxNeck cells={cells} box={box} layers={p.layers} labelSystem={labelSystem} badges={badges} onNote={onNote} />
           <p className="text-xs text-slate-400">{p.notes}</p>

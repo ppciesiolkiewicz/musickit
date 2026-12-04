@@ -47,7 +47,7 @@ export default function SequencerPanel({ engine, snap, id }: { engine: LooperEng
  * goes stays in view while it is the recorder, so it can be put back.
  */
 function Routing({ engine, snap, id, sq }: { engine: LooperEngine; snap: LooperSnapshot; id: string; sq: Seq }) {
-  const advanced = useLevelAtLeast("advanced");
+  const advanced = useLevelAtLeast("advanced", "Instrument and Where the sound goes");
   const dest = advanced || sq.dest === "record";
   if (!dest) return null;
   return (

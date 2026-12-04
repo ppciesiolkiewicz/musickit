@@ -103,7 +103,7 @@ export const LABELS_LINE = "Labels sets how the exercises on this page name each
 export function PlanLabels() {
   const [system, set] = useLabelSystem();
   return (
-    <Tier min="standard">
+    <Tier min="standard" what="Labels row">
       <SettingsRow label="Labels" info={<p>{LABELS_LINE}</p>}>
         {LABEL_SYSTEMS.map((s) => <Chip key={s.id} on={system === s.id} onClick={() => set(s.id)} title={s.hint}>{s.label}</Chip>)}
       </SettingsRow>

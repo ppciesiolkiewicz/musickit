@@ -45,8 +45,8 @@ export default function IntervalSingerApp({ lead }: { lead?: ReactNode }) {
     setLevel("custom");
   };
   const options = { keys: random ? ALL_KEYS : picked, play, look: lookPicked, dot: dotPicked };
-  const keysRow = useLevelAtLeast("standard", random || picked.length !== 1 || picked[0] !== 0);
-  const customSet = useLevelAtLeast("standard", level === "custom");
+  const keysRow = useLevelAtLeast("standard", "Keys row", random || picked.length !== 1 || picked[0] !== 0);
+  const customSet = useLevelAtLeast("standard", "Custom level and Intervals row", level === "custom");
 
   const bar = (
     <SettingsSection first>
@@ -57,10 +57,10 @@ export default function IntervalSingerApp({ lead }: { lead?: ReactNode }) {
           <KeysSwitch random={random} onRandom={setRandom} />
           {!random && <KeyChips picked={picked} onToggle={(k) => setPicked((ks) => toggleOne(ks, k))} />}
         </SettingsRow>}
-        <Tier min="standard" force={play !== "do"}><SettingsRow label="Plays" info="What you hear before you sing: only Do, or Do and then the note to sing. A change starts with the next interval or Restart.">
+        <Tier min="standard" what="Plays row" force={play !== "do"}><SettingsRow label="Plays" info="What you hear before you sing: only Do, or Do and then the note to sing. A change starts with the next interval or Restart.">
           <PlaySwitch play={play} onPlay={setPlay} bare />
         </SettingsRow></Tier>
-        <Tier min="standard" force={dir !== "up"}><SettingsRow label="Direction">
+        <Tier min="standard" what="Direction row" force={dir !== "up"}><SettingsRow label="Direction">
           <DirectionChips options={INTERVAL_DIRS} value={dir} onChange={setDir} />
         </SettingsRow></Tier>
         <SettingsRow label="Level" info={`Each level adds intervals to the ones before. Start with the 5th and octave, then the 3rds that make chords major or minor.${customSet ? " Custom lets you pick your own." : ""}`}>
@@ -74,10 +74,10 @@ export default function IntervalSingerApp({ lead }: { lead?: ReactNode }) {
           ))}
         </SettingsRow>}
         <SettingsRow label="View">
-          <Tier min="standard" force={lookPicked !== "roll"}><LookSwitch look={options.look} onLook={setLook} /></Tier>
+          <Tier min="standard" what="View switch" force={lookPicked !== "roll"}><LookSwitch look={options.look} onLook={setLook} /></Tier>
           <Checkbox checked={options.dot} onChange={setDot} title="Off is harder: you sing without seeing your voice">Show my voice</Checkbox>
         </SettingsRow>
-        <Tier min="standard"><AccuracyRow /></Tier>
+        <Tier min="standard" what="Accuracy row"><AccuracyRow /></Tier>
         <VolumeRow />
     </SettingsSection>
   );

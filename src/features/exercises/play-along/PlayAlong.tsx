@@ -47,7 +47,7 @@ export function PlayAlongTimeline({ timeline, view = "tab", others = "muted", ma
   const choices = timeline.backingChoices ?? [];
   const [pattern, setPattern] = useState<CompPattern | undefined>(choices[0]);
   // switching the view is a Standard control; hidden, the exercise's own view shows
-  const views = useLevelAtLeast("standard");
+  const views = useLevelAtLeast("standard", "View selector");
   const [picked, setShown] = useState<View>(view);
   const shown = views ? picked : view;
   const [tempo, setTempoState] = useState(timeline.bpm);

@@ -63,7 +63,7 @@ export default function InputChip({ status = "off", mic, quiet = false, align = 
   const live = useSyncExternalStore(subscribeLiveInput, readLiveInput, serverLiveInput);
   const [open, setOpen] = useState(false);
   // the channel buttons are Advanced (`AudioDevicesPanel`): the line that points at them shows with them
-  const channels = useLevelAtLeast("advanced", choice.channel !== "both");
+  const channels = useLevelAtLeast("advanced", "Hint to pick the input channel", choice.channel !== "both");
   const box = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const close = useCallback(() => setOpen(false), []);

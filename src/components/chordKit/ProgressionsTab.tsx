@@ -29,7 +29,7 @@ export default function ProgressionsTab({ initialSel = 0, labels = true }: { ini
 
   return (
     <div className="flex flex-col gap-5">
-      {labels && <Tier min="standard"><div className="metal-panel rounded-2xl border border-slate-800 bg-slate-900/40 p-2.5"><LabelsRow /></div></Tier>}
+      {labels && <Tier min="standard" what="Labels row"><div className="metal-panel rounded-2xl border border-slate-800 bg-slate-900/40 p-2.5"><LabelsRow /></div></Tier>}
       {groups.map((g) => (
         <div key={g.heading + g.idx[0]} className="flex flex-col gap-2">
           <h3 className="text-sm font-medium text-slate-200">{g.heading} <span className="font-normal text-slate-500">· {g.sub}</span></h3>
@@ -72,14 +72,14 @@ export default function ProgressionsTab({ initialSel = 0, labels = true }: { ini
 function Detail({ D }: { D: ResolvedProgression }) {
   const [off, setOff] = useState<string[]>(() => D.uniq.filter((u) => !D.loopKeys.has(u.key)).map((u) => u.key));
   // Standard: which chords are drawn on the necks, kept once the choice differs from the one the progression opens with
-  const showOnNeck = useLevelAtLeast("standard", D.uniq.some((u) => off.includes(u.key) === D.loopKeys.has(u.key)));
+  const showOnNeck = useLevelAtLeast("standard", "Show on neck row", D.uniq.some((u) => off.includes(u.key) === D.loopKeys.has(u.key)));
   const [focus, setFocus] = useState<number | null>(null);
   const [playingKey, setPlayingKey] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
   const [bpm, setBpm] = useState(80);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Advanced: the tempo typed as a number beside the slider; below it the number is only shown
-  const exactTempo = useLevelAtLeast("advanced");
+  const exactTempo = useLevelAtLeast("advanced", "Tempo number field");
 
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); silence(); }, []);
 

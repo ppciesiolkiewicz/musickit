@@ -172,7 +172,7 @@ export default function EarGame({ initial, syncUrl = true, bare = false, stages 
         <EarGameSettings settings={s} onChange={update} />
         <VolumeRow />
       </div>
-      <Tier min="advanced"><p className="text-xs text-slate-400">These settings are in the page address. Copy the link to give a student the same set-up.</p></Tier>
+      <Tier min="advanced" what="Note on sharing the settings link"><p className="text-xs text-slate-400">These settings are in the page address. Copy the link to give a student the same set-up.</p></Tier>
     </SettingsSection>
   );
 
@@ -235,7 +235,7 @@ export default function EarGame({ initial, syncUrl = true, bare = false, stages 
       </Stage>}
 
       {Object.keys(score).length > 0 && (
-        <Tier min="advanced"><section className={panel}>
+        <Tier min="advanced" what="How you are doing panel"><section className={panel}>
           <h2 className="mb-3 text-xs font-medium uppercase tracking-[0.2em] text-slate-400">How you are doing</h2>
           <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {Object.entries(score).map(([a, v]) => (

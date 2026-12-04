@@ -156,7 +156,7 @@ function KeyDetails({ value, sig, onChange }: { value: CircleKey; sig: number; o
         </ul>
         <FunctionLegend />
       </div>
-      <Tier min="standard">
+      <Tier min="standard" what="Relative, parallel, V and IV buttons">
       <div data-tour="circle-jumps" className="flex flex-wrap gap-1.5">
         {go(value.minor ? "Relative major" : "Relative minor", relative)}
         {go("Parallel", parallel)}

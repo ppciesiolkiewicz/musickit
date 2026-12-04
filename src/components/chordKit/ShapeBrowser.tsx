@@ -10,7 +10,6 @@ import {
 import { MODE_LIST, type KeyContext } from "@/features/theory/theory";
 import { Chip, ChipRow, Section } from "@/components/ui";
 import { Tier } from "@/features/guide/Tier";
-import type { Level } from "@/features/guide/levels";
 
 interface Props {
   entries: Entry[];
@@ -54,9 +53,10 @@ export default function ShapeBrowser({ entries, ctx, header, emptyHint, forcedTa
   const modeTags = MODE_LIST.map((m) => m.name).filter((m) => presentModes.has(m)).map((m) => "m:" + m);
   const degreeTags = ctx ? [...new Set(ctx.chords.map((c) => c.roman))].map((r) => "d:" + r) : [];
 
-  // a filter row shows from its view up, and below it while one of its tags is filtering the shapes (a tag on a card turns one on)
-  const row = (label: string, tags: string[], min: Level = "simple") => (
-    <Tier min={min} force={tags.some((t) => active.includes(t))}>
+  // a filter row shows from its view up (the Tier round each one below), and below it while one of its tags is filtering
+  // the shapes (`filtering`; a tag on a card turns one on)
+  const filtering = (tags: string[]) => tags.some((t) => active.includes(t));
+  const row = (label: string, tags: string[]) => (
     <ChipRow label={label} info={ROW_HELP[label]}>
       {tags.map((t) => (
         <Chip key={t} on={active.includes(t)} onClick={() => toggle(t)} count={tagCount(entries, t, active)}>
@@ -64,7 +64,6 @@ export default function ShapeBrowser({ entries, ctx, header, emptyHint, forcedTa
         </Chip>
       ))}
     </ChipRow>
-    </Tier>
   );
 
   const shown = entries.filter((e) => matchesTags(e, active));
@@ -97,22 +96,22 @@ export default function ShapeBrowser({ entries, ctx, header, emptyHint, forcedTa
       <div className="flex flex-col gap-2.5 metal-panel rounded-2xl border border-slate-800 bg-slate-900/40 p-4">
         {header}
         {row("Difficulty", ["x:easy", "x:medium", "x:hard"])}
-        {row("Style", styleTags, "standard")}
-        {row("Shape", formTags, "standard")}
-        {row("Mode", modeTags, "advanced")}
-        {degreeTags.length > 0 && row("Degree", degreeTags, "advanced")}
+        <Tier min="standard" what="Style row" force={filtering(styleTags)}>{row("Style", styleTags)}</Tier>
+        <Tier min="standard" what="Shape row" force={filtering(formTags)}>{row("Shape", formTags)}</Tier>
+        <Tier min="advanced" what="Mode row" force={filtering(modeTags)}>{row("Mode", modeTags)}</Tier>
+        {degreeTags.length > 0 && <Tier min="advanced" what="Degree row" force={filtering(degreeTags)}>{row("Degree", degreeTags)}</Tier>}
         <div className="flex flex-wrap items-center gap-3 pt-1 text-xs text-slate-400">
           <span>
             <b className="text-slate-200">{groups.length}</b> shape{groups.length === 1 ? "" : "s"} match (of {total})
             {ctx && <>, playing <b className="text-slate-200">{shown.length}</b> chord{shown.length === 1 ? "" : "s"} in {ctx.names[0]} {ctx.modeName}</>}
           </span>
           <button type="button" className="text-sky-300 hover:underline" onClick={() => setSelected([])}>Clear tags</button>
-          <Tier min="standard">
+          <Tier min="standard" what="Collapse all and Expand all">
             <button type="button" className="text-sky-300 hover:underline" onClick={collapseAll}>Collapse all</button>
             <button type="button" className="text-sky-300 hover:underline" onClick={expandAll}>Expand all</button>
           </Tier>
         </div>
-        {labels && <Tier min="standard"><LabelsRow /></Tier>}
+        {labels && <Tier min="standard" what="Labels row"><LabelsRow /></Tier>}
       </div>
 
       {groups.length === 0 && <p className="rounded-xl border border-dashed border-slate-700 p-6 text-center text-sm text-slate-400">{emptyHint ?? "No shapes match these tags. Deselect a tag to widen the search."}</p>}

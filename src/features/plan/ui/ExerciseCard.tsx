@@ -124,7 +124,7 @@ export default function ExerciseCard({ exercise: e, index, done = false, now = f
       <LinkSlot title="Learn before" hrefs={e.learnBefore ?? []} />
       <ExerciseSettings><BlockBody block={block} size="card" address={address} given={e.given} at={at} onAt={setAt} picks={picks} onPicks={setPicks} beforeTool={(cell) => (videos?.[cell] ? <CellVideo key={videos[cell].id} video={videos[cell]} draw={drawToolOverlay} /> : null)} afterTool={afterTool} /></ExerciseSettings>
       {e.why && <p className="border-l-2 border-slate-700 pl-3 text-xs italic leading-relaxed text-slate-400">{e.why}</p>}
-      <Tier min="standard"><LinkSlot title="Explore more" hrefs={e.exploreMore ?? []} /></Tier>
+      <Tier min="standard" what="Explore more"><LinkSlot title="Explore more" hrefs={e.exploreMore ?? []} /></Tier>
       {spent !== undefined && <span className="self-end"><SpentBar seconds={spent} minutes={e.minutes} ticking={ticking} small /></span>}
       {onRate && (
         <div data-rating className={`flex scroll-mt-24 flex-col gap-1 rounded-xl border p-3 sm:p-4 ${rating === null ? "border-amber-400/50 bg-amber-500/10" : "border-slate-700 bg-slate-800/40"}`}>

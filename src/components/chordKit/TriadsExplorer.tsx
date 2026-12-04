@@ -97,13 +97,13 @@ export default function TriadsExplorer({ initialTonic = DEFAULT_KEY_PC, initialQ
 
   const [pocket, onPocket] = usePocketStatus();
   // the play-along tools are a Standard part of the page; they stay while one of them plays or the mic listens
-  const showPocket = useLevelAtLeast("standard", !!pocket && (pocket.playing.length > 0 || pocket.heard));
+  const showPocket = useLevelAtLeast("standard", "Click, drone, drums and bass", !!pocket && (pocket.playing.length > 0 || pocket.heard));
   const criteria = <>
     <SettingsRow label="Triad" info="A triad is three notes stacked in thirds. Major is root, major 3rd, 5th. Minor lowers the 3rd. Diminished lowers the 3rd and the 5th. Augmented raises the 5th.">
       {TRIAD_QUALITIES.map((t) => <Chip key={t.id} on={t.id === quality} onClick={() => setQuality(t.id)}>{t.label}</Chip>)}
     </SettingsRow>
     {/* a filter: Standard, kept while it leaves a string group out */}
-    <Tier min="standard" force={groupIds.length < STRING_GROUPS.length}>
+    <Tier min="standard" what="Strings row" force={groupIds.length < STRING_GROUPS.length}>
     <div data-tour="triads-strings">
     <SettingsRow label="Strings" info="Which three neighbouring strings the triad is played on. Pick several to compare. The 3-2-1 group is the brightest, 6-5-4 the deepest. The other strings are not played.">
       {STRING_GROUPS.map((g) => <Chip key={g.id} on={groupIds.includes(g.id)} onClick={() => toggleGroup(g.id)}>{g.label}</Chip>)}
@@ -113,7 +113,7 @@ export default function TriadsExplorer({ initialTonic = DEFAULT_KEY_PC, initialQ
   </>;
   return (
     <SettingsPanel side={side} criteria={criteria} name={keyAndScaleName(tonicPc)} summary={<ScaleFacts pocket={showPocket ? pocket : null} />}
-      settings={<SettingsSection title="Settings" first><KeyRow tonicPc={tonicPc} onTonic={setTonicPc} /><Tier min="standard"><LabelsRow extra={<Tier min="advanced"><RootSelect /></Tier>} /></Tier></SettingsSection>}
+      settings={<SettingsSection title="Settings" first><KeyRow tonicPc={tonicPc} onTonic={setTonicPc} /><Tier min="standard" what="Labels row"><LabelsRow extra={<Tier min="advanced" what="Count from selector"><RootSelect /></Tier>} /></Tier></SettingsSection>}
       tools={showPocket ? <PocketSection keyPc={tonicPc} side={side} onStatus={onPocket} /> : undefined}>
         <p className="px-1 text-xs text-slate-400">
           Showing <b className="text-slate-200">{chordName}</b> ({q.labels.join(" ")}) in every closed voicing on the chosen string groups.

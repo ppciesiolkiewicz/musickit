@@ -25,7 +25,7 @@ import type { ViewProps } from "./types";
 export default function FullView({ band, config, show, ready: hostReady }: ViewProps & { ready?: () => Promise<void> }) {
   const { rig, snap, start, toggle } = band;
   const ready = hostReady ?? band.ready;
-  const patterns = useLevelAtLeast("standard") && show.patterns;
+  const patterns = useLevelAtLeast("standard", "Pattern bar and step grid") && show.patterns;
   const has = (p: (typeof config.parts)[number]) => config.parts.includes(p);
   const parts = JAM_PARTS.filter(has);
   /** the metronome's own play: pressed to hear it, so it unmutes too */

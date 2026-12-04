@@ -46,8 +46,8 @@ export function LipRollSettings({ shape, onShape, play, onPlay, speed, onSpeed, 
       {row("Tone", LIP_ROLL_PLAYS.map((m) => <Chip key={m} on={m === play} onClick={() => onPlay(m)} title={PLAY_CHIPS[m].title}>{PLAY_CHIPS[m].label}</Chip>))}
       {shape !== "hold" && row("Speed", LIP_ROLL_SPEEDS.map((s) => <Chip key={s} on={s === speed} onClick={() => onSpeed(s)}>{SPEED_CHIPS[s]}</Chip>))}
       {/* Tone and Speed show in every view; the accuracy is a Standard row, the play-ahead an Advanced one */}
-      <Tier min="standard"><RollAccuracy look={look} /></Tier>
-      <Tier min="advanced"><PlayAheadRow look={look} /></Tier>
+      <Tier min="standard" what="Accuracy row"><RollAccuracy look={look} /></Tier>
+      <Tier min="advanced" what="Play-ahead row"><PlayAheadRow look={look} /></Tier>
     </>
   );
 }

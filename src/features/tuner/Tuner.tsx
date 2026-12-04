@@ -42,7 +42,7 @@ export default function Tuner({ external, guide = false }: {
   const [status, setStatus] = useState<MicStatus>("off");
   const [error, setError] = useState<string | null>(null);
   const [choice, setChoice] = useTunerChoice(STORE, fromQuery);
-  const showA4 = useLevelAtLeast("advanced", !guide || choice.a4 !== DEFAULT_CHOICE.a4);
+  const showA4 = useLevelAtLeast("advanced", "Reference pitch", !guide || choice.a4 !== DEFAULT_CHOICE.a4);
   const inputId = useSyncExternalStore(subscribeDeviceChoice, readDeviceChoice, serverDeviceChoice).input?.id ?? "";
   const mic = useRef<TunerInput | null>(null);
   // a press while the permission prompt is open: the newest wins

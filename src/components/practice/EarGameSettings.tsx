@@ -17,9 +17,9 @@ const ONE_TO_TWELVE = INTERVALS.filter((i) => i.semis >= 1 && i.semis <= 12);
  * an Advanced one, and each stays while it is set to something other than where it starts.
  */
 export function EarGameSettings({ settings: s, onChange, look = "bar" }: { settings: EarSettings; onChange: (patch: Partial<EarSettings>) => void; look?: "bar" | "menu" }) {
-  const customSet = useLevelAtLeast("standard", !!s.custom);
-  const direction = useLevelAtLeast("standard", s.direction !== "up");
-  const span = useLevelAtLeast("advanced", s.wide);
+  const customSet = useLevelAtLeast("standard", "Custom level and Intervals row", !!s.custom);
+  const direction = useLevelAtLeast("standard", "Direction row", s.direction !== "up");
+  const span = useLevelAtLeast("advanced", "Span row", s.wide);
   if (s.kind === "chord") return null;
   const answers = activeAnswers(s);
   const toggleCustom = (semis: number) => {

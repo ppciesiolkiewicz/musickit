@@ -43,7 +43,7 @@ export default function JamPage() {
   // names show only once the microphone is allowed; this never asks
   useEffect(() => void deck.refreshDevices(), [deck]);
   const inUse = useSyncExternalStore(deck.subscribe, deck.snapshot, deck.snapshot).loops.some((l) => l.state !== "empty");
-  const showLoops = useLevelAtLeast("standard", inUse);
+  const showLoops = useLevelAtLeast("standard", "Loops", inUse);
 
   return (
     <div className="flex min-w-0 flex-col gap-5 sm:gap-8">

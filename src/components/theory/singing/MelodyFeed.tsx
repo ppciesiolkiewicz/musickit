@@ -56,7 +56,7 @@ export default function MelodyFeed({ tunes, place, chordsOf, ladderOf, clef, bea
   reveal: number | null;
 }) {
   // the share button is an Advanced control: without it the player draws no Share section
-  const share = useLevelAtLeast("advanced");
+  const share = useLevelAtLeast("advanced", "Share button");
   const [shown, setShown] = useState(() => Math.max(PAGE, tunes.findIndex((t) => t.n === reveal) + 1));
   const end = useRef<HTMLDivElement>(null);
   const [revealed] = useState(reveal);

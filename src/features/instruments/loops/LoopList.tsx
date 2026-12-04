@@ -46,7 +46,7 @@ function LoopRow({ deck, loop, n, devices, removable, ready }: { deck: LoopDeck;
   const [editing, setEditing] = useState(false);
   const own = loop.deviceId !== "";
   // the loop's input (its own device and channel, its effects, hearing it) is Advanced; in view below that while any of it is set
-  const showInput = useLevelAtLeast("advanced", own || loop.effects.length > 0 || loop.monitor || !!loop.error);
+  const showInput = useLevelAtLeast("advanced", "Input box", own || loop.effects.length > 0 || loop.monitor || !!loop.error);
   const hear = async () => {
     set({ monitor: !loop.monitor });
     // hearing needs the input open: switching it on opens it (this is a person's click)
@@ -153,7 +153,7 @@ function LoopRow({ deck, loop, n, devices, removable, ready }: { deck: LoopDeck;
 export default function Loops({ deck, ready }: { deck: LoopDeck; ready: () => Promise<void> }) {
   const { loops, devices } = useSyncExternalStore(deck.subscribe, deck.snapshot, deck.snapshot);
   // the line names a loop's own device, which is picked in its input box (Advanced)
-  const inputs = useLevelAtLeast("advanced");
+  const inputs = useLevelAtLeast("advanced", "Line about where loops record from");
   return (
     <div className="flex flex-col gap-3">
       <div>

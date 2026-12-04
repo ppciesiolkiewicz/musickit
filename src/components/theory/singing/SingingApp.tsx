@@ -233,11 +233,11 @@ export default function SingingApp({ mode, initial, lead }: { mode: SingingMode;
           <SettingsSection title="Settings" first={!tuneTab}>
             <KeyRow tonicPc={tonicPc} onTonic={setTonicPc} scale={{ slug: scale, onPick: pickScale }} keys={tab !== "runs"} />
             <SettingsRow label="Voice">{voiceSelect}</SettingsRow>
-            <Tier min="standard"><AccuracyRow /></Tier>
-            {tuneTab && <Tier min="advanced"><PlayAheadRow /></Tier>}
+            <Tier min="standard" what="Accuracy row"><AccuracyRow /></Tier>
+            {tuneTab && <Tier min="advanced" what="Play-ahead row"><PlayAheadRow /></Tier>}
             {/* the settings of the drill picked, under the ones every drill shares */}
             {tab === "scales" && (
-              <Tier min="standard" force={rest !== 2}><SettingsRow label="Top rest">
+              <Tier min="standard" what="Top rest row" force={rest !== 2}><SettingsRow label="Top rest">
                 <Select size="sm" value={rest} onChange={setRest} aria-label="Rest at the top" options={RESTS.map((n) => ({ value: n, label: n === 0 ? "None" : `${n} beat${n > 1 ? "s" : ""}` }))} />
               </SettingsRow></Tier>
             )}

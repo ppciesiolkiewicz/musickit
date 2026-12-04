@@ -19,14 +19,18 @@ export function LevelPin({ level, children }: { level: Level; children: ReactNod
   return <LevelPinContext.Provider value={level}>{children}</LevelPinContext.Provider>;
 }
 
-/** True when `force` is set or the level in force is `min` or above. */
-export function useLevelAtLeast(min: Level, force = false): boolean {
+/**
+ * True when `force` is set or the level in force is `min` or above. `what` names the control it shows, by its label on
+ * the screen, as a string literal: /admin/content/views lists every tag by it (`viewTags.ts`).
+ */
+export function useLevelAtLeast(min: Level, what: string, force = false): boolean {
+  void what;
   const { level } = useLevel();
   useCoverage({ levels: [min] });
   return force || atLeast(level, min);
 }
 
-/** Renders its children only at `min` level or above (or when `force`). */
-export function Tier({ min, force, children }: { min: Level; force?: boolean; children: ReactNode }) {
-  return useLevelAtLeast(min, force) ? <>{children}</> : null;
+/** Renders its children only at `min` level or above (or when `force`). `what` as in `useLevelAtLeast`. */
+export function Tier({ min, what, force, children }: { min: Level; what: string; force?: boolean; children: ReactNode }) {
+  return useLevelAtLeast(min, what, force) ? <>{children}</> : null;
 }

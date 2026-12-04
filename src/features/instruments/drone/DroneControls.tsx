@@ -91,8 +91,8 @@ function Head({ title, dot, children }: { title: string; dot: string; children?:
  * Filter and Modulation. A group stays in view while one of its settings is not the default (Reset puts them all back).
  */
 export default function DroneControls({ value, onChange, playing = false, analyser = null, header }: { value: DroneParams; onChange: (patch: Partial<DroneParams>) => void; playing?: boolean; analyser?: AnalyserNode | null; header?: ReactNode }) {
-  const timbre = useLevelAtLeast("standard", changed(value, TIMBRE_KEYS));
-  const shape = useLevelAtLeast("advanced", changed(value, SHAPE_KEYS));
+  const timbre = useLevelAtLeast("standard", "Waveform and the other Sound sliders", changed(value, TIMBRE_KEYS));
+  const shape = useLevelAtLeast("advanced", "Filter and Modulation", changed(value, SHAPE_KEYS));
   return (
     <div className="@container flex min-w-0 flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">

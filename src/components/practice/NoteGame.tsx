@@ -45,7 +45,7 @@ export default function NoteGame({ initial, syncUrl = true, bare = false }: { in
   const [heatOn, setShowHeat] = useState(false);
   // the sprint and weak spots are Advanced controls, on the notes page and in an exercise alike.
   // Hidden, the weak spots are off.
-  const extras = useLevelAtLeast("advanced");
+  const extras = useLevelAtLeast("advanced", "Best sprint, 60-second sprint and Show weak spots");
   const showHeat = extras && heatOn;
   const [mic, setMic] = useState(false);
   const [sprint, setSprint] = useState<{ ends: number; count: number } | null>(null);
@@ -228,7 +228,7 @@ export default function NoteGame({ initial, syncUrl = true, bare = false }: { in
         <NoteGameSettings settings={s} onChange={update} />
         <VolumeRow />
       </div>
-      <Tier min="advanced"><p className="text-xs text-slate-400">These settings are in the page address. Copy the link to give a student the same exercise.</p></Tier>
+      <Tier min="advanced" what="Note on sharing the settings link"><p className="text-xs text-slate-400">These settings are in the page address. Copy the link to give a student the same exercise.</p></Tier>
     </SettingsSection>
   );
 

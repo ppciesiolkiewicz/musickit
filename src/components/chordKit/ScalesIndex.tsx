@@ -134,10 +134,10 @@ export default function ScalesIndex({ initialKey, syncUrl = true }: { initialKey
 
   const [pocket, onPocket] = usePocketStatus();
   // the play-along tools are a Standard part of the page; they stay while one of them plays or the mic listens
-  const showPocket = useLevelAtLeast("standard", !!pocket && (pocket.playing.length > 0 || pocket.heard));
+  const showPocket = useLevelAtLeast("standard", "Click, drone, drums and bass", !!pocket && (pocket.playing.length > 0 || pocket.heard));
   return (
     <SettingsPanel side={syncUrl} name={keyAndScaleName(tonicPc)} summary={<ScaleFacts pocket={showPocket ? pocket : null} />}
-      settings={<SettingsSection title="Settings" first><KeyRow tonicPc={tonicPc} onTonic={setTonicPc} scale={syncUrl ? {} : undefined} /><Tier min="standard"><LabelsRow /></Tier></SettingsSection>}
+      settings={<SettingsSection title="Settings" first><KeyRow tonicPc={tonicPc} onTonic={setTonicPc} scale={syncUrl ? {} : undefined} /><Tier min="standard" what="Labels row"><LabelsRow /></Tier></SettingsSection>}
       tools={showPocket ? <PocketSection keyPc={tonicPc} side={syncUrl} onStatus={onPocket} /> : undefined}>
 
       <ColourKey title="Colour key and how to read the cards">
@@ -150,7 +150,7 @@ export default function ScalesIndex({ initialKey, syncUrl = true }: { initialKey
           placeholder="Search scales: dorian, minor, pentatonic…" aria-label="Search scales"
           className="min-w-0 flex-1 rounded-full border border-slate-700 bg-slate-950/60 px-3 py-1 text-sm text-slate-100 placeholder:text-slate-500 focus:border-sky-400 focus:outline-none"
         />
-        {!searching && <Tier min="standard">
+        {!searching && <Tier min="standard" what="Expand all button">
           <button type="button" onClick={() => setAll(!allOpen)} className="shrink-0 rounded-full px-2.5 py-0.5 text-xs text-sky-300 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400">
             {allOpen ? "Collapse all" : "Expand all"}
           </button>
@@ -188,7 +188,7 @@ export default function ScalesIndex({ initialKey, syncUrl = true }: { initialKey
                     </button>
                   ))}
                   <button type="button" onClick={() => (player.running === page.slug ? player.stop() : playScale())} aria-pressed={player.running === page.slug} className="cursor-pointer mb-1 ml-1 rounded-full border border-emerald-500 bg-emerald-500/15 px-3 py-1 text-xs text-emerald-100 hover:bg-emerald-500/25">{player.running === page.slug ? "■ Stop" : "▶ Play"}</button>
-                  <Tier min="standard"><TuneButton onPlay={playTune} title="A short tune made from this scale, new every time" className="mb-1 rounded-full border border-emerald-500 bg-emerald-500/15 px-3 py-1 text-xs text-emerald-100 hover:bg-emerald-500/25" /></Tier>
+                  <Tier min="standard" what="Sample melody button"><TuneButton onPlay={playTune} title="A short tune made from this scale, new every time" className="mb-1 rounded-full border border-emerald-500 bg-emerald-500/15 px-3 py-1 text-xs text-emerald-100 hover:bg-emerald-500/25" /></Tier>
                 </div>
 
                 <ScaleNeck
@@ -204,7 +204,7 @@ export default function ScalesIndex({ initialKey, syncUrl = true }: { initialKey
                   <KeySignature ctx={ctx} />
                 </div>
 
-                <Tier min="standard">
+                <Tier min="standard" what="Relatives and differences section">
                 <Section level={2} defaultOpen title="Relatives and differences">
                 <ul className="space-y-1 text-xs text-slate-300">
                   {modeAlias(page.familyIndex, page.modeIndex) && (
@@ -270,7 +270,7 @@ export default function ScalesIndex({ initialKey, syncUrl = true }: { initialKey
 
       {pentSection("pentMore", pents.filter((p) => !p.basic))}
 
-      {!searching && <Tier min="advanced">
+      {!searching && <Tier min="advanced" what="Compare modes section">
         <div id="part-compare" data-tour="scales-compare" className={UNDER_PANEL}>
           <ModeCompare tonicPc={tonicPc} open={open.compare} onToggle={() => toggle("compare")} accent={PARTS.compare.accent} />
         </div>

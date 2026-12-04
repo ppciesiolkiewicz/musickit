@@ -312,8 +312,8 @@ export default function Mixer({ engine, snap, openSeqs, onToggleSequencer, openP
   const { inputs, devices } = snap;
   const [sections, toggleSection] = useSections();
   // Simple: the inputs and the master strip. Standard adds the buses; the strip layout switch and the connection picture are Advanced.
-  const standard = useLevelAtLeast("standard");
-  const advanced = useLevelAtLeast("advanced");
+  const standard = useLevelAtLeast("standard", "Buses and master");
+  const advanced = useLevelAtLeast("advanced", "How it is connected and strip layout");
   return (
     <section className={`flex flex-col gap-1.5 rounded-xl border border-slate-800 bg-slate-900/40 p-1.5 ${fill ? "h-full overflow-auto" : ""}`} aria-label="Input mixer">
       <div className="flex items-center gap-2">
@@ -357,8 +357,8 @@ export function InputStrip({ engine, inp, devices, sequencerOpen, onToggleSequen
   // By view. Simple: the name, level, gain, play or open its keys, mute, remove, Connect. Standard: the sequencer window, hearing the
   // input and solo (each in view while it is on) and the effects. Advanced: what an instrument is played with, its sound generator,
   // the device and its channels.
-  const standard = useLevelAtLeast("standard");
-  const advanced = useLevelAtLeast("advanced");
+  const standard = useLevelAtLeast("standard", "Sequencer, hearing the input, Solo and effects");
+  const advanced = useLevelAtLeast("advanced", "What you play with, sound generator and device");
   const showEdit = advanced || editOpen;
   return (
     <li data-patch-id={stripPatchId(inp)} style={grp ? { borderLeft: `4px solid ${grp.colour}`, background: `${grp.colour}12` } : undefined} className={`flex flex-col gap-1 rounded-lg border bg-slate-950/50 px-2 py-1.5 ${inp.live ? "border-slate-800" : "border-slate-800/60 opacity-80"}`}>
@@ -475,7 +475,7 @@ function MasterFeeds({ snap }: { snap: LooperSnapshot }) {
 /** The master bus as one strip: Looping (every group) and whatever is sent to it end here; small blocks show what. */
 export function MasterStrip({ engine, snap }: { engine: LooperEngine; snap: LooperSnapshot }) {
   // what plays into the master is shown from Standard (Simple has no buses to tell apart)
-  const feeds = useLevelAtLeast("standard");
+  const feeds = useLevelAtLeast("standard", "What plays into the master bus");
   return (
   <li data-patch-id="master" className="flex flex-wrap items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-950/60 px-2 py-1.5">
     <Icon name="audio-lines" size={14} className="text-slate-300" />

@@ -209,8 +209,8 @@ export default function LooperApp({ action, exit = { href: "/practice", label: "
   const [macrosOpen, setMacrosOpen] = useState(false);
   const [storedView, setView] = useStored<string>("musickit.looper.view", "canvas");
   // Simple has no view menu and shows the fixed layout (the stage over a short mixer, no wires); the saved choice stays and returns at Standard
-  const standard = useLevelAtLeast("standard");
-  const advanced = useLevelAtLeast("advanced");
+  const standard = useLevelAtLeast("standard", "New project, view menu and Canvas");
+  const advanced = useLevelAtLeast("advanced", "History and Macros windows");
   // saved views from before Canvas ("widgets", "lines") open as the canvas
   const view = standard ? toView(storedView) : "fixed";
   const widgetMode = view === "canvas";
@@ -298,19 +298,19 @@ export default function LooperApp({ action, exit = { href: "/practice", label: "
           {action}
           <span className="self-center rounded-full border border-sky-400/40 bg-sky-400/10 px-1.5 py-px text-[10px] font-semibold uppercase tracking-wider text-sky-300">Beta</span>
           <PageHelp pageId="looper" tour={LOOPER_TOUR} />
-          <Tier min="standard">
+          <Tier min="standard" what="New project">
             <button type="button" className={ibtn} onClick={() => setNewOpen(true)} title="New project" aria-label="New project"><Icon name="file-plus" /></button>
           </Tier>
           <button type="button" className={ibtn} disabled={!canUndo} onClick={() => engine.history.undo()} title="Undo (Ctrl+Z)" aria-label="Undo"><Icon name="undo-2" /></button>
           <button type="button" className={ibtn} disabled={!canRedo} onClick={() => engine.history.redo()} title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><Icon name="redo-2" /></button>
-          <Tier min="advanced">
+          <Tier min="advanced" what="History">
             <button type="button" className={`${ibtn} ${historyOpen ? "border-sky-500" : ""}`} aria-pressed={historyOpen} onClick={() => setHistoryOpen((v) => !v)} title="History" aria-label="History"><Icon name="history" /></button>
           </Tier>
           {/* a macro recording started at Advanced stays visible (and stoppable) below it */}
-          <Tier min="advanced" force={recording}>
+          <Tier min="advanced" what="Macros" force={recording}>
             <button type="button" className={`${ibtn} ${macrosOpen || recording ? "border-sky-500" : ""} ${recording ? "text-rose-300" : ""}`} aria-pressed={macrosOpen} onClick={() => setMacrosOpen((v) => !v)} title={recording ? "Macros (recording)" : "Macros"} aria-label="Macros"><Icon name={recording ? "circle-dot" : "zap"} /></button>
           </Tier>
-          <Tier min="standard">
+          <Tier min="standard" what="View menu">
             <span className="flex" data-tour="looper-view"><ViewMenu view={view} onChange={setView} btnClass={ibtn} /></span>
           </Tier>
           <button type="button" className={ibtn} onClick={() => setSettingsOpen(true)} title="Settings" aria-label="Settings" data-tour="looper-settings"><Icon name="settings" /></button>

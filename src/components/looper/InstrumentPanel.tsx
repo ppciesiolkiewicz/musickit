@@ -27,7 +27,7 @@ export default function InstrumentPanel({ engine, snap, id }: { engine: LooperEn
         <Soundboard pads={inst.pads} voice={voice} selected={pad} onSelect={setSelected}
           labels={g.padNotes.map((n) => midiToName(n))} />
       )}
-      <Tier min="standard"><GeneratorPanel inst={inst} set={set} selected={pad} onSelect={setSelected} /></Tier>
+      <Tier min="standard" what="Sound generator"><GeneratorPanel inst={inst} set={set} selected={pad} onSelect={setSelected} /></Tier>
     </div>
   );
 }

@@ -13,7 +13,7 @@ export const STRING_LETTERS = ["E", "A", "D", "G", "B", "e"];
  * and stays while it is on.
  */
 export function NoteGameSettings({ settings: s, onChange, look = "bar" }: { settings: NoteSettings; onChange: (patch: Partial<NoteSettings>) => void; look?: "bar" | "menu" }) {
-  const flatNames = useLevelAtLeast("standard", s.flats);
+  const flatNames = useLevelAtLeast("standard", "Flat names chip", s.flats);
   const row = (label: string, info: string, controls: ReactNode) => look === "bar"
     ? <SettingsRow label={label} info={info}>{controls}</SettingsRow>
     : <DropdownSection title={label} info={info}><div className="flex flex-wrap gap-1.5">{controls}</div></DropdownSection>;

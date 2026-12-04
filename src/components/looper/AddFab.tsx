@@ -45,7 +45,7 @@ export default function AddFab({ engine, snap, wires, names, onInput }: { engine
   const [open, setOpen] = useState(false);
   const [sub, setSub] = useState<null | "fx" | "inputs">(null);
   const pins = useWidgetRefs();
-  const more = useLevelAtLeast("standard");
+  const more = useLevelAtLeast("standard", "Bus, Switch and Controls in the + menu");
   const fx = effectEntries(snap);
   const owners = [...new Set(fx.map((e) => e.where))];
 

@@ -34,7 +34,7 @@ export default function MasterControls({ engine, snap }: { engine: LooperEngine;
   const getMaster = useMemo(() => () => engine.getMasterLevel(), [engine]);
   const n = snap.masterEffects.length;
   // the effects button is a Standard control
-  const effects = useLevelAtLeast("standard");
+  const effects = useLevelAtLeast("standard", "Master bus effects");
   return (
     <>
       <LevelMeter vertical getLevel={getMaster} />

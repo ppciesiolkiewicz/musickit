@@ -23,7 +23,7 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
 export default function LooperSettings({ engine, snap, getLevel, onClose }: { engine: LooperEngine; snap: LooperSnapshot; getLevel: () => number; onClose: () => void }) {
   const ready = snap.status === "ready";
   // Advanced: the latency fix, and the pair of output channels (in view while it is not the main pair)
-  const advanced = useLevelAtLeast("advanced");
+  const advanced = useLevelAtLeast("advanced", "Output channels and Latency fix");
   return (
     <Modal title="Looper settings" onClose={onClose}>
       <div className="flex flex-col gap-3">

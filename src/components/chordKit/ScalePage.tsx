@@ -76,11 +76,11 @@ export default function ScalePage({ familyIndex, modeIndex, initialKey, syncUrl 
 
   const [pocket, onPocket] = usePocketStatus();
   // the play-along tools are a Standard part of the page; they stay while one of them plays or the mic listens
-  const showPocket = useLevelAtLeast("standard", !!pocket && (pocket.playing.length > 0 || pocket.heard));
+  const showPocket = useLevelAtLeast("standard", "Click, drone, drums and bass", !!pocket && (pocket.playing.length > 0 || pocket.heard));
   return (
     <HeardNoteProvider>
     <SettingsPanel side={syncUrl} name={keyAndScaleName(tonicPc, syncUrl ? slug : undefined)} summary={<ScaleFacts pocket={showPocket ? pocket : null} />}
-      settings={<SettingsSection title="Settings" first><KeyRow tonicPc={tonicPc} onTonic={setTonicPc} scale={syncUrl ? { slug } : undefined} /><Tier min="standard"><LabelsRow /></Tier></SettingsSection>}
+      settings={<SettingsSection title="Settings" first><KeyRow tonicPc={tonicPc} onTonic={setTonicPc} scale={syncUrl ? { slug } : undefined} /><Tier min="standard" what="Labels row"><LabelsRow /></Tier></SettingsSection>}
       tools={showPocket ? <PocketSection keyPc={tonicPc} side={syncUrl} onStatus={onPocket} lines={<InputSection />} /> : undefined}>
 
       <ColourKey>
@@ -109,7 +109,7 @@ export default function ScalePage({ familyIndex, modeIndex, initialKey, syncUrl 
             );
           })}
           <button type="button" onClick={() => (player.running === "scale" ? player.stop() : playScale())} aria-pressed={player.running === "scale"} className="cursor-pointer ml-2 rounded-full border border-emerald-500 bg-emerald-500/15 px-3 py-1 text-xs text-emerald-100 hover:bg-emerald-500/25">{player.running === "scale" ? "■ Stop" : "▶ Play scale"}</button>
-          <Tier min="standard"><TuneButton onPlay={playTune} title="A short tune made from this scale, new every time" className="rounded-full border border-emerald-500 bg-emerald-500/15 px-3 py-1 text-xs text-emerald-100 hover:bg-emerald-500/25" /></Tier>
+          <Tier min="standard" what="Sample melody button"><TuneButton onPlay={playTune} title="A short tune made from this scale, new every time" className="rounded-full border border-emerald-500 bg-emerald-500/15 px-3 py-1 text-xs text-emerald-100 hover:bg-emerald-500/25" /></Tier>
         </div>
         <KeySignature ctx={ctx} />
         <p className="text-xs text-slate-400">
@@ -162,7 +162,7 @@ export default function ScalePage({ familyIndex, modeIndex, initialKey, syncUrl 
 
       <ScaleSongs ctx={ctx} className={UNDER_PANEL} />
 
-      <Tier min="advanced">
+      <Tier min="advanced" what="Sus and extension chords section">
       <section id="sus" className={`metal-panel rounded-2xl border border-slate-800 bg-slate-900/40 p-2.5 ${UNDER_PANEL}`}>
         <h2 className="mb-1 text-sm font-medium text-slate-100">Sus and extension chords from each chord</h2>
         <p className="mb-3 text-xs text-slate-400">From {ctx.chords[0].triadName} you can go through the 2nd of the scale to sus2 and 9 chords, through the 4th to sus4 and 11, and so on. All seven chords of {ctx.names[0]} {ctx.modeName}.</p>

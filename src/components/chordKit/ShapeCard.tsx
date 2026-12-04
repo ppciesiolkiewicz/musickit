@@ -125,14 +125,14 @@ export default function ShapeCard({ shape, placements, selectedTags, onToggleTag
         </p>
       )}
 
-      <Tier min="standard" force={shape.fit.some((m) => selectedTags.includes("m:" + m))}>
+      <Tier min="standard" what="Fits modes list" force={shape.fit.some((m) => selectedTags.includes("m:" + m))}>
       <div className="text-xs text-slate-400">
         <b className="text-slate-300">Fits {fitsOpen} mode{fitsOpen === 1 ? "" : "s"}</b>
         <Info label="How does a chord fit a mode?">
           A mode fits when every note of the chord belongs to it, counting the mode from the chord&rsquo;s own root. Each mode is also a rotation of a parent scale, so the same notes sit on another degree there. For example, a minor 7 chord fits Dorian from its root, and it is also the 2nd chord of the major scale a whole step below.
         </Info>
         <div className="mt-1.5 flex flex-wrap gap-1">{shape.fit.map((m) => tagBtn("m:" + m, "mode"))}</div>
-        {placements && <Tier min="advanced"><FitLines shape={shape} placed={placed} /></Tier>}
+        {placements && <Tier min="advanced" what="Which degree in each parent scale"><FitLines shape={shape} placed={placed} /></Tier>}
       </div>
       </Tier>
 

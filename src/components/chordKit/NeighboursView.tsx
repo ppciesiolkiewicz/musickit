@@ -43,7 +43,7 @@ function Bubble({ n, selected, onSelect, onMakeI }: { n: Neighbour; selected: bo
           </div>
         </>
       ) : <span className="py-6 text-xs text-slate-500">off the neck here</span>}
-      {onMakeI && n.box && <Tier min="standard"><button type="button" onClick={onMakeI} className="text-xs text-sky-300 hover:underline">make this I →</button></Tier>}
+      {onMakeI && n.box && <Tier min="standard" what="Make this I button"><button type="button" onClick={onMakeI} className="text-xs text-sky-300 hover:underline">make this I →</button></Tier>}
     </div>
   );
 }
@@ -99,7 +99,7 @@ export default function NeighboursView() {
         ))}
       </div>
       {/* Advanced: the triads of the chord picked, kept while they are listed */}
-      <Tier min="advanced" force={triads}>
+      <Tier min="advanced" what="Triads of the chord in this region" force={triads}>
       <div className="mt-3">
         <Chip on={triads} onClick={() => setTriads((v) => !v)}>Triads of {selected.name} in this region</Chip>
         {triads && (

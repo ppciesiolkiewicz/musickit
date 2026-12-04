@@ -180,7 +180,7 @@ export default function DoubleStopsExplorer({ initialTonic = DEFAULT_KEY_PC }: {
       {INTERVALS.map((x) => <Chip key={x.id} on={x.id === interval} onClick={() => pickInterval(x.id)}>{x.label}</Chip>)}
     </SettingsRow>
     {/* which strings: Standard, kept while the root is off the string the page opens on */}
-    <Tier min="standard" force={rootString !== DEFAULT_ROOT_STRING}>
+    <Tier min="standard" what="Root on row" force={rootString !== DEFAULT_ROOT_STRING}>
     <div data-tour="double-stops-root">
     <SettingsRow label="Root on" info={`The string the key's root, ${ctx.names[0]}, is on. The double stops are played on it and the string ${interval === 6 ? "two strings away" : "next to it"}, starting from the root.`}>
       {STRING_NAMES.map((name, i) => <Chip key={i} on={i === rootString} onClick={() => { stop(); setRootString(i); }}>{i === 0 ? "Low E" : i === 5 ? "High e" : name}</Chip>)}
@@ -190,12 +190,12 @@ export default function DoubleStopsExplorer({ initialTonic = DEFAULT_KEY_PC }: {
   </>;
   const [pocket, onPocket] = usePocketStatus();
   // the play-along tools are a Standard part of the page; they stay while one of them plays or the mic listens
-  const showPocket = useLevelAtLeast("standard", !!pocket && (pocket.playing.length > 0 || pocket.heard));
+  const showPocket = useLevelAtLeast("standard", "Click, drone, drums and bass", !!pocket && (pocket.playing.length > 0 || pocket.heard));
   const picker = <>{MODES.map((m) => <Chip key={m.id} on={m.id === modeId} onClick={() => { stop(); setModeId(m.id); }}>{m.label}</Chip>)}</>;
 
   return (
     <SettingsPanel criteria={criteria} name={keyAndScaleName(tonicPc, undefined, mode.label.toLowerCase())} summary={<ScaleFacts pocket={showPocket ? pocket : null} />}
-      settings={<SettingsSection title="Settings" first><KeyRow tonicPc={tonicPc} onTonic={(pc) => { stop(); setTonicPc(pc); }} scale={{ picker }} /><Tier min="standard"><LabelsRow extra={<Tier min="advanced"><RootSelect /></Tier>} /></Tier></SettingsSection>}
+      settings={<SettingsSection title="Settings" first><KeyRow tonicPc={tonicPc} onTonic={(pc) => { stop(); setTonicPc(pc); }} scale={{ picker }} /><Tier min="standard" what="Labels row"><LabelsRow extra={<Tier min="advanced" what="Count from selector"><RootSelect /></Tier>} /></Tier></SettingsSection>}
       tools={showPocket ? <PocketSection keyPc={tonicPc} side onStatus={onPocket} /> : undefined}>
       <p className="px-1 text-xs text-slate-400">
         Showing <b className="text-slate-200">{keyName}</b> in {ivLabel}: {DYAD_STEPS[interval]} scale notes apart, played together.

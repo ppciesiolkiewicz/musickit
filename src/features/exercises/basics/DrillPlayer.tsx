@@ -142,9 +142,9 @@ function Player({ steps, bpm, hint, group = 4, show }: { steps: DrillStep[]; bpm
   const [playing, setPlaying] = useState(false);
   const [at, setAt] = useState(0);
   // Standard controls, each kept at Simple while it is off its default, so it can be put back
-  const showFollow = useLevelAtLeast("standard", !follow);
-  const showSounds = useLevelAtLeast("standard", !heard.notes || !heard.click);
-  const showUnder = useLevelAtLeast("standard", chosen === "pick");
+  const showFollow = useLevelAtLeast("standard", "Follow button", !follow);
+  const showSounds = useLevelAtLeast("standard", "Sounds mute buttons", !heard.notes || !heard.click);
+  const showUnder = useLevelAtLeast("standard", "Finger and Pick switch", chosen === "pick");
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   const release = useRef<(() => void) | null>(null);
 

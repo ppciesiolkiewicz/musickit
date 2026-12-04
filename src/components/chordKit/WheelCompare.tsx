@@ -155,7 +155,7 @@ export default function WheelCompare({ steps, degrees, wheelDegrees, labels, hov
   };
   const hovered = all.find((c) => c.id === hover);
   // comparing is a Standard part of the wheel; it stays while a comparison is showing (a tap keeps one on a touch screen)
-  const showCompare = useLevelAtLeast("standard", hover !== null);
+  const showCompare = useLevelAtLeast("standard", "Hover to compare row", hover !== null);
 
   return (
     <figure className="relative flex flex-col items-center gap-2 self-center justify-self-center">

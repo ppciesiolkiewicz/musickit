@@ -36,7 +36,7 @@ export function HillSettings({ place, onPlace, sound, onSound, look = "bar" }: {
   return (
     <>
       {row("Place", HILL_PLACES.map((x) => <Chip key={x.id} on={x.id === place} onClick={() => onPlace(x.id)} title={x.title}>{x.label}</Chip>))}
-      <Tier min="standard">{row("Sound", SOUNDS.map((x) => <Chip key={x.id} on={x.id === sound} onClick={() => onSound(x.id)}>{x.label}</Chip>))}</Tier>
+      <Tier min="standard" what="Sound selector">{row("Sound", SOUNDS.map((x) => <Chip key={x.id} on={x.id === sound} onClick={() => onSound(x.id)}>{x.label}</Chip>))}</Tier>
     </>
   );
 }

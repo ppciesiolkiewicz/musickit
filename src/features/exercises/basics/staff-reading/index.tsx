@@ -39,7 +39,7 @@ function Game({ clef, notes, mic: micFirst = false }: { clef: ReadingClef; notes
   const [said, setSaid] = useState<{ ok: boolean; text: string } | null>(null);
   const [mic, setMic] = useState(micFirst);
   // answering by sound is a Standard control, kept at Simple while it is on (the exercise's `mic` starts it on)
-  const showMic = useLevelAtLeast("standard", mic || micFirst);
+  const showMic = useLevelAtLeast("standard", "Also answer by row", mic || micFirst);
   const [played, setPlayed] = useState<number | null>(null);
   const pitch = useRef<number | null>(null);
   const gate = useRef(micGate.initial);

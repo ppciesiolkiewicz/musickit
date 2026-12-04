@@ -1,0 +1,1031 @@
+[
+ {
+  "file": "src/components/AudioDevicesButton.tsx",
+  "line": 61,
+  "min": "advanced",
+  "what": "Input channels",
+  "force": "choice.channel !== \"both\""
+ },
+ {
+  "file": "src/components/AudioDevicesButton.tsx",
+  "line": 62,
+  "min": "advanced",
+  "what": "Output",
+  "force": "!!choice.output"
+ },
+ {
+  "file": "src/components/InputChip.tsx",
+  "line": 66,
+  "min": "advanced",
+  "what": "Hint to pick the input channel",
+  "force": "choice.channel !== \"both\""
+ },
+ {
+  "file": "src/components/chordKit/ArpeggiosExplorer.tsx",
+  "line": 200,
+  "min": "standard",
+  "what": "Overlay the scale",
+  "force": "!overlay"
+ },
+ {
+  "file": "src/components/chordKit/ArpeggiosExplorer.tsx",
+  "line": 201,
+  "min": "advanced",
+  "what": "Degree badges",
+  "force": null
+ },
+ {
+  "file": "src/components/chordKit/ArpeggiosExplorer.tsx",
+  "line": 243,
+  "min": "advanced",
+  "what": "Octaves selector",
+  "force": "!guide"
+ },
+ {
+  "file": "src/components/chordKit/ArpeggiosExplorer.tsx",
+  "line": 265,
+  "min": "standard",
+  "what": "Click, drone, drums and bass",
+  "force": "!!pocket && (pocket.playing.length > 0 || pocket.heard)"
+ },
+ {
+  "file": "src/components/chordKit/ArpeggiosExplorer.tsx",
+  "line": 281,
+  "min": "standard",
+  "what": "Other chord types in the Type row",
+  "force": "ARP_QUALITIES.some((q) => q.id === kind)"
+ },
+ {
+  "file": "src/components/chordKit/ArpeggiosExplorer.tsx",
+  "line": 289,
+  "min": "advanced",
+  "what": "Count from selector",
+  "force": null
+ },
+ {
+  "file": "src/components/chordKit/ArpeggiosExplorer.tsx",
+  "line": 291,
+  "min": "advanced",
+  "what": "Degree badges",
+  "force": null
+ },
+ {
+  "file": "src/components/chordKit/ArpeggiosExplorer.tsx",
+  "line": 309,
+  "min": "standard",
+  "what": "Labels row",
+  "force": "!overlay"
+ },
+ {
+  "file": "src/components/chordKit/CagedExplorer.tsx",
+  "line": 54,
+  "min": "standard",
+  "what": "Arpeggio row",
+  "force": "arpKind !== \"triad\""
+ },
+ {
+  "file": "src/components/chordKit/CagedExplorer.tsx",
+  "line": 63,
+  "min": "standard",
+  "what": "Click, drone, drums and bass",
+  "force": "!!pocket && (pocket.playing.length > 0 || pocket.heard)"
+ },
+ {
+  "file": "src/components/chordKit/CagedExplorer.tsx",
+  "line": 73,
+  "min": "standard",
+  "what": "Labels row",
+  "force": null
+ },
+ {
+  "file": "src/components/chordKit/CagedExplorer.tsx",
+  "line": 73,
+  "min": "advanced",
+  "what": "Interval badges",
+  "force": null
+ },
+ {
+  "file": "src/components/chordKit/CagedExplorer.tsx",
+  "line": 278,
+  "min": "standard",
+  "what": "Labels selector",
+  "force": null
+ },
+ {
+  "file": "src/components/chordKit/CagedExplorer.tsx",
+  "line": 370,
+  "min": "standard",
+  "what": "Select button",
+  "force": "selected"
+ },
+ {
+  "file": "src/components/chordKit/CagedExplorer.tsx",
+  "line": 381,
+  "min": "standard",
+  "what": "Chords inside this box section",
+  "force": null
+ },
+ {
+  "file": "src/components/chordKit/CagedExplorer.tsx",
+  "line": 396,
+  "min": "advanced",
+  "what": "Other chords inside this box section",
+  "force": null
+ },
+ {
+  "file": "src/components/chordKit/CagedExplorer.tsx",
+  "line": 446,
+  "min": "standard",
+  "what": "Sample melody button",
+  "force": null
+ },
+ {
+  "file": "src/components/chordKit/ChordKit.tsx",
+  "line": 60,
+  "min": "standard",
+  "what": "Labels row",
+  "force": null
+ },
+ {
+  "file": "src/components/chordKit/ChordKit.tsx",
+  "line": 60,
+  "min": "advanced",
+  "what": "Count from selector",
+  "force": null
+ },
+ {
+  "file": "src/components/chordKit/ChordSearchResults.tsx",
+  "line": 34,
+  "min": "standard",
+  "what": "Style row",
+  "force": "filtering(STYLE_TAGS)"
+ },
+ {
+  "file": "src/components/chordKit/ChordSearchResults.tsx",
+  "line": 35,
+  "min": "standard",
+  "what": "Shape row",
+  "force": "filtering(tags.filter((t) => !STYLE_TAGS.includes(t)))"
+ },
+ {
+  "file": "src/components/chordKit/DoubleStopsExplorer.tsx",
+  "line": 183,
+  "min": "standard",
+  "what": "Root on row",
+  "force": "rootString !== DEFAULT_ROOT_STRING"
+ },
+ {
+  "file": "src/components/chordKit/DoubleStopsExplorer.tsx",
+  "line": 193,
+  "min": "standard",
+  "what": "Click, drone, drums and bass",
+  "force": "!!pocket && (pocket.playing.length > 0 || pocket.heard)"
+ },
+ {
+  "file": "src/components/chordKit/DoubleStopsExplorer.tsx",
+  "line": 198,
+  "min": "standard",
+  "what": "Labels row",
+  "force": null
+ },
+ {
+  "file": "src/components/chordKit/DoubleStopsExplorer.tsx",
+  "line": 198,
+  "min": "advanced",
+  "what": "Count from selector",
+  "force": null
+ },
+ {
+  "file": "src/components/chordKit/KeyPicker.tsx",
+  "line": 27,
+  "min": "standard",
+  "what": "Scale family row",
+  "force": "familyIndex !== 0"
+ },
+ {
+  "file": "src/components/chordKit/KeyTab.tsx",
+  "line": 58,
+  "min": "advanced",
+  "what": "Sus and extension chords section",
+  "force": null
+ },
+ {
+  "file": "src/components/chordKit/NeighboursView.tsx",
+  "line": 46,
+  "min": "standard",
+  "what": "Make this I button",
+  "force": null
+ },
+ {
+  "file": "src/components/chordKit/NeighboursView.tsx",
+  "line": 102,
+  "min": "advanced",
+  "what": "Triads of the chord in this region",
+  "force": "triads"
+ },
+ {
+  "file": "src/components/chordKit/PentatonicCard.tsx",
+  "line": 54,
+  "min": "standard",
+  "what": "Sample melody button",
+  "force": null
+ },
+ {
+  "file": "src/components/chordKit/PentatonicPage.tsx",
+  "line": 117,
+  "min": "standard",
+  "what": "Click, drone, drums and bass",
+  "force": "!!pocket && (pocket.playing.length > 0 || pocket.heard)"
+ },
+ {
+  "file": "src/components/chordKit/PentatonicPage.tsx",
+  "line": 121,
+  "min": "standard",
+  "what": "Labels row",
+  "force": null
+ },
+ {
+  "file": "src/components/chordKit/PentatonicPage.tsx",
+  "line": 149,
+  "min": "standard",
+  "what": "Sample melody button",
+  "force": null
+ },
+ {
+  "file": "src/components/chordKit/ProgressionsTab.tsx",
+  "line": 32,
+  "min": "standard",
+  "what": "Labels row",
+  "force": null
+ },
+ {
+  "file": "src/components/chordKit/ProgressionsTab.tsx",
+  "line": 75,
+  "min": "standard",
+  "what": "Show on neck row",
+  "force": "D.uniq.some((u) => off.includes(u.key) === D.loopKeys.has(u.key))"
+ },
+ {
+  "file": "src/components/chordKit/ProgressionsTab.tsx",
+  "line": 82,
+  "min": "advanced",
+  "what": "Tempo number field",
+  "force": null
+ },
+ {
+  "file": "src/components/chordKit/ScaleChords.tsx",
+  "line": 35,
+  "min": "advanced",
+  "what": "Show 9 · 11 · 13",
+  "force": "extended"
+ },
+ {
+  "file": "src/components/chordKit/ScaleChords.tsx",
+  "line": 70,
+  "min": "standard",
+  "what": "More ways to play buttons",
+  "force": null
+ },
+ {
+  "file": "src/components/chordKit/ScaleOnGuitar.tsx",
+  "line": 54,
+  "min": "standard",
+  "what": "Shapes row",
+  "force": "!only && !view && kind !== \"pentatonic\""
+ },
+ {
+  "file": "src/components/chordKit/ScaleOnGuitar.tsx",
+  "line": 55,
+  "min": "standard",
+  "what": "Extra notes row",
+  "force": "!rings"
+ },
+ {
+  "file": "src/components/chordKit/ScaleOnGuitar.tsx",
+  "line": 56,
+  "min": "standard",
+  "what": "Sample melody buttons",
+  "force": null
+ },
+ {
+  "file": "src/components/chordKit/ScaleOnGuitar.tsx",
+  "line": 58,
+  "min": "advanced",
+  "what": "v1 and v2 buttons",
+  "force": null
+ },
+ {
+  "file": "src/components/chordKit/ScalePage.tsx",
+  "line": 79,
+  "min": "standard",
+  "what": "Click, drone, drums and bass",
+  "force": "!!pocket && (pocket.playing.length > 0 || pocket.heard)"
+ },
+ {
+  "file": "src/components/chordKit/ScalePage.tsx",
+  "line": 83,
+  "min": "standard",
+  "what": "Labels row",
+  "force": null
+ },
+ {
+  "file": "src/components/chordKit/ScalePage.tsx",
+  "line": 112,
+  "min": "standard",
+  "what": "Sample melody button",
+  "force": null
+ },
+ {
+  "file": "src/components/chordKit/ScalePage.tsx",
+  "line": 165,
+  "min": "advanced",
+  "what": "Sus and extension chords section",
+  "force": null
+ },
+ {
+  "file": "src/components/chordKit/ScalesIndex.tsx",
+  "line": 137,
+  "min": "standard",
+  "what": "Click, drone, drums and bass",
+  "force": "!!pocket && (pocket.playing.length > 0 || pocket.heard)"
+ },
+ {
+  "file": "src/components/chordKit/ScalesIndex.tsx",
+  "line": 140,
+  "min": "standard",
+  "what": "Labels row",
+  "force": null
+ },
+ {
+  "file": "src/components/chordKit/ScalesIndex.tsx",
+  "line": 153,
+  "min": "standard",
+  "what": "Expand all button",
+  "force": null
+ },
+ {
+  "file": "src/components/chordKit/ScalesIndex.tsx",
+  "line": 191,
+  "min": "standard",
+  "what": "Sample melody button",
+  "force": null
+ },
+ {
+  "file": "src/components/chordKit/ScalesIndex.tsx",
+  "line": 207,
+  "min": "standard",
+  "what": "Relatives and differences section",
+  "force": null
+ },
+ {
+  "file": "src/components/chordKit/ScalesIndex.tsx",
+  "line": 273,
+  "min": "advanced",
+  "what": "Compare modes section",
+  "force": null
+ },
+ {
+  "file": "src/components/chordKit/ShapeBrowser.tsx",
+  "line": 99,
+  "min": "standard",
+  "what": "Style row",
+  "force": "filtering(styleTags)"
+ },
+ {
+  "file": "src/components/chordKit/ShapeBrowser.tsx",
+  "line": 100,
+  "min": "standard",
+  "what": "Shape row",
+  "force": "filtering(formTags)"
+ },
+ {
+  "file": "src/components/chordKit/ShapeBrowser.tsx",
+  "line": 101,
+  "min": "advanced",
+  "what": "Mode row",
+  "force": "filtering(modeTags)"
+ },
+ {
+  "file": "src/components/chordKit/ShapeBrowser.tsx",
+  "line": 102,
+  "min": "advanced",
+  "what": "Degree row",
+  "force": "filtering(degreeTags)"
+ },
+ {
+  "file": "src/components/chordKit/ShapeBrowser.tsx",
+  "line": 109,
+  "min": "standard",
+  "what": "Collapse all and Expand all",
+  "force": null
+ },
+ {
+  "file": "src/components/chordKit/ShapeBrowser.tsx",
+  "line": 114,
+  "min": "standard",
+  "what": "Labels row",
+  "force": null
+ },
+ {
+  "file": "src/components/chordKit/ShapeCard.tsx",
+  "line": 128,
+  "min": "standard",
+  "what": "Fits modes list",
+  "force": "shape.fit.some((m) => selectedTags.includes(\"m:\" + m))"
+ },
+ {
+  "file": "src/components/chordKit/ShapeCard.tsx",
+  "line": 135,
+  "min": "advanced",
+  "what": "Which degree in each parent scale",
+  "force": null
+ },
+ {
+  "file": "src/components/chordKit/TriadsExplorer.tsx",
+  "line": 100,
+  "min": "standard",
+  "what": "Click, drone, drums and bass",
+  "force": "!!pocket && (pocket.playing.length > 0 || pocket.heard)"
+ },
+ {
+  "file": "src/components/chordKit/TriadsExplorer.tsx",
+  "line": 106,
+  "min": "standard",
+  "what": "Strings row",
+  "force": "groupIds.length < STRING_GROUPS.length"
+ },
+ {
+  "file": "src/components/chordKit/TriadsExplorer.tsx",
+  "line": 116,
+  "min": "standard",
+  "what": "Labels row",
+  "force": null
+ },
+ {
+  "file": "src/components/chordKit/TriadsExplorer.tsx",
+  "line": 116,
+  "min": "advanced",
+  "what": "Count from selector",
+  "force": null
+ },
+ {
+  "file": "src/components/chordKit/WheelCompare.tsx",
+  "line": 158,
+  "min": "standard",
+  "what": "Hover to compare row",
+  "force": "hover !== null"
+ },
+ {
+  "file": "src/components/looper/AddFab.tsx",
+  "line": 48,
+  "min": "standard",
+  "what": "Bus, Switch and Controls in the + menu",
+  "force": null
+ },
+ {
+  "file": "src/components/looper/InstrumentPanel.tsx",
+  "line": 30,
+  "min": "standard",
+  "what": "Sound generator",
+  "force": null
+ },
+ {
+  "file": "src/components/looper/LoopStage.tsx",
+  "line": 68,
+  "min": "standard",
+  "what": "Auto layout, stage help and group effects",
+  "force": null
+ },
+ {
+  "file": "src/components/looper/LoopStage.tsx",
+  "line": 157,
+  "min": "standard",
+  "what": "Loop length, Mute and Solo",
+  "force": null
+ },
+ {
+  "file": "src/components/looper/LoopStage.tsx",
+  "line": 158,
+  "min": "advanced",
+  "what": "Waveform and edits",
+  "force": null
+ },
+ {
+  "file": "src/components/looper/LoopStage.tsx",
+  "line": 248,
+  "min": "standard",
+  "what": "Mute and the step grid or drone settings",
+  "force": null
+ },
+ {
+  "file": "src/components/looper/LoopStage.tsx",
+  "line": 321,
+  "min": "standard",
+  "what": "Bus effects",
+  "force": null
+ },
+ {
+  "file": "src/components/looper/LooperApp.tsx",
+  "line": 212,
+  "min": "standard",
+  "what": "New project, view menu and Canvas",
+  "force": null
+ },
+ {
+  "file": "src/components/looper/LooperApp.tsx",
+  "line": 213,
+  "min": "advanced",
+  "what": "History and Macros windows",
+  "force": null
+ },
+ {
+  "file": "src/components/looper/LooperApp.tsx",
+  "line": 301,
+  "min": "standard",
+  "what": "New project",
+  "force": null
+ },
+ {
+  "file": "src/components/looper/LooperApp.tsx",
+  "line": 306,
+  "min": "advanced",
+  "what": "History",
+  "force": null
+ },
+ {
+  "file": "src/components/looper/LooperApp.tsx",
+  "line": 310,
+  "min": "advanced",
+  "what": "Macros",
+  "force": "recording"
+ },
+ {
+  "file": "src/components/looper/LooperApp.tsx",
+  "line": 313,
+  "min": "standard",
+  "what": "View menu",
+  "force": null
+ },
+ {
+  "file": "src/components/looper/LooperSettings.tsx",
+  "line": 26,
+  "min": "advanced",
+  "what": "Output channels and Latency fix",
+  "force": null
+ },
+ {
+  "file": "src/components/looper/MasterOutput.tsx",
+  "line": 37,
+  "min": "standard",
+  "what": "Master bus effects",
+  "force": null
+ },
+ {
+  "file": "src/components/looper/MetronomeBar.tsx",
+  "line": 17,
+  "min": "standard",
+  "what": "Metronome options",
+  "force": null
+ },
+ {
+  "file": "src/components/looper/Mixer.tsx",
+  "line": 315,
+  "min": "standard",
+  "what": "Buses and master",
+  "force": null
+ },
+ {
+  "file": "src/components/looper/Mixer.tsx",
+  "line": 316,
+  "min": "advanced",
+  "what": "How it is connected and strip layout",
+  "force": null
+ },
+ {
+  "file": "src/components/looper/Mixer.tsx",
+  "line": 360,
+  "min": "standard",
+  "what": "Sequencer, hearing the input, Solo and effects",
+  "force": null
+ },
+ {
+  "file": "src/components/looper/Mixer.tsx",
+  "line": 361,
+  "min": "advanced",
+  "what": "What you play with, sound generator and device",
+  "force": null
+ },
+ {
+  "file": "src/components/looper/Mixer.tsx",
+  "line": 478,
+  "min": "standard",
+  "what": "What plays into the master bus",
+  "force": null
+ },
+ {
+  "file": "src/components/looper/SequencerPanel.tsx",
+  "line": 50,
+  "min": "advanced",
+  "what": "Instrument and Where the sound goes",
+  "force": null
+ },
+ {
+  "file": "src/components/looper/TunerWidget.tsx",
+  "line": 21,
+  "min": "advanced",
+  "what": "Reference pitch",
+  "force": "choice.a4 !== DEFAULT_CHOICE.a4"
+ },
+ {
+  "file": "src/components/practice/EarGame.tsx",
+  "line": 175,
+  "min": "advanced",
+  "what": "Note on sharing the settings link",
+  "force": null
+ },
+ {
+  "file": "src/components/practice/EarGame.tsx",
+  "line": 238,
+  "min": "advanced",
+  "what": "How you are doing panel",
+  "force": null
+ },
+ {
+  "file": "src/components/practice/EarGameSettings.tsx",
+  "line": 20,
+  "min": "standard",
+  "what": "Custom level and Intervals row",
+  "force": "!!s.custom"
+ },
+ {
+  "file": "src/components/practice/EarGameSettings.tsx",
+  "line": 21,
+  "min": "standard",
+  "what": "Direction row",
+  "force": "s.direction !== \"up\""
+ },
+ {
+  "file": "src/components/practice/EarGameSettings.tsx",
+  "line": 22,
+  "min": "advanced",
+  "what": "Span row",
+  "force": "s.wide"
+ },
+ {
+  "file": "src/components/practice/NoteGame.tsx",
+  "line": 48,
+  "min": "advanced",
+  "what": "Best sprint, 60-second sprint and Show weak spots",
+  "force": null
+ },
+ {
+  "file": "src/components/practice/NoteGame.tsx",
+  "line": 231,
+  "min": "advanced",
+  "what": "Note on sharing the settings link",
+  "force": null
+ },
+ {
+  "file": "src/components/practice/NoteGameSettings.tsx",
+  "line": 16,
+  "min": "standard",
+  "what": "Flat names chip",
+  "force": "s.flats"
+ },
+ {
+  "file": "src/components/theory/CircleOfFifths.tsx",
+  "line": 159,
+  "min": "standard",
+  "what": "Relative, parallel, V and IV buttons",
+  "force": null
+ },
+ {
+  "file": "src/components/theory/singing/IntervalSingerApp.tsx",
+  "line": 48,
+  "min": "standard",
+  "what": "Keys row",
+  "force": "random || picked.length !== 1 || picked[0] !== 0"
+ },
+ {
+  "file": "src/components/theory/singing/IntervalSingerApp.tsx",
+  "line": 49,
+  "min": "standard",
+  "what": "Custom level and Intervals row",
+  "force": "level === \"custom\""
+ },
+ {
+  "file": "src/components/theory/singing/IntervalSingerApp.tsx",
+  "line": 60,
+  "min": "standard",
+  "what": "Plays row",
+  "force": "play !== \"do\""
+ },
+ {
+  "file": "src/components/theory/singing/IntervalSingerApp.tsx",
+  "line": 63,
+  "min": "standard",
+  "what": "Direction row",
+  "force": "dir !== \"up\""
+ },
+ {
+  "file": "src/components/theory/singing/IntervalSingerApp.tsx",
+  "line": 77,
+  "min": "standard",
+  "what": "View switch",
+  "force": "lookPicked !== \"roll\""
+ },
+ {
+  "file": "src/components/theory/singing/IntervalSingerApp.tsx",
+  "line": 80,
+  "min": "standard",
+  "what": "Accuracy row",
+  "force": null
+ },
+ {
+  "file": "src/components/theory/singing/MelodyFeed.tsx",
+  "line": 59,
+  "min": "advanced",
+  "what": "Share button",
+  "force": null
+ },
+ {
+  "file": "src/components/theory/singing/SingingApp.tsx",
+  "line": 236,
+  "min": "standard",
+  "what": "Accuracy row",
+  "force": null
+ },
+ {
+  "file": "src/components/theory/singing/SingingApp.tsx",
+  "line": 237,
+  "min": "advanced",
+  "what": "Play-ahead row",
+  "force": null
+ },
+ {
+  "file": "src/components/theory/singing/SingingApp.tsx",
+  "line": 240,
+  "min": "standard",
+  "what": "Top rest row",
+  "force": "rest !== 2"
+ },
+ {
+  "file": "src/features/backing/ui/BackingTrack.tsx",
+  "line": 111,
+  "min": "standard",
+  "what": "Mute and volume per part",
+  "force": "!tiered || Object.values(settings.levels).some((l) => l.muted)"
+ },
+ {
+  "file": "src/features/exercises/basics/DrillPlayer.tsx",
+  "line": 145,
+  "min": "standard",
+  "what": "Follow button",
+  "force": "!follow"
+ },
+ {
+  "file": "src/features/exercises/basics/DrillPlayer.tsx",
+  "line": 146,
+  "min": "standard",
+  "what": "Sounds mute buttons",
+  "force": "!heard.notes || !heard.click"
+ },
+ {
+  "file": "src/features/exercises/basics/DrillPlayer.tsx",
+  "line": 147,
+  "min": "standard",
+  "what": "Finger and Pick switch",
+  "force": "chosen === \"pick\""
+ },
+ {
+  "file": "src/features/exercises/basics/backing-band/index.tsx",
+  "line": 14,
+  "min": "standard",
+  "what": "More section",
+  "force": null
+ },
+ {
+  "file": "src/features/exercises/basics/interval-singer/index.tsx",
+  "line": 80,
+  "min": "standard",
+  "what": "View switch, sung count and Accuracy setting",
+  "force": null
+ },
+ {
+  "file": "src/features/exercises/basics/interval-singer/index.tsx",
+  "line": 81,
+  "min": "standard",
+  "what": "Keys selector",
+  "force": "keysProp.length > 1"
+ },
+ {
+  "file": "src/features/exercises/basics/interval-singer/index.tsx",
+  "line": 82,
+  "min": "standard",
+  "what": "Show my voice checkbox",
+  "force": "!dotProp"
+ },
+ {
+  "file": "src/features/exercises/basics/interval-singer/index.tsx",
+  "line": 111,
+  "min": "standard",
+  "what": "Full screen button",
+  "force": "full"
+ },
+ {
+  "file": "src/features/exercises/basics/lip-roll/settings.tsx",
+  "line": 49,
+  "min": "standard",
+  "what": "Accuracy row",
+  "force": null
+ },
+ {
+  "file": "src/features/exercises/basics/lip-roll/settings.tsx",
+  "line": 50,
+  "min": "advanced",
+  "what": "Play-ahead row",
+  "force": null
+ },
+ {
+  "file": "src/features/exercises/basics/position-neck/index.tsx",
+  "line": 78,
+  "min": "standard",
+  "what": "Cross over buttons",
+  "force": "!!crossProp"
+ },
+ {
+  "file": "src/features/exercises/basics/position-neck/index.tsx",
+  "line": 90,
+  "min": "standard",
+  "what": "Higher up the neck button",
+  "force": "higher"
+ },
+ {
+  "file": "src/features/exercises/basics/sing-along/SingAlong.tsx",
+  "line": 120,
+  "min": "standard",
+  "what": "Loop button and Accuracy setting",
+  "force": null
+ },
+ {
+  "file": "src/features/exercises/basics/sing-along/SingAlong.tsx",
+  "line": 121,
+  "min": "advanced",
+  "what": "Play-ahead and Share in the settings",
+  "force": null
+ },
+ {
+  "file": "src/features/exercises/basics/sing-along/SingAlong.tsx",
+  "line": 132,
+  "min": "standard",
+  "what": "Full screen button",
+  "force": "full"
+ },
+ {
+  "file": "src/features/exercises/basics/staff-reading/index.tsx",
+  "line": 42,
+  "min": "standard",
+  "what": "Also answer by row",
+  "force": "mic || micFirst"
+ },
+ {
+  "file": "src/features/exercises/basics/staff/index.tsx",
+  "line": 129,
+  "min": "standard",
+  "what": "Settings menu",
+  "force": null
+ },
+ {
+  "file": "src/features/exercises/basics/voice-hill/settings.tsx",
+  "line": 39,
+  "min": "standard",
+  "what": "Sound selector",
+  "force": null
+ },
+ {
+  "file": "src/features/exercises/play-along/PlayAlong.tsx",
+  "line": 50,
+  "min": "standard",
+  "what": "View selector",
+  "force": null
+ },
+ {
+  "file": "src/features/instruments/band/views/FullView.tsx",
+  "line": 28,
+  "min": "standard",
+  "what": "Pattern bar and step grid",
+  "force": null
+ },
+ {
+  "file": "src/features/instruments/band/views/PocketView.tsx",
+  "line": 39,
+  "min": "standard",
+  "what": "Drone octave and Drone sound",
+  "force": null
+ },
+ {
+  "file": "src/features/instruments/band/views/PocketView.tsx",
+  "line": 40,
+  "min": "standard",
+  "what": "Drone mute",
+  "force": "snap.parts.drone.muted"
+ },
+ {
+  "file": "src/features/instruments/band/views/PocketView.tsx",
+  "line": 78,
+  "min": "standard",
+  "what": "Pattern selector and Groove",
+  "force": null
+ },
+ {
+  "file": "src/features/instruments/band/views/PocketView.tsx",
+  "line": 79,
+  "min": "standard",
+  "what": "Mute",
+  "force": "v.muted"
+ },
+ {
+  "file": "src/features/instruments/band/views/PocketView.tsx",
+  "line": 80,
+  "min": "advanced",
+  "what": "Pattern bar and step grid",
+  "force": null
+ },
+ {
+  "file": "src/features/instruments/band/views/PocketView.tsx",
+  "line": 127,
+  "min": "standard",
+  "what": "Click mute and sliders button",
+  "force": null
+ },
+ {
+  "file": "src/features/instruments/drone/DroneControls.tsx",
+  "line": 94,
+  "min": "standard",
+  "what": "Waveform and the other Sound sliders",
+  "force": "changed(value, TIMBRE_KEYS)"
+ },
+ {
+  "file": "src/features/instruments/drone/DroneControls.tsx",
+  "line": 95,
+  "min": "advanced",
+  "what": "Filter and Modulation",
+  "force": "changed(value, SHAPE_KEYS)"
+ },
+ {
+  "file": "src/features/instruments/jam/JamPage.tsx",
+  "line": 46,
+  "min": "standard",
+  "what": "Loops",
+  "force": "inUse"
+ },
+ {
+  "file": "src/features/instruments/loops/LoopList.tsx",
+  "line": 49,
+  "min": "advanced",
+  "what": "Input box",
+  "force": "own || loop.effects.length > 0 || loop.monitor || !!loop.error"
+ },
+ {
+  "file": "src/features/instruments/loops/LoopList.tsx",
+  "line": 156,
+  "min": "advanced",
+  "what": "Line about where loops record from",
+  "force": null
+ },
+ {
+  "file": "src/features/plan/ui/ExerciseCard.tsx",
+  "line": 127,
+  "min": "standard",
+  "what": "Explore more",
+  "force": null
+ },
+ {
+  "file": "src/features/plan/ui/planPieces.tsx",
+  "line": 106,
+  "min": "standard",
+  "what": "Labels row",
+  "force": null
+ },
+ {
+  "file": "src/features/settings/PlayAhead.tsx",
+  "line": 28,
+  "min": "advanced",
+  "what": "Play-ahead",
+  "force": "ms !== DOT_LAG_MS"
+ },
+ {
+  "file": "src/features/tuner/Tuner.tsx",
+  "line": 45,
+  "min": "advanced",
+  "what": "Reference pitch",
+  "force": "!guide || choice.a4 !== DEFAULT_CHOICE.a4"
+ },
+ {
+  "file": "src/features/tuner/TunerButton.tsx",
+  "line": 33,
+  "min": "advanced",
+  "what": "Reference pitch",
+  "force": "choice.a4 !== DEFAULT_CHOICE.a4"
+ }
+]
