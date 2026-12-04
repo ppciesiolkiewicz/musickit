@@ -11,6 +11,7 @@ import { notesUi } from "../gate";
 import { NoteBar } from "./NoteBar";
 import { TextNoteMarks, pathOf, placesOf } from "./TextNoteMarks";
 import { contextOf, sourcesOf } from "./context";
+import { useClearCorner } from "./useClearCorner";
 
 const ROOT = "data-copy-notes";
 const whereOf = (el: Element) => {
@@ -82,6 +83,9 @@ function NotesBar() {
   // the note a mark on the page opened the modal at
   const [picked, setPicked] = useState<string | null>(null);
   const hot = useRef<HTMLElement | null>(null);
+  // the Notes button moves off the other corner controls (Rec tab, day timer, add button, save bars)
+  const fab = useRef<HTMLButtonElement>(null);
+  const corner = useClearCorner(fab, ROOT);
   // the note being written, read by the page's click handler: a click never throws away what is typed
   const typed = useRef("");
   useEffect(() => {
@@ -218,7 +222,7 @@ function NotesBar() {
           </div>
         </div>
       )}
-      <div {...{ [ROOT]: "" }} className="fixed bottom-3 right-3 z-[2000] flex max-w-[calc(100vw-1.5rem)] flex-col items-end gap-2 text-sm">
+      <div {...{ [ROOT]: "" }} style={{ right: corner.right, bottom: corner.bottom, maxWidth: `calc(100vw - ${corner.right + 12}px)` }} className="fixed z-[2000] flex flex-col items-end gap-2 text-sm">
         {target && (
           <div className="flex w-80 max-w-full flex-col gap-1.5 rounded-2xl border border-amber-400/40 bg-slate-950/95 p-3 text-slate-100 shadow-2xl shadow-black/50 backdrop-blur">
             <p className="text-xs text-slate-400">“{target.text}”</p>
@@ -258,6 +262,7 @@ function NotesBar() {
           </div>
         )}
         <button
+          ref={fab}
           type="button"
           onClick={() => (open || on ? (setOpen(false), setOn(false)) : (setOpen(true), setOn(true)))}
           title="Notes on the wording of this page (N: open or close, A: note a text)"
