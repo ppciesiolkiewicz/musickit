@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, useMemo } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import type { ArticleBlock } from "@/features/articles/model";
 import { ArticleBody } from "@/features/articles/ui/ArticleView";
 import { catalogue, type CatalogueEntry } from "@/features/plan/model/catalogue";
@@ -73,21 +73,125 @@ function Side({ label, tone, parts, entries, wide }: { label: string; tone: "now
 /** A side that draws a tool needs the page's width; two text sides sit beside each other. */
 const isWide = (parts: DrawnPart[]) => parts.some((p) => p.kind === "exercise" || p.kind === "article");
 
+/** The anchor of a change on the page: `#change-3`. */
+const anchor = (i: number) => `change-${i + 1}`;
+
+/** A change's name in the contents: where it is without the seed id in brackets, and its title when it isn't the title most changes share. */
+function contentsLine(it: DrawnPreview["items"][number], commonTitle: string) {
+  return { where: it.where.replace(/\s*\([^)]*\)\s*$/, ""), title: it.title === commonTitle ? "" : it.title };
+}
+
+/** The contents of a preview: every change by number, a box that narrows the list, and the sections after the changes. */
+function Contents({ preview, current, onPick }: { preview: DrawnPreview; current: number; onPick?: () => void }) {
+  const [query, setQuery] = useState("");
+  const [hideApplied, setHideApplied] = useState(false);
+  const commonTitle = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const it of preview.items) counts.set(it.title, (counts.get(it.title) ?? 0) + 1);
+    return [...counts].sort((a, b) => b[1] - a[1])[0]?.[0] ?? "";
+  }, [preview.items]);
+  const q = query.trim().toLowerCase();
+  const shown = preview.items
+    .map((it, i) => ({ it, i, line: contentsLine(it, commonTitle) }))
+    .filter(({ it }) => (!hideApplied || !it.applied) && (!q || `${it.where} ${it.title}`.toLowerCase().includes(q)));
+  const after = [
+    preview.rules.length > 0 && { id: "rules", label: "Rules that change" },
+    preview.also.length > 0 && { id: "also", label: "Other places" },
+    preview.questions.length > 0 && { id: "questions", label: "Read one way, could be wrong" },
+  ].filter((x): x is { id: string; label: string } => !!x);
+  const anyApplied = preview.items.some((it) => it.applied);
+  // Keep the marked change in view in the list as the page scrolls.
+  const listRef = useRef<HTMLOListElement>(null);
+  useEffect(() => {
+    const list = listRef.current;
+    const el = list?.querySelector<HTMLElement>('[aria-current="location"]');
+    if (!list || !el) return;
+    const top = el.offsetTop; // the list is the offset parent (relative)
+    if (top < list.scrollTop || top + el.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = top - list.clientHeight / 3;
+  }, [current]);
+  return (
+    <nav aria-label="Changes" className="flex min-h-0 flex-col gap-2 text-sm">
+      <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Find a change" aria-label="Find a change"
+        className="rounded-md border border-slate-700 bg-slate-900 px-2 py-1.5 text-slate-100 placeholder:text-slate-500 focus:border-sky-400 focus:outline-none" />
+      <p className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+        <span>{shown.length === preview.items.length ? `${preview.items.length} changes` : `${shown.length} of ${preview.items.length}`}</span>
+        {anyApplied && (
+          <label className="flex items-center gap-1.5">
+            <input type="checkbox" checked={hideApplied} onChange={(e) => setHideApplied(e.target.checked)} /> Hide applied
+          </label>
+        )}
+      </p>
+      <ol ref={listRef} className="relative -mx-1 flex min-h-0 flex-col overflow-y-auto">
+        {shown.map(({ it, i, line }) => (
+          <li key={i}>
+            <a href={`#${anchor(i)}`} onClick={onPick} aria-current={i === current ? "location" : undefined}
+              className={`flex gap-2 rounded px-1 py-1 leading-snug hover:bg-slate-800 ${i === current ? "bg-slate-800 text-slate-50" : "text-slate-300"}`}>
+              <span className="w-7 shrink-0 text-right font-mono text-xs text-slate-500">{i + 1}</span>
+              <span className="min-w-0">
+                <span className="break-words">{line.where}</span>
+                {line.title && <span className="block text-xs text-slate-400">{line.title}</span>}
+              </span>
+              {it.applied && <span className="ml-auto shrink-0 text-emerald-300" title="Applied">✓</span>}
+            </a>
+          </li>
+        ))}
+        {shown.length === 0 && <li className="px-1 py-1 text-slate-400">No change matches.</li>}
+      </ol>
+      {after.length > 0 && (
+        <ul className="flex flex-col gap-0.5 border-t border-slate-800 pt-2">
+          {after.map((a) => <li key={a.id}><a href={`#${a.id}`} onClick={onPick} className="block rounded px-1 py-1 text-sky-300 hover:bg-slate-800">{a.label}</a></li>)}
+        </ul>
+      )}
+    </nav>
+  );
+}
+
+/** The change nearest the top of the screen, for the contents to mark. */
+function useCurrentChange(count: number) {
+  const [current, setCurrent] = useState(-1);
+  useEffect(() => {
+    const seen = new Map<number, boolean>();
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) seen.set(Number(e.target.id.slice("change-".length)) - 1, e.isIntersecting);
+      const first = [...seen].filter(([, on]) => on).map(([i]) => i).sort((a, b) => a - b)[0];
+      if (first !== undefined) setCurrent(first);
+    }, { rootMargin: "-80px 0px -60% 0px" });
+    for (let i = 0; i < count; i++) {
+      const el = document.getElementById(anchor(i));
+      if (el) io.observe(el);
+    }
+    return () => io.disconnect();
+  }, [count]);
+  return current;
+}
+
 /** One set of changes: each as what the page says now and what it will say, then the rules, the other places and the open questions. */
 export function ChangePreviewPage({ preview }: { preview: DrawnPreview }) {
   const entries = useMemo(() => catalogue(), []);
   const applied = preview.items.filter((it) => it.applied).length;
+  const current = useCurrentChange(preview.items.length);
+  const [open, setOpen] = useState(false);
   return (
-    <div className="flex flex-col gap-14 pb-24">
+    <div className="lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-8">
+    <aside className="hidden lg:block">
+      <div className="sticky top-20 flex max-h-[calc(100vh-6rem)] flex-col">
+        <Contents preview={preview} current={current} />
+      </div>
+    </aside>
+    <div className="flex min-w-0 flex-col gap-14 pb-24">
       <header className="flex flex-col gap-1.5">
         <p className={`${EYEBROW} text-amber-300`}>Preview · {applied === 0 ? "nothing is changed yet" : applied === preview.items.length ? "done: every change is applied" : `${applied} of ${preview.items.length} applied`} · {preview.date}</p>
         <h1 className="text-2xl font-semibold text-slate-100">{preview.title}</h1>
         {preview.summary && <p className="max-w-prose text-slate-400">{preview.summary}</p>}
         <p className="text-sm"><Link href={HOME} className="text-sky-300 underline-offset-2 hover:underline">All change previews</Link></p>
+        <details open={open} onToggle={(e) => setOpen(e.currentTarget.open)} className="mt-3 rounded-xl border border-slate-700 bg-slate-900/60 px-3 py-2 lg:hidden">
+          <summary className="cursor-pointer text-sm font-medium text-slate-200">Contents</summary>
+          <div className="mt-2 flex max-h-[60vh] flex-col"><Contents preview={preview} current={current} onPick={() => setOpen(false)} /></div>
+        </details>
       </header>
 
       {preview.items.map((it, i) => (
-        <section key={i} className="flex flex-col gap-3 border-t border-slate-800 pt-8">
+        <section key={i} id={anchor(i)} className="flex scroll-mt-20 flex-col gap-3 border-t border-slate-800 pt-8">
           <p className={`${EYEBROW} text-sky-300`}>{it.where}</p>
           {it.link && <p className="text-sm"><Link href={it.link} target="_blank" rel="noopener" className="text-sky-300 underline-offset-2 hover:underline">Open it as it is now</Link></p>}
           <h2 className="flex flex-wrap items-center gap-2 text-lg font-semibold text-slate-100">
@@ -103,25 +207,26 @@ export function ChangePreviewPage({ preview }: { preview: DrawnPreview }) {
       ))}
 
       {preview.rules.length > 0 && (
-        <section className="flex flex-col gap-2.5">
+        <section id="rules" className="flex scroll-mt-20 flex-col gap-2.5">
           <h2 className="text-lg font-semibold text-slate-100">Rules that change</h2>
           <ul className="flex list-disc flex-col gap-3 pl-6">{preview.rules.map((r) => <li key={r}><ChangeText text={r} /></li>)}</ul>
         </section>
       )}
 
       {preview.also.length > 0 && (
-        <section className="flex flex-col gap-2.5">
+        <section id="also" className="flex scroll-mt-20 flex-col gap-2.5">
           <h2 className="text-lg font-semibold text-slate-100">Other places the same fixes land</h2>
           <Part part={{ kind: "rows", rows: [["What", "Where", "Files"], ...preview.also.map((a) => [a.what, a.where, String(a.files)])] }} entries={entries} />
         </section>
       )}
 
       {preview.questions.length > 0 && (
-        <section className="flex flex-col gap-3 rounded-xl border border-sky-500/40 bg-sky-500/5 px-5 py-4">
+        <section id="questions" className="flex scroll-mt-20 flex-col gap-3 rounded-xl border border-sky-500/40 bg-sky-500/5 px-5 py-4">
           <h2 className="text-lg font-semibold text-slate-100">Read one way, could be wrong</h2>
           <ul className="flex list-disc flex-col gap-3 pl-6 marker:text-sky-300">{preview.questions.map((q) => <li key={q}><ChangeText text={q} /></li>)}</ul>
         </section>
       )}
+    </div>
     </div>
   );
 }

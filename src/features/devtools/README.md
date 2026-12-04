@@ -197,6 +197,9 @@ is empty.
   (both drawn as the plan's exercise card, `prompt/ExamplePreview.tsx`), article blocks (drawn by `ArticleBody`), plain text
   with `~~gone~~` and `++new++` words (`changeRuns`), or a small table.
 - The page: `changes/ChangesPage.tsx`. Two text sides sit beside each other; a side with a card takes the page's width.
+  A contents list (a sticky column on wide screens, a *Contents* fold under the title on narrow ones) numbers every change,
+  links to it (`#change-<n>`) and to the sections after the changes, marks the one on screen, and narrows with *Find a
+  change* and *Hide applied*.
 - How to write one, and when: the `change-preview` skill (`.claude/skills/change-preview`).
 
 ## Stories (`/admin/content/stories`)
