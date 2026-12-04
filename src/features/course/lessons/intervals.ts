@@ -21,7 +21,7 @@ export const intervals: CourseArticle = {
       "Press the Island 1 button under the neck diagram to hear them, then play them on your guitar.",
     ], tool: { type: "scale-neck", scale: "major-ionian", key: "a", islands: { notes: ["1", "2", "3", "4"], count: 1 } }, after: [
       "{{1}} to {{2}} and {{2}} to {{3}} are whole steps: two frets each. {{3}} to {{4}} is a half step: listen for how close those two notes sound.",
-      "Here {{4}} is the open D string. It's the same note as the faded {{4}} one fret above {{3}} on the A string.",
+      "Here {{4}} is the open D string. It's the same note as the faded {{4}} one fret above {{3}} note on the A string.",
       "The major scale is whole steps all the way, except in two places: Mi to Fa, and Ti to the Do above.",
     ] },
 

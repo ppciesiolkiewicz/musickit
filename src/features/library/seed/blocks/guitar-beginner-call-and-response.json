@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track. Under it is the neck with the notes of the {{=key}} minor pentatonic scale, with the three {{1}} notes ringed.\nPlay a short phrase of three or four notes that stops on a dot that is not ringed: that is the question. Leave a gap, then play a second phrase that stops on a ringed {{1}}: that is the answer.\nListen for the question sounding unfinished and the answer sounding finished."
+            "text": "Press Play below to start the backing track. The neck diagram below shows the notes of the {{=key}} minor pentatonic scale, with the three {{1}} notes ringed.\nPlay a short phrase of three or four notes that stops on a dot that is not ringed: that is the question. Leave a gap, then play a second phrase that stops on a ringed {{1}}: that is the answer.\nListen for the question sounding unfinished and the answer sounding finished."
           },
           {
             "type": "tool",

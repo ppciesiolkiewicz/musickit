@@ -75,7 +75,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "The neck diagram below shows {{chord:I}} in three shapes, in the order they sit up the neck: E, D, then C. Play the E shape, then the D shape, and find the {{1}} on the D string that both hold.\nThen go on to the C shape: it shares the {{1}} on the B string with the D shape.\nPractice until you can go from shape to shape through the shared {{1}} without stopping."
+            "text": "The neck diagram below shows {{chord:I}} in three shapes, in the order they sit up the neck: E, D, then C. Play the E shape, then the D shape, and find the {{1}} note on the D string that both hold.\nThen go on to the C shape: it shares the {{1}} note on the B string with the D shape.\nPractice until you can go from shape to shape through the shared {{1}} without stopping."
           },
           {
             "type": "tool",

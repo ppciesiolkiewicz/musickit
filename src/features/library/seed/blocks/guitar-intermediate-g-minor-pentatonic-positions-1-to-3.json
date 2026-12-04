@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "The neck diagram below shows where position 1 of the {{=key}} minor pentatonic scale sits on the whole neck: the framed dots are the position, each one a note to play. Start on the ringed {{1}} on the low E string, play both dots on each string up to the high e string, then come back down the same way.\nThe goal of this practice is to find the ringed {{1}} notes without looking at the neck."
+            "text": "The neck diagram below shows where position 1 of the {{=key}} minor pentatonic scale sits on the whole neck: the framed dots are the position, each one a note to play. Start on the ringed {{1}} note on the low E string, play both dots on each string up to the high e string, then come back down the same way.\nThe goal of this practice is to find the ringed {{1}} notes without looking at the neck."
           },
           {
             "type": "tool",

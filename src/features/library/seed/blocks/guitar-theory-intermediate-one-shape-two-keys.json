@@ -29,7 +29,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the drone and the metronome. Under it is the neck with the notes of the {{=key}} minor pentatonic scale: each dot is a note to play, and the ringed dots are {{1}}, home.\nStart on the ringed {{1}} on the low E string, play every dot up to the high e string, then come back down the same way, one note per beat.\nPractice until the ringed {{1}} sounds like home every time you land on it."
+            "text": "Press Play below to start the drone and the metronome. The neck diagram below shows the notes of the {{=key}} minor pentatonic scale: each dot is a note to play, and the ringed dots are {{1}}, home.\nStart on the ringed {{1}} note on the low E string, play every dot up to the high e string, then come back down the same way, one note per beat.\nPractice until the ringed {{1}} sounds like home every time you land on it."
           },
           {
             "type": "tool",

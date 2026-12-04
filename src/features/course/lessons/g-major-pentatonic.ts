@@ -21,7 +21,7 @@ export const gMajorPentatonic: CourseArticle = {
     { type: "exercise", title: "2. G as home", lines: [
       "Press the Play button below to start the drone on G.",
     ], tool: { type: "backing-band", bpm: 60, key: "g", parts: { drone: "always" } }, between: [
-      "In the neck diagram below, start on the ringed {{1}} on the low E string and play every dot up to the ringed {{1}} on the open G string. Come back down the same way and stop where you started.",
+      "In the neck diagram below, start on the ringed {{1}} note on the low E string and play every dot up to the ringed {{1}} on the open G string. Come back down the same way and stop where you started.",
       "Say the names as you play: Do, Re, Mi, Sol, La, Do.",
     ], beside: { type: "scale-neck", scale: "major-pentatonic", key: "g", placement: { by: "open" }, highlight: ["1"] }, after: [
       "Now play one note further down, to {{6}} on the open low E string, and stop there. Listen for the line asking to go back up to {{1}}.",

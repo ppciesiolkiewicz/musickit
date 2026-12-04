@@ -29,7 +29,7 @@ export const bendsAndSlides: CourseArticle = {
 
     { type: "exercise", title: "2. A half-step bend", lines: [
       "A half-step bend raises a note to the sound of the next fret up. The neck diagram below shows two notes of the E minor scale, on two strings. Use the G string: {{5}}, where the slide ended, and the ringed {{b6}} one fret above it.",
-      "Tap the ringed {{b6}} on the G string in the neck diagram below to hear the sound to reach.",
+      "Tap the ringed {{b6}} note on the G string in the neck diagram below to hear the sound to reach.",
       "Now put finger 3 on {{5}}, with fingers 1 and 2 behind it. Pick it, then push the string up until the note sounds like the one you tapped.",
     ], tool: { type: "scale-neck", scale: "natural-minor-aeolian", key: "e", boxes: [2], enable: ["5", "b6"], highlight: ["b6"], others: "hidden" }, after: [
       "If you can't tell whether the bend got there, play the ringed {{b6}} on its own fret and bend again straight after.",
@@ -61,7 +61,7 @@ export const bendsAndSlides: CourseArticle = {
 
     { type: "h2", text: "Other ways in" },
     { type: "list", items: [
-      "Slide down: pick {{5}} on the G string and slide back to {{4}}.",
+      "Slide down: pick {{5}} note on the G string and slide back to {{4}}.",
       "Start a slide one fret below the note you want and move up at once, so only the arrival is heard.",
       "Bend first, pick second: push the string up, pick it, then let it fall back to its fret.",
     ] },

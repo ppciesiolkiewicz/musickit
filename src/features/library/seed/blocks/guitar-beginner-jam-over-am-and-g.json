@@ -31,7 +31,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track: two bars of Am, then two bars of G, round and round. The neck under it shows the notes of the A minor pentatonic scale along the whole neck, and the ringed note is the root of the chord playing now: {{a}} over Am and {{g}} over G. The line above the neck names the note to land on.\nMake up short phrases from the dots between fret 5 and fret 8, and end a phrase on a ringed note each time the chord changes.\nIf you miss a change, stop, wait for the next chord and start a new phrase there."
+            "text": "Press Play below to start the backing track: two bars of Am, then two bars of G, round and round. The neck diagram below shows the notes of the A minor pentatonic scale along the whole neck, and the ringed note is the root of the chord playing now: {{a}} over Am and {{g}} over G. The line above the neck names the note to land on.\nMake up short phrases from the dots between fret 5 and fret 8, and end a phrase on a ringed note each time the chord changes.\nIf you miss a change, stop, wait for the next chord and start a new phrase there."
           },
           {
             "type": "tool",

@@ -47,7 +47,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the drone on A. Under it is the neck with the position of the scale that has {{1}} on the low E string. Start on {{1}} on the low E string, play up to the high e string and back down, and hold each ringed note for a moment against the drone.\nOnce the ringed note sounds clear to you against the drone, try the next scale. Use the Scale selector below to change the scale, then press Play to start the drone again.\nWhen you change the scale, one note drops by a fret and the rest stay. The ringed notes are the ones that differ from the major scale: {{#4}} in Lydian, {{b7}} in Mixolydian, {{b7}} and {{b3}} in Dorian."
+            "text": "Press Play below to start the drone on A. The neck diagram below shows the position of the scale that has {{1}} note on the low E string. Start on {{1}} note on the low E string, play up to the high e string and back down, and hold each ringed note for a moment against the drone.\nOnce the ringed note sounds clear to you against the drone, try the next scale. Use the Scale selector below to change the scale, then press Play to start the drone again.\nWhen you change the scale, one note drops by a fret and the rest stay. The ringed notes are the ones that differ from the major scale: {{#4}} in Lydian, {{b7}} in Mixolydian, {{b7}} and {{b3}} in Dorian."
           },
           {
             "type": "tool",

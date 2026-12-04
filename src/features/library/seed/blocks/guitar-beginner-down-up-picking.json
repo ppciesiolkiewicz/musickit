@@ -52,7 +52,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the metronome. Now the drill moves to the next string after every four notes, across all six strings and back, down, up, down, up on each.\nPractice until your hand swings evenly, with no stop between the strings."
+            "text": "Press Play below to start the metronome. Now the drill moves to the next string after every four notes, across all six strings and back, down, up, down, up on each.\nPractice until you move to the next string without a pause."
           },
           {
             "type": "tool",

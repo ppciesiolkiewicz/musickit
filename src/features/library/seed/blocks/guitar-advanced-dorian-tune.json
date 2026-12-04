@@ -31,7 +31,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "The panel below spells a short motive in {{=key}} Dorian, then the same four notes reversed, mirrored and rotated. Under it is the neck with the position of {{=key}} Dorian that has {{1}} on the A string: each dot is a note to play. Play the Motive row on the neck.\nThen play the Reversed row and the Mirrored row.\nPractice until you can play each row straight after reading it."
+            "text": "The panel below spells a short motive in {{=key}} Dorian, then the same four notes reversed, mirrored and rotated. The neck diagram below shows the position of {{=key}} Dorian that has {{1}} note on the A string: each dot is a note to play. Play the Motive row on the neck.\nThen play the Reversed row and the Mirrored row.\nPractice until you can play each row straight after reading it."
           },
           {
             "type": "tool",

@@ -35,7 +35,7 @@ export const joiningPositions: CourseArticle = {
       "Your hand is in position 2 now, with finger 1 over fret 2. Finish the climb on the B string and the high e string.",
     ], tool: crossing("minor-pentatonic", ["4", "5"]), after: [
       "That slide is the crossing: the one move that takes your hand out of one position and into the next.",
-      "Come back down the same way, with the slide from {{5}} down to {{4}} on the G string.",
+      "Come back down the same way, with the slide from {{5}} down to {{4}} note on the G string.",
       "If the slide stops short, tap the ringed {{5}} on fret 4 of the G string to hear the note to aim at.",
       "Once the crossing lands without you looking, press another string's button beside Cross on under the neck diagram and cross there: the same two positions, joined by a new slide.",
     ] },

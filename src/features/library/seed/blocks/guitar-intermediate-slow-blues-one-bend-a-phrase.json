@@ -67,7 +67,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play above to start the backing track again. Play a phrase low in position 1, then answer it with one that takes the crossing: a slide up the G string from the ringed {{4}} to the ringed {{5}}, ending in position 2. Keep the two phrases close, as if one replies to the other.\n{{?key}}In another key both positions sit on other frets, and the crossing is still the slide from {{4}} to {{5}} on the G string."
+            "text": "Press Play above to start the backing track again. Play a phrase low in position 1, then answer it with one that takes the crossing: a slide up the G string from the ringed {{4}} to the ringed {{5}}, ending in position 2. Keep the two phrases close, as if one replies to the other.\n{{?key}}In another key both positions sit on other frets, and the crossing is still the slide from {{4}} to {{5}} note on the G string."
           },
           {
             "type": "tool",

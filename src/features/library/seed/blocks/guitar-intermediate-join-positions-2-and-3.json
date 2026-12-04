@@ -82,7 +82,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the metronome at {{=bpm}}. The neck under it frames positions 1, 2 and 3. Play position 1 from the low E string up to the high e string and back down, one note per beat, then position 2, then position 3.\nWhen each one feels steady, play all three without stopping, crossing on the G string each time.\n{{?key}}In another key the three positions sit on other frets, and the crossing is still the slide from {{5}} to {{b7}} on the G string."
+            "text": "Press Play below to start the metronome at {{=bpm}}. The neck under it frames positions 1, 2 and 3. Play position 1 from the low E string up to the high e string and back down, one note per beat, then position 2, then position 3.\nWhen each one feels steady, play all three without stopping, crossing on the G string each time.\n{{?key}}In another key the three positions sit on other frets, and the crossing is still the slide from {{5}} to {{b7}} note on the G string."
           },
           {
             "type": "tool",

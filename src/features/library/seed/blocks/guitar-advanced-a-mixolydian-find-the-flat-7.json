@@ -61,7 +61,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "The note that changed is {{b7}}. Below is the neck with the position of {{=key}} Mixolydian that has {{1}} on the low E string: each dot is a note to play, and {{1}} and {{b7}} are ringed. Tap a ringed {{b7}} to hear it.\nStart on {{1}} on the low E string, play up to the high e string and back down, then make up short phrases that stop on {{b7}} and step up to {{1}}."
+            "text": "The note that changed is {{b7}}. Below is the neck with the position of {{=key}} Mixolydian that has {{1}} note on the low E string: each dot is a note to play, and {{1}} and {{b7}} are ringed. Tap a ringed {{b7}} to hear it.\nStart on {{1}} note on the low E string, play up to the high e string and back down, then make up short phrases that stop on {{b7}} and step up to {{1}}."
           },
           {
             "type": "tool",
@@ -88,7 +88,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the drone on {{=key}}. Under it is the same mode in the position with {{1}} on the A string. Hold each ringed {{b7}} against the drone, then let it step up to {{1}}.\nThe goal of this practice is to find {{b7}} from any {{1}} without looking at the neck.\n{{?key}}In another key the positions sit on other frets, and {{b7}} is still the note two frets under each {{1}} on the same string."
+            "text": "Press Play below to start the drone on {{=key}}. Under it is the same mode in the position with {{1}} note on the A string. Hold each ringed {{b7}} against the drone, then let it step up to {{1}}.\nThe goal of this practice is to find {{b7}} from any {{1}} without looking at the neck.\n{{?key}}In another key the positions sit on other frets, and {{b7}} is still the note two frets under each {{1}} on the same string."
           },
           {
             "type": "tool",

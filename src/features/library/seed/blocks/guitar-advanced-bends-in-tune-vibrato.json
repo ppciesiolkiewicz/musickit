@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the drone on {{=key}}. Under it is the neck with the notes of the {{=key}} minor pentatonic scale, with {{4}} and {{5}} ringed. On the G string, play the ringed {{5}}, then bend the ringed {{4}} two frets under it until it sounds the same.\nPush the string with three fingers behind each other, and stop the bend where the two notes match."
+            "text": "Press Play below to start the drone on {{=key}}. The neck diagram below shows the notes of the {{=key}} minor pentatonic scale, with {{4}} and {{5}} ringed. On the G string, play the ringed {{5}}, then bend the ringed {{4}} two frets under it until it sounds the same.\nPush the string with three fingers behind each other, and stop the bend where the two notes match."
           },
           {
             "type": "tool",
@@ -116,7 +116,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track, a 12-bar blues in {{=key}} minor. Improvise in the position, and end each phrase on one of the two bends, held with vibrato.\nIf a bend sounds sour against the backing track, play the fretted note and bend up to it again.\n{{?key}}In another key the position sits on other frets, and the two bends are still {{4}} up to {{5}} on the G string and {{b7}} up to {{1}} on the B string."
+            "text": "Press Play below to start the backing track, a 12-bar blues in {{=key}} minor. Improvise in the position, and end each phrase on one of the two bends, held with vibrato.\nIf a bend sounds sour against the backing track, play the fretted note and bend up to it again.\n{{?key}}In another key the position sits on other frets, and the two bends are still {{4}} up to {{5}} note on the G string and {{b7}} up to {{1}} note on the B string."
           },
           {
             "type": "tool",

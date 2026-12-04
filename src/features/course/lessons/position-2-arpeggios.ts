@@ -24,7 +24,7 @@ export const position2Arpeggios: CourseArticle = {
     ], tool: { type: "chord-shapes", chords: ["G"], frets: ["3 5 5 4 3 3"] }, between: [
       "The neck diagram below shows the G arpeggio in the same frets: {{1}}, {{3}} and {{5}}. The ringed dots are {{1}}.",
       "Press the Play button over the neck diagram to hear the arpeggio go up and back down.",
-      "Now play it yourself. Start on the ringed {{1}} on the low E string, play every dot up to the ringed {{1}} on the high e string, and come back down the same way.",
+      "Now play it yourself. Start on the ringed {{1}} note on the low E string, play every dot up to the ringed {{1}} note on the high e string, and come back down the same way.",
     ], beside: { type: "arpeggio-neck", chord: "G", placement: { by: "root", string: 6 }, highlight: ["1"] }, after: [
       "Six of the seven dots are the barre chord itself. The seventh is the {{3}} at fret 2 of the A string, under finger 1.",
       "Fret 5 comes twice in a row, on the A string and then the D string. Roll finger 4 from one string to the next.",

@@ -24,7 +24,7 @@
     "cells": [
       {
         "type": "text",
-        "text": "The tab below has four notes on each string: four frets in a row, one finger for each fret. Played string by string, one note per beat, they make the spider. The row under the tab shows the finger for each note, and the note playing is lit.\nPress the Play button above the tab to start the metronome at {{=bpm}}.\nStart on the low E string and play the four notes on every string up to the high e string. Then come back down, one string at a time, with the same four notes on each. If a note buzzes, press that finger closer to its fret when it comes round on the next string.\nPractice until every note rings and your hand stays still, with only the fingers moving."
+        "text": "In this exercise you play four frets in a row on every string, one finger for each fret. Try moving only one finger at a time, so the others stay firmly in place.\nPress the Play button above the tab to start the metronome at {{=bpm}}.\nStart on the low E string and play one note per beat. Move up one string at a time to the high e string, then come back down. The note playing is lit on the tab.\nIf a note buzzes, press that finger closer to its fret when it comes round on the next string."
       },
       {
         "type": "tool",

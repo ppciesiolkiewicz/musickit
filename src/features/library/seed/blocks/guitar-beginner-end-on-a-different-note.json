@@ -25,7 +25,7 @@
     "cells": [
       {
         "type": "text",
-        "text": "Press Play below to start the backing track: drums and bass in {{=key}}. Under it is the neck with the notes of the {{=key}} minor pentatonic scale: each dot is a note to play, and {{1}} and {{b3}} are ringed.\nMake up short phrases that end on {{1}}, then phrases that end on {{b3}}. Listen for which ending stops the phrase and which one leaves it hanging.\nThen choose the ending for each phrase before you start it.\n{{?key}}In another key the position sits on other frets, and {{1}} and {{b3}} keep their places inside it."
+        "text": "Press Play below to start the backing track: drums and bass in {{=key}}. The neck diagram below shows the notes of the {{=key}} minor pentatonic scale: each dot is a note to play, and {{1}} and {{b3}} are ringed.\nMake up short phrases that end on {{1}}, then phrases that end on {{b3}}. Listen for which ending stops the phrase and which one leaves it hanging.\nThen choose the ending for each phrase before you start it.\n{{?key}}In another key the position sits on other frets, and {{1}} and {{b3}} keep their places inside it."
       },
       {
         "type": "tool",

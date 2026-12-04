@@ -10,6 +10,11 @@ Add an entry here in the same commit that raises a version, newest first: the ve
 
 ## Prompt
 
+### 30 (2026-12-04)
+
+- A step opens with one line on what you play in the exercise ("In this exercise you play…"), then the control; never a tour of the picture ("The tab below shows four notes on each string…"). It replaces "say what is on the screen before you give it its name". A picture is placed with "below" or "above", never "under it". A note is called a note ("the ringed {{1}} note"), a chord a chord.
+- No line about rest or tired hands ("Rest when your hand gets tired, then go again."): the extra line of a guitar block is a feel to reach.
+
 ### 29 (2026-12-04)
 
 - The care line is for the voice only: no line for hands, wrists or fingertips, underlined or plain. A line on how to practice may stay, plain.
@@ -181,6 +186,11 @@ Add an entry here in the same commit that raises a version, newest first: the ve
 Everything before the prompt had a version.
 
 ## Teaching
+
+### 24 (2026-12-04)
+
+- `teaching-voice`: a step opens with one line on what you play in the exercise ("In this exercise you play…"), then the control; never a tour of the picture ("The tab below shows…"). "below" or "above", never "under it". A note is called a note, a chord a chord ("the ringed {{1}} note").
+- `teaching-voice`: no line about rest or tired hands, plain or underlined ("Rest when your hand gets tired"); the block's extra line goes to a feel to reach.
 
 ### 23 (2026-12-04)
 

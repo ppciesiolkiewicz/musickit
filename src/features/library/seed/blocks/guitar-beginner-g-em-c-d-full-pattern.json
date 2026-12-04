@@ -31,7 +31,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the metronome at {{=bpm}}. After a bar of count-in, the lit box shows the chord to play, and the arrows in it show the strums: down on each beat and up between the beats.\nStrum down, up, down, up through the whole bar, one bar for each chord.\nPractice until your hand swings evenly and never stops at a chord change."
+            "text": "Press Play below to start the metronome at {{=bpm}}. After a bar of count-in, the lit box shows the chord to play, and the arrows in it show the strums: down on each beat and up between the beats.\nStrum down, up, down, up through the whole bar, one bar for each chord.\nPractice until your strumming hand keeps moving through every chord change."
           },
           {
             "type": "tool",

@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Below is the whole neck with position 1 of the D Dorian scale framed on it, and the position drawn under it: each dot is a note to play, with {{1}} and {{6}} ringed. It is the same shape as position 1 of A Dorian, five frets higher.\nStart on the ringed {{1}} on the low E string, play every dot on each string up to the high e string, then come back down the same way.\nThe goal of this practice is to find the ringed {{6}} on each string without looking for it."
+            "text": "Below is the whole neck with position 1 of the D Dorian scale framed on it, and the position drawn under it: each dot is a note to play, with {{1}} and {{6}} ringed. It is the same shape as position 1 of A Dorian, five frets higher.\nStart on the ringed {{1}} note on the low E string, play every dot on each string up to the high e string, then come back down the same way.\nThe goal of this practice is to find the ringed {{6}} on each string without looking for it."
           },
           {
             "type": "tool",
@@ -60,7 +60,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "The neck diagram below shows only the crossing from position 1 to position 2 of D Dorian: position 1 on the low strings, position 2 on the high strings. Start on the ringed {{1}} on the low E string, climb position 1, and on the G string carry on up into position 2 to finish the climb.\nCome back down the same way, crossing back on the G string.\nIf you lose the frets at the crossing, stop on the G string and find the next dot before you play on."
+            "text": "The neck diagram below shows only the crossing from position 1 to position 2 of D Dorian: position 1 on the low strings, position 2 on the high strings. Start on the ringed {{1}} note on the low E string, climb position 1, and on the G string carry on up into position 2 to finish the climb.\nCome back down the same way, crossing back on the G string.\nIf you lose the frets at the crossing, stop on the G string and find the next dot before you play on."
           },
           {
             "type": "tool",

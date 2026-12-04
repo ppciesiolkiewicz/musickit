@@ -31,7 +31,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the metronome at {{=bpm}}. Under it is the neck with the notes of the {{=key}} minor pentatonic scale: each dot is a note to play.\nStart on the ringed {{1}} on the low E string and play both dots on that string. Then play both dots on each next string up to the high e string, and come back down the same way, one note per beat.\nPractice until your fingers find the next dot without you looking."
+            "text": "Press Play below to start the metronome at {{=bpm}}. The neck diagram below shows the notes of the {{=key}} minor pentatonic scale: each dot is a note to play.\nStart on the ringed {{1}} note on the low E string and play both dots on that string. Then play both dots on each next string up to the high e string, and come back down the same way, one note per beat.\nPractice until your fingers find the next dot without you looking."
           },
           {
             "type": "tool",

@@ -100,7 +100,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track: four chords in {{=key}} minor. Improvise a short phrase in position 1 on the neck under it, answer it in position 2, and carry on up the neck and back down.\nPractice until your hand moves to the next position without you stopping to find it.\n{{?key}}In another key the five positions sit on other frets, in the same order up the neck."
+            "text": "Press Play below to start the backing track: four chords in {{=key}} minor. Improvise a short phrase in position 1 on the neck diagram below, answer it in position 2, and carry on up the neck and back down.\nPractice until your hand moves to the next position without you stopping to find it.\n{{?key}}In another key the five positions sit on other frets, in the same order up the neck."
           },
           {
             "type": "tool",

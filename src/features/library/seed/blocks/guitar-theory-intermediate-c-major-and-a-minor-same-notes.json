@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the metronome. Under it is the neck with the notes of {{=key}} major, and the line above the neck names the scale to play now.\nFor the first four bars, play up from a {{=key}} to the next {{=key}} and back down. For the next four, the line names the minor scale: play the same dots up from its first note, the 6th note of {{=key}} major, and back down.\nPractice until you hear each half come to rest on its own home note, while the dots on the neck stay the same."
+            "text": "Press Play below to start the metronome. The neck diagram below shows the notes of {{=key}} major, and the line above the neck names the scale to play now.\nFor the first four bars, play up from a {{=key}} to the next {{=key}} and back down. For the next four, the line names the minor scale: play the same dots up from its first note, the 6th note of {{=key}} major, and back down.\nPractice until you hear each half come to rest on its own home note, while the dots on the neck stay the same."
           },
           {
             "type": "tool",

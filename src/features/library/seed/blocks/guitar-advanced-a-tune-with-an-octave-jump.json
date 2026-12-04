@@ -31,7 +31,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track at {{=bpm}}, and play along from the tab: {{1}} on the D string, then the {{1}} an octave above it on the high E string.\nPlay until the jump lands without a look at your hand."
+            "text": "Press Play below to start the backing track at {{=bpm}}, and play along from the tab: {{1}} note on the D string, then the {{1}} an octave above it on the high E string.\nPlay until the jump lands without a look at your hand."
           },
           {
             "type": "tool",

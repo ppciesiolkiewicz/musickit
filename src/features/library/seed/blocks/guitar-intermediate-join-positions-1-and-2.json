@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press the first Play below to start the metronome at {{=bpm}}. Under it is the neck with position 2 of the {{=key}} minor pentatonic scale: each dot is a note to play, and the ringed dots are the {{1}} notes.\nStart on the lowest dot on the low E string and play both dots on each string up to the high e string, then come back down the same way, one note per beat.\nThe goal of this practice is to find the ringed {{1}} notes without looking at the neck."
+            "text": "Press the first Play below to start the metronome at {{=bpm}}. The neck diagram below shows position 2 of the {{=key}} minor pentatonic scale: each dot is a note to play, and the ringed dots are the {{1}} notes.\nStart on the lowest dot on the low E string and play both dots on each string up to the high e string, then come back down the same way, one note per beat.\nThe goal of this practice is to find the ringed {{1}} notes without looking at the neck."
           },
           {
             "type": "tool",
@@ -66,7 +66,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "The neck diagram below shows only the crossing: position 1 of the {{=key}} minor pentatonic scale on the low strings, position 2 on the high strings. Start on {{1}} on the low E string and climb position 1. On the G string, slide from the ringed {{4}} up to the ringed {{5}} and finish the climb in position 2.\nCome back down the same way, sliding from {{5}} down to {{4}}.\nOnce the slide lands without looking, press another string beside Cross on under the neck and make the crossing there: same move, new drill."
+            "text": "The neck diagram below shows only the crossing: position 1 of the {{=key}} minor pentatonic scale on the low strings, position 2 on the high strings. Start on {{1}} note on the low E string and climb position 1. On the G string, slide from the ringed {{4}} up to the ringed {{5}} and finish the climb in position 2.\nCome back down the same way, sliding from {{5}} down to {{4}}.\nOnce the slide lands without looking, press another string beside Cross on under the neck and make the crossing there: same move, new drill."
           },
           {
             "type": "tool",
@@ -93,7 +93,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press the first Play below to start the backing track: drums and bass in {{=key}}. Make up short phrases that start in position 1 and use the crossing to end in position 2, then phrases that go back the other way. End each phrase on one of the ringed {{1}} notes.\n{{?key}}In another key both positions sit on other frets, and the crossing is still the slide from {{4}} to {{5}} on the G string."
+            "text": "Press the first Play below to start the backing track: drums and bass in {{=key}}. Make up short phrases that start in position 1 and use the crossing to end in position 2, then phrases that go back the other way. End each phrase on one of the ringed {{1}} notes.\n{{?key}}In another key both positions sit on other frets, and the crossing is still the slide from {{4}} to {{5}} note on the G string."
           },
           {
             "type": "tool",

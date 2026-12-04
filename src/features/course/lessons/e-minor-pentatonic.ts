@@ -12,7 +12,7 @@ export const eMinorPentatonic: CourseArticle = {
 
     { type: "exercise", title: "1. Seven notes, two left out", lines: [
       "The neck diagram below shows the notes of the E minor scale next to the open strings. Two of its seven notes are faded: {{2}} and {{b6}}, the notes F♯ and C.",
-      "Play the notes that aren't faded, from the open low E string up to the ringed {{1}} on the D string.",
+      "Play the notes that aren't faded, from the open low E string up to the ringed {{1}} note on the D string.",
     ], tool: { type: "scale-neck", scale: "natural-minor-aeolian", key: "e", placement: { by: "open" }, enable: ["1", "b3", "4", "5", "b7"], highlight: ["1"] }, after: [
       "Each faded note sits one fret from a note that stays: F♯ just under G, and C just over B. Without them, no two notes are closer than two frets, so no two of them clash.",
       "The five notes that stay are {{1}}, {{b3}}, {{4}}, {{5}} and {{b7}}. Say their names as you play them: Do, Me, Fa, Sol, Te.",

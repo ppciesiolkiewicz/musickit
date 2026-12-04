@@ -24,7 +24,7 @@
     "cells": [
       {
         "type": "text",
-        "text": "The tab below shows the same four frets in a new order on each string: fingers 1, 3, 2 and 4, one note per beat.\nPress the Play button above the tab to start the metronome at {{=bpm}}.\nStart on the low E string and play the four notes on every string up to the high e string. Then come back down, one string at a time, in the same order of fingers. The row under the tab shows the finger for each note.\nPractice until the order stops needing thought and every note rings."
+        "text": "In this exercise you play four frets in a row on every string, with your fingers in a new order: 1, 3, 2, 4.\nPress the Play button above the tab to start the metronome at {{=bpm}}.\nStart on the low E string and play one note per beat. Move up one string at a time to the high e string, then come back down in the same order.\nPractice until the order stops needing thought and every note rings."
       },
       {
         "type": "tool",

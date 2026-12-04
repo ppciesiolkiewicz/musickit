@@ -19,7 +19,6 @@ export const spider: CourseArticle = {
       "The frets are closer together at the 5th fret, so four fingers reach four frets without a stretch.",
       "Press the Play button below to start the metronome. The notes of the drill play with it, and the note playing is lit on the tab.",
       "Follow the tab: frets 5 to 8 with fingers 1, 2, 3 and 4, one note per beat. Start on the low E string, play the four frets on each string up to the high e string, then come back down the same way. The row under the tab shows the finger for each note.",
-      "Practice until your hand stays still and only the fingers move.",
     ], tool: { type: "finger-pattern", level: "new", show: "finger", bpm: 50 }, after: [
       "If a note buzzes, press that finger closer to its fret when it comes round on the next string.",
     ] },

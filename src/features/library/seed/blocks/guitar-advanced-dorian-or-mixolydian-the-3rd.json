@@ -61,7 +61,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Below is the neck with the position of {{=key}} Dorian that has {{1}} on the low E string: each dot is a note to play, with {{1}} and {{b3}} ringed.\nStart on {{1}} on the low E string, play up to the high e string and back down, then make up a few short phrases that end on {{b3}}."
+            "text": "Below is the neck with the position of {{=key}} Dorian that has {{1}} note on the low E string: each dot is a note to play, with {{1}} and {{b3}} ringed.\nStart on {{1}} note on the low E string, play up to the high e string and back down, then make up a few short phrases that end on {{b3}}."
           },
           {
             "type": "tool",

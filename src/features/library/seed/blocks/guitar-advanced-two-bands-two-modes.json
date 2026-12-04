@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "The backing track loops two chords of {{=key}} Dorian. {{chord:i7}} is the 1st chord of the key, built on {{1}}. {{chord:IV7}} is the 4th chord, built on {{4}}.\nPress Play below to start the backing track. Under it is the neck with the notes of the {{=key}} Dorian scale, the root on the low E string. Improvise in it, and lean on the two ringed notes: {{b3}} makes it minor and {{6}} makes it Dorian.\nPractice until you land on {{6}} each time {{chord:IV7}} comes round."
+            "text": "The backing track loops two chords of {{=key}} Dorian. {{chord:i7}} is the 1st chord of the key, built on {{1}}. {{chord:IV7}} is the 4th chord, built on {{4}}.\nPress Play below to start the backing track. The neck diagram below shows the notes of the {{=key}} Dorian scale, the root on the low E string. Improvise in it, and lean on the two ringed notes: {{b3}} makes it minor and {{6}} makes it Dorian.\nPractice until you land on {{6}} each time {{chord:IV7}} comes round."
           },
           {
             "type": "tool",
