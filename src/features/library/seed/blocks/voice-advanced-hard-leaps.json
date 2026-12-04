@@ -32,20 +32,20 @@
         "cells": [
           {
             "type": "text",
-            "text": "In this exercise you sing the minor 7th and the major 7th up from Do."
+            "text": "In this exercise you sing the minor 7th and the major 7th up from Do. Both are easy to find from the high Do, an octave above."
           },
           {
             "type": "list",
             "items": [
               "Press the Start button below to hear Do: the mic starts with it.",
-              "Before you sing, hear the high Do in your head.",
-              "Find the 7th below it. The major 7th is a half step below the high Do, and the minor 7th is a whole step below it.",
-              "Sing the note on \"oo\" and hold it until you see Yes."
+              "Imagine the sound of the high Do.",
+              "Lower it in your head by a half step for the major 7th, or by a whole step for the minor 7th.",
+              "Sing that note on \"oo\" and hold it until you see Yes."
             ]
           },
           {
             "type": "text",
-            "text": "Practice until the high Do comes easily in your head and each 7th comes straight from it.\nWhen Do changes key, the 7ths are still a half step and a whole step below the high Do."
+            "text": "Practice until you can imagine the high Do straight away and each 7th comes easily from it.\nWhen Do changes key, the 7ths are still a half step and a whole step below the high Do."
           },
           {
             "type": "tool",
@@ -72,15 +72,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now the intervals are the tritone and the minor 6th."
+            "text": "Now the intervals are the tritone and the minor 6th. Both are easy to find from Sol."
           },
           {
             "type": "list",
             "items": [
               "Press the Start button below to hear Do.",
-              "Before you sing, hear Sol in your head.",
-              "Find the interval from Sol. The tritone is a half step below Sol, and the minor 6th is a half step above it.",
-              "Sing the note on \"oo\" and hold it until you see Yes."
+              "Imagine the sound of Sol.",
+              "Move it in your head by a half step: down for the tritone, or up for the minor 6th.",
+              "Sing that note on \"oo\" and hold it until you see Yes."
             ]
           },
           {
@@ -123,7 +123,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press the Start button below to hear Do. The first stage asks for the intervals of the major scale, so your ear can settle.\nWhen you sing each interval in tune on the first try, move on to the next stage. It asks for the 7ths, the tritone, the minor 6th and the minor 3rd, going down as well as up, from a new Do each time. Use the Stage selector below to change the stage, then press the Start button to hear Do again.\nIf an interval going down misses, press the Restart button and hear the note in your head before you sing."
+            "text": "Press the Start button below to hear Do. The first stage asks for the intervals of the major scale, so your ear can settle.\nWhen you sing each interval in tune on the first try, move on to the next stage. It asks for the 7ths, the tritone, the minor 6th and the minor 3rd, going down as well as up, from a new Do each time. Use the Stage selector below to change the stage, then press the Start button to hear Do again.\nIf an interval going down misses, press the Restart button and imagine the note before you sing."
           },
           {
             "type": "tool",
