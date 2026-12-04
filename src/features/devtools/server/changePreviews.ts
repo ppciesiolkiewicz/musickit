@@ -16,6 +16,8 @@ export type DrawnPart =
 
 export interface DrawnItem {
   where: string;
+  /** where to open it as it is now, a path in the app */
+  link?: string;
   title: string;
   note?: string;
   applied: boolean;
@@ -85,7 +87,7 @@ export async function readChangePreview(name: string, dir = CHANGES_DIR): Promis
       title: p.title,
       date: p.date,
       summary: p.summary,
-      items: p.items.map((it) => ({ where: it.where, title: it.title, note: it.note, applied: it.applied === true, now: drawSide(it.now), after: drawSide(it.after) })),
+      items: p.items.map((it) => ({ where: it.where, link: it.link, title: it.title, note: it.note, applied: it.applied === true, now: drawSide(it.now), after: drawSide(it.after) })),
       rules: p.rules ?? [],
       also: p.also ?? [],
       questions: p.questions ?? [],

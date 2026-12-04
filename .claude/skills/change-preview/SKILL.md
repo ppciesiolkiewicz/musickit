@@ -45,6 +45,7 @@ When you make a change in the files, set `"applied": true` on its item, and take
     {
       "where": "/plan · A slow trill with two fingers",
       "title": "No hand disclaimer",
+      "link": "/admin/content/library?item=guitar-warm-up-hammer-on-and-pull-off",
       "now": { "block": "guitar-warm-up-hammer-on-and-pull-off" },
       "after": { "seed": { "id": "…", "exercise": { }, "choices": [ ] } },
       "note": "Where else it lands, or what it needs.",
@@ -57,7 +58,7 @@ When you make a change in the files, set `"applied": true` on its item, and take
 }
 ```
 
-One item is one thing the reader can say yes or no to. `where` is the page and the place on it, as the user's note names it. `title` is what changes, in a few words.
+One item is one thing the reader can say yes or no to. `link` is where the reader can open it as it is now, a path in the app: `/admin/content/library?item=<id>` for a seed block, `/learn/<slug>` for an article, `/course/<stage>/<section>` for a course section. Give one on every item that has such a page; the page draws it as "Open it as it is now". `where` is the page and the place on it, as the user's note names it. `title` is what changes, in a few words.
 
 A side (`now`, `after`) is one part or a list of parts. Pick the part that shows the change the way the player will see it:
 

@@ -22,6 +22,8 @@ describe("change preview", () => {
     assert.match(bad({ items: [{ where: "a", title: "b", now: { text: "x", block: "y" } }] }), /exactly one/);
     assert.match(bad({ items: [{ where: "a", title: "b", after: { seed: { exercise: {} } } }] }), /seed/);
     assert.match(bad({ items: [{ where: "a", title: "b", after: { rows: [["a", 1]] } }] }), /rows/);
+    assert.match(bad({ items: [{ where: "a", title: "b", link: "https://example.com", now: { text: "x" } }] }), /link/);
+    assert.equal(bad({ items: [{ where: "a", title: "b", link: "/learn/x", now: { text: "x" } }] }), "");
     assert.match(bad({ questions: [1] }), /questions/);
     assert.match(bad({ also: [{ what: "a", where: "b" }] }), /also/);
   });

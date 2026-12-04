@@ -89,6 +89,7 @@ export function ChangePreviewPage({ preview }: { preview: DrawnPreview }) {
       {preview.items.map((it, i) => (
         <section key={i} className="flex flex-col gap-3 border-t border-slate-800 pt-8">
           <p className={`${EYEBROW} text-sky-300`}>{it.where}</p>
+          {it.link && <p className="text-sm"><Link href={it.link} target="_blank" rel="noopener" className="text-sky-300 underline-offset-2 hover:underline">Open it as it is now</Link></p>}
           <h2 className="flex flex-wrap items-center gap-2 text-lg font-semibold text-slate-100">
             {i + 1}. {it.title}
             {it.applied && <span className="rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2 text-xs font-medium uppercase tracking-wider text-emerald-200">Applied</span>}

@@ -25,6 +25,8 @@ export interface ChangeItem {
   where: string;
   /** what changes, in a few words */
   title: string;
+  /** where the reader can open it as it is now, a path in the app: "/admin/content/library?item=<id>" for a seed block, "/learn/<slug>" for an article */
+  link?: string;
   now?: ChangeSide;
   after?: ChangeSide;
   /** one or two sentences under the pair: what else it touches, what it needs */
@@ -79,6 +81,7 @@ export function parseChangePreview(raw: unknown): ParsedChangePreview {
   for (const [i, it] of raw.items.entries()) {
     const at = `items[${i}]`;
     if (!isObj(it) || !isStr(it.where) || !isStr(it.title)) return { ok: false, error: `${at}: where and title are needed` };
+    if (it.link !== undefined && !(isStr(it.link) && /^\/(?!\/)/.test(it.link))) return { ok: false, error: `${at}: link is a path in the app, starting with "/"` };
     if (it.applied !== undefined && typeof it.applied !== "boolean") return { ok: false, error: `${at}: applied is true or false` };
     if (it.now === undefined && it.after === undefined) return { ok: false, error: `${at}: now or after is needed` };
     for (const side of ["now", "after"] as const) {
