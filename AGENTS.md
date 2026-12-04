@@ -22,7 +22,9 @@ What each version of each document changed is in that changelog.
 
 ## Where the rules are
 
-This file holds what is true for the whole repo. A feature's own rules are in the `CLAUDE.md` beside its code (`src/features/<feature>/CLAUDE.md`, `src/components/ui/CLAUDE.md`, `src/lib/looper/CLAUDE.md`), and what the feature is and where its parts live is in the `README.md` next to it. Read both before changing a feature, and keep them true in the same commit as the change.
+This file holds what is true for the whole repo. A feature's own rules are in the `CLAUDE.md` beside its code (`src/features/<feature>/CLAUDE.md`, `src/components/ui/CLAUDE.md`), and what the feature is and where its parts live is in the `README.md` next to it. Read both before changing a feature, and keep them true in the same commit as the change.
+
+The looper moved to its own repo, attunr-looper. Its code here (`src/lib/looper`, `src/components/looper`, `spec/looper.md`) is waiting to be deleted: leave it alone and make looper changes there.
 
 ## Committing: other agents share this checkout
 

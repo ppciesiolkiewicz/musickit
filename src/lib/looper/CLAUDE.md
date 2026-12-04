@@ -1,5 +1,7 @@
 # Looper: rules for every iteration
 
+> **Moved, and waiting to be deleted.** The looper now lives in its own repo, [attunr-looper](https://github.com/ppciesiolkiewicz/attunr-looper), and runs at https://looper.attunr.app (`/looper` redirects there). Nothing in this app imports this code any more. Don't fix, extend or keep it in step here: make looper changes in attunr-looper. This copy (`src/lib/looper/`, `src/components/looper/`, `spec/looper.md`) is kept only until it is deleted.
+
 The looper is a self-contained feature. Treat it as its own small product that happens to live in this repo. These notes apply to everything in `src/lib/looper/`, `src/components/looper/` and `src/app/looper/`. The behaviour spec is `spec/looper.md`.
 
 ## Definitions (the vocabulary of the looper)

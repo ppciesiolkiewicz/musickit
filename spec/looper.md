@@ -1,5 +1,7 @@
 # attunr — Looper
 
+> **Moved, and waiting to be deleted.** The looper now lives in its own repo, [attunr-looper](https://github.com/ppciesiolkiewicz/attunr-looper), and runs at https://looper.attunr.app (`/looper` redirects there). Nothing in this app imports this code any more. Don't fix, extend or keep it in step here: make looper changes in attunr-looper. This copy (`src/lib/looper/`, `src/components/looper/`, `spec/looper.md`) is kept only until it is deleted.
+
 A multi-channel audio looper at `/looper`. The engine lives in `src/lib/looper/` and imports nothing outside it. The app hands it extras through `LooperOptions`: a shared `AudioContext` and `createVoice`, the sound of its instruments (`makePianoVoice`, a sample player of the built-in instruments). The UI is in `src/components/looper/`. The only shared piece is the top navigation (`src/components/SiteNav.tsx`).
 
 ## Vocabulary
