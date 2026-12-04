@@ -1,6 +1,6 @@
 {
   "id": "guitar-warm-up-down-up-on-open-strings",
-  "model": "claude-fable-5-2",
+  "model": "claude-opus-5-5",
   "versions": {
     "prompt": 29,
     "agents": 3,
@@ -27,7 +27,7 @@
     "cells": [
       {
         "type": "text",
-        "text": "The tab below has each open string four times, from the low E string up to the high e string and back down.\nPress the Play button above the tab to start the metronome at {{=bpm}}.\nPick down, up, down, up on each string: the arrows under the tab show the stroke for each note.\nPractice until your hand swings evenly, with no stop between the strokes."
+        "text": "The tab below shows the six open strings, four notes on each, from the low E string up to the high e string and back down.\nPress the Play button above the tab to start the metronome at {{=bpm}}.\nPlay one note per beat, picking down, up, down, up on each string. The arrows under the tab show which way to pick each note.\nPractice until your up strokes sound as strong and even as your down strokes."
       },
       {
         "type": "tool",

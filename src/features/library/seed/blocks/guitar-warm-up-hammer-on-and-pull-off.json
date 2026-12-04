@@ -1,6 +1,6 @@
 {
   "id": "guitar-warm-up-hammer-on-and-pull-off",
-  "model": "claude-fable-5-2",
+  "model": "claude-opus-5-5",
   "versions": {
     "prompt": 29,
     "agents": 3,
@@ -26,7 +26,7 @@
     "cells": [
       {
         "type": "text",
-        "text": "The tab below has two notes on the G string, and the row under it shows the finger for each. Played back and forth, the two notes make a trill.\nPress the Play button above the tab to start the metronome at {{=bpm}}.\nPick the first note once. Then, without picking again, play a hammer-on with finger 3 and a pull-off back to finger 1, one note per beat.\nRest when your hand gets tired, then go again."
+        "text": "The tab below shows two notes on the G string, and the row under it shows which finger plays each one. Played back and forth, the two notes make a trill.\nPress the Play button above the tab to start the metronome at {{=bpm}}.\nPick the first note once. Without picking again, play a hammer-on with finger 3 and a pull-off back to finger 1, one note per beat.\nPractice until the notes you don't pick ring as loud as the one you do."
       },
       {
         "type": "tool",

@@ -1,10 +1,10 @@
 {
   "id": "guitar-warm-up-the-spider-slowly",
-  "model": "claude-fable-5-2",
+  "model": "claude-opus-5-5",
   "versions": {
-    "prompt": 19,
-    "agents": 2,
-    "teaching": 10
+    "prompt": 29,
+    "agents": 3,
+    "teaching": 23
   },
   "note": "A warm-up (DayShape2): part 2 of the guitar warm-up run, picked by its kind and never for a path step. The spider as a short warm-up at a slow tempo that moves, apart from the path's spider block: a warm-up is a block of its own because `kind` is the block's.",
   "exercise": {
@@ -26,7 +26,7 @@
     "cells": [
       {
         "type": "text",
-        "text": "The tab below has four notes on each string: four frets in a row, one finger for each fret. Played string by string, one note per beat, they make the spider.\nPress the Play button above the tab to start the metronome at {{=bpm}}.\nStart on the low E string and play the four notes on every string up to the high e string, then come back down the same way.\nPress each note only as hard as it needs to ring, and practice until your hand stays still and only the fingers move."
+        "text": "The tab below shows four notes on each string, on four frets side by side. Each fret has its own finger, so all four fingers play in turn: this is the spider.\nPress the Play button above the tab to start the metronome at {{=bpm}}.\nPlay one note per beat. Start with the four notes on the low E string and move up one string at a time to the high e string, then come back down the same way.\nPress each note only as hard as it needs to ring. Practice until your hand stays still and only your fingers move."
       },
       {
         "type": "tool",
