@@ -12,7 +12,7 @@ Add an entry here in the same commit that raises a version, newest first: the ve
 
 ### 35 (2026-12-05)
 
-- Styles they love are said once, in the student section, as a whole sentence: an exercise may say in one sentence how it fits one ("the scale used in blues"), but the plan is never built around a style. The separate planning line that said the same is gone.
+- Styles they love are said once, in the student section, as a whole sentence: an exercise may say in one sentence how it fits one ("the scale used in blues"). "Flavour only, never organise the plan around a genre" is gone. The separate planning line that said the same is gone.
 
 ### 34 (2026-12-05)
 

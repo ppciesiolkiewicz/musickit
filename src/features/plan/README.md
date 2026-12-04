@@ -329,7 +329,7 @@ read: a stored plan whose exercises have no `cells` is dropped on load (`sanitis
 
 `prompt.ts` (its parts in `promptCore.ts`) writes the student section from the answers (per area: a rough level worked out from the answers, then each
 topic with the line the student picked, or `(not answered)`; voice type and range in note names; minutes; notes; styles,
-which an exercise may name in one sentence but the plan is never built around), on a next week the week by topic (`weekByTopic`) and the AI's last progress summary, then how to
+which an exercise may name in one sentence), on a next week the week by topic (`weekByTopic`) and the AI's last progress summary, then how to
 plan (from the lines picked; how to keep the progress summary: one line per topic, rewritten each week, ratings over
 starting answers, under about 300 words) and the
 rules for good exercises (singing keys inside the range; one

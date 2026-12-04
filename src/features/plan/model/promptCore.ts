@@ -33,7 +33,7 @@ function studentLines(a: PlanAnswers): string[] {
     ...voice,
     `- Time a day: about ${a.minutes} minutes`,
     ...(a.notes.trim() ? [`- In their words: ${a.notes.trim()}`] : []),
-    ...(a.styles.trim() ? [`- Styles they love: ${a.styles.trim()}. An exercise may say in one sentence how it fits one of them ("the scale used in blues"), but the plan is never built around a style.`] : []),
+    ...(a.styles.trim() ? [`- Styles they love: ${a.styles.trim()}. An exercise may say in one sentence how it fits one of them ("the scale used in blues").`] : []),
   ];
 }
 
