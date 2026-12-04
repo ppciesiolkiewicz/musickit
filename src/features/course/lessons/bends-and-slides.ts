@@ -6,7 +6,7 @@ export const bendsAndSlides: CourseArticle = {
   versions: { agents: 3, teaching: 22, voice: 8 },
   model: "claude-fable-5-2",
   blocks: [
-    { type: "p", text: "Pick a note and it starts at once, right on its pitch. A slide and a bend get there another way: the note starts lower and rises to where it's going, the way a voice often does." },
+    { type: "p", text: "Pick a note and it starts on its pitch at once. A slide and a bend get there another way: the note starts lower and rises to where it's going, the way a voice often does." },
     { type: "p", text: "In a slide your finger glides along the string to a higher fret. In a bend it stays on its fret and pushes the string sideways, which tightens the string and raises the note. Both need an ear for where to stop, so every exercise here gives you the sound to aim at." },
 
     { type: "h2", text: "How to push a string" },

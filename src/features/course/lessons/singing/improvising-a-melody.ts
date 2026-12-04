@@ -11,7 +11,7 @@ export const improvisingAMelody: CourseArticle = {
 
     { type: "h2", text: "Before you start" },
     { type: "list", items: [
-      "Sing quietly, in the middle of your voice. A made-up tune wanders, so keep it where it feels easy.",
+      "Sing at an easy volume in the middle of your voice. A made-up tune wanders, so keep it where it feels easy.",
       "Headphones help: the mic hears your voice, not the backing track.",
       "Pick your voice in **Your voice** above, so the notes sit where you can sing them.",
       "Stop if your throat feels tight or sore. More in [Look after your voice](/voice-care).",

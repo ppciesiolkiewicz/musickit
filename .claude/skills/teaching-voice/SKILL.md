@@ -1,6 +1,6 @@
 ---
 name: teaching-voice
-version: 24
+version: 25
 description: How musickit plan and block text sounds - plain, short, practical English for seed exercises and plans, the AI plan prompt's writing rules, glossary meanings, about lines and captions, and the exercises inside articles. Use whenever writing or editing that text, alone or from the exercise-example, course-article and review-teaching-text skills; the prose of a /learn article or a course section is article-voice, which loads this first. Its "Words about the app" section is also the house wording for interface copy (buttons, tour steps, notices, flow text), read alongside design:ux-copy.
 ---
 
@@ -54,6 +54,11 @@ It uses the same chordKit code the app draws with, so the text and the picture a
 ## Sentences
 
 - Plain, natural English. Short sentences. Two steps that belong together share one sentence ("Find it on the A string, then on the B string, and hop between the two."). Never chain more than two steps. Never write a string of two-word orders.
+- **Write the sentence the way you would say it to someone.** Three habits make a text read as written by a machine, and each has a plain fix:
+  - A phrase hung on the end after a comma to finish the thought: "Pitch matching is singing the note you hear, right on it." Put it inside the sentence ("Pitch matching is singing exactly the note you hear.") or cut it.
+  - A clipped verdict after a colon: "C is Do and E is Mi: it can rest." Join the two with "so", "and", "because" or "which" ("C is Do, so E is Mi and feels at rest."). A colon is for a list, an example, the words to say or sing, and what a control starts ("Press the Play button below to hear the tune: the mic starts with it.").
+  - Notes where a sentence belongs, with the verbs dropped: "on each string, frets 5, 6, 7 and 8 with fingers 1, 2, 3 and 4, one note per beat". Give it a subject and a verb ("you play four frets in a row on every string, one finger for each fret").
+- **Short is not clipped.** A short sentence still has every word a speaker would say. Where two short sentences in a row lean on each other, join them.
 - **Vary how steps join.** "Then" once in a while, never twice in a row: not "…, then play it. Then press…", and not a line starting "Then" after one that ends with "then". Join the next step with "now", "next", "once it's in your ear", a short lead-in ("Time for an X-ray: press…", "Now the ear test:"), or nothing at all.
 - Say exactly what to do: "play {{6}}, then {{1}}", not "resolve it to Do". A target says when: "land on C when Cm7 comes round".
 - **No mental shortcuts.** The short name a teacher or a player would say is written out the first time a text uses it. "Play position 1" is "play position 1 of the A minor pentatonic scale"; "the pentatonic" is "the A minor pentatonic scale"; "play the shape up and down" says where it starts, which way it goes and where it turns ("start on the ringed {{1}} note on the low E string, play both dots on each string up to the high e string, then come back down the same way"). After that the short form is enough in the same exercise. Test each step by asking what a learner who has never heard the short name would do.
@@ -134,6 +139,16 @@ Then read it once more, one question per pass:
 2. **Could I make up the next drill from the why?** If the why only says the drill is important ("the base every skill stands on"), it isn't one. Say what makes it work ("when your note matches the drone, the two blend into one sound").
 3. **Do I know when to move on?** Somewhere in each block there is a feel to reach, not a count, and it starts "Practice until" or names the goal.
 4. **Is anything said twice?** A fret, a fingering or a note list the picture already shows goes.
+5. **Would I say this sentence aloud?** Read each one as speech. A tail after a comma, a verdict after a colon or a line of notes with no verb gets rewritten ("Write the sentence the way you would say it", above).
+
+Last, run the **humanizer** skill (`.claude/skills/humanizer`, a copy of blader/humanizer, MIT) over the prose in embedded mode. It finds the general habits of machine writing that the rules above don't name: contrasts that add only weight ("not X but Y"), one-line closers, threes for rhythm, stock words. It was written for essays and replies, so the rules in this skill win wherever the two disagree. Keep, against its advice:
+
+- the dash before a link ("Tune your guitar first — [tuner](/tuner).") and the dash in a pair of notes ("Mi–Fa");
+- a bold name opening a list item ("**Do**: home.") and a bold control or run of notes;
+- the colon before what a control starts, and the short steps of an exercise;
+- every fact, note name, label and token exactly as written.
+
+It never adds: no opinion, aside or detail the author did not give.
 
 ## When you change a rule here
 

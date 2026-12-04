@@ -21,7 +21,7 @@ export const majorAndMinorScales: CourseArticle = {
 
     { type: "h2", text: "Before you sing" },
     { type: "list", items: [
-      "Sing quietly, in the comfortable middle of your voice.",
+      "Sing at an easy volume in the comfortable middle of your voice.",
       "Pick your voice in **Your voice** above, so the notes sit where you can sing them.",
       "Stop if your throat feels tight. More in [Look after your voice](/voice-care).",
     ] },

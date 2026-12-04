@@ -10,6 +10,10 @@ Add an entry here in the same commit that raises a version, newest first: the ve
 
 ## Prompt
 
+### 31 (2026-12-04)
+
+- Write each sentence the way you would say it: no phrase hung on the end after a comma ("…, right on it"), no clipped verdict after a colon ("E is Mi: it can rest"), no notes with the verbs dropped where a sentence belongs. A colon is for a list, an example, the words to sing and what a control starts. Short is not clipped.
+
 ### 30 (2026-12-04)
 
 - A step opens with one line on what you play in the exercise ("In this exercise you play…"), then the control; never a tour of the picture ("The tab below shows four notes on each string…"). It replaces "say what is on the screen before you give it its name". A picture is placed with "below" or "above", never "under it". A note is called a note ("the ringed {{1}} note"), a chord a chord.
@@ -186,6 +190,11 @@ Add an entry here in the same commit that raises a version, newest first: the ve
 Everything before the prompt had a version.
 
 ## Teaching
+
+### 25 (2026-12-04)
+
+- `teaching-voice`: "Write the sentence the way you would say it to someone": no phrase hung on the end after a comma, no clipped verdict after a colon, no notes with the verbs dropped; "Short is not clipped". A fifth last read: "Would I say this sentence aloud?"
+- `teaching-voice`, `review-teaching-text`: the `humanizer` skill (a copy of blader/humanizer in `.claude/skills/humanizer`) is run over the prose as a last pass and is check 8 of a review. The teaching voice wins where the two disagree; what to keep against its advice is listed in "Before you hand it over".
 
 ### 24 (2026-12-04)
 

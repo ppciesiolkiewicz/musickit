@@ -23,7 +23,7 @@ import KeyChart from "./KeyChart";
 import { ArticleLabels, LabelSwitch } from "./ArticleLabels";
 import NamesChart from "./NamesChart";
 import NamesNeck from "./NamesNeck";
-import PlayerControls from "./PlayerControls";
+import PlayerControls, { SoundControl } from "./PlayerControls";
 import TempoTool from "./TempoTool";
 
 /**
@@ -58,7 +58,7 @@ function ChordTitle({ text }: { text: string }) {
 }
 
 /**
- * One line of article text as marked runs (`markArticle`): bold, links, care lines, the glossary's explained words with no
+ * One line of article text as marked runs (`markArticle`): bold, links, the player's sound buttons (`[[Tune]]`), care lines, the glossary's explained words with no
  * course link (the course needs a login), and `{{1}}` notes as dots counted from `root`.
  */
 export function Inline({ runs, root = null }: { runs: Mark[]; root?: NoteRoot | null }) {
@@ -66,6 +66,7 @@ export function Inline({ runs, root = null }: { runs: Mark[]; root?: NoteRoot | 
     r.kind === "link" ? (opensNewTab(r.href)
       ? <Link key={k} href={r.href} target="_blank" rel="noopener" className="text-sky-300 underline-offset-2 hover:underline">{r.text}<Icon name="external-link" size={13} className="ml-0.5 inline-block align-[-0.1em]" /><span className="sr-only"> (opens in a new tab)</span></Link>
       : <Link key={k} href={r.href} className="text-sky-300 underline-offset-2 hover:underline">{r.text}</Link>)
+    : r.kind === "control" ? <SoundControl key={k} label={r.text} />
     : r.kind === "bold" ? <strong key={k} className="font-semibold text-slate-50"><ChordText pieces={r.pieces} root={root} /></strong>
     : r.kind === "care" ? <CareLine key={k}><ChordText pieces={r.pieces} root={root} /></CareLine>
     : <Fragment key={k}><ChordText pieces={r.pieces} root={root} /></Fragment>,

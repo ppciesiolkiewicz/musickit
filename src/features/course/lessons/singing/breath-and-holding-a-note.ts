@@ -14,7 +14,7 @@ export const breathAndHoldingANote: CourseArticle = {
       "Stand or sit tall, with your shoulders loose.",
       "Breathe low: your belly moves, your shoulders stay still.",
       "Feel dizzy? Stop and breathe normally for a bit.",
-      "Sing quietly. More in [Look after your voice](/voice-care).",
+      "Sing at an easy volume. More in [Look after your voice](/voice-care).",
     ] },
 
     { type: "exercise", title: "1. A long breath out", lines: [

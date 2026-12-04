@@ -12,7 +12,7 @@ export const singThenFind: CourseArticle = {
     { type: "h2", text: "Before you start" },
     { type: "list", items: [
       "Tune your guitar first — [tuner](/tuner).",
-      "Sing quietly, in the comfortable middle of your voice. More in [Look after your voice](/voice-care).",
+      "Sing at an easy volume in the comfortable middle of your voice. More in [Look after your voice](/voice-care).",
       "Pick your voice in **Your voice** above, so the notes sit where you can sing them.",
     ] },
 

@@ -21,7 +21,11 @@
     "Each article should finish with CTA like \"Join attunr for more intarctive exercises and curated training plans for every day\"",
     "Add to the opening: \"These are exercises are intended to improve your singing accuracy and agility\"",
     "Use interactive as a hook",
-    "Voice articles should include some information about components having: multiple controls, piano roll, fullscreen, difficulty setting; show buttons inline in that paragraph"
+    "Voice articles should include some information about components having: multiple controls, piano roll, fullscreen, difficulty setting; show buttons inline in that paragraph",
+    "Weird content \"Pitch matching is singing the note you hear, right on it.\" - especially this 'right on it'. I think currently there's this idea in copies to add these commas but i'd prefer for sentences to flow more naturally.",
+    "\"Sing quietly, in the comfortable middle of your voice.\": Quietly is too strong word i'd say.",
+    "Exercise 4: Preferred for this article would be common keys - not Ab",
+    "\"Sing with your eyes closed, then check your line.\": I'd say mute tune playback using [tune icon button] - also try muting chords"
   ],
   "blocks": [
     "voice-beginner-a-long-steady-do",
@@ -45,6 +49,7 @@
   ],
   "open": [
     "Search volume for \"pitch matching exercises\" not checked yet.",
-    "The agility runs climb a semitone each pass to the top of the chosen voice, as every run does; the text and the care line say to let a pass go when it stops feeling easy."
+    "The agility runs climb a semitone each pass to the top of the chosen voice, as every run does; the text and the care line say to let a pass go when it stops feeling easy.",
+    "Exercise 4 opens in A♭ for a tenor: a run's keys come from the voice (its last pass tops out under the voice's highest note), so the article can't pick a common key yet. The author asked for common keys (2026-12-04)."
   ]
 }

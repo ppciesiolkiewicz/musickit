@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 import Icon, { type IconName } from "@/components/Icon";
+import type { ControlLabel } from "../marks";
 
 /** A control of the sing-along player drawn inline in the text, as it looks on the screen: its icon and label. Not a button. */
-function Control({ icon, children }: { icon: IconName; children?: ReactNode }) {
+export function Control({ icon, children }: { icon: IconName; children?: ReactNode }) {
   return (
     <span className="mx-0.5 inline-flex translate-y-[-1px] items-center gap-1 whitespace-nowrap rounded-md border border-slate-600/70 bg-slate-800/80 px-1.5 py-0.5 align-middle text-xs font-medium text-slate-100 shadow-sm shadow-black/30">
       <Icon name={icon} size={13} />
@@ -10,6 +11,12 @@ function Control({ icon, children }: { icon: IconName; children?: ReactNode }) {
     </span>
   );
 }
+
+/** The icon each sound's button wears in the player (`SOUNDS` in `exercises/basics/sing-along/SingAlong.tsx`). */
+const SOUND_ICONS: Record<ControlLabel, IconName> = { Tune: "piano", Chords: "music", Click: "metronome" };
+
+/** A sound's button drawn inline in article text, written there as `[[Tune]]`. */
+export const SoundControl = ({ label }: { label: ControlLabel }) => <Control icon={SOUND_ICONS[label]}>{label}</Control>;
 
 /**
  * The sing-along player's controls, said once for a singing article (`{ type: "player" }`): the view, the sounds, the loop,

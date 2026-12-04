@@ -6,7 +6,7 @@ export const scaleDegreeFeelings: Article = {
   metaTitle: "Scale Degrees Ear Training: Name How Each Note Feels · attunr",
   description: "Each note of the scale has a feeling that comes back in any key. Sing it over a drone and name it by scale degree or interval, in interactive exercises.",
   intro: "Every note of a scale has its own feeling, and it's the same in any key. Theory gives that feeling a name. Four interactive exercises to hear it and sing it on this page.",
-  updated: "2026-11-27",
+  updated: "2026-12-04",
   sings: true,
   topics: ["singing", "theory"],
   blocks: [
@@ -14,7 +14,7 @@ export const scaleDegreeFeelings: Article = {
     { type: "p", text: "Music is relative. A song is the same song in any key, because your ear hears each note against home, Do, not by its letter. That's called relative pitch." },
 
     { type: "h2", text: "Same note, different feeling" },
-    { type: "p", text: "Take the note E. In C major, C is Do and E is Mi: it can rest. In G major, G is Do and the same E is La: it wants to move on." },
+    { type: "p", text: "Take the note E. In C major, C is Do, so E is Mi and feels at rest. In G major, G is Do, so the same E is La and wants to move on." },
     { type: "p", text: "The feeling follows Do, not the letter. Change the key and every letter changes, but Mi still feels like Mi." },
 
     { type: "h2", text: "Two ways to name a feeling" },
@@ -29,7 +29,7 @@ export const scaleDegreeFeelings: Article = {
     { type: "list", items: [
       "**Do**: home. You can stop here.",
       "**Re**: one step away from home. It wants to go to Do or Mi.",
-      "**Mi**: bright, and it can rest.",
+      "**Mi**: bright and restful.",
       "**Fa**: leans down to Mi.",
       "**Sol**: open and steady, a second home.",
       "**La**: soft, and it wants to move down to Sol.",
@@ -41,7 +41,7 @@ export const scaleDegreeFeelings: Article = {
     { type: "h2", text: "Before you start" },
     { type: "list", items: [
       "Warm up first: [a five-minute routine](/learn/vocal-warm-ups).",
-      "Sing quietly, in the comfortable middle of your voice.",
+      "Sing at an easy volume in the comfortable middle of your voice.",
       "Stop if your throat feels tight or sore. More in [Look after your voice](/voice-care).",
       "Pick your voice in **Your voice** above, so the notes sit where you can sing them.",
     ] },

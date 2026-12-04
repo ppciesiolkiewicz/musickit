@@ -6,17 +6,17 @@ export const matchingAPitch: CourseArticle = {
   versions: { agents: 2, teaching: 13, voice: 5 },
   sings: true,
   blocks: [
-    { type: "p", text: "Matching a pitch is singing the note you hear, right on it. It's what lets you sing a tune back, or tune a string by ear." },
+    { type: "p", text: "Matching a pitch is singing exactly the note you hear. It's what lets you sing a tune back, or tune a string by ear." },
     { type: "p", text: "You don't need to hear it perfectly to start. The mic draws your voice as a line over the note, so you can see if you're under or over and nudge it. When you're right on the drone, the two blend into one sound and the wobble goes away." },
 
     { type: "h2", text: "Before you start" },
     { type: "list", items: [
-      "Sing quietly, in the comfortable middle of your voice.",
+      "Sing at an easy volume in the comfortable middle of your voice.",
       "Pick your voice in **Your voice** above, so the notes sit where you can sing them.",
       "Stop if your throat feels tight or sore. More in [Look after your voice](/voice-care).",
     ] },
 
-    { type: "exercise", title: "1. One note, right on it", lines: [
+    { type: "exercise", title: "1. One note, held steady", lines: [
       "Press the Start microphone button below to start the mic. Then press the Play button beside the drone to hear G, your Do.",
       "Hum the low Do, then open it to \"oo\" and hold it. Watch your line: nudge it up or down until it sits on the note.",
       "Practice until you can land on Do and hold it without the line drifting.",

@@ -3,19 +3,25 @@ import { parseKeySlug } from "@/features/theory/keySlug";
 import type { NoteRoot } from "@/features/plan/model/noteText";
 import type { Article, ArticleBlock } from "./model";
 
-/** A run of article text: plain, `**bold**` or a `_care line_`, split into glossary pieces; or a `[label](href)` link, never marked. */
-export type Mark = { kind: "text" | "bold" | "care"; pieces: Piece[] } | { kind: "link"; text: string; href: string };
+/** A control of the sing-along player drawn inline, written `[[Tune]]` by its label on the screen. */
+export const CONTROLS = ["Tune", "Chords", "Click"] as const;
+export type ControlLabel = (typeof CONTROLS)[number];
+type ControlRun = { kind: "control"; text: ControlLabel };
+
+/** A run of article text: plain, `**bold**` or a `_care line_`, split into glossary pieces; or a `[label](href)` link or a `[[Tune]]` control, never marked. */
+export type Mark = { kind: "text" | "bold" | "care"; pieces: Piece[] } | { kind: "link"; text: string; href: string } | ControlRun;
 
 /** The runs of one line of article text, in order, before the glossary marks them. */
-export function runsOf(text: string): ({ kind: "text" | "bold" | "care"; text: string } | { kind: "link"; text: string; href: string })[] {
+export function runsOf(text: string): ({ kind: "text" | "bold" | "care"; text: string } | { kind: "link"; text: string; href: string } | ControlRun)[] {
   const out: ReturnType<typeof runsOf> = [];
-  const re = /\*\*(.+?)\*\*|\[(.+?)\]\((.+?)\)|_(.+?)_/g;
+  const re = /\[\[(Tune|Chords|Click)\]\]|\*\*(.+?)\*\*|\[(.+?)\]\((.+?)\)|_(.+?)_/g;
   let last = 0;
   for (let m = re.exec(text); m; m = re.exec(text)) {
     if (m.index > last) out.push({ kind: "text", text: text.slice(last, m.index) });
-    if (m[1]) out.push({ kind: "bold", text: m[1] });
-    else if (m[2]) out.push({ kind: "link", text: m[2], href: m[3] });
-    else out.push({ kind: "care", text: m[4] });
+    if (m[1]) out.push({ kind: "control", text: m[1] as ControlLabel });
+    else if (m[2]) out.push({ kind: "bold", text: m[2] });
+    else if (m[3]) out.push({ kind: "link", text: m[3], href: m[4] });
+    else out.push({ kind: "care", text: m[5] });
     last = m.index + m[0].length;
   }
   if (last < text.length) out.push({ kind: "text", text: text.slice(last) });
@@ -32,10 +38,10 @@ const linesOf = (b: ArticleBlock): string[] =>
  */
 export function markArticle(article: Pick<Article, "blocks">): Mark[][][] {
   const lines = article.blocks.map((b) => linesOf(b).map(runsOf));
-  const texts = lines.flat(2).flatMap((r) => (r.kind === "link" ? [] : [r.text]));
+  const texts = lines.flat(2).flatMap((r) => (r.kind === "link" || r.kind === "control" ? [] : [r.text]));
   const pieces = explain(texts);
   let n = 0;
-  return lines.map((block) => block.map((runs) => runs.map((r): Mark => (r.kind === "link" ? r : { kind: r.kind, pieces: pieces[n++] }))));
+  return lines.map((block) => block.map((runs) => runs.map((r): Mark => (r.kind === "link" || r.kind === "control" ? r : { kind: r.kind, pieces: pieces[n++] }))));
 }
 
 /**

@@ -6,18 +6,18 @@ export const pitchMatchingExercises: Article = {
   metaTitle: "Pitch Matching Exercises: Sing and See Your Pitch Live · attunr",
   description: "Sing into your mic and watch your pitch drawn live over the note, then nudge it until it's right on. Six exercises in your browser, nothing to install.",
   intro: "Sing a note, see where you landed, nudge it. Six exercises you can do right on this page.",
-  updated: "2026-11-26",
+  updated: "2026-12-04",
   sings: true,
   topics: ["singing"],
   blocks: [
-    { type: "p", text: "Pitch matching is singing the note you hear, right on it. Lots of singers sit a little under or over on some notes without hearing it. Working on that precision is what makes a voice sound sure of itself." },
+    { type: "p", text: "Pitch matching is singing exactly the note you hear. Lots of singers sit a little under or over some notes without hearing it. Working on that precision is what makes a voice sound sure of itself." },
     { type: "p", text: "These interactive exercises are meant to improve your singing accuracy and agility." },
-    { type: "p", text: "**Live feedback** helps: each exercise draws your voice as a line over the note, so you can nudge it until the two meet. When you're right on it, the wobble in the sound goes away." },
+    { type: "p", text: "**Live feedback** helps: each exercise draws your voice as a line over the note, so you can nudge it until the two meet. When you're on the note, the wobble in the sound goes away." },
 
     { type: "h2", text: "Before you start" },
     { type: "list", items: [
       "Warm up first: [a five-minute routine](/learn/vocal-warm-ups).",
-      "Sing quietly, in the comfortable middle of your voice.",
+      "Sing at an easy volume in the comfortable middle of your voice.",
       "Ten focused minutes do more than an hour of tired singing.",
       "Stop if your throat feels tight or sore. More in [Look after your voice](/voice-care).",
       "Pick your voice in **Your voice** above, so the notes sit where you can sing them.",
@@ -67,7 +67,8 @@ export const pitchMatchingExercises: Article = {
     { type: "list", items: [
       "Go down instead: Do Ti Do, Do La Do, Do Sol Do.",
       "Hum the note first, then open to \"oo\".",
-      "Sing with your eyes closed, then check your line.",
+      "Press the [[Tune]] button on a run to mute the tune, and sing the run over the chords alone.",
+      "Next, press the [[Chords]] button to mute the chords too, and sing the run a cappella.",
     ] },
     { type: "p", text: "First the start of each note gets cleaner, then long notes get steadier." },
   ],
