@@ -8,6 +8,7 @@ import { steadyBeat } from "../lessons/steady-beat";
 import { whatIsAChord } from "../lessons/what-is-a-chord";
 import { homeNote } from "../lessons/home-note";
 import { doMiSol } from "../lessons/do-mi-sol";
+import { doReMi } from "../lessons/do-re-mi";
 import { laMinorHome } from "../lessons/la-minor-home";
 import { majorAndMinorScales } from "../lessons/major-and-minor-scales";
 import { doMiSolNeck } from "../lessons/do-mi-sol-neck";
@@ -163,16 +164,7 @@ export const STAGES_0: CourseStage[] = [
         task("Tap the keys from Do up to the next Do, saying each name aloud as it sounds. Then come back down, and say the names once more with no piano."),
       ]),
       section("home-note", "Do: the home note", "three-views", "Hearing Do, the home note of a key, over a drone, and how every other note leans back to it.", homeNote),
-      section("do-re-mi", ["The major scale as do-re-mi", "Major scale in solfège"], "three-views", "G major in the open position, played and named as Do Re Mi.", [
-        text(
-          "Here is G major in the open position, each note with its number and its solfège name. Play the arrow path from the open G string up to the G on the high e, saying the names as you go: Do Re Mi Fa Sol La Ti Do.",
-          "Notice the small steps: Mi–Fa (B to C) and Ti–Do (F♯ to G) are one fret apart. Every other step is two frets, or the next string.",
-        ),
-        neck("G major in position 1, frets 0–3. The arrows climb one octave: Do to Do.", 0, 3, toneDots(G, MAJOR_SEMIS, 0, 3, { style: "number", solfege: true }), {
-          paths: [path(PATH.amber, [3, 0], [3, 2], [4, 0], [4, 1], [4, 3], [5, 0], [5, 2], [5, 3])],
-        }),
-        task("Play the path up and down, saying the solfège names out loud. Then start from the G on the low E (3rd fret) and see how far you get."),
-      ]),
+      section("do-re-mi", ["The major scale as do-re-mi", "Major scale in solfège"], "three-views", "One octave of G major low on the neck, played and named Do Re Mi Fa Sol La Ti Do, and the two half steps in it: Mi to Fa and Ti to Do.", doReMi),
       section("staff", "The staff", "three-views", "The five lines music is written on: a note sits higher the higher it sounds, and each line and space is one letter. G major from the open position, written out.", [
         text(
           "The staff is the five lines music is written on. Each line, and each space between two lines, is one letter note, and a note sits higher on the staff the higher it sounds.",
@@ -182,7 +174,7 @@ export const STAGES_0: CourseStage[] = [
         text(
           "One letter up always moves from a line to the space above it, or from a space to the line above. A half step looks the same as a whole step: B to C and F♯ to G are one fret apart on the guitar, but on the staff they are one step like all the others.",
         ),
-        task("Play G major from the open G string up to the G on the high e, as in the do-re-mi path, saying each letter. Point to each note on the staff as you play it. Keep going until you can find a note on the staff without counting up from the bottom line."),
+        task("Play G major from the open G string up to the G on the high e, as in the do-re-mi section, saying each letter. Point to each note on the staff as you play it. Keep going until you can find a note on the staff without counting up from the bottom line."),
       ]),
       section("step-melodies", ["Step melodies: Do–Re–Mi", "Step melodies"], "melody", "Short tunes that move one note at a time, from Do up to Sol and home, played on the guitar from tab and then without it.", stepMelodies),
       section("do-mi-sol", "Do–Mi–Sol", "melody", "The three notes of the major chord as a tune: skipping between Do, Mi and Sol on the guitar, and telling Mi from Sol by ear.", doMiSol),

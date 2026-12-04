@@ -133,12 +133,13 @@ describe("course content: stage 0", () => {
     assert.deepEqual(chordNames(sec("2", "em-and-am")), ["Em", "Am"]);
     assert.deepEqual(chordNames(sec("2", "c-d-g")), ["C", "D", "G"]);
   });
-  it("do-re-mi is G major in position 1, with solfège under each degree", () => {
-    const s = sec("3", "do-re-mi");
-    const g = new Set([7, 9, 11, 0, 2, 4, 6]);
-    assert.ok(pcs(s).length >= 7);
-    pcs(s).forEach((pc) => assert.ok(g.has(pc), String(pc)));
-    necks(s).forEach((n) => n.dots.forEach((d) => { assert.ok(d.fret <= 3); assert.ok(d.sub); }));
+  it("do-re-mi is one octave of G major on a neck with notes to tap, Do up to Do", () => {
+    const tools = sec("3", "do-re-mi").article!.blocks.flatMap(toolsOf) as { type: string; scale?: string; key?: string; islands?: { notes: string[]; count?: number } }[];
+    assert.ok(tools.length >= 2);
+    tools.forEach((t) => {
+      assert.deepEqual([t.type, t.scale, t.key], ["scale-neck", "major-ionian", "g"]);
+      assert.deepEqual(t.islands, { notes: ["1", "2", "3", "4", "5", "6", "7", "8"], count: 1 });
+    });
   });
   it("piano and guitar shows a piano", () => {
     assert.ok(visuals(sec("3", "piano-and-guitar")).some((v) => v.kind === "piano"));
