@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "In this exercise you play the {{chord:A}}, {{chord:G}} and {{chord:D}} chords as triads on the {{strings:G,B,e}}, striking each triad once per beat for a bar.\nPress the Play button below to start the backing track at {{=bpm}}, and follow the tab. The chords go {{chord:A}}, {{chord:G}}, {{chord:D}} and back to {{chord:A}}.\nIf a shape comes late, let it go and catch the next bar."
+            "text": "In this exercise you play the {{chord:A}}, {{chord:G}} and {{chord:D}} chords as triads on the {{strings:G,B,e}}, striking each triad once per beat for a bar.\nPress the Play button below to start the backing track at {{=bpm}}, and follow the tab. The chords go {{chord:A}}, {{chord:G}}, {{chord:D}} and back to {{chord:A}}.\nIf you miss a chord, skip it and come in again on the next one."
           },
           {
             "type": "tool",
@@ -197,12 +197,12 @@
       },
       {
         "type": "section",
-        "heading": "One set of strings lower",
+        "heading": "The D, G and B strings",
         "minutes": 2,
         "cells": [
           {
             "type": "text",
-            "text": "Now play the same three triads one set of strings lower, on the {{strings:D,G,B}}.\nPress the Play button below to start the backing track.\nPractice until you can look away from the tab for a whole round."
+            "text": "Now play the same three triads on the {{strings:D,G,B}}.\nPress the Play button below to start the backing track.\nPractice until you can look away from the tab for a whole round."
           },
           {
             "type": "tool",
