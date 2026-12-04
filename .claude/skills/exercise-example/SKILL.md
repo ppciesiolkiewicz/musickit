@@ -1,6 +1,6 @@
 ---
 name: exercise-example
-version: 27
+version: 28
 description: Write or fix a seed exercise (block) or 7-day plan file in src/features/library/seed - what agents find in the library and copy - so it meets every writing rule and reads well against its tools. Use when asked to add, write, improve or fix a seed exercise or plan, or a showcase.
 ---
 
@@ -43,7 +43,7 @@ Agents look these up in the library (`find_blocks`, `get_block`) and copy them a
 
    *The steps*
    - Each text step says which control to press and where it is ("Press the Play button below to start the metronome"), then what to play or sing. Controls and game answers carry the label the screen shows (see "Words about the app" in **teaching-voice**): read it in the tool's component before you name it.
-   - Each block carries at most one extra line beyond the doing, and it is one of: a feel to reach, starting "Practice until" or naming the goal ("Practice until your fingers find the next note without you looking."; never "Stay with it until" or "Keep going until"), what to do when it goes wrong ("if a change comes late, keep strumming and catch the next beat 1"), the sense it trains, or a variation to try. Not all four.
+   - Less on the page ("Less on the page" in **teaching-voice**). A section is the doing. The exercise has one feel to reach, starting "Practice until" or naming the goal ("Practice until your fingers find the next note by themselves."; never "Stay with it until" or "Keep going until"), not one per section; a later section adds its own only when its goal is new. A line on what to do when it goes wrong is there only where the tool has a button for it ("If a note won't come, press the Show me button below to hear it."). No goal about looking away from the screen. A section may carry one other extra line (the sense it trains, or a variation to try), and most carry none.
 
    *The tools and the notes they light*
    - Pick each tool from "Which tool for what" in `prompt.ts`, not from the block you are copying: the way from one position to the next is a position-neck with `cross`, a listening exercise for any instrument hears its chords from a backing-track, a tempo in the text has a tool sounding it. The text never carries what the tool shows: no fret numbers, no fingerings, no note lists.
@@ -103,7 +103,8 @@ What usually fails in an older file:
 - A chip named or the options listed ("tap G in the Key row", "tap Stage 2 above the tab"), or text about a selector placed after the tools.
 - "The notes change, the pattern doesn't." instead of what stays the same in this drill; what to notice not on its own line.
 - Two names for the thing practised ("the way across" and "the crossing").
-- No feel to reach in any block, or an exact count ("breathe in for four clicks").
+- No feel to reach in the exercise, one in every section, or an exact count ("breathe in for four clicks").
+- A general line on what to do when it goes wrong ("If a shape comes late, let it go and catch the next bar"), or a goal about looking away from the screen ("look away from the tab for a whole round").
 - A line about another key with no `{{?key}}` in front of it; a sentence that explains a slow tempo (the app's line).
 - "Stay with it until" or "Keep going until" where "Practice until" or the goal belongs; hand repetition that never says "muscle memory".
 - "the staff, the five lines of music": the staff is never explained in the text.

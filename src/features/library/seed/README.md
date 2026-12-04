@@ -139,6 +139,8 @@ set a key and a position). The prompt names each of the five by its file id, the
 - Whatever the app plays under the learner is "the backing track", never "the band" or "the backing".
 - When a drill is got starts "Practice until …" or names the goal ("The goal of this practice is …"), never "Stay
   with it until" or "Keep going until". Hand repetition names muscle memory, an explained word.
+- Less on the page: one feel to reach in an exercise, not one per section; a line on what to do when it goes wrong only
+  where the tool has a button for it, naming the button; no goal about looking away from the screen.
 - The staff is never explained in the text (no "the five lines of music"): the app explains the word.
 - A letter that names a note, a chord or a string is a token, so the app draws it as what it is: `{{note:A}}`,
   `{{chord:Am7}}` (a chord by its name, in a block with no key move), `{{string:A}}` (drawn "A string", so the text never writes "string" after it; `E` the low E string, `e` the

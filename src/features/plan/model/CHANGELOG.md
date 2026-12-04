@@ -10,6 +10,10 @@ Add an entry here in the same commit that raises a version, newest first: the ve
 
 ## Prompt
 
+### 34 (2026-12-05)
+
+- Less on the page: one line in an exercise says when the drill is got, not one per section. A line on what to do when it goes wrong only where the tool has a button for it, naming the button. No goal about looking away from the screen.
+
 ### 33 (2026-12-04)
 
 - `{{string:A}}` is drawn "A string": the text no longer writes "string" after the token. Strings named together are one token, `{{strings:G,B,e}}`, drawn "G, B and high e strings".
@@ -199,6 +203,10 @@ Add an entry here in the same commit that raises a version, newest first: the ve
 Everything before the prompt had a version.
 
 ## Teaching
+
+### 28 (2026-12-05)
+
+- `teaching-voice`: "Less on the page": one feel to reach in an exercise, not one per section; what to do when it goes wrong only as a line that names the tool's button for it ("Say what to do when it goes wrong" replaced); no goal about looking away from the screen. `exercise-example` and `review-teaching-text` follow it.
 
 ### 27 (2026-12-04)
 

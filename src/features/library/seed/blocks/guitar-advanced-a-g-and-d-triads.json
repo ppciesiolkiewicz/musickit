@@ -1,10 +1,10 @@
 {
   "id": "guitar-advanced-a-g-and-d-triads",
-  "model": "claude-fable-5-2",
+  "model": "claude-opus-5-5",
   "versions": {
-    "prompt": 33,
+    "prompt": 34,
     "agents": 3,
-    "teaching": 27
+    "teaching": 28
   },
   "note": "The 1st, ♭7th and 4th chords of A Mixolydian as triads on three string sets, two minutes each: the top three strings, one set lower, then the A, D and G strings. The eyes-off-the-tab copy is folded in: looking away is the goal of the second block and its A-D-G set is the third; tempo is moves (70 to 90 bpm). No key move: the play-along gives no key, and the chords are the lesson. Rewritten to teaching 27: a chord, a string and a note are tokens, and each section opens with one line on what you play, then the control, and no step hangs what you play after a colon.",
   "exercise": {
@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "In this exercise you play the {{chord:A}}, {{chord:G}} and {{chord:D}} chords as triads on the {{strings:G,B,e}}, striking each triad once per beat for a bar.\nPress the Play button below to start the backing track at {{=bpm}}, and follow the tab. The chords go {{chord:A}}, {{chord:G}}, {{chord:D}} and back to {{chord:A}}.\nIf you miss a chord, skip it and come in again on the next one."
+            "text": "In this exercise you play the {{chord:A}}, {{chord:G}} and {{chord:D}} chords as triads on the {{strings:G,B,e}}, striking each triad once per beat for a bar.\nPress the Play button below to start the backing track at {{=bpm}}, and follow the tab. The chords go {{chord:A}}, {{chord:G}}, {{chord:D}} and back to {{chord:A}}."
           },
           {
             "type": "tool",
@@ -197,12 +197,12 @@
       },
       {
         "type": "section",
-        "heading": "The D, G and B strings",
+        "heading": "One string lower",
         "minutes": 2,
         "cells": [
           {
             "type": "text",
-            "text": "Now play the same three triads on the {{strings:D,G,B}}.\nPress the Play button below to start the backing track.\nPractice until you can look away from the tab for a whole round."
+            "text": "Now play the same three triads one string lower, on the {{strings:D,G,B}}.\nPress the Play button below to start the backing track."
           },
           {
             "type": "tool",
@@ -374,7 +374,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "The same three triads move down once more, to the {{strings:A,D,G}}.\nPress the Play button below to start the backing track. Find each shape before its bar starts, and say the chord name as you strike it.\nPractice until your hand finds each shape from the one before it, without a look at the screen."
+            "text": "The same three triads move down once more, to the {{strings:A,D,G}}.\nPress the Play button below to start the backing track. Find each shape before its bar starts, and say the chord name as you strike it.\nPractice until your hand finds each shape from the one before it."
           },
           {
             "type": "tool",
