@@ -8,20 +8,47 @@ import type { PlainCell } from "./tools";
 /**
  * Notes written in an exercise's text as `{{3}}` (a degree) or `{{c-sharp}}` (a note name), drawn as the fretboard's dot
  * inline, and chords written as `{{chord:ii7}}` (a Roman numeral in the major key), drawn as the chord's name in the key
- * of the tool after the text, so the name moves with the key. Pure: which parts of a text are notes and chords, what
+ * of the tool after the text, so the name moves with the key. Three tokens say outright what a letter is, so nothing has
+ * to be guessed from the words round it: `{{note:A}}` (the same as `{{a}}`), `{{chord:Am7}}` (a chord by its name, for a
+ * text whose key is the lesson) and `{{string:G}}` (a guitar string, drawn as its name with the glossary's note). Pure: which parts of a text are notes and chords, what
  * root they count from, and what each one is. Also the underlined
  * line: `_Don't reach for high notes._`, a care line the page draws over a low band of colour.
  */
 
-export type TextPart = string | { note: string } | { chord: string };
+/** A guitar string, by the id of its glossary term. */
+export type StringId = "low-e-string" | "a-string" | "d-string" | "g-string" | "b-string" | "high-e-string";
+
+export type TextPart = string | { note: string } | { chord: string } | { named: string } | { string: StringId };
 
 const SHARP = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
 const SEMI_TEXT = ["1", "♭2", "2", "♭3", "3", "4", "♯4", "5", "♭6", "6", "♭7", "7"];
 const TOKEN = /\{\{([^{}]{1,16})\}\}/g;
 const CHORD = /^chord:\s*(\S+)$/;
+const NOTE = /^note:\s*(\S+)$/;
+const STRING = /^string:\s*(\S+)$/;
+
+/** A `{{string:…}}` name as written: E is the low E string and e the high e string (case tells them apart); "low-e", "high-e" and 6 to 1 work too. */
+export function stringId(written: string): StringId | null {
+  const w = written.trim();
+  const byName: Record<string, StringId> = { E: "low-e-string", A: "a-string", D: "d-string", G: "g-string", B: "b-string", e: "high-e-string", "6": "low-e-string", "5": "a-string", "4": "d-string", "3": "g-string", "2": "b-string", "1": "high-e-string" };
+  if (byName[w]) return byName[w];
+  const l = w.toLowerCase().replace(/[\s_]+/g, "-");
+  if (l === "low-e" || l === "high-e") return `${l}-string`;
+  // a lowercase a, d, g or b is still that string; only E and e differ by case
+  return w.length === 1 && w !== "e" ? byName[w.toUpperCase()] ?? null : null;
+}
+
+/** What a string token shows: the string's name without the word "string", which the text writes after it ("the {{string:G}} and {{string:B}} strings"). */
+export const STRING_NAMES: Record<StringId, string> = { "low-e-string": "low E", "a-string": "A", "d-string": "D", "g-string": "G", "b-string": "B", "high-e-string": "high e" };
+
+/** A `{{chord:…}}` written as a chord's name (A, F♯m, Gm7♭5), as the app writes it; null when it is not one. */
+export function namedChord(written: string): string | null {
+  if (!/^[A-G]/.test(written) || !parseChordQuery(written.replace("♯", "#").replace("♭", "b"))) return null;
+  return written.replace(/^([A-G])#/, "$1♯").replace(/^([A-G])b/, "$1♭").replace(/b(\d)/g, "♭$1");
+}
 
 /** A note name token as written: "e-flat" is E♭, never D♯. */
-function writtenName(token: string): string | null {
+export function writtenName(token: string): string | null {
   const m = /^([a-g])[-_ ]?(sharp|flat|#|♯|♭|b|s)?$/i.exec(token.trim());
   if (!m) return null;
   const acc = !m[2] ? "" : ["sharp", "#", "♯", "s"].includes(m[2].toLowerCase()) ? "♯" : "♭";
@@ -33,7 +60,7 @@ export const notePc = (s: string): number | null => (/^\s*\d+\s*$/.test(s) ? nul
 
 const readable = (token: string) => degreeSemis(token) !== null || notePc(token) !== null;
 
-/** A text as plain runs, note tokens and chord tokens; a token that is none of a degree, a note name or a chord numeral stays in the text. */
+/** A text as plain runs and its tokens: notes, chords by numeral, chords by name and strings; a token that reads as none of them stays in the text. */
 export function splitNotes(text: string): TextPart[] {
   const out: TextPart[] = [];
   let last = 0;
@@ -43,11 +70,16 @@ export function splitNotes(text: string): TextPart[] {
     else out.push(s);
   };
   for (const m of text.matchAll(TOKEN)) {
-    const token = m[1].trim();
+    const raw = m[1].trim();
+    const token = NOTE.exec(raw)?.[1] ?? raw;
     const chord = CHORD.exec(token)?.[1];
-    if (chord ? numeralChord(chord, 0) === null : !readable(token)) continue;
+    const string = STRING.exec(token)?.[1];
+    const part: TextPart | null = string !== undefined ? (stringId(string) ? { string: stringId(string)! } : null)
+      : chord !== undefined ? (numeralChord(chord, 0) !== null ? { chord } : namedChord(chord) ? { named: namedChord(chord)! } : null)
+      : readable(token) ? { note: token } : null;
+    if (!part) continue;
     push(text.slice(last, m.index));
-    out.push(chord ? { chord } : { note: token });
+    out.push(part);
     last = m.index! + m[0].length;
   }
   push(text.slice(last));

@@ -157,6 +157,8 @@ export function explain(texts: string[]): Piece[][] {
     const out: Piece[] = [];
     let last = 0;
     for (const m of text.matchAll(RE)) {
+      // a word inside a token ({{chord:A}}, {{string:G}}, {{note:A}}) is the token's own, never an explained word
+      if (text.lastIndexOf("{{", m.index) > text.lastIndexOf("}}", m.index)) continue;
       const { term, form } = ENTRIES[m.slice(1).findIndex((g) => g !== undefined)];
       if (term.exact && notExact(text, m.index, m[0], form)) continue;
       if (term.notAfter && new RegExp(`\\b(?:${term.notAfter.join("|")})\\s+$`, "i").test(text.slice(0, m.index))) continue;

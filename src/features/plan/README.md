@@ -374,6 +374,12 @@ written between underscores (`_Don't reach for high notes._`) is a care line: `m
 underscores across notes and explained words, and `ui/reader/NoteText.tsx` draws the line over a low band of amber. The words
 "reach for high notes" are in `GLOSSARY`, so the app adds the (i) and the link to the lesson by itself.
 
+A letter in an exercise's text says what it is with a token (`splitNotes`, `model/noteText.ts`): `{{note:A}}` is a note
+(the same as `{{a}}`), `{{chord:Am7}}` a chord by its name, drawn with `ChordName` and its chord box, and `{{string:G}}` a
+guitar string, drawn as its name with the glossary's note (`E` low, `e` high). A named chord in a block with a key move
+is a parser warning (`paramWarnings`), and in a title or heading the three are filled as plain names (`fillNames`). The
+glossary never marks a word inside a token.
+
 Chords in an exercise's text are written by their number in the major key, as a Roman numeral: `{{chord:ii7}}`,
 `{{chord:V7}}`, `{{chord:bVII}}` (`numeralChord`, `exercises/shapes/numerals.ts`). `inlineChord` (`model/noteText.ts`)
 names one in the key of the tool after the text (Dm7 in C, Am7 in G), so the name moves with a key move; the reader draws

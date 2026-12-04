@@ -1,6 +1,6 @@
 ---
 name: teaching-voice
-version: 25
+version: 26
 description: How musickit plan and block text sounds - plain, short, practical English for seed exercises and plans, the AI plan prompt's writing rules, glossary meanings, about lines and captions, and the exercises inside articles. Use whenever writing or editing that text, alone or from the exercise-example, course-article and review-teaching-text skills; the prose of a /learn article or a course section is article-voice, which loads this first. Its "Words about the app" section is also the house wording for interface copy (buttons, tour steps, notices, flow text), read alongside design:ux-copy.
 ---
 
@@ -81,6 +81,12 @@ It uses the same chordKit code the app draws with, so the text and the picture a
   - "the neck diagram" for any picture of the guitar neck with notes on it, the same on every page: "The neck diagram below shows…", "under the neck diagram", "the second neck diagram". Never "the fret diagram", and never "the neck" alone for the picture: "the neck" is the guitar's own neck ("further up the neck", "without looking at the neck").
   - A technique is named by its explained word, so the app can add its note: "play a hammer-on with finger 3 and a pull-off back to finger 1", not "hammer finger 3 on and pull it off". The same for a trill, a slide, a bend.
   - The thing a drill practises gets one word, the same in every step and heading of the exercise: "the crossing" for the way from one position to the next (not "the way across" in one step and "the slide" in the next), "the tune", "the run". Where it is a word a learner may not know, add it to `GLOSSARY` so the app explains it.
+- **A letter is written as what it is.** A, D, E, G and B each name a note, a chord and a string, and the app can't tell which from the words round it. So a letter that stands for one of them is a token, and the app draws each its own way:
+  - `{{note:A}}` is the note, drawn as its dot (the same as `{{a}}`; `{{note:c-sharp}}`, `{{note:B♭}}`).
+  - `{{chord:A}}`, `{{chord:Am7}}`, `{{chord:F♯m}}` is the chord by its name, drawn with a card that holds its chord box. It is for a block with no key move, where the chords are the lesson; in a block that moves key a chord is its number (`{{chord:I}}`, below).
+  - `{{string:A}}` is the string, drawn as its name with the string's note: `E` is the low E string and `e` the high e string ("low E", "A", "D", "G", "B", "high e").
+  - The word after the token stays in the text: "the {{chord:A}}, {{chord:G}} and {{chord:D}} chords", "on the {{string:G}}, {{string:B}} and {{string:e}} strings", "the {{note:G}} note on the {{string:E}} string".
+  - A key or a scale stays plain words ("A major", "the key of G", "the A minor pentatonic scale"). In a title or a heading the tokens are drawn as plain names.
 - **Call a thing what it is.** A note is called a note and a chord a chord: "start on the ringed {{1}} note on the low E string", not "start on the ringed {{1}} on the low E string".
 - Use note symbols: ♯ ♭ (C♯, B♭). Use "3rd", "5th", "♭7" in prose (exercise JSON writes degrees as `{{b7}}`). In chord names, write the chord the way the app does (Am7, G7, Cmaj7).
 - A chord in exercise text is a chord token, written by its number in the major key as a Roman numeral: `{{chord:I}}`, `{{chord:ii7}}`, `{{chord:V7}}`. The app draws it as the chord's name in the key the tools are in, and pointing at it opens a card with its number, its root and its chord box. So a chord is never a bare letter in a block that moves key, and never a bare number ("A chord's number is a shortcut too", above). The block needs a key move (`moves` with `"key": "any"`) for the token to be filled in a title or heading.

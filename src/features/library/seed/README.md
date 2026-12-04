@@ -140,6 +140,9 @@ set a key and a position). The prompt names each of the five by its file id, the
 - When a drill is got starts "Practice until …" or names the goal ("The goal of this practice is …"), never "Stay
   with it until" or "Keep going until". Hand repetition names muscle memory, an explained word.
 - The staff is never explained in the text (no "the five lines of music"): the app explains the word.
+- A letter that names a note, a chord or a string is a token, so the app draws it as what it is: `{{note:A}}`,
+  `{{chord:Am7}}` (a chord by its name, in a block with no key move), `{{string:A}}` (`E` the low E string, `e` the
+  high e string). The word after it stays in the text: "on the {{string:G}} and {{string:B}} strings".
 - A chord in the text is a chord token (`{{chord:I}}`, `{{chord:V7}}`), never a bare number ("the 1 chord", "the 1, 4
   and 5"). The first time a text counts chords it says each the long way: "{{chord:I}} is the 1st chord of the key,
   built on {{1}}"; after that the token or "the 1st chord".

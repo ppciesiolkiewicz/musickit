@@ -10,6 +10,10 @@ Add an entry here in the same commit that raises a version, newest first: the ve
 
 ## Prompt
 
+### 32 (2026-12-04)
+
+- A letter is written as what it is: `{{note:A}}` the note, `{{chord:Am7}}` the chord by its name (no key move), `{{string:A}}` the guitar string (`E` low, `e` high). A named chord in a block with a key move is a parser warning.
+
 ### 31 (2026-12-04)
 
 - Write each sentence the way you would say it: no phrase hung on the end after a comma ("…, right on it"), no clipped verdict after a colon ("E is Mi: it can rest"), no notes with the verbs dropped where a sentence belongs. A colon is for a list, an example, the words to sing and what a control starts. Short is not clipped.
@@ -190,6 +194,10 @@ Add an entry here in the same commit that raises a version, newest first: the ve
 Everything before the prompt had a version.
 
 ## Teaching
+
+### 26 (2026-12-04)
+
+- `teaching-voice`: "A letter is written as what it is": `{{note:A}}`, `{{chord:A}}` and `{{string:A}}` in place of a bare letter for a note, a chord or a string; a key or a scale stays plain words. `review-teaching-text` reports a bare letter.
 
 ### 25 (2026-12-04)
 

@@ -3,6 +3,7 @@ import { applyPart, follows, isOpen, partsOf } from "./choice";
 import { cleanKeys, hasKeySelector, type PlayerKeys } from "./keys";
 import { writtenKeyOf } from "./transpose";
 import { numeralChord } from "@/features/exercises/shapes/numerals";
+import { namedChord, stringId, STRING_NAMES, writtenName } from "./noteText";
 import { toolsOf, type Cell, type Choice, type PlainCell, type PlanTool } from "./tools";
 import type { Block } from "./types";
 
@@ -155,6 +156,11 @@ const CHORD_PARAM = /\{\{chord:\s*([^{}\s]+)\}\}/g;
 const fillChords = (text: string, key: number | null): string =>
   key === null || !text.includes("{{chord:") ? text : text.replace(CHORD_PARAM, (m, n: string) => numeralChord(n, key)?.replace(/^([A-G])b/, "$1♭").replace(/^([A-G])#/, "$1♯") ?? m);
 
+const NAMED = /\{\{(chord|string|note):\s*([^{}\s]+)\}\}/g;
+/** A title or heading with its `{{chord:Am7}}`, `{{string:G}}` and `{{note:A}}` tokens as plain names: a heading is one line of plain text. A numeral chord is left for `fillChords`. */
+export const fillNames = (text: string): string =>
+  !text.includes("{{") ? text : text.replace(NAMED, (m, kind: string, w: string) => (kind === "chord" ? namedChord(w) : kind === "string" ? (stringId(w) ? STRING_NAMES[stringId(w)!] : null) : writtenName(w)) ?? m);
+
 /**
  * A block drawn in a version: every tool that follows a part moved to the value its selector is at (`at`; no selector:
  * the given `now`, or the block as written), by the distance from the block's written key or its starting tempo, and
@@ -199,8 +205,8 @@ export function applyGiven<B extends Pick<Block, "title" | "moves" | "cells">>(b
     if (c.type === "list") return { ...c, items: c.items.map((i) => fill(i, values)) };
     return c;
   };
-  const cells = block.cells.map((c): Cell => (c.type === "section" ? { ...c, heading: fillChords(fill(c.heading, values), key), cells: c.cells.map(plain) } : plain(c)));
-  return { ...block, title: fillChords(fill(block.title, values), key), cells };
+  const cells = block.cells.map((c): Cell => (c.type === "section" ? { ...c, heading: fillNames(fillChords(fill(c.heading, values), key)), cells: c.cells.map(plain) } : plain(c)));
+  return { ...block, title: fillNames(fillChords(fill(block.title, values), key)), cells };
 }
 
 /** An exercise's title as the player reads it: its params filled with the version it was given (the first of its keys, its tempo), or with the block as written. */
@@ -214,7 +220,8 @@ export function paramWarnings(block: Pick<Block, "title" | "moves" | "cells">): 
   const named = new Set(texts.flatMap((t) => [...t.matchAll(PARAM)].map((m) => m[1] as MovePart)));
   const out = MOVE_PARTS.filter((p) => named.has(p) && !(p === "key" ? block.moves?.key : block.moves?.bpm)).map((p) => `text names {{=${p}}} or {{?${p}}} but the block has no ${PARAM_WORD[p]} move.`);
   const headings = [block.title, ...block.cells.flatMap((c) => (c.type === "section" ? [c.heading] : []))];
-  if (!block.moves?.key && headings.some((h) => h.includes("{{chord:"))) out.push("a title or heading names {{chord:…}} but the block has no key move: name the chord in words there.");
+  if (block.moves?.key && texts.some((t) => [...t.matchAll(CHORD_PARAM)].some((m) => namedChord(m[1])))) out.push("text names a chord by its name ({{chord:Am}}) but the block has a key move: write it by its number ({{chord:vi}}), so the name moves with the key.");
+  if (!block.moves?.key && headings.some((h) => [...h.matchAll(CHORD_PARAM)].some((m) => !namedChord(m[1])))) out.push("a title or heading names {{chord:…}} but the block has no key move: name the chord in words there.");
   return out;
 }
 

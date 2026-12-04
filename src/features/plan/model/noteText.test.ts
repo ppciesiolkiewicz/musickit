@@ -1,7 +1,7 @@
 import { describe, it, test } from "node:test";
 import assert from "node:assert/strict";
 import { explain } from "@/features/course/glossary";
-import { inlineChord, inlineNote, markRuns, noteRootFor, splitNotes } from "./noteText";
+import { inlineChord, inlineNote, markRuns, namedChord, noteRootFor, splitNotes, stringId } from "./noteText";
 import type { PlainCell as Section } from "./tools";
 
 describe("note text", () => {
@@ -79,4 +79,19 @@ test("inlineChord: the numeral named in the key, with its number and the syllabl
   assert.equal(inlineChord("I", { root: 10 })?.name, "B♭");
   assert.equal(inlineChord("bVII", { root: 0 })?.syllable, "Te");
   assert.equal(inlineChord("ii7", null), null);
+});
+
+test("splitNotes: a letter says what it is: {{note:A}}, {{chord:A}}, {{string:A}}", () => {
+  assert.deepEqual(splitNotes("Play {{note:A}} on the {{string:A}} string, then the {{chord:A}} chord."), ["Play ", { note: "A" }, " on the ", { string: "a-string" }, " string, then the ", { named: "A" }, " chord."]);
+  assert.deepEqual(splitNotes("the {{string:G}}, {{string:B}} and {{string:e}} strings"), ["the ", { string: "g-string" }, ", ", { string: "b-string" }, " and ", { string: "high-e-string" }, " strings"]);
+  assert.deepEqual(splitNotes("{{chord:Gm7b5}} and {{chord:F#m}}, {{chord:Bb}}"), [{ named: "Gm7♭5" }, " and ", { named: "F♯m" }, ", ", { named: "B♭" }]);
+  // a numeral stays a numeral, and what reads as nothing stays in the text
+  assert.deepEqual(splitNotes("{{chord:bVII}} {{string:H}} {{note:x}}"), [{ chord: "bVII" }, " {{string:H}} {{note:x}}"]);
+  assert.deepEqual([stringId("E"), stringId("e"), stringId("low-e"), stringId("high e"), stringId("6"), stringId("g")], ["low-e-string", "high-e-string", "low-e-string", "high-e-string", "low-e-string", "g-string"]);
+  assert.equal(namedChord("ii7"), null);
+  assert.equal(inlineNote("A", { root: 9 })!.semi, 0);
+});
+
+test("explain leaves the words inside a token alone", () => {
+  assert.deepEqual(explain(["Play the {{chord:A}} chord on the {{string:G}} string."])[0].map((p) => (typeof p === "string" ? p : `<${p.text}>`)), ["Play the {{chord:A}} ", "<chord>", " on the {{string:G}} string."]);
 });
