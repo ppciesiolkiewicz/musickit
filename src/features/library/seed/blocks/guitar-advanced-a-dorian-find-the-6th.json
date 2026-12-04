@@ -17,7 +17,7 @@
     "concepts": [
       "major-on-neck"
     ],
-    "why": "Dorian and natural minor on the same root differ by one note, the 6th, so that note is the only place the mode can be heard: find it first, then aim for it.",
+    "why": "Dorian and natural minor on the same root differ by one note, the 6th, so that note is the only place the mode can be heard. Find it first, then aim for it.",
     "learnBefore": [
       "/course/9/modes",
       "/course/9/modes-over-drone"
@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the drone on {{1}} and the metronome for eight bars: four in {{=key}} natural minor, then four in {{=key}} Dorian. Play each scale from its lowest {{1}} up and back down along with the neck, and listen for the bar where one note changes.\nThe faded note is the one to leave out: {{6}} in the first half, {{b6}} in the second."
+            "text": "Press Play below to start the drone on {{1}} and the metronome for eight bars: four in {{=key}} natural minor, then four in {{=key}} Dorian. Play each scale from its lowest {{1}} up and back down along with the neck, and listen for the bar where one note changes.\nThe faded note is the one to leave out, which is {{6}} in the first half and {{b6}} in the second."
           },
           {
             "type": "tool",

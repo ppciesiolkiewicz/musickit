@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "This drill uses three chords of A minor. {{chord:i}} is the 1st chord of the key, built on {{1}}. {{chord:bVI}} is the chord built on {{b6}}. {{chord:iv}} is the 4th chord, built on {{4}}.\nFret {{chord:i}}, then rest your thumb on the A string and your index, middle and ring fingers on the G, B and high e strings. Press Play below to start the backing track at {{=bpm}}, and follow the tab: thumb and index together on beat 1, then middle, ring and middle again, one note per beat.\nPractice until each finger finds its string without you looking."
+            "text": "This drill uses three chords of A minor. {{chord:i}} is the 1st chord of the key, built on {{1}}. {{chord:bVI}} is the chord built on {{b6}}. {{chord:iv}} is the 4th chord, built on {{4}}.\nFret {{chord:i}}, then rest your thumb on the A string and your index, middle and ring fingers on the G, B and high e strings. Press Play below to start the backing track at {{=bpm}}, and follow the tab. Pick with your thumb and index finger together on beat 1, then with your middle, ring and middle fingers again, one note per beat.\nPractice until each finger finds its string without you looking."
           },
           {
             "type": "tool",

@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "The backing track loops two chords of {{=key}} Dorian. {{chord:i7}} is the 1st chord of the key, built on {{1}}. {{chord:IV7}} is the 4th chord, built on {{4}}.\nPress Play below to start the backing track. The neck diagram below shows the notes of the {{=key}} Dorian scale, the root on the low E string. Improvise in it, and lean on the two ringed notes: {{b3}} makes it minor and {{6}} makes it Dorian.\nPractice until you land on {{6}} each time {{chord:IV7}} comes round."
+            "text": "The backing track loops two chords of {{=key}} Dorian. {{chord:i7}} is the 1st chord of the key, built on {{1}}. {{chord:IV7}} is the 4th chord, built on {{4}}.\nPress Play below to start the backing track. The neck diagram below shows the notes of the {{=key}} Dorian scale, with the root on the low E string. Improvise in it, and lean on the two ringed notes: {{b3}} makes it minor and {{6}} makes it Dorian.\nPractice until you land on {{6}} each time {{chord:IV7}} comes round."
           },
           {
             "type": "tool",
@@ -66,7 +66,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now the backing track plays {{chord:I}}, {{chord:bVII}} and {{chord:IV}}: the 1st chord is major. Press Play below to start it. Keep your hand in the same frets and improvise in {{=key}} Mixolydian, leaning on the ringed {{3}} and {{b7}}.\nWhen you change backing tracks, the root stays where it was and one note under your fingers moves up a fret: the minor 3rd becomes the ringed {{3}}.\n{{?key}}In another key both scales sit on other frets, and the 3rd is still the one note that moves."
+            "text": "Now the backing track plays {{chord:I}}, {{chord:bVII}} and {{chord:IV}}, and the 1st chord is major. Press Play below to start it. Keep your hand in the same frets and improvise in {{=key}} Mixolydian, leaning on the ringed {{3}} and {{b7}}.\nWhen you change backing tracks, the root stays where it was and one note under your fingers moves up a fret: the minor 3rd becomes the ringed {{3}}.\n{{?key}}In another key both scales sit on other frets, and the 3rd is still the one note that moves."
           },
           {
             "type": "tool",

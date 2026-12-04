@@ -102,7 +102,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "This drill uses four chords. {{chord:I}} is the 1st chord of the key, built on {{1}}. {{chord:IV}} is the 4th chord, built on {{4}}. {{chord:V}} is the 5th chord, built on {{5}}.\nPress Play below to start the metronome at {{=bpm}}: {{chord:I}}, {{chord:IV}}, {{chord:V}} and {{chord:IV}} again, each one the top three strings of the D shape. Strike the three strings together on beat 1, then pick the chord's notes one per beat.\nPractice until your hand lands on each new chord as one shape, not finger by finger."
+            "text": "This drill uses four chords. {{chord:I}} is the 1st chord of the key, built on {{1}}. {{chord:IV}} is the 4th chord, built on {{4}}. {{chord:V}} is the 5th chord, built on {{5}}.\nPress Play below to start the metronome at {{=bpm}}. Play {{chord:I}}, {{chord:IV}}, {{chord:V}} and {{chord:IV}} again, each one on the top three strings of the D shape. Strike the three strings together on beat 1, then pick the chord's notes one per beat.\nPractice until your hand lands on each new chord as one shape, not finger by finger."
           },
           {
             "type": "tool",

@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "The backing track loops two chords of {{=key}} Dorian. {{chord:i7}} is the 1st chord of the key, built on {{1}}. {{chord:IV7}} is the 4th chord, built on {{4}}, and its 3rd is {{6}}, the note that makes the mode Dorian.\nPress Play below to start the backing track. The neck diagram below shows positions 1, 2 and 3 of the {{=key}} Dorian scale framed, {{1}} and {{6}} ringed. Start in position 1 and move up a position every few bars, sliding along a string into the next one, until you are in position 3. Land on a ringed {{6}} each time {{chord:IV7}} comes round, wherever you are.\nPractice until you find {{6}} before the chord changes, in every position."
+            "text": "The backing track loops two chords of {{=key}} Dorian. {{chord:i7}} is the 1st chord of the key, built on {{1}}. {{chord:IV7}} is the 4th chord, built on {{4}}, and its 3rd is {{6}}, the note that makes the mode Dorian.\nPress Play below to start the backing track. The neck diagram below shows positions 1, 2 and 3 of the {{=key}} Dorian scale framed, with {{1}} and {{6}} ringed. Start in position 1 and move up a position every few bars, sliding along a string into the next one, until you are in position 3. Land on a ringed {{6}} each time {{chord:IV7}} comes round, wherever you are.\nPractice until you find {{6}} in every position before the chord changes."
           },
           {
             "type": "tool",

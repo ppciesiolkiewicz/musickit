@@ -17,7 +17,7 @@
     "concepts": [
       "major-on-neck"
     ],
-    "why": "Mixolydian is the major scale with one note lowered, the 7th, so that one note is where the mode can be heard: find it first, then aim for it.",
+    "why": "Mixolydian is the major scale with one note lowered, the 7th, so that one note is where the mode can be heard. Find it first, then aim for it.",
     "learnBefore": [
       "/course/9/modes",
       "/course/9/modes-over-drone"
@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track: a drone on {{=key}}, with four bars of the {{=key}} major scale and then four bars of {{=key}} Mixolydian. Play each scale along with the neck, from the lowest note up to the highest and back down.\nListen for the bar where one note changes: the faded note is the one to leave out, {{b7}} in the major half and {{7}} in the Mixolydian half."
+            "text": "Press Play below to start the backing track: a drone on {{=key}}, with four bars of the {{=key}} major scale and then four bars of {{=key}} Mixolydian. Play each scale along with the neck, from the lowest note up to the highest and back down.\nListen for the bar where one note changes: the faded note is the one to leave out, which is {{b7}} in the major half and {{7}} in the Mixolydian half."
           },
           {
             "type": "tool",

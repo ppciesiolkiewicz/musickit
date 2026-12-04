@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "This drill uses two chords. {{chord:i}} is a minor chord built on {{1}}. {{chord:IV}} is the 4th chord, built on {{4}}.\nPress Play below to start the backing track at {{=bpm}} and follow the tab: the {{chord:i}} triad on the G, B and high e strings, struck once per beat for a bar, then {{chord:IV}} for a bar.\nPractice until the change from {{chord:i}} to {{chord:IV}} takes no thought."
+            "text": "This drill uses two chords. {{chord:i}} is a minor chord built on {{1}}. {{chord:IV}} is the 4th chord, built on {{4}}.\nPress Play below to start the backing track at {{=bpm}} and follow the tab. You strike the {{chord:i}} triad on the G, B and high e strings once per beat for a bar, then {{chord:IV}} for a bar.\nPractice until the change from {{chord:i}} to {{chord:IV}} takes no thought."
           },
           {
             "type": "tool",
@@ -128,7 +128,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track: the same two chords on the D, G and B strings, one set lower. The shapes are new, so let the tab lead for the first few rounds.\nIf a change comes late, keep striking the chord you have and catch the next beat 1."
+            "text": "Press Play below to start the backing track, and play the same two chords one set lower, on the D, G and B strings. The shapes are new, so let the tab lead for the first few rounds.\nIf a change comes late, keep striking the chord you have and catch the next beat 1."
           },
           {
             "type": "tool",
@@ -226,7 +226,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track: the same chords on the A, D and G strings. Say the name of each chord as you strike it.\nPractice until the name comes before the chord."
+            "text": "Press Play below to start the backing track, and play the same chords on the A, D and G strings. Say the name of each chord as you strike it.\nPractice until the name comes before the chord."
           },
           {
             "type": "tool",
@@ -324,7 +324,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track: the same chords on the low E, A and D strings.\nThen stop the backing track and play {{chord:i}} on all four string sets in a row, from the low strings to the high ones, and {{chord:IV}} on the way back down.\nNow pick a chord of your own and find it on the four string sets the same way."
+            "text": "Press Play below to start the backing track, and play the same chords on the low E, A and D strings.\nThen stop the backing track and play {{chord:i}} on all four string sets in a row, from the low strings to the high ones, and {{chord:IV}} on the way back down.\nNow pick a chord of your own and find it on the four string sets the same way."
           },
           {
             "type": "tool",

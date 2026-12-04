@@ -53,7 +53,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to hear the tune again, a little faster, now shown on the neck. Play along with it.\nTo finish, play it on your own and change one thing: the speed, the octave or the ending.\n{{?key}}In another key the tune sits on other frets and keeps its shape: the same steps from its home note."
+            "text": "Press Play below to hear the tune again a little faster. It is now shown on the neck. Play along with it.\nTo finish, play it on your own and change one thing: the speed, the octave or the ending.\n{{?key}}In another key the tune sits on other frets and keeps its shape, with the same steps from its home note."
           },
           {
             "type": "tool",

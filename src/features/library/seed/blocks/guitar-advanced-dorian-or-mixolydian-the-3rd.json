@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track: a drone on {{=key}}, with four bars of {{=key}} Dorian and then four bars of {{=key}} Mixolydian. Play each scale along with the neck, from the lowest note up to the highest and back down.\nListen for the bar where the 3rd moves: the faded note is the one to leave out, {{3}} in the Dorian half and {{b3}} in the Mixolydian half."
+            "text": "Press Play below to start the backing track: a drone on {{=key}}, with four bars of {{=key}} Dorian and then four bars of {{=key}} Mixolydian. Play each scale along with the neck, from the lowest note up to the highest and back down.\nListen for the bar where the 3rd moves: the faded note is the one to leave out, which is {{3}} in the Dorian half and {{b3}} in the Mixolydian half."
           },
           {
             "type": "tool",
@@ -88,7 +88,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Below are the same frets in {{=key}} Mixolydian: the 3rd has moved up a fret, to the ringed {{3}}. Play the phrases you made up again and end them on {{3}}.\nThen slide into {{3}} from one fret below. That note is {{b3}}, not in Mixolydian: it is the minor 3rd you just left, and sliding from it up to {{3}} is a sound blues players use all the time.\n{{?key}}In another key the position sits on other frets, and the 3rd still moves by one fret between the two modes."
+            "text": "Below are the same frets in {{=key}} Mixolydian: the 3rd has moved up a fret, to the ringed {{3}}. Play the phrases you made up again and end them on {{3}}.\nThen slide into {{3}} from one fret below. That note is {{b3}}, which is not in Mixolydian. It is the minor 3rd you just left, and sliding from it up to {{3}} is a sound blues players use all the time.\n{{?key}}In another key the position sits on other frets, and the 3rd still moves by one fret between the two modes."
           },
           {
             "type": "tool",

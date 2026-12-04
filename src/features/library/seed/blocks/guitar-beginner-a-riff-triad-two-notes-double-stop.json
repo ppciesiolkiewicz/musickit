@@ -101,7 +101,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track. Now {{chord:V}}, the 5th chord, built on {{5}}, joins the riff, and the last two bars end on a double stop, two notes of the chord on the B and high e strings, instead of the triad.\nWhen the four bars run without a gap, make the riff your own: pick two other notes of the chord in the middle of each bar.\n{{?key}}In another key the shapes sit on other frets, and each bar is still a triad, two of its notes, then a triad or a double stop."
+            "text": "Press Play below to start the backing track. Now {{chord:V}}, the 5th chord, built on {{5}}, joins the riff, and the last two bars end on a double stop instead of the triad. The double stop is two notes of the chord on the B and high e strings.\nWhen the four bars run without a gap, make the riff your own: pick two other notes of the chord in the middle of each bar.\n{{?key}}In another key the shapes sit on other frets, and each bar is still a triad, two of its notes, then a triad or a double stop."
           },
           {
             "type": "tool",

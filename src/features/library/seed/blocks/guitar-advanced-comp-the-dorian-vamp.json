@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "The Dorian vamp is two chords: the minor chord on {{=key}}, and the major chord on the 4th note above it, each with a 9th on top.\nPress Play below to start the metronome at {{=bpm}}. After a bar of count-in, the lit box shows the chord: strum the pattern in the boxes, two bars of each chord. Your hand goes down and up four times a beat and misses the strings where the box shows a dot.\nIf a change comes late, keep your strumming hand going and catch the next beat 1."
+            "text": "The Dorian vamp is two chords: the minor chord on {{=key}}, and the major chord on the 4th note above it, each with a 9th on top.\nPress Play below to start the metronome at {{=bpm}}. After a bar of count-in, the lit box shows the chord. Strum the pattern in the boxes for two bars of each chord. Your hand goes down and up four times a beat and misses the strings where the box shows a dot.\nIf a change comes late, keep your strumming hand going and catch the next beat 1."
           },
           {
             "type": "tool",

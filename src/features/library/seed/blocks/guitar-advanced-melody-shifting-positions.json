@@ -56,7 +56,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track at {{=bpm}}, and play the tune from the tab. Most of it sits in the lower position: where the tab jumps up the neck, move your whole hand up and keep one finger to a fret.\nIf the shift comes late, play only the bar with the shift until your hand moves on time.\n{{?bpm}}At a faster tempo the shift is still one move of the whole hand, on the same note."
+            "text": "Press Play below to start the backing track at {{=bpm}}, and play the tune from the tab. Most of it sits in the lower position. Where the tab jumps up the neck, move your whole hand up and keep one finger to a fret.\nIf the shift comes late, play only the bar with the shift until your hand moves on time.\n{{?bpm}}At a faster tempo the shift is still one move of the whole hand, on the same note."
           },
           {
             "type": "tool",

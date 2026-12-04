@@ -115,7 +115,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the metronome at {{=bpm}}, and strum the chord in the lit box, every one inside the same area of the neck.\nIf a chord sends your hand up the neck, stop and find its shape in the area before you go on.\n{{?key}}In another key the area sits on other frets, and each chord keeps its shape inside it."
+            "text": "Press Play below to start the metronome at {{=bpm}}, and strum the chord in the lit box. Every chord is inside the same area of the neck.\nIf a chord sends your hand up the neck, stop and find its shape in the area before you go on.\n{{?key}}In another key the area sits on other frets, and each chord keeps its shape inside it."
           },
           {
             "type": "tool",

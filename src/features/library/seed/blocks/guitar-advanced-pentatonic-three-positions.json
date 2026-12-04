@@ -31,7 +31,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "The neck diagram below shows only the crossing from position 1 to position 2 of the {{=key}} minor pentatonic scale: position 1 on the low strings, position 2 on the high strings. Start on {{1}} note on the low E string and climb position 1. On the G string, slide from the ringed {{4}} up to the ringed {{5}} and finish the climb in position 2.\nCome back down the same way, sliding from {{5}} down to {{4}}."
+            "text": "The neck diagram below shows only the crossing from position 1 to position 2 of the {{=key}} minor pentatonic scale, with position 1 on the low strings and position 2 on the high strings. Start on {{1}} note on the low E string and climb position 1. On the G string, slide from the ringed {{4}} up to the ringed {{5}} and finish the climb in position 2.\nCome back down the same way, sliding from {{5}} down to {{4}}."
           },
           {
             "type": "tool",
