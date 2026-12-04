@@ -2,17 +2,20 @@ import type { RunRecord, RunSummary } from "../model/history";
 
 /** The page's side of /api/dev: kept out of the components so editing them stays a hot update, not a reload. */
 
+const TIMEOUT_MS = 15_000;
+
 /** The past runs, newest first; [] when the history can't be read. */
 export async function fetchRuns(): Promise<RunSummary[]> {
   try {
-    return ((await (await fetch("/api/dev/history", { cache: "no-store" })).json()) as { runs: RunSummary[] }).runs ?? [];
+    return ((await (await fetch("/api/dev/history", { cache: "no-store", signal: AbortSignal.timeout(TIMEOUT_MS) })).json()) as { runs: RunSummary[] }).runs ?? [];
   } catch {
     return [];
   }
 }
 
+/** One run, whole; null when there is no such run. Throws when the server can't be reached or doesn't answer in time. */
 export async function fetchRun(id: string): Promise<RunRecord | null> {
-  const res = await fetch(`/api/dev/history/${encodeURIComponent(id)}`, { cache: "no-store" });
+  const res = await fetch(`/api/dev/history/${encodeURIComponent(id)}`, { cache: "no-store", signal: AbortSignal.timeout(TIMEOUT_MS) });
   return res.ok ? ((await res.json()) as RunRecord) : null;
 }
 

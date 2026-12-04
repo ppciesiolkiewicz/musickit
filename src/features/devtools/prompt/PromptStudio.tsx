@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Icon from "@/components/Icon";
-import { Button, Section } from "@/components/ui";
+import { Button, Section, onError } from "@/components/ui";
 import { catalogue } from "@/features/plan/model/catalogue";
 import { promptParts } from "@/features/plan/model/prompt";
 import { STUDIO_KEY, answersFromText, composePrompt, storedPlanFrom, type StudioState } from "../model/compose";
@@ -42,7 +42,9 @@ export default function PromptStudio() {
   useEffect(() => {
     if (!previousId) return;
     let live = true;
-    fetchRun(previousId).then((r) => live && setPrevious(r));
+    fetchRun(previousId)
+      .then((r) => live && setPrevious(r))
+      .catch((e) => live && onError(e, "Couldn't load last week's run. Try again."));
     return () => {
       live = false;
     };
@@ -59,7 +61,10 @@ export default function PromptStudio() {
 
   if (!mounted) return <p className="text-sm text-slate-500">Loading…</p>;
   const set = (change: Partial<StudioState>) => setState((s) => ({ ...s, ...change }));
-  const openRun = async (id: string) => setOpen(await fetchRun(id));
+  const openRun = (id: string) =>
+    fetchRun(id)
+      .then(setOpen)
+      .catch((e) => onError(e, "Couldn't open the run. Try again."));
   const onRecord = (r: RunRecord) => {
     setOpen(r);
     refreshRuns();
