@@ -52,21 +52,21 @@ function Part({ part, entries }: { part: DrawnPart; entries: CatalogueEntry[] })
   }
 }
 
-/** One side of a change: what the page says now, or what it will say. A side with a card also has its label down the left, which stays in view while the card scrolls. */
-function Side({ label, tone, parts, entries, wide }: { label: string; tone: "now" | "after"; parts: DrawnPart[]; entries: CatalogueEntry[]; wide: boolean }) {
+/** One side of a change, as an accordion: what the page says now, or what it will say. Its header stays in view while a long card scrolls, so it closes from anywhere. */
+function Side({ label, tone, parts, entries }: { label: string; tone: "now" | "after"; parts: DrawnPart[]; entries: CatalogueEntry[] }) {
   if (!parts.length) return null;
   const pill = `rounded-md px-2 py-0.5 text-sm font-semibold uppercase tracking-wide ${tone === "now" ? "bg-rose-500/20 text-rose-200" : "bg-emerald-500/20 text-emerald-200"}`;
   return (
-    <div className={`min-w-0 rounded-xl border p-3 ${tone === "now" ? "border-rose-500/30 bg-rose-500/5" : "border-emerald-500/30 bg-emerald-500/5"} ${wide ? "md:grid md:grid-cols-[5rem_minmax(0,1fr)] md:gap-3" : ""}`}>
-      {wide && <div aria-hidden className="hidden md:block"><span className={`sticky top-20 inline-block ${pill}`}>{label}</span></div>}
-      <div className="flex min-w-0 flex-col gap-3">
-        <p className="flex flex-wrap items-baseline gap-2">
-          <span className={`${pill} ${wide ? "md:hidden" : ""}`}>{label}</span>
-          <span className="text-sm text-slate-400">{tone === "now" ? "What the page says today." : "What it will say once the change is made."}</span>
-        </p>
+    <details open className={`group min-w-0 rounded-xl border ${tone === "now" ? "border-rose-500/30 bg-rose-500/5" : "border-emerald-500/30 bg-emerald-500/5"}`}>
+      <summary className="sticky top-20 z-10 flex cursor-pointer list-none flex-wrap items-baseline gap-2 rounded-xl bg-slate-950/90 px-3 py-2 backdrop-blur group-open:rounded-b-none [&::-webkit-details-marker]:hidden">
+        <span aria-hidden className="inline-block w-3 text-slate-400 transition-transform group-open:rotate-90">▸</span>
+        <span className={pill}>{label}</span>
+        <span className="text-sm text-slate-400">{tone === "now" ? "What the page says today." : "What it will say once the change is made."}</span>
+      </summary>
+      <div className="flex min-w-0 flex-col gap-3 px-3 pt-1 pb-3">
         {parts.map((p, i) => <Part key={i} part={p} entries={entries} />)}
       </div>
-    </div>
+    </details>
   );
 }
 
@@ -198,9 +198,9 @@ export function ChangePreviewPage({ preview }: { preview: DrawnPreview }) {
             {i + 1}. {it.title}
             {it.applied && <span className="rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2 text-xs font-medium uppercase tracking-wider text-emerald-200">Applied</span>}
           </h2>
-          <div className={`grid gap-3 ${isWide(it.now) || isWide(it.after) || !it.now.length || !it.after.length ? "" : "md:grid-cols-2"}`}>
-            <Side label="Now" tone="now" parts={it.now} entries={entries} wide={isWide(it.now) || isWide(it.after)} />
-            <Side label="After" tone="after" parts={it.after} entries={entries} wide={isWide(it.now) || isWide(it.after)} />
+          <div className={`grid items-start gap-3 ${isWide(it.now) || isWide(it.after) || !it.now.length || !it.after.length ? "" : "md:grid-cols-2"}`}>
+            <Side label="Now" tone="now" parts={it.now} entries={entries} />
+            <Side label="After" tone="after" parts={it.after} entries={entries} />
           </div>
           {it.note && <p className="max-w-prose text-sm text-slate-400">{it.note}</p>}
         </section>
