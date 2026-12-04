@@ -33,7 +33,7 @@ function studentLines(a: PlanAnswers): string[] {
     ...voice,
     `- Time a day: about ${a.minutes} minutes`,
     ...(a.notes.trim() ? [`- In their words: ${a.notes.trim()}`] : []),
-    ...(a.styles.trim() ? [`- Styles they love: ${a.styles.trim()} (flavour only: it may justify a choice, never organise the plan around a genre)`] : []),
+    ...(a.styles.trim() ? [`- Styles they love: ${a.styles.trim()}. An exercise may say in one sentence how it fits one of them ("the scale used in blues"), but the plan is never built around a style.`] : []),
   ];
 }
 
@@ -167,7 +167,6 @@ export function promptPartsWith(answers: PlanAnswers | null, entries: CatalogueE
       "- The level beside each area is a rough guide worked out from those lines. Pitch each exercise from the line of its own topic.",
       "- Keep a progress summary and return it as \"progress\" in the JSON. It is your memory of this student: the next prompt gives it back to you, with the week's ratings, in place of the earlier weeks. Write one line per topic the student plays, starting with the topic's name: where they stand, what moved this week, what is stuck, what to try next. Rewrite it whole each week from your last summary (when one is given above) plus this week's ratings; with no summary yet, write it from what they said above, any weeks shown, and what this plan starts. Trust ratings over what they said when they started. Keep it under about 300 words. Write it for yourself in plain notes: the student never sees it.",
       "- Singing keys sit inside their voice range; check the lowest and highest note of every exercise against it.",
-      "- A style they love may justify a choice in one sentence (\"the scale used in blues\").",
       "- Serve their direction AND what a good teacher sees they need: weave in fundamentals (time feel, fretboard or keyboard knowledge, ear) even if they didn't ask, aimed at what they find hard.",
       "- Each day has a theme and 2 to 5 exercises whose minutes add up to about their daily time. Warm-up first, something musical (a song, a groove, improvising) last.",
       "- Vary the days; return to the week's key skill at least three times so it sticks, each time in a new form. Day 7 is a fun review that shows progress the student can feel: going back to something that was hard on day 1 and noticing it is easier now.",

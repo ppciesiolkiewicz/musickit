@@ -10,6 +10,10 @@ Add an entry here in the same commit that raises a version, newest first: the ve
 
 ## Prompt
 
+### 35 (2026-12-05)
+
+- Styles they love are said once, in the student section, as a whole sentence: an exercise may say in one sentence how it fits one ("the scale used in blues"), but the plan is never built around a style. The separate planning line that said the same is gone.
+
 ### 34 (2026-12-05)
 
 - Less on the page: one line in an exercise says when the drill is got, not one per section. A line on what to do when it goes wrong only where the tool has a button for it, naming the button. No goal about looking away from the screen.

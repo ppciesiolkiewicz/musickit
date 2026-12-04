@@ -105,7 +105,7 @@ test("student part: a rough level per area, the line picked per topic, voice, mi
   assert.match(t, /C5/);
   assert.doesNotMatch(t, /Focus this week/);
   assert.match(t, /about 20 minutes/);
-  assert.match(t, /blues \(flavour only/);
+  assert.match(t, /Styles they love: blues\. An exercise may say/);
   assert.match(t, /I rush/);
 });
 
