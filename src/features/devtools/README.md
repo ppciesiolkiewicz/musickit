@@ -42,6 +42,13 @@ in (*Keep in history*), and the result: the reply rendered with the plan's real 
 text, beside the history. The page doesn't run the prompt itself; `scripts/compare-models.ts` does, from the command line.
 Its state stays in `localStorage` key `musickit.dev.prompt`; "Load my /plan answers" only reads `musickit.plan`.
 
+The parts are drawn as a map of the prompt (`prompt/PartList.tsx`, from `promptOutline` in `model/outline.ts`, tested): cut
+into sections where `PromptPart.group` changes (Plan-writing, Block-writing: building, Block-writing: wording, then
+Plan-writing again for the answer format), each section with what it decides, the file its text is written in, and its
+share of the prompt as sent. A sticky outline on the left lists every part with its size and the headings inside it
+(`partChunks`: a part's text cut at its `##` to `####` lines). A part is called by its id, shown on its row (pressing it
+copies it); `#part-<id>` links to a part and `#part-<id>--<heading slug>` to a heading inside it, and either opens the part.
+
 ## Keys on the path (`/admin/content/path` → "Keys")
 
 `path/KeysView.tsx`: the key ladders of the plan model (`KEY_LADDERS`, `RUNG_OF_LEVEL` in `plan/model/keys.ts`) against the levels: areas down, levels across, each cell the keys that level adds (bright) and the earlier ones it keeps (faint), then the two rungs only the keys question reaches, and under it what each answer opens in.
@@ -330,7 +337,7 @@ returns one.
 - `model/copyNotes.ts`: the notes registry: shape, Markdown, re-pin, clear, section state, links, the old comments' migration.
 - `model/comments.ts`: what section notes need from the plan model: hashes, `exampleSections`, `repinSectionNotes`.
 - `server/git.ts`: `exampleCommits` (HEAD and the seed files' commits), for `GET /api/dev/commit`.
-- `prompt/`: `PromptStudio` (state), `StudioInputs`, `PartList`, `PastePanel`, `PlanPreview`, `HistoryList`, `api.ts` (fetches), `storage.ts` (saved state, `useMounted`).
+- `prompt/`: `PromptStudio` (state), `StudioInputs`, `PartList` (the outline and the parts; `model/outline.ts`), `PastePanel`, `PlanPreview`, `HistoryList`, `api.ts` (fetches), `storage.ts` (saved state, `useMounted`).
 - `library/`: /admin/content/library: the tables, one item drawn, its section notes.
 - `kickstarter/KickstarterPage.tsx`, `model/kickstarter.ts`: the founding-partner email brief for teachers; its facts, voice and samples. `kickstarter/StudentOfferPage.tsx`, `model/kickstarterStudents.ts`, `src/lib/studentOffer.ts`: the offer to students. `kickstarter/KickstarterNav.tsx`, `kickstarter/demos.ts`: the nav between the two and the pages each may link.
 - `search/SearchResearchPage.tsx`, `model/searchResearch.ts`: /admin/dev/search, who ranks for each persona's searches.
