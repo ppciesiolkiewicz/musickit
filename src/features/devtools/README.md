@@ -69,7 +69,7 @@ The page is written to be read cold: each stage says its rule in full before its
 
 ## Questionnaire (`/admin/dev/questionnaire`)
 
-Every screen of the first questionnaire stacked (`questionnaire/QuestionnaireLab.tsx`, from `questionSteps`), with *Reset answers*, and beside it what the answers do: topic rungs, area levels, each skill's steps marked known, within reach, open or ahead by `reach`, and the `startOutcome` scores.
+Every screen of the first questionnaire stacked (`questionnaire/QuestionnaireLab.tsx`, from `questionSteps`), with *Reset answers*, and beside it what the answers do: topic rungs, area levels, each skill's steps marked known, within reach, open or ahead by `reach`, and the `startOutcome` scores. Under both, **Plan** (`questionnaire/PlanPreview.tsx`): today's plan for the answers shown, made by the real composer over the seed blocks (the compose lab's `seedCandidates` and `simulate`, a new player with no ratings) and drawn read-only with `DayPanel`, kept in memory; *Another plan* is the next try of the day.
 
 **Teacher sliders** (the second view, `questionnaire/TeacherSlidersLab.tsx`, `model/teacherSliderLab.ts`): the real `TopicSliders` of a teacher's student page on three made-up students (brand new; a few weeks in; many ratings, all from `EXAMPLE_STUDENTS`), each opening at the topic's score today with its start-of-plan tick. "Now" is the day after the newest rating, never the clock. Moving a slider shows what the plan maker receives for each topic: the rung from `raisedAnswers` and the `outcome()` score, before and after the teacher's value (`receive`). It writes nothing.
 
