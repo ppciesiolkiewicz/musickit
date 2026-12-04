@@ -663,7 +663,7 @@ describe("schedule", () => {
     assert.match(prompt, /Notes outside the scale/);
     assert.match(prompt, /two scale-neck tools in that order/);
     assert.match(prompt, /inputSchema/);
-    assert.match(prompt, /Rules for good exercises/);
+    assert.match(prompt, /Rules for building an exercise/);
     assert.match(prompt, /multi-octave/);
     for (const t of GLOSSARY) assert.ok(prompt.includes(t.forms[0]), t.id);
     assert.doesNotMatch(buildPrompt(DEFAULT_ANSWERS, entries), /Earlier weeks/);

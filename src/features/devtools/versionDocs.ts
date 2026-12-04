@@ -10,7 +10,7 @@ export const CHANGELOG = "src/features/plan/model/CHANGELOG.md";
 export const VERSION_DOCS: Record<VersionKey, { what: string; rules: string[]; now: string; changelog: string }> = {
   prompt: {
     what: "The plan prompt",
-    rules: ["src/features/plan/model/prompt.ts", "src/features/plan/model/promptCore.ts", "src/features/plan/model/agentBlocks.ts", "src/features/plan/model/agentTools.ts", "src/features/plan/ui/useBlockAgentTools.ts"],
+    rules: ["src/features/plan/model/prompt.ts", "src/features/plan/model/promptCore.ts", "src/features/plan/model/blockGuide.ts", "src/features/plan/model/agentBlocks.ts", "src/features/plan/model/agentTools.ts", "src/features/plan/ui/useBlockAgentTools.ts"],
     now: "PROMPT_VERSION in src/features/plan/model/promptVersion.ts",
     changelog: "Prompt",
   },

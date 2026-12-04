@@ -23,7 +23,9 @@ describe("the authoring guide", () => {
     assert.match(g, /Which tool for what/);
     assert.match(g, /A note is one block/);
     assert.doesNotMatch(g, /\bvideo\b/i);
-    assert.doesNotMatch(g, /The player skipped the questionnaire/);
+    assert.doesNotMatch(g, /The player skipped the questionnaire|## How to plan|## Answer format/);
+    assert.match(g, /### The exercise's fields[\s\S]*interface Exercise \{[\s\S]*Topics, each with its concepts/, "the steps an exercise names are listed in the guide");
+    assert.match(g, /## How to word an exercise\n[\s\S]*### Words about the app/);
   });
 });
 
@@ -139,7 +141,8 @@ describe("final: review fixes", () => {
       }
     };
     walk(join(__dirname, "agentBlocks.ts"));
-    assert.ok(seen.has(join(__dirname, "promptCore.ts")), "the walk reaches promptCore.ts");
+    assert.ok(seen.has(join(__dirname, "blockGuide.ts")) && seen.has(join(__dirname, "teachingVoice.gen.ts")), "the walk reaches blockGuide.ts and the wording it carries");
+      assert.ok(!seen.has(join(__dirname, "promptCore.ts")), "the guide needs nothing of the plan-writing prompt");
     assert.deepEqual([...seen].filter((f) => f.includes("/library/seed/")), []);
   });
   it("a refusal says what the page left out", () => {

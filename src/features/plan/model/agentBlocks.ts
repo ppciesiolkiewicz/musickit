@@ -1,8 +1,7 @@
 import type { CatalogueEntry } from "./catalogue";
 import { parseBlock, parseExercise } from "./config";
 import { draftOf, editDay } from "./editPlan";
-import { DEFAULT_ANSWERS } from "../intake/answers";
-import { promptPartsWith } from "./promptCore";
+import { blockGuideParts } from "./blockGuide";
 import { doneKey } from "./schedule";
 import type { Cell } from "./tools";
 import type { Block, PlanExercise, StoredPlan } from "./types";
@@ -16,13 +15,6 @@ import type { Block, PlanExercise, StoredPlan } from "./types";
 /** A place on the running plan, 1-based as the week shows it. */
 export type Where = { day: number; exercise: number };
 
-/**
- * The prompt parts that are about the student or the plan's own answer: not in the guide. Nor is "Find models in the library",
- * which needs the library tools the browser's AI lacks: the guide builds on `promptCore.ts`, which leaves that part out, so the
- * seed files it names never reach the browser.
- */
-const NOT_IN_GUIDE = new Set(["intro", "student", "week", "progress", "history", "course", "how-to-plan", "answer-format"]);
-
 const NOTE_PART = [
   "### Notes",
   "A note is one block: a title, an optional choice, and cells. It has no days and needs no minutes; why, links and tags are optional on a note. On the notes creator, write the whole note with write_block (no \"where\").",
@@ -30,10 +22,12 @@ const NOTE_PART = [
   "Check every block with check_block before you send it with write_block or insert_block. check_block reads it as the page will and changes nothing. Fix what it reports and check again, until it says nothing to fix; then send it.",
 ].join("\n");
 
-/** The definitions and rules of the plan prompt without the student, plus what a note is. */
+/**
+ * The block-writing prompt (`blockGuide.ts`: how an exercise is built, then how it is worded), plus what a note is. Nothing of the
+ * student, the week or the library: the browser's AI has no library tools, and `blockGuide.ts` never imports the seed files.
+ */
 export function authoringGuide(entries: CatalogueEntry[]): string {
-  const parts = promptPartsWith(DEFAULT_ANSWERS, entries, [], [], null).filter((p) => !NOT_IN_GUIDE.has(p.id));
-  return [...parts.map((p) => p.text), NOTE_PART].join("\n\n");
+  return [...blockGuideParts(entries).map((p) => p.text), NOTE_PART].join("\n\n");
 }
 
 /** A cell without the editor's id (a section's cells too); a tool's own fields, a video's `ref.id` among them, are kept. */

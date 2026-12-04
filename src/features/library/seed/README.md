@@ -65,9 +65,14 @@ be read back. Every file meets the writing rules below.
 A block may have `"showcase"`: `blocks` (a chart per step), `pick` (a voice melody chosen by `pick`), `progression`
 (one progression worked several ways), `stages` (a choice as a tempo ladder) or `variants` (a choice whose chips each
 set a key and a position). The prompt names each of the five by its file id, the id it is stored under in the library
-(`showcaseBlocks()` in `plan/model/prompt.ts`; `promptCore.ts`, which the browser's authoring guide builds on, never imports the seed), so an agent can `get_block` it before using that feature.
+(`showcaseBlocks()` in `plan/model/prompt.ts`; `blockGuide.ts`, which the browser's authoring guide is made of, never imports the seed), so an agent can `get_block` it before using that feature.
 
 ## Writing rules
+
+What a seed file is made of is below. How its text is worded is not: every wording rule (how a sentence goes, what a
+control, a selector, a position, a chord or a string is called, the care line, slow first, when a drill is got) is
+written in the `teaching-voice` skill and nowhere else, and the AI prompt's "How to word an exercise" is that skill's
+text. A seed file meets all of it. Don't add a wording rule here.
 
 - Every exercise (in a plan too) is tagged: `area` its area (one of the plan's areas; ear training is `theory`),
   `tags` 1 to 3 kinds from `EXERCISE_TAGS` in `plan/model/tools.ts`, `topic` the questionnaire topic it practises
@@ -118,51 +123,17 @@ set a key and a position). The prompt names each of the five by its file id, the
 - Every exercise, alone or in a plan, has at least one `learnBefore` lesson. If no course section fits, a planned (stub) section is
   added to the course for it first.
 - A sung or played pattern (Do Mi Sol, a leap, a tune, guide tones) comes back in a second key, and a line of its own
-  says what stays the same in this drill ("When you change the key, the notes change but the drop is still an octave.").
-  The same drill in more keys is `moves` with `"key": "any"` (above): the app brings the next key, so the text says
-  what stays the same in another key and names no selector. A new key with a new task is a later block or another
+  says what stays the same in this drill. The same drill in more keys is `moves` with `"key": "any"` (above): the app
+  brings the next key. A new key with a new task is a later block or another
   tool. (Older files give the section a `choice` with an option per key and name "the Key selector"; that shape is
   still read, and no longer written.)
 - A choice takes one drill up in stages or across variants, without a copy of its tools per version, for a position, a
   scale or a level (a key or a tempo is `moves`, above; a tempo ladder as a choice is the older shape). `"label": "stage"`
-  when each option is harder than the last (the next level of a tool): the text says what a stage feels like before the next and
-  what to do when one is too hard. `"label": "variant"` when the options are equals to compare (one pattern in two keys
-  or positions): the text says what to look or listen for between them. The text names the selector by its label ("Use
-  the Stage selector below to change the tempo"), never a chip, sits above the selector, says what Play starts again
-  after a change, and names no tempo, key or position as the only one.
-- A line written between underscores is underlined on the page. It is a care line for the voice only (don't reach for high notes, don't
-  push; never one for hands, wrists or fingertips): one short sentence on a line of its own, at most one in an exercise. A beginner's singing
-  exercise has one where the singer could wander up the staff, with the words "reach for high notes", which the app explains.
-- A tool that takes a `level` is set to the exercise's level or to its own harder settings, never left at an easier default. To let the student step up, a choice with `level` options (easiest first, option 1 the level the tool is written at) sits before the tool; its chips are stages, so the text names "the Stage selector" and says what the next stage adds, not the level's name.
-- No mental shortcuts: the short name a teacher would say is written out the first time ("play position 1 of the A minor
-  pentatonic scale", not "play position 1"; where a run starts, which way it goes and where it turns, not "up and down").
-- Whatever the app plays under the learner is "the backing track", never "the band" or "the backing".
-- When a drill is got starts "Practice until …" or names the goal ("The goal of this practice is …"), never "Stay
-  with it until" or "Keep going until". Hand repetition names muscle memory, an explained word.
-- Less on the page: one feel to reach in an exercise, not one per section; a line on what to do when it goes wrong only
-  where the tool has a button for it, naming the button; no goal about looking away from the screen.
-- The staff is never explained in the text (no "the five lines of music"): the app explains the word.
-- A letter that names a note, a chord or a string is a token, so the app draws it as what it is: `{{note:A}}`,
-  `{{chord:Am7}}` (a chord by its name, in a block with no key move), `{{string:A}}` (drawn "A string", so the text never writes "string" after it; `E` the low E string, `e` the
-  high e string). Strings named together are one token: `{{strings:G,B}}`, drawn "G and B strings". For a note or a
-  chord the word after the token stays in the text: "the {{chord:A}} and {{chord:D}} chords".
-- A chord in the text is a chord token (`{{chord:I}}`, `{{chord:V7}}`), never a bare number ("the 1 chord", "the 1, 4
-  and 5"). The first time a text counts chords it says each the long way: "{{chord:I}} is the 1st chord of the key,
-  built on {{1}}"; after that the token or "the 1st chord".
-- In a block with `moves`, the line about another key opens with `{{?key}}` (a line about another tempo with `{{?bpm}}`):
-  the app shows it only when that selector is there.
-- Slow first: a beginner's sung tune or backing track is 40 to 65 bpm, starting at 40 (melody-singer's `bpm`). The text
-  never explains a slow tempo: the app writes that line at 50 bpm or under. A tune is learned in stages the
-  text names: with the tune, the tune muted (Tune) over the chords, then the chords muted too (Chords), a cappella (an explained word, only for
-  the stage with every sound off).
-- The tool is set to show what the text says it shows (fingers in the text: no `show: "pick"` on the finger-pattern).
-- A position's number is not a description: no bare "position 1". The first time a text names a position it says the
-  scale and what is on the screen ("the neck with the notes of the A minor pentatonic scale: each dot is a note to
-  play"). One position on the screen: no number, in the title and headings too. Two or more to tell apart: the number,
-  with its scale the first time.
-- A text may hold line breaks (`\n`): what to do, the next thing to try and what to notice each start a new line.
-- The text names a control by the label on the screen and a button as a button ("the Play button"), one control to a sentence, and says what it starts and where it is; it never carries frets,
-  fingerings or note lists the tool shows. The way from one position to the next is a position-neck with `cross`.
+  when each option is harder than the last (the next level of a tool). `"label": "variant"` when the options are equals
+  to compare (one pattern in two positions). The text that names the selector sits above it.
+- A tool that takes a `level` is set to the exercise's level or to its own harder settings, never left at an easier default. To let the student step up, a choice with `level` options (easiest first, option 1 the level the tool is written at) sits before the tool; its chips are stages ("the Stage selector").
+- The text never carries frets, fingerings or note lists the tool shows. The way from one position to the next is a
+  position-neck with `cross`.
 - No guitar-play-along `repeats` (it loops; the exercise's minutes are the timer). Styles are at most one sentence of colour.
 - Plans: 3 to 7 days (7 for a week of daily practice, fewer for a week of fewer, longer practice days), each adding up to the answers' `minutes` (±2), 2 to 5 exercises, warm-up first and something musical
   last, no two exercises with the same tag side by side, the week's key skill on at least three days in new forms.

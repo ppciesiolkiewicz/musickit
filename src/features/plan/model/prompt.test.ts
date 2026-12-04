@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { catalogue } from "./catalogue";
-import { buildPrompt, promptParts, settingsOf, showcaseBlocks, weekByTopic, weekReport } from "./prompt";
+import { blockGuideParts, blockPrompt, buildPrompt, planPrompt, promptParts, settingsOf, showcaseBlocks, weekByTopic, weekReport } from "./prompt";
 import { TOPICS } from "../intake/topics";
 import { DEFAULT_ANSWERS } from "../intake/answers";
 import { SEED_BLOCKS } from "@/features/library/seed";
@@ -13,7 +13,33 @@ const last: StoredPlan = {
   id: "p", startedOn: "2026-10-24", done: { "0:0": true },
   config: { title: "Week 1", days: Array.from({ length: 7 }, (_, i) => ({ theme: `T${i}`, exercises: [{ title: `Ex ${i}`, minutes: 5, cells: [{ type: "text" as const, text: "x" }] }] })) },
 };
-const ORDER = ["intro", "student", "how-to-plan", "library", "exercise-format", "cells", "which-tool", "levels", "tools", "links", "rules", "mistakes", "writing", "answer-format"];
+const ORDER = ["intro", "student", "how-to-plan", "library", "exercise-format", "exercise-fields", "cells", "which-tool", "levels", "tools", "links", "rules", "moves", "mistakes", "wording", "answer-format"];
+const BUILD = ["exercise-format", "exercise-fields", "cells", "which-tool", "levels", "tools", "links", "rules", "moves", "mistakes"];
+
+test("the prompt is two prompts joined: plan-writing round block-writing, which is building then wording", () => {
+  const e = catalogue();
+  const parts = promptParts(DEFAULT_ANSWERS, e, [last], [{ title: "S › A", stars: 3 }]);
+  const of = (g: string) => parts.filter((p) => p.group === g).map((p) => p.id);
+  assert.deepEqual(of("plan"), ["intro", "student", "week", "course", "how-to-plan", "library", "answer-format"]);
+  assert.deepEqual(of("build"), BUILD);
+  assert.deepEqual(of("word"), ["wording"]);
+  // the block-writing prompt is the same text wherever it is read: in the whole prompt, alone, and in the browser's guide
+  assert.deepEqual(parts.filter((p) => p.group !== "plan"), blockGuideParts(e));
+  assert.equal(blockPrompt(e), blockGuideParts(e).map((p) => p.text).join("\n"));
+  const plan = planPrompt(DEFAULT_ANSWERS, e);
+  assert.match(plan, /## The student[\s\S]*## How to plan[\s\S]*## Find models in the library[\s\S]*## Answer format/);
+  assert.doesNotMatch(plan, /## Exercise format|### Tools|## How to word an exercise/);
+  assert.doesNotMatch(blockPrompt(e), /## The student|## How to plan|player_progress|PlanConfig/);
+});
+
+test("day and week rules are in How to plan, not in the block-writing prompt", () => {
+  const plan = promptParts(DEFAULT_ANSWERS, []).find((p) => p.id === "how-to-plan")!.text;
+  const block = blockPrompt([]);
+  for (const re of [/two exercises of the same kind next to each other in a day/, /A progression is practiced several ways over the week/, /Warm-up first/, /gives breath its own exercise/]) {
+    assert.match(plan, re);
+    assert.doesNotMatch(block, re);
+  }
+});
 
 test("prompt parts have unique ids in the documented order", () => {
   assert.deepEqual(promptParts(DEFAULT_ANSWERS, []).map((p) => p.id), ORDER);
@@ -133,25 +159,27 @@ test("skipped questionnaire: the student part plans from the default answers and
 test("definitions come before the rules that use them, the answer format is last and ends with the final check", () => {
   const ids = promptParts(DEFAULT_ANSWERS, catalogue()).map((p) => p.id);
   const at = (id: string) => ids.indexOf(id);
-  for (const def of ["exercise-format", "cells", "which-tool", "tools", "links"]) for (const rule of ["rules", "mistakes", "writing"]) assert.ok(at(def) < at(rule), `${def} before ${rule}`);
+  for (const def of ["exercise-format", "exercise-fields", "cells", "which-tool", "tools", "links"]) for (const rule of ["rules", "moves", "mistakes", "wording"]) assert.ok(at(def) < at(rule), `${def} before ${rule}`);
   assert.ok(at("how-to-plan") < at("exercise-format"));
   assert.ok(at("how-to-plan") < at("library") && at("library") < at("exercise-format"));
   assert.equal(ids.at(-1), "answer-format");
   const last = promptParts(DEFAULT_ANSWERS, catalogue()).at(-1)!.text;
   assert.ok(last.trimEnd().split("\n").at(-1)!.startsWith("- "));
-  assert.ok(last.indexOf("Before you reply, check your plan") > last.indexOf("Topics, each with its concepts"));
+  assert.ok(last.indexOf("Before you reply, check your plan") > last.indexOf("interface PlanDay"));
   for (const word of ["7 days", "at least one", "6 tools", "sings or plays|sings and plays", "progress"]) assert.match(last.slice(last.indexOf("Before you reply")), new RegExp(word.replace("7 days", `${7} days`)), word);
 });
 
 test("each rule is stated once: the repeats are gone, the mic tools include interval-singer", () => {
-  const own = ["how-to-plan", "exercise-format", "which-tool", "rules", "mistakes", "writing"];
+  const own = ["how-to-plan", "exercise-format", "which-tool", "rules", "moves", "mistakes", "wording"];
   const all = promptParts(DEFAULT_ANSWERS, catalogue()).filter((p) => own.includes(p.id)).map((p) => p.text).join("\n");
   const count = (re: RegExp) => (all.match(re) ?? []).length;
   assert.equal(count(/loops until the student stops it/g), 1);
   assert.equal(count(/Never write frets or note lists/g), 1);
   assert.equal(count(/One chart per step/g), 1);
   assert.equal(count(/never muted when it is part of the exercise/g), 1);
-  assert.equal(count(/Never the same stock line on every exercise/g), 1);
+  assert.equal(count(/never a stock line/g), 1);
+  assert.equal(count(/Never a bare "Press the Play button\."/g), 1);
+  assert.equal(count(/A position's number is not a description/g), 1);
   assert.match(all, /string-singer, interval-singer, voice-hill, lip-roll, vowel-guide\) or text that asks to sing/);
 });
 
@@ -235,8 +263,8 @@ test("the prompt asks for the progress summary and the topic tags, and lists eve
     assert.match(rules, /"progress"/);
     assert.match(rules, /one line per topic/);
     assert.match(rules, /under about 300 words/);
-    const format = partOf(prev, "answer-format");
-    assert.match(format, /progress: string;/);
+    assert.match(partOf(prev, "answer-format"), /progress: string;/);
+    const format = partOf(prev, "exercise-fields");
     assert.match(format, /topic: string;/);
     assert.match(format, /concepts: string\[\];/);
     assert.match(format, /steps: string\[\]; \/\/ 1 to 3 steps/);

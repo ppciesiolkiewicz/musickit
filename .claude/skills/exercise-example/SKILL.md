@@ -1,6 +1,6 @@
 ---
 name: exercise-example
-version: 28
+version: 29
 description: Write or fix a seed exercise (block) or 7-day plan file in src/features/library/seed - what agents find in the library and copy - so it meets every writing rule and reads well against its tools. Use when asked to add, write, improve or fix a seed exercise or plan, or a showcase.
 ---
 
@@ -11,7 +11,7 @@ Agents look these up in the library (`find_blocks`, `get_block`) and copy them a
 ## Read before writing (each time, since they change)
 
 - `src/features/library/seed/README.md` ("Adding one" and "Writing rules") and `seed/CLAUDE.md`: the file format, the metadata, and the rules every seed file meets.
-- `src/features/plan/model/prompt.ts`, the parts `rules`, `mistakes` and `writing`. These are the rules the AI follows, so a seed file must follow them too. The wrong → right pairs in `mistakes` are the quickest check.
+- `src/features/plan/model/blockGuide.ts`, the parts `rules`, `moves` and `mistakes`: how a block is built. (The AI's wording rules are the teaching-voice skill's own text, so there is nothing more to read for those.) These are the rules the AI follows, so a seed file must follow them too. The wrong → right pairs in `mistakes` are the quickest check.
 - `src/features/exercises/docs/docs.generated.json` (or the `*.props.ts` files) for each tool's real props. Only use tools and props listed there.
 - One existing block from the same area and level, as a model for length and pacing: look with the library tools (`find_blocks`, then `get_block`; for a whole week, read a seed plan file in `src/features/library/seed/plans`), preferring the ones whose `versions.teaching` is the current one (`docs_teaching`).
 
@@ -46,7 +46,7 @@ Agents look these up in the library (`find_blocks`, `get_block`) and copy them a
    - Less on the page ("Less on the page" in **teaching-voice**). A section is the doing. The exercise has one feel to reach, starting "Practice until" or naming the goal ("Practice until your fingers find the next note by themselves."; never "Stay with it until" or "Keep going until"), not one per section; a later section adds its own only when its goal is new. A line on what to do when it goes wrong is there only where the tool has a button for it ("If a note won't come, press the Show me button below to hear it."). No goal about looking away from the screen. A section may carry one other extra line (the sense it trains, or a variation to try), and most carry none.
 
    *The tools and the notes they light*
-   - Pick each tool from "Which tool for what" in `prompt.ts`, not from the block you are copying: the way from one position to the next is a position-neck with `cross`, a listening exercise for any instrument hears its chords from a backing-track, a tempo in the text has a tool sounding it. The text never carries what the tool shows: no fret numbers, no fingerings, no note lists.
+   - Pick each tool from "Which tool for what" in `blockGuide.ts`, not from the block you are copying: the way from one position to the next is a position-neck with `cross`, a listening exercise for any instrument hears its chords from a backing-track, a tempo in the text has a tool sounding it. The text never carries what the tool shows: no fret numbers, no fingerings, no note lists.
    - A chord the text names is a chord token (`{{chord:I}}`, `{{chord:V7}}`: "Words" in **teaching-voice**), and the first time the text counts chords it says each one the long way ("{{chord:I}} is the 1st chord of the key, built on {{1}}"), never "the 1 chord".
    - The tool is set to show what the text says it shows: a finger-pattern whose text is about fingers leaves `show` unset or `"finger"`, not `"pick"`.
    - A part the exercise depends on is `"always"` in `parts` (the drone in a drone exercise); a strum-along gets the `pattern` the text describes.

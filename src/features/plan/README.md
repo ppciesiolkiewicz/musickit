@@ -190,9 +190,12 @@ model/            pure, no React; tested in model/plan.test.ts
   checks.ts       mixesSingAndPlay(), tempoWithoutMetronome(): paste-time exercise checks
   fixRequest.ts   fixRequest(warnings): the message /admin/dev/prompt's "Copy fix request" button copies, to paste back to the AI
   config.ts       parsePlanConfig(): the pasted reply to a checked PlanConfig, with warnings
-  prompt.ts       buildPrompt(answers, entries, previous, course), promptParts(): the whole prompt, with "Find models in the library" and its showcase blocks (`showcaseBlocks()`, read from the seed files); for agents, devtools and scripts only
+  prompt.ts       buildPrompt(answers, entries, previous, course), promptParts(), planPrompt(), blockPrompt(): the whole prompt and each of its two halves, with "Find models in the library" and its showcase blocks (`showcaseBlocks()`, read from the seed files); for agents, devtools and scripts only
   promptVersion.ts PROMPT_VERSION (raised with an entry in CHANGELOG.md), alone so client code reads it without the prompt
-  promptCore.ts   every other part (`promptPartsWith(…, library)`), weekByTopic(), weekReport(); never imports the seed files, so the authoring guide (`agentBlocks.ts`) the browser loads stays without them (agentBlocks.test.ts follows its imports to check)
+  promptCore.ts   the plan-writing parts (`promptPartsWith(…, library)`: the student, the week, how to plan, the answer format), with the block-writing parts between them; weekByTopic(), weekReport()
+  blockGuide.ts   blockGuideParts(entries): the block-writing prompt, building then wording; never imports the seed files, so the authoring guide (`agentBlocks.ts`) the browser loads stays without them (agentBlocks.test.ts follows its imports to check)
+  promptPart.ts   PromptPart, its kind and its group ("plan", "build", "word")
+  teachingVoice.gen.ts  the wording half's text, written from the teaching-voice skill by `npm run -s gen:teaching-voice`; teachingVoiceSource.ts (`voiceOf`) reads the skill, teachingVoice.test.ts holds the two together
   CHANGELOG.md    what each version of the prompt, the teaching skills and AGENTS.md changed, newest first; versions.test.ts (in library/seed) holds the newest to the code
   cleanExercise.ts cleanExercise(), cleanCells(): an exercise's cells and choice run through the plan's parser again (`parseCellDiag` with `stored`, as a draft), so a tool the reader can't draw is dropped, and an exercise left with no cell shows its title; used by sanitiseState, startDay, anotherDay and editDay before the block id is made
   state.ts        sanitiseState(): a stored PlanState made safe, for client and server (localPlanStore re-exports it): every exercise cleaned (`cleanExercise.ts`), the history cut to `HISTORY_CAP` (60), `given: []` when missing and a given plan with neither `from` nor a `teacher` record dropped, a broken `composed` dropped. fitPlanState(s, maxBytes): the oldest earlier plans dropped until the JSON fits (the server's 2 MB cap, `MAX_PLAN_BYTES`), then, with none left, the oldest given plans, never the newest one; the current plan is never dropped
@@ -327,26 +330,39 @@ read: a stored plan whose exercises have no `cells` is dropped on load (`sanitis
 
 ## The prompt
 
-`prompt.ts` (its parts in `promptCore.ts`) writes the student section from the answers (per area: a rough level worked out from the answers, then each
-topic with the line the student picked, or `(not answered)`; voice type and range in note names; minutes; notes; styles,
-which an exercise may name in one sentence), on a next week the week by topic (`weekByTopic`) and the AI's last progress summary, then how to
-plan (from the lines picked; how to keep the progress summary: one line per topic, rewritten each week, ratings over
-starting answers, under about 300 words) and the
-rules for good exercises (singing keys inside the range; one
-skill each; `minutes` are the truth and a guitar-play-along or backing-track loops until stopped; exercises over 5 minutes in 2+ timed blocks, each
-block changing something real; sing or play, never both; longer singing made musical; every named note lit, the root never
-muted, one chart per step; intervals inside an octave unless tagged `multi-octave`; a progression practised several ways;
-no genre-driven plans), a "Common mistakes" list of wrong → right pairs (box far from open chords, wrong degree highlighted,
-chord tones as prose, muted Do, one chart for five steps, 12 minutes of one tool, sing-and-play, timer vs text, a why
-paragraph, repeat counts and poetic lines, jargon), "How to write an exercise" (drills first with at most one sentence of
-why in `why`; how to use the app over technique; playful, no repeat counts, one action per sentence; targets say which
-chord they land on; syllables only with a reason; "position" for scale shapes; "the staff", explained for beginners;
-non-singing staffs in tenor), then the interface, generated from
-`model/tools.ts`: every section kind and tool as name, description and `inputSchema` (as an MCP server lists tools), and the
-pages a link may go to as a few URI templates (`/theory/scales/{scale}/{key}`, `/course/{stage}/{section}`).
+The prompt an agent runs is two prompts joined, and each part says which it belongs to (`PromptPart.group`):
 
-The prompt is built as labelled parts (`promptParts`: intro, student, earlier weeks, how to plan; then the definitions: exercise format, the section interface, which tool for what (every tool by what the student does;
-`prompt.test.ts` fails when a tool is missing from it), the tool interface, links; then the rules that use them: rules, mistakes, how to write; then "Find models in the library" (the agent looks blocks up with the library tools, `find_blocks` / `get_block` / `library_coverage` / `player_progress`, preferring the current `docs_teaching`, and each showcase is named by its seed file id, the id it is stored under); the answer format last, ending with a short final check the AI runs over its plan; each rule is stated once, and a skipped questionnaire makes the first reply the questions), `buildPrompt` joins them.
+- **Plan-writing** (`group: "plan"`; `promptCore.ts`, with the library part in `prompt.ts`; alone, `planPrompt()`): which
+  blocks, on which days. The intro; the student section from the answers (per area a rough level worked out from the
+  answers, then each topic with the line the student picked, or `(not answered)`; voice type and range in note names;
+  minutes; notes; styles, which an exercise may name in one sentence); on a next week the week by topic (`weekByTopic`)
+  and the AI's last progress summary; how to plan (from the lines picked; how to keep the progress summary: one line per
+  topic, rewritten each week, ratings over starting answers, under about 300 words; and the day and week rules: 2 to 5
+  exercises a day, warm-up first and something musical last, no two of a kind side by side, the key skill three times, a
+  progression practised several ways); "Find models in the library" (the agent looks blocks up with the library tools,
+  `find_blocks` / `get_block` / `library_coverage` / `player_progress`, preferring the current `docs_teaching`, and each
+  showcase is named by its seed file id, the id it is stored under); and the answer format (`PlanConfig`, `PlanDay`,
+  and a short final check the AI runs over its plan), which is the last part of the whole prompt.
+- **Block-writing** (`blockGuide.ts`; alone, `blockPrompt()`): how one exercise is built and worded, with nothing of the
+  student or the week in it. The browser's authoring guide (`agentBlocks.ts`) is this prompt plus what a note is. It has
+  two halves:
+  - **Building** (`group: "build"`): the exercise format; the exercise's fields (the `Exercise` interface and every
+    topic's concepts and steps); the cell interface; which tool for what (every tool by what the student does;
+    `prompt.test.ts` fails when a tool is missing from it); levels; the tool interface; links (the interface is generated
+    from `model/tools.ts`: every cell kind and tool as name, description and `inputSchema`, as an MCP server lists tools,
+    and the pages a link may go to as a few URI templates, `/theory/scales/{scale}/{key}`, `/course/{stage}/{section}`);
+    the rules for building an exercise (one skill each; `minutes` are the truth and a guitar-play-along or backing-track
+    loops until stopped; exercises over 5 minutes in 2+ timed blocks, each block changing something real; sing or play,
+    never both; longer singing made musical; every named note lit, the root never muted, one chart per step; intervals
+    inside an octave unless tagged `multi-octave`; the singer's range by level); moves and choices; and a "Common
+    mistakes" list of wrong → right pairs.
+  - **Wording** (`group: "word"`): "How to word an exercise", which is the teaching-voice skill's own text, word for
+    word: what sits between the `prompt:start` and `prompt:end` comments in `.claude/skills/teaching-voice/SKILL.md`,
+    written into `teachingVoice.gen.ts` by `npm run -s gen:teaching-voice` (`voiceOf` in `teachingVoiceSource.ts`).
+    `teachingVoice.test.ts` fails when the two differ. No wording rule is written in the prompt's code: change the skill.
+
+`promptParts` gives the parts in order (the plan parts, block-writing, the answer format last; definitions before the
+rules that use them; each rule stated once) and `buildPrompt` joins them.
 
 The prompt pastes no examples: the seed plans and blocks (`src/features/library/seed`) are what the agent finds in the library over MCP. The dev prompt studio (`src/features/devtools`, `/admin/dev/prompt`) shows, edits and runs them part by part.
 

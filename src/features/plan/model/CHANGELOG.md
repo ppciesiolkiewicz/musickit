@@ -10,6 +10,16 @@ Add an entry here in the same commit that raises a version, newest first: the ve
 
 ## Prompt
 
+### 36 (2026-12-05)
+
+- The prompt is two prompts joined. Plan-writing: the student, how to plan, the library, the answer format. Block-writing: how one exercise is built (format, fields, cells, tools, levels, links, rules, moves and choices, mistakes), then how it is worded. The browser's authoring guide is the block-writing prompt.
+- "How to write an exercise" is gone. "How to word an exercise" is the teaching-voice skill's text, word for word (`teachingVoice.gen.ts`); no wording rule is written in the prompt's code any more.
+- With the skill's text the prompt gains rules it didn't state: one verb per kind of control (press a button, tap a note, use a selector); "ringed", "faded" and "lit"; titles and headings as labels (a heading of five words or fewer, never "Step 1"); what to listen for, not how it sounds; say what they will see next; name who acts, never a bare "it"; no hype and no hedging; solfège (Do is the home note in major and minor; Me, Le, Te); ♯ and ♭.
+- The building rules that sat among the wording moved: the singer's range by level, melody-singer's tempo and the tool of a make-it-your-own block are in "Rules for building an exercise"; moves, choices and the second key are a part of their own, "Moves and choices".
+- Day and week rules moved from the exercise rules to "How to plan": no two exercises of a kind side by side, a progression practised several ways, breath as its own exercise, which steps an exercise names.
+- The `Exercise` interface and the list of topics, concepts and steps moved from "Answer format" to "The exercise's fields", in block-writing: the authoring guide named that list and didn't carry it.
+- "Say less the newer the student is" left "Levels": the skill's level section says it.
+
 ### 35 (2026-12-05)
 
 - Styles they love are said once, in the student section, as a whole sentence: an exercise may say in one sentence how it fits one ("the scale used in blues"). "Flavour only, never organise the plan around a genre" is gone. The separate planning line that said the same is gone.
@@ -207,6 +217,12 @@ Add an entry here in the same commit that raises a version, newest first: the ve
 Everything before the prompt had a version.
 
 ## Teaching
+
+### 29 (2026-12-05)
+
+- `teaching-voice` is the one place the wording rules are written. The text between its `prompt:start` and `prompt:end` comments is the prompt's "How to word an exercise" (`npm run -s gen:teaching-voice`); the seed README no longer repeats it. File paths, scripts and commands moved out of that text to a new section, "In the repo".
+- `teaching-voice` gains the wording rules that were only in the prompt: say how to use the app more than how to play; a step with a staff and more to start ("Press the Start exercise button below"; a second staff names whose controls they are); the Stage selector (what comfortable is, what the next stage adds, what to do when a stage is too hard) and the Variant selector (what to look or listen for between the two); no text about a selector after the tools; a climbing run says its range and that each pass starts higher; a change of sound across a phrase ("the call on \"oo\", the answer on \"ee\""); the why is not said again in the first text; no step-by-step technique.
+- `exercise-example`, `review-teaching-text`: the building rules are read in `blockGuide.ts`, the wording in `teaching-voice`.
 
 ### 28 (2026-12-05)
 

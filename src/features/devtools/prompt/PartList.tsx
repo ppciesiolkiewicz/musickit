@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useHash } from "./storage";
 import { Badge, Button } from "@/components/ui";
 import type { CatalogueEntry } from "@/features/plan/model/catalogue";
-import type { PromptPart, PromptPartKind } from "@/features/plan/model/prompt";
+import type { PromptPart, PromptPartGroup, PromptPartKind } from "@/features/plan/model/prompt";
 import { offeredInterface } from "@/features/plan/model/tools";
 import { DebugList } from "@/features/plan/ui/PromptAndPaste";
 import type { Overrides } from "../model/history";
@@ -23,6 +23,9 @@ const KIND: Record<PromptPartKind, string> = {
   format: "text-violet-300",
   library: "text-rose-300",
 };
+
+/** Which of the two prompts a part belongs to, and which half of block-writing. */
+const GROUP: Record<PromptPartGroup, string> = { plan: "plan-writing", build: "block: building", word: "block: wording" };
 
 /** What the AI is offered, for the interface parts: the same lists as the plan's debug view. */
 function Offered({ part, entries }: { part: PromptPart; entries: CatalogueEntry[] }) {
@@ -55,6 +58,7 @@ function PartRow({ part, override, onOverride, entries }: {
       <details open={linked || undefined}>
         <summary className="flex cursor-pointer flex-wrap items-center gap-2 text-sm">
           <span className={`font-semibold ${off ? "line-through" : ""}`}>{part.label}</span>
+          <Badge className="text-slate-400">{GROUP[part.group]}</Badge>
           <Badge className={KIND[part.kind]}>{part.kind.replace("-", " ")}</Badge>
           <span className="text-xs tabular-nums text-slate-500">{text.length.toLocaleString()} chars</span>
           {edited && <Badge className="text-amber-300">edited</Badge>}

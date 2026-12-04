@@ -3,12 +3,16 @@ import { DOC_VERSIONS } from "@/features/library/seed/versions";
 import type { CourseRating } from "@/features/course/ratings";
 import { catalogue, type CatalogueEntry } from "./catalogue";
 import { parseExercise } from "./config";
+import { blockGuideParts } from "./blockGuide";
 import { promptPartsWith, type PromptPart } from "./promptCore";
 import type { PlanAnswers, StoredPlan } from "./types";
 
-// The whole plan prompt, with the part that names the library and its showcase blocks. Everything else is in
-// promptCore.ts, which never imports the seed files: the browser's authoring guide (agentBlocks.ts) builds on that one.
-export { PROMPT_VERSION, settingsOf, weekByTopic, weekReport, type PromptPart, type PromptPartKind } from "./promptCore";
+// The whole prompt an agent runs to write a week. It is two prompts joined: plan-writing (which blocks, on which days: the student,
+// how to plan, the library, the answer format; promptCore.ts and the library part here) and block-writing (how one exercise is
+// built and worded; blockGuide.ts). Each part says which it belongs to in `group`. Only this file reads the seed files, so the
+// browser's authoring guide (agentBlocks.ts, the block-writing prompt alone) stays without them.
+export { PROMPT_VERSION, settingsOf, weekByTopic, weekReport, type PromptPart, type PromptPartGroup, type PromptPartKind } from "./promptCore";
+export { blockGuideParts } from "./blockGuide";
 
 type Showcase = NonNullable<SeedBlockFile["showcase"]>;
 
@@ -42,12 +46,12 @@ export function showcaseBlocks(): { feature: string; id: string; title: string }
 
 /** "Find models in the library": how the agent reads the library with its tools, and the showcase block for each tool feature. */
 function libraryPart(): PromptPart {
-  return { id: "library", label: "Find models in the library", kind: "library", text: [
+  return { id: "library", label: "Find models in the library", kind: "library", group: "plan", text: [
     "## Find models in the library",
     "The musickit library holds exercises (blocks) written to the rules below, each naming the path steps it practices. Read some before you write, with the library tools:",
     "- Call player_progress first: where the student stands in each topic and concept, and the blocks they have had. With no player in scope it says so; then plan from The student above.",
     `- The current teaching rules are version ${DOC_VERSIONS.teaching}. Search with "docs_teaching": ${DOC_VERSIONS.teaching} first, so you find what is written to them. When that finds too few, search again without it: from an older block take only how the tools are used and the shape, and write the text to the rules in this prompt.`,
-    "- For each concept the week works on, call find_blocks with \"steps\" set to the student's current step and the next one (\"trackId:n\", from the list under Answer format). Add \"area\" or \"level\" when the list is long. Then call get_block on the two or three closest and write like them: the same kind of text, the tools used the same way.",
+    "- For each concept the week works on, call find_blocks with \"steps\" set to the student's current step and the next one (\"trackId:n\", from the list under \"The exercise's fields\"). Add \"area\" or \"level\" when the list is long. Then call get_block on the two or three closest and write like them: the same kind of text, the tools used the same way.",
     "- A block that fits the student as it is can go in the plan as it is: copy its exercise whole and unchanged, with its area, topic, concepts, steps and tags. An exercise you write or copy is stored by its content and tags, so the same content and tags are one block. A library block keeps its own fixed id, the one get_block takes.",
     "- library_coverage shows which steps no block practices yet. For those, write a new block from the rules below.",
     "Each of these blocks shows one tool feature. Before you use the feature, call get_block with its id and use the feature the same way. Some are written to older teaching rules, so write the text to the rules in this prompt, not like theirs:",
@@ -63,6 +67,16 @@ function libraryPart(): PromptPart {
  */
 export function buildPrompt(answers: PlanAnswers | null, entries: CatalogueEntry[], previous: StoredPlan[] = [], course: CourseRating[] = []): string {
   return promptParts(answers, entries, previous, course).map((p) => p.text).join("\n");
+}
+
+/** The plan-writing prompt alone: the parts about the student, the week and the answer, without how an exercise is built or worded. */
+export function planPrompt(answers: PlanAnswers | null, entries: CatalogueEntry[], previous: StoredPlan[] = [], course: CourseRating[] = []): string {
+  return promptParts(answers, entries, previous, course).filter((p) => p.group === "plan").map((p) => p.text).join("\n");
+}
+
+/** The block-writing prompt alone: how one exercise is built (format, tools, levels), then how its text is worded. */
+export function blockPrompt(entries: CatalogueEntry[]): string {
+  return blockGuideParts(entries).map((p) => p.text).join("\n");
 }
 
 /** The prompt as labelled parts, in order; each part's text ends with the blank line before the next heading. */
