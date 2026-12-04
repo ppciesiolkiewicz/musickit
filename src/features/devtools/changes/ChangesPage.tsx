@@ -80,7 +80,7 @@ export function ChangePreviewPage({ preview }: { preview: DrawnPreview }) {
   return (
     <div className="flex flex-col gap-14 pb-24">
       <header className="flex flex-col gap-1.5">
-        <p className={`${EYEBROW} text-amber-300`}>Preview · {applied === 0 ? "nothing is changed yet" : `${applied} of ${preview.items.length} applied`} · {preview.date}</p>
+        <p className={`${EYEBROW} text-amber-300`}>Preview · {applied === 0 ? "nothing is changed yet" : applied === preview.items.length ? "done: every change is applied" : `${applied} of ${preview.items.length} applied`} · {preview.date}</p>
         <h1 className="text-2xl font-semibold text-slate-100">{preview.title}</h1>
         {preview.summary && <p className="max-w-prose text-slate-400">{preview.summary}</p>}
         <p className="text-sm"><Link href={HOME} className="text-sky-300 underline-offset-2 hover:underline">All change previews</Link></p>
@@ -143,7 +143,7 @@ export function ChangeList({ previews, missing }: { previews: ChangeListing[]; /
               <Link href={`${HOME}?set=${p.name}`} className="font-medium text-sky-200 underline-offset-2 hover:underline">{p.title}</Link>
               {p.error
                 ? <p role="alert" className="text-sm text-rose-300">This file doesn&apos;t read: {p.error}</p>
-                : <p className="text-sm text-slate-400">{p.date} · {p.changes === 1 ? "1 change" : `${p.changes} changes`}</p>}
+                : <p className="text-sm text-slate-400">{p.date} · {p.changes === 1 ? "1 change" : `${p.changes} changes`} · {p.applied === 0 ? "nothing applied yet" : p.applied === p.changes ? "done" : `${p.applied} applied`}</p>}
             </li>
           ))}
         </ul>

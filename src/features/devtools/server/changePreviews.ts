@@ -39,6 +39,8 @@ export interface ChangeListing {
   title: string;
   date: string;
   changes: number;
+  /** how many of them are made in the files */
+  applied: number;
   /** what is wrong with the file, when it doesn't read */
   error?: string;
 }
@@ -105,7 +107,7 @@ export async function listChangePreviews(dir = CHANGES_DIR): Promise<ChangeListi
     if (!file.endsWith(".json") || !isChangeName(name)) continue;
     const raw = await readRaw(name, dir);
     const r = parseChangePreview(raw);
-    out.push(r.ok ? { name, title: r.preview.title, date: r.preview.date, changes: r.preview.items.length } : { name, title: name, date: "", changes: 0, error: r.error });
+    out.push(r.ok ? { name, title: r.preview.title, date: r.preview.date, changes: r.preview.items.length, applied: r.preview.items.filter((it) => it.applied === true).length } : { name, title: name, date: "", changes: 0, applied: 0, error: r.error });
   }
   return out.sort((a, b) => b.date.localeCompare(a.date) || a.name.localeCompare(b.name));
 }
