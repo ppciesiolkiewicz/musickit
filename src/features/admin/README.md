@@ -13,7 +13,7 @@ read by `next.config.ts`. Rules: `CLAUDE.md`.
 - `hub.ts`: the hub's cards and `hubSections(open)`.
 - `AdminShell.tsx`, `AdminNav.tsx`: the page frame and its tabs, with links back to the hub and over to `/admin/content` and `/admin/dev`, each only when the viewer may open it.
 - `messages/MessagesInbox.tsx`: the inbox.
-- `invites/InvitesAdmin.tsx`: teacher invites.
+- `invites/InvitesAdmin.tsx`: invites (teacher and personal).
 - `src/app/admin/admin/users/page.tsx`: the users list, a server page over `listUsers` and `listSessionTimes` on `AuthRepo`
   `listPlanSummaries` on `UserDataRepo` and `listAll` on `ReminderRepo`, drawn by `users/UsersTable.tsx`.
 - `src/app/admin/admin/users/[id]/page.tsx`: one account's page, a server page over `userById` on `AuthRepo` and the plan
