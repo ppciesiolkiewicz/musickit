@@ -1,14 +1,14 @@
 {
   "id": "voice-advanced-hard-leaps",
-  "model": "claude-fable-5-2",
+  "model": "claude-opus-5-5",
   "versions": {
     "prompt": 33,
     "agents": 3,
     "teaching": 27
   },
-  "note": "Advanced interval singing: each hard leap is found from a neighbour the singer already hears (the high Do for the 7ths, Sol for the tritone and the minor 6th), then one interval-singer is taken up by a Stage selector: the leaps of the major scale, then every hard leap up and down from a new Do. The text names the Stage selector and what the next stage adds, never a level. Folded in from the first-week copy of the same drill. Rewritten to teaching 27: a chord, a string and a note are tokens, and whole sentences where the answers and distances were listed as notes, a button called a button, one control to a sentence.",
+  "note": "Advanced interval singing: each hard interval is found from a note the singer already hears (the high Do for the 7ths, Sol for the tritone and the minor 6th), then one interval-singer is taken up by a Stage selector: the intervals of the major scale, then every hard interval up and down from a new Do. The tool shows each interval by its full name, so the text never explains m7 or TT, and it says interval, never leap, for a named distance. The first two sections give the doing as numbered steps.",
   "exercise": {
-    "title": "The hard leaps: 7ths, tritone, minor 6th",
+    "title": "Hard intervals: 7ths, tritone, minor 6th",
     "area": "voice",
     "tags": [
       "sing",
@@ -19,7 +19,7 @@
       "steps-to-leaps",
       "singing-intervals"
     ],
-    "why": "A hard leap lands in tune when you first hear a note you already know beside it, so you find the 7ths from the high Do, and the tritone and the minor 6th from Sol.",
+    "why": "A hard interval is easier to sing in tune when you first hear a note you already know next to it, so you find the 7ths from the high Do, and the tritone and the minor 6th from Sol.",
     "learnBefore": [
       "/course/6/every-interval",
       "/course/singing/singing-leaps"
@@ -32,7 +32,20 @@
         "cells": [
           {
             "type": "text",
-            "text": "In this exercise you sing the two 7ths up from Do, the minor 7th and the major 7th.\nPress the Start button below to hear Do and start the mic. The leap to sing shows as m7 for the minor 7th or M7 for the major 7th.\nHear the high Do in your head first. The major 7th lands a half step under it, and the minor 7th lands a whole step under it. Sing that note on \"oo\" and hold it until Yes shows.\nPress the Next button below for another leap.\nPractice until the high Do sounds in your head before you sing.\nWhen Do moves to a new key, each 7th is still the same distance under the high Do."
+            "text": "In this exercise you sing the minor 7th and the major 7th up from Do."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start button below to hear Do: the mic starts with it.",
+              "Before you sing, hear the high Do in your head.",
+              "Find the 7th below it. The major 7th is a half step below the high Do, and the minor 7th is a whole step below it.",
+              "Sing the note on \"oo\" and hold it until you see Yes."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "Practice until the high Do comes easily in your head and each 7th comes straight from it.\nWhen Do changes key, the 7ths are still a half step and a whole step below the high Do."
           },
           {
             "type": "tool",
@@ -59,7 +72,20 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now the leaps are TT, the tritone, and m6, the minor 6th.\nPress the Start button below to hear Do. Hear Sol in your head first. The tritone lands a half step under Sol, and the minor 6th lands a half step above it. Sing that note on \"oo\" and hold it until Yes shows.\nIf a note won't come, press the Show me button below to hear it. Then press the Restart button to sing the same leap again."
+            "text": "Now the intervals are the tritone and the minor 6th."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start button below to hear Do.",
+              "Before you sing, hear Sol in your head.",
+              "Find the interval from Sol. The tritone is a half step below Sol, and the minor 6th is a half step above it.",
+              "Sing the note on \"oo\" and hold it until you see Yes."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "If a note won't come, press the Show me button below to hear it. Then press the Restart button to sing the same interval again."
           },
           {
             "type": "tool",
@@ -97,7 +123,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press the Start button below to hear Do. The first stage asks for the leaps of the major scale, which lets your ear settle.\nWhen each leap lands on your first try, try the next stage. It asks for the 7ths, the tritone, the minor 6th and the minor 3rd, going down as well as up, and Do is new each time. Use the Stage selector below to change the stage, then press the Start button to hear Do again.\nIf a leap down misses, press the Restart button and hear the landing note in your head before you sing."
+            "text": "Press the Start button below to hear Do. The first stage asks for the intervals of the major scale, so your ear can settle.\nWhen you sing each interval in tune on the first try, move on to the next stage. It asks for the 7ths, the tritone, the minor 6th and the minor 3rd, going down as well as up, from a new Do each time. Use the Stage selector below to change the stage, then press the Start button to hear Do again.\nIf an interval going down misses, press the Restart button and hear the note in your head before you sing."
           },
           {
             "type": "tool",
