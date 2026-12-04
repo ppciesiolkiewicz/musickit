@@ -11,6 +11,7 @@ import { micStatusMessage } from "@/components/InputChip";
 import MicButton from "@/components/theory/singing/MicButton";
 import { FullScreenButton, FullScreenFrame } from "@/components/practice/fullScreen";
 import { PianoSettings } from "@/components/theory/piano/PianoSettings";
+import { useCoverage } from "@/features/guide/useCoverage";
 import RollCanvas, { HI, LO, WINDOW_S, type Sample } from "./RollCanvas";
 
 /**
@@ -21,6 +22,7 @@ import RollCanvas, { HI, LO, WINDOW_S, type Sample } from "./RollCanvas";
  * The readings live here, so they carry on into full screen and back; the roll itself is `RollCanvas`.
  */
 export default function PitchRoll() {
+  useCoverage({ hints: 1 });
   const [tonicPc, setTonicPc] = useState(0);
   const [scale, setScale] = useState<ScaleId>("major");
   const [on, setOn] = useState(false);

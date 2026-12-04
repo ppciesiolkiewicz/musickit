@@ -60,9 +60,12 @@ const PANEL_PAGES: [page: string, component: string][] = [
   ["src/app/theory/backing/page.tsx", "src/app/theory/backing/page.tsx"],
 ];
 
+/** `<PageShell ... full>`: a prop value in braces may hold its own `>` (`action={<SignUpCorner />}`). */
+const FULL_FRAME = /<PageShell\b(?:[^>{]|\{(?:[^{}]|\{[^{}]*\})*\})*\sfull[\s>/]/;
+
 test("each tool page has the full frame and a settings panel", () => {
   for (const [page, component] of PANEL_PAGES) {
-    assert.match(readFileSync(join(process.cwd(), page), "utf8"), /<PageShell[^>]*\sfull[\s>]/, `${page} has no full frame`);
+    assert.match(readFileSync(join(process.cwd(), page), "utf8"), FULL_FRAME, `${page} has no full frame`);
     assert.match(readFileSync(join(process.cwd(), component), "utf8"), /<SettingsPanel\b/, `${component} renders no SettingsPanel`);
   }
 });
@@ -107,7 +110,7 @@ test("a full-width page always has a settings panel (the studio's own panel asid
   };
   walk(join(process.cwd(), "src", "app"));
   const studio = ["note/[slug]/page.tsx", "teachers/studio/page.tsx", "dev/studio/page.tsx"];
-  const full = pages.filter((p) => /<PageShell[^>]*\sfull[\s>]/.test(readFileSync(p, "utf8")) && !studio.some((s) => p.endsWith(s)));
+  const full = pages.filter((p) => FULL_FRAME.test(readFileSync(p, "utf8")) && !studio.some((s) => p.endsWith(s)));
   assert.ok(full.length >= 21, `only ${full.length} full pages found`);
   for (const p of full) assert.match(reach(p), /<SettingsPanel\b/, `${p} is full width with no SettingsPanel`);
 });

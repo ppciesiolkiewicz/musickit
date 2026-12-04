@@ -61,9 +61,10 @@ function sources(): string[] {
 
 test("each file that draws Hints declares how many with useCoverage", () => {
   for (const file of sources()) {
-    if (file.endsWith("Hint.tsx")) continue;
+    // fullScreen.tsx's Hint is counted where its FullScreenButton is drawn
+    if (file.endsWith("Hint.tsx") || file.endsWith("practice/fullScreen.tsx")) continue;
     const text = readFileSync(file, "utf8");
-    const count = (text.match(/<Hint\s/g) ?? []).length;
+    const count = (text.match(/<(Hint|FullScreenButton)\s/g) ?? []).length;
     const declared = text.match(/useCoverage\(\{ hints: (\d+) \}\)/);
     if (!count) {
       assert.equal(declared, null, `${file}: declares hints but draws none`);

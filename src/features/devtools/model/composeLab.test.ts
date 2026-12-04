@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { composeDay } from "@/features/plan/model/compose";
+import { composeDay, versionFor } from "@/features/plan/model/compose";
 import { PERSONAS } from "./personas";
 import { nextVersion, seedCandidates, simulate } from "./composeLab";
 
@@ -34,11 +34,15 @@ test("simulate: no day repeats a choice of the day before, and Solid ratings mak
   assert.ok(days.slice(1).some((d) => d.trace.picks.some((p) => p.stage === "review")));
 });
 
-test("simulate: an exercise with a Key selector carries the player's keys", () => {
-  const days = simulate({ answers: { ...persona("voice-beginner"), keys: 2 }, date: "2026-11-18", days: 7, seed: "lab", rating: "none" });
-  const keyed = days.flatMap((d) => d.day.exercises).filter((e) => e.given?.keys && e.kind !== "warm-up");
-  assert.ok(keyed.length > 0, "the seed has voice blocks with a Key selector");
-  assert.ok(keyed.every((e) => JSON.stringify(e.given?.keys) === JSON.stringify({ now: [9, 7], back: [4, 0] })));
+// The seed's voice blocks all roll their key from moves now, so the old shape (a Key selector, no moves) is built here.
+test("versionFor: an exercise with a Key selector and no moves carries the player's keys", () => {
+  const e = {
+    title: "Sing it in a key", area: "voice", minutes: 5, choiceId: "x/one",
+    cells: [{ type: "section", heading: "Sing", choice: { options: [{ key: 0 }, { key: 7 }] }, cells: [] }],
+  } as never;
+  const v = versionFor(e, { answers: { ...persona("voice-beginner"), keys: 2 }, seed: "lab" });
+  assert.deepEqual(v?.given.keys, { now: [9, 7], back: [4, 0] });
+  assert.equal(versionFor({ ...(e as object), cells: [] } as never, { answers: persona("voice-beginner"), seed: "lab" }), null, "no Key selector, no moves: no version");
 });
 
 test("simulate: the seed's voice warm-ups that can change key open in a key of the day's voice exercises or a neighbour, not always the same one", () => {

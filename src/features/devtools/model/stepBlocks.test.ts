@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { SEED_BLOCKS } from "@/features/library/seed";
+import { choiceIdOf } from "@/features/plan/model/blockId";
 import { PATH, stepAt } from "@/features/plan/model/path";
 import { blockCounts, blocksByStep, teaching } from "./stepBlocks";
 import { blockHref } from "./stepHref";
@@ -8,9 +9,11 @@ import { blockHref } from "./stepHref";
 const by = blocksByStep();
 
 test("every step a seed block names is a real step, and the block is listed under it", () => {
-  for (const f of SEED_BLOCKS) for (const ref of f.choices.flatMap((c) => c.steps)) {
-    assert.ok(stepAt(ref), `${f.id} names ${ref}, which is no step`);
-    assert.ok(by.get(ref)?.some((b) => b.id === f.id), `${f.id} is not listed under ${ref}`);
+  // one choice is listed as the file; more by their choice ids
+  for (const f of SEED_BLOCKS) for (const c of f.choices) for (const ref of c.steps) {
+    const id = f.choices.length > 1 ? choiceIdOf(f.id, c.name) : f.id;
+    assert.ok(stepAt(ref), `${id} names ${ref}, which is no step`);
+    assert.ok(by.get(ref)?.some((b) => b.id === id), `${id} is not listed under ${ref}`);
   }
 });
 
@@ -22,6 +25,8 @@ const KNOWN_GAPS = ["seventh-shapes:4", "sus-add9:4", "notes-on-neck:3", "notes-
   // intervals on the neck (2026-11-22): the first blocks are for the octaves, the 5ths and 4ths, and one note up and down
   "intervals-on-neck:3", "intervals-on-neck:5", "intervals-on-neck:6",
   "range:4", "runs:8",
+  // counting 1 2 3 4 (2026-12-04): theory-new-steady-beat filled it only by level until its rewrite gave it the clap-along at beat:1
+  "beat:2",
   // reading the staff (2026-11-22): the first blocks are for the lines, the spaces and the ledger lines
   "reading-staff:3", "reading-staff:5", "reading-staff:6"];
 

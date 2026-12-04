@@ -57,7 +57,7 @@ export function View(props: PositionNeckViewProps) {
 }
 
 function Neck({ slug, pc, positions: wanted, placement, cross: crossProp, add, enable, highlight, mute, hide, others, outside = "muted", picker = true }: PositionNeckViewProps) {
-  useCoverage({ hints: 3 });
+  useCoverage({ hints: 5 });
   const vis = useMemo((): Visibility => {
     const pcs = (semis?: number[]) => semis?.map((semi) => (pc + semi) % 12);
     return { enable: pcs(enable), highlight: pcs(highlight), mute: pcs(mute), hide: pcs(hide), add, others };

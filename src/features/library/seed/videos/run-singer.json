@@ -10,6 +10,7 @@
     "run-stages:pentatonic-run",
     "run-stages:nine",
     "run-stages:octave-run",
+    "run-stages:out-from-do",
     "none"
   ],
   "title": "Singing a run",
