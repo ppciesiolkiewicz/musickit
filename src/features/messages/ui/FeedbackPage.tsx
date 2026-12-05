@@ -9,8 +9,8 @@ export const FEEDBACK_HREF = "/feedback";
 
 /**
  * /feedback, signed-in users only (LoginGuard sends others to log in): a message box whose Send feedback starts a new
- * thread with us (`POST /api/me/messages`, `newThread`, source `feedback-page`). We answer at /admin/admin/messages; the answer
- * shows in the chat bubble (`Bubble`).
+ * thread with us (`POST /api/me/messages`, `newThread`, source `feedback-page`). We reply by email: the email we get has the
+ * user's address as reply-to (`server/mail.ts`).
  */
 export default function FeedbackPage() {
   const { account, loaded } = useAccount();
@@ -37,12 +37,12 @@ export default function FeedbackPage() {
   return (
     <section aria-label="Feedback" className="flex max-w-xl flex-col gap-3">
       <p className="text-sm text-slate-400">
-        Something broken, confusing or missing? Tell us what happened and on which page. We read every message, and our
-        reply shows in Messages, the chat button at the bottom left of the page.
+        Something broken, confusing or missing? Tell us what happened and on which page. We read every message and reply
+        by email, to the address you log in with.
       </p>
       {state === "sent" ? (
         <div className="flex flex-col gap-2">
-          <p role="status" className="text-sm text-emerald-300">Feedback sent. Our reply will show in Messages.</p>
+          <p role="status" className="text-sm text-emerald-300">Feedback sent. We'll reply by email.</p>
           <button type="button" className={`${SECONDARY} sm:w-auto sm:self-start`} onClick={() => setState("idle")}>Send more feedback</button>
         </div>
       ) : (
