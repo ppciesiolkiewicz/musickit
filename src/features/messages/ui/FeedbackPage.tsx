@@ -42,7 +42,7 @@ export default function FeedbackPage() {
       </p>
       {state === "sent" ? (
         <div className="flex flex-col gap-2">
-          <p role="status" className="text-sm text-emerald-300">Feedback sent. We'll reply by email.</p>
+          <p role="status" className="text-sm text-emerald-300">Feedback sent. We&apos;ll reply by email.</p>
           <button type="button" className={`${SECONDARY} sm:w-auto sm:self-start`} onClick={() => setState("idle")}>Send more feedback</button>
         </div>
       ) : (
