@@ -60,9 +60,15 @@ export const PERSONAL_DEMO_PLAN_ID = "personal-demo";
 
 /**
  * IndieAppCircle: a player's own plan like Student, free and never offered (`enabled` false). A player gets it only from
- * the INDIEAPPCIRCLE join code (`/join/INDIEAPPCIRCLE`, `JOIN_CODES` in server/invites.ts), for 60 days. Migration 0049.
+ * the INDIEAPPCIRCLE join code (`/join/INDIEAPPCIRCLE`, `JOIN_CODES` in server/invites.ts), for 60 days. Migration 0057.
  */
-export const INDIEAPPCIRCLE_PLAN_ID = "indieappcircle";
+export const INDIEAPPCIRCLE_PLAN_ID = "indieappcircle-student";
+
+/**
+ * IndieAppCircle-Teacher: the first IndieAppCircle row (migration 0049), a free teacher plan with 15 students, never
+ * offered. No code gives it now; the teachers who joined with the code while it was a teacher plan keep it (0057).
+ */
+export const INDIEAPPCIRCLE_TEACHER_PLAN_ID = "indieappcircle";
 
 /** How a person pays for their plan: every month, or once a year. */
 export type Billing = "month" | "year";

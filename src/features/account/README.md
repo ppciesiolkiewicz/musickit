@@ -129,7 +129,8 @@ name (Google's is filled in) and choose a plan, with no payment; the three main 
   with `cleanPermissions` and refuses an unknown one (400). Join codes carry none.
 - Join codes (`JOIN_CODES` in `server/invites.ts`, 2026-11-25): a word in place of a token in a `/join/<code>` link,
   for a place we list the app. `INDIEAPPCIRCLE` (`/join/INDIEAPPCIRCLE`, any case) puts the account on the IndieAppCircle
-  plan (`INDIEAPPCIRCLE_PLAN_ID`: student, free, `enabled` false, migration `0049_indieappcircle_code`) for 60 days,
+  plan (`INDIEAPPCIRCLE_PLAN_ID`, id `indieappcircle-student`: student, free, `enabled` false, migration
+  `0057_indieappcircle_teacher`) for 60 days,
   with no Stripe even with payments on (`FREE_PLAN_IDS`). The same page and flow as a personal invite (a teacher who
   joins becomes a student), with "Free for 60 days" in place of a year (`days` in the GET). Opening the link stores nothing; joining makes the person their own
   one-use invite noted `INDIEAPPCIRCLE` and claims it, so /admin/admin/invites lists who joined with it. Once per
@@ -137,6 +138,9 @@ name (Google's is filled in) and choose a plan, with no payment; the three main 
   choose a plan. The end is `users.plan_ends_at`, set only by a code and cleared by any other plan change; past it
   `onPlanNow` (`billing.ts`) treats the account as having no plan, so `toAccount` holds it on `/account/setup`, where the
   ended plan isn't offered or kept. A new code is one line in `JOIN_CODES` (and a plan row if it needs its own).
+  The first IndieAppCircle row (id `indieappcircle`, 0049) is now IndieAppCircle-Teacher (`INDIEAPPCIRCLE_TEACHER_PLAN_ID`:
+  teacher, 15 students, free): 0057 kept the teachers on it and moved everyone else to the new row. It is the code's
+  `earlierPlanIds`, so a teacher on it still reads the code as theirs.
 - `loginGuard.ts` also has `loginWords(next)`: the login page's heading and line, "Create your account or log in to view" when `next` is a plan invite (`/plan/invite/…`), else the usual.
 - `loginGuard.ts` + `ui/LoginGuard.tsx`: the client half of the login wall (mounted in the root layout), which also keeps an account with no plan out of the three main sections until `/account/setup`. The server half
   is `src/proxy.ts`, which only checks that the session cookie is there (and, for a shared note's page load, asks the share's

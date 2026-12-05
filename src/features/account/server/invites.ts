@@ -1,6 +1,6 @@
 import { cleanName, PERMISSIONS, type Account, type Permission } from "../model";
 import { planEnded } from "../billing";
-import { INDIEAPPCIRCLE_PLAN_ID, PERSONAL_DEMO_PLAN_ID, roleOnPlan, TAUGHT_PLAN_ID, TEACHER_DEMO_PLAN_ID, type Plan } from "../plans";
+import { INDIEAPPCIRCLE_PLAN_ID, INDIEAPPCIRCLE_TEACHER_PLAN_ID, PERSONAL_DEMO_PLAN_ID, roleOnPlan, TAUGHT_PLAN_ID, TEACHER_DEMO_PLAN_ID, type Plan } from "../plans";
 import { termsVersion } from "../terms";
 import { paymentsEnabled } from "./paymentsEnabled";
 import { hashToken, toAccount, type AuthDeps } from "./auth";
@@ -52,11 +52,18 @@ export const listInvites = async (deps: AuthDeps): Promise<InviteListing[]> => (
  * Join codes: a word anyone may put in a `/join/<code>` link in place of a token, for a place we list the app
  * (IndieAppCircle). Nothing is stored when the link is opened. Joining makes the person their own one-use invite on the
  * code's plan, noted with the code (so /admin/invites lists who joined with it), and claims it at once; the plan stops
- * after `days` (`plan_ends_at`). Each account can join with a code once. Matched in any case.
+ * after `days` (`plan_ends_at`). Each account can join with a code once. Matched in any case. `earlierPlanIds`: plans
+ * the code gave before, which an account that joined then keeps as its code's plan.
  */
-export const JOIN_CODES: Record<string, { planId: string; days: number }> = {
-  INDIEAPPCIRCLE: { planId: INDIEAPPCIRCLE_PLAN_ID, days: 60 },
+export const JOIN_CODES: Record<string, { planId: string; days: number; earlierPlanIds?: string[] }> = {
+  INDIEAPPCIRCLE: { planId: INDIEAPPCIRCLE_PLAN_ID, days: 60, earlierPlanIds: [INDIEAPPCIRCLE_TEACHER_PLAN_ID] },
 };
+
+/** The user is still on a plan this code gave them: its plan now or an earlier one, not ended. */
+const onCodePlan = (code: string, user: { planId: string | null; planEndsAt: Date | null }, now: Date): boolean =>
+  user.planId !== null &&
+  (user.planId === JOIN_CODES[code].planId || (JOIN_CODES[code].earlierPlanIds ?? []).includes(user.planId)) &&
+  !planEnded(user, now);
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -110,7 +117,7 @@ async function viewCode(deps: AuthDeps, account: Account | null, code: string): 
   const plan = (await deps.repo.listPlans()).find((p) => p.id === planId);
   if (!plan) return { state: "not-found", kind: null, plan: null, name: null, days: null };
   const user = account && (await codeInviteOf(deps, code, account.id)) ? await deps.repo.userById(account.id) : null;
-  const state: InviteState = !user ? "open" : user.planId === plan.id && !planEnded(user, deps.now()) ? "yours" : "ended";
+  const state: InviteState = !user ? "open" : onCodePlan(code, user, deps.now()) ? "yours" : "ended";
   return { state, kind: kindOf(plan), plan: { name: plan.name, students: plan.students }, name: null, days };
 }
 
@@ -141,7 +148,7 @@ export async function joinWithInvite(
   if (code) {
     // a code is once per account: joining again while on its plan changes nothing, after it ended it's refused
     if (await codeInviteOf(deps, code, user.id)) {
-      return user.planId === plan.id && !planEnded(user, now) ? { ok: true, account: toAccount(user, paymentsOn, now) } : { ok: false, error: "ended" };
+      return onCodePlan(code, user, now) ? { ok: true, account: toAccount(user, paymentsOn, now) } : { ok: false, error: "ended" };
     }
   } else {
     const state = stateFor(invite, user.id);

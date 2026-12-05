@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { INDIEAPPCIRCLE_PLAN_ID, PERSONAL_DEMO_PLAN_ID, TAUGHT_PLAN_ID, TEACHER_DEMO_PLAN_ID, type Plan } from "../plans";
+import { INDIEAPPCIRCLE_PLAN_ID, INDIEAPPCIRCLE_TEACHER_PLAN_ID, PERSONAL_DEMO_PLAN_ID, TAUGHT_PLAN_ID, TEACHER_DEMO_PLAN_ID, type Plan } from "../plans";
 import { accountPlans, choosePlan, hashToken, pathAfterSignIn, setUpAccount, toAccount, type AuthDeps } from "./auth";
 import { joinWithInvite, listInvites, makeInvite, viewInvite } from "./invites";
 import { memoryRepo } from "./repo.memory";
@@ -11,6 +11,7 @@ const PLANS: Plan[] = [
   { ...BASE, id: TEACHER_DEMO_PLAN_ID, name: "Teacher Demo", role: "teacher", students: 2, enabled: false },
   { ...BASE, id: PERSONAL_DEMO_PLAN_ID, name: "Personal Demo", role: "student", students: 0, enabled: false },
   { ...BASE, id: INDIEAPPCIRCLE_PLAN_ID, name: "IndieAppCircle", role: "student", students: 0, enabled: false },
+  { ...BASE, id: INDIEAPPCIRCLE_TEACHER_PLAN_ID, name: "IndieAppCircle-Teacher", role: "teacher", students: 15, enabled: false },
   { ...BASE, id: "student-paid", name: "Student", role: "student", students: 0, enabled: true, monthCents: 599, yearCents: 3600 },
   { ...BASE, id: TAUGHT_PLAN_ID, name: "Student of a teacher", role: "student", students: 0, enabled: false },
 ];
@@ -187,6 +188,22 @@ test("the code is for anyone, once each: a second account gets its own invite, a
   assert.ok(r.ok);
   assert.equal(r.account.role, "student");
   assert.equal((await listInvites(deps)).length, 2);
+});
+
+test("a teacher who joined while the code gave IndieAppCircle-Teacher keeps it, and the code reads as theirs", async () => {
+  const { deps, person, repo } = setup();
+  const tom = await person("tom@school.com");
+  await joinWithInvite(deps, tom, "INDIEAPPCIRCLE", { name: "Tom", acceptTerms: true });
+  // as 0057 left a teacher who joined under 0049: on the old row, a teacher, with the code's end
+  const ends = (await deps.repo.userById(tom.id))!.planEndsAt;
+  await repo.setUserPlan(tom.id, INDIEAPPCIRCLE_TEACHER_PLAN_ID, "year", "teacher", deps.now(), ends);
+  assert.equal((await viewInvite(deps, tom, "INDIEAPPCIRCLE")).state, "yours");
+  assert.ok((await joinWithInvite(deps, tom, "INDIEAPPCIRCLE", {})).ok, "joining again changes nothing");
+  const user = (await deps.repo.userById(tom.id))!;
+  assert.equal(user.planId, INDIEAPPCIRCLE_TEACHER_PLAN_ID);
+  assert.equal(user.role, "teacher");
+  assert.equal(toAccount(user, true, deps.now()).needsPayment, false, "free, like the student row");
+  assert.equal((await viewInvite(later(deps, 60), tom, "INDIEAPPCIRCLE")).state, "ended");
 });
 
 test("after 60 days the plan has ended: held on setup, can't join again, chooses a plan there", async () => {
