@@ -6,7 +6,7 @@ import { dayPages, pageOf, sectionStarts } from "../model/sections";
 import { shownTitle } from "../model/moves";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Icon from "@/components/Icon";
-import { Button, Modal } from "@/components/ui";
+import { Button, Checkbox, Modal } from "@/components/ui";
 import { DISPLAY } from "@/components/landing/Display";
 import DayTimer from "./DayTimer";
 import DayEditor from "./DayEditor";
@@ -25,7 +25,7 @@ import { useDayVideos } from "./useDayVideos";
  * drawn by `DayPanel`. `today` and `day` are day indexes of the plan, counted from its start, rest days included. Only the day shown when the page opened starts its timer by itself. With `ended` (the plan's days are
  * over; `today` is then its last day, so every day is open) no day is marked "Today" and no timer starts by itself.
  */
-export default function WeekView({ plan, today, ended = false, day, onDay, onRate, ratedBy, times = [], onTime, onFinish, onEdit, onEditing }: {
+export default function WeekView({ plan, today, ended = false, day, onDay, onRate, ratedBy, times = [], onTime, onFinish, finishNoAsk, onEdit, onEditing }: {
   plan: StoredPlan; today: number; ended?: boolean; day: number; onDay: (d: number) => void; onRate: (day: number, ex: number, stars: Stars | null) => void;
   /** read-only: whose stars the cards show (`ExerciseCard`) */
   ratedBy?: string;
@@ -33,8 +33,10 @@ export default function WeekView({ plan, today, ended = false, day, onDay, onRat
   times?: DayTime[];
   /** saves the day timer's used seconds and the seconds spent on each exercise; without it (a preview) there is no timer */
   onTime?: (time: DayTime) => void;
-  /** marks a day finished (Finish day); without it the day has no Finish day */
-  onFinish?: (day: number) => void;
+  /** marks a day finished (Finish day); without it the day has no Finish day. `noAskAgain`: Don't show again was ticked */
+  onFinish?: (day: number, noAskAgain?: boolean) => void;
+  /** Finish day finishes without asking about time left on the timer */
+  finishNoAsk?: boolean;
   /** saves a day edited in place (`DayEditor`); without it the day has no Edit */
   onEdit?: (next: StoredPlan) => void;
   /** told which day is open in the day editor (null: none), so the browser AI's tools leave that day alone */
@@ -103,6 +105,7 @@ export default function WeekView({ plan, today, ended = false, day, onDay, onRat
         times={times}
         onTime={onTime}
         onFinish={onFinish}
+        finishNoAsk={finishNoAsk}
         onEdit={onEdit}
         onEditing={tellEditing}
       />
@@ -121,7 +124,7 @@ export const VIDEOS_FAILED = "The exercise videos could not be loaded. The exerc
  * the timer names and counts time for, and it is lifted a little. With `onEdit` the day has Edit (dev) (`DayEditor`), for development and the content or admin permission (`contentEditUi`). Without `onRate`
  * the cards have no stars (a past day, read-only). The week's strip and today's plan (`DayPlan`) both draw a day with it.
  */
-export function DayPanel({ plan, day, heading, timerLabel, autoStart, onRate, ratedBy, times = [], onTime, onFinish, onEdit, editLocked = false, onEditing, readOnly = false }: {
+export function DayPanel({ plan, day, heading, timerLabel, autoStart, onRate, ratedBy, times = [], onTime, onFinish, finishNoAsk = false, onEdit, editLocked = false, onEditing, readOnly = false }: {
   plan: StoredPlan; day: number; heading: ReactNode;
   /** the day timer's name for the day ("Day 3", "Today") */
   timerLabel: string;
@@ -132,8 +135,10 @@ export function DayPanel({ plan, day, heading, timerLabel, autoStart, onRate, ra
   ratedBy?: string;
   times?: DayTime[];
   onTime?: (time: DayTime) => void;
-  /** marks the day finished (Finish day); without it the day has no Finish day */
-  onFinish?: (day: number) => void;
+  /** marks the day finished (Finish day); without it the day has no Finish day. `noAskAgain`: Don't show again was ticked */
+  onFinish?: (day: number, noAskAgain?: boolean) => void;
+  /** Finish day finishes without asking about time left on the timer (the player ticked Don't show again) */
+  finishNoAsk?: boolean;
   onEdit?: (next: StoredPlan) => void;
   /** Edit shows but can't be pressed (another plan is being asked for) */
   editLocked?: boolean;
@@ -211,9 +216,9 @@ export function DayPanel({ plan, day, heading, timerLabel, autoStart, onRate, ra
   const spent = live?.ids === ids ? live.spent : saved;
   // the seconds left on the day timer (0 once the day's minutes are used)
   const left = Math.max(0, total * 60 - (live?.ids === ids ? live.spent.reduce((n, x) => n + x, 0) : elapsedOn(times, day)));
-  // Finish day once every exercise has stars: with time left, asks first
+  // Finish day once every exercise has stars: with time left, asks first, unless the player ticked Don't show again
   const finishRated = () => {
-    if (left > 0) setConfirming(true);
+    if (left > 0 && !finishNoAsk) setConfirming(true);
     else onFinish?.(day);
   };
   const pressFinish = () => (unrated.length ? setAsking({ missing: unrated, next: null }) : finishRated());
@@ -369,7 +374,7 @@ export function DayPanel({ plan, day, heading, timerLabel, autoStart, onRate, ra
         <FinishEarly
           minutes={Math.ceil(left / 60)}
           onBack={() => setConfirming(false)}
-          onFinish={() => { setConfirming(false); onFinish?.(day); }}
+          onFinish={(noAskAgain) => { setConfirming(false); onFinish?.(day, noAskAgain); }}
         />
       )}
 
@@ -392,15 +397,20 @@ export function DayPanel({ plan, day, heading, timerLabel, autoStart, onRate, ra
   );
 }
 
-/** Asked when Finish day is pressed with time left on the day timer: Back to practice, or Finish day anyway. */
-function FinishEarly({ minutes, onBack, onFinish }: { minutes: number; onBack: () => void; onFinish: () => void }) {
+/**
+ * Asked when Finish day is pressed with time left on the day timer: Back to practice, or Finish day anyway. Don't show
+ * again, ticked when Finish day is pressed, stops the question for good (`PlanState.finishNoAsk`).
+ */
+function FinishEarly({ minutes, onBack, onFinish }: { minutes: number; onBack: () => void; onFinish: (noAskAgain: boolean) => void }) {
+  const [noAsk, setNoAsk] = useState(false);
   return (
     <Modal title="Finish this day?" narrow onClose={onBack}>
       <div className="flex flex-col gap-3 text-sm text-slate-300">
         <p>You still have {minutes} min on the day timer.</p>
+        <Checkbox checked={noAsk} onChange={setNoAsk}>Don&apos;t show again</Checkbox>
         <div className="flex flex-wrap justify-end gap-2">
           <Button onClick={onBack}>Back to practice</Button>
-          <Button onClick={onFinish} className="!border-sky-500 !bg-sky-500 !font-semibold !text-slate-950 hover:!bg-sky-400">Finish day</Button>
+          <Button onClick={() => onFinish(noAsk)} className="!border-sky-500 !bg-sky-500 !font-semibold !text-slate-950 hover:!bg-sky-400">Finish day</Button>
         </div>
       </div>
     </Modal>

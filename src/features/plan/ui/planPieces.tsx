@@ -14,7 +14,7 @@ import type { ProgressEntry } from "@/features/progress/log";
 import { randomId } from "../model/exerciseIds";
 import { entryFor } from "../model/progressLog";
 import { finishDay, ratePlan } from "../model/schedule";
-import type { StoredPlan } from "../model/types";
+import type { PlanState, StoredPlan } from "../model/types";
 import { usePlanStore } from "../store/usePlan";
 
 /**
@@ -46,11 +46,15 @@ export function rateHandler(plan: StoredPlan | null, setPlan: (change: (p: Store
   };
 }
 
-/** Finish day: the day is marked finished on the plan, where the plan lives (`setPlan`). Nothing else changes. */
-export function finishHandler(setPlan: (change: (p: StoredPlan) => StoredPlan) => void) {
-  return (d: number) => {
+/**
+ * Finish day: the day is marked finished on the plan, where the plan lives (`setPlan`). Nothing else changes. With
+ * `noAskAgain` (Don't show again was ticked) the plan document keeps `finishNoAsk`, so "Finish this day?" isn't asked again.
+ */
+export function finishHandler(setPlan: (change: (p: StoredPlan) => StoredPlan) => void, update: (change: (s: PlanState) => PlanState) => void) {
+  return (d: number, noAskAgain = false) => {
     const at = new Date().toISOString();
     setPlan((p) => finishDay(p, d, at));
+    if (noAskAgain) update((s) => (s.finishNoAsk ? s : { ...s, finishNoAsk: true }));
   };
 }
 

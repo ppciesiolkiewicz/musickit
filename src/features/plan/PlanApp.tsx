@@ -119,7 +119,7 @@ export default function PlanApp() {
   // the browser AI's block tools, while a plan runs
   usePlanAgentTools(loaded ? plan : null, (next) => setPlan(() => next), editingDay);
   const rate = rateHandler(plan, setPlan, progress);
-  const finish = finishHandler(setPlan);
+  const finish = finishHandler(setPlan, update);
 
   // a player who came by a shared plan (invited) and hasn't answered the questions: the questionnaire opens by itself,
   // once a page view, so Close leaves them on the intro
@@ -223,6 +223,7 @@ export default function PlanApp() {
           times={times}
           onTime={saveTime}
           onFinish={finish}
+          finishNoAsk={!!state.finishNoAsk}
           onEdit={(next) => setPlan(() => next)}
           onEditing={setEditingDay}
         />

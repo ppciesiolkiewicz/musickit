@@ -108,6 +108,9 @@ test("finishDay marks a day finished once, keeps everything else, survives a rel
   // broken entries are dropped on load
   const broken = sanitiseState({ ...s, current: { ...f, finished: { "0": "not a date", "9": "2026-11-18T10:00:00Z", x: "2026-11-18T10:00:00Z" } } });
   assert.equal(broken.current?.finished, undefined);
+  // Don't show again on "Finish this day?" is kept in the document; anything but true is dropped
+  assert.equal(sanitiseState(JSON.parse(JSON.stringify({ ...s, finishNoAsk: true }))).finishNoAsk, true);
+  assert.equal("finishNoAsk" in sanitiseState({ ...s, finishNoAsk: "yes" }), false);
   // another set of exercises is a day not finished
   const next = anotherDay(s, cday("C"), { date: "2026-11-18", attempt: 1 }, ids("b"));
   assert.equal(next.current?.finished, undefined);

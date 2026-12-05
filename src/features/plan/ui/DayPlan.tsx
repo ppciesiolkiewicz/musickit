@@ -45,7 +45,7 @@ const ANOTHER_FAILED: Record<TodayFailure, string> = {
  * exercises. A new set from Get another plan starts with the timer stopped; Edit can't be pressed while it is asked for, and
  * Get another plan can't be pressed while the day editor is open (`editing`: a new set would drop the editor's draft).
  */
-export default function DayPlan({ plan, streak, controls, notice, onAnother, asking, none, anotherFailed, editing = false, onRate, times, onTime, onFinish, onEdit, onEditing }: {
+export default function DayPlan({ plan, streak, controls, notice, onAnother, asking, none, anotherFailed, editing = false, onRate, times, onTime, onFinish, finishNoAsk, onEdit, onEditing }: {
   plan: StoredPlan;
   streak: ReactNode;
   controls: ReactNode;
@@ -62,7 +62,9 @@ export default function DayPlan({ plan, streak, controls, notice, onAnother, ask
   times: DayTime[];
   onTime: (time: DayTime) => void;
   /** marks the day finished (Finish day) */
-  onFinish?: (day: number) => void;
+  onFinish?: (day: number, noAskAgain?: boolean) => void;
+  /** Finish day finishes without asking about time left */
+  finishNoAsk?: boolean;
   onEdit: (next: StoredPlan) => void;
   onEditing: (day: number | null) => void;
 }) {
@@ -106,7 +108,7 @@ export default function DayPlan({ plan, streak, controls, notice, onAnother, ask
         )}
       </div>
 
-      <DayPanel key={attempt} plan={plan} day={0} heading={null} timerLabel="Today" autoStart={attempt === first} onRate={onRate} times={times} onTime={onTime} onFinish={onFinish} onEdit={onEdit} editLocked={asking} onEditing={onEditing} />
+      <DayPanel key={attempt} plan={plan} day={0} heading={null} timerLabel="Today" autoStart={attempt === first} onRate={onRate} times={times} onTime={onTime} onFinish={onFinish} finishNoAsk={finishNoAsk} onEdit={onEdit} editLocked={asking} onEditing={onEditing} />
 
       {plan.composed?.short && (
         <p className="text-sm text-slate-400">This plan is shorter than the time you set for a day. The library has no more exercises for today&apos;s steps yet.</p>

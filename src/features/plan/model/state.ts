@@ -119,6 +119,7 @@ export function sanitiseState(raw: unknown): PlanState {
     given,
     teacherScores: cleanTeacherScores(s.teacherScores),
     ...(cleanPracticeDays(s.practiceDays) ? { practiceDays: cleanPracticeDays(s.practiceDays) } : {}),
+    ...(s.finishNoAsk === true ? { finishNoAsk: true as const } : {}),
   };
 }
 

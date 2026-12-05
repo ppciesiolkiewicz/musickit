@@ -105,7 +105,8 @@ export function LiveGivenPlan({ id, date, controls }: { id: string; date: string
       onRate={rate}
       times={times}
       onTime={saveTime}
-      onFinish={finishHandler(setPlan)}
+      onFinish={finishHandler(setPlan, update)}
+      finishNoAsk={!!state.finishNoAsk}
       onEdit={(next) => setPlan(() => next)}
       controls={plan && controls(plan)}
     />
@@ -117,7 +118,7 @@ export function LiveGivenPlan({ id, date, controls }: { id: string; date: string
  * `onTime` and `onEdit` (a teacher looking at a student's week) it is read-only: no stars, no day timer, no Edit; the days
  * and the tools in the exercises still open.
  */
-export function GivenPlanView({ plan, date, day, onDay, onRate, ratedBy, times = [], onTime, onFinish, onEdit, controls }: {
+export function GivenPlanView({ plan, date, day, onDay, onRate, ratedBy, times = [], onTime, onFinish, finishNoAsk, onEdit, controls }: {
   /** the given plan, or undefined when the id is not in `given` */
   plan: StoredPlan | undefined;
   /** today's local date */
@@ -133,7 +134,9 @@ export function GivenPlanView({ plan, date, day, onDay, onRate, ratedBy, times =
   /** saves the day timer's time; without it there is no timer */
   onTime?: (time: DayTime) => void;
   /** marks a day finished (Finish day) */
-  onFinish?: (day: number) => void;
+  onFinish?: (day: number, noAskAgain?: boolean) => void;
+  /** Finish day finishes without asking about time left (`PlanState.finishNoAsk`) */
+  finishNoAsk?: boolean;
   /** saves a day edited in place; without it the day has no Edit */
   onEdit?: (next: StoredPlan) => void;
   /** the header's controls (Share plan, the settings panel `PlanSettings`) */
@@ -163,8 +166,8 @@ export function GivenPlanView({ plan, date, day, onDay, onRate, ratedBy, times =
         </div>
         {one
           // the timer starts by itself only while the day runs
-          ? <DayPanel plan={plan} day={0} heading={null} timerLabel={over ? "Shared plan" : "Today"} autoStart={!over} onRate={onRate} ratedBy={ratedBy} times={times} onTime={onTime} onFinish={onFinish} onEdit={onEdit} />
-          : <WeekView plan={plan} today={today} ended={over} day={day ?? openDay(plan, today)} onDay={onDay} onRate={onRate as WeekRate} ratedBy={ratedBy} times={times} onTime={onTime} onFinish={onFinish} onEdit={onEdit} />}
+          ? <DayPanel plan={plan} day={0} heading={null} timerLabel={over ? "Shared plan" : "Today"} autoStart={!over} onRate={onRate} ratedBy={ratedBy} times={times} onTime={onTime} onFinish={onFinish} finishNoAsk={finishNoAsk} onEdit={onEdit} />
+          : <WeekView plan={plan} today={today} ended={over} day={day ?? openDay(plan, today)} onDay={onDay} onRate={onRate as WeekRate} ratedBy={ratedBy} times={times} onTime={onTime} onFinish={onFinish} finishNoAsk={finishNoAsk} onEdit={onEdit} />}
       </div>
     </FixedLabelRoot>
   );

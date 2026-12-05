@@ -142,6 +142,8 @@ export interface PlanState {
    * for the student has exercises on these days only (`cleanPracticeDays` in `practiceDays.ts`). Absent: every day.
    */
   practiceDays?: number[];
+  /** the player ticked Don't show again on "Finish this day?": Finish day finishes with time left on the timer without asking */
+  finishNoAsk?: true;
 }
 
 /** The most days a parsed plan has (`parsePlanConfig` keeps the first seven), and how many the prompt asks for. A stored plan's own length is `planDays`. */
