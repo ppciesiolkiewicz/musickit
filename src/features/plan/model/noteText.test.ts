@@ -53,6 +53,9 @@ describe("note text", () => {
     const text: Section = { type: "text", text: "x" };
     assert.deepEqual(noteRootFor([text, { type: "tool", tool: { type: "scale-neck", scale: "minor-pentatonic", key: 9 } }], 0), { root: 9 });
     assert.deepEqual(noteRootFor([text, { type: "tool", tool: { type: "staff", scale: "major-ionian", key: "c" } as never }], 0), { root: 0 });
+    // piano-keys (any tool with a key) counts, so a later staff in G doesn't colour the notes above a C piano
+    assert.deepEqual(noteRootFor([text, { type: "tool", tool: { type: "piano-keys", key: "c" } as never }, { type: "tool", tool: { type: "staff", scale: "major-ionian", key: "g" } as never }], 0), { root: 0 });
+    assert.deepEqual(noteRootFor([text, { type: "tool", tool: { type: "interval-singer", key: "random" } as never }, { type: "tool", tool: { type: "triads", key: "f-sharp" } as never }], 0), { root: 6 });
     assert.deepEqual(noteRootFor([{ type: "tool", tool: { type: "arpeggio-neck", chord: "D7" } }, text], 1), { root: 2 });
     assert.deepEqual(noteRootFor([text, { type: "tool", tool: { type: "chord-shapes", chords: ["E7"] } }], 0), { root: 4 });
     assert.deepEqual(noteRootFor([text, { type: "tool", tool: { type: "note-finder", query: "" } }], 0), null);

@@ -110,13 +110,10 @@ const chordRoot = (c: unknown) => (typeof c === "string" ? parseChordQuery(c)?.r
 function rootOf(s: PlainCell): number | null {
   if (s.type !== "tool") return null;
   const t = s.tool;
+  // any tool that takes a key (piano-keys, triads, key-chords, ...): its key, so a note in the text takes the colour the tool gives it
+  const key = "key" in t ? keyRoot(t.key) : null;
+  if (key !== null) return key;
   switch (t.type) {
-    case "scale-neck":
-    case "position-neck":
-    case "staff":
-    case "backing-track":
-    case "song-chart":
-      return keyRoot(t.key);
     case "arpeggio-neck":
       return chordRoot(t.chord);
     case "chord-shapes":
