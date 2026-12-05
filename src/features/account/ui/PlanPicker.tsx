@@ -145,7 +145,8 @@ export const planHue = (i: number): Hue => PLAN_HUES[i % PLAN_HUES.length];
  */
 export function PlanOption({ plan, billing, checked, mine, trial = true, early = true, hue = "sky", onPick }: { plan: Plan; billing: Billing; checked: boolean; /** "Your plan" note */ mine?: string | null; trial?: boolean; /** the early price is open on this plan's side */ early?: boolean; hue?: Hue; onPick: () => void }) {
   const custom = pricedWithYou(plan);
-  const cut = earlyApplies(billing, early);
+  // a free plan (IndieAppCircle, the demos) has nothing to cut: no "$0 instead of $0", no badge
+  const cut = earlyApplies(billing, early) && (custom || priceCents(plan, billing) > 0);
   const saving = billing === "year" && !custom ? savingLabel(plan) : null;
   const tone = HUE_TONES[hue];
   return (
