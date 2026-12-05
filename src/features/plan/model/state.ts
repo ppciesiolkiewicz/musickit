@@ -1,5 +1,5 @@
 import { migrateAnswers } from "../intake/answers";
-import type { PlanState, StoredPlan } from "./types";
+import { PLAN_DAYS, type PlanState, type StoredPlan } from "./types";
 import { cleanRating, type StarRating } from "@/features/progress/stars";
 import { withBlockIds, withExerciseIds } from "./exerciseIds";
 import { cleanAnswersHistory, movedOver } from "./answersHistory";
@@ -39,7 +39,7 @@ function cleanComposed(raw: unknown): StoredPlan["composed"] | null {
   return { attempt: c.attempt as number, declined: c.declined.filter((d): d is string => typeof d === "string"), short: c.short };
 }
 
-/** A plan with an id on every exercise (plans stored before ids get them here), its cells parsed again (`cleanExercise`), its ratings made safe (broken ones are dropped one by one), `from` kept only when it is text, `hidden` only when true, `sharedBy` only when it is text (trimmed, at most `MAX_SHARER_NAME`), the timer's old `elapsed` and `spent` and an old whole-plan `review` dropped. */
+/** A plan with an id on every exercise (plans stored before ids get them here), its cells parsed again (`cleanExercise`), its ratings made safe (broken ones are dropped one by one), its finished days made safe, `from` kept only when it is text, `hidden` only when true, `sharedBy` only when it is text (trimmed, at most `MAX_SHARER_NAME`), the timer's old `elapsed` and `spent` and an old whole-plan `review` dropped. */
 function cleanPlan(stored: StoredPlan): StoredPlan {
   let p: StoredPlan = { ...stored, config: withBlockIds(cleanCells(withExerciseIds(stored.config))) };
   // the day timer's seconds were kept in the plan before they got their own store (`planTime.ts`); they are not read
@@ -79,10 +79,27 @@ function cleanPlan(stored: StoredPlan): StoredPlan {
     if (teacher) p.teacher = teacher;
     else delete p.teacher;
   }
+  if ("finished" in p) {
+    const finished = cleanFinished(p.finished);
+    p = { ...p };
+    if (finished) p.finished = finished;
+    else delete p.finished;
+  }
   if (p.rated === undefined) return p;
   const rated: Record<string, StarRating> = {};
   if (p.rated && typeof p.rated === "object") for (const [k, v] of Object.entries(p.rated)) { const r = cleanRating(v); if (r) rated[k] = r; }
   return { ...p, rated };
+}
+
+/** Finished days made safe: a day index (0 to `PLAN_DAYS` - 1, as text) to an ISO datetime; nothing left gives undefined. */
+function cleanFinished(raw: unknown): Record<string, string> | undefined {
+  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return undefined;
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(raw)) {
+    const day = Number(k);
+    if (/^\d+$/.test(k) && day < PLAN_DAYS && typeof v === "string" && v.length <= 40 && !Number.isNaN(Date.parse(v))) out[String(day)] = v;
+  }
+  return Object.keys(out).length ? out : undefined;
 }
 
 /** A stored document, made safe: anything missing or broken falls back to the empty state's value. */

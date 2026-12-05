@@ -13,7 +13,7 @@ import type { Stars } from "@/features/progress/stars";
 import type { ProgressEntry } from "@/features/progress/log";
 import { randomId } from "../model/exerciseIds";
 import { entryFor } from "../model/progressLog";
-import { ratePlan } from "../model/schedule";
+import { finishDay, ratePlan } from "../model/schedule";
 import type { StoredPlan } from "../model/types";
 import { usePlanStore } from "../store/usePlan";
 
@@ -43,6 +43,14 @@ export function rateHandler(plan: StoredPlan | null, setPlan: (change: (p: Store
     const row = stars === null ? null : entryFor(plan, d, e, { stars, at }, randomId);
     if (row) progress.put(row);
     else progress.remove(id);
+  };
+}
+
+/** Finish day: the day is marked finished on the plan, where the plan lives (`setPlan`). Nothing else changes. */
+export function finishHandler(setPlan: (change: (p: StoredPlan) => StoredPlan) => void) {
+  return (d: number) => {
+    const at = new Date().toISOString();
+    setPlan((p) => finishDay(p, d, at));
   };
 }
 

@@ -91,6 +91,8 @@ export interface StoredPlan {
   done: Record<string, true>;
   /** how each finished exercise went, same keys as `done`; a rated exercise is also in `done` (older plans only have `done`) */
   rated?: Record<string, StarRating>;
+  /** days the player pressed Finish day on: day index (0-based, as text) -> when (ISO datetime). It changes nothing else. */
+  finished?: Record<string, string>;
   /** how the week went, in the player's words, for the next prompt */
   feedback?: string;
   /** the id of the invite (a plan share) this copy was claimed from; absent for the player's own plans */

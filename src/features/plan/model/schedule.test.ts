@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { addDays, anotherDay, dayBeforeWeek, giveWeek, givenPlan, givenToday, hideGiven, ownDay, ratePlan, startDay, storedPlans, teacherWeek, teacherWeekOn, upcomingTeacherWeek, updateGiven } from "./schedule";
+import { addDays, anotherDay, dayBeforeWeek, finishDay, giveWeek, givenPlan, givenToday, hideGiven, isFinished, ownDay, ratePlan, startDay, storedPlans, teacherWeek, teacherWeekOn, upcomingTeacherWeek, updateGiven } from "./schedule";
 import { HISTORY_CAP, sanitiseState } from "./state";
 import { blockIdOf, blockKeyOf } from "./blockId";
 import type { ComposedDay } from "./compose";
@@ -91,6 +91,26 @@ test("anotherDay keeps the rated exercise with its slot id and rating at its new
   const third = anotherDay(next, cday("A", "B"), { date: "2026-11-18", attempt: 2 }, ids("d")).current!;
   assert.deepEqual(third.composed?.declined, ["blk-b/one", "blk-c/one", "blk-d/one", "blk-e/one"]);
   assert.deepEqual(third.rated, { "0:0": before.rated!["0:0"] });
+});
+
+test("finishDay marks a day finished once, keeps everything else, survives a reload and is dropped by anotherDay", () => {
+  let s = startDay(EMPTY_STATE, cday("A", "B"), { date: "2026-11-18", attempt: 0 }, ids("a"));
+  const p = s.current!;
+  assert.equal(isFinished(p, 0), false);
+  const f = finishDay(p, 0, "2026-11-18T10:00:00.000Z");
+  assert.equal(isFinished(f, 0), true);
+  assert.deepEqual(f.finished, { "0": "2026-11-18T10:00:00.000Z" });
+  assert.deepEqual({ ...f, finished: undefined }, { ...p, finished: undefined });
+  // a second press keeps the first time
+  assert.equal(finishDay(f, 0, "2026-11-18T11:00:00.000Z"), f);
+  s = { ...s, current: f };
+  assert.deepEqual(sanitiseState(JSON.parse(JSON.stringify(s))).current?.finished, f.finished);
+  // broken entries are dropped on load
+  const broken = sanitiseState({ ...s, current: { ...f, finished: { "0": "not a date", "9": "2026-11-18T10:00:00Z", x: "2026-11-18T10:00:00Z" } } });
+  assert.equal(broken.current?.finished, undefined);
+  // another set of exercises is a day not finished
+  const next = anotherDay(s, cday("C"), { date: "2026-11-18", attempt: 1 }, ids("b"));
+  assert.equal(next.current?.finished, undefined);
 });
 
 test("the spec's case: A (rated 4), B, C, then [A, D, E]", () => {

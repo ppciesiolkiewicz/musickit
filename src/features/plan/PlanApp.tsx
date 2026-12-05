@@ -12,7 +12,7 @@ import { storedPlans } from "./model/schedule";
 import type { PlanAnswers, StoredPlan } from "./model/types";
 import ReminderControl from "@/features/reminders/ui/ReminderControl";
 import { useAllPlanTimes, usePlan, usePlanStore, usePlanTimes } from "./store/usePlan";
-import { BIG, PlanSettings, SharePlan, rateHandler } from "./ui/planPieces";
+import { BIG, PlanSettings, SharePlan, finishHandler, rateHandler } from "./ui/planPieces";
 import GivenPlans from "./ui/GivenPlans";
 import { outcome } from "./model/outcome";
 import { mergeTimes } from "./model/trackerView";
@@ -119,6 +119,7 @@ export default function PlanApp() {
   // the browser AI's block tools, while a plan runs
   usePlanAgentTools(loaded ? plan : null, (next) => setPlan(() => next), editingDay);
   const rate = rateHandler(plan, setPlan, progress);
+  const finish = finishHandler(setPlan);
 
   // a player who came by a shared plan (invited) and hasn't answered the questions: the questionnaire opens by itself,
   // once a page view, so Close leaves them on the intro
@@ -221,6 +222,7 @@ export default function PlanApp() {
           onRate={rate}
           times={times}
           onTime={saveTime}
+          onFinish={finish}
           onEdit={(next) => setPlan(() => next)}
           onEditing={setEditingDay}
         />

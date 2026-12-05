@@ -81,7 +81,7 @@ export function startDay(s: PlanState, day: ComposedDay, meta: DayMeta, newId: (
  * id; one with no choice, by block id) keeps its slot id, its tick and its rating, re-keyed to its new place; the day timer's seconds follow it by slot id. An
  * exercise rated in `s` that the answer left out (rated while the request was out, so the server didn't know) is kept
  * anyway, as it is: then the kept ones go first in their old order, before the new picks. Every choice id of today's plan
- * that is not in the new day joins `composed.declined` (an exercise with no choice id declines nothing). The plan keeps its id and `startedOn`. Without today's own plan,
+ * that is not in the new day joins `composed.declined` (an exercise with no choice id declines nothing); the day is no longer finished. The plan keeps its id and `startedOn`. Without today's own plan,
  * or for the try it already holds or an earlier one (a late answer), `s` comes back as it is.
  */
 export function anotherDay(s: PlanState, day: ComposedDay, meta: DayMeta, newId: () => string): PlanState {
@@ -116,8 +116,11 @@ export function anotherDay(s: PlanState, day: ComposedDay, meta: DayMeta, newId:
   const now = new Set(exercises.map((e) => e.choiceId));
   const declined = [...today.composed.declined];
   for (const e of before) if (e.choiceId && !now.has(e.choiceId) && !declined.includes(e.choiceId)) declined.push(e.choiceId);
+  // another set of exercises is a day not finished yet
+  const kept = { ...today };
+  delete kept.finished;
   const plan: StoredPlan = {
-    ...today,
+    ...kept,
     config: { ...config, days: [{ ...config.days[0], exercises }] },
     done,
     rated,
@@ -221,6 +224,15 @@ export function ratePlan(plan: StoredPlan, day: number, exercise: number, stars:
   else { done[k] = true; rated[k] = { stars, at }; }
   return { ...plan, done, rated };
 }
+
+/** The plan with `day` marked finished at `at` (an ISO datetime): Finish day. A day already finished keeps its first time. */
+export function finishDay(plan: StoredPlan, day: number, at: string): StoredPlan {
+  if (plan.finished?.[day]) return plan;
+  return { ...plan, finished: { ...plan.finished, [day]: at } };
+}
+
+/** Whether the player pressed Finish day on `day`. */
+export const isFinished = (plan: StoredPlan, day: number): boolean => !!plan.finished?.[day];
 
 /** How much of one day is ticked off, 0..1. */
 export function dayProgress(plan: StoredPlan, day: number): number {

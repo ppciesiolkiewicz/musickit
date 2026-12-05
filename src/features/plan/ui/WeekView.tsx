@@ -12,7 +12,7 @@ import DayTimer from "./DayTimer";
 import DayEditor from "./DayEditor";
 import ExerciseCard from "./ExerciseCard";
 import { dayTime, elapsedOn, spentOn, type DayTime } from "../model/planTime";
-import { addDays, dayProgress, doneKey, practiceDays } from "../model/schedule";
+import { addDays, dayProgress, doneKey, isFinished, practiceDays } from "../model/schedule";
 import { dayName } from "../model/today";
 import type { StoredPlan } from "../model/types";
 import { RATING_QUESTION, STARS, STAR_LABELS, type Stars } from "@/features/progress/stars";
@@ -25,7 +25,7 @@ import { useDayVideos } from "./useDayVideos";
  * drawn by `DayPanel`. `today` and `day` are day indexes of the plan, counted from its start, rest days included. Only the day shown when the page opened starts its timer by itself. With `ended` (the plan's days are
  * over; `today` is then its last day, so every day is open) no day is marked "Today" and no timer starts by itself.
  */
-export default function WeekView({ plan, today, ended = false, day, onDay, onRate, ratedBy, times = [], onTime, onEdit, onEditing }: {
+export default function WeekView({ plan, today, ended = false, day, onDay, onRate, ratedBy, times = [], onTime, onFinish, onEdit, onEditing }: {
   plan: StoredPlan; today: number; ended?: boolean; day: number; onDay: (d: number) => void; onRate: (day: number, ex: number, stars: Stars | null) => void;
   /** read-only: whose stars the cards show (`ExerciseCard`) */
   ratedBy?: string;
@@ -33,6 +33,8 @@ export default function WeekView({ plan, today, ended = false, day, onDay, onRat
   times?: DayTime[];
   /** saves the day timer's used seconds and the seconds spent on each exercise; without it (a preview) there is no timer */
   onTime?: (time: DayTime) => void;
+  /** marks a day finished (Finish day); without it the day has no Finish day */
+  onFinish?: (day: number) => void;
   /** saves a day edited in place (`DayEditor`); without it the day has no Edit */
   onEdit?: (next: StoredPlan) => void;
   /** told which day is open in the day editor (null: none), so the browser AI's tools leave that day alone */
@@ -61,6 +63,7 @@ export default function WeekView({ plan, today, ended = false, day, onDay, onRat
         {shown.map((i) => {
           const ahead = i > today;
           const p = dayProgress(plan, i);
+          const end = isFinished(plan, i);
           const on = i === day;
           return (
             <button
@@ -71,14 +74,14 @@ export default function WeekView({ plan, today, ended = false, day, onDay, onRat
               onClick={() => openDay(i)}
               disabled={editing !== null && i !== editing}
               title={`${nameOf(i).weekday} ${nameOf(i).full}${plan.config.days[i].theme ? `: ${ahead ? "coming up, " : ""}${plan.config.days[i].theme}` : ""}`}
-              className={`relative flex cursor-pointer flex-col items-center gap-0.5 overflow-hidden rounded-xl border px-1 py-2 text-xs transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400 ${on ? "border-sky-400 bg-sky-500/25 text-sky-50 shadow-md shadow-sky-500/20" : ahead ? "border-dashed border-slate-700 bg-transparent text-slate-500 hover:border-slate-500 hover:text-slate-300" : p === 1 ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-100 hover:border-emerald-400" : "border-slate-600 bg-slate-800/60 text-slate-200 hover:border-sky-500/60 hover:bg-slate-800"}`}
+              className={`relative flex cursor-pointer flex-col items-center gap-0.5 overflow-hidden rounded-xl border px-1 py-2 text-xs transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400 ${on ? "border-sky-400 bg-sky-500/25 text-sky-50 shadow-md shadow-sky-500/20" : ahead ? "border-dashed border-slate-700 bg-transparent text-slate-500 hover:border-slate-500 hover:text-slate-300" : p === 1 || end ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-100 hover:border-emerald-400" : "border-slate-600 bg-slate-800/60 text-slate-200 hover:border-sky-500/60 hover:bg-slate-800"}`}
             >
               <span className={`text-[10px] font-medium uppercase tracking-wider ${i === today && !ended ? "text-amber-300" : on ? "text-sky-200" : "text-slate-500"}`}>
                 <span className="sm:hidden">{nameOf(i).short}</span>
                 <span className="hidden sm:inline">{nameOf(i).weekday}</span>
               </span>
               <span className="text-sm font-semibold tabular-nums sm:text-base">{nameOf(i).date}</span>
-              {p === 1 ? <Icon name="check" size={12} className="text-emerald-300" /> : i === today && !ended ? <span className="text-[10px] font-medium uppercase leading-3 tracking-wider text-amber-300">Today</span> : <span className="h-3" />}
+              {p === 1 || end ? <Icon name="check" size={12} className="text-emerald-300" /> : i === today && !ended ? <span className="text-[10px] font-medium uppercase leading-3 tracking-wider text-amber-300">Today</span> : <span className="h-3" />}
               <span aria-hidden className="absolute inset-x-0 bottom-0 h-1 bg-emerald-400/80" style={{ width: `${p * 100}%` }} />
             </button>
           );
@@ -99,6 +102,7 @@ export default function WeekView({ plan, today, ended = false, day, onDay, onRat
         ratedBy={ratedBy}
         times={times}
         onTime={onTime}
+        onFinish={onFinish}
         onEdit={onEdit}
         onEditing={tellEditing}
       />
@@ -117,7 +121,7 @@ export const VIDEOS_FAILED = "The exercise videos could not be loaded. The exerc
  * the timer names and counts time for, and it is lifted a little. With `onEdit` the day has Edit (dev) (`DayEditor`), for development and the content or admin permission (`contentEditUi`). Without `onRate`
  * the cards have no stars (a past day, read-only). The week's strip and today's plan (`DayPlan`) both draw a day with it.
  */
-export function DayPanel({ plan, day, heading, timerLabel, autoStart, onRate, ratedBy, times = [], onTime, onEdit, editLocked = false, onEditing, readOnly = false }: {
+export function DayPanel({ plan, day, heading, timerLabel, autoStart, onRate, ratedBy, times = [], onTime, onFinish, onEdit, editLocked = false, onEditing, readOnly = false }: {
   plan: StoredPlan; day: number; heading: ReactNode;
   /** the day timer's name for the day ("Day 3", "Today") */
   timerLabel: string;
@@ -128,6 +132,8 @@ export function DayPanel({ plan, day, heading, timerLabel, autoStart, onRate, ra
   ratedBy?: string;
   times?: DayTime[];
   onTime?: (time: DayTime) => void;
+  /** marks the day finished (Finish day); without it the day has no Finish day */
+  onFinish?: (day: number) => void;
   onEdit?: (next: StoredPlan) => void;
   /** Edit shows but can't be pressed (another plan is being asked for) */
   editLocked?: boolean;
@@ -162,8 +168,11 @@ export function DayPanel({ plan, day, heading, timerLabel, autoStart, onRate, ra
   // the exercises with no stars yet (none without `onRate`): Next and Finish day ask for them first (`RateFirst`)
   const unrated = onRate ? d.exercises.flatMap((_, i) => (plan.rated?.[doneKey(day, i)]?.stars == null ? [i] : [])) : [];
   const [asking, setAsking] = useState<{ missing: number[]; next: number | null } | null>(null);
-  // Finish day (asks for the missing stars) takes Next's place on the last page, while any exercise has none
-  const finish = !editing && !readOnly && !!onTime && unrated.length > 0;
+  // Finish day takes Next's place on the last page: it asks for the missing stars first, then, with time left on the
+  // timer, whether to finish anyway; a finished day shows "Day finished" there instead (finishing changes nothing else)
+  const finished = isFinished(plan, day);
+  const finish = !editing && !readOnly && !!onTime && !!onFinish;
+  const [confirming, setConfirming] = useState(false);
   // the card whose stars to bring into view, once its page is drawn
   const rateAt = useRef<number | null>(null);
   const showStars = useCallback((i: number) => {
@@ -200,6 +209,14 @@ export function DayPanel({ plan, day, heading, timerLabel, autoStart, onRate, ra
   const [live, setLive] = useState<{ ids: string; spent: number[] } | null>(null);
   const saved = spentOn(times, day, d.exercises);
   const spent = live?.ids === ids ? live.spent : saved;
+  // the seconds left on the day timer (0 once the day's minutes are used)
+  const left = Math.max(0, total * 60 - (live?.ids === ids ? live.spent.reduce((n, x) => n + x, 0) : elapsedOn(times, day)));
+  // Finish day once every exercise has stars: with time left, asks first
+  const finishRated = () => {
+    if (left > 0) setConfirming(true);
+    else onFinish?.(day);
+  };
+  const pressFinish = () => (unrated.length ? setAsking({ missing: unrated, next: null }) : finishRated());
   // the content videos of the day, by the tools as each card draws them (kept with the exercises they were drawn for)
   const [drawnFor, setDrawnFor] = useState<{ ids: string; asks: Record<number, CellAsk[]> }>({ ids, asks: {} });
   const drawn = drawnFor.ids === ids ? drawnFor.asks : NO_ASKS;
@@ -303,12 +320,16 @@ export function DayPanel({ plan, day, heading, timerLabel, autoStart, onRate, ra
                 Next: {pages[page + 1].label}
                 <Icon name="chevron-right" size={14} />
               </button>
-            ) : finish && (
+            ) : finish && (finished ? (
+              <span role="status" className="inline-flex items-center gap-1.5 rounded-md border border-emerald-500/50 bg-emerald-500/10 px-3 py-1.5 text-sm text-emerald-100">
+                <Icon name="check" size={14} />Day finished
+              </span>
+            ) : (
               // the last page's Next: Finish day, in the same place
-              <button type="button" onClick={() => setAsking({ missing: unrated, next: null })} className="inline-flex items-center gap-1.5 rounded-md border border-slate-500 bg-slate-800 px-3 py-1.5 text-sm text-slate-100 hover:border-slate-300">
+              <button type="button" onClick={pressFinish} className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-sky-400">
                 <Icon name="check" size={14} />Finish day
               </button>
-            )}
+            ))}
           </div>
         )}
         </>
@@ -316,8 +337,10 @@ export function DayPanel({ plan, day, heading, timerLabel, autoStart, onRate, ra
 
       {!editing && !readOnly && onTime && (
         <DayEnd
-          left={Math.max(0, total * 60 - (live?.ids === ids ? live.spent.reduce((n, x) => n + x, 0) : elapsedOn(times, day)))}
+          left={left}
           unrated={unrated}
+          finished={finished}
+          canFinish={finish}
           onRateMissing={rateMissing}
         />
       )}
@@ -336,7 +359,17 @@ export function DayPanel({ plan, day, heading, timerLabel, autoStart, onRate, ra
             const to = asking.next;
             setAsking(null);
             if (to !== null) turn(to);
+            // from Finish day: on to finishing
+            else finishRated();
           })}
+        />
+      )}
+
+      {confirming && (
+        <FinishEarly
+          minutes={Math.ceil(left / 60)}
+          onBack={() => setConfirming(false)}
+          onFinish={() => { setConfirming(false); onFinish?.(day); }}
         />
       )}
 
@@ -356,6 +389,21 @@ export function DayPanel({ plan, day, heading, timerLabel, autoStart, onRate, ra
         onSpent={(s) => setLive({ ids, spent: s })}
       /> : null}
     </>
+  );
+}
+
+/** Asked when Finish day is pressed with time left on the day timer: Back to practice, or Finish day anyway. */
+function FinishEarly({ minutes, onBack, onFinish }: { minutes: number; onBack: () => void; onFinish: () => void }) {
+  return (
+    <Modal title="Finish this day?" narrow onClose={onBack}>
+      <div className="flex flex-col gap-3 text-sm text-slate-300">
+        <p>You still have {minutes} min on the day timer.</p>
+        <div className="flex flex-wrap justify-end gap-2">
+          <Button onClick={onBack}>Back to practice</Button>
+          <Button onClick={onFinish} className="!border-sky-500 !bg-sky-500 !font-semibold !text-slate-950 hover:!bg-sky-400">Finish day</Button>
+        </div>
+      </div>
+    </Modal>
   );
 }
 
@@ -394,18 +442,15 @@ function RateFirst({ missing, where, goLabel, onRate, onGo, onClose, onMarkAll }
 }
 
 /**
- * The foot of a day: what is left of it (time on the day's timer, exercises with no rating, with a button that brings the
- * first one's stars into view) or, when neither is left, a line that the day is done; and Back to top. Finish day is in
- * the Back/Next row above, in Next's place on the last page.
+ * The foot of a day: a finished day says so; otherwise what is left of it (time on the day's timer). Then exercises with no
+ * rating, with a button that brings the first one's stars into view, and, before the day is finished, where Finish day is
+ * (`canFinish`); and Back to top. Finish day is in the Back/Next row above, in Next's place on the last page.
  */
-function DayEnd({ left, unrated, onRateMissing }: { left: number; unrated: number[]; onRateMissing: (i: number) => void }) {
+function DayEnd({ left, unrated, finished, canFinish, onRateMissing }: { left: number; unrated: number[]; finished: boolean; canFinish: boolean; onRateMissing: (i: number) => void }) {
   const min = Math.ceil(left / 60);
-  const done = left === 0 && unrated.length === 0;
   return (
     <div className="mt-8 flex flex-col items-center gap-3 border-t border-slate-800 pt-6 text-center text-sm text-slate-300">
-      {done ? (
-        <p>Well done. That&apos;s this day&apos;s practice finished and every exercise rated.</p>
-      ) : (
+      {finished ? <p>You finished this day.</p> : (
         <>
           {left > 0 && <p>This day&apos;s practice still has {min} min to go on the timer.</p>}
           {unrated.length > 0 && (
@@ -416,7 +461,16 @@ function DayEnd({ left, unrated, onRateMissing }: { left: number; unrated: numbe
               </button>
             </div>
           )}
+          {canFinish && <p>When you&apos;re done, press the Finish day button above.</p>}
         </>
+      )}
+      {finished && unrated.length > 0 && (
+        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
+          <p>{unrated.length === 1 ? "1 exercise has no rating yet." : `${unrated.length} exercises have no rating yet.`}</p>
+          <button type="button" onClick={() => onRateMissing(unrated[0])} className="rounded-md border border-slate-700 px-2.5 py-1 text-xs text-slate-200 hover:border-slate-500">
+            Add missing ratings
+          </button>
+        </div>
       )}
       <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "instant" })} className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-slate-200">
         Back to top

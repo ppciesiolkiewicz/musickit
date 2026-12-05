@@ -153,7 +153,7 @@ const NEXT_PLAN: Record<Stars, string> = {
 };
 
 /**
- * Time on an exercise of the time planned ("2 min / 5 min") over a thin bar: sky while it fills, green once the planned time
+ * Time on an exercise of the time planned ("2:05 / 5:00") over a thin bar: sky while it fills, green once the planned time
  * is reached, a brighter green with a glow past half again, and a star at twice the planned time. Hover (or tap) for what
  * the numbers mean.
  */
@@ -179,6 +179,9 @@ function SpentTime({ seconds, minutes, ticking }: { seconds: number; minutes: nu
     </span>
   );
 }
+
+/** Seconds as minutes and seconds, "2:05": the seconds tick, so a counting timer reads as one. */
+const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
 
 /**
  * The numbers and bar of `SpentTime` alone, no hover note. `small` is the muted copy in the card's bottom-right corner.
@@ -217,7 +220,7 @@ function SpentBar({ seconds, minutes, small = false, ticking = false }: { second
         </span>
         <span className="relative flex items-center gap-1">
           {p >= 2 ? <Icon name="star" size={icon} fill className="text-amber-300" /> : <Icon name="timer" size={icon} />}
-          {Math.floor(seconds / 60)} min / {minutes} min
+          {clock(seconds)} / {clock(minutes * 60)}
         </span>
       </span>
       <span aria-hidden className={`w-full overflow-hidden rounded-full bg-slate-800 ${small ? "h-0.5" : "h-1"}`}>
