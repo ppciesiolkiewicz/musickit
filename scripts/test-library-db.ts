@@ -157,7 +157,7 @@ describe("user data repo on Postgres: block provenance", () => {
     (await db.select().from(schema.choices).orderBy(schema.choices.id)).map((c) => ({ id: c.id, active: c.active, minutes: c.minutes, place: c.place, updatedAt: c.updatedAt.getTime() }));
   test("upsertCurated stores curated blocks with no level or steps, their choices and the app's owner row", async () => {
     await fresh();
-    assert.deepEqual(await repo.upsertCurated([curated("guitar-a-b", ["beginner", "new"])], NOW), { blocks: 1, choices: 2, deactivated: 0, revised: 0, droppedVideos: [] });
+    assert.deepEqual(await repo.upsertCurated([curated("guitar-a-b", ["beginner", "new"])], NOW), { blocks: 1, choices: 2, deleted: { blocks: 0, choices: 0, plans: 0 }, revised: 0, droppedVideos: [] });
     const [b] = await db.select().from(schema.blocks);
     assert.deepEqual([b.kind, b.level, b.steps, b.tags, b.why, b.minutes, b.model, b.revision], ["curated", null, [], ["technique"], "w", 4, "m1", 1]);
     const owners = await db.select({ userId: schema.blockOwners.userId, source: schema.blockOwners.source }).from(schema.blockOwners);
@@ -190,26 +190,28 @@ describe("user data repo on Postgres: block provenance", () => {
     await repo.upsertCurated([curated("guitar-a-b", ["beginner"])], NOW);
     const before = await choiceRows();
     const later = new Date(NOW.getTime() + 60_000);
-    assert.equal((await repo.upsertCurated([curated("guitar-a-b", ["beginner"])], later)).deactivated, 0);
+    assert.deepEqual((await repo.upsertCurated([curated("guitar-a-b", ["beginner"])], later)).deleted, { blocks: 0, choices: 0, plans: 0 });
     assert.deepEqual(await choiceRows(), before);
     await repo.upsertCurated([curated("guitar-a-b", ["beginner"], { content: { title: "New title", cells: [] } as unknown as CuratedBlock["content"], tags: ["rhythm"], provenance: { ...full, model: "m2" } })], later);
     const rows = await db.select().from(schema.blocks);
     assert.deepEqual(rows.map((r) => [r.id, (r.content as { title: string }).title, r.tags, r.model]), [["guitar-a-b", "New title", ["rhythm"], "m2"]]);
     assert.equal((await db.select().from(schema.blockOwners)).length, 1);
   });
-  test("upsertCurated makes a dropped choice and a removed block's choices inactive, and a changed choice moves updated_at", async () => {
+  test("upsertCurated deletes a dropped choice and a removed block, with every saved plan naming one, and a changed choice moves updated_at", async () => {
     await fresh();
     await repo.upsertCurated([curated("guitar-a-b", ["beginner", "new"]), curated("guitar-c-d", ["beginner"])], NOW);
     const later = new Date(NOW.getTime() + 60_000);
     // a hashed block's rows are never touched
     await repo.addBlocks(null, [block("a")], NOW);
-    assert.equal((await repo.upsertCurated([curated("guitar-a-b", ["beginner"], { choices: [{ ...curated("guitar-a-b", ["beginner"]).choices[0], minutes: 9 }] })], later)).deactivated, 2);
-    assert.deepEqual(await choiceRows(), [
-      { id: "guitar-a-b/beginner", active: true, minutes: 9, place: 0, updatedAt: later.getTime() },
-      { id: "guitar-a-b/new", active: false, minutes: 5, place: 1, updatedAt: later.getTime() },
-      { id: "guitar-c-d/beginner", active: false, minutes: 4, place: 0, updatedAt: later.getTime() },
-    ]);
-    assert.equal((await repo.upsertCurated([curated("guitar-a-b", ["beginner"], { choices: [{ ...curated("guitar-a-b", ["beginner"]).choices[0], minutes: 9 }] })], later)).deactivated, 0);
+    await repo.putDoc(PLAYER_A, "plan", { days: [{ exercises: [{ blockId: "guitar-c-d", choiceId: "guitar-c-d/beginner" }] }] }, NOW);
+    await repo.putDoc(PLAYER_A, "records", { blockId: "guitar-c-d" }, NOW);
+    const next = () => repo.upsertCurated([curated("guitar-a-b", ["beginner"], { choices: [{ ...curated("guitar-a-b", ["beginner"]).choices[0], minutes: 9 }] })], later);
+    assert.deepEqual((await next()).deleted, { blocks: 1, choices: 2, plans: 1 });
+    assert.deepEqual(await choiceRows(), [{ id: "guitar-a-b/beginner", active: true, minutes: 9, place: 0, updatedAt: later.getTime() }]);
+    assert.deepEqual((await db.select({ id: schema.blocks.id }).from(schema.blocks)).map((r) => r.id).sort(), [block("a").id, "guitar-a-b"].sort());
+    assert.equal(await repo.getDoc(PLAYER_A, "plan"), null);
+    assert.notEqual(await repo.getDoc(PLAYER_A, "records"), null);
+    assert.deepEqual((await next()).deleted, { blocks: 0, choices: 0, plans: 0 });
   });
   test("upsertCurated raises a stored block's revision by one in each call that changes it or a choice of it, and in no other", async () => {
     await fresh();
@@ -235,9 +237,9 @@ describe("user data repo on Postgres: block provenance", () => {
     const more = [...longer, { ...longer[0], id: "guitar-a-b/advanced", name: "advanced", place: 2 }];
     assert.equal((await repo.upsertCurated([ab({ ...text, tags: ["technique"], choices: more }), cd], later)).revised, 1);
     assert.deepEqual([(await revs())["guitar-a-b"], (await revs())["guitar-c-d"]], [4, 1]);
-    // a choice dropped, and a block no longer listed: both revised, once each
-    assert.deepEqual(await repo.upsertCurated([ab({ ...text, tags: ["technique"], choices: more.slice(0, 2) })], later), { blocks: 1, choices: 2, deactivated: 2, revised: 2, droppedVideos: [] });
-    assert.deepEqual(await revs(), { "guitar-a-b": 5, "guitar-c-d": 2, [block("a").id]: 1 });
+    // a choice dropped (its block revised once), and a block no longer listed (deleted)
+    assert.deepEqual(await repo.upsertCurated([ab({ ...text, tags: ["technique"], choices: more.slice(0, 2) })], later), { blocks: 1, choices: 2, deleted: { blocks: 1, choices: 2, plans: 0 }, revised: 1, droppedVideos: [] });
+    assert.deepEqual(await revs(), { "guitar-a-b": 5, [block("a").id]: 1 });
   });
   test("putProgress stores choice_id and keeps it (and block_id) when a later write lacks it", async () => {
     await fresh();
@@ -261,7 +263,7 @@ describe("user data repo on Postgres: block provenance", () => {
     assert.equal((await videosOf()).videos, null);
     await db.update(schema.blocks).set({ videos: { cells: { "0": "v0", "1": "v1" } } }).where(eq(schema.blocks.id, "guitar-a-b"));
     const later = new Date(NOW.getTime() + 1000);
-    assert.deepEqual(await repo.upsertCurated([withCells({ type: "text", text: "a" }, drill, tool({ type: "interval-ears", query: "m3" }))], later), { blocks: 1, choices: 1, deactivated: 0, revised: 0, droppedVideos: [] });
+    assert.deepEqual(await repo.upsertCurated([withCells({ type: "text", text: "a" }, drill, tool({ type: "interval-ears", query: "m3" }))], later), { blocks: 1, choices: 1, deleted: { blocks: 0, choices: 0, plans: 0 }, revised: 0, droppedVideos: [] });
     assert.deepEqual(await videosOf(), { videos: { cells: { "0": "v0", "1": "v1" } }, revision: 1 });
     // a text edit and a changed level move no tool
     assert.deepEqual((await repo.upsertCurated([withCells({ type: "text", text: "b" }, tool({ type: "picking-drill", level: "advanced", bpm: 90 }), tool({ type: "interval-ears", query: "m3" }))], later)).droppedVideos, []);

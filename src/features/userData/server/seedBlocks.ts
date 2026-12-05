@@ -4,7 +4,7 @@ import { catalogue } from "@/features/plan/model/catalogue";
 import { parseExercise } from "@/features/plan/model/config";
 import { blockKeyOf, choiceIdOf } from "@/features/plan/model/blockId";
 import { levelOfSteps } from "@/features/plan/model/path";
-import type { CuratedBlock, CuratedChoice, DroppedVideo, Provenance, UserDataRepo } from "./repo";
+import type { CuratedBlock, CuratedChoice, CuratedDeleted, DroppedVideo, Provenance, UserDataRepo } from "./repo";
 
 /**
  * The seed block files as curated blocks: the file's id, its exercise's content as written (without moves, and without
@@ -57,20 +57,20 @@ function secs(since: number): string {
 
 /**
  * Puts the seed block files in the library as curated blocks with their choices (`upsertCurated`: the file is the source
- * of truth, so a second run with the same files changes nothing, and a choice no longer in a file is made inactive; a
+ * of truth, so a second run with the same files changes nothing, and a block or choice no longer in a file is deleted, with every saved plan naming it; a
  * stored block whose file changed, in its exercise or in a choice, gets the next `revision`, counted in `revised`). Seed plans
  * are not stored: they stay files (the demos read them). A block's own videos (`blocks.videos`) are kept, except an entry whose
  * tool cell's tool moved: it is dropped and returned in `droppedVideos`, with a line in the log. Returns the counts and the skipped block files.
  * With `keepRiff` (the script passes the riff maker's `keptRiff`), a block whose riff was saved in the app (`riffEdits`) is
  * stored with that riff over its file's, and named in `keptRiffs` with a `riff kept` line; everything else is the file's.
  * When a block file doesn't parse it writes nothing and returns that file in `skipped` with every count 0: storing the
- * rest would make the skipped block's choices inactive (and an empty list every choice).
+ * rest would delete the skipped block (and an empty list the whole library).
  */
 export async function seedBlocks(
   repo: UserDataRepo,
   now: Date,
   { files = SEED_BLOCKS, log = () => {}, keepRiff }: { files?: SeedBlockFile[]; log?: (line: string) => void; keepRiff?: KeepRiff } = {},
-): Promise<{ blocks: number; choices: number; deactivated: number; revised: number; droppedVideos: DroppedVideo[]; keptRiffs: string[]; skipped: string[] }> {
+): Promise<{ blocks: number; choices: number; deleted: CuratedDeleted; revised: number; droppedVideos: DroppedVideo[]; keptRiffs: string[]; skipped: string[] }> {
   const keptRiffs: string[] = [];
   if (keepRiff) {
     const edits = new Map((await repo.riffEdits()).map((e) => [e.blockId, e]));
@@ -91,13 +91,13 @@ export async function seedBlocks(
   for (const id of skipped) log(`skipped  ${id}  (exercise does not parse)`);
   if (skipped.length) {
     log(`${skipped.length} block file${skipped.length === 1 ? "" : "s"} did not parse; nothing written`);
-    return { blocks: 0, choices: 0, deactivated: 0, revised: 0, droppedVideos: [], keptRiffs, skipped };
+    return { blocks: 0, choices: 0, deleted: { blocks: 0, choices: 0, plans: 0 }, revised: 0, droppedVideos: [], keptRiffs, skipped };
   }
   for (const b of blocks) log(`block  ${b.id}  ${b.choices.map((c) => `${c.name}${c.active ? "" : " (draft)"}`).join(", ")}`);
   log(`${blocks.length} curated blocks, ${blocks.reduce((n, b) => n + b.choices.length, 0)} choices from ${files.length} block files; storing in one transaction…`);
   const t = Date.now();
   const stored = await repo.upsertCurated(blocks, now);
-  log(`stored blocks and choices in ${secs(t)}; ${stored.revised} changed block${stored.revised === 1 ? "" : "s"} got a new revision, ${stored.deactivated} choice${stored.deactivated === 1 ? "" : "s"} made inactive`);
+  log(`stored blocks and choices in ${secs(t)}; ${stored.revised} changed block${stored.revised === 1 ? "" : "s"} got a new revision, deleted ${stored.deleted.blocks} block${stored.deleted.blocks === 1 ? "" : "s"}, ${stored.deleted.choices} choice${stored.deleted.choices === 1 ? "" : "s"} and ${stored.deleted.plans} saved plan${stored.deleted.plans === 1 ? "" : "s"} no longer in the seed`);
   for (const d of stored.droppedVideos) log(`video dropped  ${d.blockId}  cell ${d.cell}  ${d.videoId}  (the video is kept; point the cell at it again)`);
   return { ...stored, keptRiffs, skipped };
 }

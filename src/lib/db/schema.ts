@@ -281,7 +281,7 @@ export const blockSource = pgEnum("block_source", ["ai", "edit", "seed", "exampl
  * content and tags (`features/plan/model/blockId.ts`), so the same block is one row. Insert-only for content and tags: a row
  * is never deleted, not even when its last owner deletes their account, and its provenance is filled once, only while all
  * four provenance columns are null. A curated block (`kind` 'curated': the seed's, with a fixed readable id) is the exception:
- * the seed updates it in place, and its steps and level are empty (they live on its choices). Who has a block is in
+ * the seed updates it in place and deletes it when its file is gone, and its steps and level are empty (they live on its choices). Who has a block is in
  * `block_owners`. A hashed block is private to its owners; a curated block is in the library while one of its choices is active.
  */
 export const blocks = pgTable(
@@ -335,8 +335,8 @@ export const blocks = pgTable(
 
 /**
  * A choice of a curated block: one way to play it, with its own name, level, steps, moves, settings and minutes. The seed
- * writes them (`kind` 'curated' blocks only). A choice is never deleted: one that leaves the seed gets `active` false, so
- * progress and plan rows that name it keep a row to point at. `name` is unique within a block; `place` orders them.
+ * writes them (`kind` 'curated' blocks only). One that leaves the seed is deleted, with the saved plans that name it;
+ * `active` false is a draft choice, kept out of the library. `name` is unique within a block; `place` orders them.
  */
 export const choices = pgTable(
   "choices",

@@ -47,14 +47,14 @@ test("a block file that doesn't parse is skipped and named", () => {
   assert.deepEqual(r.skipped, ["guitar-broken"]);
 });
 
-test("a block file that doesn't parse is reported, and nothing is written or made inactive", async () => {
+test("a block file that doesn't parse is reported, and nothing is written or deleted", async () => {
   const repo = memoryUserDataRepo();
   await seedBlocks(repo, NOW, { files: [one("guitar-a-b"), one("guitar-c-d")] });
   const before = { blocks: repo.peekBlocks(), choices: repo.peekChoices() };
   const broken = fileOf("guitar-c-d", {}, [{ name: "beginner", steps: [], minutes: 4 }]);
   const lines: string[] = [];
   const r = await seedBlocks(repo, LATER, { files: [one("guitar-a-b"), broken], log: (l) => lines.push(l) });
-  assert.deepEqual(r, { blocks: 0, choices: 0, deactivated: 0, revised: 0, droppedVideos: [], keptRiffs: [], skipped: ["guitar-c-d"] });
+  assert.deepEqual(r, { blocks: 0, choices: 0, deleted: { blocks: 0, choices: 0, plans: 0 }, revised: 0, droppedVideos: [], keptRiffs: [], skipped: ["guitar-c-d"] });
   assert.ok(lines.some((l) => l.includes("guitar-c-d")));
   assert.deepEqual({ blocks: repo.peekBlocks(), choices: repo.peekChoices() }, before);
   assert.equal(repo.peekChoices().get("guitar-c-d/beginner")!.active, true);
@@ -63,7 +63,7 @@ test("a block file that doesn't parse is reported, and nothing is written or mad
 test("seeding stores curated blocks, their choices and the app's owner row", async () => {
   const repo = memoryUserDataRepo();
   const r = await seedBlocks(repo, NOW, { files: [one("guitar-a-b")] });
-  assert.deepEqual(r, { blocks: 1, choices: 1, deactivated: 0, revised: 0, droppedVideos: [], keptRiffs: [], skipped: [] });
+  assert.deepEqual(r, { blocks: 1, choices: 1, deleted: { blocks: 0, choices: 0, plans: 0 }, revised: 0, droppedVideos: [], keptRiffs: [], skipped: [] });
   const b = repo.peekBlocks().get("guitar-a-b")!;
   assert.equal(b.kind, "curated");
   assert.equal(b.revision, 1);
@@ -77,7 +77,7 @@ test("seeding twice changes nothing", async () => {
   const snap = () => ({ blocks: repo.peekBlocks(), choices: repo.peekChoices(), owners: repo.peekOwners() });
   const first = snap();
   const r = await seedBlocks(repo, LATER);
-  assert.equal(r.deactivated, 0);
+  assert.deepEqual(r.deleted, { blocks: 0, choices: 0, plans: 0 });
   assert.equal(r.revised, 0);
   assert.deepEqual(snap(), first);
   assert.ok([...repo.peekBlocks().values()].every((b) => b.revision === 1));
@@ -106,12 +106,13 @@ test("a block's revision goes up by one each time its file is seeded changed, an
   const three = { ...longer, exercise: plain("T2"), choices: [...longer.choices, { name: "advanced", level: "advanced" as const, steps: [], minutes: 7 }] };
   assert.equal(await seed(three, other), 1);
   assert.equal(rev("guitar-a-b"), 4);
-  // a choice dropped (made inactive), and a file removed (all its choices made inactive)
-  assert.equal(await seed({ ...three, choices: three.choices.slice(0, 2) }), 2);
-  assert.deepEqual([rev("guitar-a-b"), rev("guitar-c-d")], [5, 2]);
+  // a choice dropped, and a file removed: the removed block is deleted, not revised
+  assert.equal(await seed({ ...three, choices: three.choices.slice(0, 2) }), 1);
+  assert.equal(rev("guitar-a-b"), 5);
+  assert.equal(repo.peekBlocks().has("guitar-c-d"), false);
   // the note is not stored, so it is no change
   assert.equal(await seed({ ...three, choices: three.choices.slice(0, 2), note: "another note" }), 0);
-  assert.deepEqual([rev("guitar-a-b"), rev("guitar-c-d")], [5, 2]);
+  assert.equal(rev("guitar-a-b"), 5);
 });
 
 test("a text edit keeps the id and updates the content, tags and provenance", async () => {
@@ -127,20 +128,32 @@ test("a text edit keeps the id and updates the content, tags and provenance", as
   assert.equal(repo.peekOwners().length, 1);
 });
 
-test("a choice dropped from the file becomes inactive; a block file removed makes all its choices inactive", async () => {
+test("a choice dropped from the file, or a block file removed, is deleted with every saved plan naming it", async () => {
   const repo = memoryUserDataRepo();
   const two = fileOf("guitar-a-b", plain("T"), [{ name: "beginner", level: "beginner", steps: [], minutes: 4 }, { name: "new", level: "new", steps: [], minutes: 5 }]);
-  await seedBlocks(repo, NOW, { files: [two, one("guitar-c-d")] });
-  const r = await seedBlocks(repo, LATER, { files: [{ ...two, choices: [two.choices[0]] }] });
-  assert.equal(r.deactivated, 2);
-  const c = repo.peekChoices();
-  assert.equal(c.get("guitar-a-b/beginner")!.active, true);
-  assert.equal(c.get("guitar-a-b/new")!.active, false);
-  assert.equal(c.get("guitar-a-b/new")!.updatedAt.getTime(), LATER.getTime());
-  assert.equal(c.get("guitar-c-d/beginner")!.active, false);
-  // never deleted, and back on when the file lists it again
-  await seedBlocks(repo, LATER, { files: [two] });
-  assert.equal(repo.peekChoices().get("guitar-a-b/new")!.active, true);
+  await seedBlocks(repo, NOW, { files: [two, one("guitar-c-d"), one("guitar-e-f")] });
+  await repo.putDoc("u1", "plan", { days: [{ exercises: [{ blockId: "guitar-a-b", choiceId: "guitar-a-b/new" }] }] }, NOW);
+  await repo.putDoc("u2", "plan", { days: [{ exercises: [{ blockId: "guitar-c-d", choiceId: "guitar-c-d/beginner" }] }] }, NOW);
+  await repo.putDoc("u3", "plan", { days: [{ exercises: [{ blockId: "guitar-a-b", choiceId: "guitar-a-b/beginner" }] }] }, NOW);
+  await repo.putDoc("u1", "records", { blockId: "guitar-c-d" }, NOW);
+  const r = await seedBlocks(repo, LATER, { files: [{ ...two, choices: [two.choices[0]] }, one("guitar-e-f")] });
+  assert.deepEqual(r.deleted, { blocks: 1, choices: 2, plans: 2 });
+  assert.equal(r.revised, 1);
+  assert.deepEqual([...repo.peekChoices().keys()].sort(), ["guitar-a-b/beginner", "guitar-e-f/beginner"]);
+  assert.deepEqual([...repo.peekBlocks().keys()].sort(), ["guitar-a-b", "guitar-e-f"]);
+  assert.equal(repo.peekOwners().some((o) => o.blockId === "guitar-c-d"), false);
+  assert.equal(await repo.getDoc("u1", "plan"), null);
+  assert.equal(await repo.getDoc("u2", "plan"), null);
+  assert.notEqual(await repo.getDoc("u3", "plan"), null);
+  // only plans go
+  assert.notEqual(await repo.getDoc("u1", "records"), null);
+});
+
+test("an empty seed list is refused: it would delete the whole library", async () => {
+  const repo = memoryUserDataRepo();
+  await seedBlocks(repo, NOW, { files: [one("guitar-a-b")] });
+  await assert.rejects(() => repo.upsertCurated([], LATER));
+  assert.equal(repo.peekBlocks().has("guitar-a-b"), true);
 });
 
 test("a draft choice is stored inactive", async () => {

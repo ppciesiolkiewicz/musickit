@@ -180,6 +180,8 @@ export function memoryUserDataRepo(): UserDataRepo & {
       }
     },
     async upsertCurated(list, now) {
+      // an empty seed would delete the whole library
+      if (!list.length) throw new Error("upsertCurated: no blocks given, nothing written");
       const listed = new Set<string>();
       // the stored blocks this call changed: each one's revision goes up once, at the end
       const changed = new Set<string>();
@@ -213,15 +215,29 @@ export function memoryUserDataRepo(): UserDataRepo & {
           }
         }
       }
-      let deactivated = 0;
+      // a curated block or choice no longer in the seed is deleted, and so is every saved plan that names one
+      const ids = new Set(list.map((b) => b.id));
+      const goneBlocks = [...blocks].filter(([id, b]) => b.kind === "curated" && !ids.has(id)).map(([id]) => id);
+      const named: string[] = [...goneBlocks];
       for (const [id, c] of choices) {
-        if (listed.has(id) || !c.active || blocks.get(c.blockId)?.kind !== "curated") continue;
-        choices.set(id, { ...c, active: false, updatedAt: now });
-        changed.add(c.blockId);
-        deactivated++;
+        if (listed.has(id) || blocks.get(c.blockId)?.kind !== "curated") continue;
+        choices.delete(id);
+        named.push(id);
+        if (ids.has(c.blockId)) changed.add(c.blockId);
+      }
+      for (const id of goneBlocks) blocks.delete(id);
+      for (const [k, o] of owners) if (!blocks.has(o.blockId)) owners.delete(k);
+      let plans = 0;
+      for (const [k, data] of docs) {
+        if (!k.endsWith("/plan")) continue;
+        const text = JSON.stringify(data);
+        if (!named.some((id) => text.includes(JSON.stringify(id)))) continue;
+        docs.delete(k);
+        docVersions.delete(k);
+        plans++;
       }
       for (const id of changed) blocks.get(id)!.revision += 1;
-      return { blocks: list.length, choices: listed.size, deactivated, revised: changed.size, droppedVideos };
+      return { blocks: list.length, choices: listed.size, deleted: { blocks: goneBlocks.length, choices: named.length - goneBlocks.length, plans }, revised: changed.size, droppedVideos };
     },
     async riffEdits() {
       return [...blocks].flatMap(([blockId, b]) => (b.kind === "curated" && b.riff ? [{ blockId, edit: structuredClone(b.riff.edit), at: b.riff.at, by: b.riff.by, byName: null }] : []));

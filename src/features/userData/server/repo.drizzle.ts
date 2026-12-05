@@ -202,6 +202,8 @@ export function drizzleUserDataRepo(db: Db): UserDataRepo {
     },
     async upsertCurated(list, now) {
       const listed = list.flatMap((b) => b.choices.map((c) => c.id));
+      // an empty seed would delete the whole library
+      if (!list.length) throw new Error("upsertCurated: no blocks given, nothing written");
       return db.transaction(async (tx) => {
         // the blocks stored before this call: only one of them can be revised (a new block starts at revision 1)
         const before = new Set(list.length ? (await tx.select({ id: blocks.id }).from(blocks).where(inArray(blocks.id, list.map((b) => b.id)))).map((r) => r.id) : []);
@@ -319,16 +321,28 @@ export function drizzleUserDataRepo(db: Db): UserDataRepo {
           // a new or changed choice changes its block, unless the block is new too
           for (const r of written) if (before.has(r.blockId)) changed.add(r.blockId);
         }
-        // every other active choice of a curated block is no longer in the seed: off, never deleted
+        // a curated block or choice no longer in the seed is deleted, and so is every saved plan that names one
+        const goneBlocks = (await tx.select({ id: blocks.id }).from(blocks).where(and(eq(blocks.kind, "curated"), notInArray(blocks.id, list.map((b) => b.id))))).map((r) => r.id);
         const curated = tx.select({ id: blocks.id }).from(blocks).where(eq(blocks.kind, "curated"));
-        const off = await tx
-          .update(choices)
-          .set({ active: false, updatedAt: now })
-          .where(and(eq(choices.active, true), inArray(choices.blockId, curated), ...(listed.length ? [notInArray(choices.id, listed)] : [])))
+        const goneChoices = await tx
+          .delete(choices)
+          .where(and(inArray(choices.blockId, curated), ...(listed.length ? [notInArray(choices.id, listed)] : [])))
           .returning({ id: choices.id, blockId: choices.blockId });
-        for (const r of off) changed.add(r.blockId);
+        if (goneBlocks.length) {
+          await tx.delete(blockOwners).where(inArray(blockOwners.blockId, goneBlocks));
+          await tx.delete(blocks).where(inArray(blocks.id, goneBlocks));
+        }
+        const named = [...goneBlocks, ...goneChoices.map((r) => r.id)].map((id) => `%${JSON.stringify(id)}%`);
+        const plans = named.length
+          ? await tx
+              .delete(userDocuments)
+              .where(and(eq(userDocuments.kind, "plan"), sql`${userDocuments.data}::text like any(array[${sql.join(named.map((p) => sql`${p}`), sql`, `)}]::text[])`))
+              .returning({ userId: userDocuments.userId })
+          : [];
+        const gone = new Set(goneBlocks);
+        for (const r of goneChoices) if (!gone.has(r.blockId)) changed.add(r.blockId);
         if (changed.size) await tx.update(blocks).set({ revision: sql`${blocks.revision} + 1` }).where(inArray(blocks.id, [...changed]));
-        return { blocks: list.length, choices: listed.length, deactivated: off.length, revised: changed.size, droppedVideos };
+        return { blocks: list.length, choices: listed.length, deleted: { blocks: goneBlocks.length, choices: goneChoices.length, plans: plans.length }, revised: changed.size, droppedVideos };
       });
     },
     async riffEdits() {

@@ -100,6 +100,13 @@ export interface RiffSave {
 }
 
 /** A block's own video the seed took off a tool cell whose tool moved. */
+/** What `upsertCurated` deleted because the seed no longer has it: curated blocks, choices, and saved plan documents naming either. */
+export interface CuratedDeleted {
+  blocks: number;
+  choices: number;
+  plans: number;
+}
+
 export interface DroppedVideo {
   blockId: string;
   cell: number;
@@ -182,12 +189,13 @@ export interface UserDataRepo {
    * In one transaction, the seed's curated blocks: each block upserted by id (`kind` 'curated'; content, tags, slot and
    * provenance overwritten, level null and steps empty), the app's owner row (`seed`) inserted once,
    * each choice upserted by id (written only when a field differs, so `updated_at` moves only on a change), then every
-   * active choice of a curated block that isn't listed set inactive: one dropped from its file, or every choice of a file
-   * removed. Nothing is deleted. `deactivated` counts the choices this call turned off.
+   * curated block and every choice of a curated block that isn't listed deleted (a choice dropped from its file, a file
+   * removed), with the block's owner rows, and every saved plan document that names a deleted block or choice id.
+   * `deleted` counts them. An empty list throws: it would delete the whole library.
    *
    * A block's `revision` starts at 1 and goes up by one in every call that changes what is stored for it: one of the
    * block's own columns (content, area, topic, concepts, tags, slot, provenance), or any of its choices (one changed,
-   * added or made inactive). One call raises it once, however much changed; a call that changes nothing leaves it.
+   * added or deleted). One call raises it once, however much changed; a call that changes nothing leaves it.
    * `revised` counts the blocks already stored whose revision this call raised (a new block is not one).
    *
    * `blocks.videos` (a block's own videos, by tool cell) is never in the insert values nor the update: the seed leaves
@@ -195,7 +203,7 @@ export interface UserDataRepo {
    * content's cells and the new ones) is taken out, with the block's other `videos` fields kept, and listed in
    * `droppedVideos`. The video itself is kept. That write alone doesn't raise `revision`.
    */
-  upsertCurated(blocks: CuratedBlock[], now: Date): Promise<{ blocks: number; choices: number; deactivated: number; revised: number; droppedVideos: DroppedVideo[] }>;
+  upsertCurated(blocks: CuratedBlock[], now: Date): Promise<{ blocks: number; choices: number; deleted: CuratedDeleted; revised: number; droppedVideos: DroppedVideo[] }>;
   /** Every curated block with a riff saved in the riff maker (`riff_edited_at` set), by block id. */
   riffEdits(): Promise<RiffEditRow[]>;
   /**
