@@ -46,7 +46,7 @@ test("weekReport shows stars and level per exercise", () => {
   const p = plan({ "0:1": true });
   p.config.days[0].exercises[0] = ex("Ex A", { level: "beginner" });
   const r = weekReport({ ...p, done: { ...p.done, "0:0": true }, rated: { "0:0": { stars: 2, at: T1 } } });
-  assert.match(r, /\[2★ Struggling\] Ex A \(beginner\)/);
+  assert.match(r, /\[2\/5 Hard\] Ex A \(beginner\)/);
   assert.match(r, /\[done\] Ex B(;|$)/m);
   assert.match(r, /\[skipped\] Ex C(;|$)/m);
 });

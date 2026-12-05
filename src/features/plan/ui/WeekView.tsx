@@ -15,7 +15,7 @@ import { dayTime, elapsedOn, spentOn, type DayTime } from "../model/planTime";
 import { addDays, dayProgress, doneKey, practiceDays } from "../model/schedule";
 import { dayName } from "../model/today";
 import type { StoredPlan } from "../model/types";
-import { STARS, starText, type Stars } from "@/features/progress/stars";
+import { RATING_QUESTION, STARS, STAR_LABELS, type Stars } from "@/features/progress/stars";
 import type { CellAsk } from "@/features/contentVideos/model/slot";
 import { useDayVideos } from "./useDayVideos";
 
@@ -371,15 +371,15 @@ function RateFirst({ missing, where, goLabel, onRate, onGo, onClose, onMarkAll }
   return (
     <Modal title="Rate each exercise" narrow onClose={onClose}>
       <div className="flex flex-col gap-3 text-sm text-slate-300">
-        <p>Your stars decide what goes into your next plan. {missing === 1 ? "1 exercise" : `${missing} exercises`} on this {where} {missing === 1 ? "has" : "have"} no rating yet.</p>
-        <p>Give each one stars under How did it go?</p>
+        <p>Your ratings decide what goes into your next plan. {missing === 1 ? "1 exercise" : `${missing} exercises`} on this {where} {missing === 1 ? "has" : "have"} no rating yet.</p>
+        <p>Rate each one under {RATING_QUESTION}</p>
         {onMarkAll && (
           <div role="group" aria-label={missing === 1 ? "Mark it as" : `Mark all ${missing} as`} className="flex flex-wrap items-center gap-1.5">
             <span className="mr-1 text-slate-400">{missing === 1 ? "Or mark it as:" : `Or mark all ${missing} as:`}</span>
             {STARS.map((s) => (
-              <button key={s} type="button" onClick={() => onMarkAll(s)} title={starText(s)} aria-label={starText(s)}
-                className="rounded-md border border-slate-700 px-2 py-1 text-xs tabular-nums text-amber-200 hover:border-amber-400/60 hover:bg-amber-400/10">
-                {s}★
+              <button key={s} type="button" onClick={() => onMarkAll(s)}
+                className="rounded-md border border-slate-700 px-2 py-1 text-xs text-slate-200 hover:border-amber-400/60 hover:bg-amber-400/10">
+                {STAR_LABELS[s]}
               </button>
             ))}
           </div>

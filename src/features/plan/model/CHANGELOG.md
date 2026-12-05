@@ -10,6 +10,10 @@ Add an entry here in the same commit that raises a version, newest first: the ve
 
 ## Prompt
 
+### 39 (2026-12-05)
+
+- A rating reads as its place on the How hard was it? scale and its label ("2/5 Hard"), not stars ("2★ Struggling"); the labels are Too hard, Hard, Just right, Easy, Too easy. "Build on this" names them: 1-2 (too hard, hard) make it easier, 3 (just right) keep the level, 4-5 (easy, too easy) move on.
+
 ### 38 (2026-12-05)
 
 - "How to word an exercise" follows teaching 30: steps are a numbered list cell under one opening line; no "Practice until" line; no line on what to do when it goes wrong; the tool's verdict is never quoted; the key is named before chords are counted from it; chords are named, never "the two chords"; the big chord diagram is introduced before its first step.

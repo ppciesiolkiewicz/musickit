@@ -62,8 +62,8 @@ test("course ratings come after the week, or after the student without one", () 
   assert.deepEqual(parts.map((p) => p.id), [...ORDER.slice(0, 2), "course", ...ORDER.slice(2)]);
   const text = parts.find((p) => p.id === "course")!.text;
   assert.match(text, /## Course sections they rated/);
-  assert.match(text, /- S › A: 2★ Struggling/);
-  assert.match(promptParts(DEFAULT_ANSWERS, [], [], [{ title: "S › B", stars: 4, note: "fast" }]).find((p) => p.id === "course")!.text, /- S › B: 4★ Solid — "fast"/);
+  assert.match(text, /- S › A: 2\/5 Hard/);
+  assert.match(promptParts(DEFAULT_ANSWERS, [], [], [{ title: "S › B", stars: 4, note: "fast" }]).find((p) => p.id === "course")!.text, /- S › B: 4\/5 Easy — "fast"/);
 });
 
 test("buildPrompt is the join of its parts", () => {
@@ -214,8 +214,8 @@ test("first week: no week, progress or history part", () => {
 test("weekByTopic: every exercise under its topic with its stars, skipped ones marked, untagged ones under Other", () => {
   const t = weekByTopic(topicWeek());
   assert.match(t, /^Plan "Week 1", started 2026-11-01:/);
-  assert.match(t, /### Guitar · Barre chords\n- Day 1: \[4★ Solid\] Barre drill \(beginner\)/);
-  assert.match(t, /### Guitar · Techniques\n- Day 2: \[2★ Struggling\] Spider \(beginner\)/);
+  assert.match(t, /### Guitar · Barre chords\n- Day 1: \[4\/5 Easy\] Barre drill \(beginner\)/);
+  assert.match(t, /### Guitar · Techniques\n- Day 2: \[2\/5 Hard\] Spider \(beginner\)/);
   assert.match(t, /### Guitar · Scales\n- Day 4: \[skipped\] Scale 3\n- Day 5: \[skipped\] Scale 4/);
   assert.match(t, /### Other\n- Day 3: \[skipped\] Mystery/);
   assert.ok(t.indexOf("Scales") < t.indexOf("Barre chords") && t.indexOf("Techniques") < t.indexOf("### Other"), "topics in questionnaire order, Other last");
@@ -227,7 +227,7 @@ test("next week, the last plan has a summary: the week by topic and the summary 
   assert.deepEqual(promptParts(rated, [], prev).map((p) => p.id).slice(0, 5), ["intro", "student", "week", "progress", "how-to-plan"]);
   assert.ok(!kinds(prev).includes("history"));
   assert.ok(partOf(prev, "week").includes(weekByTopic(prev[0])));
-  assert.match(partOf(prev, "week"), /1-2 stars: make it easier/);
+  assert.match(partOf(prev, "week"), /1-2 \(too hard, hard\): make it easier/);
   assert.ok(partOf(prev, "progress").includes("Barre chords: F buzzes less.\nTechniques: spider slow."));
   assert.match(partOf(prev, "student"), /what they said when they started/);
   assert.doesNotMatch(partOf([], "student"), /when they started/);

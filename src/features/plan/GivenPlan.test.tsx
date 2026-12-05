@@ -66,7 +66,7 @@ test("a shared plan of one day, while its day runs: one day, no day strip, no da
   assert.doesNotMatch(html, /Wednesday 18 November/, "the date title is not drawn: the start date says the day");
   assert.match(html, />Shared plan</);
   assert.match(html, /Scales and basic chords/);
-  assert.match(html, /How did it go\?/, "its exercises can be rated");
+  assert.match(html, /How hard was it\?/, "its exercises can be rated");
 });
 
 test("a shared plan of one day, after its day: still one day, no strip, no day count", () => {
@@ -75,7 +75,7 @@ test("a shared plan of one day, after its day: still one day, no strip, no day c
   assert.doesNotMatch(html, /Day 1 of 1/);
   assert.doesNotMatch(html, /1 days/);
   assert.match(html, /1 day · started 18 November/);
-  assert.match(html, /How did it go\?/);
+  assert.match(html, /How hard was it\?/);
 });
 
 /** The same day, claimed a day later: the sharer's dated title, the receiver's start date. */
@@ -118,13 +118,13 @@ test("isDayTitle: the date title of a composed day, and nothing else", () => {
 
 test("without onRate, onTime and onEdit (a teacher looking): the week as the player sees it, with no stars, no day timer and no Edit", () => {
   const live = view("given-1", "2026-11-17");
-  assert.match(live, /How did it go\?/);
+  assert.match(live, /How hard was it\?/);
   assert.match(live, /Reset the day&#x27;s timer/);
   const html = renderToStaticMarkup(<GivenPlanView plan={plan} date="2026-11-17" day={null} onDay={() => {}} controls={null} />);
   assert.equal(html.match(/role="tab"/g)?.length, 7, "the days can still be opened");
   assert.match(html, /Day 3 of 7 · started 15 November/);
   assert.match(html, /Tuesday 17 Nov 2026: /);
-  assert.doesNotMatch(html, /How did it go\?/);
+  assert.doesNotMatch(html, /How hard was it\?/);
   assert.doesNotMatch(html, /Reset the day&#x27;s timer/);
   assert.doesNotMatch(html, />\s*Edit\s*</);
 });

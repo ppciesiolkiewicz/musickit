@@ -6,6 +6,7 @@
  * the same time. They are built from the app's own pieces (the wordmark, icons) drawn still, not the live pages: a tour must
  * not start the mic or the sound engine. A tour shows what is in the app; it names no price and sells nothing.
  */
+import { RATING_QUESTION, STARS, STAR_LABELS } from "@/features/progress/stars";
 import type { ReactNode } from "react";
 import Icon, { type IconName } from "@/components/Icon";
 import Wordmark from "@/components/Wordmark";
@@ -48,10 +49,16 @@ function Neck({ shift = 0, w = 600, h = 120 }: { shift?: number; w?: number; h?:
   );
 }
 
-function Stars({ n }: { n: number }) {
+const STAR_LABELS_LIST = STARS.map((s) => STAR_LABELS[s]);
+
+/** The app's How hard was it? row, drawn for the video: five labelled steps, step `n` picked (0: none). */
+const SCALE_TONES = ["border-rose-400 bg-rose-500/25 text-rose-50", "border-amber-400 bg-amber-500/25 text-amber-50", "border-sky-400 bg-sky-500/25 text-sky-50", "border-teal-400 bg-teal-500/25 text-teal-50", "border-emerald-400 bg-emerald-500/25 text-emerald-50"];
+function HardScale({ n, small = false }: { n: number; small?: boolean }) {
   return (
-    <span className="flex gap-1">
-      {[1, 2, 3, 4, 5].map((i) => <Icon key={i} name="star" size={26} fill={i <= n} className={i <= n ? "text-amber-300" : "text-slate-600"} />)}
+    <span className="flex gap-1.5">
+      {STAR_LABELS_LIST.map((t, i) => (
+        <span key={t} className={`rounded-lg border ${small ? "px-2 py-0.5 text-xs" : "px-3 py-1.5 text-base"} transition-colors duration-500 ${i + 1 === n ? SCALE_TONES[i] : "border-slate-700 bg-slate-900 text-slate-400"}`}>{t}</span>
+      ))}
     </span>
   );
 }
@@ -196,13 +203,12 @@ export function SoloRate(p: SceneProps) {
   const stars = past(p, "high") ? 5 : past(p, "low") ? 1 : 0;
   return (
     <div className="flex h-full flex-col justify-center px-14 py-10">
-      <Label icon="star" tone="text-amber-300">After each exercise</Label>
+      <Label icon="sliders-horizontal" tone="text-amber-300">After each exercise</Label>
       <div className="mt-6 rounded-2xl border-l-4 border-amber-400 bg-slate-900 p-6">
         <p className="text-3xl text-slate-50">A minor pentatonic, position 1</p>
-        <div className={fade(past(p, "rate"), "mt-5 flex items-center gap-4")}>
-          <span className="text-lg text-slate-400">How did it go?</span>
-          <Stars n={stars} />
-          <span className="text-lg text-amber-200">{stars === 1 ? "Can't do it yet" : stars === 5 ? "Easy now" : ""}</span>
+        <div className={fade(past(p, "rate"), "mt-5 flex flex-col gap-3")}>
+          <span className="text-lg text-slate-300">{RATING_QUESTION}</span>
+          <HardScale n={stars} />
         </div>
       </div>
       <div className="mt-6 grid grid-cols-2 gap-4">
@@ -267,7 +273,7 @@ export function SoloEnd(p: SceneProps) {
     <Recap p={p} items={[
       { cue: "plan", icon: "list", text: "Today's plan" },
       { cue: "tools", icon: "play", text: "Exercises that play along" },
-      { cue: "next", icon: "star", text: "The next step from your ratings" },
+      { cue: "next", icon: "sliders-horizontal", text: "The next step from your ratings" },
     ]} />
   );
 }
@@ -360,8 +366,8 @@ export function TeachNext(p: SceneProps) {
     <div className="flex h-full flex-col justify-center px-14 py-8">
       <Label icon="sliders-horizontal" tone="text-sky-300">Next plan</Label>
       <div className={fade(past(p, "rate"), "mt-4 flex items-center gap-4 rounded-2xl border border-slate-800 bg-slate-900 px-6 py-4")}>
-        <span className="text-xl text-slate-100">How it went for Ben</span>
-        <Stars n={4} />
+        <span className="text-xl text-slate-100">How hard it was for Ben</span>
+        <HardScale n={4} small />
         <span className="ml-auto text-lg text-slate-400">Em to Am, clean and in time</span>
       </div>
       <div className={`mt-4 rounded-2xl border p-6 ${lit(moved)}`}>
@@ -470,7 +476,7 @@ export function TeachPath(p: SceneProps) {
   );
 }
 
-/** Ben's last ratings, newest first, 1 to 5 stars. */
+/** Ben's last ratings, newest first, 1 (Too hard) to 5 (Too easy). */
 const RATED: { title: string; stars: number }[] = [
   { title: "Position 1, major", stars: 3 },
   { title: "E and A, frets 0 to 12", stars: 2 },
@@ -498,7 +504,7 @@ export function TeachProgress(p: SceneProps) {
           {RATED.map((r) => (
             <div key={r.title} className="mt-2 flex items-center gap-3">
               <span className="flex-1 text-base text-slate-100">{r.title}</span>
-              <span className="flex gap-0.5">{[1, 2, 3, 4, 5].map((i) => <Icon key={i} name="star" size={15} fill={i <= r.stars} className={i <= r.stars ? "text-amber-300" : "text-slate-600"} />)}</span>
+              <span className={`rounded-md border px-2 py-0.5 text-sm ${SCALE_TONES[r.stars - 1]}`}>{STAR_LABELS_LIST[r.stars - 1]}</span>
             </div>
           ))}
         </div>

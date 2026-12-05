@@ -11,7 +11,7 @@ import { VOICES } from "@/features/theory/singing";
 import { noteName } from "@/features/theory/voiceRange";
 import { AREAS } from "./concepts";
 import { doneKey } from "./schedule";
-import { starText } from "@/features/progress/stars";
+import { ratingText } from "@/features/progress/stars";
 import type { CourseRating } from "@/features/course/ratings";
 import { PLAN_DAYS, type PlanAnswers, type PlanExercise, type StoredPlan } from "./types";
 
@@ -83,7 +83,7 @@ export function weekReport(plan: StoredPlan): string {
 function markOf(plan: StoredPlan, day: number, exercise: number): string {
   const k = doneKey(day, exercise);
   const r = plan.rated?.[k];
-  return r ? `[${starText(r.stars)}]` : plan.done[k] ? "[done]" : "[skipped]";
+  return r ? `[${ratingText(r.stars)}]` : plan.done[k] ? "[done]" : "[skipped]";
 }
 
 /**
@@ -104,7 +104,7 @@ export function weekByTopic(plan: StoredPlan): string {
 }
 
 /** How to read the ratings of a finished week. */
-const BUILD_ON = "Build on this: ratings are how the exercise went, and the tools, keys, bpm and voice after the semicolon are what they practiced with: the baseline to step from. 1-2 stars: make it easier (slower bpm, a lower level, fewer notes, or split it into parts). 3: keep the level and change one thing (the key, the position, the tempo). 4-5: move on: first the next stage of the same level (faster, another key, a help taken away), and when that was already there, the next level, which is a new kind of difficulty (\"Levels\" below says what). Repeat what was skipped in a new form, and keep the thread of their goals.";
+const BUILD_ON = "Build on this: ratings are how the exercise went, and the tools, keys, bpm and voice after the semicolon are what they practiced with: the baseline to step from. 1-2 (too hard, hard): make it easier (slower bpm, a lower level, fewer notes, or split it into parts). 3 (just right): keep the level and change one thing (the key, the position, the tempo). 4-5 (easy, too easy): move on: first the next stage of the same level (faster, another key, a help taken away), and when that was already there, the next level, which is a new kind of difficulty (\"Levels\" below says what). Repeat what was skipped in a new form, and keep the thread of their goals.";
 
 export type { PromptPart, PromptPartGroup, PromptPartKind } from "./promptPart";
 
@@ -145,7 +145,7 @@ export function promptPartsWith(answers: PlanAnswers | null, entries: CatalogueE
     ...(history ? [part("plan", "history", "Earlier weeks", "history", [`## Earlier weeks (newest first${summary ? "; practiced after those notes were written" : ""})`, history, ""])] : []),
     ...(course.length ? [part("plan", "course", "Course ratings", "course", [
       "## Course sections they rated",
-      ...course.map((r) => `- ${r.title}: ${starText(r.stars)}${r.note ? ` — "${r.note}"` : ""}`),
+      ...course.map((r) => `- ${r.title}: ${ratingText(r.stars)}${r.note ? ` — "${r.note}"` : ""}`),
       "",
       "These show what they can do from the lessons: pitch exercises on those topics to match, easier where they rated 1-2, further where they rated 4-5.",
       "",

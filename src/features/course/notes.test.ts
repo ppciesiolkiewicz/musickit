@@ -31,8 +31,8 @@ describe("notes store parsing", () => {
 
 describe("marks", () => {
   it("one star sign per star, then a note sign", () => {
-    assert.equal(marksText({ stars: 2, note: "x" }), "★★ 📝");
-    assert.equal(marksText({ stars: 5, note: "" }), "★★★★★");
+    assert.equal(marksText({ stars: 2, note: "x" }), "Hard 📝");
+    assert.equal(marksText({ stars: 5, note: "" }), "Too easy");
     assert.equal(marksText({ note: "x" }), "📝");
     assert.equal(marksText({ note: "" }), "");
   });

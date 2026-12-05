@@ -1,4 +1,4 @@
-import { isStars, type Stars } from "@/features/progress/stars";
+import { STAR_LABELS, isStars, type Stars } from "@/features/progress/stars";
 
 /**
  * What a student notes about a section: how well they can do it (1–5 stars, the same scale as plan exercises) and a
@@ -49,7 +49,7 @@ export function hasNotes(n: SectionNotes): boolean {
   return !!(n.stars || n.note.trim());
 }
 
-/** The short signs shown next to a section in lists: one ★ per star, then 📝 for a note. */
+/** The short signs shown next to a section in lists: its rating's label (Hard), then 📝 for a note. */
 export function marksText(n: SectionNotes): string {
-  return [n.stars ? "★".repeat(n.stars) : "", n.note.trim() ? "📝" : ""].filter(Boolean).join(" ");
+  return [n.stars ? STAR_LABELS[n.stars] : "", n.note.trim() ? "📝" : ""].filter(Boolean).join(" ");
 }

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { STARS, STAR_LABELS, cleanRating, isStars, starText } from "./stars";
+import { STARS, STAR_LABELS, cleanRating, isStars, ratingText } from "./stars";
 
 test("isStars accepts only the integers 1 to 5", () => {
   for (const s of [1, 2, 3, 4, 5]) assert.ok(isStars(s));
@@ -8,13 +8,13 @@ test("isStars accepts only the integers 1 to 5", () => {
   assert.deepEqual([...STARS], [1, 2, 3, 4, 5]);
 });
 
-test("labels read from can't do it yet to easy now", () => {
-  assert.equal(STAR_LABELS[1], "Can't do it yet");
-  assert.equal(STAR_LABELS[2], "Struggling");
-  assert.equal(STAR_LABELS[3], "Same again next time");
-  assert.equal(STAR_LABELS[4], "Solid");
-  assert.equal(STAR_LABELS[5], "Easy now");
-  assert.equal(starText(2), "2★ Struggling");
+test("labels read from too hard to too easy", () => {
+  assert.equal(STAR_LABELS[1], "Too hard");
+  assert.equal(STAR_LABELS[2], "Hard");
+  assert.equal(STAR_LABELS[3], "Just right");
+  assert.equal(STAR_LABELS[4], "Easy");
+  assert.equal(STAR_LABELS[5], "Too easy");
+  assert.equal(ratingText(2), "2/5 Hard");
 });
 
 test("cleanRating keeps a valid rating and drops broken ones", () => {

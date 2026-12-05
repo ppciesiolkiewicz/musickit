@@ -168,7 +168,7 @@ export default function PlanApp() {
             {[
               "Answer a few questions about where you are and where you want to go",
               "attunr puts today's plan together from library exercises that fit your answers",
-              "Each day you open this page, attunr makes a new plan, shaped by the stars you give each exercise",
+              "Each day you open this page, attunr makes a new plan, shaped by how hard you rate each exercise",
             ].map((t, i) => (
               <li key={i} className="flex gap-2">
                 <span className="grid size-6 shrink-0 place-items-center rounded-full bg-sky-500/20 text-xs text-sky-200">{i + 1}</span>

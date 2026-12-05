@@ -63,7 +63,7 @@ export default function ProgressTracker({ outcome, answers }: { outcome: Outcome
   const areas = shownAreas(outcome, answers);
   return (
     <div className="flex flex-col gap-6">
-      <p className="text-sm text-slate-400">The level you&apos;re at in each topic, from your answers and your ratings. A concept is solid when its latest exercise got 4 or 5 stars.</p>
+      <p className="text-sm text-slate-400">The level you&apos;re at in each topic, from your answers and your ratings. A concept is solid when you rated its latest exercise Easy or Too easy.</p>
       {areas.length === 0 && <p className="text-sm text-slate-400">No areas yet. Rate an exercise in your plan and its area shows here.</p>}
       {areas.map((a) => (
         <section key={a.area} className="flex flex-col gap-3">

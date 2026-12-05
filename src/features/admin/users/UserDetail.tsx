@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ROLE_LABEL } from "@/features/account/model";
 import type { UserRow } from "@/features/account/server/repo";
-import { starText } from "@/features/progress/stars";
+import { ratingText } from "@/features/progress/stars";
 import Answers from "./Answers";
 import { allComments, type PlanLine, type UserPlans } from "./userPlans";
 
@@ -42,7 +42,7 @@ function Plan({ p }: { p: PlanLine }) {
       <p className="mt-0.5 text-xs text-slate-400">{facts.join(" · ")}</p>
       {p.review && (
         <p className="mt-2 text-xs text-slate-300">
-          <span className="text-slate-400">Plan review, {day(p.review.at)}:</span> {starText(p.review.stars)}
+          <span className="text-slate-400">Plan review, {day(p.review.at)}:</span> {ratingText(p.review.stars)}
         </p>
       )}
       {p.comments.length > 0 && (
@@ -61,7 +61,7 @@ function Plan({ p }: { p: PlanLine }) {
           <ul className="mt-1 space-y-0.5 text-xs text-slate-300">
             {p.rated.map((r, i) => (
               <li key={i}>
-                <span className="text-slate-400">Day {r.day + 1}, {day(r.at)}:</span> {r.title} · {starText(r.stars)}
+                <span className="text-slate-400">Day {r.day + 1}, {day(r.at)}:</span> {r.title} · {ratingText(r.stars)}
               </li>
             ))}
           </ul>

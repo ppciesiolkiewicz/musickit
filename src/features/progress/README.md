@@ -2,7 +2,7 @@
 
 How the student says something went, and the record of it.
 
-- `stars.ts`: the shared 1 to 5 scale ("Can't do it yet" … "Easy now") used on plan exercises and course sections.
+- `stars.ts`: the shared 1 to 5 scale ("Too hard" … "Too easy", asked as "How hard was it?") used on plan exercises and course sections. Code calls it stars; the screen shows only the labels (`ScaleRating` in `@/components/ui`), never stars, so it doesn't read as a review of the exercise.
 - `log.ts`: the **progress log**: one `ProgressEntry` per rated plan exercise (plan id, exercise id, day, a copy of the
   exercise's title, focus, area, level, topic and concepts, `blockId` (the block rated, when the plan had one; a row stays one per slot), `choiceId` (the choice of a curated block that was rated, `<blockId>/<name>`; kept like `blockId`: a later write without it keeps the stored one), `given` (the version it was played in, when the plan gave it one: keys, tempo, how many moves from a first play; kept for the plan's next roll, `EntryGiven`), the stars, when). `cleanEntries` makes a stored log safe,
   `upsert` and `without` change it; an exercise has at most one row, so a new rating replaces the old one and clearing

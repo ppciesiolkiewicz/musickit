@@ -5,13 +5,13 @@ import { withKeys } from "../model/keys";
 import { applyGiven, type At } from "../model/moves";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Icon from "@/components/Icon";
-import { HUE_TONES, Popover, StarRating, hueAt, type Hue } from "@/components/ui";
+import { HUE_TONES, Popover, ScaleRating, hueAt, type Hue } from "@/components/ui";
 import { BlockBody, BlockTitle } from "./reader/BlockArticle";
 import { ExerciseSettings } from "@/components/practice/exerciseSettings";
 import { catalogue, linkLabel, type CatalogueEntry } from "../model/catalogue";
 import { hashtagLine } from "../model/hashtags";
 import type { Block, PlanExercise } from "../model/types";
-import { STARS, STAR_LABELS, isStars, type Stars } from "@/features/progress/stars";
+import { RATING_QUESTION, STARS, STAR_LABELS, isStars, type Stars } from "@/features/progress/stars";
 import type { Picks } from "../model/choice";
 import CellVideo from "@/features/contentVideos/ui/CellVideo";
 import { drawToolOverlay } from "./ToolOverlay";
@@ -127,21 +127,30 @@ export default function ExerciseCard({ exercise: e, index, done = false, now = f
       <Tier min="standard" what="Explore more"><LinkSlot title="Explore more" hrefs={e.exploreMore ?? []} /></Tier>
       {spent !== undefined && <span className="self-end"><SpentBar seconds={spent} minutes={e.minutes} ticking={ticking} small /></span>}
       {onRate && (
-        <div data-rating className={`flex scroll-mt-24 flex-col gap-1 rounded-xl border p-3 sm:p-4 ${rating === null ? "border-amber-400/50 bg-amber-500/10" : "border-slate-700 bg-slate-800/40"}`}>
-          <p className={`text-base font-semibold ${rating === null ? "text-amber-100" : "text-slate-200"}`}>How did it go?</p>
-          <StarRating value={rating} labels={STARS.map((s) => STAR_LABELS[s])} label="How did it go?" onChange={(v) => onRate(isStars(v) ? v : null)} />
-          <p className="text-xs text-slate-400">Your stars shape the next plan: 1 or 2 makes it easier, 3 keeps it the same, 4 or 5 moves you on.</p>
+        <div data-rating className={`flex scroll-mt-24 flex-col gap-2 rounded-xl border p-3 sm:p-4 ${rating === null ? "border-amber-400/50 bg-amber-500/10" : "border-slate-700 bg-slate-800/40"}`}>
+          <p className={`text-base font-semibold ${rating === null ? "text-amber-100" : "text-slate-200"}`}>{RATING_QUESTION}</p>
+          <ScaleRating value={rating} labels={STARS.map((s) => STAR_LABELS[s])} label={RATING_QUESTION} onChange={(v) => onRate(isStars(v) ? v : null)} />
+          <p aria-live="polite" className="text-sm text-slate-300">{rating === null ? "Your answer sets your next plan." : NEXT_PLAN[rating]}</p>
         </div>
       )}
       {!onRate && ratedBy && rating !== null && (
         <div className="flex flex-col gap-1 rounded-xl border border-slate-700 bg-slate-800/40 p-3 sm:p-4">
-          <p className="text-sm font-semibold text-slate-200">How it went for {ratedBy}</p>
-          <StarRating value={rating} labels={STARS.map((s) => STAR_LABELS[s])} label={`How it went for ${ratedBy}:`} size="sm" />
+          <p className="text-sm font-semibold text-slate-200">How hard it was for {ratedBy}</p>
+          <ScaleRating value={rating} labels={STARS.map((s) => STAR_LABELS[s])} label={`How hard it was for ${ratedBy}:`} size="sm" />
         </div>
       )}
     </section>
   );
 }
+
+/** What each answer to How hard was it? does to the next plan, shown under the answer once it is picked. */
+const NEXT_PLAN: Record<Stars, string> = {
+  1: "Your next plan brings it back easier.",
+  2: "Your next plan brings it back easier.",
+  3: "Your next plan brings it back at the same level.",
+  4: "Your next plan moves you on from it.",
+  5: "Your next plan moves you on from it.",
+};
 
 /**
  * Time on an exercise of the time planned ("2 min / 5 min") over a thin bar: sky while it fills, green once the planned time

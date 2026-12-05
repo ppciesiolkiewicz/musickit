@@ -1,15 +1,18 @@
-/** The shared 1–5 scale a student rates plan exercises and course sections on: how well they can do it. */
+/**
+ * The shared 1–5 scale a student rates plan exercises and course sections on: how hard it was, from Too hard (1) to Too easy
+ * (5). Stored and named "stars" in code; the screen shows the labels, never stars, so it doesn't read as a review.
+ */
 
 export type Stars = 1 | 2 | 3 | 4 | 5;
 
 export const STARS: readonly Stars[] = [1, 2, 3, 4, 5];
 
 export const STAR_LABELS: Record<Stars, string> = {
-  1: "Can't do it yet",
-  2: "Struggling",
-  3: "Same again next time",
-  4: "Solid",
-  5: "Easy now",
+  1: "Too hard",
+  2: "Hard",
+  3: "Just right",
+  4: "Easy",
+  5: "Too easy",
 };
 
 export function isStars(v: unknown): v is Stars {
@@ -29,5 +32,8 @@ export function cleanRating(v: unknown): StarRating | null {
   return isStars(r.stars) && typeof r.at === "string" && r.at ? { stars: r.stars, at: r.at } : null;
 }
 
-/** "3★ Getting there" */
-export const starText = (s: Stars): string => `${s}★ ${STAR_LABELS[s]}`;
+/** The question the scale answers, the same wherever it is asked. */
+export const RATING_QUESTION = "How hard was it?";
+
+/** "3/5 Just right", for lists and the AI prompt */
+export const ratingText = (s: Stars): string => `${s}/5 ${STAR_LABELS[s]}`;

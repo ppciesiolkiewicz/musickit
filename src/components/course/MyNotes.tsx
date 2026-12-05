@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { StarRating } from "@/components/ui";
+import { ScaleRating } from "@/components/ui";
 import { noteKey } from "@/features/course/notes";
-import { STARS, STAR_LABELS, isStars } from "@/features/progress/stars";
+import { RATING_QUESTION, STARS, STAR_LABELS, isStars } from "@/features/progress/stars";
 import { saveSectionNotes, useSectionNotes } from "./useCourseNotes";
 
 const Q = ({ children }: { children: ReactNode }) => <p className="mb-1.5 mt-4 text-[11px] uppercase tracking-[0.15em] text-slate-500 first:mt-0">{children}</p>;
@@ -37,11 +37,11 @@ export default function MyNotes({ stage, section }: { stage: string; section: st
       <h2 id="my-notes-h" className="mb-1 font-semibold text-slate-100">My notes</h2>
       <p className="mb-4 text-xs text-slate-500">Saved in this browser only.</p>
 
-      <Q>How well can I do it?</Q>
-      <StarRating
+      <Q>{RATING_QUESTION}</Q>
+      <ScaleRating
         value={n.stars ?? null}
         labels={STARS.map((s) => STAR_LABELS[s])}
-        label="How well can I do it?"
+        label={RATING_QUESTION}
         onChange={(v) => set(isStars(v) ? { stars: v, at: new Date().toISOString() } : { stars: undefined, at: undefined })}
       />
 

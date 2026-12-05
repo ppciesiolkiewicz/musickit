@@ -8,7 +8,7 @@ import { PLAN_KEY, PLAN_TIMES_KEY, localPlanStore, readLocalTimes } from "@/feat
 import type { DayTime } from "@/features/plan/model/planTime";
 import { PROGRESS_KEY, localProgressStore } from "@/features/progress/localProgressStore";
 import type { ProgressEntry } from "@/features/progress/log";
-import { starText } from "@/features/progress/stars";
+import { ratingText } from "@/features/progress/stars";
 import { clockLabel, logRows, planRows, sizeLabel, spentRows, storageRows, type StorageRow } from "../model/dataView";
 
 const BTN = "inline-flex min-h-8 cursor-pointer items-center rounded-lg border border-slate-700 px-3 py-1 text-xs font-medium text-slate-300 hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400";
@@ -243,7 +243,7 @@ export default function DataPage() {
                     <td className={TD}>{titles.get(e.planId) ?? <span className="font-mono text-xs text-slate-500">{e.planId}</span>} <span className="text-slate-500">· day {e.day + 1}</span></td>
                     <td className={TD}>{e.title}</td>
                     <td className={TD}>{e.topic ? topicById(e.topic)?.label ?? e.topic : <span className="text-slate-500">none</span>}{e.concepts && <span className="block text-xs text-slate-500">{e.concepts.join(", ")}</span>}</td>
-                    <td className={`${TD} whitespace-nowrap`}>{starText(e.stars)}</td>
+                    <td className={`${TD} whitespace-nowrap`}>{ratingText(e.stars)}</td>
                   </tr>
                 ))}
               </tbody>

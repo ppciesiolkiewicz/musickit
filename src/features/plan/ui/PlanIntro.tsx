@@ -3,7 +3,7 @@
 import { useAccount } from "@/features/account/useAccount";
 
 /** The `/plan` intro for a player: attunr makes a new plan each day. */
-export const PLAYER_INTRO = "A daily plan for your practice, put together from attunr's library of exercises. Each day you open this page, attunr makes a new plan, and the stars you give each exercise shape the next one.";
+export const PLAYER_INTRO = "A daily plan for your practice, put together from attunr's library of exercises. Each day you open this page, attunr makes a new plan, and how hard you rate each exercise shapes the next one.";
 
 /** The `/plan` intro for a teacher's student (`Account.taught`): their plans are their teacher's, never a daily one. */
 export const TAUGHT_INTRO = "The practice plans your teacher makes for you, from attunr's library of exercises. Rate each exercise with the stars: they shape your next plan.";

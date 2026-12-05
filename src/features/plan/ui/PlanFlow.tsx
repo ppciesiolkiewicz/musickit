@@ -88,7 +88,7 @@ export default function PlanFlow({ answers, current, onAnswers, onClose }: {
           <div className="flex flex-col gap-3 text-sm leading-relaxed text-slate-300">
             {skipped}
             <p>When you press {FINISH}, attunr saves your answers and puts today&apos;s plan together.</p>
-            <p>Each day you open the Practice plan page, attunr makes a new plan. The stars you give each exercise shape the next one.</p>
+            <p>Each day you open the Practice plan page, attunr makes a new plan. How hard you rate each exercise shapes the next one.</p>
             {undo}
           </div>
         ),

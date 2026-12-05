@@ -39,6 +39,6 @@ export const PLAN_TOUR: TourStep[] = [
   {
     target: "plan-exercise",
     title: "An exercise",
-    text: "Read the steps, then use the tools in it. Each tool has its own small tour button, top right. When you finish, rate how it went with the stars.",
+    text: "Read the steps, then use the tools in it. Each tool has its own small tour button, top right. When you finish, answer How hard was it? at the bottom.",
   },
 ];
