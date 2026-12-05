@@ -159,6 +159,14 @@ const KEY_EXAMPLES: Record<KeyRung, string[]> = {
   3: [...EASY_KEYS, ...[10, 3, 8, 11].map((k) => keyName(k))],
   4: ["All 12"],
 };
+/** The words before the example keys: how many of them the answer means, so "One key" over six keys reads as one of them. */
+const KEY_EXAMPLE_LEADS: Record<KeyRung, string | null> = {
+  0: "One of:",
+  1: "Two or three of:",
+  2: "Like:",
+  3: "All but a few, like:",
+  4: null,
+};
 
 /** "A", "A and G", "A, G and C". */
 const listed = (keys: number[]): string => {
@@ -184,7 +192,8 @@ function keysStep(a: PlanAnswers, set: SetAnswer, { forStudent = false }: Questi
       <span className="text-sm font-medium">{name}</span>
       <span className="text-xs opacity-80">{line}</span>
       {r !== undefined && (
-        <span className="flex flex-wrap gap-1">
+        <span className="flex flex-wrap items-center gap-1">
+          {KEY_EXAMPLE_LEADS[r] && <span className="text-xs opacity-80">{KEY_EXAMPLE_LEADS[r]}</span>}
           {KEY_EXAMPLES[r].map((k) => <span key={k} className={tag}>{k}</span>)}
         </span>
       )}
