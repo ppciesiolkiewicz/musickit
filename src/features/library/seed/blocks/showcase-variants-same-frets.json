@@ -2,11 +2,11 @@
   "id": "showcase-variants-same-frets",
   "model": "claude-fable-5-2",
   "versions": {
-    "prompt": null,
-    "agents": 1,
-    "teaching": 2
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "Shows a choice as variants: each chip sets a key and a position together, so two scales that sit in the same part of the neck can be compared on one neck. The why says what links them (four shared notes), and the text says what to look for between the two (one note moves, the ringed roots change places) instead of asking the learner to find it.",
+  "note": "Shows a choice as variants: each chip sets a key and a position together, so two scales that sit in the same part of the neck can be compared on one neck. The why says what links them (four shared notes), and the text says what to look for between the two (one note moves, the ringed roots change places) instead of asking the learner to find it. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "showcase": "variants",
   "exercise": {
     "title": "One place on the neck, two keys",
@@ -32,7 +32,20 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the drone. Play the position on the neck up and back down, and end on a ringed {{1}}.\nThen try the other variant. Use the Variant selector below to change it, then press Play to start the drone again, now on the new root.\nWhen you change the variant, your hand stays in the same part of the neck: one note sits a fret lower, and the ringed notes are in new places. Go back and forth between the two until you can end a phrase on a ringed {{1}} in either."
+            "text": "You play a minor pentatonic position over a drone on its root, in two keys that share one part of the neck."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the drone.",
+              "Play the position on the neck diagram up and back down, and end on a ringed {{1}} note.",
+              "Try the other variant. Use the Variant selector below to change it, then press the Play button to start the drone again, now on the new root.",
+              "Go back and forth between the two variants, and end a phrase on a ringed {{1}} note in each."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "When you change the variant, your hand stays in the same part of the neck. One note sits a fret lower, and the ringed notes are in new places."
           },
           {
             "type": "tool",

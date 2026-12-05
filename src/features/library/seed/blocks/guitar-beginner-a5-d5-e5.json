@@ -2,11 +2,11 @@
   "id": "guitar-beginner-a5-d5-e5",
   "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 18,
-    "agents": 2,
-    "teaching": 10
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "Power chords for a beginner in three sections: what the shape is and how to keep the other strings quiet, the three chords in time, then each chord split into its two notes, with every beat of the bar said. The backing under the play-along is named the backing track.",
+  "note": "Power chords for a beginner in three sections: what the shape is and how to keep the other strings quiet, the three chords in time, then each chord split into its two notes, with every beat of the bar said. The backing under the play-along is named the backing track. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "A5, D5 and E5: power chords",
     "area": "guitar",
@@ -29,7 +29,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press a chord box below to hear the chord. A power chord has two notes, a root and its 5th, with the root often played again on top. The three boxes show the same shape of the fingers, moved to other strings or another fret.\nStrum only the strings with dots, and rest the side of your picking hand on the other strings to keep them quiet.\nPractice until each chord sounds clean, with no other string ringing."
+            "text": "You play three power chords: {{chord:A5}}, {{chord:D5}} and {{chord:E5}}. A power chord has two notes, a root and its 5th, with the root often played again on top."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press a chord box below to hear its chord. The three boxes show the same shape of the fingers, moved to other strings or another fret.",
+              "Strum only the strings with dots, and rest the side of your picking hand on the other strings to keep them quiet.",
+              "Play each chord so that it sounds clean, with no other string ringing."
+            ]
           },
           {
             "type": "tool",
@@ -51,7 +59,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the metronome at {{=bpm}}. After a bar of count-in, the lit box shows the chord to play. Strum down on every beat, one bar for each chord.\nPractice until the shape moves to the next chord without your hand opening up."
+            "text": "Now you strum {{chord:A5}}, {{chord:D5}} and {{chord:E5}} in time with the metronome, one bar for each chord."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the metronome at {{=bpm}}.",
+              "After a bar of count-in, play the chord in the lit box, and strum down on every beat.",
+              "Move the shape to the next chord without your hand opening up."
+            ]
           },
           {
             "type": "tool",
@@ -76,7 +92,14 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track, and follow the tab. Each bar is one chord: the whole chord on beat 1, its root alone on beat 2, its 5th alone on beat 3, and the whole chord again on beat 4.\nKeep the shape held down for the whole bar, so the single notes are already under your fingers."
+            "text": "Now you play each chord and then its two notes alone, one chord to a bar. The whole chord comes on beat 1, its root alone on beat 2, its 5th alone on beat 3, and the whole chord again on beat 4."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track, and follow the tab.",
+              "Keep the shape held down for the whole bar, so the single notes are already under your fingers."
+            ]
           },
           {
             "type": "tool",

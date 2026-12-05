@@ -2,11 +2,11 @@
   "id": "theory-beginner-clap-along-eighths",
   "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 10,
-    "agents": 2,
-    "teaching": 8
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "Track beat (theory-basics), step 3, on the clap-along tool at level beginner (eighths): counted and tapped, held over a longer round, then clapped into the mic with the click only counting in. The count is written as the tool writes it (\"1 & 2 &\"). It states its moves (tempo 60 to 100) and mentions no selector.",
+  "note": "Track beat (theory-basics), step 3, on the clap-along tool at level beginner (eighths): counted and tapped, held over a longer round, then clapped into the mic with the click only counting in. The count is written as the tool writes it (\"1 & 2 &\"). It states its moves (tempo 60 to 100) and mentions no selector. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Eighths on the lane: 1 & 2 &",
     "area": "theory",
@@ -29,7 +29,20 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start below to begin a round of eighths at {{=bpm}}. Count \"1 & 2 & 3 & 4 &\" aloud, saying \"and\" for each &, and tap on every word with Space or on the lane.\nThe numbers land on the click and each \"and\" falls halfway to the next one. Practice until the taps on \"and\" turn green as easily as the taps on the numbers."
+            "text": "You tap a round of eighths and count them aloud."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start button below to begin a round of eighths at {{=bpm}}.",
+              "Count \"1 & 2 & 3 & 4 &\" aloud, saying \"and\" for each &.",
+              "Tap on every word, with Space or on the lane.",
+              "Land the taps on \"and\" as cleanly as the taps on the numbers."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "The numbers land on the click and each \"and\" falls halfway to the next one."
           },
           {
             "type": "tool",
@@ -48,7 +61,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start below to begin a longer round of eighths, and keep counting aloud to the end.\nWhen the round ends, read the line under the numbers: it says whether your taps came early or late on average. Early means the \"and\" taps are leaning towards the next click, so give each \"and\" its full half of the beat."
+            "text": "Now you tap a longer round of eighths."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start button below to begin the round.",
+              "Keep counting aloud to the end.",
+              "When the round ends, read the line under the numbers. It says whether your taps came early or late on average."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "Early means the \"and\" taps are leaning towards the next click, so give each \"and\" its full half of the beat."
           },
           {
             "type": "tool",
@@ -68,7 +93,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now clap the eighths. Press Start below to open the mic: the metronome counts one bar in and then stops, so the mic hears only your claps. Clap as each note reaches the line, and keep the count going in your head.\nIf the claps drift, count aloud again and let every number pull you back onto the beat."
+            "text": "Now you clap the eighths, and the mic listens."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start button below to open the mic. The metronome counts one bar in and then stops, so the mic hears only your claps.",
+              "Clap as each note reaches the line.",
+              "Keep the count going in your head."
+            ]
           },
           {
             "type": "tool",

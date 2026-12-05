@@ -1,12 +1,12 @@
 {
   "id": "guitar-advanced-join-the-dorian-positions",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Joining three Dorian positions with one word for the way across, \"the crossing\": position 1 to 2 and position 2 to 3 on position-necks with cross, then phrases across all three over a drone. The old Key choice is now moves (any key), named only as {{=key}}, so the last block is a new task in place of the same crossing in other keys; each position is named with its scale the first time, and the {{?key}} line says what stays the same.",
+  "note": "Joining three Dorian positions with one word for the way across, \"the crossing\": position 1 to 2 and position 2 to 3 on position-necks with cross, then phrases across all three over a drone. The old Key choice is now moves (any key), named only as {{=key}}, so the last block is a new task in place of the same crossing in other keys; each position is named with its scale the first time, and the {{?key}} line says what stays the same. Rewritten to teaching 29: each section opens with what you play, and a string is a token. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Join the Dorian positions",
     "area": "guitar",
@@ -30,7 +30,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "The neck diagram below shows only the crossing from position 1 to position 2 of the {{=key}} Dorian scale, with position 1 on the low strings and position 2 on the high strings. Start on the ringed {{1}} note on the low E string and climb position 1. On the G string, move up into position 2 as the dots show, and finish the climb there.\nCome back down the same way, crossing back on the G string.\nPractice until your hand moves at the crossing without you stopping to look."
+            "text": "You play the crossing from position 1 to position 2 of the {{=key}} Dorian scale. The neck diagram below shows only the crossing, with position 1 on the low strings and position 2 on the high strings."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Start on the ringed {{1}} note on the {{string:E}} and climb position 1.",
+              "On the {{string:G}}, move up into position 2 as the dots show, and finish the climb there.",
+              "Come back down the same way, crossing back on the {{string:G}}."
+            ]
           },
           {
             "type": "tool",
@@ -56,7 +64,14 @@
         "cells": [
           {
             "type": "text",
-            "text": "The neck diagram below shows the crossing one position higher, from position 2 to position 3 of {{=key}} Dorian. Climb position 2, cross on the G string, and finish in position 3.\nThen play both crossings in a row, from the low {{1}} in position 1 up to the top of position 3, and back down."
+            "text": "Now you play the crossing one position higher, from position 2 to position 3 of {{=key}} Dorian, which the neck diagram below shows."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Climb position 2, and cross into position 3 on the {{string:G}}.",
+              "Play both crossings in a row, from the low {{1}} note in position 1 up to the top of position 3 and back down."
+            ]
           },
           {
             "type": "tool",
@@ -82,7 +97,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the drone on {{=key}}. Under it are positions 1, 2 and 3 of {{=key}} Dorian. Make up short phrases that use a crossing to move into the next position, and end each one on a ringed {{1}}.\n{{?key}}In another key the positions sit on other frets, and each crossing is still on the G string."
+            "text": "Now you make up your own phrases across the three positions, over a drone. The neck diagram below shows positions 1, 2 and 3 of {{=key}} Dorian."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the drone on {{1}}.",
+              "Use a crossing to move a phrase into the next position.",
+              "End each phrase on a ringed {{1}} note."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key the positions sit on other frets, and each crossing is still on the {{string:G}}."
           },
           {
             "type": "tool",

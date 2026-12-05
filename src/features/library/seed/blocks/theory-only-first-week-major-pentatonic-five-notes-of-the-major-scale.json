@@ -1,12 +1,12 @@
 {
   "id": "theory-only-first-week-major-pentatonic-five-notes-of-the-major-scale",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "The major pentatonic as the major scale less two notes (scales:2): C major on a staff with the 4th and 7th faded and the two half steps they make tapped from the text, then tunes made up over a drone on G major pentatonic, the second key, with a line on what stays the same. The keys are fixed (C, then G a 5th up), so there are no moves.",
+  "note": "The major pentatonic as the major scale less two notes (scales:2): C major on a staff with the 4th and 7th faded and the two half steps they make tapped from the text, then tunes made up over a drone on G major pentatonic, the second key, with a line on what stays the same. The keys are fixed (C, then G a 5th up), so there are no moves. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Major pentatonic: five notes of the major scale",
     "area": "theory",
@@ -30,7 +30,14 @@
         "cells": [
           {
             "type": "text",
-            "text": "The staff below shows the C major scale with two notes faded, the 4th and the 7th. Tap up the five notes that are left, from {{1}} to the next {{1}}: that is the C major pentatonic scale.\nThen tap {{3}} and {{4}}, and {{7}} and {{1}}, to hear the two half steps the pentatonic scale does without.\nPractice until you can say which notes are faded before you look."
+            "text": "You find the C major pentatonic scale inside C major, on the staff below, where the 4th and the 7th are faded."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Tap up the five notes that are left, from {{1}} to the next {{1}}. That is the C major pentatonic scale.",
+              "Tap {{3}} and {{4}}, then {{7}} and {{1}}, to hear the two half steps the pentatonic scale does without."
+            ]
           },
           {
             "type": "tool",
@@ -61,7 +68,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the drone on G. The staff under it holds the G major pentatonic scale: the same five notes of the scale, from a new home note. Make up short tunes by tapping, with leaps as well as steps, and end each one on a ringed {{1}}.\nIn G the notes are new, and the two gaps are still where the 4th and the 7th would be."
+            "text": "Now you make up tunes over a drone on G. The staff below holds the G major pentatonic scale, which is the same five notes of the scale from a new home note."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the drone on G.",
+              "Make up short tunes by tapping the staff, with leaps as well as steps.",
+              "End each tune on a ringed {{1}}."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "In G the notes are new, and the two gaps are still where the 4th and the 7th would be."
           },
           {
             "type": "tool",

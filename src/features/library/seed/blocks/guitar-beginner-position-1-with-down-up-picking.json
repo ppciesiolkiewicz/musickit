@@ -1,12 +1,12 @@
 {
   "id": "guitar-beginner-position-1-with-down-up-picking",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 30,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 24
+    "teaching": 30
   },
-  "note": "Down-up picking taken from open strings into the minor pentatonic scale, with no position number: the open-string tab first, then the scale on the neck diagram, then the same scale a little faster. Each section changes one thing, and each step names its control and what it starts.",
+  "note": "Down-up picking taken from open strings into the minor pentatonic scale, with no position number: the open-string tab first, then the scale on the neck diagram, then the same scale a little faster. Each section changes one thing, and each step names its control and what it starts. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "{{=key}} minor pentatonic with down-up picking",
     "area": "guitar",
@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "In this exercise you play only the open strings, picking each note with a pick, first down and then up.\nPress the Play button above the tab to start the metronome at {{=bpm}}."
+            "text": "You play only the open strings with a pick, and you pick each note first down and then up.\nPress the Play button below to start the metronome at {{=bpm}}."
           },
           {
             "type": "tool",
@@ -50,7 +50,20 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press the Play button below to start the metronome. The neck diagram below shows the notes of the {{=key}} minor pentatonic scale: each dot is a note to play.\nStart on the ringed {{1}} note on the low E string and play both dots on each string up to the high e string, then come back down the same way, one note per beat. Pick the first note down and the next one up, and keep going down, up without a break.\n{{?key}}In another key the dots sit on other frets, and the picking is still down, up."
+            "text": "Now you play the {{=key}} minor pentatonic scale with the same down, up picking, one note per beat.\nThe neck diagram below shows the notes of the scale, and each dot is a note to play."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the metronome.",
+              "Start on the ringed {{1}} note on the {{string:E}} and play both dots on each string, up to the {{string:e}}.",
+              "Come back down the same way.",
+              "Pick the first note down and the next one up, and keep the down, up picking going without a break."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key the dots sit on other frets, and the picking is still down, up."
           },
           {
             "type": "tool",
@@ -86,7 +99,14 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press the Play button below to start the metronome, a little faster now. Play the same notes with the same down, up picking.\nIf it feels rushed, play only the three lowest strings until the strokes are even again."
+            "text": "Now you play the same notes with the same down, up picking, a little faster."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the metronome.",
+              "Keep the down and up strokes even at the new tempo."
+            ]
           },
           {
             "type": "tool",

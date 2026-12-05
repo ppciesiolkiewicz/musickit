@@ -1,12 +1,12 @@
 {
   "id": "voice-guitar-advanced-first-week-the-turnaround-in-g-two-ways",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "A four-chord turnaround with 7th and 9th chords: the chords counted on a key-chords tool, fretted, strummed in sixteenths, then comped over drums and bass with full shapes and then shells. The old copy in C with its Key selector is now moves (any key, 90 to 110 bpm); the backing track gives the chords as numerals so it follows the key, and the text names chords by ordinal, never by letter.",
+  "note": "A four-chord turnaround with 7th and 9th chords: the chords counted on a key-chords tool, fretted, strummed in sixteenths, then comped over drums and bass with full shapes and then shells. The old copy in C with its Key selector is now moves (any key, 90 to 110 bpm); the backing track gives the chords as numerals so it follows the key, and the text names chords by ordinal, never by letter. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "The {{=key}} turnaround, two ways",
     "area": "guitar",
@@ -31,7 +31,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Below are the chords of the {{=key}} major scale, each with its number. The turnaround takes four of them: the 1st chord as a major 7th, the 6th as a minor 7th, then the 2nd and the 5th, each with a 9th on top. The 5th chord leads back to the 1st, so the four go round and round."
+            "text": "You play a turnaround of four chords in the key of {{=key}} major.\nThe chart below shows the chords of the key, each with its number. The turnaround takes four of them: {{chord:Imaj7}} is the 1st chord as a major 7th and {{chord:vi7}} is the 6th as a minor 7th. {{chord:ii9}} and {{chord:V9}} are the 2nd and the 5th, each with a 9th on top. The 5th chord leads back to the 1st, so the four go round and round."
           },
           {
             "type": "tool",
@@ -43,7 +43,14 @@
           },
           {
             "type": "text",
-            "text": "Press a chord box below to hear it, then fret the four shapes in order.\nPractice until no change needs a look at the neck."
+            "text": "Now you fret the four shapes: {{chord:Imaj7}}, {{chord:vi7}}, {{chord:ii9}} and {{chord:V9}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press a chord box below to hear it.",
+              "Fret the four shapes in order."
+            ]
           },
           {
             "type": "tool",
@@ -67,7 +74,14 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the metronome at {{=bpm}}. After a bar of count-in, the lit box shows the chord: strum the pattern in the boxes, one bar per chord, with your hand moving through the dots.\nIf a change comes late, keep your strumming hand going and catch the next beat 1."
+            "text": "Now you strum {{chord:Imaj7}}, {{chord:vi7}}, {{chord:ii9}} and {{chord:V9}} in sixteenths, one bar per chord."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the metronome at {{=bpm}}.",
+              "After a bar of count-in, the lit box shows the chord. Strum the pattern in the boxes, with your hand moving through the dots."
+            ]
           },
           {
             "type": "tool",
@@ -92,7 +106,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track: drums and bass, with the chord boxes lighting bar by bar. The boxes show 7th chords. Play one round with your full shapes, then a round with only a shell of each chord: its root, 3rd and 7th.\nListen for how much room opens up when you change to shells.\n{{?key}}In another key the shapes sit on other frets, and the chords still come round in the same order: major 7th, minor 7th, minor 9th, 9th."
+            "text": "Now you play the turnaround over drums and bass, first with full shapes and then with shells."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track: it plays drums and bass, and the chord boxes light bar by bar. The boxes show 7th chords.",
+              "Play one round with your full shapes.",
+              "Play the next round with only a shell of each chord: its root, 3rd and 7th. Listen for how much room opens up."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key the shapes sit on other frets, and the chords still come round in the same order: major 7th, minor 7th, minor 9th, 9th."
           },
           {
             "type": "tool",

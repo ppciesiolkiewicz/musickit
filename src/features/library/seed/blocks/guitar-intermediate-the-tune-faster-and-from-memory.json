@@ -1,12 +1,12 @@
 {
   "id": "guitar-intermediate-the-tune-faster-and-from-memory",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "A tune up the neck played faster, then from memory over a drone on its home note. The old tempo stages are now moves (80 to 100 bpm) and any key, so the text names the key and tempo as params; the last block ends with one change to make the tune your own.",
+  "note": "A tune up the neck played faster, then from memory over a drone on its home note. The old tempo stages are now moves (80 to 100 bpm) and any key, so the text names the key and tempo as params; the last block ends with one change to make the tune your own. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "The tune, faster and from memory",
     "area": "guitar",
@@ -30,7 +30,14 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the tune at {{=bpm}}, and play along from the tab.\nPractice until the quick notes in the third bar come out even."
+            "text": "You play the tune along with the tab."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the tune at {{=bpm}}, and play along from the tab.",
+              "Make the quick notes in the third bar come out even."
+            ]
           },
           {
             "type": "tool",
@@ -54,7 +61,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the drone on {{=key}}, then look away from the tab. Play the tune from memory at your own pace, and listen for the last note blending into the drone.\nThen change one thing: the rhythm of the third bar, or the octave you play it in.\n{{?key}}In another key the tune starts on another fret and keeps its shape, and it still ends on the drone's note."
+            "text": "Now you play the tune from memory, over a drone on {{=key}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the drone on {{=key}}, then look away from the tab.",
+              "Play the tune from memory at your own pace, and listen for the last note blending into the drone.",
+              "Next, change one thing: the rhythm of the third bar, or the octave you play it in."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key the tune starts on another fret and keeps its shape, and it still ends on the drone's note."
           },
           {
             "type": "tool",

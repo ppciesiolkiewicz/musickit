@@ -2,11 +2,11 @@
   "id": "guitar-beginner-mix-triads-major-minor-one-key",
   "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 18,
-    "agents": 2,
-    "teaching": 10
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "The mix step of triads on the top three strings: the six chords of G major found in one place, each major triad turned into a minor one by moving one note, then a round in G and the same round in C. Each step says which strings, what is struck on which beat and what stays the same in the second key.",
+  "note": "The mix step of triads on the top three strings: the six chords of G major found in one place, each major triad turned into a minor one by moving one note, then a round in G and the same round in C. Each step says which strings, what is struck on which beat and what stays the same in the second key. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Major and minor triads in one key",
     "area": "guitar",
@@ -30,7 +30,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press a chord in the Chords row below to ring its three notes on the neck and hear the chord. Play those three notes together on your guitar, on the G, B and high e strings: that is the chord as a triad.\nGo through all six chords until you can say major or minor as each one sounds."
+            "text": "You find the six chords of the key of G major as triads on the {{strings:G,B,e}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press a chord in the Chords row below to ring its three notes on the neck diagram and hear the chord.",
+              "Play those three notes together on your guitar, and you have the chord as a triad.",
+              "Go through all six chords, and say major or minor as each one sounds."
+            ]
           },
           {
             "type": "tool",
@@ -65,7 +73,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track, and follow the tab: G then Em, C then Am, D then Bm, one bar for each chord, the triad struck on every beat.\nIn each pair two notes stay where they are and one note moves.\nPractice until only that one note changes under your hand."
+            "text": "Now you play each major triad and then the minor triad one note away: {{chord:G}} then {{chord:Em}}, {{chord:C}} then {{chord:Am}}, and {{chord:D}} then {{chord:Bm}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track, and follow the tab.",
+              "Strike the triad on every beat, with one bar for each chord.",
+              "In each pair two notes stay where they are, so move only the one note that changes."
+            ]
           },
           {
             "type": "tool",
@@ -335,7 +351,14 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track: G, Em, C and D, one bar for each chord. Strike the triad on beat 1, then pick its three notes one at a time on beats 2, 3 and 4, from the high e string down to the G string.\nIf a change comes late, leave out the picked notes and have the next triad ready for beat 1."
+            "text": "Now the backing track plays a round in G with {{chord:G}}, {{chord:Em}}, {{chord:C}} and {{chord:D}}, one bar for each chord."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track.",
+              "Strike the triad on beat 1, then pick its three notes one at a time on beats 2, 3 and 4, from the {{string:e}} down to the {{string:G}}."
+            ]
           },
           {
             "type": "tool",
@@ -427,7 +450,18 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track: the same round in the key of C, with C, Am, F and G.\nWhen you change the key, the chords are new, but each triad is a shape you played in G, some of them moved along the neck."
+            "text": "Now you play the same round in the key of C, with {{chord:C}}, {{chord:Am}}, {{chord:F}} and {{chord:G}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track.",
+              "Strike each triad on beat 1 and pick its notes on beats 2, 3 and 4, as you did in G."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "When you change the key, the chords are new, but each triad is a shape you played in G, and some of them have moved along the neck."
           },
           {
             "type": "tool",

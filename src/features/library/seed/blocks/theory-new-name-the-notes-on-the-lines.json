@@ -2,11 +2,11 @@
   "id": "theory-new-name-the-notes-on-the-lines",
   "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 14,
-    "agents": 2,
-    "teaching": 8
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "Track reading-staff (theory-basics), step 1, on the staff-reading game at level new (the five lines of the treble clef): first the lines counted from the bottom, then the same game read from the G line the clef marks. The letters are written plain, as the game's buttons show them, not as note dots; no key and no tempo, so no moves.",
+  "note": "Track reading-staff (theory-basics), step 1, on the staff-reading game at level new (the five lines of the treble clef): first the lines counted from the bottom, then the same game read from the G line the clef marks. The letters are written plain, as the game's buttons show them, not as note dots; no key and no tempo, so no moves. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Name the notes on the five lines",
     "area": "theory",
@@ -29,7 +29,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start below to begin the game: one note shows on the staff with a ? under it. Count its line from the bottom line, then press its letter under the staff.\nFrom the bottom line up, the five lines are E, G, B, D and F. After each answer the game says the note and its line, and the note stays on the staff with its name under it."
+            "text": "You name the notes on the five lines of the staff by counting each line from the bottom. From the bottom line up, the five lines are E, G, B, D and F."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start button below to begin the game. One note shows on the staff with a ? under it.",
+              "Count the note's line from the bottom line.",
+              "Press the note's letter under the staff."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "After each answer the game says the note and its line, and the note stays on the staff with its name under it."
           },
           {
             "type": "tool",
@@ -47,7 +59,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "The curl of the clef wraps round the second line, and that line is G. Press Start below to begin the game again, and this time read each note from the G line: every line up is two letters on, so the line above G is B.\nPractice until a line gives you its letter before you have counted anything."
+            "text": "Now you read each note from the G line. The curl of the clef wraps round the second line, and that line is G."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start button below to begin the game again.",
+              "Read each note from the G line. Every line up is two letters on, so the line above G is B.",
+              "When the lines come easily, name each one before you have counted anything."
+            ]
           },
           {
             "type": "tool",

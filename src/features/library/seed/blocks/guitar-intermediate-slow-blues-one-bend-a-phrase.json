@@ -1,12 +1,12 @@
 {
   "id": "guitar-intermediate-slow-blues-one-bend-a-phrase",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "One bend per phrase over a slow minor blues, with the two bend notes ringed on positions 1 and 2, then phrases answered across the crossing on a position-neck with cross. Moves holds any key and 70 to 80 bpm, so the text names the key as a param.",
+  "note": "One bend per phrase over a slow minor blues, with the two bend notes ringed on positions 1 and 2, then phrases answered across the crossing on a position-neck with cross. Moves holds any key and 70 to 80 bpm, so the text names the key as a param. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Slow blues, one bend a phrase",
     "area": "guitar",
@@ -40,7 +40,16 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play above to start the backing track: a slow 12-bar blues in {{=key}} minor. The neck diagram below shows positions 1 and 2 of the {{=key}} minor pentatonic scale. Play short phrases from it and put one bend in each: the ringed {{4}} up to {{5}}, or the ringed {{b7}} up to {{1}}. Hold the bend and let the backing track move under it before you go on.\nPractice until each bend reaches its note and stays there."
+            "text": "You play short phrases over a slow 12-bar blues in {{=key}} minor, with one bend in each."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button above to start the backing track.",
+              "Play short phrases from the notes on the neck diagram below, which shows positions 1 and 2 of the {{=key}} minor pentatonic scale.",
+              "Put one bend in each phrase: the ringed {{4}} note up to {{5}}, or the ringed {{b7}} note up to {{1}}.",
+              "Hold each bend on its note, and let the backing track move under it before you go on."
+            ]
           },
           {
             "type": "tool",
@@ -67,7 +76,20 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play above to start the backing track again. Play a phrase low in position 1, then answer it with one that takes the crossing: a slide up the G string from the ringed {{4}} to the ringed {{5}}, ending in position 2. Keep the two phrases close, as if one replies to the other.\n{{?key}}In another key both positions sit on other frets, and the crossing is still the slide from {{4}} to {{5}} note on the G string."
+            "text": "Now you answer a phrase in position 1 with a phrase that slides up into position 2."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button above to start the backing track again.",
+              "Play a phrase low in position 1.",
+              "Answer it with a phrase that slides up the {{string:G}} from the ringed {{4}} note to the ringed {{5}} note and ends in position 2.",
+              "Keep the two phrases close, as if one replies to the other."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key both positions sit on other frets, and the crossing is still the slide from the {{4}} note to the {{5}} note on the {{string:G}}."
           },
           {
             "type": "tool",

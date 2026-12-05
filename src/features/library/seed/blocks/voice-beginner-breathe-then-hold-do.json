@@ -1,12 +1,12 @@
 {
   "id": "voice-beginner-breathe-then-hold-do",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Farinelli breathing paced by the breathwork tool (the text says only what to notice), then one long low Do over a drone on the same slow air. The key is moves (key any) with its line opening {{?key}}, and the feel to reach is a flat line for as long as the breath out.",
+  "note": "Farinelli breathing paced by the breathwork tool (the text says only what to notice), then one long low Do over a drone on the same slow air. The key is moves (key any) with its line opening {{?key}}, and the feel to reach is a flat line for as long as the breath out. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Breathe, then hold Do",
     "area": "voice",
@@ -24,7 +24,15 @@
     "cells": [
       {
         "type": "text",
-        "text": "Press Start in the circle below. Breathe in, hold and breathe out as the circle grows, stays and shrinks, each for the count shown.\nKeep your shoulders still and let your belly do the moving."
+        "text": "You pace your breath with the circle below, and then hold one long note on the same slow air."
+      },
+      {
+        "type": "list",
+        "items": [
+          "Press the Start button in the circle below.",
+          "Breathe in, hold and breathe out as the circle grows, stays and shrinks, each for the count shown.",
+          "Keep your shoulders still and let your belly do the moving."
+        ]
       },
       {
         "type": "tool",
@@ -40,7 +48,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start exercise below: the drone and the mic start together, and your pitch shows as a line on the staff. Sing the low {{1}} on the same slow air, and hold it while your line stays flat. Sing it on \"oo\".\nPractice until the note lasts as long as a slow breath out, with the line flat to the end.\n{{?key}}In another key the drone sits higher or lower, and the note to hold is still the drone's note."
+            "text": "Now you hold the low {{1}} over a drone, on the same slow air."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start exercise button below: the drone and the mic start together, and your pitch shows as a line on the staff.",
+              "Sing the low {{1}} and hold it while your line stays flat. Sing it on \"oo\".",
+              "Hold the note for as long as a slow breath out, and keep the line flat to the end."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key the drone sits higher or lower, and the note to hold is still the drone's note."
           },
           {
             "type": "tool",

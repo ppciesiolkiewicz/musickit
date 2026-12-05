@@ -1,12 +1,12 @@
 {
   "id": "guitar-beginner-e-minor-pentatonic-two-places",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "E minor pentatonic in its two places on the neck: the open position, then the same shape at the 12th fret, an octave up, shown on the whole neck so the learner sees where it sits. The key is the lesson (the open strings), so only the tempo moves (60 to 80 bpm). The way through the scale is spelled out once, and each block has one feel to reach.",
+  "note": "E minor pentatonic in its two places on the neck: the open position, then the same shape at the 12th fret, an octave up, shown on the whole neck so the learner sees where it sits. The key is the lesson (the open strings), so only the tempo moves (60 to 80 bpm). The way through the scale is spelled out once, and each block has one feel to reach. Rewritten to teaching 29: the first section opens with what you play, and a string is a token. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "E minor pentatonic, two places",
     "area": "guitar",
@@ -29,7 +29,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the metronome at {{=bpm}}. The neck diagram below shows the notes of the E minor pentatonic scale next to the open strings: each dot is a note to play, and the ringed dots are {{1}}.\nStart on the open low E string and play both notes on each string up to the high e string, then come back down the same way, one note per beat.\nPractice until the run ends back on {{1}} without you looking at the neck."
+            "text": "You play the E minor pentatonic scale next to the open strings, one note per beat. The ringed dots on the neck diagram below are {{1}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the metronome at {{=bpm}}.",
+              "Start on the open {{string:E}} and play both notes on each string up to the {{string:e}}.",
+              "Come back down the same way, and end on {{1}}."
+            ]
           },
           {
             "type": "tool",
@@ -65,7 +73,18 @@
         "cells": [
           {
             "type": "text",
-            "text": "The neck diagram below shows the same shape at the 12th fret, which gives the same notes an octave up. With the metronome above still going, play it the same way, from the low E string to the high e string and back.\nThen hop between the two places, landing on a ringed {{1}} each time.\nNotice that at the 12th fret your first finger plays the notes the open strings played."
+            "text": "Now you play the same shape at the 12th fret, where it gives the same notes an octave up. The neck diagram below shows it."
+          },
+          {
+            "type": "list",
+            "items": [
+              "With the metronome above still going, play the shape from the {{string:E}} to the {{string:e}} and back.",
+              "Hop between the two places, and land on a ringed {{1}} note each time."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "At the 12th fret, finger 1 plays the notes that the open strings played."
           },
           {
             "type": "tool",

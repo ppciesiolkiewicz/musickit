@@ -1,12 +1,12 @@
 {
   "id": "guitar-intermediate-mix-strumming-one-song",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Eighths with chucks, the island strum and sixteenths as the verse, chorus and bridge of one song on G, Em, C and D at one tempo, then all three in a row over a backing track. The key is the lesson (open chords), so moves holds only a tempo range. missing: a muted stroke (a chuck) in strum-along's pattern, so the chucks on 2 and 4 are in the text only; and a strum-along pattern per section, so the whole song has no strokes drawn while the pattern changes.",
+  "note": "Eighths with chucks, the island strum and sixteenths as the verse, chorus and bridge of one song on G, Em, C and D at one tempo, then all three in a row over a backing track. The key is the lesson (open chords), so moves holds only a tempo range. missing: a muted stroke (a chuck) in strum-along's pattern, so the chucks on 2 and 4 are in the text only; and a strum-along pattern per section, so the whole song has no strokes drawn while the pattern changes. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Three strums in one song",
     "area": "guitar",
@@ -31,7 +31,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the metronome at {{=bpm}}. After a bar of count-in, strum down and up in eighths, and make the down strum on beats 2 and 4 a chuck.\nPractice until the chucks land on 2 and 4 without you counting."
+            "text": "You strum down and up in eighths over {{chord:G}}, {{chord:Em}}, {{chord:C}} and {{chord:D}}, with a chuck on beats 2 and 4."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the metronome at {{=bpm}}.",
+              "After a bar of count-in, strum down and up in eighths.",
+              "Make the down strum on beats 2 and 4 a chuck, and land the chucks there without counting."
+            ]
           },
           {
             "type": "tool",
@@ -56,7 +64,18 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the metronome. The chords and the tempo are the same, and the strum is now the island strum.\nYour hand swings at the same speed as in the verse: only which strokes touch the strings is new."
+            "text": "Now you play the same chords at the same tempo with the island strum."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the metronome.",
+              "Play the island strum shown in each box."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "Your hand swings at the same speed as in the verse, and the only new thing is which strokes touch the strings."
           },
           {
             "type": "tool",
@@ -81,7 +100,14 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the metronome. The beat is still the same, and your hand now swings twice as fast, in sixteenths.\nIf your hand tightens up, strum only the downs on the beat for a bar, then let the other strokes back in."
+            "text": "Now the beat stays the same and your hand swings twice as fast, in sixteenths."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the metronome.",
+              "Play the sixteenths shown in each box, and keep your hand loose."
+            ]
           },
           {
             "type": "tool",
@@ -106,7 +132,16 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track: drums and bass on the same four chords, a bar each. Play the four bars twice with the verse strum, twice with the chorus strum and twice with the bridge strum, then start again.\nIf a new strum starts late, keep your hand swinging and join in on the next beat 1."
+            "text": "Now the backing track plays drums and bass on {{chord:G}}, {{chord:Em}}, {{chord:C}} and {{chord:D}}, with a bar on each, and you play all three strums in turn."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track.",
+              "Play the four bars twice with the verse strum, then twice with the chorus strum.",
+              "Play them twice with the bridge strum, and start again from the verse.",
+              "Keep your hand swinging through each change of strum."
+            ]
           },
           {
             "type": "tool",

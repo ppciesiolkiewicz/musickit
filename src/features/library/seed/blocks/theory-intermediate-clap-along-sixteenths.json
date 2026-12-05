@@ -1,12 +1,12 @@
 {
   "id": "theory-intermediate-clap-along-sixteenths",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 18,
-    "agents": 2,
-    "teaching": 10
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "Track beat (theory-basics), step 4, on the clap-along tool at level intermediate (sixteenths): one short round of \"1 e & a\", counted aloud first and then in the head, kept to three minutes so it sits beside the singing or playing in a plan. The rests of this step stay with theory-intermediate-sixteenths-and-rests. It states its moves (tempo 50 to 80) and mentions no selector.",
+  "note": "Track beat (theory-basics), step 4, on the clap-along tool at level intermediate (sixteenths): one short round of \"1 e & a\", counted aloud first and then in the head, kept to three minutes so it sits beside the singing or playing in a plan. The rests of this step stay with theory-intermediate-sixteenths-and-rests. It states its moves (tempo 50 to 80) and mentions no selector. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Sixteenths on the lane: 1 e & a",
     "area": "theory",
@@ -24,7 +24,16 @@
     "cells": [
       {
         "type": "text",
-        "text": "Press Start below to begin a round of sixteenths at {{=bpm}}: four notes to every beat. Count \"1 e & a, 2 e & a\" aloud, saying \"and\" for each &, and tap on every word with Space or on the lane.\nOnce the four taps sit evenly, stop saying the count and hear it in your head instead."
+        "text": "You tap a round of sixteenths, which are four notes to every beat, and count them aloud."
+      },
+      {
+        "type": "list",
+        "items": [
+          "Press the Start button below to begin a round of sixteenths at {{=bpm}}.",
+          "Count \"1 e & a, 2 e & a\" aloud, saying \"and\" for each &.",
+          "Tap on every word, with Space or on the lane.",
+          "Once the four taps sit evenly, stop saying the count and hear it in your head instead."
+        ]
       },
       {
         "type": "tool",

@@ -1,12 +1,12 @@
 {
   "id": "voice-intermediate-tunes-with-leaps",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Tunes step 3: three Hard tunes by ear, one that dips under Do, one with leaps of a 4th (guessed from the staff, then checked), one from the high Do down to the Sol under Do, learned in the named stages. Key and tempo are moves (60 up to 90) in place of the old Key selector and the key named in the text, with a {{?key}} line.",
+  "note": "Tunes step 3: three Hard tunes by ear, one that dips under Do, one with leaps of a 4th (guessed from the staff, then checked), one from the high Do down to the Sol under Do, learned in the named stages. Key and tempo are moves (60 up to 90) in place of the old Key selector and the key named in the text, with a {{?key}} line. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Tunes that leap and dip under Do",
     "area": "voice",
@@ -30,7 +30,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to hear the tune at {{=bpm}}: the mic starts with it. It starts on the Sol under Do, climbs by step past Do, and goes under Do again before it ends. Listen once, then sing along on \"la\".\nPractice until the notes under Do land without a slide.\n{{?key}}In another key Do moves, and the tune still starts on the Sol under it."
+            "text": "You sing a tune that starts on the Sol under Do, climbs by step past Do, and goes under Do again before it ends."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to hear the tune at {{=bpm}}: the mic starts with it.",
+              "Listen once, then sing along on \"la\".",
+              "Land the notes under Do without a slide."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key Do moves, and the tune still starts on the Sol under it."
           },
           {
             "type": "tool",
@@ -54,7 +66,14 @@
         "cells": [
           {
             "type": "text",
-            "text": "This tune has three leaps of a 4th: Do up to Fa, Sol down to Re, and Re up to Sol. Look at the staff below and guess how it goes. Then press Play below to check your guess, and sing along on \"la\".\nIf a leap lands off the note, sing only its two notes slowly, then put them back in the tune."
+            "text": "Now you guess how a tune goes before you hear it. The tune has three leaps of a 4th: Do up to Fa, Sol down to Re, and Re up to Sol."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Look at the staff below and guess how the tune goes.",
+              "Press the Play button below to check your guess, and sing along on \"la\"."
+            ]
           },
           {
             "type": "tool",
@@ -79,7 +98,16 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to hear the tune: the mic starts with it. It starts on the high Do, comes down by skips to Do, and dips to the Sol under Do before it ends. Sing along on \"oo\", which keeps the high start light.\nSing along with the tune a few times. Then press Tune below to mute the tune, and sing it over the chords alone.\nOnce you hear each next note before you sing it, press Chords to mute the chords too, and sing the tune a cappella."
+            "text": "Now you sing a tune that starts on the high Do, comes down by skips to Do, and dips to the Sol under Do before it ends."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to hear the tune: the mic starts with it.",
+              "Sing along a few times on \"oo\", which keeps the high start light.",
+              "Press the Tune button below to mute the tune, and sing it over the chords alone.",
+              "Once you hear each next note before you sing it, press the Chords button to mute the chords too, and sing the tune a cappella."
+            ]
           },
           {
             "type": "tool",

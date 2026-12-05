@@ -1,12 +1,12 @@
 {
   "id": "guitar-intermediate-mix-caged-e-and-a-shapes",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "The E and A shapes together: the key's chord in both shapes on a caged-neck (moves: any key), then the 1st, 4th and 5th chords as barre chords in one area of the neck, once with the 1st chord in the E shape and once in the A shape. Those chord-shapes and strum-alongs are pinned to their key, since the lowest barre shape changes with the key; the chords are tokens, counted the long way once.",
+  "note": "The E and A shapes together: the key's chord in both shapes on a caged-neck (moves: any key), then the 1st, 4th and 5th chords as barre chords in one area of the neck, once with the 1st chord in the E shape and once in the A shape. Those chord-shapes and strum-alongs are pinned to their key, since the lowest barre shape changes with the key; the chords are tokens, counted the long way once. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "E and A shapes: one chord in two places, then three chords",
     "area": "guitar",
@@ -30,7 +30,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "The two neck diagrams below show the chord of {{=key}} in two shapes: the A shape, with its root on the A string, and the E shape, with its root on the low E string. Press the Play button on each neck diagram to hear the chord. Then play one shape and the other, and say which string holds the root each time.\nPractice until you find the root of either shape without looking.\n{{?key}}In another key both shapes slide along the neck, and the root stays on the low E string in the E shape and on the A string in the A shape."
+            "text": "You play the chord of {{=key}} in two shapes: the A shape, with its root on the {{string:A}}, and the E shape, with its root on the {{string:E}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button on each neck diagram below to hear the chord.",
+              "Play one shape, then the other, and say which string holds the root each time.",
+              "Now find the root of either shape without looking at the neck."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key both shapes slide along the neck, and the root stays on the {{string:E}} in the E shape and on the {{string:A}} in the A shape."
           },
           {
             "type": "tool",
@@ -56,7 +68,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press a chord box below to hear the three chords as barre chords in one area of the neck. {{chord:I}} is the 1st chord of the key, built on {{1}}, and here it is in the E shape. {{chord:IV}} is the 4th chord, built on {{4}}, and {{chord:V}} is the 5th, built on {{5}}: both are in the A shape.\nThen press Play under them to start the metronome at {{=bpm}}, and strum down on every beat."
+            "text": "Now you play three chords of one key as barre chords in one area of the neck, with {{chord:I}} in the E shape and {{chord:IV}} and {{chord:V}} in the A shape.\n{{chord:I}} is the 1st chord of the key, built on {{1}}. {{chord:IV}} is the 4th chord, built on {{4}}, and {{chord:V}} is the 5th, built on {{5}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press a chord box below to hear its chord.",
+              "Press the Play button under the chord boxes to start the metronome at {{=bpm}}.",
+              "Strum down on every beat."
+            ]
           },
           {
             "type": "tool",
@@ -99,7 +119,16 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press a chord box below to hear three chords of another key as barre chords. Now {{chord:I}} is in the A shape, and {{chord:IV}} and {{chord:V}} are both in the E shape.\nThen press Play under them to start the metronome, and strum down on every beat.\nPractice until you see where {{chord:IV}} and {{chord:V}} are before you leave {{chord:I}}."
+            "text": "Now you play three chords of another key as barre chords, with {{chord:I}} in the A shape and {{chord:IV}} and {{chord:V}} both in the E shape."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press a chord box below to hear its chord.",
+              "Press the Play button under the chord boxes to start the metronome.",
+              "Strum down on every beat.",
+              "Before you leave {{chord:I}}, look ahead to where {{chord:IV}} and {{chord:V}} sit."
+            ]
           },
           {
             "type": "tool",

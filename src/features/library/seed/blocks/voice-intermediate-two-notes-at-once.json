@@ -1,12 +1,12 @@
 {
   "id": "voice-intermediate-two-notes-at-once",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Harmony-line step 1 as an ear game: two notes at once, a 3rd, a 4th or a 5th apart, each hummed apart before it is named; the answers are named as the game's buttons show them, with their meaning beside them, and the block names its feel to reach.",
+  "note": "Harmony-line step 1 as an ear game: two notes at once, a 3rd, a 4th or a 5th apart, each hummed apart before it is named; the answers are named as the game's buttons show them, with their meaning beside them, and the block names its feel to reach. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Two notes at once",
     "area": "voice",
@@ -24,7 +24,16 @@
     "cells": [
       {
         "type": "text",
-        "text": "Press Start below to hear two notes at the same time, a 3rd, a 4th or a 5th apart. Hum the lower note, then the upper one.\nThen pick its name: m3 for a minor 3rd, M3 for a major 3rd, P4 for a 4th, P5 for a 5th.\nPractice until you hear both notes before you hum them."
+        "text": "The game plays two notes at the same time, a 3rd, a 4th or a 5th apart, and you name the distance between them."
+      },
+      {
+        "type": "list",
+        "items": [
+          "Press the Start button below to hear the two notes.",
+          "Listen for both notes, then hum the lower one and then the upper one.",
+          "Pick the name: m3 for a minor 3rd, M3 for a major 3rd, P4 for a 4th or P5 for a 5th.",
+          "Press the Next button below for another pair of notes."
+        ]
       },
       {
         "type": "tool",

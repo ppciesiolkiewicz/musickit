@@ -1,12 +1,12 @@
 {
   "id": "guitar-new-first-week-e-a-and-d",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "E, A and D as open chords: E found from Em by one added finger, A and D picked string by string from their lowest string, then two bars of each over the metronome. The key is the lesson, so moves holds only a tempo range.",
+  "note": "E, A and D as open chords: E found from Em by one added finger, A and D picked string by string from their lowest string, then two bars of each over the metronome. The key is the lesson, so moves holds only a tempo range. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "E, A and D",
     "area": "guitar",
@@ -18,7 +18,7 @@
       "open-chords",
       "strumming"
     ],
-    "why": "E is Em with one finger added, so a new chord is often an old one with a small change: look for what stays before you look for what moves.",
+    "why": "E is Em with one finger added. A new chord is often an old one with a small change, so look for what stays before you look for what moves.",
     "learnBefore": [
       "/course/2/e-a-dm",
       "/course/2/c-d-g"
@@ -31,7 +31,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press a chord box below to hear the chord. Fret Em, then add the one finger that turns it into E.\nTake that finger off and put it back, with a strum each time.\nPractice until you hear the chord change with it."
+            "text": "You find the one finger that turns {{chord:Em}} into {{chord:E}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press a chord box below to hear its chord.",
+              "Fret {{chord:Em}}, then add the one finger that turns it into {{chord:E}}.",
+              "Take that finger off and put it back, with a strum each time, and listen for the chord changing with it."
+            ]
           },
           {
             "type": "tool",
@@ -52,7 +60,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press a chord box below to hear the chord. Fret A as shown and pick its strings one at a time, from the A string to the high e string. Then do the same with D, from the D string.\nBoth chords leave their lowest strings out, so start each strum on the string the chord is named after."
+            "text": "Now you pick the strings of {{chord:A}} and {{chord:D}} one at a time."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press a chord box below to hear its chord.",
+              "Fret {{chord:A}} as shown, and pick its strings one at a time from the {{string:A}} to the {{string:e}}.",
+              "Do the same with {{chord:D}}, starting from the {{string:D}}."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "Both chords leave their lowest strings out, so start each strum on the string the chord is named after."
           },
           {
             "type": "tool",
@@ -73,7 +93,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the metronome at {{=bpm}}. After a bar of count-in, the lit box shows the chord to play: strum down on every beat, two bars on each chord, and use the second bar to look ahead at the next shape.\nIf a change comes late, keep your strumming hand going and catch the next beat 1."
+            "text": "Now you strum down on every beat and play two bars of each chord: {{chord:E}}, {{chord:A}} and {{chord:D}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the metronome at {{=bpm}}.",
+              "After a bar of count-in, play the chord in the lit box.",
+              "Use the second bar of each chord to look ahead at the next shape."
+            ]
           },
           {
             "type": "tool",

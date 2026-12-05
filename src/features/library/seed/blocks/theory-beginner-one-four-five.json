@@ -2,11 +2,11 @@
   "id": "theory-beginner-one-four-five",
   "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 20,
-    "agents": 2,
-    "teaching": 12
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "Theory that is heard, not recited: tap the three roots on the staff and hear the chord built on each, follow the chords in order, then in a new order without looking. Chords are chord tokens, named in the player's key, and the first section counts them the long way (\"the 1st chord of the key, built on\" its note) before any step asks for a number. The key is moves (any key), and the last line says what stays the same in another key. Works for any instrument, or none.",
+  "note": "Theory that is heard, not recited: tap the three roots on the staff and hear the chord built on each, follow the chords in order, then in a new order without looking. Chords are chord tokens, named in the player's key, and the first section counts them the long way (\"the 1st chord of the key, built on\" its note) before any step asks for a number. The key is moves (any key), and the last line says what stays the same in another key. Works for any instrument, or none. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "The 1st, 4th and 5th chords in {{=key}}, by ear",
     "area": "theory",
@@ -30,7 +30,14 @@
         "cells": [
           {
             "type": "text",
-            "text": "The staff below shows the {{=key}} major scale: tap a note to hear it. Tap the three ringed notes, {{1}}, {{4}} and {{5}}.\nA chord can be built on each of them. {{chord:I}} is the 1st chord of the key, built on {{1}}. {{chord:IV}} is the 4th chord, built on {{4}}. {{chord:V}} is the 5th chord, built on {{5}}.\nPress Play under each chord box below, from left to right, to hear the three chords."
+            "text": "You hear three chords of {{=key}} major, built on the 1st, 4th and 5th notes of its scale.\n{{chord:I}} is the 1st chord of the key, built on {{1}}. {{chord:IV}} is the 4th chord, built on {{4}}. {{chord:V}} is the 5th chord, built on {{5}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "The staff below shows the {{=key}} major scale. Tap the three ringed notes on it, {{1}}, {{4}} and {{5}}.",
+              "Press the Play button under each chord box below, from left to right, to hear the three chords."
+            ]
           },
           {
             "type": "tool",
@@ -67,7 +74,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track: {{chord:I}}, {{chord:IV}}, {{chord:V}} and back to {{chord:I}}, one bar each. Say the number of each chord as it arrives, 1, 4 or 5, with the lit box to help.\nPractice until you hear a change coming before the box lights."
+            "text": "Now the backing track plays {{chord:I}}, {{chord:IV}}, {{chord:V}} and back to {{chord:I}}, one bar each."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track.",
+              "Say the number of each chord as it arrives, 1, 4 or 5, with the lit box to help.",
+              "Listen for each change coming, and say the number before the box lights."
+            ]
           },
           {
             "type": "tool",
@@ -93,7 +108,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track: the same three chords in a new order. Look away from the screen, say the number of each chord, and look back to check.\nIf you can't tell which chord is playing, wait for {{chord:I}}: it sounds like home, and you can follow the order again from there.\n{{?key}}In another key the three chords have other names, and each still sounds the same against the home note: the 1st chord like home, the 4th and 5th chords away from it."
+            "text": "Now the backing track plays the same three chords in a new order."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track.",
+              "Look away from the screen, and say the number of each chord.",
+              "Look back at the lit box to check."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key the three chords have other names, and each still sounds the same against the home note: the 1st chord sounds like home, and the 4th and 5th chords sound away from it."
           },
           {
             "type": "tool",

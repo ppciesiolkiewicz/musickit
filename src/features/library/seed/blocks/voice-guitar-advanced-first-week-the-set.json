@@ -1,12 +1,12 @@
 {
   "id": "voice-guitar-advanced-first-week-the-set",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "A set of three backing tracks to improvise over: a ii–V–I where the staff follows the guide tones of the chord playing, four chords with two harmony lines and then a tune of the singer's own, and a Dorian vamp for one long solo. Every chord is a token, counted the long way the first time it comes, and the set moves to any key and from 76 to 92 bpm, each later track keeping its distance.",
+  "note": "A set of three backing tracks to improvise over: a ii–V–I where the staff follows the guide tones of the chord playing, four chords with two harmony lines and then a tune of the singer's own, and a Dorian vamp for one long solo. Every chord is a token, counted the long way the first time it comes, and the set moves to any key and from 76 to 92 bpm, each later track keeping its distance. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "The set",
     "area": "voice",
@@ -34,7 +34,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start exercise below: the mic and the backing track start together, at {{=bpm}}. The backing track plays {{chord:ii7}}, {{chord:V7}}, then two bars of {{chord:Imaj7}}.\n{{chord:ii7}} is the 2nd chord of the key, built on {{2}}, {{chord:V7}} is the 5th, built on {{5}}, and {{chord:Imaj7}} is the 1st, built on {{1}}. Sing your own line, and start each chord on one of its ringed notes, joined by turns and runs. Sing it on any vowel you like.\nListen for the next ringed note before its chord arrives."
+            "text": "You sing your own line over {{chord:ii7}}, {{chord:V7}} and two bars of {{chord:Imaj7}}. This exercise is in the key of {{=key}} major.\n{{chord:ii7}} is the 2nd chord of the key, built on {{2}}. {{chord:V7}} is the 5th, built on {{5}}, and {{chord:Imaj7}} is the 1st, built on {{1}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start exercise button below: the mic and the backing track start together, at {{=bpm}}.",
+              "Start each chord on one of its ringed notes, and join those notes with turns and runs. Sing it on any vowel you like.",
+              "Listen for the next ringed note before its chord arrives."
+            ]
           },
           {
             "type": "tool",
@@ -77,7 +85,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start exercise below: the mic and the backing track start together. The backing track plays {{chord:I}}, {{chord:V}}, {{chord:vi}} and {{chord:IV}}: {{chord:vi}} is the 6th chord of the key, built on {{6}}, and {{chord:IV}} is the 4th, built on {{4}}. Sing two harmony lines once each, one note per chord: {{3}}, {{2}}, {{1}}, {{1}}, then {{5}}, {{5}}, {{6}}, {{6}}. Sing them on \"oo\".\nThen leave the lines and make up a tune of your own around the ringed notes, with a run where a line ends."
+            "text": "Now the backing track plays {{chord:I}}, {{chord:V}}, {{chord:vi}} and {{chord:IV}}, and you sing two harmony lines over it.\n{{chord:vi}} is the 6th chord of the key, built on {{6}}, and {{chord:IV}} is the 4th, built on {{4}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start exercise button below: the mic and the backing track start together.",
+              "Sing the two harmony lines once each, one note per chord: {{3}}, {{2}}, {{1}}, {{1}}, then {{5}}, {{5}}, {{6}}, {{6}}. Sing them on \"oo\".",
+              "Leave the lines and make up a tune of your own around the ringed notes, with a run where a line ends."
+            ]
           },
           {
             "type": "tool",
@@ -120,7 +136,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start exercise below: the mic and the backing track start together. The backing track switches between {{chord:i7}}, the 1st chord of this vamp, built on {{1}}, and {{chord:IV7}}, the 4th, built on {{4}}. Sing one long solo with all of these in it: a falling run into a ringed {{6}}, a turn on a held note, a bar left empty. Sing it on any vowel you like.\nKeep the one phrase you like best, and sing it again until it is yours.\n{{?key}}In another key every track sits higher or lower, and the ringed notes keep their places in each chord."
+            "text": "Now you sing one long solo over a vamp. The backing track switches between {{chord:i7}}, the 1st chord of this vamp, built on {{1}}, and {{chord:IV7}}, the 4th, built on {{4}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start exercise button below: the mic and the backing track start together.",
+              "Put all of these in your solo: a falling run into a ringed {{6}}, a turn on a held note, and a bar left empty. Sing it on any vowel you like.",
+              "Keep the one phrase you like best, and sing it again until it is yours."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key every track sits higher or lower, and the ringed notes keep their places in each chord."
           },
           {
             "type": "tool",

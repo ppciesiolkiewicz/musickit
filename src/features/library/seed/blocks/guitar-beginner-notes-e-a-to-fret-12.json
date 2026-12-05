@@ -1,12 +1,12 @@
 {
   "id": "guitar-beginner-notes-e-a-to-fret-12",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 15
+    "teaching": 30
   },
-  "note": "The note game on the low E and A strings turned three ways: find and play the named note, say the lit note's name before pressing it, tap every place one note sits. One choice per level: beginner, intermediate and advanced up to fret 12 (note-finder level beginner, step notes-on-neck:2), and new up to fret 5 (note-finder level new, step notes-on-neck:1), the fret range a {{=fret}} param in the title. Folds in guitar-new-notes-on-e-and-a.",
+  "note": "The note game on the low E and A strings turned three ways: find and play the named note, say the lit note's name before pressing it, tap every place one note sits. One choice per level: beginner, intermediate and advanced up to fret 12 (note-finder level beginner, step notes-on-neck:2), and new up to fret 5 (note-finder level new, step notes-on-neck:1), the fret range a {{=fret}} param in the title. Folds in guitar-new-notes-on-e-and-a. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Notes on the low E and A strings, up to fret {{=fret}}",
     "area": "guitar",
@@ -30,7 +30,16 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Playing it (mic) under the neck diagram below. Then press Start above the neck.\nThe game names a note and a string: find it on your guitar and play it, saying its name out loud. The game hears your answer.\nPractice until your finger goes to the note without counting frets up from the open string."
+            "text": "The game names a note and a string, and you find that note on your guitar."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Playing it (mic) button under the neck diagram below.",
+              "Press the Start button above the neck diagram.",
+              "Play the note the game names, and say its name out loud. The game hears your answer.",
+              "Go straight to the note, without counting frets up from the open string."
+            ]
           },
           {
             "type": "tool",
@@ -49,7 +58,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start in the game below. Now the game lights a note on the neck: say its name out loud first, then press that name under the neck to check.\nPlay the note on your guitar as you answer, so your hand learns the place while your eyes learn the name."
+            "text": "Now the game lights a note on the neck diagram, and you say its name before you check it."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start button in the game below.",
+              "Say the lit note's name out loud, then press that name under the neck diagram to check.",
+              "Play the note on your guitar as you answer, so your hand learns the place while your eyes learn the name."
+            ]
           },
           {
             "type": "tool",
@@ -68,7 +85,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start in the game below. The game names a note: tap every place it sits on the two strings, then play those places on your guitar, low to high.\nNotice which notes your finger goes to at once: the ones you still count up to are the ones to practice next."
+            "text": "Now the game names a note, and you find every place it sits on the {{strings:E,A}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start button in the game below.",
+              "Tap every place the note sits on the neck diagram.",
+              "Play those places on your guitar, low to high."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "Notice which notes your finger goes to at once, because the ones you still count up to are the ones to practice next."
           },
           {
             "type": "tool",

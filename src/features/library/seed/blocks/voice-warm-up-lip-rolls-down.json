@@ -2,11 +2,11 @@
   "id": "voice-warm-up-lip-rolls-down",
   "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 19,
-    "agents": 2,
-    "teaching": 10
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "A warm-up (DayShape2): part 2 of the voice warm-up run, picked by its kind and never for a path step. One slide down with the tone playing the whole time, and the care line where a beginner could push for the top.",
+  "note": "A warm-up (DayShape2): part 2 of the voice warm-up run, picked by its kind and never for a path step. One slide down with the tone playing the whole time, and the care line where a beginner could push for the top. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Lip rolls, sliding down",
     "kind": "warm-up",
@@ -26,7 +26,19 @@
     "cells": [
       {
         "type": "text",
-        "text": "Press Start below to begin the rounds: the mic starts with it. A tone slides from high to low and plays the whole time. Lip roll along with it, with your lips loose and buzzing, while your line draws over the tone's path.\nKeep the buzz even all the way down: an even buzz matters more here than an exact note.\n_Don't reach for high notes: join the slide where the buzz comes easily._"
+        "text": "You lip roll along with a tone that slides from high to low and plays the whole time."
+      },
+      {
+        "type": "text",
+        "text": "_Don't reach for high notes: join the slide where the buzz comes easily._"
+      },
+      {
+        "type": "list",
+        "items": [
+          "Press the Start button below to begin the rounds: the mic starts with it.",
+          "Lip roll along with the tone, with your lips loose and buzzing, while your line draws over the tone's path.",
+          "Keep the buzz even all the way down, because an even buzz matters more here than an exact note."
+        ]
       },
       {
         "type": "tool",

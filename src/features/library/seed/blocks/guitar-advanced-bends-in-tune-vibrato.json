@@ -1,12 +1,12 @@
 {
   "id": "guitar-advanced-bends-in-tune-vibrato",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Whole-step bends checked against the fretted note two frets up and a drone, vibrato on the held bend to the metronome, then both in a minor blues solo. One position is on the screen now, so it names no number; the key is moves (any key) and named only as {{=key}}, each block has one extra line, and the last says what stays the same in another key. missing: no tool listens to a bend or marks one in tab, so the drone and the player's ear do the checking.",
+  "note": "Whole-step bends checked against the fretted note two frets up and a drone, vibrato on the held bend to the metronome, then both in a minor blues solo. One position is on the screen now, so it names no number; the key is moves (any key) and named only as {{=key}}, each block has one extra line, and the last says what stays the same in another key. missing: no tool listens to a bend or marks one in tab, so the drone and the player's ear do the checking. Rewritten to teaching 29: each section opens with what you play, a string is a token, the vibrato step names no note its tool doesn't show, and no line says what to do when a bend is out of tune. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Bends in tune, then vibrato",
     "area": "guitar",
@@ -30,7 +30,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the drone on {{=key}}. The neck diagram below shows the notes of the {{=key}} minor pentatonic scale, with {{4}} and {{5}} ringed. On the G string, play the ringed {{5}}, then bend the ringed {{4}} two frets under it until it sounds the same.\nPush the string with three fingers behind each other, and stop the bend where the two notes match."
+            "text": "You bend the {{4}} note on the {{string:G}} up a whole step, until it sounds the same as the {{5}} note two frets above it. Both notes are ringed on the neck diagram below, which shows the {{=key}} minor pentatonic scale."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the drone on {{1}}.",
+              "Play the ringed {{5}} note on the {{string:G}}.",
+              "Bend the ringed {{4}} note with three fingers, one behind the other, and stop where the two notes sound the same."
+            ]
           },
           {
             "type": "tool",
@@ -68,7 +76,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now do the same check on the B string, with no drone. Play the ringed {{1}}, then bend the ringed {{b7}} two frets under it until it sounds the same.\nPractice until the bend stops on the note without you playing the fretted one first."
+            "text": "Now check a bend on the {{string:B}} the same way, with no drone."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Play the ringed {{1}} note.",
+              "Bend the ringed {{b7}} note two frets under it until the two sound the same.",
+              "Try the bend alone, without playing the {{1}} note first."
+            ]
           },
           {
             "type": "tool",
@@ -94,7 +110,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the metronome. Bend {{b7}} up to {{1}} again and hold it, then let the string down a little and push it back up, once on every click.\nThe top of each push is the note itself: vibrato on a bend dips under the note and comes back to it."
+            "text": "Next, add vibrato to the bend, in time with the metronome."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the metronome.",
+              "Play the bend on the {{string:B}} again and hold it at the top.",
+              "Let the string down a little and push it back up, once on every click."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "The top of each push is the note itself, so the vibrato dips under the note and comes back to it."
           },
           {
             "type": "tool",
@@ -116,7 +144,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track, a 12-bar blues in {{=key}} minor. Improvise in the position, and end each phrase on one of the two bends, held with vibrato.\nIf a bend sounds sour against the backing track, play the fretted note and bend up to it again.\n{{?key}}In another key the position sits on other frets, and the two bends are still {{4}} up to {{5}} note on the G string and {{b7}} up to {{1}} note on the B string."
+            "text": "Now use both bends in a solo over a 12-bar blues in {{=key}} minor."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track.",
+              "Improvise with the notes on the neck diagram below.",
+              "End each phrase on one of the two bends, held with vibrato."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key the position sits on other frets, and the two bends are still a whole step up on the {{string:G}} and on the {{string:B}}."
           },
           {
             "type": "tool",

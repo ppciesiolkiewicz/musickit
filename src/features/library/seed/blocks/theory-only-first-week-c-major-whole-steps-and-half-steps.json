@@ -1,12 +1,12 @@
 {
   "id": "theory-only-first-week-c-major-whole-steps-and-half-steps",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "The major scale's steps (scales:3): the W and H steps of C major on the scale panel and the white keys of the piano, the same steps from G with the one black key that keeps them in place, then made-up tunes tapped on the staff that end on Do. C is the lesson (its half steps are the white keys with no black key between), so there are no moves; G is the second key, with a line on what stays the same.",
+  "note": "The major scale's steps (scales:3): the W and H steps of C major on the scale panel and the white keys of the piano, the same steps from G with the one black key that keeps them in place, then made-up tunes tapped on the staff that end on Do. C is the lesson (its half steps are the white keys with no black key between), so there are no moves; G is the second key, with a line on what stays the same. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "C major: whole steps and half steps",
     "area": "theory",
@@ -30,7 +30,18 @@
         "cells": [
           {
             "type": "text",
-            "text": "The panel below spells C major, and under each note it shows the step to the next one: W for a whole step, H for a half step. Press Play on the panel to hear the scale.\nThen tap up the piano under it, from {{1}} to the next {{1}}. Between {{3}} and {{4}}, and between {{7}} and {{1}}, there is no black key: those are the two half steps."
+            "text": "You find the two half steps of C major, first on the panel below and then on the piano under it.\nThe panel spells C major and shows the step from each note to the next: W for a whole step, H for a half step."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button on the panel to hear the scale.",
+              "Tap up the piano, from {{1}} to the next {{1}}."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "Between {{3}} and {{4}}, and between {{7}} and {{1}}, there is no black key, so those are the two half steps."
           },
           {
             "type": "tool",
@@ -57,7 +68,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "The piano below shows G major. Tap from {{1}} up to the next {{1}}: the two half steps fall between {{3}} and {{4}} and between {{7}} and {{1}}, as in C.\nTo keep them there, one white key gives way to a black one, {{f-sharp}}, the 7th note. Tap {{7}}, then {{1}}.\nPractice until you hear the half step from {{7}} to {{1}} before you tap it."
+            "text": "Now you find the same steps in G major, on the piano below."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Tap from {{1}} up to the next {{1}}. The two half steps fall between {{3}} and {{4}} and between {{7}} and {{1}}, as in C.",
+              "Tap {{7}}, then {{1}}.",
+              "Tap {{7}} again, and hear the half step up to {{1}} before you tap it."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "To keep the half steps there, one white key gives way to a black one, {{f-sharp}}, the 7th note."
           },
           {
             "type": "tool",
@@ -76,7 +99,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "The staff below shows C major: tap a note to hear it. Make up short tunes by tapping, moving mostly by step, and end each one on a ringed {{1}}.\nThen end a tune on {{7}} and wait, before you tap {{1}} to finish it.\nPractice until you can hear where a tune wants to end before you tap the last note."
+            "text": "Now you make up short tunes on the staff below, which shows C major."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Tap a note to hear it.",
+              "Make up short tunes by tapping, moving mostly by step, and end each one on a ringed {{1}}.",
+              "End a tune on {{7}} and wait before you tap {{1}} to finish it."
+            ]
           },
           {
             "type": "tool",

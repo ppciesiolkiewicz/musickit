@@ -1,12 +1,12 @@
 {
   "id": "guitar-advanced-the-jam",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "A jam in three aims: {{6}} of Dorian over the 4th chord on a solo-over, {{b7}} of Mixolydian over the ♭7th chord, then one long Dorian solo across three framed positions. The chords are tokens counted the long way once, the key is moves (any key) and named only as {{=key}}, the last block now has the positions on a position-neck, and it ends with the variation that makes the solo the learner's own.",
+  "note": "A jam in three aims: {{6}} of Dorian over the 4th chord on a solo-over, {{b7}} of Mixolydian over the ♭7th chord, then one long Dorian solo across three framed positions. The chords are tokens counted the long way once, the key is moves (any key) and named only as {{=key}}, the last block now has the positions on a position-neck, and it ends with the variation that makes the solo the learner's own. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "The jam",
     "area": "guitar",
@@ -31,7 +31,16 @@
         "cells": [
           {
             "type": "text",
-            "text": "The backing track loops two chords of {{=key}} Dorian. {{chord:i7}} is the 1st chord of the key, built on {{1}}. {{chord:IV7}} is the 4th chord, built on {{4}}.\nPress Play below to start the backing track. Improvise in {{=key}} Dorian, in any position you like, and land on {{6}} each time {{chord:IV7}} comes round.\nPractice until your fingers find {{6}} before the chord changes."
+            "text": "You improvise in {{=key}} Dorian over two chords that loop.\n{{chord:i7}} is the 1st chord of the key, built on {{1}}. {{chord:IV7}} is the 4th chord, built on {{4}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track.",
+              "Improvise in {{=key}} Dorian, in any position you like.",
+              "Land on {{6}} each time {{chord:IV7}} comes round.",
+              "Find {{6}} under your fingers before the chord changes."
+            ]
           },
           {
             "type": "tool",
@@ -71,7 +80,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track in {{=key}} Mixolydian: {{chord:I}}, then {{chord:bVII}}, the chord built on {{b7}}, then {{chord:IV}} and {{chord:I}} again. Under it are positions 1 and 2 of the {{=key}} Mixolydian scale, with {{1}} and {{b7}} ringed.\nImprovise in the two positions, and hold a ringed {{b7}} through the {{chord:bVII}} bar.\nIf the bar passes before you find {{b7}}, play only the ringed notes for a few rounds."
+            "text": "Now you improvise in {{=key}} Mixolydian over three major chords: {{chord:I}}, then {{chord:bVII}}, then {{chord:IV}} and {{chord:I}} again.\n{{chord:I}} is the 1st chord, {{chord:bVII}} is the chord built on {{b7}}, and {{chord:IV}} is the 4th chord."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track.",
+              "Improvise in the two positions on the neck diagram below. It shows positions 1 and 2 of the {{=key}} Mixolydian scale, with {{1}} and {{b7}} ringed.",
+              "Hold a ringed {{b7}} note through the {{chord:bVII}} bar."
+            ]
           },
           {
             "type": "tool",
@@ -108,7 +125,20 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track on {{chord:i7}} and {{chord:IV7}} again. Under it are positions 1, 2 and 3 of the {{=key}} Dorian scale. Play one long solo that climbs from position 1 to position 3 and comes back down, and choose what each phrase aims for: {{6}}, a ringed {{1}} or the slide into the next position.\nKeep the one phrase you like best, and start your next solo from it.\n{{?key}}In another key the positions sit on other frets, and {{6}} is still the 3rd of {{chord:IV7}}."
+            "text": "Now you play one long solo over {{chord:i7}} and {{chord:IV7}} again."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track.",
+              "Play one long solo that climbs from position 1 to position 3 of the {{=key}} Dorian scale and comes back down. The neck diagram below shows positions 1, 2 and 3.",
+              "Choose what each phrase aims for: {{6}}, a ringed {{1}} note or the slide into the next position.",
+              "Keep the one phrase you like best, and start your next solo from it."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key the positions sit on other frets, and {{6}} is still the 3rd of {{chord:IV7}}."
           },
           {
             "type": "tool",

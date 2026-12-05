@@ -1,12 +1,12 @@
 {
   "id": "voice-new-3rd-and-5th-from-do",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Track singing-intervals, step 1: the major 3rd and the 5th up from Do, first copied (Do and the note both sound), then found from Do alone; the Plays switch is off so each block keeps its job. The key is moves in place of the old Key selector, with a {{?key}} line on what stays the same.",
+  "note": "Track singing-intervals, step 1: the major 3rd and the 5th up from Do, first copied (Do and the note both sound), then found from Do alone; the Plays switch is off so each block keeps its job. The key is moves in place of the old Key selector, with a {{?key}} line on what stays the same. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "A 3rd and a 5th up from Do",
     "area": "voice",
@@ -30,7 +30,16 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start below: Do sounds, then the note to sing, and the mic starts. The leap shows by name: M3 for a major 3rd, Do up to Mi, and P5 for a 5th, Do up to Sol. Sing the second note back and hold it until Yes shows. Sing it on \"oo\".\nPress Next below for another leap.\nPractice until you hear the landing note in your head before it sounds."
+            "text": "You sing a leap up from Do after the game plays it. The leap shows by name: M3 for a major 3rd, Do up to Mi, and P5 for a 5th, Do up to Sol."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start button below. Do sounds, then the note to sing, and the mic starts.",
+              "Sing the second note back on \"oo\" and hold it steady until the name of the interval shows.",
+              "Press the Next button below for another leap.",
+              "Try to hear the landing note in your head before it sounds."
+            ]
           },
           {
             "type": "tool",
@@ -52,7 +61,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start below to hear Do and start the mic. Now only Do sounds. Hear the landing note in your head first, then sing it and hold it until Yes shows. Sing it on \"oo\".\nIf a note won't come, press Show me below to hear it.\n{{?key}}In another key Do is a new note, and Mi and Sol are still the same leaps above it."
+            "text": "Now only Do sounds, and you find the landing note yourself."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start button below to hear Do: the mic starts with it.",
+              "Hear the landing note in your head first.",
+              "Sing it on \"oo\" and hold it steady until the name of the interval shows."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key Do is a new note, and Mi and Sol are still the same leaps above it."
           },
           {
             "type": "tool",

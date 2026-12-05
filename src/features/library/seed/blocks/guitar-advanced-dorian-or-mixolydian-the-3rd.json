@@ -1,12 +1,12 @@
 {
   "id": "guitar-advanced-dorian-or-mixolydian-the-3rd",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Dorian against Mixolydian, told apart by the 3rd: heard in a two-scales play-along over a drone, then phrases ending on {{b3}} in Dorian and on {{3}} in Mixolydian in the same frets, with the minor 3rd added as a note outside the scale to slide from. The key is now moves (any key), named only as {{=key}}; every note is a degree token, so it moves with the key, and the last line says what stays the same in another key.",
+  "note": "Dorian against Mixolydian, told apart by the 3rd: heard in a two-scales play-along over a drone, then phrases ending on {{b3}} in Dorian and on {{3}} in Mixolydian in the same frets, with the minor 3rd added as a note outside the scale to slide from. The key is now moves (any key), named only as {{=key}}; every note is a degree token, so it moves with the key, and the last line says what stays the same in another key. Rewritten to teaching 29: the first section opens with what you play, a string is a token, and the exercise has its one feel to reach. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Dorian or Mixolydian: the 3rd",
     "area": "guitar",
@@ -30,7 +30,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track: a drone on {{=key}}, with four bars of {{=key}} Dorian and then four bars of {{=key}} Mixolydian. Play each scale along with the neck, from the lowest note up to the highest and back down.\nListen for the bar where the 3rd moves: the faded note is the one to leave out, which is {{3}} in the Dorian half and {{b3}} in the Mixolydian half."
+            "text": "You play {{=key}} Dorian for four bars and {{=key}} Mixolydian for the next four, over a drone on {{1}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the drone and the metronome.",
+              "Play each scale along with the neck diagram, from its lowest note up to its highest and back down.",
+              "Listen for the bar where the 3rd moves."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "The faded note on the neck diagram is the one to leave out. It is {{3}} in the Dorian bars and {{b3}} in the Mixolydian bars."
           },
           {
             "type": "tool",
@@ -61,7 +73,14 @@
         "cells": [
           {
             "type": "text",
-            "text": "Below is the neck with the position of {{=key}} Dorian that has {{1}} note on the low E string: each dot is a note to play, with {{1}} and {{b3}} ringed.\nStart on {{1}} note on the low E string, play up to the high e string and back down, then make up a few short phrases that end on {{b3}}."
+            "text": "The neck diagram below shows {{=key}} Dorian in the position with the {{1}} note on the {{string:E}}, with {{1}} and {{b3}} ringed."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Start on the {{1}} note on the {{string:E}}, play up to the {{string:e}} and come back down.",
+              "Make up a few short phrases that end on {{b3}}."
+            ]
           },
           {
             "type": "tool",
@@ -88,7 +107,18 @@
         "cells": [
           {
             "type": "text",
-            "text": "Below are the same frets in {{=key}} Mixolydian: the 3rd has moved up a fret, to the ringed {{3}}. Play the phrases you made up again and end them on {{3}}.\nThen slide into {{3}} from one fret below. That note is {{b3}}, which is not in Mixolydian. It is the minor 3rd you just left, and sliding from it up to {{3}} is a sound blues players use all the time.\n{{?key}}In another key the position sits on other frets, and the 3rd still moves by one fret between the two modes."
+            "text": "The neck diagram below shows the same frets in {{=key}} Mixolydian, where the 3rd has moved up a fret to the ringed {{3}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Play the phrases you made up again, and end them on {{3}}.",
+              "Slide into {{3}} from {{b3}}, one fret below. That minor 3rd is not in Mixolydian, but blues players slide from it up to {{3}} all the time."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key the position sits on other frets, and the 3rd still moves by one fret between the two modes."
           },
           {
             "type": "tool",

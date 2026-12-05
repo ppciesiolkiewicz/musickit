@@ -1,12 +1,12 @@
 {
   "id": "voice-intermediate-leaps",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Steps-to-leaps step 17: the same job (hear the landing note, then leap) in four settings, each staff with its own drone: the 4th and the 5th from the low Do on \"oo\", the same leaps on a second staff a few notes lower on \"ah\", calls and answers in minor, then a made-up tune in Mixolydian. The key is moves, so no heading or step names a key any more, and the {{?key}} line says each leap keeps its size.",
+  "note": "Steps-to-leaps step 17: the same job (hear the landing note, then leap) in four settings, each staff with its own drone: the 4th and the 5th from the low Do on \"oo\", the same leaps on a second staff a few notes lower on \"ah\", calls and answers in minor, then a made-up tune in Mixolydian. The key is moves, so no heading or step names a key any more, and the {{?key}} line says each leap keeps its size. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "4ths and 5ths in three scales",
     "area": "voice",
@@ -31,7 +31,16 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start exercise below: the drone and the mic start together, and your pitch shows as a line on the staff. Leap from the low {{1}} up to {{4}} and back, then from {{1}} up to {{5}} and back. Sing it on \"oo\", which keeps your voice light.\nHear the landing note in your head before each leap, then check where your line lands."
+            "text": "You leap from the low {{1}} up to {{4}} and up to {{5}}, over a drone."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start exercise button below: the drone and the mic start together, and your pitch shows as a line on the staff.",
+              "Hear the landing note in your head before each leap.",
+              "Leap from the low {{1}} up to {{4}} and back, then from {{1}} up to {{5}} and back. Sing it on \"oo\", which keeps your voice light.",
+              "Check where your line lands after each leap."
+            ]
           },
           {
             "type": "tool",
@@ -54,7 +63,15 @@
           },
           {
             "type": "text",
-            "text": "Press Play on the second staff below to start its drone. Then press Start microphone.\nIts {{1}} is a new note: sing the same leaps from the low {{1}}, now on \"ah\".\nPractice until each leap lands without a slide from both Dos."
+            "text": "Now you sing the same leaps over the drone of the second staff, whose {{1}} is a new note."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button on the second staff below to start its drone.",
+              "Press the Start microphone button.",
+              "Sing the same leaps from the low {{1}}, and sing them on \"ah\" this time."
+            ]
           },
           {
             "type": "tool",
@@ -84,7 +101,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start exercise below: the drone and the mic start together, and your pitch shows as a line on the staff. The same leaps now sit in a minor scale, with {{b3}} added. Make up a short call that leaps up from {{1}}, and sing it on \"oo\". Then answer it with a different leap that ends on {{1}}, and sing the answer on \"ee\".\nIf the answer lands off {{1}}, sing {{1}} once on its own, then answer again."
+            "text": "Now the same leaps sit in a minor scale, with {{b3}} added."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start exercise button below: the drone and the mic start together, and your pitch shows as a line on the staff.",
+              "Make up a short call that leaps up from {{1}}, and sing it on \"oo\".",
+              "Answer it with a different leap that ends on {{1}}, and sing the answer on \"ee\"."
+            ]
           },
           {
             "type": "tool",
@@ -115,7 +140,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start exercise below: the drone and the mic start together, and your pitch shows as a line on the staff. Make up a short tune from {{1}}, {{4}}, {{5}} and {{b7}}, leaping between them in any order. Move through \"ee-oh-oo-oh-ah\" as you go.\nWhen a leap misses, sing just that leap again slowly, then put it back in the tune.\n{{?key}}In another key every drone moves with it, and each leap is still the same size."
+            "text": "Now you make up your own tune from {{1}}, {{4}}, {{5}} and {{b7}}, leaping between them in any order."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start exercise button below: the drone and the mic start together, and your pitch shows as a line on the staff.",
+              "Make up a short tune from those four notes.",
+              "Move through \"ee-oh-oo-oh-ah\" as you go."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key every drone moves with it, and each leap is still the same size."
           },
           {
             "type": "tool",

@@ -1,12 +1,12 @@
 {
   "id": "voice-warm-up-agility-do-between-steps",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 21,
-    "agents": 2,
-    "teaching": 12
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "An intermediate agility warm-up (part 3), the author's pattern Do Re Do Mi Do Fa Do Sol, then down by step to Do, as a run (RUN_STAGES out-from-do, the second); also sung on /learn/pitch-matching-exercises.",
+  "note": "An intermediate agility warm-up (part 3), the author's pattern Do Re Do Mi Do Fa Do Sol, then down by step to Do, as a run (RUN_STAGES out-from-do, the second); also sung on /learn/pitch-matching-exercises. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Agility: Do between each step",
     "kind": "warm-up",
@@ -24,7 +24,15 @@
     "cells": [
       {
         "type": "text",
-        "text": "Press Play below to hear the run: the mic starts with it. Sing along on the note names: {{1}} {{2}} {{1}} {{3}} {{1}} {{4}} {{1}} {{5}}, then walk back down {{4}} {{3}} {{2}} to {{1}}.\nEach pass starts a semitone higher. Change to \"oo\" when the run gets high.\n_Don't reach for high notes: let a pass go when its top stops feeling easy._"
+        "text": "You sing a run that comes back to {{1}} between the notes as they climb to {{5}}, then walks back down.\n_Don't reach for high notes: let a pass go when its top stops feeling easy._"
+      },
+      {
+        "type": "list",
+        "items": [
+          "Press the Play button below to hear the run: the mic starts with it.",
+          "Sing along on the note names: {{1}} {{2}} {{1}} {{3}} {{1}} {{4}} {{1}} {{5}}, then walk back down {{4}} {{3}} {{2}} to {{1}}.",
+          "Each pass starts a semitone higher. Change to \"oo\" when the run gets high."
+        ]
       },
       {
         "type": "tool",

@@ -1,12 +1,12 @@
 {
   "id": "voice-beginner-sol-la-sol-then-over-chords",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "La as the step above Sol: a Sol La Sol tune learned in named stages (with the tune, Tune muted, Chords muted), then the home chord's notes over a backing track of the 1st and 5th chords, written as chord tokens and counted the long way, ending in a line of the singer's own. The old Key selector is now moves (any key, 40 to 60 bpm), and the backing track starts at a beginner's 40 with the tune; the made-up line carries the care line.",
+  "note": "La as the step above Sol: a Sol La Sol tune learned in named stages (with the tune, Tune muted, Chords muted), then the home chord's notes over a backing track of the 1st and 5th chords, written as chord tokens and counted the long way, ending in a line of the singer's own. The old Key selector is now moves (any key, 40 to 60 bpm), and the backing track starts at a beginner's 40 with the tune; the made-up line carries the care line. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Sol La Sol, then over chords",
     "area": "voice",
@@ -31,7 +31,20 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to hear the tune at {{=bpm}}: the mic starts with it. Sing along on the note names.\nSing along with the tune a few times. Then press Tune below to mute the tune, and sing it over the chords alone.\nOnce La sits one clean step above Sol, press Chords to mute the chords too, and sing the tune a cappella.\n{{?key}}In another key the notes change, but La is still one step above Sol."
+            "text": "You learn a tune on Sol and La, the note one step above it."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to hear the tune at {{=bpm}}: the mic starts with it.",
+              "Sing along with the tune a few times. Sing it on the note names.",
+              "Press the Tune button below to mute the tune, and sing it over the chords alone.",
+              "Once La sits one clean step above Sol, press the Chords button to mute the chords too, and sing the tune a cappella."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key the notes change, but La is still one step above Sol."
           },
           {
             "type": "tool",
@@ -55,7 +68,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start exercise below: the mic and the backing track start together. The backing track plays {{chord:I}} and {{chord:V}} in turn, one bar each.\n{{chord:I}} is the 1st chord of the key, built on {{1}}, and {{chord:V}} is the 5th chord, built on {{5}}. Sing the low {{1}} or {{3}} over {{chord:I}}, and {{5}} over {{chord:V}}. Sing it on \"oo\".\nThen make up your own line from the three notes, one that moves when the chord does.\n_Don't reach for high notes: start from the low {{1}} and stay near it._"
+            "text": "Now you sing over a backing track that plays {{chord:I}} and {{chord:V}} in turn, one bar each.\nThis exercise is in the key of {{=key}} major. {{chord:I}} is the 1st chord of the key, built on {{1}}, and {{chord:V}} is the 5th chord, built on {{5}}."
+          },
+          {
+            "type": "text",
+            "text": "_Don't reach for high notes: start from the low {{1}} and stay near it._"
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start exercise button below: the mic and the backing track start together.",
+              "Sing the low {{1}} or {{3}} over {{chord:I}}, and {{5}} over {{chord:V}}. Sing it on \"oo\".",
+              "Now make up your own line from the three notes, one that moves when the chord does."
+            ]
           },
           {
             "type": "tool",

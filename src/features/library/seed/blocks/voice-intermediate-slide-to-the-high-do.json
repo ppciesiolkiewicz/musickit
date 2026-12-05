@@ -1,12 +1,12 @@
 {
   "id": "voice-intermediate-slide-to-the-high-do",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Pitch step 5: a slow slide on \"oo\" from the low Do to the high Do over a drone, then the same distance as one clean leap, with a feel to reach and a care line. The key is moves, with a {{?key}} line on what stays the same.",
+  "note": "Pitch step 5: a slow slide on \"oo\" from the low Do to the high Do over a drone, then the same distance as one clean leap, with a feel to reach and a care line. The key is moves, with a {{?key}} line on what stays the same. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Slide to the high Do",
     "area": "voice",
@@ -25,7 +25,23 @@
     "cells": [
       {
         "type": "text",
-        "text": "Press Start exercise below: the drone and the mic start together, and your pitch shows as a line on the staff. Slide slowly from the low {{1}} up to the high {{1}} and back, like a siren, and watch your line pass {{5}} on the way. Sing it on \"oo\".\nThen sing the two as one clean leap. Practice until the leap lands on the high {{1}} without a slide.\n_Don't reach for high notes: keep the slide quiet, and stop where your throat tightens._\n{{?key}}In another key the drone sits higher or lower, and the slide still spans one octave."
+        "text": "You slide your voice from the low {{1}} up to the high {{1}} and back, then sing the two notes as one leap."
+      },
+      {
+        "type": "text",
+        "text": "_Don't reach for high notes: keep the slide quiet, and stop where your throat tightens._"
+      },
+      {
+        "type": "list",
+        "items": [
+          "Press the Start exercise button below: the drone and the mic start together, and your pitch shows as a line on the staff.",
+          "Slide slowly from the low {{1}} up to the high {{1}} and back, like a siren, and watch your line pass {{5}} on the way. Sing it on \"oo\".",
+          "Now sing the two notes as one clean leap, and land on the high {{1}} without a slide."
+        ]
+      },
+      {
+        "type": "text",
+        "text": "{{?key}}In another key the drone sits higher or lower, and the slide still spans one octave."
       },
       {
         "type": "tool",

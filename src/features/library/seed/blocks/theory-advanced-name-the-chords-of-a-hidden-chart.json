@@ -2,11 +2,11 @@
   "id": "theory-advanced-name-the-chords-of-a-hidden-chart",
   "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 13,
-    "agents": 2,
-    "teaching": 8
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "Track hearing-changes (theory-ear), step 5, on the song-chart tool with `hide`: the backing track plays a made-up song while the chart shows its bars with the chord names hidden. First only where the chord changes, then a number for every bar, checked with Show chords, then a new song with a Bridge. No instrument is named, the controls carry the tool's labels, and it states its moves (any key) with no selector in the text.",
+  "note": "Track hearing-changes (theory-ear), step 5, on the song-chart tool with `hide`: the backing track plays a made-up song while the chart shows its bars with the chord names hidden. First only where the chord changes, then a number for every bar, checked with Show chords, then a new song with a Bridge. No instrument is named, the controls carry the tool's labels, and it states its moves (any key) with no selector in the text. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Name the chords of a song with the chart hidden",
     "area": "theory",
@@ -30,7 +30,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track: a song with a Verse and a Chorus, with the chord names hidden. Each box is one bar, and the lit box is the bar playing.\nListen to the bass, which starts every bar on the root of its chord. Say \"change\" each time a new box brings a new chord.\nPractice until you know which boxes hold the same chord as the box before them."
+            "text": "The backing track plays a song with a Verse and a Chorus, with the chord names hidden. Each box is one bar, and the lit box is the bar playing."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track.",
+              "Listen to the bass, which starts every bar on the root of its chord.",
+              "Say \"change\" each time a new box brings a new chord."
+            ]
           },
           {
             "type": "tool",
@@ -83,7 +91,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the same song. On paper, write one number for each bar: 1, 4, 5 or 6. Write the bars you are sure of first, then fill the gaps as the song comes round.\nPress Show chords on the chart below to check. Under each chord's name the chart writes its number: I for 1, IV for 4, V for 5 and vi for 6.\nIf a bar is wrong, press Hide chords and listen to that bar again."
+            "text": "The song is in the key of {{=key}} major. Now you write its chart on paper, one number for each bar: 1, 4, 5 or 6."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the same song.",
+              "Write the bars you are sure of first, then fill the gaps as the song comes round.",
+              "Press the Show chords button on the chart below to check."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "Under each chord's name the chart writes its number: I for 1, IV for 4, V for 5 and vi for 6."
           },
           {
             "type": "tool",
@@ -136,7 +156,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start a new song: a Verse, a Chorus and a Bridge, and the name above the boxes says which one is playing. Write a number for every bar again, then press Show chords on the chart below to check.\n{{?key}}In another key the chord names are new, and each bar of this song keeps its number."
+            "text": "Now the backing track plays a new song, which has a Verse, a Chorus and a Bridge. The name above the boxes says which one is playing."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the new song.",
+              "Write a number for every bar again.",
+              "Press the Show chords button on the chart below to check."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key the chord names are new, and each bar of this song keeps its number."
           },
           {
             "type": "tool",

@@ -1,12 +1,12 @@
 {
   "id": "voice-advanced-hard-leaps",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 33,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 27
+    "teaching": 30
   },
-  "note": "Advanced interval singing: each hard interval is found from a note the singer already hears (the high Do for the 7ths, Sol for the tritone and the minor 6th), then one interval-singer is taken up by a Stage selector: the intervals of the major scale, then every hard interval up and down from a new Do. The tool shows each interval by its full name, so the text never explains m7 or TT, and it says interval, never leap, for a named distance. The first two sections give the doing as numbered steps.",
+  "note": "Advanced interval singing: each hard interval is found from a note the singer already hears (the high Do for the 7ths, Sol for the tritone and the minor 6th), then one interval-singer is taken up by a Stage selector: the intervals of the major scale, then every hard interval up and down from a new Do. The tool shows each interval by its full name, so the text never explains m7 or TT, and it says interval, never leap, for a named distance. The first two sections give the doing as numbered steps. Read again at teaching 29: the text stays, and the last heading says interval as the text does. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Hard intervals: 7ths, tritone, minor 6th",
     "area": "voice",
@@ -32,7 +32,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "In this exercise you sing the minor 7th and the major 7th up from Do. Both are easy to find from the high Do, an octave above."
+            "text": "You sing the minor 7th and the major 7th up from Do. Both are easy to find from the high Do, an octave above."
           },
           {
             "type": "list",
@@ -40,12 +40,12 @@
               "Press the Start button below to hear Do: the mic starts with it.",
               "Imagine the sound of the high Do.",
               "Lower it in your head by a half step for the major 7th, or by a whole step for the minor 7th.",
-              "Sing that note on \"oo\" and hold it until you see Yes."
+              "Sing that note on \"oo\" and hold it steady until the name of the interval shows."
             ]
           },
           {
             "type": "text",
-            "text": "Practice until you can imagine the high Do straight away and each 7th comes easily from it.\nWhen Do changes key, the 7ths are still a half step and a whole step below the high Do."
+            "text": "When Do moves to a new key, the 7ths stay a half step and a whole step below the high Do."
           },
           {
             "type": "tool",
@@ -80,12 +80,8 @@
               "Press the Start button below to hear Do.",
               "Imagine the sound of Sol.",
               "Move it in your head by a half step: down for the tritone, or up for the minor 6th.",
-              "Sing that note on \"oo\" and hold it until you see Yes."
+              "Sing that note on \"oo\" and hold it steady until the name of the interval shows."
             ]
-          },
-          {
-            "type": "text",
-            "text": "If a note won't come, press the Show me button below to hear it. Then press the Restart button to sing the same interval again."
           },
           {
             "type": "tool",
@@ -107,7 +103,7 @@
       },
       {
         "type": "section",
-        "heading": "Every leap, in stages",
+        "heading": "Every interval, in stages",
         "minutes": 4,
         "choice": {
           "label": "stage",
@@ -123,7 +119,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press the Start button below to hear Do. The first stage asks for the intervals of the major scale, so your ear can settle.\nWhen you sing each interval in tune on the first try, move on to the next stage. It asks for the 7ths, the tritone, the minor 6th and the minor 3rd, going down as well as up, from a new Do each time. Use the Stage selector below to change the stage, then press the Start button to hear Do again.\nIf an interval going down misses, press the Restart button and imagine the note before you sing."
+            "text": "Now sing every interval, in stages. The first stage asks for the intervals of the major scale, so your ear can settle."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start button below to hear Do.",
+              "When you sing each interval in tune on the first try, move on to the next stage.",
+              "Use the Stage selector below to change the stage, then press the Start button to hear Do again."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "The next stage asks for the 7ths, the tritone, the minor 6th and the minor 3rd, going down as well as up, from a new Do each time."
           },
           {
             "type": "tool",

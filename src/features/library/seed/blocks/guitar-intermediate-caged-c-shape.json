@@ -1,12 +1,12 @@
 {
   "id": "guitar-intermediate-caged-c-shape",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 15
+    "teaching": 30
   },
-  "note": "Two CAGED shapes as one drill, a choice each (folds guitar-intermediate-caged-g-shape into this file): an open chord fretted with fingers 2, 3 and 4 (its chord box pinned, so it stays the open shape), the same shape moved up the neck with its arpeggio and scales, then joined to the next shape on its root string. Each choice sets the chord box and the two necks' shapes and fills the shape names and the root string as params; the key is a move, named only as {{=key}}.",
+  "note": "Two CAGED shapes as one drill, a choice each (folds guitar-intermediate-caged-g-shape into this file): an open chord fretted with fingers 2, 3 and 4 (its chord box pinned, so it stays the open shape), the same shape moved up the neck with its arpeggio and scales, then joined to the next shape on its root string. Each choice sets the chord box and the two necks' shapes and fills the shape names and the root string as params; the key is a move, named only as {{=key}}. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "CAGED: the {{=shape}} shape",
     "area": "guitar",
@@ -30,7 +30,14 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press the chord box below to hear {{=shape}}. Fret it as shown, but with fingers 2, 3 and 4, so finger 1 is free."
+            "text": "You fret the open {{=shape}} chord with fingers 2, 3 and 4, and then play the same shape moved up the neck."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the chord box below to hear the {{=shape}} chord.",
+              "Fret it as shown, but with fingers 2, 3 and 4, so finger 1 is free."
+            ]
           },
           {
             "type": "tool",
@@ -46,7 +53,16 @@
           },
           {
             "type": "text",
-            "text": "Press Play on the chord panel below to hear {{=key}} in the {{=shape}} shape: the open {{=shape}} shape moved up the neck, {{=barre}}. Then press Play on the other three panels: the arpeggio, the {{=key}} major pentatonic scale and the {{=key}} major scale sit in the same frets.\nPlay each one on your guitar, starting and ending on a root.\nPractice until you can see the chord inside the scale."
+            "text": "The four panels below show {{=key}} in the {{=shape}} shape. It is the open {{=shape}} shape moved up the neck, {{=barre}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button on the chord panel below to hear {{=key}} in the {{=shape}} shape.",
+              "Press the Play button on the other three panels. The arpeggio, the {{=key}} major pentatonic scale and the {{=key}} major scale sit in the same frets.",
+              "Play each one on your guitar, starting and ending on a root.",
+              "Look for the notes of the chord inside the scale."
+            ]
           },
           {
             "type": "tool",
@@ -68,7 +84,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press the Play button on each of the two neck diagrams below to hear {{=key}} in the {{=shape}} shape, then in the {{=next}} shape just above it. Play one, then the other, on your guitar: the root on the {{=string}} is the same note in both, and that is where the two shapes join.\nPractice until your hand finds that root from either shape.\n{{?key}}In another key both shapes move along the neck and still join on the {{=string}}."
+            "text": "Now you join the {{=shape}} shape to the {{=next}} shape just above it. The root on the {{=string}} is the same note in both shapes, and that is where they join."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button on each of the two neck diagrams below to hear {{=key}} in the {{=shape}} shape, then in the {{=next}} shape.",
+              "Play one, then the other, on your guitar.",
+              "Find the root on the {{=string}} from each of the two shapes."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key both shapes move along the neck and still join on the {{=string}}."
           },
           {
             "type": "tool",

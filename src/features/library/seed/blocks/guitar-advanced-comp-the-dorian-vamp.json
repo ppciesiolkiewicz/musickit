@@ -1,12 +1,12 @@
 {
   "id": "guitar-advanced-comp-the-dorian-vamp",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Comping a two-chord Dorian vamp: strummed in sixteenths with misses over the metronome, then over drums and bass alone, leaving strums out. The old Stage selector of tempos is now moves (80 to 100 bpm, any key), the backing track gives the key as numerals so it follows the key, and the old soul-vamp copy is folded in. The text names the chords by what they are, never by letter.",
+  "note": "Comping a two-chord Dorian vamp: strummed in sixteenths with misses over the metronome, then over drums and bass alone, leaving strums out. The old Stage selector of tempos is now moves (80 to 100 bpm, any key), the backing track gives the key as numerals so it follows the key, and the old soul-vamp copy is folded in. The text names the chords by what they are, never by letter. Rewritten to teaching 29: each section opens with what you play, then the control, and no line says what to do when a change comes late. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Comp the {{=key}} Dorian vamp",
     "area": "guitar",
@@ -30,7 +30,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "The Dorian vamp is two chords: the minor chord on {{=key}}, and the major chord on the 4th note above it, each with a 9th on top.\nPress Play below to start the metronome at {{=bpm}}. After a bar of count-in, the lit box shows the chord. Strum the pattern in the boxes for two bars of each chord. Your hand goes down and up four times a beat and misses the strings where the box shows a dot.\nIf a change comes late, keep your strumming hand going and catch the next beat 1."
+            "text": "You strum the two chords of a Dorian vamp in sixteenths, with two bars on each chord. The first is the minor chord on the home note of the key, and the second is the major chord on the 4th note above it. Each has a 9th on top."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the metronome at {{=bpm}}.",
+              "After a bar of count-in, play the chord in the lit box.",
+              "Strum the pattern in the boxes. Your hand moves four times a beat, down and up in turn, and it misses the strings where a box shows a dot."
+            ]
           },
           {
             "type": "tool",
@@ -55,7 +63,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track: drums and bass, with the chord boxes lighting bar by bar. The boxes show 7th chords: you are the only one playing the chords, with your 9th shapes. Leave some strums out, and keep your hand moving through the gaps.\nPractice until the gaps feel as steady as the strums.\n{{?key}}In another key the two shapes sit on other frets, and the second chord is still a 4th above the first."
+            "text": "Now play the same two chords over drums and bass, where you are the only one playing the chords."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track.",
+              "Play your 9th shapes over the chord boxes, which light bar by bar and show 7th chords.",
+              "Leave some strums out, and keep your hand moving through the gaps."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key the two shapes sit on other frets, and the second chord is still a 4th above the first."
           },
           {
             "type": "tool",

@@ -1,12 +1,12 @@
 {
   "id": "voice-guitar-advanced-first-week-nine-notes-and-the-octave",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Long runs heard as groups of four: the nine-note run, the scale up the octave four notes per beat with the metronome, the same run in groups of four, then the book's octave run. The old Stage selector of tempos and Key selector are now moves (any key, 60 to 90 bpm), every tool written at 60, with the tempo and the line about another key as params; each block has its feel to reach and each run step states its range and the semitone climb.",
+  "note": "Long runs heard as groups of four: the nine-note run, the scale up the octave four notes per beat with the metronome, the same run in groups of four, then the book's octave run. The old Stage selector of tempos and Key selector are now moves (any key, 60 to 90 bpm), every tool written at 60, with the tempo and the line about another key as params; each block has its feel to reach and each run step states its range and the semitone climb. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Nine notes and the octave",
     "area": "voice",
@@ -32,7 +32,18 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to hear the run: two chords set the key, and the mic starts with them. The run goes from Do up to Re above the high Do and back down, and each pass starts a semitone higher, the last one reaching the top of your range. Sing it on \"ah\", and close towards \"oo\" at the top.\nIf a pass smears, listen to it and come in on the next one."
+            "text": "You sing a run from Do up to Re above the high Do and back down."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to hear the run: two chords set the key, and the mic starts with them.",
+              "Sing it on \"ah\", and close towards \"oo\" at the top."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "Each pass starts a semitone higher, and the last one reaches the top of your range."
           },
           {
             "type": "tool",
@@ -55,7 +66,20 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start exercise below: the metronome and the mic start together, at {{=bpm}}. Sing up the scale from the low {{1}}, four notes per beat, and hold the high {{1}} when you reach it. Breathe, then run back down the same way and hold the low {{1}}. Sing it on \"ah\".\nPractice until {{4}} and {{7}} are as clear as the notes around them.\n{{?bpm}}At a faster tempo the top of the run goes flat first, so listen there."
+            "text": "Now you sing the scale up an octave and back, four notes per beat."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start exercise button below: the metronome and the mic start together, at {{=bpm}}.",
+              "Sing up the scale from the low {{1}} and hold the high {{1}} when you reach it. Sing it on \"ah\".",
+              "Breathe, then run back down the same way and hold the low {{1}}.",
+              "Sing the ringed {{4}} and {{7}} as clearly as the notes around them."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?bpm}}At a faster tempo the top of the run goes flat first, so listen there."
           },
           {
             "type": "tool",
@@ -82,7 +106,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start exercise below: the metronome and the mic start together. Sing the run in groups of four, one group per beat: {{1}}, {{2}}, {{3}}, {{4}}, then {{2}}, {{3}}, {{4}}, {{5}}, each group starting one note higher, up to the high {{1}}. Sing it on \"ah\".\nPractice until each group starts on the click.\n{{?key}}In another key the notes are new, but every group is still four steps up."
+            "text": "Now you sing the run in groups of four, one group per beat, and each group starts one note higher."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start exercise button below: the metronome and the mic start together.",
+              "Sing {{1}}, {{2}}, {{3}}, {{4}}, then {{2}}, {{3}}, {{4}}, {{5}}, and on up to the high {{1}}. Sing it on \"ah\".",
+              "Start each group on the click."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key the notes are new, but every group is still four steps up."
           },
           {
             "type": "tool",
@@ -105,7 +141,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to hear the run: the mic starts with it. The run goes from Do up to the high Do and back, four notes per beat, and each pass starts a semitone higher, the last one reaching the top of your range. Sing it on \"ah\", and hear it in groups of four.\nPractice until each group of four lands on its beat."
+            "text": "Now you sing a run from Do up to the high Do and back, four notes per beat."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to hear the run: the mic starts with it.",
+              "Sing it on \"ah\", and hear it in groups of four.",
+              "Land each group of four on its beat."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "Each pass starts a semitone higher, and the last one reaches the top of your range."
           },
           {
             "type": "tool",

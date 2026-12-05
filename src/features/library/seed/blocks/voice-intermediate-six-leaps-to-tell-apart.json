@@ -1,12 +1,12 @@
 {
   "id": "voice-intermediate-six-leaps-to-tell-apart",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "One rising-leap ear drill in two sections: the 4th, the 5th and the octave first, where singing the landing note back tells Fa from Sol, then six leaps with the 3rds and the 6th added. Folded in from the 4th-to-the-octave and the 4th-and-5th-neighbours drills; each section changes only the set of leaps.",
+  "note": "One rising-leap ear drill in two sections: the 4th, the 5th and the octave first, where singing the landing note back tells Fa from Sol, then six leaps with the 3rds and the 6th added. Folded in from the 4th-to-the-octave and the 4th-and-5th-neighbours drills; each section changes only the set of leaps. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Six leaps to tell apart",
     "area": "voice",
@@ -30,7 +30,20 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start below to hear Do and then a note a 4th, a 5th or an octave above it. Sing the second note back on \"la\", then pick its name: P4 for the 4th, P5 for the 5th, P8 for the octave.\nThe 4th lands on Fa and the 5th on Sol, one step apart, and the octave lands on the high Do, which blends with Do into one sound."
+            "text": "The game plays Do and then a note a 4th, a 5th or an octave above it, and you name the leap."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start button below to hear the two notes.",
+              "Sing the second note back on \"la\".",
+              "Pick the name of the leap: P4 for the 4th, P5 for the 5th or P8 for the octave.",
+              "Press the Next button below for another leap."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "The 4th lands on Fa and the 5th on Sol, one step apart, and the octave lands on the high Do, which blends with Do into one sound."
           },
           {
             "type": "tool",
@@ -53,7 +66,16 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start below. Now the second note can also be a 3rd or a 6th above Do: m3 for a minor 3rd, M3 for a major 3rd, M6 for a major 6th. Sing it back on \"la\", then pick its name.\nPractice until you know the leap by its sound before you sing it back."
+            "text": "Now the second note can also be a 3rd or a 6th above Do."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start button below to hear the two notes.",
+              "Listen for the sound of the leap, then sing the second note back on \"la\".",
+              "Pick the name of the leap. The three new names are m3 for a minor 3rd, M3 for a major 3rd and M6 for a major 6th.",
+              "Press the Next button below for another leap."
+            ]
           },
           {
             "type": "tool",

@@ -1,12 +1,12 @@
 {
   "id": "theory-only-first-week-major-key-or-minor-key-by-ear",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Major key or minor key by ear (home-and-colour:3): a backing track that rests on the major chord, then one on the same notes that rests on the minor chord, home called out on each. The key is moves (any key); the minor backing track keeps its distance, so it is always the relative minor, and its home chord is the token {{chord:i}}, read in its own key.",
+  "note": "Major key or minor key by ear (home-and-colour:3): a backing track that rests on the major chord, then one on the same notes that rests on the minor chord, home called out on each. The key is moves (any key); the minor backing track keeps its distance, so it is always the relative minor, and its home chord is the token {{chord:i}}, read in its own key. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Major key or minor key, by ear",
     "area": "theory",
@@ -30,7 +30,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "{{chord:I}} is the 1st chord of the key, built on {{1}}: the chord a major key comes to rest on.\nPress Play below to start the backing track in {{=key}} major: two bars of {{chord:I}}, then {{chord:IV}} and {{chord:V}}. Say \"home\" each time {{chord:I}} comes round, with the lit chord box to help.\nPractice until you feel home coming before the box lights."
+            "text": "You hear a backing track in {{=key}} major that plays two bars of {{chord:I}}, then {{chord:IV}} and {{chord:V}}.\n{{chord:I}} is the 1st chord of the key, built on {{1}}, and it is the chord a major key comes to rest on."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track.",
+              "Say \"home\" each time {{chord:I}} comes round, with the lit chord box to help.",
+              "Say it as you feel home coming, before the box lights."
+            ]
           },
           {
             "type": "tool",
@@ -51,7 +59,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the next backing track. Its notes are the same as the major key's, but it rests on {{chord:i}}, a minor chord, so the key is minor. Say \"home\" on each {{chord:i}}.\nThen put on a song you like and listen for the chord it comes to rest on: major or minor.\n{{?key}}In another key the chords have other names, and the minor key still uses the same notes as the major key."
+            "text": "Now the next backing track uses the same notes as the major key, but it rests on {{chord:i}}, a minor chord, so the key is minor."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track.",
+              "Say \"home\" on each {{chord:i}}.",
+              "Put on a song you like, and listen for whether the chord it comes to rest on is major or minor."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key the chords have other names, and the minor key still uses the same notes as the major key."
           },
           {
             "type": "tool",

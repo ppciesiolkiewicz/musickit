@@ -1,12 +1,12 @@
 {
   "id": "guitar-intermediate-chords-in-position",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Seeing the key's chords inside one natural minor scale position, then using them in a solo: a scale-neck with `chords` rings each triad in the position, a chord-steps riff strikes each triad and picks its notes, a solo-over lights each chord's triad as a `stab` to strike on beat 1 and leaves the rest of the bar free, and a last chord-steps cuts each triad to a double stop on the top two strings. The old Variant selectors (one per key) are now moves (any key, 70 to 90 bpm), so the text names the key only as {{=key}}, the chords are counted the long way once as chord tokens, and a {{?key}} line says what stays the same.",
+  "note": "Seeing the key's chords inside one natural minor scale position, then using them in a solo: a scale-neck with `chords` rings each triad in the position, a chord-steps riff strikes each triad and picks its notes, a solo-over lights each chord's triad as a `stab` to strike on beat 1 and leaves the rest of the bar free, and a last chord-steps cuts each triad to a double stop on the top two strings. The old Variant selectors (one per key) are now moves (any key, 70 to 90 bpm), so the text names the key only as {{=key}}, the chords are counted the long way once as chord tokens, and a {{?key}} line says what stays the same. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Chords inside the position",
     "area": "guitar",
@@ -32,7 +32,20 @@
         "cells": [
           {
             "type": "text",
-            "text": "Below is the neck with the notes of the {{=key}} natural minor scale in one position, and a row of four of its chords. {{chord:i}} is the 1st chord of the key, built on {{1}}. {{chord:iv}} is the 4th chord, built on {{4}}, {{chord:bVI}} the 6th, built on {{b6}}, and {{chord:bVII}} the 7th, built on {{b7}}.\nPress a chord in the Chords row below to ring its notes in the position and hear it. Play that chord as a triad on the G, B and high e strings, then play the scale notes around it.\nPractice until your hand finds each chord without looking at the neck.\n{{?key}}In another key the position sits on other frets, and each chord keeps its place inside it."
+            "text": "You play four chords of the key of {{=key}} minor as triads inside one position of the scale.\n{{chord:i}} is the 1st chord of the key, built on {{1}}. {{chord:iv}} is the 4th chord, built on {{4}}. {{chord:bVI}} is the 6th chord, built on {{b6}}, and {{chord:bVII}} is the 7th chord, built on {{b7}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Find the notes of the {{=key}} natural minor scale in one position on the neck diagram below.",
+              "Press a chord in the Chords row below to ring its notes in the position and hear it.",
+              "Play that chord as a triad on the {{strings:G,B,e}}, then play the scale notes around it.",
+              "Now find each chord again without looking at the neck."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key the position sits on other frets, and each chord keeps its place inside it."
           },
           {
             "type": "tool",
@@ -63,7 +76,14 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track at {{=bpm}}, and follow the tab. On each chord, strike the triad on beat 1, then pick three of its notes, one per beat.\nPractice until the chord and its notes run on without a gap."
+            "text": "Now you strike each triad on beat 1, then pick three of its notes on the next three beats."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track at {{=bpm}}.",
+              "Follow the tab, and let each chord run on into its notes without a gap."
+            ]
           },
           {
             "type": "tool",
@@ -155,7 +175,16 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track. When a chord comes round, strike the lit triad on beat 1, then fill the rest of the bar with a short line from the position. The ringed notes are the chord's own notes, so end the line on one of them.\nPractice until the triad and the line sound like one phrase."
+            "text": "Now you strike each chord as a triad, then solo with the notes of the position for the rest of the bar."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track.",
+              "When a chord comes round, strike the lit triad on beat 1.",
+              "Fill the rest of the bar with a short line from the position, and end it on one of the ringed notes, which are the chord's own notes.",
+              "Play the triad and the line as one phrase."
+            ]
           },
           {
             "type": "tool",
@@ -249,7 +278,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track. Now play only the top two notes of each triad, on the B and high e strings: both together, the top one alone, both again, then the lower one.\nPractice until your hand moves from pair to pair without looking."
+            "text": "Now you play only the top two notes of each triad, on the {{strings:B,e}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track.",
+              "On each chord, play both notes together, then the top one alone, both again, and then the lower one.",
+              "Move from pair to pair without looking at the neck."
+            ]
           },
           {
             "type": "tool",

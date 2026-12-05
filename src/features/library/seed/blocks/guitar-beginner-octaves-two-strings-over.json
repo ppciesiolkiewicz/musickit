@@ -2,11 +2,11 @@
   "id": "guitar-beginner-octaves-two-strings-over",
   "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 16,
-    "agents": 2,
-    "teaching": 8
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "Track intervals-on-neck (guitar-scales), step 1, on guitar-play-along's interval shape: the octaves of a major key, the low note on the low E string and the high note on the D string. Low note first up the neck, then high note first back down, then both ways on the A and G strings; the last tool is the one that sits on the step (two strings over, up and down). The text names the strings and which note comes first, never a fret. It states its moves (any key, tempo 60 to 90) and mentions no selector.",
+  "note": "Track intervals-on-neck (guitar-scales), step 1, on guitar-play-along's interval shape: the octaves of a major key, the low note on the low E string and the high note on the D string. Low note first up the neck, then high note first back down, then both ways on the A and G strings; the last tool is the one that sits on the step (two strings over, up and down). The text names the strings and which note comes first, never a fret. It states its moves (any key, tempo 60 to 90) and mentions no selector. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Octaves two strings over in {{=key}} major",
     "area": "guitar",
@@ -29,7 +29,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track at {{=bpm}}, and play along from the tab: each pair is a note on the low E string, then the same note an octave higher on the D string.\nHold the two notes as one shape and move it up the neck, until your hand keeps the shape without you looking."
+            "text": "You play octaves in {{=key}} major: a note on the {{string:E}}, then the same note an octave higher on the {{string:D}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track at {{=bpm}}.",
+              "Play along from the tab, with the low note of each pair first.",
+              "Hold the two notes as one shape and move it up the neck."
+            ]
           },
           {
             "type": "tool",
@@ -58,7 +66,14 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track. Now the tab starts high on the neck and comes back down, and each pair starts on its high note on the D string.\nIf the low note comes late, stop the backing track and play that pair alone a few times, then start again."
+            "text": "Now the tab starts high on the neck and comes back down, and each pair starts on its high note on the {{string:D}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track.",
+              "Play the high note of each pair first, then the low note on the {{string:E}}."
+            ]
           },
           {
             "type": "tool",
@@ -87,7 +102,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track. The same octaves now sit on the A and G strings: up the neck low note first, then back down high note first.\n{{?key}}In another key the pairs sit on other frets, and the octave is still two strings over and two frets up."
+            "text": "Now the same octaves sit on the {{strings:A,G}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track.",
+              "Play the octaves up the neck with the low note first.",
+              "Play them back down with the high note first."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key the pairs sit on other frets, and the octave is still two strings over and two frets up."
           },
           {
             "type": "tool",

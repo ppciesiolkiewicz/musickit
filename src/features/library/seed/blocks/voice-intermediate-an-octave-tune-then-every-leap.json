@@ -1,12 +1,12 @@
 {
   "id": "voice-intermediate-an-octave-tune-then-every-leap",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "A tune that drops an octave, learned in named stages (with the tune, Tune muted, Chords muted), then a line of the singer's own over the 1st, 5th, 6th and 4th chords that holds a 4th, a 5th and an octave. The chords are tokens counted the long way, the old Key selector is now moves (any key, 60 to 90 bpm), and the line about another key is marked {{?key}}; the backing track keeps its distance a tone lower.",
+  "note": "A tune that drops an octave, learned in named stages (with the tune, Tune muted, Chords muted), then a line of the singer's own over the 1st, 5th, 6th and 4th chords that holds a 4th, a 5th and an octave. The chords are tokens counted the long way, the old Key selector is now moves (any key, 60 to 90 bpm), and the line about another key is marked {{?key}}; the backing track keeps its distance a tone lower. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "An octave tune, then every leap",
     "area": "voice",
@@ -31,7 +31,20 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to hear the tune at {{=bpm}}: the mic starts with it. The tune starts on the high Do, drops an octave and dips under Do before it ends. Sing along on the note names.\nSing along with the tune a few times. Then press Tune below to mute the tune, and sing it over the chords alone.\nOnce the octave drop lands without a slide, press Chords to mute the chords too, and sing the tune a cappella.\n{{?key}}In another key the notes change, but the drop is still an octave."
+            "text": "You sing a tune that starts on the high Do, drops an octave and dips under Do before it ends."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to hear the tune at {{=bpm}}: the mic starts with it.",
+              "Sing along on the note names a few times.",
+              "Press the Tune button below to mute the tune, and sing it over the chords alone.",
+              "Once the octave drop lands without a slide, press the Chords button to mute the chords too, and sing the tune a cappella."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key the notes change, but the drop is still an octave."
           },
           {
             "type": "tool",
@@ -56,7 +69,16 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start exercise below: the mic and the backing track start together. The backing track plays {{chord:I}}, {{chord:V}}, {{chord:vi}} and {{chord:IV}}, a bar each.\n{{chord:I}} is the 1st chord of the key, built on {{1}}, {{chord:V}} the 5th, built on {{5}}, {{chord:vi}} the 6th, built on {{6}}, and {{chord:IV}} the 4th, built on {{4}}. Make up a line from the ringed {{1}}, {{3}} and {{5}}, and put a 4th, a 5th and an octave somewhere in it. Sing it on \"ah\", and take the notes above the middle {{1}} on \"oo\".\nPractice until each leap lands without a slide."
+            "text": "Now you make up your own line from three notes, over four chords in a new key.\n{{chord:I}} is the 1st chord of that key, built on {{1}}. {{chord:V}} is the 5th chord, built on {{5}}. {{chord:vi}} is the 6th chord, built on {{6}}, and {{chord:IV}} is the 4th chord, built on {{4}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start exercise button below: the mic and the backing track start together. The backing track plays {{chord:I}}, {{chord:V}}, {{chord:vi}} and {{chord:IV}}, one bar each.",
+              "Make up a line from the ringed {{1}}, {{3}} and {{5}}, and put a 4th, a 5th and an octave somewhere in it.",
+              "Sing it on \"ah\", and take the notes above the middle {{1}} on \"oo\".",
+              "Land each leap without a slide."
+            ]
           },
           {
             "type": "tool",

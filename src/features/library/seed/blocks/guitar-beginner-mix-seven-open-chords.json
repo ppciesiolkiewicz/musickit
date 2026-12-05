@@ -2,11 +2,11 @@
   "id": "guitar-beginner-mix-seven-open-chords",
   "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 18,
-    "agents": 2,
-    "teaching": 10
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "The mix step of open chords: seven chords in three orders that between them meet every pair once, then the slowest change alone. Each round says which beats to strum on and which to move on; the last section spells out the back-and-forth drill instead of naming it.",
+  "note": "The mix step of open chords: seven chords in three orders that between them meet every pair once, then the slowest change alone. Each round says which beats to strum on and which to move on; the last section spells out the back-and-forth drill instead of naming it. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Seven open chords, any change",
     "area": "guitar",
@@ -30,7 +30,14 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press a chord box below to hear the chord. Fret each of the seven chords in turn, and look at its chord box only after your fingers are down.\nPractice until every shape lands without a look."
+            "text": "You fret each of the seven open chords below from memory."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press a chord box below to hear its chord.",
+              "Fret each of the seven chords in turn, and look at its chord box only after your fingers are down."
+            ]
           },
           {
             "type": "tool",
@@ -56,7 +63,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the metronome at {{=bpm}}. After a bar of count-in, the lit box shows the chord to play: strum down on beats 1 and 2, then use beats 3 and 4 to move your fingers to the next chord.\nIf a change comes late, keep your strumming hand going and catch the next beat 1."
+            "text": "Now you play the seven chords in time, one bar for each, with seven changes between them."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the metronome at {{=bpm}}.",
+              "After a bar of count-in, play the chord in the lit box.",
+              "Strum down on beats 1 and 2, then use beats 3 and 4 to move your fingers to the next chord."
+            ]
           },
           {
             "type": "tool",
@@ -84,7 +99,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the metronome. The seven chords come in a new order, so every change in this round is one you have not played yet. Strum on beats 1 and 2 and move on beats 3 and 4, as before.\nNotice which change makes you look at your hand."
+            "text": "Now the seven chords come in a new order, so every change in this round is one you have not played yet."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the metronome.",
+              "Strum on beats 1 and 2 and move on beats 3 and 4, as before.",
+              "Notice which change makes you look at your hand."
+            ]
           },
           {
             "type": "tool",
@@ -112,7 +135,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the metronome. This third order holds the changes the first two rounds left out, so after it every chord has met each of the other six once.\nPractice until no change in the round comes later than the rest."
+            "text": "Now you play a third order, which holds the changes the first two rounds left out. After it, every chord has met each of the other six once."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the metronome.",
+              "Strum on beats 1 and 2 and move on beats 3 and 4.",
+              "Notice which change comes later than the rest."
+            ]
           },
           {
             "type": "tool",
@@ -140,7 +171,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Pick the change that came late most often in the three rounds. Fret its first chord and strum once, change to its second chord and strum once, and go back and forth between the two.\nPress a chord box below when you want to check a shape.\nPractice until this change is as quick as the others."
+            "text": "Now you play one change alone. Pick the change that came late most often in the three rounds."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Fret its first chord and strum once, then change to its second chord and strum once.",
+              "Go back and forth between them.",
+              "Press a chord box below when you want to check a shape."
+            ]
           },
           {
             "type": "tool",

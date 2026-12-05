@@ -1,12 +1,12 @@
 {
   "id": "voice-guitar-advanced-first-week-sus-and-add9-on-top",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Sus and add9 colours on open chords: the chord circle for what the 1st chord can turn into, the four shapes with the fingers shown, then the four strummed in sixteenths with misses. The old Stage selector of tempos is now moves (80 to 100 bpm); open shapes, so no key move and the chords keep their names. The text no longer asks the player to find the shared fingers, it says the feel to reach. Close in kind to guitar-intermediate-cadd9-g-dsus4-em (other chords, intermediate).",
+  "note": "Sus and add9 colours on open chords: the chord circle for what the 1st chord can turn into, the four shapes with the fingers shown, then the four strummed in sixteenths with misses. The old Stage selector of tempos is now moves (80 to 100 bpm); open shapes, so no key move and the chords keep their names. The text no longer asks the player to find the shared fingers, it says the feel to reach. Close in kind to guitar-intermediate-cadd9-g-dsus4-em (other chords, intermediate). Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Sus and add9 on top",
     "area": "guitar",
@@ -18,7 +18,7 @@
     "concepts": [
       "sus-add9-shapes"
     ],
-    "why": "A sus or add9 chord changes one note of a chord you already hold, so the colour moves while the hand barely does: the folk way to dress up the 1st, 4th and 5th chords of a key.",
+    "why": "A sus or add9 chord changes one note of a chord you already hold, so the colour moves while the hand barely does. This is the folk way to dress up the 1st, 4th and 5th chords of a key.",
     "learnBefore": [
       "/course/7/sus-add9",
       "/course/7/colour-paths"
@@ -31,7 +31,14 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press the chords around the circle below to hear what G can turn into while it stays in the key."
+            "text": "You hear what {{chord:G}} can turn into while it stays in the key of G major.\nThe diagram below is built round {{chord:G}}. The big circle in the middle plays it with its 7th on top, as {{chord:Gmaj7}}, and the four coloured dots above it are those four notes.\nEach brown circle around it is another note of the key, named by its distance from the chord's root (M2 is a major 2nd, P4 a perfect 4th, M6 a major 6th) and its letter. The outer circles are the chords that note makes: in place of the 3rd it makes a sus chord, and on top it makes a 9th, 11th, 13th, 6th or 7th chord. A dashed outline marks a chord that clashes, so use it with care."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the big circle to hear {{chord:Gmaj7}}.",
+              "Press the outer circles around it one at a time, and listen for the one note each chord changes or adds."
+            ]
           },
           {
             "type": "tool",
@@ -44,7 +51,14 @@
           },
           {
             "type": "text",
-            "text": "Press a chord box below to hear it, then fret G, Cadd9, Dsus4 and D as shown, in that order.\nPractice until each change moves only the fingers that have to."
+            "text": "Now you fret {{chord:G}}, {{chord:Cadd9}}, {{chord:Dsus4}} and {{chord:D}}, in that order."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press a chord box below to hear it.",
+              "Fret the four shapes as shown, and move only the fingers that have to from one chord to the next."
+            ]
           },
           {
             "type": "tool",
@@ -67,7 +81,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the metronome at {{=bpm}}. After a bar of count-in, the lit box shows the chord: strum the pattern in the boxes, one bar per chord, and miss the strings where a box shows a dot. Listen for Dsus4 letting go into D.\nPractice until the pattern runs without you reading it."
+            "text": "Now you strum {{chord:G}}, {{chord:Cadd9}}, {{chord:Dsus4}} and {{chord:D}} in sixteenths, one bar per chord, and miss the strings where a box shows a dot."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the metronome at {{=bpm}}.",
+              "After a bar of count-in, the lit box shows the chord. Strum the pattern in the boxes.",
+              "Listen for {{chord:Dsus4}} letting go into {{chord:D}}."
+            ]
           },
           {
             "type": "tool",

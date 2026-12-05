@@ -1,12 +1,12 @@
 {
   "id": "theory-advanced-song-chords-by-ear",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Track hearing-changes, step 5 (ladder song-chart:by-ear): a whole song's chords by ear on song-charts with \"hide\": true and the keys always on, so the chord names start hidden and Show chords checks them. A Verse and a Chorus followed by the bass, a second song written down as numbers, a third with no bass. The four chords are counted the long way once as chord tokens, the key is moves (any key) with a {{?key}} line, and the last block sends the learner to a song of their own.",
+  "note": "Track hearing-changes, step 5 (ladder song-chart:by-ear): a whole song's chords by ear on song-charts with \"hide\": true and the keys always on, so the chord names start hidden and Show chords checks them. A Verse and a Chorus followed by the bass, a second song written down as numbers, a third with no bass. The four chords are counted the long way once as chord tokens, the key is moves (any key) with a {{?key}} line, and the last block sends the learner to a song of their own. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "A song's chords by ear",
     "area": "theory",
@@ -30,7 +30,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "The song below uses four chords. {{chord:I}} is the 1st chord of the key, built on {{1}}. {{chord:IV}} is the 4th chord, built on {{4}}, {{chord:V}} the 5th chord, built on {{5}}, and {{chord:vi}} the 6th chord, built on {{6}}.\nPress Play below to start the backing track: a Verse and a Chorus with the chord names hidden. Listen to the bass, which plays the root of every chord, and say each chord's number as it arrives: 1, 4, 5 or 6.\nPress Show chords on the chart to check. If you lose your place, wait for the 1st chord and count on from there."
+            "text": "You find a song's chords by ear, from its bass line.\nThe song below is in the key of {{=key}} major and uses four chords. {{chord:I}} is the 1st chord of the key, built on {{1}}. {{chord:IV}} is the 4th chord, built on {{4}}, {{chord:V}} the 5th chord, built on {{5}}, and {{chord:vi}} the 6th chord, built on {{6}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track: a Verse and a Chorus with the chord names hidden.",
+              "Listen to the bass, which plays the root of every chord, and say each chord's number as it arrives: 1, 4, 5 or 6.",
+              "Press the Show chords button on the chart to check."
+            ]
           },
           {
             "type": "tool",
@@ -40,11 +48,29 @@
               "sections": [
                 {
                   "name": "Verse",
-                  "bars": ["G", "D", "Em", "C", "G", "D", "Em", "C"]
+                  "bars": [
+                    "G",
+                    "D",
+                    "Em",
+                    "C",
+                    "G",
+                    "D",
+                    "Em",
+                    "C"
+                  ]
                 },
                 {
                   "name": "Chorus",
-                  "bars": ["C", "G", "D", "Em", "C", "G", "D", "D"]
+                  "bars": [
+                    "C",
+                    "G",
+                    "D",
+                    "Em",
+                    "C",
+                    "G",
+                    "D",
+                    "D"
+                  ]
                 }
               ],
               "style": "pop",
@@ -66,7 +92,16 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track: a new song, and some chords stay for two bars. Write its Verse and Chorus down on paper as numbers, one per bar.\nLet the song come round a few times: write the bars you are sure of first, then fill the gaps. Then press Show chords to check your chart.\nPractice until a chord held for two bars no longer throws your count."
+            "text": "Now the backing track plays a new song, and some chords stay for two bars."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track.",
+              "Write its Verse and Chorus down on paper as numbers, one per bar.",
+              "Let the song come round a few times: write the bars you are sure of first, then fill the gaps.",
+              "Press the Show chords button to check your chart."
+            ]
           },
           {
             "type": "tool",
@@ -76,11 +111,29 @@
               "sections": [
                 {
                   "name": "Verse",
-                  "bars": ["D", "D", "G", "G", "Bm", "A", "D", "D"]
+                  "bars": [
+                    "D",
+                    "D",
+                    "G",
+                    "G",
+                    "Bm",
+                    "A",
+                    "D",
+                    "D"
+                  ]
                 },
                 {
                   "name": "Chorus",
-                  "bars": ["Bm", "G", "D", "A", "Bm", "G", "A", "A"]
+                  "bars": [
+                    "Bm",
+                    "G",
+                    "D",
+                    "A",
+                    "Bm",
+                    "G",
+                    "A",
+                    "A"
+                  ]
                 }
               ],
               "style": "rock",
@@ -102,7 +155,20 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track: a third song, with no bass. The root is inside the chord now, so listen for the chord itself: {{chord:vi}} is the only minor chord of the four.\nSay the numbers without looking, then press Show chords to check.\nThen put on a song you know and write the chart of its chorus the same way.\n{{?key}}In another key the chords have other names, and the bass still plays each chord's root."
+            "text": "Now the backing track plays a third song, with no bass. The root is inside the chord now, so listen for the chord itself. {{chord:vi}} is the only minor chord of the four."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track.",
+              "Say the numbers without looking at the chart.",
+              "Press the Show chords button to check.",
+              "Put on a song you know, and write the chart of its chorus the same way."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key the chords have other names, and the bass still plays each chord's root."
           },
           {
             "type": "tool",
@@ -112,11 +178,29 @@
               "sections": [
                 {
                   "name": "Verse",
-                  "bars": ["F#m", "D", "A", "E", "F#m", "D", "A", "E"]
+                  "bars": [
+                    "F#m",
+                    "D",
+                    "A",
+                    "E",
+                    "F#m",
+                    "D",
+                    "A",
+                    "E"
+                  ]
                 },
                 {
                   "name": "Chorus",
-                  "bars": ["A", "D", "F#m", "E", "A", "D", "E", "A"]
+                  "bars": [
+                    "A",
+                    "D",
+                    "F#m",
+                    "E",
+                    "A",
+                    "D",
+                    "E",
+                    "A"
+                  ]
                 }
               ],
               "style": "ballad",

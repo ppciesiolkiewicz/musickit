@@ -2,11 +2,11 @@
   "id": "guitar-beginner-rock-power-chords-and-a-riff",
   "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 19,
-    "agents": 2,
-    "teaching": 11
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "A rock riff hung off power-chords:2, written by the user in the riff maker: A5 and D5, each struck twice, with the root, flat 3rd and flat 7th on the D string between them. The model riff block: the text says the shape of the riff and where its notes fall, the tab carries every fret.",
+  "note": "A rock riff hung off power-chords:2, written by the user in the riff maker: A5 and D5, each struck twice, with the root, flat 3rd and flat 7th on the D string between them. The model riff block: the text says the shape of the riff and where its notes fall, the tab carries every fret. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "genre": "rock",
   "amp": "Tim R JCM2000 Crunch",
   "exercise": {
@@ -27,7 +27,19 @@
     "cells": [
       {
         "type": "text",
-        "text": "Press Play below to hear the riff with the metronome, and follow the tab under it. The riff, a short phrase that repeats, is two bars long. In the first bar, a power chord with its root on the low E string is struck twice, then four single notes follow on the D string. The second bar does the same from a power chord with its root on the A string.\nPlay along from the tab. The four single notes fall between the beats, the first one just before beat 3.\nIf the single notes come late, play only the first bar until the jump from the chord to the D string feels easy."
+        "text": "You play a riff, a short phrase that repeats, two bars long, with power chords and single notes."
+      },
+      {
+        "type": "list",
+        "items": [
+          "Press the Play button below to hear the riff with the metronome.",
+          "Play along from the tab. In the first bar, strike the power chord with its root on the {{string:E}} twice, then play four single notes on the {{string:D}}.",
+          "In the second bar, strike the power chord with its root on the {{string:A}} twice, and play the same four notes."
+        ]
+      },
+      {
+        "type": "text",
+        "text": "The four single notes fall between the beats, and the first one comes just before beat 3."
       },
       {
         "type": "tool",

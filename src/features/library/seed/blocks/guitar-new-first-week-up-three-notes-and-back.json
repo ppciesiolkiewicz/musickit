@@ -1,12 +1,12 @@
 {
   "id": "guitar-new-first-week-up-three-notes-and-back",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "A first tune on one string, played from the tab with the app: Do, Re, Mi and back (tune 2 of the book). The key is moves (any key) and the tempo too, so the text names no selector and its one line about another key opens with {{?key}} and says what stays the same: the climb and the way back.",
+  "note": "A first tune on one string, played from the tab with the app: Do, Re, Mi and back (tune 2 of the book). The key is moves (any key) and the tempo too, so the text names no selector and its one line about another key opens with {{?key}} and says what stays the same: the climb and the way back. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Up three notes and back",
     "area": "guitar",
@@ -29,7 +29,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to hear the tune, then play along from the tab, one note per beat. The tune is all on one string: from {{1}} up to {{3}}, and back down to {{1}}.\nPractice until you can hum the tune before you play it.\n{{?key}}In another key the tune starts on another fret, and it still climbs to {{3}} and comes back down the same way."
+            "text": "You play a tune on one string that climbs from {{1}} up to {{3}} and comes back down to {{1}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to hear the tune.",
+              "Play along from the tab, one note per beat.",
+              "Now hum the tune before you play it."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key the tune starts on another fret, and it still climbs to {{3}} and comes back down the same way."
           },
           {
             "type": "tool",

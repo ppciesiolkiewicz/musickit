@@ -1,12 +1,12 @@
 {
   "id": "voice-beginner-steps-then-3rds",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Steps, then a 3rd: a tune that starts on Re, learned in named stages (with the tune, Tune muted, Chords muted), then a tune that opens with a skip from Do to Mi and moves on by step. The old Key selector is now moves (any key, 40 to 60 bpm), with the line about another key marked {{?key}}; both tunes start at a beginner's 40, and the why says what makes the two moves different.",
+  "note": "Steps, then a 3rd: a tune that starts on Re, learned in named stages (with the tune, Tune muted, Chords muted), then a tune that opens with a skip from Do to Mi and moves on by step. The old Key selector is now moves (any key, 40 to 60 bpm), with the line about another key marked {{?key}}; both tunes start at a beginner's 40, and the why says what makes the two moves different. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Steps, then 3rds",
     "area": "voice",
@@ -30,7 +30,20 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to hear the tune at {{=bpm}}: the mic starts with it. This tune starts on Re, one step above Do. Sing along on the note names.\nSing along with the tune a few times. Then press Tune below to mute the tune, and sing it over the chords alone.\nOnce you find Re without the tune, press Chords to mute the chords too, and sing the tune a cappella.\n{{?key}}In another key the notes change, but the tune still starts one step above Do."
+            "text": "You sing a tune that starts on Re, one step above Do."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to hear the tune at {{=bpm}}: the mic starts with it.",
+              "Sing along on the note names a few times.",
+              "Press the Tune button below to mute the tune, and sing it over the chords alone.",
+              "Once you find Re without the tune, press the Chords button to mute the chords too, and sing the tune a cappella."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key the notes change, but the tune still starts one step above Do."
           },
           {
             "type": "tool",
@@ -54,7 +67,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to hear the tune: the mic starts with it. The tune opens with a skip from Do to Mi, then moves by step. Sing along on \"oo\".\nPractice until the skip and the steps feel as different as they sound."
+            "text": "Now you sing a tune that opens with a skip from Do to Mi and then moves by step."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to hear the tune: the mic starts with it.",
+              "Sing along on \"oo\".",
+              "Notice how the skip at the start feels different from the steps after it."
+            ]
           },
           {
             "type": "tool",

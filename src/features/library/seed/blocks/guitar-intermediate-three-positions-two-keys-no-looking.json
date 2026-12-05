@@ -1,12 +1,12 @@
 {
   "id": "guitar-intermediate-three-positions-two-keys-no-looking",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Three positions run without looking, then one set of frets heard from two roots: the old Variant selector set a key, so it is now two drones and two necks in one section, a minor pentatonic position 1 and, two frets lower, position 2 in the same frets. Moves holds any key and 80 to 100 bpm; both keys move together.",
+  "note": "Three positions run without looking, then one set of frets heard from two roots: the old Variant selector set a key, so it is now two drones and two necks in one section, a minor pentatonic position 1 and, two frets lower, position 2 in the same frets. Moves holds any key and 80 to 100 bpm; both keys move together. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Three positions, two keys, no looking",
     "area": "guitar",
@@ -31,7 +31,16 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the metronome at {{=bpm}}. Play positions 1 to 3 of the {{=key}} minor pentatonic scale and back, one note per beat, with your eyes off the screen. Then check the neck diagram below for any note you were not sure of.\nThe goal of this practice is to cross from one position to the next without looking at the neck."
+            "text": "You play up through three positions of the {{=key}} minor pentatonic scale and back, without looking at the screen."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the metronome at {{=bpm}}.",
+              "Play positions 1 to 3 of the scale and back, one note per beat, with your eyes off the screen.",
+              "Cross from one position to the next without looking at the neck.",
+              "Check the neck diagram below for any note you were not sure of."
+            ]
           },
           {
             "type": "tool",
@@ -69,7 +78,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play on the first drone below to start it. On the neck under it, play position 1 of the {{=key}} minor pentatonic scale from the low E string up and back down, and end on a ringed {{1}}."
+            "text": "Now you play in the same frets over two drones, and each drone has its own root."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button on the first drone below to start it.",
+              "On the first neck diagram below, play position 1 of the {{=key}} minor pentatonic scale from the {{string:E}} up and back down.",
+              "End on a ringed {{1}} note."
+            ]
           },
           {
             "type": "tool",
@@ -98,7 +115,19 @@
           },
           {
             "type": "text",
-            "text": "Press Stop on the first drone. Then press Play on the second drone below: its root is two frets lower. The neck diagram below shows the same frets as position 2 of the minor pentatonic scale on that root, with the ringed {{1}} notes in new places. Play it and end on a ringed {{1}}.\nWhen you change drones, your hand stays in the same frets and only the note you end on moves.\nPractice until you can end a phrase on a ringed {{1}} over either drone."
+            "text": "The root of the second drone below is two frets lower. The second neck diagram shows the same frets as position 2 of the minor pentatonic scale on that root, with the ringed {{1}} notes in new places."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Stop button on the first drone.",
+              "Press the Play button on the second drone below.",
+              "Play the position on the second neck diagram, and end on a ringed {{1}} note."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "When you change drones, your hand stays in the same frets and only the note you end on moves."
           },
           {
             "type": "tool",

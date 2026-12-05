@@ -1,12 +1,12 @@
 {
   "id": "voice-beginner-mix-whole-octave",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "The whole octave by step and by skip: the scale up by step and the home chord down by skip over a drone (then turned round), then two home-chord tunes that join skips to steps past La and Ti, the first learned in named stages (with the tune, Tune muted, Chords muted). The old Key selector is now moves (any key, 40 to 60 bpm), with the line about another key marked {{?key}}; the second tune keeps its distance a tone higher. The stage's Medium tunes hold only the broken chord, so the two tunes are Hard ones; the high Do is on \"oo\".",
+  "note": "The whole octave by step and by skip: the scale up by step and the home chord down by skip over a drone (then turned round), then two home-chord tunes that join skips to steps past La and Ti, the first learned in named stages (with the tune, Tune muted, Chords muted). The old Key selector is now moves (any key, 40 to 60 bpm), with the line about another key marked {{?key}}; the second tune keeps its distance a tone higher. The stage's Medium tunes hold only the broken chord, so the two tunes are Hard ones; the high Do is on \"oo\". Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "The whole octave, by step and by skip",
     "area": "voice",
@@ -31,7 +31,20 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start exercise below: the drone and the mic start together, and your pitch shows as a line on the staff. Sing the scale up by step from the low {{1}} to the next {{1}}. Then come down by skips on the ringed notes: {{1}}, {{5}}, {{3}}, {{1}}. Sing it on the note names, and take the high {{1}} on \"oo\".\nThen turn it round: up by skips, down by step.\n_Don't reach for high notes: turn back at the {{1}} in the middle of the staff._"
+            "text": "You sing the whole octave over a drone, up by step and down by skips."
+          },
+          {
+            "type": "text",
+            "text": "_Don't reach for high notes: turn back at the {{1}} in the middle of the staff._"
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start exercise button below: the drone and the mic start together, and your pitch shows as a line on the staff.",
+              "Sing the scale up by step from the low {{1}} to the next {{1}}. Sing it on the note names, and take the high {{1}} on \"oo\".",
+              "Come down by skips on the ringed notes: {{1}}, {{5}}, {{3}}, {{1}}.",
+              "Now turn it round, and sing up by skips and down by step."
+            ]
           },
           {
             "type": "tool",
@@ -58,7 +71,20 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to hear the tune at {{=bpm}}: the mic starts with it. It skips up the home chord to the high Do and back down to Mi, then skips up to Sol again and steps the rest of the way: La, Ti, the high Do. Sing along on the note names.\nSing along with the tune a few times. Then press Tune below to mute the tune, and sing it over the chords alone.\nOnce the last steps land in time, press Chords to mute the chords too, and sing the tune a cappella.\n{{?key}}In another key the notes change, but the tune still reaches the high Do once by skip and once by step."
+            "text": "Now you learn a tune that skips up the home chord to the high Do and back down to Mi. Then it skips up to Sol again and steps the rest of the way: La, Ti and the high Do."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to hear the tune at {{=bpm}}: the mic starts with it.",
+              "Sing along with the tune a few times. Sing it on the note names.",
+              "Press the Tune button below to mute the tune, and sing it over the chords alone.",
+              "Once the last steps land in time, press the Chords button to mute the chords too, and sing the tune a cappella."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key the notes change, but the tune still reaches the high Do once by skip and once by step."
           },
           {
             "type": "tool",
@@ -83,7 +109,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to hear the tune: the mic starts with it. It skips up to Sol, leaps to the high Do and comes down the home chord by skips. Then it skips up to Sol once more and steps down home. Sing along on the note names.\nIf the leap to the high Do lands off, tap that note on the staff to hear it, then sing the bar again."
+            "text": "Now you sing a tune that skips up to Sol, leaps to the high Do and comes down the home chord by skips. Then it skips up to Sol once more and steps down home."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Tap the high Do on the staff below to hear the note the leap lands on.",
+              "Press the Play button below to hear the tune: the mic starts with it.",
+              "Sing along on the note names."
+            ]
           },
           {
             "type": "tool",

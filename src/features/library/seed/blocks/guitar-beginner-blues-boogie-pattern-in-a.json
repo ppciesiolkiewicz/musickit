@@ -2,11 +2,11 @@
   "id": "guitar-beginner-blues-boogie-pattern-in-a",
   "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 19,
-    "agents": 2,
-    "teaching": 11
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "A blues riff hung off double-stops:1: the boogie pattern (root with its 5th, then its 6th) over A, A, D, A, in straight eighths. Shows a riff block: one text, one riff tool, the tempo as moves. missing: swung eighths in a riff, so it is no shuffle yet.",
+  "note": "A blues riff hung off double-stops:1: the boogie pattern (root with its 5th, then its 6th) over A, A, D, A, in straight eighths. Shows a riff block: one text, one riff tool, the tempo as moves. missing: swung eighths in a riff, so it is no shuffle yet. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "genre": "blues",
   "amp": "Tim R Magnatone Super 59 MKii Bridged Driven",
   "exercise": {
@@ -28,7 +28,16 @@
     "cells": [
       {
         "type": "text",
-        "text": "Press Play below to hear the pattern with the metronome, and follow the tab under it. The pattern is played on two strings at once, two strums to a beat: the lower string rings open, and on the next string one note steps up and comes back.\nPlay along from the tab with down strums. The pattern runs for two bars, moves one string higher for a bar, then comes back for the last bar.\nIf the move to the higher strings comes late, keep your strumming hand going and catch the next beat 1."
+        "text": "You play a boogie pattern on two strings at once, with two down strums to a beat. The lower string rings open, and one note on the next string steps up and comes back."
+      },
+      {
+        "type": "list",
+        "items": [
+          "Press the Play button below to hear the pattern with the metronome at {{=bpm}}.",
+          "Follow the tab. The pattern runs for two bars, moves one string higher for a bar and comes back for the last bar.",
+          "Play along from the tab with down strums.",
+          "Keep your strumming hand going through the move to the higher strings."
+        ]
       },
       {
         "type": "tool",

@@ -1,12 +1,12 @@
 {
   "id": "guitar-beginner-hammer-pull-fingers-1-3",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Track legato (guitar-techniques), step 2: the trill with fingers 1 and 3 (legato-trill at level beginner) high on the neck, lower where the reach is wider, then on the B string. The intermediate copies (in stages, the legato warm-up) are folded in as an intermediate choice with the same words and a wider tempo range; the old Stage selector of tempos is now moves.",
+  "note": "Track legato (guitar-techniques), step 2: the trill with fingers 1 and 3 (legato-trill at level beginner) high on the neck, lower where the reach is wider, then on the B string. The intermediate copies (in stages, the legato warm-up) are folded in as an intermediate choice with the same words and a wider tempo range; the old Stage selector of tempos is now moves. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Hammer-ons and pull-offs, fingers 1 and 3",
     "area": "guitar",
@@ -29,7 +29,16 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the metronome at {{=bpm}} and follow the tab. Pick the first note once, then play a hammer-on with finger 3 and a pull-off back to finger 1, one note per beat, with no more picking. Finger 1 stays down the whole time.\nPractice until both notes are equally loud."
+            "text": "You play a trill with fingers 1 and 3, one note per beat."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the metronome at {{=bpm}}, and follow the tab.",
+              "Pick the first note once, then play a hammer-on with finger 3 and a pull-off back to finger 1, with no more picking.",
+              "Keep finger 1 down the whole time.",
+              "Make both notes equally loud."
+            ]
           },
           {
             "type": "tool",
@@ -50,7 +59,14 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the metronome. The trill is now lower on the neck, where the frets are further apart, so finger 3 has to reach.\nIf finger 3 lands short of its fret, move your thumb along the back of the neck until it reaches."
+            "text": "Now you play the trill lower on the neck, where the frets are further apart, so finger 3 has to reach."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the metronome.",
+              "Move your thumb along the back of the neck until finger 3 reaches its fret."
+            ]
           },
           {
             "type": "tool",
@@ -71,7 +87,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the metronome and play the trill on the B string.\nPractice until the trill is in your muscle memory: finger 3 lands and lifts without you thinking about it."
+            "text": "Now you play the trill on the {{string:B}}.\nPress the Play button below to start the metronome."
           },
           {
             "type": "tool",

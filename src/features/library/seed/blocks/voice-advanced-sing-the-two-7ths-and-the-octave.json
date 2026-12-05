@@ -1,12 +1,12 @@
 {
   "id": "voice-advanced-sing-the-two-7ths-and-the-octave",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "The two 7ths sung from Do, each found a step under the high Do, with the octave asked too so the high Do stays in the ear; Do moves through six keys and the line about another key says what stays.",
+  "note": "The two 7ths sung from Do, each found a step under the high Do, with the octave asked too so the high Do stays in the ear; Do moves through six keys and the line about another key says what stays. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Sing the two 7ths and the octave",
     "area": "voice",
@@ -26,7 +26,20 @@
     "cells": [
       {
         "type": "text",
-        "text": "Press Start below to hear Do and start the mic. The leap to sing shows by name: m7 is the minor 7th, M7 the major 7th, P8 the octave.\nHear the high Do in your head first: the major 7th lands a half step under it, the minor 7th a whole step under it. Then sing that note on \"oo\" and hold it until Yes shows, and press Next below for another leap.\nIf a leap misses, press Restart below to hear Do again.\nWhen Do moves to a new key, the notes are new but each 7th is still the same distance under the high Do."
+        "text": "You sing leaps up from Do, and the game shows the name of each one: m7 is the minor 7th, M7 is the major 7th and P8 is the octave."
+      },
+      {
+        "type": "list",
+        "items": [
+          "Press the Start button below to hear Do: the mic starts with it.",
+          "Hear the high Do in your head first. The major 7th lands a half step under it, and the minor 7th a whole step under it.",
+          "Sing that note on \"oo\" and hold it steady until the name of the leap shows.",
+          "Press the Next button below for another leap."
+        ]
+      },
+      {
+        "type": "text",
+        "text": "When Do moves to a new key, the 7ths stay a half step and a whole step under the high Do."
       },
       {
         "type": "tool",

@@ -1,12 +1,12 @@
 {
   "id": "theory-new-steady-beat",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Clapping on the beat three ways: with the metronome, in the rhythm game at \"level\": \"new\" (the beat:1 ladder), then over drums with the click added to check. The tempo is moves (60 to 100), so no section has a Tempo choice and the text names the tempo only as {{=bpm}}; each section has one feel to reach or one thing to do when it goes wrong.",
+  "note": "Clapping on the beat three ways: with the metronome, in the rhythm game at \"level\": \"new\" (the beat:1 ladder), then over drums with the click added to check. The tempo is moves (60 to 100), so no section has a Tempo choice and the text names the tempo only as {{=bpm}}; each section has one feel to reach or one thing to do when it goes wrong. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Clap on the beat",
     "area": "theory",
@@ -29,7 +29,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the metronome at {{=bpm}}. Clap once on every click, and listen for the click hiding under your clap.\nPractice until your hands move with the click and no longer come after it."
+            "text": "You clap once on every click of the metronome."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the metronome at {{=bpm}}.",
+              "Clap once on every click, and listen for the click hiding under your clap.",
+              "Move your hands with the click, so that the clap no longer comes after it."
+            ]
           },
           {
             "type": "tool",
@@ -51,7 +59,14 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start in the game below. After a bar of count-in, a note moves to the line on every beat: press Space or tap the lane as each one reaches it.\nIf your hits run early, wait for the click before you move."
+            "text": "Now you tap the beat in the game, where a note moves to the line on every beat."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start button in the game below.",
+              "After a bar of count-in, press Space or tap the lane as each note reaches the line."
+            ]
           },
           {
             "type": "tool",
@@ -70,7 +85,18 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the drums. The metronome is off, so clap where you feel the beat.\nThen press Click below to switch the metronome on, and check that your claps land on it.\n{{?bpm}}At another tempo the gap between the beats changes, and your clap still lands on each one."
+            "text": "Now you clap with the drums, and you feel the beat yourself."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the drums. The metronome is off, so clap where you feel the beat.",
+              "Press the Click button below to switch the metronome on, and check that your claps land on it."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?bpm}}At another tempo the gap between the beats changes, and your clap still lands on each one."
           },
           {
             "type": "tool",

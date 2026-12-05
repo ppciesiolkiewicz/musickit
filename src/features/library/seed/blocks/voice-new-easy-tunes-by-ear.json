@@ -1,12 +1,12 @@
 {
   "id": "voice-new-easy-tunes-by-ear",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Track tunes, step 1: three Easy Do Re Mi tunes at 40 bpm, sung along, sung on \"la\", then sung from memory in the named stages (Tune muted over the chords, then Chords muted for a cappella) in place of the old Stop. Key and tempo are moves in place of the old Key selector.",
+  "note": "Track tunes, step 1: three Easy Do Re Mi tunes at 40 bpm, sung along, sung on \"la\", then sung from memory in the named stages (Tune muted over the chords, then Chords muted for a cappella) in place of the old Stop. Key and tempo are moves in place of the old Key selector. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Short tunes on Do, Re and Mi",
     "area": "voice",
@@ -30,7 +30,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to hear the tune at {{=bpm}}: the mic starts with it. The tune steps up from Do to Mi and back. Sing along on the note names.\nOnce you can sing it without the tune leading you, press Tune below to mute the tune, and sing it over the chords alone.\n{{?key}}In another key the notes are new, and the tune keeps its shape."
+            "text": "You sing a tune that steps up from Do to Mi and back."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to hear the tune at {{=bpm}}: the mic starts with it.",
+              "Sing along on the note names.",
+              "Once you can sing it without the tune leading you, press the Tune button below to mute the tune, and sing it over the chords alone."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key the notes are new, and the tune keeps its shape."
           },
           {
             "type": "tool",
@@ -54,7 +66,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to hear the tune: the mic starts with it. This tune is four bars long, and its second half answers the first. Sing along on the note names.\nOnce the names come without thinking, sing it again on \"la\"."
+            "text": "Now you sing a tune that is four bars long, and its second half answers the first."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to hear the tune: the mic starts with it.",
+              "Sing along on the note names.",
+              "Once the names come without thinking, sing it again on \"la\"."
+            ]
           },
           {
             "type": "tool",
@@ -79,7 +99,16 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to hear the tune, and only listen the first time. Then press Play again and sing along. Sing it on \"la\".\nPress Tune below to mute the tune, and sing it over the chords from memory. Then press Chords to mute the chords too, and sing it a cappella.\nIf the middle is gone, press Tune to bring the tune back and hum along quietly once."
+            "text": "Now you learn a tune by ear and sing it from memory."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to hear the tune, and only listen the first time.",
+              "Press the Play button again and sing along. Sing it on \"la\".",
+              "Press the Tune button below to mute the tune, and sing it over the chords from memory.",
+              "Press the Chords button to mute the chords too, and sing it a cappella."
+            ]
           },
           {
             "type": "tool",

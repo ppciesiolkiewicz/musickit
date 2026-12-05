@@ -2,11 +2,11 @@
   "id": "theory-intermediate-name-the-notes-on-ledger-lines",
   "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 14,
-    "agents": 2,
-    "teaching": 8
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "Track reading-staff (theory-basics), step 4, on the staff-reading game at level intermediate (the notes outside the treble staff, on and beside two ledger lines each way): first counted on from the staff's top and bottom lines, then read from two landmarks, middle C under the staff and A above it. It explains a ledger line in the text, since the word is not an explained word yet; the letters are written plain, as the buttons show them.",
+  "note": "Track reading-staff (theory-basics), step 4, on the staff-reading game at level intermediate (the notes outside the treble staff, on and beside two ledger lines each way): first counted on from the staff's top and bottom lines, then read from two landmarks, middle C under the staff and A above it. It explains a ledger line in the text, since the word is not an explained word yet; the letters are written plain, as the buttons show them. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Name the notes above and under the staff",
     "area": "theory",
@@ -29,7 +29,16 @@
         "cells": [
           {
             "type": "text",
-            "text": "A note too high or too low for the staff sits just outside it: on a ledger line, a short line of its own, or in the space next to one. Press Start below to begin the game, and count each note on from the nearest line of the staff: up from F on the top line, or down from E on the bottom line. Then press its letter under the staff.\nAfter each answer the game says the note and where it sits, so check your count against it."
+            "text": "You name notes that are too high or too low for the staff. A note like that sits just outside the staff on a ledger line, which is a short line of its own, or in the space next to one."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start button below to begin the game.",
+              "Count each note on from the nearest line of the staff: up from F on the top line, or down from E on the bottom line.",
+              "Press the note's letter under the staff.",
+              "After each answer the game says the note and where it sits, so check your count against it."
+            ]
           },
           {
             "type": "tool",
@@ -47,7 +56,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Two notes are worth knowing on sight. The first ledger line under the staff is middle C, and the first ledger line above the staff is A. Press Start below to begin the game again, and read each note as a step from one of these two.\nPractice until middle C and the high A need no counting, and their neighbours come one step behind them."
+            "text": "Now you read each note from two notes that are worth knowing on sight. The first ledger line under the staff is middle C, and the first ledger line above the staff is A."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start button below to begin the game again.",
+              "Read each note as a step from middle C or from the high A.",
+              "Try to name middle C and the high A without counting."
+            ]
           },
           {
             "type": "tool",

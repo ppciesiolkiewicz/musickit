@@ -1,12 +1,12 @@
 {
   "id": "guitar-intermediate-mix-caged-four-shapes",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "The C, A, G and E shapes of one chord in neck order: the four shapes on a caged-neck, the roots two neighbours share on an arpeggio-neck, then a new shape every bar on a strum-along. The old Key selector is now moves (any key, 60 to 80 bpm), so the text names the key as a param and its last line says what stays the same in another key.",
+  "note": "The C, A, G and E shapes of one chord in neck order: the four shapes on a caged-neck, the roots two neighbours share on an arpeggio-neck, then a new shape every bar on a strum-along. The old Key selector is now moves (any key, 60 to 80 bpm), so the text names the key as a param and its last line says what stays the same in another key. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "{{=key}} in four shapes, up the neck",
     "area": "guitar",
@@ -30,7 +30,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Each neck diagram below is the chord of {{=key}} in one shape: the C, A, G and E shapes, in the order they come up the neck. Play the chord of each neck diagram from the first to the last, and say the shape's letter as you play it.\nPractice until you can go up and back down without stopping to look for the next shape."
+            "text": "You play the chord of {{=key}} in four shapes, C, A, G and E, in the order they come up the neck."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Play the chord on each neck diagram below, from the first to the last.",
+              "Say the shape's letter as you play it.",
+              "Go up through the four shapes and back down without stopping to look for the next one."
+            ]
           },
           {
             "type": "tool",
@@ -58,7 +66,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "The neck diagram below shows every note of the chord of {{=key}} on the whole neck. Find each {{1}} from the lowest one up the neck to the E shape: each one belongs to two shapes next to each other.\nPlay from one {{1}} to the next up the neck, and name the two shapes that meet there."
+            "text": "Now you find the root that each two shapes next to each other share."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Find each {{1}} note on the neck diagram below, which shows every note of the chord of {{=key}} on the whole neck.",
+              "Go from the lowest {{1}} note up the neck to the E shape. Each {{1}} note belongs to two shapes next to each other.",
+              "Play from one {{1}} note to the next up the neck, and name the two shapes that meet there."
+            ]
           },
           {
             "type": "tool",
@@ -79,7 +95,20 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the metronome at {{=bpm}}. After a bar of count-in, strum the chord once on beat 1, each bar in the next shape up the neck, and use the rest of the bar to move. After the E shape, come back down through the G and A shapes.\nIf a shape comes late, keep your strumming hand going and catch the next beat 1.\n{{?key}}In another key the four shapes sit on other frets and keep the order C, A, G, E up the neck."
+            "text": "Now you strum the chord once a bar and move to the next shape up the neck in time with the metronome."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the metronome at {{=bpm}}.",
+              "After a bar of count-in, strum the chord once on beat 1 of each bar.",
+              "Use the rest of the bar to move to the next shape up the neck.",
+              "After the E shape, come back down through the G and A shapes, and keep your strumming hand going through every change."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key the four shapes sit on other frets and keep the order C, A, G, E up the neck."
           },
           {
             "type": "tool",

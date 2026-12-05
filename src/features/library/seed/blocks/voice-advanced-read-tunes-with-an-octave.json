@@ -1,12 +1,12 @@
 {
   "id": "voice-advanced-read-tunes-with-an-octave",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "One sight-reading drill for wide leaps, a section per size: a tune with two 7ths, one with an octave up and down, one that leaps past the octave. Each is read from the staff before it is heard, then checked with Play; the why says how to find each leap from a note already known, each section has a fix for a leap that misses, and the key is moves, with a {{?key}} line on what stays the same.",
+  "note": "One sight-reading drill for wide leaps, a section per size: a tune with two 7ths, one with an octave up and down, one that leaps past the octave. Each is read from the staff before it is heard, then checked with Play; the why says how to find each leap from a note already known, each section has a fix for a leap that misses, and the key is moves, with a {{?key}} line on what stays the same. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Read tunes with wide leaps: a 7th, an octave and past it",
     "area": "voice",
@@ -32,7 +32,16 @@
         "cells": [
           {
             "type": "text",
-            "text": "Tap the first note of the tune below to hear it, before you press Play. The tune opens with Do up to Ti, a major 7th, and its second bar opens with Re up to the high Do, a minor 7th. Sing it from the staff on the note names, at your own pace.\nThen press Play below to hear the tune: the mic starts with it. Check what you sang against it.\nIf Do up to Ti misses, sing Do up to the high Do and step down to Ti. Then sing the leap again and only think the high Do."
+            "text": "You read a tune from the staff before you hear it. The tune opens with Do up to Ti, a major 7th, and its second bar opens with Re up to the high Do, a minor 7th."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Tap the first note of the tune below to hear it, before you press the Play button.",
+              "Sing the tune from the staff on the note names, at your own pace.",
+              "Press the Play button below to hear the tune: the mic starts with it.",
+              "Check what you sang against the tune."
+            ]
           },
           {
             "type": "tool",
@@ -57,7 +66,16 @@
         "cells": [
           {
             "type": "text",
-            "text": "Tap the first note of the tune below to hear it. The tune opens with Do up to the high Do, and in its second bar Sol drops an octave to the Sol under Do. Sing it from the staff on the note names.\nThen press Play below to hear the tune, and check where your line lands after each leap.\nPractice until both leaps land without a slide."
+            "text": "Now you read a tune that opens with Do up to the high Do. In its second bar Sol drops an octave to the Sol under Do."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Tap the first note of the tune below to hear it.",
+              "Sing the tune from the staff on the note names.",
+              "Press the Play button below to hear the tune, and check where your line lands after each leap.",
+              "Land both leaps without a slide."
+            ]
           },
           {
             "type": "tool",
@@ -82,7 +100,23 @@
         "cells": [
           {
             "type": "text",
-            "text": "Tap the first note of the tune below to hear it. The tune leaps from Do up to the high Re, a 9th, then settles on the high Do. Sing it from the staff on the note names.\nThen press Play below to hear the tune, and check where your leap landed.\nIf the 9th misses, sing Do, Re and the high Re as three notes. Then leave out the middle one.\n_If the top note strains, sing it softer, never louder._\n{{?key}}In another key the notes are new, and each leap is still the same size."
+            "text": "Now you read a tune that leaps from Do up to the high Re, a 9th, then settles on the high Do."
+          },
+          {
+            "type": "text",
+            "text": "_When the top note strains, sing it softer, never louder._"
+          },
+          {
+            "type": "list",
+            "items": [
+              "Tap the first note of the tune below to hear it.",
+              "Sing the tune from the staff on the note names.",
+              "Press the Play button below to hear the tune, and check where your leap landed."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key the notes are new, and each leap is still the same size."
           },
           {
             "type": "tool",

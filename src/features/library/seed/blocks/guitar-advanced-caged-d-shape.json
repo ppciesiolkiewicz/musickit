@@ -1,12 +1,12 @@
 {
   "id": "guitar-advanced-caged-d-shape",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Track caged (guitar-caged), step 7: the D shape, from the open D chord moved up the neck, to where it sits between the E and C shapes, to its top three strings in a chord-steps play-along. The old Key choice (it set a key) is now two caged-necks, the shape where it starts and moved up; the play-along's chords are tokens counted the long way once, the tempo is moves (66 to 86 bpm), and every block has a feel to reach. It has no key move: the play-along's grips are written at frets that sit well in D.",
+  "note": "Track caged (guitar-caged), step 7: the D shape, from the open D chord moved up the neck, to where it sits between the E and C shapes, to its top three strings in a chord-steps play-along. Two caged-necks show the shape where it starts and moved up. It has no key move (the play-along's grips are written at frets that sit well in D), so the chords are the lesson and are written by name ({{chord:D}}, {{chord:G}}, {{chord:A}}); the tempo is moves (66 to 86 bpm), and one line says when the drill is got. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "The D shape",
     "area": "guitar",
@@ -30,7 +30,14 @@
         "cells": [
           {
             "type": "text",
-            "text": "The first neck diagram below shows the D shape where it starts, as the open D chord. Play the chord, then its arpeggio from the lowest {{1}} to the highest and back down."
+            "text": "The D shape starts as the open {{chord:D}} chord, which the first neck diagram below shows."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Play the chord.",
+              "Play its arpeggio from the lowest {{1}} note to the highest and back down."
+            ]
           },
           {
             "type": "tool",
@@ -49,7 +56,7 @@
           },
           {
             "type": "text",
-            "text": "The second neck diagram shows the same shape moved up the neck. Play it the same way: the chord, then its arpeggio.\nWhen the shape moves up, it keeps its outline, and finger 1 frets the note the open D string gave you."
+            "text": "The second neck diagram below shows the same shape moved up the neck, where it is a {{chord:G}} chord. Play it the same way, the chord first and then its arpeggio.\nWhen the shape moves up it keeps its outline, and finger 1 frets the note that the open D string gave you."
           },
           {
             "type": "tool",
@@ -75,7 +82,16 @@
         "cells": [
           {
             "type": "text",
-            "text": "The neck diagram below shows {{chord:I}} in three shapes, in the order they sit up the neck: E, D, then C. Play the E shape, then the D shape, and find the {{1}} note on the D string that both hold.\nThen go on to the C shape: it shares the {{1}} note on the B string with the D shape.\nPractice until you can go from shape to shape through the shared {{1}} without stopping."
+            "text": "The neck diagram below shows the {{chord:G}} chord in three shapes, in the order they sit up the neck: the E shape, the D shape and the C shape."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Play the E shape, then the D shape.",
+              "Find the {{1}} note on the {{string:D}} that both shapes hold.",
+              "Go on to the C shape, which shares the {{1}} note on the {{string:B}} with the D shape.",
+              "Go from shape to shape through the shared {{1}} notes, without stopping."
+            ]
           },
           {
             "type": "tool",
@@ -102,7 +118,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "This drill uses four chords. {{chord:I}} is the 1st chord of the key, built on {{1}}. {{chord:IV}} is the 4th chord, built on {{4}}. {{chord:V}} is the 5th chord, built on {{5}}.\nPress Play below to start the metronome at {{=bpm}}. Play {{chord:I}}, {{chord:IV}}, {{chord:V}} and {{chord:IV}} again, each one on the top three strings of the D shape. Strike the three strings together on beat 1, then pick the chord's notes one per beat.\nPractice until your hand lands on each new chord as one shape, not finger by finger."
+            "text": "Now play four chords in time on the top three strings of the D shape: {{chord:D}}, {{chord:G}}, {{chord:A}} and {{chord:G}} again."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track at {{=bpm}}.",
+              "Strike the three strings together on beat 1.",
+              "Pick the chord's notes one per beat, following the tab."
+            ]
           },
           {
             "type": "tool",

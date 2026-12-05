@@ -1,12 +1,12 @@
 {
   "id": "theory-only-first-week-sus4-the-4th-in-place-of-the-3rd",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Sus4 heard against the plain chord (sus:1) on the chord circle: C and Csus4 tapped in turn until the 4th is heard falling to the 3rd, then G and Gsus4, the second key, with the fall heard ahead and a line on what stays the same. Chord tokens have no sus chords, so the chord names stay letters, the keys are fixed and there are no moves.",
+  "note": "Sus4 heard against the plain chord (sus:1) on the chord circle: C and Csus4 tapped in turn until the 4th is heard falling to the 3rd, then G and Gsus4, the second key, with the fall heard ahead and a line on what stays the same. Chord tokens have no sus chords, so the chord names stay letters, the keys are fixed and there are no moves. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Sus4: the 4th in place of the 3rd",
     "area": "theory",
@@ -30,7 +30,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "The chord circle below has the C chord in the middle and, around it, the chords it can turn into. Tap the middle to hear C. Then tap Csus4: it has {{4}} in place of {{3}}.\nGo from Csus4 back to C. Practice until you hear {{4}} falling to {{3}} each time."
+            "text": "You hear {{chord:C}} and Csus4 one after the other, in the key of C major.\nThe diagram below is built round one chord, {{chord:C}}. The big circle in the middle is the chord, and the four coloured dots above it are its notes. Each brown circle around it is another note of the key, named by its distance from the chord's root (M2 is a major 2nd, P4 a perfect 4th, M6 a major 6th) and its letter. The outer circles are the chords that note makes: in place of the 3rd it makes a sus chord, and on top it makes a 9th, 11th, 13th, 6th or 7th chord. A dashed outline marks a chord that clashes, so use it with care."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the big circle to hear {{chord:C}}.",
+              "Press Csus4, one of the outer circles beside the brown P4 circle on the right. It has {{4}} in place of {{3}}.",
+              "Go from Csus4 back to {{chord:C}}, and listen for {{4}} falling to {{3}}."
+            ]
           },
           {
             "type": "tool",
@@ -50,7 +58,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "The chord circle below has the G chord in the middle. Tap the middle, then Gsus4, then the middle again.\nThen tap Gsus4 and wait: hear in your head the note it will fall to, then tap the middle to check.\nIn G the notes are new, and the sus4 chord still has {{4}} standing in for {{3}} and falling back to it."
+            "text": "Now you hear the same move in the key of G major. The diagram below is built round {{chord:G}}, and it reads the same way."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the big circle, then Gsus4, then the big circle again.",
+              "Press Gsus4 and wait. Hear in your head the note it will fall to.",
+              "Press the big circle to check."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "In G the notes are new, and the sus4 chord still has {{4}} standing in for {{3}} and falling back to it."
           },
           {
             "type": "tool",

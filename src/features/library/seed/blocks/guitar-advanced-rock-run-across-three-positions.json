@@ -2,11 +2,11 @@
   "id": "guitar-advanced-rock-run-across-three-positions",
   "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 19,
-    "agents": 2,
-    "teaching": 11
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "A rock riff hung off pentatonic-positions:7: an ascending run through positions 1, 2 and 3 of A minor pentatonic in straight eighths. missing: slides in a riff, so the shifts are plain moves of the hand.",
+  "note": "A rock riff hung off pentatonic-positions:7: an ascending run through positions 1, 2 and 3 of A minor pentatonic in straight eighths. missing: slides in a riff, so the shifts are plain moves of the hand. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "genre": "rock",
   "amp": "Tim R JCM2000 Crunch",
   "exercise": {
@@ -27,7 +27,15 @@
     "cells": [
       {
         "type": "text",
-        "text": "Press Play below to hear the run with the metronome, and follow the tab under it. The run is two bars of the A minor pentatonic scale, two notes to a beat, from the home note on the low E string to a high note on the high e string. It passes through three positions of the scale on the way.\nPlay along from the tab. Each time the frets in the tab jump higher, move your whole hand, not only a finger.\nIf a shift comes late, play the two notes on each side of it back and forth until the hand moves in time."
+        "text": "You play a run up the A minor pentatonic scale, two notes to a beat, from the home note on the {{string:E}} to a high note on the {{string:e}}. The run is two bars long and passes through three positions of the scale on the way."
+      },
+      {
+        "type": "list",
+        "items": [
+          "Press the Play button below to hear the run with the metronome, and follow the tab.",
+          "Play along from the tab.",
+          "Each time the frets in the tab jump higher, move your whole hand, not only a finger."
+        ]
       },
       {
         "type": "tool",

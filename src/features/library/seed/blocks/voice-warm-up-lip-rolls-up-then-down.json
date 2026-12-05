@@ -2,11 +2,11 @@
   "id": "voice-warm-up-lip-rolls-up-then-down",
   "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 19,
-    "agents": 2,
-    "teaching": 10
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "A warm-up (DayShape2): part 2 of the voice warm-up run, picked by its kind and never for a path step. One slide up and back down in a breath (the tool's siren), the third lip roll of the run's second part.",
+  "note": "A warm-up (DayShape2): part 2 of the voice warm-up run, picked by its kind and never for a path step. One slide up and back down in a breath (the tool's siren), the third lip roll of the run's second part. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Lip rolls, up and then back down",
     "kind": "warm-up",
@@ -26,7 +26,14 @@
     "cells": [
       {
         "type": "text",
-        "text": "Press Start below to begin the rounds: the mic starts with it. A tone slides from low to high and back down, and plays the whole time. Lip roll along with it in one breath, with your lips loose and buzzing.\nIf the buzz stops on the way, breathe in and join the tone again with less air.\n_Don't reach for high notes: turn back down as soon as the top stops feeling easy._"
+        "text": "You lip roll along with a tone that slides from low to high and back down.\n_Don't reach for high notes: turn back down as soon as the top stops feeling easy._"
+      },
+      {
+        "type": "list",
+        "items": [
+          "Press the Start button below to begin the rounds: the mic starts with it. The tone plays the whole time.",
+          "Lip roll along with the tone in one breath, with your lips loose and buzzing."
+        ]
       },
       {
         "type": "tool",

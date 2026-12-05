@@ -1,12 +1,12 @@
 {
   "id": "guitar-beginner-thirds-up-two-strings",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Track double-stops (guitar-caged), step 2: 3rds on the G and B strings, frets 0 to 7, on the double-stops-neck at level beginner (tapped and copied, then up and back with each chord named), then the root and 3rd of each chord of a G, C, G, D backing track in a tab play-along, the pair and its two notes in turn (folded in from guitar-beginner-thirds-on-strings-3-2). The text carries no frets; the key moves, so the play-along's shape names its key and its grips move with it.",
+  "note": "Track double-stops (guitar-caged), step 2: 3rds on the G and B strings, frets 0 to 7, on the double-stops-neck at level beginner (tapped and copied, then up and back with each chord named), then the root and 3rd of each chord of a G, C, G, D backing track in a tab play-along, the pair and its two notes in turn (folded in from guitar-beginner-thirds-on-strings-3-2). The text carries no frets; the key moves, so the play-along's shape names its key and its grips move with it. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "{{=key}} major in 3rds on the G and B strings",
     "area": "guitar",
@@ -29,7 +29,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Tap the lowest double stop on the neck diagram below to hear it, then play it: the G and B strings struck together. Go up the neck one double stop at a time, tapping it and then playing it.\nPractice until your hand finds each one after a single look."
+            "text": "You play the 3rds of {{=key}} major as double stops on the {{strings:G,B}}, one at a time up the neck."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Tap the lowest double stop on the neck diagram below to hear it.",
+              "Play it by striking the {{strings:G,B}} together.",
+              "Go up the neck one double stop at a time, tapping it and then playing it."
+            ]
           },
           {
             "type": "tool",
@@ -49,7 +57,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to hear the 3rds up the neck and back down. Then play them yourself the same way, one double stop per slow beat, and say the name of the chord above each one as you play it.\nEach double stop is the lowest two notes of that chord, and the ringed note, on the G string, is its root."
+            "text": "Now you play the 3rds up the neck and back down, and name the chord above each one."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to hear the 3rds up the neck and back down.",
+              "Play them yourself the same way, one double stop per slow beat.",
+              "Say the name of the chord above each double stop as you play it."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "Each double stop is the lowest two notes of that chord, and the ringed note on the {{string:G}} is its root."
           },
           {
             "type": "tool",
@@ -69,7 +89,20 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track: four chords, a bar each. On each chord, play its root and 3rd together, then the lower note alone, both again, then the higher note alone.\nWhen the chord changes, the shape stays the same and only the fret is new.\n{{?key}}In another key the frets are new, and the 3rd of a major chord still has both notes in one fret."
+            "text": "Now the backing track plays four chords, a bar each, and you play the root and 3rd of each one."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track.",
+              "On each chord, play its root and 3rd together, then the lower note alone.",
+              "Play both again, then the higher note alone.",
+              "When the chord changes, keep the same shape and move it to the new fret."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key the frets are new, and the 3rd of a major chord still has both notes in one fret."
           },
           {
             "type": "tool",
@@ -82,36 +115,92 @@
                   {
                     "chord": "G",
                     "steps": [
-                      { "grip": ["1", "3"], "strings": "32", "fret": 0 },
+                      {
+                        "grip": [
+                          "1",
+                          "3"
+                        ],
+                        "strings": "32",
+                        "fret": 0
+                      },
                       "1",
-                      { "grip": ["1", "3"], "strings": "32", "fret": 0 },
+                      {
+                        "grip": [
+                          "1",
+                          "3"
+                        ],
+                        "strings": "32",
+                        "fret": 0
+                      },
                       "3"
                     ]
                   },
                   {
                     "chord": "C",
                     "steps": [
-                      { "grip": ["1", "3"], "strings": "32", "fret": 5 },
+                      {
+                        "grip": [
+                          "1",
+                          "3"
+                        ],
+                        "strings": "32",
+                        "fret": 5
+                      },
                       "1",
-                      { "grip": ["1", "3"], "strings": "32", "fret": 5 },
+                      {
+                        "grip": [
+                          "1",
+                          "3"
+                        ],
+                        "strings": "32",
+                        "fret": 5
+                      },
                       "3"
                     ]
                   },
                   {
                     "chord": "G",
                     "steps": [
-                      { "grip": ["1", "3"], "strings": "32", "fret": 0 },
+                      {
+                        "grip": [
+                          "1",
+                          "3"
+                        ],
+                        "strings": "32",
+                        "fret": 0
+                      },
                       "1",
-                      { "grip": ["1", "3"], "strings": "32", "fret": 0 },
+                      {
+                        "grip": [
+                          "1",
+                          "3"
+                        ],
+                        "strings": "32",
+                        "fret": 0
+                      },
                       "3"
                     ]
                   },
                   {
                     "chord": "D",
                     "steps": [
-                      { "grip": ["1", "3"], "strings": "32", "fret": 7 },
+                      {
+                        "grip": [
+                          "1",
+                          "3"
+                        ],
+                        "strings": "32",
+                        "fret": 7
+                      },
                       "1",
-                      { "grip": ["1", "3"], "strings": "32", "fret": 7 },
+                      {
+                        "grip": [
+                          "1",
+                          "3"
+                        ],
+                        "strings": "32",
+                        "fret": 7
+                      },
                       "3"
                     ]
                   }

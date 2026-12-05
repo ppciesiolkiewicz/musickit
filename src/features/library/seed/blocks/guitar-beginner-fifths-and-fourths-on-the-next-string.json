@@ -2,11 +2,11 @@
   "id": "guitar-beginner-fifths-and-fourths-on-the-next-string",
   "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 16,
-    "agents": 2,
-    "teaching": 8
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "Track intervals-on-neck (guitar-scales), step 2, on guitar-play-along's interval shape: the 5ths of a major key on the low E and A strings, then its 4ths on the same strings, then both in turn on the A and D strings. Each walk runs up the neck low note first and back down high note first. The why gives the two shapes and says one pair of each is a fret off, so the odd one is expected; the tab shows the frets. It states its moves (any key, tempo 60 to 90) and mentions no selector.",
+  "note": "Track intervals-on-neck (guitar-scales), step 2, on guitar-play-along's interval shape: the 5ths of a major key on the low E and A strings, then its 4ths on the same strings, then both in turn on the A and D strings. Each walk runs up the neck low note first and back down high note first. The why gives the two shapes and says one pair of each is a fret off, so the odd one is expected; the tab shows the frets. It states its moves (any key, tempo 60 to 90) and mentions no selector. Each section opens with what you play, then the control, and the strings are string tokens. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "5ths and 4ths on the next string in {{=key}} major",
     "area": "guitar",
@@ -17,7 +17,7 @@
     "concepts": [
       "intervals-on-neck"
     ],
-    "why": "On the next string a 4th sits in the same fret and a 5th two frets higher, so the two shapes are one finger apart; in every key one pair of each is a fret off, and knowing that keeps your hand from guessing.",
+    "why": "On the next string a 4th sits in the same fret and a 5th sits two frets higher, so the two shapes are one finger apart, and in every key one pair of each is a fret off.",
     "learnBefore": [
       "/course/5/fifths",
       "/course/3/intervals"
@@ -30,7 +30,18 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track at {{=bpm}}, and play along from the tab. You play a note on the low E string, then the note a 5th above it on the A string. The pairs climb the neck low note first, then come back down high note first.\nMost of the 5ths have one shape and one is a fret narrower. Play until your hand goes to that one without stopping."
+            "text": "You play pairs of notes a 5th apart in {{=key}} major: a note on the {{string:E}}, then the note a 5th above it on the {{string:A}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track at {{=bpm}}.",
+              "Play along from the tab. The pairs climb the neck with the low note first, then come back down with the high note first."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "Most of the 5ths have one shape, and one is a fret narrower."
           },
           {
             "type": "tool",
@@ -57,7 +68,18 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track. Now each pair is a 4th: most sit in one fret across the two strings, and one is a fret wider.\nIf a pair sounds wrong, stop the backing track and find it in the tab before you start again."
+            "text": "Now each pair is a 4th."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track.",
+              "Play along from the tab."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "Most of the 4ths sit in one fret across the two strings, and one is a fret wider."
           },
           {
             "type": "tool",
@@ -84,7 +106,18 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track. The 5ths come first and the 4ths start on a new bar, now on the A and D strings. The line above the tab says which is playing.\n{{?key}}In another key the pairs sit on other frets, and the two shapes stay as they were."
+            "text": "Now the 5ths and the 4ths take turns on the {{strings:A,D}}. The 5ths come first, and the 4ths start on a new bar."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track.",
+              "Play along from the tab. The line above it says which of the two is playing."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key the pairs sit on other frets, and the two shapes stay as they were."
           },
           {
             "type": "tool",

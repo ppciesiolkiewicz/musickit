@@ -2,11 +2,11 @@
   "id": "theory-beginner-name-the-notes-in-the-spaces",
   "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 14,
-    "agents": 2,
-    "teaching": 8
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "Track reading-staff (theory-basics), step 2, on the staff-reading game at level beginner (the four spaces of the treble clef): the spaces named by letter button, then the same notes answered by sound with the game's mic switched on (`mic`), any octave. The text asks for a sound from the voice or the instrument without telling the student to do both; the letters are written plain, as the buttons show them.",
+  "note": "Track reading-staff (theory-basics), step 2, on the staff-reading game at level beginner (the four spaces of the treble clef): the spaces named by letter button, then the same notes answered by sound with the game's mic switched on (`mic`), any octave. The text asks for a sound from the voice or the instrument without telling the student to do both; the letters are written plain, as the buttons show them. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Name the notes in the four spaces",
     "area": "theory",
@@ -29,7 +29,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start below to begin the game: one note shows in a space of the staff with a ? under it. Count its space from the bottom space, then press its letter under the staff.\nFrom the bottom space up, the four spaces are F, A, C and E. If a space will not come, name the line under it and go one letter on."
+            "text": "You name the notes in the four spaces of the staff. From the bottom space up, the four spaces are F, A, C and E."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start button below to begin the game. One note shows in a space of the staff with a ? under it.",
+              "Count its space from the bottom space.",
+              "Press its letter under the staff."
+            ]
           },
           {
             "type": "tool",
@@ -47,7 +55,18 @@
         "cells": [
           {
             "type": "text",
-            "text": "In the game below, Singing or playing it (mic) is already switched on, so you can answer with a sound: your voice or your instrument, in any octave. Press Start below to begin the game, find each note and let it ring until the game names it.\nThe letters under the staff still work when a note will not come. Practice until you see a space and your hand or your voice is already on the note."
+            "text": "Now you answer by singing each note or playing it on your instrument, in any octave. In the game below, Singing or playing it (mic) is already switched on."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start button below to begin the game.",
+              "Find each note, and let it ring until the game names it."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "The letters under the staff still work as answers."
           },
           {
             "type": "tool",

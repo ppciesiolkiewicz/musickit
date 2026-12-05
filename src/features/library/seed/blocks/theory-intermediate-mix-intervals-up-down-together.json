@@ -1,12 +1,12 @@
 {
   "id": "theory-intermediate-mix-intervals-up-down-together",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Track intervals, mix step 5 (ladder interval-ears:4): the nine intervals up to the minor 2nd and the 6ths, going up, going down and sounded together, three games at \"level\": \"intermediate\" that each change one thing, their answers named as the buttons show them, each section with its own feel to reach. Missing: interval-ears has no \"dir\" that mixes up, down and together from one question to the next, so each direction is its own game.",
+  "note": "Track intervals, mix step 5 (ladder interval-ears:4): the nine intervals up to the minor 2nd and the 6ths, going up, going down and sounded together, three games at \"level\": \"intermediate\" that each change one thing, their answers named as the buttons show them, each section with its own feel to reach. Missing: interval-ears has no \"dir\" that mixes up, down and together from one question to the next, so each direction is its own game. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Nine intervals: up, down and together",
     "area": "theory",
@@ -32,7 +32,14 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start in the game below: it plays two notes, the lower one first, and you pick the interval from the nine on its buttons, from m2 for a minor 2nd up to P8 for an octave.\nPractice until the names come without counting the steps."
+            "text": "You name nine intervals by ear. The game plays two notes, the lower one first."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start button in the game below to hear two notes.",
+              "Pick the interval from the nine on the game's buttons, from m2 for a minor 2nd up to P8 for an octave."
+            ]
           },
           {
             "type": "tool",
@@ -50,7 +57,18 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start in the game below: the same nine intervals, with the upper note first.\nIf you can't place one, press Replay in the game and hum the two notes from the lower one up.\nGoing down, the notes come in a new order, and the distance between them is the same."
+            "text": "Now the game plays the same nine intervals with the upper note first."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start button in the game below.",
+              "Hum the two notes from the lower one up before you pick."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "Going down, the notes come in a new order, and the distance between them is the same."
           },
           {
             "type": "tool",
@@ -69,7 +87,14 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start in the game below: the same nine again, and now the two notes sound at once.\nListen for the lower note first, then the upper one.\nPractice until you can tell a wide interval from a narrow one the first time you hear it."
+            "text": "Now the game plays the same nine again, and the two notes sound at once."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start button in the game below.",
+              "Listen for the lower note first, then the upper one."
+            ]
           },
           {
             "type": "tool",

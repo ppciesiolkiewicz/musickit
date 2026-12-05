@@ -1,12 +1,12 @@
 {
   "id": "theory-beginner-major-minor-one-root",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 7,
-    "agents": 2,
-    "teaching": 6
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "Track modes (theory-modes), step 1: the major and minor scales from one root over one drone, with the three notes that differ ringed on both staffs; the first block taps the two scales, the second taps a line of the player's own both ways in a second key, which sets up Dorian as minor with one of those notes raised.",
+  "note": "Track modes (theory-modes), step 1: the major and minor scales from one root over one drone, with the three notes that differ ringed on both staffs; the first block taps the two scales, the second taps a line of the player's own both ways in a second key, which sets up Dorian as minor with one of those notes raised. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Major and minor from one root",
     "area": "theory",
@@ -31,7 +31,20 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the drone on C. Tap up the first staff from {{1}} to the high {{1}}: that is C major. Then tap up the second staff, C minor, from the same {{1}}.\nThe ringed notes are the three that differ: in minor, the {{b3}}, {{b6}} and {{b7}} sit a half step lower than the {{3}}, {{6}} and {{7}} of major.\nPractice until you can hear the major {{3}} and the minor {{b3}} in your head before you tap them."
+            "text": "You tap C major and C minor from the same {{1}} note, over a drone."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the drone on C.",
+              "Tap up the first staff from {{1}} to the high {{1}}. That is C major.",
+              "Tap up the second staff, C minor, from the same {{1}}.",
+              "Hum the major {{3}} and the minor {{b3}} before you tap them."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "The ringed notes are the three that differ. In minor, {{b3}}, {{b6}} and {{b7}} sit a half step lower than the {{3}}, {{6}} and {{7}} of major."
           },
           {
             "type": "tool",
@@ -93,7 +106,20 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the drone. Tap a short line of your own on the first staff, in major, that ends on {{1}}. Then tap the same line, note for note, on the second staff, in minor.\nOnce you can hear the minor version of a line in your head before you tap it, try another key. Use the Key selector below to change the key, then press Play to start the drone again.\nWhen you change the key, the notes are new but the same three ringed notes still turn major into minor."
+            "text": "Now you make up a short line and tap it in major, then in minor."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the drone.",
+              "Tap a short line of your own on the first staff, in major, and end it on {{1}}.",
+              "Tap the same line, note for note, on the second staff, in minor.",
+              "Once you can hear the minor version of a line in your head before you tap it, try another key. Use the Key selector below to change the key, then press the Play button to start the drone again."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "When you change the key, the notes are new but the same three ringed notes still turn major into minor."
           },
           {
             "type": "tool",

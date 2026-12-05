@@ -1,12 +1,12 @@
 {
   "id": "guitar-intermediate-d-dsus2-dsus4",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Dsus2 and Dsus4 as one finger off or on a D: the shapes, a bar of each in downstrokes, then Dsus4 as the bar before D at the end of a phrase. One file for the drill at two levels (the beginner copy and the sus groove are folded in): the words are the same, the beginner choice moves 60 to 70 bpm and the intermediate one 60 to 90. Open shapes, so no key move.",
+  "note": "Dsus2 and Dsus4 as one finger off or on a D: the shapes, a bar of each in downstrokes, then Dsus4 as the bar before D at the end of a phrase. One file for the drill at two levels (the beginner copy and the sus groove are folded in): the words are the same, the beginner choice moves 60 to 70 bpm and the intermediate one 60 to 90. Open shapes, so no key move. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Dsus2 and Dsus4 around D",
     "area": "guitar",
@@ -29,7 +29,16 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press a chord box below to hear it, then fret each chord as shown. Change from D to Dsus2 and back, then from D to Dsus4 and back.\nPractice until only the one finger moves and the rest of your hand stays still."
+            "text": "You turn {{chord:D}} into {{chord:Dsus2}} by lifting one finger, and into {{chord:Dsus4}} by adding one."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press a chord box below to hear its chord, then fret each chord as shown.",
+              "Change from {{chord:D}} to {{chord:Dsus2}} and back.",
+              "Change from {{chord:D}} to {{chord:Dsus4}} and back.",
+              "Move only the one finger, and keep the rest of your hand still."
+            ]
           },
           {
             "type": "tool",
@@ -51,7 +60,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the metronome at {{=bpm}}. After a bar of count-in, the lit box shows the chord to play: strum down on every beat.\nIf the finger comes late, keep your strumming hand going and catch the next beat 1."
+            "text": "Now you strum {{chord:D}}, {{chord:Dsus4}}, {{chord:D}} and {{chord:Dsus2}} in time with the metronome, one bar on each chord."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the metronome at {{=bpm}}.",
+              "After a bar of count-in, play the chord in the lit box.",
+              "Strum down on every beat, and keep your strumming hand going while the finger moves."
+            ]
           },
           {
             "type": "tool",
@@ -76,7 +93,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press a chord box below to see the two new shapes, G and A. Then press Play under them to start the metronome. Strum the pattern in the boxes: after G and A, Dsus4 holds for a bar and falls back to D in the next.\nListen for how the bar of Dsus4 leans towards D."
+            "text": "Now {{chord:Dsus4}} comes at the end of a phrase. After {{chord:G}} and {{chord:A}}, it holds for a bar and falls back to {{chord:D}} in the next bar."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press a chord box below to see the two new shapes, {{chord:G}} and {{chord:A}}.",
+              "Press the Play button under the chord boxes to start the metronome.",
+              "Strum the pattern shown in the boxes."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "Listen for how the bar of {{chord:Dsus4}} leans towards {{chord:D}}."
           },
           {
             "type": "tool",

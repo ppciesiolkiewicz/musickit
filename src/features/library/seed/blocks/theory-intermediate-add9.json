@@ -1,12 +1,12 @@
 {
   "id": "theory-intermediate-add9",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Track sus, step 3: add9, 1 3 5 9, built on the staff, heard against the plain chord and the sus2 chord over a backing track that plays them in turn (its numerals take add9 and sus2, so it follows any key, where chord-shapes drew an add9 on C only), then built again from a new root with a line that says what stays. The key is moves (any key), the chord named as {{=key}}add9, and the old Key selector is gone. Missing: staff \"notes\" does not read \"9\", so the 9 is shown as the 2 an octave up.",
+  "note": "Track sus, step 3: add9, 1 3 5 9, built on the staff, heard against the plain chord and the sus2 chord over a backing track that plays them in turn (its numerals take add9 and sus2, so it follows any key, where chord-shapes drew an add9 on C only), then built again from a new root with a line that says what stays. The key is moves (any key), the chord named as {{=key}}add9, and the old Key selector is gone. Missing: staff \"notes\" does not read \"9\", so the 9 is shown as the 2 an octave up. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Add9: the 2nd on top of the chord",
     "area": "theory",
@@ -18,7 +18,7 @@
     "concepts": [
       "sus"
     ],
-    "why": "An add9 chord keeps its 3rd and adds the 2nd on top, so it still sounds major, where a sus2 chord gives the 3rd up.",
+    "why": "An add9 chord keeps its 3rd and adds the 2nd on top, so it still sounds major, while a sus2 chord gives up its 3rd.",
     "learnBefore": [
       "/course/7/sus-add9"
     ],
@@ -33,7 +33,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Tap {{1}}, {{3}} and {{5}} on the staff below: the {{=key}} major chord, one note at a time. Tap them again and add the ringed {{2}} from the octave above: that is {{=key}}add9.\nThe added note is called the 9 because it is the 2nd counted on past the octave.\nPractice until you can hum the added note before you tap it."
+            "text": "You build the {{=key}} major chord on the staff below, then add one note on top to make {{=key}}add9."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Tap {{1}}, {{3}} and {{5}} on the staff below, one note at a time. That is the {{=key}} major chord.",
+              "Tap them again and add the ringed {{2}} from the octave above. That is {{=key}}add9.",
+              "Tap the chord once more, and hum the added note before you tap it."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "The added note is called the 9 because it is the 2nd counted on past the octave."
           },
           {
             "type": "tool",
@@ -63,7 +75,18 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track: the plain chord, then {{=key}}add9, the plain chord again, then {{=key}}sus2, one bar each. In add9 the 3rd is still there; in sus2 it is gone.\nSay \"add9\" or \"sus2\" as each one arrives, with the lit chord box to help.\nPractice until you can tell which of the two still sounds major without looking."
+            "text": "Now the backing track plays the plain chord, then {{=key}}add9, the plain chord again, then {{=key}}sus2, one bar each."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track.",
+              "Say \"add9\" or \"sus2\" as each one arrives, with the lit chord box to help."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "In add9 the 3rd is still there, so it still sounds major. In sus2 the 3rd is gone."
           },
           {
             "type": "tool",
@@ -89,7 +112,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "The staff below builds the same chord from a new root, a 5th higher. Tap {{1}}, {{3}} and {{5}}, then add the ringed {{2}} from the octave above.\nPractice until you can hum the added note before you tap it.\nOn the new root the notes are new, and the added note is still the {{2}}, an octave up."
+            "text": "Now you build the same chord from a new root, a 5th higher, on the staff below."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Tap {{1}}, {{3}} and {{5}}.",
+              "Hum the added note before you tap it.",
+              "Tap the ringed {{2}} from the octave above to check."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "On the new root the notes are new, and the added note is still the {{2}} an octave up."
           },
           {
             "type": "tool",

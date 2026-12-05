@@ -1,12 +1,12 @@
 {
   "id": "theory-new-major-or-minor",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "A first listening exercise (home-and-colour:1 and 2): tap a note and then Do to hear home, tap the major and the minor chord that differ by one note, then name major or minor 3rds in the ear game by its buttons (M3, m3) and try it on a song. One staff per step, each showing only the notes that step names; the key is moves (any key), named as {{=key}}, with a {{?key}} line on what stays the same.",
+  "note": "A first listening exercise (home-and-colour:1 and 2): tap a note and then Do to hear home, tap the major and the minor chord that differ by one note, then name major or minor 3rds in the ear game by its buttons (M3, m3) and try it on a song. One staff per step, each showing only the notes that step names; the key is moves (any key), named as {{=key}}, with a {{?key}} line on what stays the same. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Home, and the note that makes major or minor",
     "area": "theory",
@@ -30,7 +30,16 @@
         "cells": [
           {
             "type": "text",
-            "text": "The staff below shows the {{=key}} major scale with its solfège names: tap a note to hear it. Tap {{1}}, then {{7}}, and wait. Then tap {{1}} again to come home.\nTry the other notes the same way: tap one, wait, then tap {{1}}.\nPractice until you hear {{1}} coming before you tap it."
+            "text": "The staff below shows the {{=key}} major scale with its solfège names. You tap a note, wait, and then tap {{1}} to come home."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Tap {{1}} on the staff below, then {{7}}, and wait.",
+              "Tap {{1}} again to come home.",
+              "Try the other notes the same way: tap one, wait, then tap {{1}}.",
+              "Try to hear {{1}} coming before you tap it."
+            ]
           },
           {
             "type": "tool",
@@ -55,7 +64,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Tap {{1}} {{3}} {{5}} on the staff below: a major chord, one note at a time."
+            "text": "Now you tap a major chord and a minor chord on the same note, one note at a time.\nTap {{1}} {{3}} {{5}} on the staff below to hear the major chord."
           },
           {
             "type": "tool",
@@ -74,7 +83,18 @@
           },
           {
             "type": "text",
-            "text": "Now tap {{1}} {{b3}} {{5}} on this staff: the minor chord on the same note. Only the middle note moved, down a half step.\nGo back and forth between the two staffs. Practice until you can tell them apart with your eyes closed.\n{{?key}}In another key the notes are new, and the two chords still differ by that one middle note."
+            "text": "The second staff below shows the minor chord on the same note. Only the middle note has moved, down a half step."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Tap {{1}} {{b3}} {{5}} on the second staff to hear the minor chord.",
+              "Go back and forth between the two staffs, and listen for the middle note moving."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key the notes are new, and the major chord and the minor chord still differ by that one middle note."
           },
           {
             "type": "tool",
@@ -100,7 +120,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start in the game below to hear two notes together. Pick M3 for a major 3rd, the bottom of a major chord, or m3 for a minor 3rd, the bottom of a minor chord.\nThen put on a song you like, and say whether it is major or minor."
+            "text": "Now the game plays two notes together for you to name."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start button in the game below to hear the two notes.",
+              "Pick M3 for a major 3rd, which is the bottom of a major chord, or m3 for a minor 3rd, which is the bottom of a minor chord.",
+              "Afterwards, put on a song you like and say whether it is major or minor."
+            ]
           },
           {
             "type": "tool",

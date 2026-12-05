@@ -1,12 +1,12 @@
 {
   "id": "guitar-beginner-a-riff-triad-two-notes-double-stop",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "A riff that mixes a triad, two of its notes picked alone and a double stop, all from one hand shape on the top three strings: two chords first, then four with double stops at the ends. Shows chords counted the long way once as chord tokens, a key and tempo that move (any key, 60 to 80 bpm) with the later block kept 10 bpm faster, and a variation that makes the riff the learner's own.",
+  "note": "A riff that mixes a triad, two of its notes picked alone and a double stop, all from one hand shape on the top three strings: two chords first, then four with double stops at the ends. Shows chords counted the long way once as chord tokens, a key and tempo that move (any key, 60 to 80 bpm) with the later block kept 10 bpm faster, and a variation that makes the riff the learner's own. Rewritten to teaching 29: each section opens with what you play, the strings are string tokens, and what a bar holds is a whole sentence. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "A riff: triad, two notes, double stop",
     "area": "guitar",
@@ -30,7 +30,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "The riff starts on two chords of {{=key}}. {{chord:I}} is the 1st chord of the key, built on {{1}}. {{chord:IV}} is the 4th chord, built on {{4}}.\nPress Play below to start the backing track, and follow the tab. Each bar is the chord's triad on the G, B and high e strings, two of its notes picked on their own, then the triad again. Keep the triad held down, so the single notes are already under your fingers.\nPractice until the single notes come from the held shape without you lifting your hand."
+            "text": "This exercise is in the key of {{=key}} major. You play a riff on two chords.\n{{chord:I}} is the 1st chord of the key, built on {{1}}. {{chord:IV}} is the 4th chord, built on {{4}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track at {{=bpm}}.",
+              "Follow the tab. In each bar you strike the chord's triad on the {{strings:G,B,e}}, pick two of its notes on their own, then strike the triad again.",
+              "Keep the triad held down, so the single notes are already under your fingers."
+            ]
           },
           {
             "type": "tool",
@@ -101,7 +109,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track. Now {{chord:V}}, the 5th chord, built on {{5}}, joins the riff, and the last two bars end on a double stop instead of the triad. The double stop is two notes of the chord on the B and high e strings.\nWhen the four bars run without a gap, make the riff your own: pick two other notes of the chord in the middle of each bar.\n{{?key}}In another key the shapes sit on other frets, and each bar is still a triad, two of its notes, then a triad or a double stop."
+            "text": "Now the riff has four bars. {{chord:V}} is the 5th chord, built on {{5}}, and it joins in the third bar. The last two bars end on a double stop: two notes of the chord on the {{strings:B,e}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track.",
+              "Play the four bars from the tab.",
+              "Once they run without a gap, make the riff your own: pick two other notes of the chord in the middle of each bar."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key the shapes sit on other frets, and each bar is still a triad, two of its notes, then a triad or a double stop."
           },
           {
             "type": "tool",

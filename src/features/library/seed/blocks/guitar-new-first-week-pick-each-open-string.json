@@ -1,12 +1,12 @@
 {
   "id": "guitar-new-first-week-pick-each-open-string",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "The open strings picked in order over the metronome: down strokes first, then down and up in turn (picking-drill levels new and beginner), with the tempo as moves (60 to 80), so the text names it only as {{=bpm}} and never a selector. Each part has one extra line: a feel to reach, or what to do when the up strokes miss. Folds in the faster, down-and-up and look-away versions of the same drill.",
+  "note": "The open strings picked in order over the metronome: down strokes first, then down and up in turn (picking-drill levels new and beginner), with the tempo as moves (60 to 80), so the text names it only as {{=bpm}} and never a selector. Each part has one extra line: a feel to reach, or what to do when the up strokes miss. Folds in the faster, down-and-up and look-away versions of the same drill. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Pick each open string",
     "area": "guitar",
@@ -29,7 +29,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the metronome at {{=bpm}} and follow the tab: each open string four times, one note per beat, from the low E string to the high e string and back. Pick down on every note.\nPractice until your pick lands on the next string without you looking at it."
+            "text": "You pick each open string four times, one note per beat, from the {{string:E}} to the {{string:e}} and back."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the metronome at {{=bpm}}.",
+              "Follow the tab, and pick down on every note.",
+              "Move your pick to the next string without looking at it."
+            ]
           },
           {
             "type": "tool",
@@ -47,7 +55,14 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the metronome again. Now pick down, then up, in turn, as the arrows under the tab show.\nIf the up strokes miss the string, make the strokes smaller and keep your hand close to the strings."
+            "text": "Now you pick down and up in turn, as the arrows under the tab show."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the metronome again.",
+              "Keep the strokes small and your hand close to the strings, so the up strokes find the string too."
+            ]
           },
           {
             "type": "tool",

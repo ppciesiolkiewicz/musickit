@@ -2,11 +2,11 @@
   "id": "guitar-advanced-blues-line-through-two-7th-chords",
   "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 19,
-    "agents": 2,
-    "teaching": 11
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "A blues riff hung off arpeggios:3: an A7 arpeggio up through one position, then a D7 line starting on its 3rd. missing: chords sounding under a riff, so A7 and D7 are named and not heard.",
+  "note": "A blues riff hung off arpeggios:3: an A7 arpeggio up through one position, then a D7 line starting on its 3rd. missing: chords sounding under a riff, so A7 and D7 are named and not heard. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "genre": "blues",
   "amp": "Tim R Magnatone Super 59 MKii Bridged Driven",
   "exercise": {
@@ -28,7 +28,15 @@
     "cells": [
       {
         "type": "text",
-        "text": "Press Play below to hear the line with the metronome, and follow the tab under it. The line is two bars of two notes to a beat. The first bar climbs the notes of the A7 chord from the low E string up to the B string, and the second bar plays the notes of D7 around the top three strings.\nPlay along from the tab, and keep your hand where it starts: every note is within reach without moving along the neck.\nOnce your fingers find the notes without the tab, listen for the first note of the second bar: the line turns there as the chord changes."
+        "text": "You play a line of two bars through {{chord:A7}} and {{chord:D7}}, two notes to a beat.\nThe first bar climbs the notes of the {{chord:A7}} chord from the {{string:E}} up to the {{string:B}}, and the second bar plays the notes of {{chord:D7}} around the {{strings:G,B,e}}."
+      },
+      {
+        "type": "list",
+        "items": [
+          "Press the Play button below to hear the line with the metronome, and follow the tab.",
+          "Play along from the tab, and keep your hand where it starts. Every note is within reach without moving along the neck.",
+          "Once your fingers find the notes without the tab, listen for the first note of the second bar, where the line turns as the chord changes."
+        ]
       },
       {
         "type": "tool",

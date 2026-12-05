@@ -1,12 +1,12 @@
 {
   "id": "guitar-new-first-week-em-and-am-with-a-band",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "A new player's first changes with a backing track: Em and Am, two bars each, over drums and bass with the keys left out so the guitar plays the chords. The why says what a backing track teaches (keep the hand moving, let the chord catch up), the step names what Play starts and where to look, and the one extra line is what to do when a change comes late. The tempo is moves; the key stays, since the open shapes are the lesson.",
+  "note": "A new player's first changes with a backing track: Em and Am, two bars each, over drums and bass with the keys left out so the guitar plays the chords. The why says what a backing track teaches (keep the hand moving, let the chord catch up), the step names what Play starts and where to look, and the one extra line is what to do when a change comes late. The tempo is moves; the key stays, since the open shapes are the lesson. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Em and Am with a backing track",
     "area": "guitar",
@@ -26,7 +26,15 @@
     "cells": [
       {
         "type": "text",
-        "text": "Press Play below to start the backing track: drums and bass, two bars of Em and then two bars of Am. The lit chord box shows the chord to play, and you strum down once on every beat.\nIf a change comes late, keep your strumming hand going and join in on the next beat 1."
+        "text": "You strum {{chord:Em}} and {{chord:Am}} over a backing track of drums and bass, with two bars on each chord."
+      },
+      {
+        "type": "list",
+        "items": [
+          "Press the Play button below to start the backing track.",
+          "Play the chord in the lit chord box, and strum down once on every beat.",
+          "Keep your strumming hand going through the change."
+        ]
       },
       {
         "type": "tool",

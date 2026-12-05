@@ -1,12 +1,12 @@
 {
   "id": "voice-beginner-step-tunes-then-your-own",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Step tunes from Do: a tune up to Mi and home learned in named stages (with the tune, Tune muted, Chords muted), a tune down from Mi, then a tune of the singer's own on the three low notes over a drone, with the care line. The old Key selector is now moves (any key, 40 to 60 bpm), with the line about another key marked {{?key}}; every tune starts at a beginner's 40.",
+  "note": "Step tunes from Do: a tune up to Mi and home learned in named stages (with the tune, Tune muted, Chords muted), a tune down from Mi, then a tune of the singer's own on the three low notes over a drone, with the care line. The old Key selector is now moves (any key, 40 to 60 bpm), with the line about another key marked {{?key}}; every tune starts at a beginner's 40. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Step tunes, then your own",
     "area": "voice",
@@ -29,7 +29,20 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to hear the tune at {{=bpm}}: the mic starts with it. Sing along on the note names.\nSing along with the tune a few times. Then press Tune below to mute the tune, and sing it over the chords alone.\nOnce you can sing it without the tune leading you, press Chords to mute the chords too, and sing the tune a cappella.\n{{?key}}In another key the notes change, but the tune still climbs two steps and comes home."
+            "text": "You learn a tune that climbs two steps from Do and comes home."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to hear the tune at {{=bpm}}: the mic starts with it.",
+              "Sing along with the tune a few times. Sing it on the note names.",
+              "Press the Tune button below to mute the tune, and sing it over the chords alone.",
+              "Once you can sing it without the tune leading you, press the Chords button to mute the chords too, and sing the tune a cappella."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key the notes change, but the tune still climbs two steps and comes home."
           },
           {
             "type": "tool",
@@ -53,7 +66,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to hear the tune: the mic starts with it. This tune starts on Mi and steps down to Do. Sing along on the note names.\nOnce the names come without thinking, sing it again on \"oo\"."
+            "text": "Now you sing a tune that starts on Mi and steps down to Do."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to hear the tune: the mic starts with it.",
+              "Sing along on the note names.",
+              "Once the names come without thinking, sing it again on \"oo\"."
+            ]
           },
           {
             "type": "tool",
@@ -78,7 +99,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start exercise below: the drone and the mic start together. Make up a short tune from the low {{1}}, {{2}} and {{3}} that ends on {{1}}. Sing it on \"oo\".\nThen make up another that starts on {{3}}.\n_Don't reach for high notes: keep your tune on the three low notes._"
+            "text": "Now you make up your own short tunes on three low notes, over a drone."
+          },
+          {
+            "type": "text",
+            "text": "_Don't reach for high notes: keep your tune on the three low notes._"
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start exercise button below: the drone and the mic start together.",
+              "Make up a short tune from the low {{1}}, {{2}} and {{3}} that ends on {{1}}. Sing it on \"oo\".",
+              "Now make up another that starts on {{3}}."
+            ]
           },
           {
             "type": "tool",

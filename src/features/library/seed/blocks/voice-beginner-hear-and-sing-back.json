@@ -1,12 +1,12 @@
 {
   "id": "voice-beginner-hear-and-sing-back",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Track steps-to-leaps, mix step 8 (steps and skips in one tune): one rising ear game narrowed with \"set\" to a step, both 3rds, the 5th and the 6th, where both notes are sung back on \"oo\" before each answer; the answers are named as the game's buttons show them, and the one care line keeps the singer off the high notes. Folds in the five-intervals-sung-back copy, whose set this is.",
+  "note": "Track steps-to-leaps, mix step 8 (steps and skips in one tune): one rising ear game narrowed with \"set\" to a step, both 3rds, the 5th and the 6th, where both notes are sung back on \"oo\" before each answer; the answers are named as the game's buttons show them, and the one care line keeps the singer off the high notes. Folds in the five-intervals-sung-back copy, whose set this is. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Hear and sing back",
     "area": "voice",
@@ -25,7 +25,20 @@
     "cells": [
       {
         "type": "text",
-        "text": "Press Start in the game below to hear two notes, the second one higher. Sing both back on \"oo\", then pick the interval's name: M2 for a step (a major 2nd), m3 or M3 for a minor or major 3rd, P5 for a 5th or M6 for a major 6th.\n_Don't reach for high notes: start the pair lower when the top note feels tight._\nPractice until your voice lands on the second note straight away, without sliding up to it."
+        "text": "The game plays two notes, the second one higher. You sing both back and then name the interval between them."
+      },
+      {
+        "type": "text",
+        "text": "_Don't reach for high notes: start the pair lower when the top note feels tight._"
+      },
+      {
+        "type": "list",
+        "items": [
+          "Press the Start button in the game below to hear two notes.",
+          "Sing both notes back on \"oo\", and land on the second note straight away, without sliding up to it.",
+          "Pick the interval's name: M2 for a step (a major 2nd), m3 or M3 for a minor or major 3rd, P5 for a 5th or M6 for a major 6th.",
+          "Press the Next button in the game for another pair."
+        ]
       },
       {
         "type": "tool",

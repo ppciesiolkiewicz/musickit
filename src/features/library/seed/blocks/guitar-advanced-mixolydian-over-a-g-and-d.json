@@ -1,12 +1,12 @@
 {
   "id": "guitar-advanced-mixolydian-over-a-g-and-d",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Mixolydian over its own three chords: targets on a solo-over, the ♭7 landed as the ♭7th chord arrives, then free phrases over the full backing track with two positions framed. The chords are tokens counted the long way once, the key is moves (any key) and named only as {{=key}}, the text no longer points at another exercise, and the {{?key}} line says what stays the same.",
+  "note": "Mixolydian over its own three chords: targets on a solo-over, the ♭7 landed as the ♭7th chord arrives, then free phrases over the full backing track with two positions framed. The chords are tokens counted the long way once, the key is moves (any key) and named only as {{=key}}, the text no longer points at another exercise, and the {{?key}} line says what stays the same. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Mixolydian over its three chords",
     "area": "guitar",
@@ -30,7 +30,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "The backing track plays three chords of {{=key}} Mixolydian, two bars each. {{chord:I}} is the 1st chord, built on {{1}}. {{chord:bVII}} is built on {{b7}}, the note that makes the mode Mixolydian. {{chord:IV}} is the 4th chord, built on {{4}}.\nPress Play below to start the backing track. Improvise in {{=key}} Mixolydian and land on the ringed note as each chord arrives.\nThe one to listen for is {{b7}} as {{chord:bVII}} arrives: it is that chord's root."
+            "text": "You improvise in {{=key}} Mixolydian over three chords, two bars each.\n{{chord:I}} is the 1st chord, built on {{1}}. {{chord:bVII}} is built on {{b7}}, the note that makes the mode Mixolydian. {{chord:IV}} is the 4th chord, built on {{4}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track.",
+              "Improvise in {{=key}} Mixolydian, and land on the ringed note as each chord arrives.",
+              "Listen for {{b7}} as {{chord:bVII}} arrives, because it is that chord's root."
+            ]
           },
           {
             "type": "tool",
@@ -82,7 +90,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track with drums, bass and keys. Under it are positions 1 and 2 of the {{=key}} Mixolydian scale, with {{1}} and {{b7}} ringed. Play phrases that end on a ringed note, and try one that holds {{b7}} right through the {{chord:bVII}} bar.\nIf you lose your place, stop on a ringed {{1}} and wait for {{chord:I}} to come round.\n{{?key}}In another key the positions sit on other frets, and {{b7}} is still the root of {{chord:bVII}}."
+            "text": "Now you play phrases over a backing track with drums, bass and keys."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track.",
+              "Play phrases that end on a ringed note. The neck diagram below shows positions 1 and 2 of the {{=key}} Mixolydian scale, with {{1}} and {{b7}} ringed.",
+              "Try a phrase that holds {{b7}} right through the {{chord:bVII}} bar."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key the positions sit on other frets, and {{b7}} is still the root of {{chord:bVII}}."
           },
           {
             "type": "tool",

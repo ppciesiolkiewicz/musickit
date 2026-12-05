@@ -1,12 +1,12 @@
 {
   "id": "voice-intermediate-sing-the-3rd-the-4th-and-the-5th",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "One interval-singer drill (hear the landing note, then sing it from Do) in two sections: the 3rd, the 4th and the 5th, then the octave added with Sol as its marker, and the same leaps again with the voice hidden. Folded in from the 4th-5th-octave and leaps-you-can't-see drills; each step changes one thing: the leaps, then the help taken away.",
+  "note": "One interval-singer drill (hear the landing note, then sing it from Do) in two sections: the 3rd, the 4th and the 5th, then the octave added with Sol as its marker, and the same leaps again with the voice hidden. Folded in from the 4th-5th-octave and leaps-you-can't-see drills; each step changes one thing: the leaps, then the help taken away. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Sing the 3rd, the 4th, the 5th and the octave",
     "area": "voice",
@@ -29,7 +29,16 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start below to hear Do and start the mic. The leap to sing shows by name: M3 for a major 3rd, P4 for a 4th, P5 for a 5th.\nHear the landing note in your head first, then sing it on \"oo\" and hold it until Yes shows. Press Next below for another leap, from a new Do.\nIf a leap misses, press Restart below to hear Do again."
+            "text": "You sing a leap up from Do when the game gives you only Do and the name of the leap."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start button below to hear Do: the mic starts with it.",
+              "Read the leap to sing: M3 for a major 3rd, P4 for a 4th or P5 for a 5th.",
+              "Hear the landing note in your head first, then sing it on \"oo\" and hold it steady until the name of the interval shows.",
+              "Press the Next button below for another leap, from a new Do."
+            ]
           },
           {
             "type": "tool",
@@ -60,7 +69,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start below to hear Do. Now P8, the octave, can come too. For the octave, hear Sol on the way up and go past it to the high Do. Sing the landing note on \"oo\" and hold it until Yes shows.\nWhen the octave lands without watching your line, sing the same leaps on the game under it, where your voice is not drawn."
+            "text": "Now P8, the octave, can come too."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start button below to hear Do.",
+              "For the octave, hear Sol on the way up and go past it to the high Do.",
+              "Sing the landing note on \"oo\" and hold it steady until the name of the interval shows."
+            ]
           },
           {
             "type": "tool",
@@ -86,7 +103,14 @@
           },
           {
             "type": "text",
-            "text": "Press Start below. The game shows only whether your note counted.\nPractice until each leap lands with nothing to watch but Yes."
+            "text": "Now you sing the same leaps on a second game, where your voice is not drawn."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start button on the second game below to hear Do.",
+              "Sing each landing note on \"oo\". The game shows only whether your note counted."
+            ]
           },
           {
             "type": "tool",

@@ -1,12 +1,12 @@
 {
   "id": "theory-intermediate-mix-do-or-la-as-home",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Track home-and-colour, mix step 5: Do or La as home, mixed: the chord on Do against the chord on La (chord tokens, counted the long way once), tunes of the learner's own that end on either, then a backing track in a new key whose four lines rest on Do or La out of turn. The key is moves (any key): the old Key selector is gone, the key is named as {{=key}}, and the last section's line says what stays the same in the new key. Missing: backing-track plays a fixed order, so the homes can't come at random.",
+  "note": "Track home-and-colour, mix step 5: Do or La as home, mixed: the chord on Do against the chord on La (chord tokens, counted the long way once), tunes of the learner's own that end on either, then a backing track in a new key whose four lines rest on Do or La out of turn. The key is moves (any key): the old Key selector is gone, the key is named as {{=key}}, and the last section's line says what stays the same in the new key. Missing: backing-track plays a fixed order, so the homes can't come at random. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Do or La: which note is home",
     "area": "theory",
@@ -33,7 +33,14 @@
         "cells": [
           {
             "type": "text",
-            "text": "{{chord:I}} is the 1st chord of {{=key}} major, built on Do, and {{chord:vi}} is the 6th chord, built on La. Both are made of notes of {{=key}} major: the one on Do is major, the one on La is minor.\nPress a chord box below to hear the chord, and go between the two.\nPractice until you can say \"Do\" or \"La\" from the sound alone."
+            "text": "You hear two chords made of the notes of {{=key}} major, one on Do and one on La.\n{{chord:I}} is the 1st chord of the key, built on Do, and it is major. {{chord:vi}} is the 6th chord, built on La, and it is minor."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the {{chord:I}} chord box below, then the {{chord:vi}} chord box.",
+              "Go back and forth between {{chord:I}} and {{chord:vi}}, and say \"Do\" or \"La\" from the sound alone."
+            ]
           },
           {
             "type": "tool",
@@ -54,7 +61,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "The staff below shows {{=key}} major with its solfège names, and the notes under the lowest Do as well. Tap a short tune of your own that ends on a ringed {{1}}, then one from the same notes that ends on a ringed {{6}}.\nPractice until you can hum the last note of each tune before you tap it."
+            "text": "Now you make up short tunes on the staff below, which shows {{=key}} major with its solfège names and the notes under the lowest Do as well."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Tap a short tune of your own that ends on a ringed {{1}}.",
+              "Tap one from the same notes that ends on a ringed {{6}}.",
+              "Hum the last note of each tune before you tap it."
+            ]
           },
           {
             "type": "tool",
@@ -81,7 +96,20 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play under the staff below to start the backing track, in a new key a step higher: sixteen bars in four lines, and each line comes to rest on Do or on La, not in turn. Hum the note each line rests on, then tap {{1}} or {{6}} on the staff to check.\nPractice until you can call out \"major\" or \"minor\" as each line ends.\nIn the new key the notes are new, and a line that rests on Do still sounds major, one that rests on La still minor."
+            "text": "Now the backing track plays sixteen bars in four lines, in a new key a step higher. Each line comes to rest on Do or on La, not in turn."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button under the staff below to start the backing track.",
+              "Hum the note each line rests on.",
+              "Tap {{1}} or {{6}} on the staff to check.",
+              "Call out \"major\" or \"minor\" as each line ends."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "In the new key a line that rests on Do still sounds major, and one that rests on La still sounds minor."
           },
           {
             "type": "tool",

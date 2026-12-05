@@ -1,12 +1,12 @@
 {
   "id": "voice-beginner-find-the-smooth-spot",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "The bare drone drill for matching a pitch, held to 3 minutes: the low Do, then Sol, each found by sliding until the wobble against the drone stops. The why names how the drone checks the singer, the drill is sung on \"oo\" with one care line, and the key is moves, with a {{?key}} line on what stays the same.",
+  "note": "The bare drone drill for matching a pitch, held to 3 minutes: the low Do, then Sol, each found by sliding until the wobble against the drone stops. The why names how the drone checks the singer, the drill is sung on \"oo\" with one care line, and the key is moves, with a {{?key}} line on what stays the same. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Find the smooth spot over a drone",
     "area": "voice",
@@ -25,7 +25,24 @@
     "cells": [
       {
         "type": "text",
-        "text": "Press Start exercise below: the drone and the mic start together, and your pitch shows as a line on the staff. Sing the low {{1}} on \"oo\". Slide a little above it and below it until the wobble stops and the sound goes smooth: that smooth spot is in tune.\nThen find the smooth spot on {{5}} the same way.\nPractice until you can hold the smooth spot for as long as feels easy.\n_Don't reach for high notes: the low {{1}} and the {{5}} just above it are all this drill needs._\n{{?key}}In another key the drone sits higher or lower, and the smooth spot sounds the same."
+        "text": "You sing over a drone and find the spot where your note sounds smooth against it."
+      },
+      {
+        "type": "text",
+        "text": "_Don't reach for high notes: the low {{1}} and the {{5}} just above it are all this drill needs._"
+      },
+      {
+        "type": "list",
+        "items": [
+          "Press the Start exercise button below: the drone and the mic start together, and your pitch shows as a line on the staff.",
+          "Sing the low {{1}} on \"oo\".",
+          "Slide a little above it and below it until the wobble stops and the sound goes smooth. That smooth spot is where you are in tune.",
+          "Find the smooth spot on {{5}} the same way, and hold it for as long as feels easy."
+        ]
+      },
+      {
+        "type": "text",
+        "text": "{{?key}}In another key the drone sits higher or lower, and the smooth spot sounds the same."
       },
       {
         "type": "tool",

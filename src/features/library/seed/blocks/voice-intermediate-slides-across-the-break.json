@@ -1,12 +1,12 @@
 {
   "id": "voice-intermediate-slides-across-the-break",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Range step 2: slides across the break, on a lip roll down and as a siren, then the same slide on \"oo\" from a staff, and again on a second staff a step higher so the break sits inside it. The old Stage choice set a key, so the higher slide is now a second staff, written in a key, not moves: it is the key that puts a tenor's break inside the slide. missing: a tool that draws a sung slide between two notes on an open vowel (lip-roll only asks for a lip roll).",
+  "note": "Range step 2: slides across the break, on a lip roll down and as a siren, then the same slide on \"oo\" from a staff, and again on a second staff a step higher so the break sits inside it. The old Stage choice set a key, so the higher slide is now a second staff, written in a key, not moves: it is the key that puts a tenor's break inside the slide. missing: a tool that draws a sung slide between two notes on an open vowel (lip-roll only asks for a lip roll). Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Slides across the break",
     "area": "voice",
@@ -18,7 +18,7 @@
     "concepts": [
       "range"
     ],
-    "why": "A slide passes through every pitch between two notes, so it carries your voice across the break with no step to jump over: first on a lip roll, which keeps the sound light, then on an open sound.",
+    "why": "A slide passes through every pitch between two notes, so it carries your voice across the break with no step to jump over. You slide first on a lip roll, which keeps the sound light, and then on an open sound.",
     "learnBefore": [
       "/course/singing/stretching-your-range"
     ],
@@ -30,7 +30,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start below to begin the lip roll: a tone slides from head voice down to chest voice, then you make the same slide on your own while the mic draws your line. Keep the buzz loose and quiet.\nOn the way down there is a place where your voice wants to flip: that is the break. Practice until the buzz stays even through it."
+            "text": "You slide down across the break on a lip roll. The break is the place on the way down where your voice wants to flip."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start button below to begin the lip roll: a tone slides from head voice down to chest voice.",
+              "Make the same slide on your own while the mic draws your line, and keep the buzz loose and quiet.",
+              "Keep the buzz even as you pass through the break."
+            ]
           },
           {
             "type": "tool",
@@ -51,7 +59,14 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start below to begin the lip roll: the tone now slides up and back down, so you cross the break twice in each round. Let the slide get lighter, not louder, as it climbs.\nIf the buzz stops at the break, start the next slide more quietly."
+            "text": "Now the tone slides up and back down, so you cross the break twice in each round."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start button below to begin the lip roll.",
+              "Let the slide get lighter, not louder, as it climbs."
+            ]
           },
           {
             "type": "tool",
@@ -71,7 +86,18 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start exercise below: the drone and the mic start together, and your pitch shows as a line on the staff. Slide from the low {{1}} up to {{5}} and back down, in one unbroken sound like the lip roll. Sing it on \"oo\".\n_Don't reach for high notes: keep the slide quiet, and stop if your throat tightens._"
+            "text": "Now you sing the same slide over a drone, in one unbroken sound like the lip roll."
+          },
+          {
+            "type": "text",
+            "text": "_Don't reach for high notes: keep the slide quiet, and stop if your throat tightens._"
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start exercise button below: the drone and the mic start together, and your pitch shows as a line on the staff.",
+              "Slide from the low {{1}} up to {{5}} and back down. Sing it on \"oo\"."
+            ]
           },
           {
             "type": "tool",
@@ -93,7 +119,15 @@
           },
           {
             "type": "text",
-            "text": "Once your line climbs without a jump, press Play on the second staff below to start its drone. Then press Start microphone.\nSlide from its low {{1}} up to {{5}} the same way. Its {{1}} is a step higher, so the break sits further inside the slide."
+            "text": "On the second staff, {{1}} is a step higher, so the break sits further inside the slide."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Once your line climbs without a jump, press the Play button on the second staff below to start its drone.",
+              "Press the Start microphone button.",
+              "Slide from its low {{1}} up to {{5}} the same way."
+            ]
           },
           {
             "type": "tool",

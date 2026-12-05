@@ -1,12 +1,12 @@
 {
   "id": "theory-intermediate-augmented-triad",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Track dim-aug, step 2: the augmented triad, 1 3 ♯5, built on two staffs against the major triad, named by ear among the four triads in the ear game (\"qualities\": maj, min, dim, aug, its answers named as the buttons show them), then leading on to the next chord on two roots, with a line that says what stays. The roots are fixed (no moves): the chord boxes name the chords, and a chord token can't name an augmented chord. Each section has a feel to reach.",
+  "note": "Track dim-aug, step 2: the augmented triad, 1 3 ♯5, built on two staffs against the major triad, named by ear among the four triads in the ear game (\"qualities\": maj, min, dim, aug, its answers named as the buttons show them), then leading on to the next chord on two roots, with a line that says what stays. The roots are fixed (no moves): the chord boxes name the chords, and a chord token can't name an augmented chord. Each section has a feel to reach. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "The augmented triad",
     "area": "theory",
@@ -33,7 +33,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Tap {{1}}, {{3}} and {{5}} on the staff below: C major, one note at a time."
+            "text": "You tap C major on the first staff below, then C augmented on the second."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Tap {{1}}, {{3}} and {{5}} on the first staff, one note at a time.",
+              "Tap {{1}}, {{3}} and the ringed {{#5}} on the second staff. That is C augmented.",
+              "Hum the raised note before you tap it."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "Only the top note moved, up a half step."
           },
           {
             "type": "tool",
@@ -49,10 +61,6 @@
               ],
               "mic": false
             }
-          },
-          {
-            "type": "text",
-            "text": "Now tap {{1}}, {{3}} and the ringed {{#5}} on this staff: C augmented. Only the top note moved, up a half step.\nPractice until you can hum the raised note before you tap it."
           },
           {
             "type": "tool",
@@ -81,7 +89,16 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start in the game below: it plays a triad from any root, and you pick Major, Minor, Diminished or Augmented.\nListen to the 5th: in Augmented it is raised a half step, in Diminished it is lowered.\nPress Replay to hear the chord again before you pick. Practice until the augmented chord stands out the moment it sounds."
+            "text": "Now the game plays a triad from any root for you to name."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start button in the game below to hear a triad.",
+              "Press the Replay button to hear the chord again before you pick.",
+              "Listen to the 5th. In Augmented it is raised a half step, and in Diminished it is lowered.",
+              "Pick Major, Minor, Diminished or Augmented."
+            ]
           },
           {
             "type": "tool",
@@ -105,7 +122,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press the chord boxes below one at a time, in a slow, even count: C, Caug, then F. The raised note of Caug sits a half step under a note of F, so it leads there."
+            "text": "Now you hear the augmented chord lead into the next chord, from two roots."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the chord boxes in the first row below one at a time, in a slow, even count: C, Caug, then F.",
+              "Press G, Gaug and C in the second row in the same way.",
+              "Listen for the raised note pulling up before the last chord comes."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "The raised note of Caug sits a half step under a note of F, so it leads there. On G the raised 5th still leads up a half step into C."
           },
           {
             "type": "tool",
@@ -117,10 +146,6 @@
                 "F"
               ]
             }
-          },
-          {
-            "type": "text",
-            "text": "Then press G, Gaug and C below in the same way.\nPractice until you hear the raised note pull before the last chord comes.\nOn G the chords are new, and the raised 5th still leads up a half step into the next chord."
           },
           {
             "type": "tool",

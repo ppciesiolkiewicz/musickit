@@ -2,11 +2,11 @@
   "id": "guitar-advanced-barre-shapes-anywhere",
   "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 29,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 23
+    "teaching": 30
   },
-  "note": "Barre chords from either root string: major, minor and 7 on one root with the root on the low E string, then on the A string, the 1st and 4th chords each in both places on a caged-neck that draws only the chords, then a four-chord song with no open chords on a strum-along. The old Key choice is now moves (any key): the first two blocks pin their key, since which string the lowest barre shape takes its root from changes with the key, and the caged-neck gives the key the rest moves from, and the song's chords are tokens counted the long way once. missing: chord-shapes with \"voicing\": \"barre\" draws the 7 as a four-string shape and not the full barre 7, and takes no root string, so one chord can't be shown on both roots (caged-neck does it, for a major chord only).",
+  "note": "Barre chords from either root string: major, minor and 7 on one root with the root on the low E string, then on the A string, the 1st and 4th chords each in both places on a caged-neck that draws only the chords, then a four-chord song with no open chords on a strum-along. The old Key choice is now moves (any key): the first two blocks pin their key, since which string the lowest barre shape takes its root from changes with the key, and the caged-neck gives the key the rest moves from, and the song's chords are tokens counted the long way once. missing: chord-shapes with \"voicing\": \"barre\" draws the 7 as a four-string shape and not the full barre 7, and takes no root string, so one chord can't be shown on both roots (caged-neck does it, for a major chord only). Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Any chord, two places",
     "area": "guitar",
@@ -30,7 +30,16 @@
         "cells": [
           {
             "type": "text",
-            "text": "Below are four variants of the G chord, all with the root on the low E string: major, minor and two kinds of 7. The first three are barre chords, and the fourth is a lighter 7 on four strings, with no barre. Press a chord box below to hear it. Fret them in turn: the root stays under finger 1 for all of them.\nPick the strings of each chord one at a time, and fix the ones that buzz."
+            "text": "You play four variants of the G chord, all with the root on the {{string:E}}: major, minor and two kinds of 7."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press a chord box below to hear its chord.",
+              "Fret the four chords in turn. The first three are barre chords, and the fourth is a lighter 7 on four strings, with no barre.",
+              "Check that the root stays under finger 1 for all four.",
+              "Pick the strings of each chord one at a time, and fix the ones that buzz."
+            ]
           },
           {
             "type": "tool",
@@ -63,7 +72,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Below are the major, minor and 7 variants of the C chord, with the root on the A string. Press a chord box below to hear it. Fret the three in turn: now the root is under finger 1 on the A string, and the low E string stays out of the strum.\nPractice until you can go round the three without looking at the chord boxes."
+            "text": "Now you play the major, minor and 7 variants of the C chord, with the root on the {{string:A}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press a chord box below to hear its chord.",
+              "Fret the three chords in turn. The root is now under finger 1 on the {{string:A}}, and the {{string:E}} stays out of the strum.",
+              "Go round the three chords without looking at the chord boxes."
+            ]
           },
           {
             "type": "tool",
@@ -89,7 +106,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "The neck diagram below shows the {{chord:I}} major chord twice: once with its root on the low E string, and once with its root on the A string, further up the neck.\nStrum the chord with its root on the low E string, then with its root on the A string. Both shapes are movable: the note under finger 1 names the chord."
+            "text": "Now you play one chord in two places on the neck. {{chord:I}} is the 1st chord of the key of {{=key}} major, built on {{1}}.\nThe neck diagram below shows the {{chord:I}} major chord twice: once with its root on the {{string:E}}, and once with its root on the {{string:A}}, further up the neck.\nStrum the chord with its root on the {{string:E}}, then with its root on the {{string:A}}. Both shapes are movable, and the note under finger 1 names the chord."
           },
           {
             "type": "tool",
@@ -108,7 +125,14 @@
           },
           {
             "type": "text",
-            "text": "Now play {{chord:IV}} the same way. {{chord:IV}} is the 4th chord of the key, built on {{4}}, and it goes with {{chord:I}} in most songs. The second neck diagram below shows it in the same two shapes.\nStrum {{chord:IV}} with its root on the low E string, then with its root on the A string.\nPractice until you can go from one shape to the other without hunting for the root."
+            "text": "Now play {{chord:IV}} the same way. {{chord:IV}} is the 4th chord of the key, built on {{4}}, and it goes with {{chord:I}} in most songs. The second neck diagram below shows it in the same two shapes."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Strum {{chord:IV}} with its root on the {{string:E}}, then with its root on the {{string:A}}.",
+              "Go from one shape to the other and back, without stopping to look for the root."
+            ]
           },
           {
             "type": "tool",
@@ -134,7 +158,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "The song has four chords. {{chord:I}} is the 1st chord of the key, built on {{1}}. {{chord:vi}} is the 6th chord, built on {{6}}. {{chord:IV}} is the 4th chord, built on {{4}}. {{chord:V7}} is the 5th chord with a 7th, built on {{5}}.\nPress a chord box below to see its barre shape. Then press the Play button under the chord boxes to start the metronome at {{=bpm}}, and strum the chord in the lit box.\nIf a change comes late, keep your strumming hand going and catch the next beat 1.\n{{?key}}In another key the roots move along the two strings, and a chord may take its other shape where that one sits lower."
+            "text": "Now you strum a song of four chords in the key of {{=key}} major, with no open chords.\n{{chord:I}} is the 1st chord of the key, built on {{1}}. {{chord:vi}} is the 6th chord, built on {{6}}. {{chord:IV}} is the 4th chord, built on {{4}}. {{chord:V7}} is the 5th chord with a 7th, built on {{5}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press a chord box below to see its barre shape.",
+              "Press the Play button under the chord boxes to start the metronome at {{=bpm}}.",
+              "Strum the chord in the lit box, and keep your strumming hand going through each change."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key the roots move along the {{strings:E,A}}, and a chord may take its other shape where that one sits lower."
           },
           {
             "type": "tool",

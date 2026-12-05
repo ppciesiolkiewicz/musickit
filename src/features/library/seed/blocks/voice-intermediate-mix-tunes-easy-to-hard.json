@@ -1,12 +1,12 @@
 {
   "id": "voice-intermediate-mix-tunes-easy-to-hard",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Tunes mix step 4: three tunes by ear, Hard, Easy and Medium in that order with no word on which is which; for each the singer hears Do (the last note) and the first note before singing, sings the second from the staff before hearing it, and learns the third in the named stages. Key and tempo are moves (60 up to 90) in place of the old Key selector, with a {{?key}} line.",
+  "note": "Tunes mix step 4: three tunes by ear, Hard, Easy and Medium in that order with no word on which is which; for each the singer hears Do (the last note) and the first note before singing, sings the second from the staff before hearing it, and learns the third in the named stages. Key and tempo are moves (60 up to 90) in place of the old Key selector, with a {{?key}} line. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Three tunes, easy to hard, in no order",
     "area": "voice",
@@ -31,7 +31,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "The three tunes here are of different difficulty, and nothing says which is which. Tap the last note of the tune below to hear Do, then tap its first note.\nThen press Play below to hear the tune at {{=bpm}}: the mic starts with it. Listen once, then sing along on \"la\".\nIf the tune goes where you did not expect, listen once more for its lowest note, then sing along again."
+            "text": "You sing three tunes of different difficulty, and nothing says which is which. Before each tune you find Do and the first note."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Tap the last note of the tune below to hear Do, then tap its first note.",
+              "Press the Play button below to hear the tune at {{=bpm}}: the mic starts with it.",
+              "Listen once for where the tune goes lowest, then sing along on \"la\"."
+            ]
           },
           {
             "type": "tool",
@@ -56,7 +64,16 @@
         "cells": [
           {
             "type": "text",
-            "text": "Tap the last note of this tune below to hear Do, then tap its first note. Sing the tune slowly from the staff before you hear it. Sing it on \"la\".\nThen press Play below to check it against the tune: the mic starts with it, so sing along this time.\nIf your tune and the one you hear part ways, tap the note where they did, then sing on from there."
+            "text": "Now you sing a tune from the staff before you hear it."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Tap the last note of this tune below to hear Do, then tap its first note.",
+              "Sing the tune slowly from the staff. Sing it on \"la\".",
+              "Press the Play button below to check it against the tune: the mic starts with it, so sing along this time.",
+              "Where your tune and the tune you hear part ways, tap that note and sing on from there."
+            ]
           },
           {
             "type": "tool",
@@ -80,7 +97,21 @@
         "cells": [
           {
             "type": "text",
-            "text": "Tap the last note of this tune below to hear Do, then tap its first note. Then press Play below to hear the tune: the mic starts with it. Listen for its widest move, then sing along on \"la\".\nSing along with the tune a few times. Then press Tune below to mute the tune, and sing it over the chords alone.\nOnce you can start the tune without tapping its first note, press Chords to mute the chords too, and sing the tune a cappella.\n{{?key}}In another key Do moves, and each tune still starts the same distance from it."
+            "text": "Now you listen for the widest move in a tune before you sing it."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Tap the last note of this tune below to hear Do, then tap its first note.",
+              "Press the Play button below to hear the tune: the mic starts with it.",
+              "Listen for its widest move, then sing along on \"la\" a few times.",
+              "Press the Tune button below to mute the tune, and sing it over the chords alone.",
+              "Once you can start the tune without tapping its first note, press the Chords button to mute the chords too, and sing the tune a cappella."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key Do moves, and each tune still starts the same distance from it."
           },
           {
             "type": "tool",

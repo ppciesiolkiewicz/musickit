@@ -2,11 +2,11 @@
   "id": "voice-warm-up-lip-rolls-down-then-up",
   "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 19,
-    "agents": 2,
-    "teaching": 10
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "A warm-up (DayShape2): part 2 of the voice warm-up run, picked by its kind and never for a path step. The slide down and then the slide back up, as two tools. missing: a lip-roll shape that goes down and back up in one breath (the tool has \"siren\", up and back down, and no mirror of it).",
+  "note": "A warm-up (DayShape2): part 2 of the voice warm-up run, picked by its kind and never for a path step. The slide down and then the slide back up, as two tools. missing: a lip-roll shape that goes down and back up in one breath (the tool has \"siren\", up and back down, and no mirror of it). Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Lip rolls, down and then back up",
     "kind": "warm-up",
@@ -26,7 +26,14 @@
     "cells": [
       {
         "type": "text",
-        "text": "Press Start below to begin the rounds: the mic starts with it. A tone slides from high to low and plays the whole time. Lip roll along with it, with your lips loose and buzzing."
+        "text": "You lip roll along with a tone that slides from high to low."
+      },
+      {
+        "type": "list",
+        "items": [
+          "Press the Start button below to begin the rounds: the mic starts with it. The tone plays the whole time.",
+          "Lip roll along with the tone, with your lips loose and buzzing."
+        ]
       },
       {
         "type": "tool",
@@ -40,7 +47,14 @@
       },
       {
         "type": "text",
-        "text": "Now the same slide the other way. Press Start below to begin: the tone slides from low to high. Lip roll along with it, and keep the buzz as quiet at the top as it was at the bottom.\n_Don't reach for high notes: let the buzz go when the top stops feeling easy._"
+        "text": "Now you lip roll the same slide the other way, from low to high.\n_Don't reach for high notes: let the buzz go when the top stops feeling easy._"
+      },
+      {
+        "type": "list",
+        "items": [
+          "Press the Start button below to begin.",
+          "Lip roll along with the tone, and keep the buzz as quiet at the top as it was at the bottom."
+        ]
       },
       {
         "type": "tool",

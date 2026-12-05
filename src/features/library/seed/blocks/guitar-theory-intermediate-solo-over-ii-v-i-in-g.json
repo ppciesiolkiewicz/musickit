@@ -1,12 +1,12 @@
 {
   "id": "guitar-theory-intermediate-solo-over-ii-v-i-in-g",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Soloing over a ii–V–I from its guide tones out, on two solo-over play-alongs: first only the ringed 3rds and 7ths, one long note per chord, then the whole major scale with the same notes ringed to land on. The key is moves (any key), so the chords are chord tokens counted the long way once, the title names the key as {{=key}}, and a {{?key}} line says what stays the same. Folds in the ii–V–I jam and the guide-tone improvising drills of the same step; the second section now has its own tool.",
+  "note": "Soloing over a ii–V–I from its guide tones out, on two solo-over play-alongs: first only the ringed 3rds and 7ths, one long note per chord, then the whole major scale with the same notes ringed to land on. The key is moves (any key), so the chords are chord tokens counted the long way once, the title names the key as {{=key}}, and a {{?key}} line says what stays the same. Folds in the ii–V–I jam and the guide-tone improvising drills of the same step; the second section now has its own tool. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Solo over the ii–V–I in {{=key}}",
     "area": "guitar",
@@ -30,7 +30,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "{{chord:ii7}} is the 2nd chord of the key, built on {{2}}. {{chord:V7}} is the 5th chord, built on {{5}}, and {{chord:Imaj7}} is the 1st chord, built on {{1}}. In that order they make the ii–V–I.\nPress Play below to start the backing track. The ringed notes on the neck are the 3rd and 7th of the chord playing, its guide tones. Play only those, one long note per chord, and move to the nearest ringed note at each change.\nPractice until you reach the next guide tone without looking for it."
+            "text": "You play only the guide tones over three chords in the key of {{=key}} major.\n{{chord:ii7}} is the 2nd chord of the key, built on {{2}}. {{chord:V7}} is the 5th chord, built on {{5}}, and {{chord:Imaj7}} is the 1st chord, built on {{1}}. In that order they make the ii–V–I."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track.",
+              "Play only the ringed notes on the neck diagram, one long note per chord. They are the 3rd and 7th of the chord playing, which are its guide tones.",
+              "At each change, move to the nearest ringed note."
+            ]
           },
           {
             "type": "tool",
@@ -77,7 +85,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track again. Now the neck shows the whole {{=key}} major scale, with the same guide tones ringed. Start with three or four notes per chord, one of them a ringed note, and let the phrases grow longer as the changes get easier to hear.\nIf you lose the chords, hold a ringed note and wait for the next change.\n{{?key}}In another key the chords have other names, and their 3rds and 7ths still move by a step or stay put at each change."
+            "text": "Now you fill in around the guide tones with the whole {{=key}} major scale, which the neck diagram below shows with the same notes ringed."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track again.",
+              "Play three or four notes per chord, one of them a ringed note.",
+              "Let the phrases grow longer as the changes get easier to hear."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key the chords have other names, and their 3rds and 7ths still move by a step or stay put at each change."
           },
           {
             "type": "tool",

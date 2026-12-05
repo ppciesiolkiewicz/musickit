@@ -1,12 +1,12 @@
 {
   "id": "voice-advanced-guide-tones-round-a-turnaround",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Both guide-tone lines round a turnaround, found by ear: the staff's rings follow the chord playing (`follow`), and the singer moves to the nearest ringed note at each change, from the 7th and then from the 3rd, so the text spells no note list. Then steps walked between the ringed notes in a second key. The old Key choice is moves (key any), the chords are tokens counted the long way, and the line about another key opens with {{?key}}.",
+  "note": "Both guide-tone lines round a turnaround, found by ear: the staff's rings follow the chord playing (`follow`), and the singer moves to the nearest ringed note at each change, from the 7th and then from the 3rd, so the text spells no note list. Then steps walked between the ringed notes in a second key. The old Key choice is moves (key any), the chords are tokens counted the long way, and the line about another key opens with {{?key}}. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Guide tones round a turnaround",
     "area": "voice",
@@ -31,11 +31,21 @@
         "cells": [
           {
             "type": "text",
-            "text": "{{chord:Imaj7}} is the 1st chord of the key, built on {{1}}. {{chord:vi7}} is the 6th chord, built on {{6}}, {{chord:ii7}} the 2nd, built on {{2}}, and {{chord:V7}} the 5th, built on {{5}}."
+            "text": "You sing two lines of long notes over four chords, one note to a chord. The ringed notes on the staff are the 3rd and the 7th of the chord playing, and they move with the chords.\nThis exercise is in the key of {{=key}} major. {{chord:Imaj7}} is the 1st chord of the key, built on {{1}}. {{chord:vi7}} is the 6th chord, built on {{6}}. {{chord:ii7}} is the 2nd chord, built on {{2}}, and {{chord:V7}} is the 5th chord, built on {{5}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start exercise button below: the mic and the backing track start together, one chord a bar.",
+              "Start on {{7}} and sing one long note per chord. Sing it on \"oo\".",
+              "When the chord changes, move to the nearest ringed note.",
+              "Now sing the other line the same way, from {{3}}.",
+              "Listen for the one change in the line from {{3}} that leaps a minor 3rd instead of a step."
+            ]
           },
           {
             "type": "text",
-            "text": "Press Start exercise below: the mic and the backing track start together, one chord a bar. The ringed notes are the 3rd and the 7th of the chord playing, and they move with the chords.\nSing one long note per chord on \"oo\": start on {{7}}, and when the chord changes, move to the nearest ringed note. Then sing the other line the same way, from {{3}}.\nListen for the one change in the line from {{3}} that leaps a minor 3rd instead of a step.\n{{?key}}In another key the chords are new, and each line still moves to the nearest ringed note at every change."
+            "text": "{{?key}}In another key the chords are new, and each line still moves to the nearest ringed note at every change."
           },
           {
             "type": "tool",
@@ -77,7 +87,14 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start exercise below to start the mic and the same chords in a new key. Start each chord on a ringed note, then walk by step to the next chord's ringed note. Sing it on any vowel.\nIf a bar goes by with no ringed note in it, hold the next one for a whole bar and start walking again."
+            "text": "Now you walk by step between the ringed notes, over the same chords in a new key. Sing it on any vowel."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start exercise button below to start the mic and the same chords in a new key.",
+              "Start each chord on a ringed note, and walk by step to the next chord's ringed note."
+            ]
           },
           {
             "type": "tool",

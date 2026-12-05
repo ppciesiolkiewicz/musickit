@@ -2,11 +2,11 @@
   "id": "voice-advanced-vowels-across-the-break",
   "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 15,
-    "agents": 2,
-    "teaching": 8
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "Track vowels (voice-breath-range), step 3, on the vowel-guide at level advanced (four notes from the first break up to the second): a lip roll across the break first, then \"oo\" and \"ee\" on those notes, then from round to open, \"oo\", \"oh\", \"ah\". The open \"ah\" comes last and only after the easier vowels; the text says the mic hears the note and not the vowel, and carries the care line where the notes cross the break.",
+  "note": "Track vowels (voice-breath-range), step 3, on the vowel-guide at level advanced (four notes from the first break up to the second): a lip roll across the break first, then \"oo\" and \"ee\" on those notes, then from round to open, \"oo\", \"oh\", \"ah\". The open \"ah\" comes last and only after the easier vowels; the text says the mic hears the note and not the vowel, and carries the care line where the notes cross the break. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Vowels across the break",
     "area": "voice",
@@ -30,7 +30,14 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start below to begin the lip roll: a tone slides up and back down, then you make the same slide on your own while the mic draws your line. Keep the buzz loose and quiet through the place where your voice wants to flip."
+            "text": "You start with a lip roll that slides up and back down."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start button below to begin the lip roll. A tone slides up and back down, then you make the same slide on your own while the mic draws your line.",
+              "Keep the buzz loose and quiet through the place where your voice wants to flip."
+            ]
           },
           {
             "type": "tool",
@@ -50,7 +57,20 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start below to hear the first note: the mic starts after it. Sing the note on \"oo\", then on \"ee\", and hold each one until the ring round the mouth fills. A higher note then plays in the breath, and the two vowels come again.\nThe four notes run through the part of your voice where it wants to flip. Let each vowel open a little more on each higher note, as the mouth does, and let the sound get lighter, not louder.\n_Don't reach for high notes: keep every vowel quiet, and stop if your throat tightens._"
+            "text": "Now you sing \"oo\" and \"ee\" on four notes that run through the part of your voice where it wants to flip."
+          },
+          {
+            "type": "text",
+            "text": "_Don't reach for high notes: keep every vowel quiet, and stop if your throat tightens._"
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start button below to hear the first note: the mic starts after it.",
+              "Sing the note on \"oo\", then on \"ee\", and hold each one until the ring round the mouth fills.",
+              "A higher note then plays while you breathe, and the two vowels come again.",
+              "Let each vowel open a little more on each higher note, as the mouth does, and let the sound get lighter, not louder."
+            ]
           },
           {
             "type": "tool",
@@ -73,7 +93,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start below to begin again from the first note: the mic starts after it. Sing each note on \"oo\", then on \"oh\", then on \"ah\": your lips stay round for the first two and your jaw drops for the last.\nThe mic hears your note, not your vowel. Practice until \"ah\" on the top note feels as easy as \"oo\" did."
+            "text": "Now you sing each note on three vowels that go from round to open."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start button below to begin again from the first note: the mic starts after it.",
+              "Sing each note on \"oo\", then on \"oh\", then on \"ah\". Your lips stay round for the first two and your jaw drops for the last.",
+              "Let \"ah\" on the top note come as easily as \"oo\" did."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "The mic hears your note and not your vowel, so take the shape of each vowel from the mouth in the picture."
           },
           {
             "type": "tool",

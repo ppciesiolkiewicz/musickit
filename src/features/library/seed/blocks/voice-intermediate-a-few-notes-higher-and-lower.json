@@ -1,12 +1,12 @@
 {
   "id": "voice-intermediate-a-few-notes-higher-and-lower",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Range from its edges: a few notes lower (voice-hill low, a semitone lower each hold), a few notes higher (voice-hill high, light), then a five-note run that climbs a semitone each pass up to the edge of the range. Each block has its feel to reach, the one care line sits on the high holds, and the run step states its range and the semitone climb. The five-note runs in the book are all Medium, so the run is picked as medium, not hard.",
+  "note": "Range from its edges: a few notes lower (voice-hill low, a semitone lower each hold), a few notes higher (voice-hill high, light), then a five-note run that climbs a semitone each pass up to the edge of the range. Each block has its feel to reach, the one care line sits on the high holds, and the run step states its range and the semitone climb. The five-note runs in the book are all Medium, so the run is picked as medium, not hard. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "A few notes lower, a few notes higher",
     "area": "voice",
@@ -30,7 +30,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start below: a note plays first, then the mic starts. Hold that note on \"oo\": the ball rolls down into the hollow as your voice goes low, and the ring fills while you stay there. Each hold is a semitone lower, and the new note plays in the breath between.\nPractice until the low holds stay quiet and easy: a low note pushed for volume goes flat."
+            "text": "You hold one note on \"oo\", and each hold is a semitone lower."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start button below: a note plays first, then the mic starts.",
+              "Hold that note on \"oo\". The ball rolls down into the hollow as your voice goes low, and the ring fills while you stay there.",
+              "Listen for the new note in the breath before each hold."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "Keep the low holds quiet and easy, because a low note pushed for volume goes flat."
           },
           {
             "type": "tool",
@@ -52,7 +64,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start below: a note plays first, then the mic starts. Hold a light sound in head voice: the ball climbs to the top as your voice goes up, and the ring fills while you stay there. Sing it on \"oo\".\n_Don't reach for high notes: keep the high holds quiet, and stop if your throat tightens._"
+            "text": "Now you hold a light sound high in your voice, in head voice."
+          },
+          {
+            "type": "text",
+            "text": "_Don't reach for high notes: keep the high holds quiet, and stop if your throat tightens._"
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start button below: a note plays first, then the mic starts.",
+              "Hold a light sound in head voice, and sing it on \"oo\".",
+              "The ball climbs to the top as your voice goes up, so keep it there until the ring fills."
+            ]
           },
           {
             "type": "tool",
@@ -74,7 +98,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to hear the run: two chords set the key, and the mic starts with them. The run goes from Do up to Sol and back, and each pass starts a semitone higher. Sing it lightly on \"ah\", and move to \"oo\" when a pass feels tight.\nStop at the pass that no longer feels easy: that pass is the edge of your range today, and the edge moves up a little at a time."
+            "text": "Now you sing a run from Do up to Sol and back, and each pass starts a semitone higher."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to hear the run: two chords set the key, and the mic starts with them.",
+              "Sing it lightly on \"ah\", and move to \"oo\" when a pass feels tight.",
+              "Stop at the pass that no longer feels easy."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "That pass is the edge of your range today, and the edge moves up a little at a time."
           },
           {
             "type": "tool",

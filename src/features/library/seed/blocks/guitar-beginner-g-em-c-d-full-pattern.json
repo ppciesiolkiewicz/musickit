@@ -2,11 +2,11 @@
   "id": "guitar-beginner-g-em-c-d-full-pattern",
   "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 18,
-    "agents": 2,
-    "teaching": 10
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "The island strum on a four-chord loop, built in three sections so no step is a shortcut: the hand moving down and up with every strum played, then the pattern with its misses on one chord, then the pattern round the loop. Each step says where the hand misses the strings and what to do when the pattern breaks.",
+  "note": "The island strum on a four-chord loop, built in three sections so no step is a shortcut: the hand moving down and up with every strum played, then the pattern with its misses on one chord, then the pattern round the loop. Each step says where the hand misses the strings and what to do when the pattern breaks. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "G, Em, C and D with the island strum",
     "area": "guitar",
@@ -31,7 +31,16 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the metronome at {{=bpm}}. After a bar of count-in, the lit box shows the chord to play, and the arrows in it show the strums: down on each beat and up between the beats.\nStrum down, up, down, up through the whole bar, one bar for each chord.\nPractice until your strumming hand keeps moving through every chord change."
+            "text": "You strum {{chord:G}}, {{chord:Em}}, {{chord:C}} and {{chord:D}} with a down strum on each beat and an up strum between the beats."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the metronome at {{=bpm}}.",
+              "After a bar of count-in, play the chord in the lit box. The arrows in the box show the strums.",
+              "Strum down, up, down, up through the whole bar, with one bar for each chord.",
+              "Keep your strumming hand moving through every chord change."
+            ]
           },
           {
             "type": "tool",
@@ -56,7 +65,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the metronome. The boxes now show a new pattern, the island strum, on G alone: a dot in a box is a miss, where your hand moves but passes the strings without touching them.\nKeep your hand moving down and up exactly as before, and let it miss where the dots are.\nIf the pattern breaks, go back to strumming every down and up for a bar, then leave the misses out again."
+            "text": "Now you play a new pattern, the island strum, on {{chord:G}} alone."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the metronome.",
+              "Find the dots in the boxes. Each dot is a miss, where your hand moves but passes the strings without touching them.",
+              "Keep your hand moving down and up exactly as before, and let it miss where the dots are."
+            ]
           },
           {
             "type": "tool",
@@ -81,7 +98,14 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the metronome. The same pattern now goes round G, Em, C and D, one bar for each chord.\nChange chord during the last up strum of the bar, so the new chord is ready for the down strum on beat 1.\nPractice until the pattern keeps going by itself while you think about the next chord."
+            "text": "Now the island strum goes round {{chord:G}}, {{chord:Em}}, {{chord:C}} and {{chord:D}}, with one bar for each chord."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the metronome.",
+              "Change chord during the last up strum of the bar, so the new chord is ready for the down strum on beat 1."
+            ]
           },
           {
             "type": "tool",

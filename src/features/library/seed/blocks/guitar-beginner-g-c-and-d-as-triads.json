@@ -2,11 +2,11 @@
   "id": "guitar-beginner-g-c-and-d-as-triads",
   "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 18,
-    "agents": 2,
-    "teaching": 10
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "Major triads on the top three strings in two sections that change one thing: one shape slid to three places, then three shapes in one place. The first step says what a triad is and which strings it is on; each section says what to watch and the feel to reach.",
+  "note": "Major triads on the top three strings in two sections that change one thing: one shape slid to three places, then three shapes in one place. The first step says what a triad is and which strings it is on; each section says what to watch and the feel to reach. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "G, C and D as triads",
     "area": "guitar",
@@ -29,7 +29,16 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track, and follow the tab. A triad is a chord played as three notes, here on the G, B and high e strings. One small shape is G. The same shape slid up the neck is C, slid further up it is D, and then it comes back down to G.\nStrike the three strings together on every beat, four times for each chord.\nPractice until the slide to the next chord lands on beat 1."
+            "text": "You play the {{chord:G}}, {{chord:C}} and {{chord:D}} chords as triads. A triad is a chord played as three notes, here on the {{strings:G,B,e}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track at {{=bpm}}.",
+              "Follow the tab. One small shape is {{chord:G}}. The same shape slid up the neck is {{chord:C}}, slid further up it is {{chord:D}}, and then it comes back down to {{chord:G}}.",
+              "Strike the three strings together on every beat, with four beats for each chord.",
+              "Land the slide to the next chord on beat 1."
+            ]
           },
           {
             "type": "tool",
@@ -109,7 +118,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track, and follow the tab. The same three chords now sit close together, so your hand stays where it is and the shape of the fingers changes. Strike each chord on every beat, as before.\nWatch for the fingers that barely move from one chord to the next.\nPractice until the three chords change without your hand moving along the neck."
+            "text": "Now the same three chords sit close together, so your hand stays where it is and the shape of your fingers changes."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track.",
+              "Follow the tab, and strike each chord on every beat as before.",
+              "Watch for the fingers that barely move from one chord to the next."
+            ]
           },
           {
             "type": "tool",

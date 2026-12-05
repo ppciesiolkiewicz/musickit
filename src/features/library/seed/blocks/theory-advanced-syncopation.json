@@ -1,12 +1,12 @@
 {
   "id": "theory-advanced-syncopation",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Track beat, step 6 (ladder clap-along:advanced): syncopation on the clap-along, the rhythm tool that marks each hit against the beat, in place of the strum-along that stood in for it. Only the &s first (\"pattern\": \"offbeats\"), then the push rhythm the level sets, then the push from memory over drums with the click to check. The old tempo ladder as a Stage selector is now moves (tempo), the later section keeping its distance, and the text counts the rhythm the way the tool writes it.",
+  "note": "Track beat, step 6 (ladder clap-along:advanced): syncopation on the clap-along, the rhythm tool that marks each hit against the beat, in place of the strum-along that stood in for it. Only the &s first (\"pattern\": \"offbeats\"), then the push rhythm the level sets, then the push from memory over drums with the click to check. The old tempo ladder as a Stage selector is now moves (tempo), the later section keeping its distance, and the text counts the rhythm the way the tool writes it. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Syncopation: claps between the beats",
     "area": "theory",
@@ -17,7 +17,7 @@
     "concepts": [
       "beat"
     ],
-    "why": "A syncopated note lands between two beats, so you can only place it when something else, your foot, keeps marking the beats it avoids.",
+    "why": "A syncopated note lands between two beats, so you can only place it when your foot keeps marking the beats it avoids.",
     "learnBefore": [
       "/course/1/steady-beat"
     ],
@@ -32,7 +32,16 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start below. After a bar of count-in clicks, tap your foot on every click and tap Space on every note as it reaches the line: the four &s, halfway between two clicks.\nCount \"1 & 2 & 3 & 4 &\" under your breath, and hit only on the \"&\".\nIf your hits slide onto the click, stop, keep your foot going, and come back in on the next bar."
+            "text": "You tap the four &s of the bar, each halfway between two clicks."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start button below.",
+              "After a bar of count-in clicks, tap your foot on every click.",
+              "Tap Space on every note as it reaches the line.",
+              "Count \"1 & 2 & 3 & 4 &\" under your breath, and hit only on the \"&\"."
+            ]
           },
           {
             "type": "tool",
@@ -52,7 +61,14 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start below for a new rhythm: 1, the & of 2, the & of 3, and 4. The first and last hits land on a click, and the two in the middle fall between clicks. Keep your foot on every click.\nPractice until the two middle hits feel as sure as the first one."
+            "text": "Now the rhythm is 1, the & of 2, the & of 3, and 4. The first and last hits land on a click, and the two in the middle fall between clicks."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start button below for the new rhythm.",
+              "Keep your foot on every click, and tap Space on every note as it reaches the line."
+            ]
           },
           {
             "type": "tool",
@@ -71,7 +87,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the drums. Clap the same rhythm from memory, with your foot on the beat.\nThen press Click below to switch the metronome on, and check that your first and last claps of the bar land on it.\n{{?bpm}}At a faster tempo the rhythm keeps its shape: the middle two claps still fall halfway between clicks."
+            "text": "Now you clap the same rhythm from memory over the drums."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the drums.",
+              "Clap the rhythm, with your foot on the beat.",
+              "Press the Click button below to switch the metronome on, and check that your first and last claps of the bar land on it."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?bpm}}At a faster tempo the rhythm keeps its shape: the middle two claps still fall halfway between clicks."
           },
           {
             "type": "tool",

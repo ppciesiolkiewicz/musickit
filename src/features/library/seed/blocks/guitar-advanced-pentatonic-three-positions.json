@@ -1,12 +1,12 @@
 {
   "id": "guitar-advanced-pentatonic-three-positions",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Track pentatonic-positions (guitar-scales), step 7: a run through three positions of the minor pentatonic scale with two slides, each crossing on its own first with its slide notes ringed, then the run to the metronome and in a solo over the 1st and 4th chords. The old tempo stages and the second key are now moves (any key, 60 to 92 bpm), named only as {{=key}} and {{=bpm}}; the chords are tokens counted the long way once, and the {{?key}} line says what stays the same. missing: position-neck's cross shows one crossing between two positions, so the three-position run is told in the text over a plain three-position neck.",
+  "note": "Track pentatonic-positions (guitar-scales), step 7: a run through three positions of the minor pentatonic scale with two slides, each crossing on its own first with its slide notes ringed, then the run to the metronome and in a solo over the 1st and 4th chords. The old tempo stages and the second key are now moves (any key, 60 to 92 bpm), named only as {{=key}} and {{=bpm}}; the chords are tokens counted the long way once, and the {{?key}} line says what stays the same. missing: position-neck's cross shows one crossing between two positions, so the three-position run is told in the text over a plain three-position neck. Rewritten to teaching 29: each section opens with what you play, a string is a token, and the run's steps are whole sentences. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "A run across three positions",
     "area": "guitar",
@@ -31,7 +31,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "The neck diagram below shows only the crossing from position 1 to position 2 of the {{=key}} minor pentatonic scale, with position 1 on the low strings and position 2 on the high strings. Start on {{1}} note on the low E string and climb position 1. On the G string, slide from the ringed {{4}} up to the ringed {{5}} and finish the climb in position 2.\nCome back down the same way, sliding from {{5}} down to {{4}}."
+            "text": "You play the crossing from position 1 to position 2 of the {{=key}} minor pentatonic scale, with a slide on the {{string:G}}. The neck diagram below shows only the crossing, with position 1 on the low strings and position 2 on the high strings."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Start on the lowest note on the {{string:E}} and climb position 1.",
+              "On the {{string:G}}, slide from the ringed {{4}} note up to the ringed {{5}} note, and finish the climb in position 2.",
+              "Come back down the same way, sliding from {{5}} down to {{4}}."
+            ]
           },
           {
             "type": "tool",
@@ -58,7 +66,18 @@
         "cells": [
           {
             "type": "text",
-            "text": "The neck diagram below shows the crossing from position 2 to position 3. Climb position 2, slide from the ringed {{5}} up to the ringed {{b7}} note on the G string, and finish the climb in position 3.\nThis slide is one fret longer than the first, so listen for {{b7}} and stop the slide there."
+            "text": "Now you play the second crossing, from position 2 to position 3, which the neck diagram below shows."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Climb position 2.",
+              "On the {{string:G}}, slide from the ringed {{5}} note up to the ringed {{b7}} note, and finish the climb in position 3."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "This slide is a fret longer than the first, so listen for {{b7}} to know where to stop."
           },
           {
             "type": "tool",
@@ -85,7 +104,16 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the metronome at {{=bpm}}. Under it are positions 1, 2 and 3 together. Climb position 1 from the low {{1}}, slide from {{4}} to {{5}} note on the G string, then from {{1}} to {{b3}} note on the B string, and finish at the top of position 3. Come back down the same way, one note per beat.\nPractice until the run is in your muscle memory: both slides land on the click without you looking."
+            "text": "Now you play one run through positions 1, 2 and 3, which the neck diagram below shows together."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the metronome at {{=bpm}}.",
+              "Climb position 1 from the low {{1}} note, one note per beat, and slide from {{4}} to {{5}} on the {{string:G}}.",
+              "Slide from {{1}} to {{b3}} on the {{string:B}}, and finish at the top of position 3.",
+              "Come back down the same way, with each slide landing on a click."
+            ]
           },
           {
             "type": "tool",
@@ -126,7 +154,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "The backing track switches between two chords. {{chord:i7}} is the 1st chord of the key, built on {{1}}. {{chord:iv7}} is the 4th chord, built on {{4}}.\nPress Play below to start the backing track. Improvise in {{=key}} minor pentatonic, and take the run across all three positions in the middle of a phrase.\n{{?key}}In another key the frets are new, but the slides are still {{4}} to {{5}} and {{1}} to {{b3}}."
+            "text": "Now you use the run in a solo over two chords in the key of {{=key}} minor.\n{{chord:i7}} is the 1st chord of the key, built on {{1}}, and {{chord:iv7}} is the 4th chord, built on {{4}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track.",
+              "Improvise with the {{=key}} minor pentatonic scale.",
+              "Take the run across all three positions in the middle of a phrase."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key the frets are new, but the slides are still {{4}} to {{5}} and {{1}} to {{b3}}."
           },
           {
             "type": "tool",

@@ -1,12 +1,12 @@
 {
   "id": "guitar-intermediate-g-minor-pentatonic-positions-1-to-3",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Positions 1 to 3 of the minor pentatonic scale in a key moved away from A: where position 1 sits on the whole neck, positions 1, 2 and 3 framed on one neck and played in turn, then the two crossings on two position-necks with cross. The old A-to-G text is now moves (any key, 70 to 90 bpm), so the title and text name the key and tempo as params, and the crossing tools replace the old line about tapping buttons under the neck.",
+  "note": "Positions 1 to 3 of the minor pentatonic scale in a key moved away from A: where position 1 sits on the whole neck, positions 1, 2 and 3 framed on one neck and played in turn, then the two crossings on two position-necks with cross. The old A-to-G text is now moves (any key, 70 to 90 bpm), so the title and text name the key and tempo as params, and the crossing tools replace the old line about tapping buttons under the neck. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "{{=key}} minor pentatonic, positions 1 to 3",
     "area": "guitar",
@@ -30,7 +30,16 @@
         "cells": [
           {
             "type": "text",
-            "text": "The neck diagram below shows where position 1 of the {{=key}} minor pentatonic scale sits on the whole neck: the framed dots are the position, each one a note to play. Start on the ringed {{1}} note on the low E string, play both dots on each string up to the high e string, then come back down the same way.\nThe goal of this practice is to find the ringed {{1}} notes without looking at the neck."
+            "text": "You play position 1 of the {{=key}} minor pentatonic scale and see where it sits on the whole neck."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Find the framed dots on the neck diagram below. They are position 1, and each one is a note to play.",
+              "Start on the ringed {{1}} note on the {{string:E}}, and play both dots on each string up to the {{string:e}}.",
+              "Come back down the same way.",
+              "Now find the ringed {{1}} notes without looking at the neck."
+            ]
           },
           {
             "type": "tool",
@@ -59,7 +68,20 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the metronome at {{=bpm}}. The neck under it frames positions 1, 2 and 3 side by side. Play position 1 from its lowest note on the low E string up to the high e string and back down, one note per beat, then position 2 the same way, then position 3.\nWhen you move to the next position, the ringed {{1}} notes sit in new places inside its frame."
+            "text": "Now you play positions 1, 2 and 3 one after another, one note per beat."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the metronome at {{=bpm}}.",
+              "Find the three positions side by side on the neck diagram below, each in its own frame.",
+              "Play position 1 from its lowest note on the {{string:E}} up to the {{string:e}} and back down.",
+              "Play position 2 the same way, and then position 3."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "When you move to the next position, the ringed {{1}} notes sit in new places inside its frame."
           },
           {
             "type": "tool",
@@ -97,7 +119,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "The neck diagram below shows only the crossing from position 1 to position 2: position 1 on the low strings, position 2 on the high strings. Climb position 1 from the low E string, slide on the G string from the ringed {{4}} up to the ringed {{5}}, and finish the climb in position 2."
+            "text": "Now you cross from one position to the next with a slide on the {{string:G}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "On the neck diagram below, find position 1 on the low strings and position 2 on the high strings.",
+              "Climb position 1 from the {{string:E}}.",
+              "On the {{string:G}}, slide from the ringed {{4}} up to the ringed {{5}}, and finish the climb in position 2."
+            ]
           },
           {
             "type": "tool",
@@ -117,7 +147,20 @@
           },
           {
             "type": "text",
-            "text": "The next neck diagram shows the crossing from position 2 to position 3. Climb position 2, slide on the G string from the ringed {{5}} up to the ringed {{b7}}, and finish the climb in position 3. Then come back down through both crossings.\nPractice until both slides land on their dot without you looking.\n{{?key}}In another key the three positions sit on other frets, and both crossings are still slides on the G string."
+            "text": "The next neck diagram shows the crossing from position 2 to position 3."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Climb position 2 from the {{string:E}}.",
+              "On the {{string:G}}, slide from the ringed {{5}} up to the ringed {{b7}}, and finish the climb in position 3.",
+              "Come back down through both crossings.",
+              "Land both slides on their dot without looking at the neck."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key the three positions sit on other frets, and both crossings are still slides on the {{string:G}}."
           },
           {
             "type": "tool",

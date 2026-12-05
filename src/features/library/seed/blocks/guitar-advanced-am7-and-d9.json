@@ -1,12 +1,12 @@
 {
   "id": "guitar-advanced-am7-and-d9",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "The minor 7th chord on the 2nd note of the key and the 9th chord on the 5th, as barre shapes and then as a sixteenth-note groove. The chord-circle shows the why (the 9th is one note on top of the 7th) and gives the block its written key, so the old Dm9-and-G9 copy is now moves (any key, 80 to 100 bpm). The text names no chord by its letter, the boxes do; one extra line per block.",
+  "note": "The minor 7th chord on the 2nd note of the key and the 9th chord on the 5th, as barre shapes and then as a sixteenth-note groove. The chord-circle shows the why (the 9th is one note on top of the 7th) and gives the block its written key, so the old Dm9-and-G9 copy is now moves (any key, 80 to 100 bpm). The text names no chord by its letter, the boxes do; one extra line per block. Rewritten to teaching 29: each step opens with what you hear or play, then the control, and no line says what to do when a change comes late. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Minor 7th to 9th chord, in sixteenths",
     "area": "guitar",
@@ -30,7 +30,14 @@
         "cells": [
           {
             "type": "text",
-            "text": "Below, the 7th chord on the 5th note of the key sits in the big circle, with the chords it can turn into around it. Press the big circle to hear it, then press its 9th chord and listen for the one note the 9th adds on top."
+            "text": "This exercise is in the key of {{=key}} major. First, you hear what a 9th chord adds to a 7th chord.\nThe diagram below is built round {{chord:V7}}, the 5th chord of the key, built on {{5}}. The big circle in the middle is the chord, and the four coloured dots above it are its notes. Each brown circle around it is another note of the key, named by its distance from the chord's root (M2 is a major 2nd) and its letter. The outer circles are the chords that note makes: in place of the 3rd it makes a sus chord, and on top it makes a 9th, 11th, 13th, 6th or 7th chord."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the big circle to hear {{chord:V7}}.",
+              "Press {{chord:V9}}, the outer circle at the top right, and listen for the one note it adds on top."
+            ]
           },
           {
             "type": "tool",
@@ -43,7 +50,15 @@
           },
           {
             "type": "text",
-            "text": "Press a chord box below to hear it, then fret each chord as shown: the minor 7th chord on the 2nd note of the key, then the 9th chord. Change from one to the other and back.\nPractice until all your fingers lift and land together."
+            "text": "The chord boxes below show {{chord:ii7}} and {{chord:V9}}. {{chord:ii7}} is the 2nd chord of the key, built on {{2}}, and {{chord:V9}} is the 5th chord with a 9th on top."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press a chord box to hear its chord.",
+              "Fret each chord as shown.",
+              "Change from one chord to the other and back, with all your fingers lifting and landing together."
+            ]
           },
           {
             "type": "tool",
@@ -65,7 +80,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the metronome at {{=bpm}}. After a bar of count-in, the lit box shows the chord. Strum the pattern in the boxes for two bars of each chord. Your hand goes down and up four times a beat and misses the strings where the box shows a dot.\nIf a change comes late, keep your strumming hand going and catch the next beat 1.\n{{?key}}In another key both shapes sit on other frets, and the 9th chord still adds one note on top of the 7th."
+            "text": "Now strum {{chord:ii7}} and {{chord:V9}} in sixteenths, with two bars on each chord."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the metronome at {{=bpm}}.",
+              "After a bar of count-in, play the chord in the lit box.",
+              "Strum the pattern in the boxes. Your hand moves four times a beat, down and up in turn, and it misses the strings where a box shows a dot."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key both shapes sit on other frets, and the 9th chord still adds one note on top of the 7th."
           },
           {
             "type": "tool",

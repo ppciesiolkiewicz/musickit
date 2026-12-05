@@ -1,12 +1,12 @@
 {
   "id": "voice-beginner-do-re-mi-on-the-beat",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Do Re Mi Re Do, one note per beat, over a drone and the staff's metronome. The old tempo ladder (a Stage choice of 60, 76 and 92 bpm) is moves, kept to a beginner's 40 to 60 bpm, and the key is moves too; the lines about another tempo and key open with {{?bpm}} and {{?key}}.",
+  "note": "Do Re Mi Re Do, one note per beat, over a drone and the staff's metronome. The old tempo ladder (a Stage choice of 60, 76 and 92 bpm) is moves, kept to a beginner's 40 to 60 bpm, and the key is moves too; the lines about another tempo and key open with {{?bpm}} and {{?key}}. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Do Re Mi on the beat",
     "area": "voice",
@@ -25,7 +25,19 @@
     "cells": [
       {
         "type": "text",
-        "text": "Press Start exercise below: the drone, the metronome and the mic start together, at {{=bpm}}. Sing {{1}}, {{2}}, {{3}}, {{2}}, {{1}}, one note per beat. Sing it on the note names.\nPractice until every note starts on the click, not after it.\n{{?bpm}}At a faster tempo the notes come closer together, and each one still starts on the click.\n{{?key}}In another key the drone moves, and the three notes are still one step apart."
+        "text": "You sing {{1}}, {{2}}, {{3}}, {{2}}, {{1}} over a drone, one note per beat with the metronome."
+      },
+      {
+        "type": "list",
+        "items": [
+          "Press the Start exercise button below: the drone, the metronome and the mic start together, at {{=bpm}}.",
+          "Sing {{1}}, {{2}}, {{3}}, {{2}}, {{1}}, one note per beat. Sing it on the note names.",
+          "Start every note on the click, not after it."
+        ]
+      },
+      {
+        "type": "text",
+        "text": "{{?bpm}}At a faster tempo the notes come closer together, and each one still starts on the click.\n{{?key}}In another key the drone moves, and the three notes are still one step apart."
       },
       {
         "type": "tool",

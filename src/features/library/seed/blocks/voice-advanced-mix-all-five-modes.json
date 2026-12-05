@@ -1,12 +1,12 @@
 {
   "id": "voice-advanced-mix-all-five-modes",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "All five modes from one Do over one drone, a Scale selector in every block: Lydian, major, Mixolydian, Dorian (one note lowered each time), then Dorian, natural minor, Phrygian, Locrian, then one made-up phrase in four modes on a new Do. The major and natural minor scales are in the chain because Lydian to Mixolydian and Dorian to Phrygian are two notes apart without them. Each selector is invited with a feel, never a chip. The Scale selector is the lesson, so the file has no moves: the last block's new Do is its second key. Missing: a staff highlight that follows the choice (the staff rings the three notes that move in a block, not only the one that just moved).",
+  "note": "All five modes from one Do over one drone, a Scale selector in every block: Lydian, major, Mixolydian, Dorian (one note lowered each time), then Dorian, natural minor, Phrygian, Locrian, then one made-up phrase in four modes on a new Do. The major and natural minor scales are in the chain because Lydian to Mixolydian and Dorian to Phrygian are two notes apart without them. Each selector is invited with a feel, never a chip. The Scale selector is the lesson, so the file has no moves: the last block's new Do is its second key. Missing: a staff highlight that follows the choice (the staff rings the three notes that move in a block, not only the one that just moved). Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Five modes from one Do",
     "area": "voice",
@@ -48,7 +48,21 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start exercise below: the drone and the mic start together, and your pitch shows on the staff. The staff holds the Lydian mode. Sing it up from the low {{1}} to the next {{1}} and back down. Sing it on \"oo\".\nThe three ringed notes are the ones that move in this block: {{#4}}, {{7}} and {{3}}. Once you hear them against the drone, go on to the next scale. Use the Scale selector below to change the scale, then press Start exercise to start the drone again.\nWhen you change the scale, one ringed note drops a half step and the rest stay: {{#4}} to {{4}} for the major scale, {{7}} to {{b7}} for Mixolydian, {{3}} to {{b3}} for Dorian."
+            "text": "You sing the Lydian mode over a drone, then lower one note at a time to reach the major scale, Mixolydian and Dorian."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start exercise button below. The drone and the mic start together, and your pitch shows on the staff.",
+              "Sing the Lydian mode up from the low {{1}} to the next {{1}} and back down. Sing it on \"oo\".",
+              "Listen for the three ringed notes against the drone. {{#4}}, {{7}} and {{3}} are the notes that move in this section.",
+              "Once you hear them, go on to the next scale. Use the Scale selector below to change the scale.",
+              "Press the Start exercise button to start the drone again."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "When you change the scale, one ringed note drops a half step and the rest stay: {{#4}} to {{4}} for the major scale, {{7}} to {{b7}} for Mixolydian, {{3}} to {{b3}} for Dorian."
           },
           {
             "type": "tool",
@@ -94,7 +108,21 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start exercise below: the drone and the mic start together. The staff holds the Dorian mode again, where the last block ended. Sing it up from the low {{1}} to the next {{1}} and back down. Sing it on \"oo\".\nThe three ringed notes are the ones that move now: {{6}}, {{2}} and {{5}}. Once you hear them against the drone, go on to the next scale. Use the Scale selector below to change the scale, then press Start exercise to start the drone again.\nWhen you change the scale, one ringed note drops a half step and the rest stay: {{6}} to {{b6}} for the natural minor scale, {{2}} to {{b2}} for Phrygian, {{5}} to {{b5}} for Locrian."
+            "text": "Now you start from the Dorian mode, where the last section ended, and lower one note at a time to reach the natural minor scale, Phrygian and Locrian."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start exercise button below. The drone and the mic start together.",
+              "Sing the Dorian mode up from the low {{1}} to the next {{1}} and back down. Sing it on \"oo\".",
+              "Listen for the three ringed notes against the drone. {{6}}, {{2}} and {{5}} are the notes that move now.",
+              "Once you hear them, go on to the next scale. Use the Scale selector below to change the scale.",
+              "Press the Start exercise button to start the drone again."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "When you change the scale, one ringed note drops a half step and the rest stay: {{6}} to {{b6}} for the natural minor scale, {{2}} to {{b2}} for Phrygian, {{5}} to {{b5}} for Locrian."
           },
           {
             "type": "tool",
@@ -140,7 +168,20 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start exercise below: the drone and the mic start together, on a new {{1}}, in the Lydian mode. Make up a short phrase that climbs from the low {{1}} towards the next {{1}} and comes back to end on {{1}}. Sing it on \"la\".\nOnce the phrase comes back the same each time, sing it in another mode. Use the Scale selector below to change the scale, then press Start exercise to start the drone again.\nWhen you change the scale, the drone and {{1}} stay, and the phrase keeps its shape while some of its notes move a half step."
+            "text": "Now you make up one short phrase and sing it in four modes, over a drone on a new {{1}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start exercise button below. The drone and the mic start together, in the Lydian mode.",
+              "Make up a short phrase that climbs from the low {{1}} towards the next {{1}} and comes back to end on {{1}}. Sing it on \"la\".",
+              "Once the phrase comes back the same each time, sing it in another mode. Use the Scale selector below to change the scale.",
+              "Press the Start exercise button to start the drone again."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "When you change the scale, the drone and {{1}} stay, and the phrase keeps its shape while some of its notes move a half step."
           },
           {
             "type": "tool",

@@ -2,11 +2,11 @@
   "id": "voice-beginner-do-mi-sol",
   "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 20,
-    "agents": 2,
-    "teaching": 12
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "Do Mi Sol goes from a bare drill over a drone to a tune that skips, then to the chord notes over a backing track. The tune is learned in named stages: with the tune, the tune muted over the chords, then a cappella. The backing track's chords are chord tokens, counted the long way the first time, and the tune and the backing track start slow (40 bpm, moves up to 60); the app writes the line about the slow tempo, and the line about another key is marked {{?key}}, so it shows only with the Key selector. The skip up to Sol carries the one care line, and every high note is on \"oo\".",
+  "note": "Do Mi Sol goes from a bare drill over a drone to a tune that skips, then to the chord notes over a backing track. The tune is learned in named stages: with the tune, the tune muted over the chords, then a cappella. The backing track's chords are chord tokens, counted the long way the first time, and the tune and the backing track start slow (40 bpm, moves up to 60); the app writes the line about the slow tempo, and the line about another key is marked {{?key}}, so it shows only with the Key selector. The skip up to Sol carries the one care line, and every high note is on \"oo\". Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Do Mi Sol: skip, sing a tune, sing over chords",
     "area": "voice",
@@ -30,7 +30,23 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start exercise below: the drone and the mic start together, and your pitch shows as a line on the staff. Start on a {{1}} that sits easily in your voice and sing {{1}}, {{3}}, {{5}}, then back down. Sing it on the note names.\nThen skip straight from {{1}} to {{5}} and back, and hold each note until your line settles on it.\n_Don't reach for high notes: start from the low {{1}} when the high one feels tight._\n{{?key}}In another key the drone and all three notes sit higher or lower, and each skip is still the same distance."
+            "text": "You sing {{1}}, {{3}} and {{5}} over a drone, first one note after another and then as one skip from {{1}} to {{5}}."
+          },
+          {
+            "type": "text",
+            "text": "_Don't reach for high notes: start from the low {{1}} when the high one feels tight._"
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start exercise button below: the drone and the mic start together, and your pitch shows as a line on the staff.",
+              "Start on a {{1}} that sits easily in your voice, and sing {{1}}, {{3}}, {{5}} and back down. Sing it on the note names.",
+              "Now skip straight from {{1}} to {{5}} and back, and hold each note until your line settles on it."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key the drone and all three notes sit higher or lower, and each skip is still the same distance."
           },
           {
             "type": "tool",
@@ -60,7 +76,16 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to hear the tune at {{=bpm}}: the mic starts with it. Listen once, then press Play again and sing along. Sing it on \"oo\".\nSing along with the tune a few times. Then press Tune below to mute the tune, and sing it over the chords alone.\nOnce that feels easy, press Chords to mute the chords too, and sing the tune a cappella."
+            "text": "Now you learn a tune that moves by skips."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to hear the tune at {{=bpm}}: the mic starts with it.",
+              "Listen once, then press the Play button again and sing along a few times. Sing it on \"oo\".",
+              "Press the Tune button below to mute the tune, and sing it over the chords alone.",
+              "Once that feels easy, press the Chords button to mute the chords too, and sing the tune a cappella."
+            ]
           },
           {
             "type": "tool",
@@ -84,7 +109,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start exercise below: the mic and the backing track start together, at {{=bpm}}. The backing track plays {{chord:I}} and {{chord:V}} in turn, one bar each.\n{{chord:I}} is the 1st chord of the key, built on {{1}}, and {{chord:V}} is the 5th chord, built on {{5}}. Sing the ringed note over each chord: {{1}} over {{chord:I}}, {{5}} over {{chord:V}}. Sing it on \"oo\".\nThen sing {{3}} over {{chord:I}} in place of {{1}}."
+            "text": "Now you sing over a backing track that plays {{chord:I}} and {{chord:V}} in turn, one bar each.\nThis exercise is in the key of {{=key}} major. {{chord:I}} is the 1st chord of the key, built on {{1}}, and {{chord:V}} is the 5th chord, built on {{5}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start exercise button below: the mic and the backing track start together, at {{=bpm}}.",
+              "Sing the ringed note over each chord, which is {{1}} over {{chord:I}} and {{5}} over {{chord:V}}. Sing it on \"oo\".",
+              "Now sing {{3}} over {{chord:I}} in place of {{1}}."
+            ]
           },
           {
             "type": "tool",

@@ -2,11 +2,11 @@
   "id": "guitar-intermediate-funk-stabs-on-three-strings",
   "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 19,
-    "agents": 2,
-    "teaching": 11
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "A funk riff hung off triads:3: Am and D triads on strings 3 2 1 as sixteenth stabs with rests, a Dorian vamp. missing: muted strokes in a riff, so the gaps are rests.",
+  "note": "A funk riff hung off triads:3: Am and D triads on strings 3 2 1 as sixteenth stabs with rests, a Dorian vamp. missing: muted strokes in a riff, so the gaps are rests. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "genre": "funk",
   "amp": "Tim R Fender TwinVerb Norm Bright",
   "exercise": {
@@ -28,7 +28,16 @@
     "cells": [
       {
         "type": "text",
-        "text": "Press Play below to hear the stabs with the metronome, and follow the tab under it. A stab is a chord that sounds for a moment and stops. Here the chords are small ones on the top three strings: A minor for a bar, then D for a bar.\nPlay along from the tab. Keep your strumming hand moving down and up through the whole bar, and lift the fretting fingers a little to stop each chord.\nIf the rhythm slips, play only the first two stabs of the bar until they sit with the metronome."
+        "text": "You play funk stabs with small chords on the {{strings:G,B,e}}, {{chord:Am}} for a bar and then {{chord:D}} for a bar. A stab is a chord that sounds for a moment and stops."
+      },
+      {
+        "type": "list",
+        "items": [
+          "Press the Play button below to hear the stabs with the metronome, and follow the tab.",
+          "Play along from the tab.",
+          "Keep your strumming hand moving down and up through the whole bar.",
+          "Lift your fretting fingers a little to stop each chord."
+        ]
       },
       {
         "type": "tool",

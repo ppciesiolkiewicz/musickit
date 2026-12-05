@@ -2,11 +2,11 @@
   "id": "guitar-beginner-funk-line-with-gaps",
   "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 19,
-    "agents": 2,
-    "teaching": 11
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "A funk riff hung off pentatonic-positions:1: eighths with rests on the two lowest strings of A minor pentatonic. The easy partner of the sixteenth line: the same idea, half as fast.",
+  "note": "A funk riff hung off pentatonic-positions:1: eighths with rests on the two lowest strings of A minor pentatonic. The easy partner of the sixteenth line: the same idea, half as fast. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "genre": "funk",
   "amp": "Tim R Fender TwinVerb Norm Bright",
   "exercise": {
@@ -27,7 +27,15 @@
     "cells": [
       {
         "type": "text",
-        "text": "Press Play below to hear the line with the metronome, and follow the tab under it. The line is two bars on the two lowest strings, two notes to a beat, with gaps where nothing is played.\nPlay along from the tab. Keep your picking hand moving down and up through the gaps, and let it pass over the string without touching it.\nIf a note comes early after a gap, tap your foot with the metronome and play the line again."
+        "text": "You play a two-bar funk line on the {{strings:E,A}}, two notes to a beat, with gaps where nothing is played."
+      },
+      {
+        "type": "list",
+        "items": [
+          "Press the Play button below to hear the line with the metronome at {{=bpm}}.",
+          "Play along from the tab.",
+          "Keep your picking hand moving down and up through the gaps, and let it pass over the string without touching it."
+        ]
       },
       {
         "type": "tool",

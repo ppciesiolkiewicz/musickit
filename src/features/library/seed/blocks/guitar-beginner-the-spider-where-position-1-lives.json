@@ -1,12 +1,12 @@
 {
   "id": "guitar-beginner-the-spider-where-position-1-lives",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "The spider at frets 5 to 8 with every part of the run said: which frets, which fingers, which string it starts on, which way it goes and where it turns, what to do about a buzz, and a care line for an aching hand. The why ties the frets to the scale learned there. Two choices show the same words: new (3 minutes, 50 to 70 bpm) and beginner (5 minutes, 50 to 90). Folded in: the three first-week spider files (every note ringing, faster in stages, at the 5th fret), whose tempo stages are now the moves' range.",
+  "note": "The spider at frets 5 to 8 with every part of the run said: which frets, which fingers, which string it starts on, which way it goes and where it turns, what to do about a buzz, and a care line for an aching hand. The why ties the frets to the scale learned there. Two choices show the same words: new (3 minutes, 50 to 70 bpm) and beginner (5 minutes, 50 to 90). Folded in: the three first-week spider files (every note ringing, faster in stages, at the 5th fret), whose tempo stages are now the moves' range. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "The spider at frets 5 to 8",
     "area": "guitar",
@@ -24,7 +24,17 @@
     "cells": [
       {
         "type": "text",
-        "text": "In this exercise you play four frets in a row on every string, one finger for each fret. Try moving only one finger at a time, so the others stay firmly in place.\nPress the Play button above the tab to start the metronome at {{=bpm}}.\nStart on the low E string and play one note per beat. Move up one string at a time to the high e string, then come back down. The note playing is lit on the tab.\nIf a note buzzes, press that finger closer to its fret when it comes round on the next string."
+        "text": "You play four frets in a row on every string, one finger for each fret."
+      },
+      {
+        "type": "list",
+        "items": [
+          "Press the Play button below to start the metronome at {{=bpm}}.",
+          "Start on the {{string:E}} and play one note per beat. The note playing is lit on the tab.",
+          "Move up one string at a time to the {{string:e}}, then come back down.",
+          "Try moving only one finger at a time, so the others stay firmly in place.",
+          "Where a note buzzes, press that finger closer to its fret when it comes round on the next string."
+        ]
       },
       {
         "type": "tool",

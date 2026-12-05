@@ -1,12 +1,12 @@
 {
   "id": "guitar-advanced-fingerpicking-thumb-and-fingers",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Track fingerpicking (guitar-basic-chords), step 1: a fingerpicking pattern with the thumb on the root and three fingers on the top strings, over three open chords of A minor, then with two fingers together on beat 4. The old tempo stages are now moves (60 to 84 bpm), named only as {{=bpm}}; the chords are tokens counted the long way once, and every block has one extra line. The key stays: the open chord shapes are the lesson. missing: the tab shows no picking-hand fingers, a chord-steps note can't be put on a named string (so the thumb's root is written as a pinch with the index on beat 1, and only chords where that lands right are used), and a step is one beat, so no eighth-note pattern.",
+  "note": "Track fingerpicking (guitar-basic-chords), step 1: a fingerpicking pattern with the thumb on the root and three fingers on the top strings, over three open chords of A minor, then with two fingers together on beat 4. The key stays, since the open chord shapes are the lesson, so the chords are written by name ({{chord:Am}}, {{chord:F}}, {{chord:Dm}}) and the strings are string tokens; the tempo is moves (60 to 84 bpm), named only as {{=bpm}}. missing: the tab shows no picking-hand fingers, a chord-steps note can't be put on a named string (so the thumb's root is written as a pinch with the index on beat 1, and only chords where that lands right are used), and a step is one beat, so no eighth-note pattern. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Fingerpicking: thumb and three fingers",
     "area": "guitar",
@@ -30,7 +30,16 @@
         "cells": [
           {
             "type": "text",
-            "text": "This drill uses three chords of A minor. {{chord:i}} is the 1st chord of the key, built on {{1}}. {{chord:bVI}} is the chord built on {{b6}}. {{chord:iv}} is the 4th chord, built on {{4}}.\nFret {{chord:i}}, then rest your thumb on the A string and your index, middle and ring fingers on the G, B and high e strings. Press Play below to start the backing track at {{=bpm}}, and follow the tab. Pick with your thumb and index finger together on beat 1, then with your middle, ring and middle fingers again, one note per beat.\nPractice until each finger finds its string without you looking."
+            "text": "You pick the {{chord:Am}} chord with your thumb and three fingers, one note per beat."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Fret {{chord:Am}}, and rest your thumb on the {{string:A}} and your index, middle and ring fingers on the {{strings:G,B,e}}.",
+              "Press the Play button below to start the backing track at {{=bpm}}.",
+              "On beat 1, pick with your thumb and index finger together.",
+              "On beats 2, 3 and 4, pick with your middle finger, your ring finger and your middle finger again, as the tab shows."
+            ]
           },
           {
             "type": "tool",
@@ -70,7 +79,18 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track: {{chord:i}}, {{chord:bVI}}, {{chord:iv}} and back to {{chord:i}}, one bar each. Your fingers keep their three strings, and your thumb goes to the lowest note of each chord in the tab.\nIf a change comes late, keep your fingers picking and catch the next beat 1.\n{{?bpm}}At a faster tempo the pattern stays the same: only the fretting hand changes with the chord."
+            "text": "Now you change chord every bar: {{chord:Am}}, {{chord:F}}, {{chord:Dm}} and back to {{chord:Am}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track.",
+              "Keep your fingers on their three strings, and move your thumb to the lowest note of each chord in the tab."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?bpm}}At a faster tempo the picking pattern stays the same, and only the fretting hand changes with the chord."
           },
           {
             "type": "tool",
@@ -158,7 +178,14 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track. Beat 4 now has two notes: pick them together with your middle and ring fingers.\nPractice until the thumb is as loud as the fingers, so the low note of every chord is heard."
+            "text": "Beat 4 now has two notes, which you pick together with your middle and ring fingers."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track.",
+              "Pick each thumb note as loud as the finger notes, so that the low note of every chord is heard."
+            ]
           },
           {
             "type": "tool",

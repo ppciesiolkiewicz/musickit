@@ -1,12 +1,12 @@
 {
   "id": "showcase-progression-four-ways",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Shows one progression worked several ways: heard as arpeggios with only the ringed roots played, strummed on a strum-along that carries the pattern, played through as a song with a Verse and a Chorus on a song-chart (the open-chords step 8 ladder), then improvised over with each chord's 3rd ringed on a solo-over. Same four chords, four tools and tasks; no step names a note or a stroke its tool doesn't show, and the tempo is moves (the open shapes keep their key).",
+  "note": "Shows one progression worked several ways: heard as arpeggios with only the ringed roots played, strummed on a strum-along that carries the pattern, played through as a song with a Verse and a Chorus on a song-chart (the open-chords step 8 ladder), then improvised over with each chord's 3rd ringed on a solo-over. Same four chords, four tools and tasks; no step names a note or a stroke its tool doesn't show, and the tempo is moves (the open shapes keep their key). Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "showcase": "progression",
   "exercise": {
     "title": "G, D, Em and C, four ways",
@@ -33,7 +33,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track: G, D, Em and C as arpeggios, one bar each. Play only the ringed note of each chord, its root, once a bar.\nPractice until your hand moves to the next root before the chord changes."
+            "text": "You play only the root of each chord while the backing track plays {{chord:G}}, {{chord:D}}, {{chord:Em}} and {{chord:C}} as arpeggios, one bar each."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track.",
+              "Play the ringed note of each chord, which is its root, once a bar.",
+              "Move your hand to the next root before the chord changes."
+            ]
           },
           {
             "type": "tool",
@@ -70,7 +78,14 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the metronome. After a bar of count-in, the lit box shows the chord to strum, one bar each, with its strokes inside.\nIf a change comes late, keep your strumming hand going and catch the next beat 1."
+            "text": "Now you strum {{chord:G}}, {{chord:D}}, {{chord:Em}} and {{chord:C}} with the metronome, one bar each."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the metronome.",
+              "After a bar of count-in, strum the chord in the lit box, with the strokes shown inside it."
+            ]
           },
           {
             "type": "tool",
@@ -95,7 +110,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track. After a bar of count-in, it plays the song from the top: the Verse twice, then the Chorus, with the bar playing lit. Strum the same pattern through it, with no gaps at the changes.\nPractice until you reach the Chorus without looking at the chart for where you are."
+            "text": "Now you strum the same pattern through a whole song, with the Verse twice and then the Chorus."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track.",
+              "After a bar of count-in, the song plays from the top and the bar playing is lit.",
+              "Strum the same pattern through the song, with no gaps at the changes."
+            ]
           },
           {
             "type": "tool",
@@ -143,7 +166,16 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track, and improvise with the notes of the G major scale on the neck. When each chord comes round, land on its ringed note, the chord's 3rd.\nNow make it yours: pick one other note of each chord to land on."
+            "text": "Now you improvise over the four chords with the notes of the G major scale, which the neck diagram below shows."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track.",
+              "Improvise with the notes on the neck diagram.",
+              "When each chord comes round, land on its ringed note, which is the chord's 3rd.",
+              "Now make it yours, and pick one other note of each chord to land on."
+            ]
           },
           {
             "type": "tool",

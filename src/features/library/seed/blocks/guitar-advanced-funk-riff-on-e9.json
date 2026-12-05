@@ -2,11 +2,11 @@
   "id": "guitar-advanced-funk-riff-on-e9",
   "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 19,
-    "agents": 2,
-    "teaching": 11
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "A funk riff hung off shells:3: E9 on four strings as sixteenth stabs with a three-note answer on the A string. Shows a chord and single notes inside one bar of sixteenths.",
+  "note": "A funk riff hung off shells:3: E9 on four strings as sixteenth stabs with a three-note answer on the A string. Shows a chord and single notes inside one bar of sixteenths. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "genre": "funk",
   "amp": "Tim R Fender TwinVerb Norm Bright",
   "exercise": {
@@ -28,7 +28,15 @@
     "cells": [
       {
         "type": "text",
-        "text": "Press Play below to hear the riff with the metronome, and follow the tab under it. The riff, a short phrase that repeats, is one bar played twice: short stabs of an E9 chord, then three single notes on the A string, then one more stab.\nPlay along from the tab. Keep your strumming hand moving down and up through the whole bar, and aim it at one string for the single notes.\nIf the single notes come late, play the bar without the chords first, then put the stabs back."
+        "text": "You play a funk riff on the {{chord:E9}} chord. A riff is a short phrase that repeats, and this one is one bar played twice: short stabs of {{chord:E9}}, then three single notes on the {{string:A}}, then one more stab."
+      },
+      {
+        "type": "list",
+        "items": [
+          "Press the Play button below to hear the riff with the metronome, and follow the tab.",
+          "Play along from the tab, and keep your strumming hand moving down and up through the whole bar.",
+          "Aim your strumming hand at one string for the single notes."
+        ]
       },
       {
         "type": "tool",

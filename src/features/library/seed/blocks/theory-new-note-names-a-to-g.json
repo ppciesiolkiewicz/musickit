@@ -1,12 +1,12 @@
 {
   "id": "theory-new-note-names-a-to-g",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "The seven letters A to G (note-names:1): said up the white keys of a piano, up and down a staff that starts on A, then guessed one step above and below and checked by tapping. Each section has one feel to reach or one thing to do when it goes wrong. Staff and piano-keys can't be told to label by letter (\"labels\" takes degree or solfege), so the letters show while the player's label setting is note names, the default.",
+  "note": "The seven letters A to G (note-names:1): said up the white keys of a piano, up and down a staff that starts on A, then guessed one step above and below and checked by tapping. Each section has one feel to reach or one thing to do when it goes wrong. Staff and piano-keys can't be told to label by letter (\"labels\" takes degree or solfege), so the letters show while the player's label setting is note names, the default. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "The seven letters, A to G",
     "area": "theory",
@@ -29,7 +29,14 @@
         "cells": [
           {
             "type": "text",
-            "text": "The piano below marks its white keys with their letters. Tap the white keys from one {{c}} up to the next, and say each letter as you tap. After {{g}} the letters start again at {{a}}.\nPractice until you say the letters without reading them."
+            "text": "You tap the white keys of the piano below and say their letters. The keys are marked with their letters, and after {{g}} the letters start again at {{a}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Tap the white keys from one {{c}} up to the next, and say each letter as you tap.",
+              "Tap them again, and say the letters without reading them."
+            ]
           },
           {
             "type": "tool",
@@ -48,7 +55,14 @@
         "cells": [
           {
             "type": "text",
-            "text": "The staff below shows the same seven letters starting on {{a}}: tap a note to hear it. Tap up the staff from the lowest note and say each letter, then come back down.\nPractice until the letters come as easily on the way down as on the way up."
+            "text": "Now you say the same seven letters up and down a staff that starts on {{a}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Tap up the staff below from the lowest note, and say each letter as you hear its note.",
+              "Come back down the same way."
+            ]
           },
           {
             "type": "tool",
@@ -72,7 +86,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "This staff starts on {{c}}. Pick any note and say the letter of the note above it, then tap that note and read its label to check.\nThen guess the note below each time, which is the harder way round."
+            "text": "Now you guess the letter of the next note on a staff that starts on {{c}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Pick any note on the staff below and say the letter of the note above it.",
+              "Tap that note and read its label to check.",
+              "Now guess the note below each time, which is the harder way round."
+            ]
           },
           {
             "type": "tool",

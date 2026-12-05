@@ -1,12 +1,12 @@
 {
   "id": "guitar-theory-intermediate-ii-v-and-i-in-the-scale",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "The ii–V–I built from the major scale, then heard: tap every other note of the staff from the three ringed starting notes, then name each chord on a backing track. The chords are chord tokens counted the long way once, the staff rings only the notes the text names, a listening drill for any instrument hears its chords from a backing-track, and the key is moves with a {{?key}} line on what stays the same.",
+  "note": "The ii–V–I built from the major scale, then heard: tap every other note of the staff from the three ringed starting notes, then name each chord on a backing track. The chords are chord tokens counted the long way once, the staff rings only the notes the text names, a listening drill for any instrument hears its chords from a backing-track, and the key is moves with a {{?key}} line on what stays the same. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "The ii–V–I, built from the scale",
     "area": "theory",
@@ -30,7 +30,17 @@
         "cells": [
           {
             "type": "text",
-            "text": "The staff below shows the {{=key}} major scale: tap a note to hear it. Start on the ringed {{2}} and tap every other note going up until you have four: that is {{chord:ii7}}, the 2nd chord of the key, built on {{2}}.\nDo the same from the ringed {{5}} for {{chord:V7}}, the 5th chord, built on {{5}}, and from the ringed {{1}} for {{chord:Imaj7}}, the 1st chord, built on {{1}}.\nPractice until you can find the four notes of each chord without counting them out."
+            "text": "You build three chords from the notes of the {{=key}} major scale, which the staff below shows."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Tap a note on the staff to hear it.",
+              "Start on the ringed {{2}} note and tap every other note going up until you have four. That is {{chord:ii7}}, the 2nd chord of the key, built on {{2}}.",
+              "Do the same from the ringed {{5}} note for {{chord:V7}}, the 5th chord, built on {{5}}.",
+              "Do the same from the ringed {{1}} note for {{chord:Imaj7}}, the 1st chord, built on {{1}}.",
+              "Find the four notes of each chord again, this time without counting them out."
+            ]
           },
           {
             "type": "tool",
@@ -56,7 +66,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track: {{chord:ii7}}, {{chord:V7}}, then two bars of {{chord:Imaj7}}. Say the number of each chord as it arrives: 2, 5 or 1.\nListen for the bar of {{chord:V7}}: it pulls toward {{chord:Imaj7}}, and the 1st chord sounds like home when it comes.\n{{?key}}In another key the three chords have other names, and they still come from the 2nd, 5th and 1st notes of the scale."
+            "text": "Now you hear the three chords in a backing track: {{chord:ii7}}, {{chord:V7}}, then two bars of {{chord:Imaj7}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track.",
+              "Say the number of each chord as it arrives: 2, 5 or 1.",
+              "Listen for the bar of {{chord:V7}}. It pulls toward {{chord:Imaj7}}, which sounds like home when it comes."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key the three chords have other names, and they still come from the 2nd, 5th and 1st notes of the scale."
           },
           {
             "type": "tool",

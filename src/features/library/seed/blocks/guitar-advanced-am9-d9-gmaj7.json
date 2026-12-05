@@ -1,12 +1,12 @@
 {
   "id": "guitar-advanced-am9-d9-gmaj7",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "The ii–V–I with a minor 9th, a 9th and a major 7th, as barre shapes and then strummed in sixteenths with misses. A key-chords tool counts the chords by their number and gives the block its written key, so the old copies in G and in C are now moves (any key, 76 to 96 bpm, the old tempo stages). The text names chords by ordinal, never by letter, since the boxes carry the names.",
+  "note": "The ii–V–I with a minor 9th, a 9th and a major 7th, as barre shapes and then strummed in sixteenths with misses. A key-chords tool counts the chords by their number and gives the block its written key, so the old copies in G and in C are now moves (any key, 76 to 96 bpm, the old tempo stages). The text names chords by ordinal, never by letter, since the boxes carry the names. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "The ii–V–I with 9ths",
     "area": "guitar",
@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Below are the chords of the {{=key}} major scale, each with its number. This drill takes three of them: the 2nd chord as a minor 9th, the 5th chord as a 9th, and the 1st chord as a major 7th, where the other two lead."
+            "text": "This exercise is in the key of {{=key}} major. You play three of its chords, each with a note added on top.\n{{chord:ii9}} is the 2nd chord of the key, played as a minor 9th. {{chord:V9}} is the 5th chord, played as a 9th. {{chord:Imaj7}} is the 1st chord, played as a major 7th, and it is where the other two lead.\nFind the 2nd, 5th and 1st chords among the chords of the {{=key}} major scale below, where each chord has its number."
           },
           {
             "type": "tool",
@@ -42,7 +42,16 @@
           },
           {
             "type": "text",
-            "text": "Press a chord box below to hear it, then fret each chord as shown. Change from the 2nd chord to the 5th first, then from the 5th to the 1st.\nPractice until each pair moves without a stop in between."
+            "text": "The chord boxes below show the three chords as you play them here."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press a chord box below to hear its chord.",
+              "Fret each chord as shown.",
+              "Change from {{chord:ii9}} to {{chord:V9}}, then from {{chord:V9}} to {{chord:Imaj7}}.",
+              "Play each pair back and forth without a stop in between."
+            ]
           },
           {
             "type": "tool",
@@ -65,7 +74,20 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the metronome at {{=bpm}}. After a bar of count-in, the lit box shows the chord: a bar of the 2nd chord, a bar of the 5th, then two bars of the 1st. Your hand goes down and up four times a beat and misses the strings where the box shows a dot.\nListen for the bar where the chords stop wanting to move on.\n{{?key}}In another key the three shapes sit on other frets, and the 1st chord still sounds like the place the other two were heading."
+            "text": "Now you strum {{chord:ii9}}, {{chord:V9}} and {{chord:Imaj7}} in sixteenths, in time with the metronome."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the metronome at {{=bpm}}.",
+              "After a bar of count-in, play the chord in the lit box: a bar of {{chord:ii9}}, a bar of {{chord:V9}}, then two bars of {{chord:Imaj7}}.",
+              "Move your hand four times a beat, down and up in turn, and miss the strings where the box shows a dot.",
+              "Listen for the bar where the chords stop wanting to move on."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key the three shapes sit on other frets, and {{chord:Imaj7}} still sounds like the place the other two were heading."
           },
           {
             "type": "tool",

@@ -1,12 +1,12 @@
 {
   "id": "guitar-beginner-pentatonic-box1",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "One position of the minor pentatonic scale, four jobs, each the same dots turned a new way: one note per beat over the metronome, only the roots with the whole neck above, every dot over a faster backing track, then a drill of the learner's own made by changing one thing (folded in from guitar-beginner-position-1-at-80-then-your-own-drill, whose faster tempo is now the moves' range). One position is on the screen, so no position number anywhere; key and tempo are moves (any key, 60 to 90), named only as params.",
+  "note": "One position of the minor pentatonic scale, four jobs, each the same dots turned a new way: one note per beat over the metronome, only the roots with the whole neck above, every dot over a faster backing track, then a drill of the learner's own made by changing one thing (folded in from guitar-beginner-position-1-at-80-then-your-own-drill, whose faster tempo is now the moves' range). One position is on the screen, so no position number anywhere; key and tempo are moves (any key, 60 to 90), named only as params. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "{{=key}} minor pentatonic: the dots, the roots, your own drill",
     "area": "guitar",
@@ -18,7 +18,7 @@
     "concepts": [
       "pentatonic-positions"
     ],
-    "why": "A phrase sounds finished when it ends on the root, so learn the shape and where its roots sit together: then anything you make up has somewhere to land.",
+    "why": "A phrase sounds finished when it ends on the root, so learn the shape together with where its roots sit, and then anything you make up has somewhere to land.",
     "learnBefore": [
       "/course/5/pentatonic",
       "/course/1/notes-on-e-and-a"
@@ -31,7 +31,16 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the metronome at {{=bpm}}. The neck diagram below shows the notes of the {{=key}} minor pentatonic scale: each dot is a note to play, and the ringed dots are the {{1}} notes.\nStart on the ringed {{1}} note on the low E string and play both dots on each string up to the high e string, then come back down the same way, one note per beat.\nPractice until your fingers find the next dot without you looking."
+            "text": "You play the notes of the {{=key}} minor pentatonic scale up and back down, one note per beat."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the metronome at {{=bpm}}.",
+              "Find the notes on the neck diagram below. Each dot is a note to play, and the ringed dots are the {{1}} notes.",
+              "Start on the ringed {{1}} note on the {{string:E}}, and play both dots on each string up to the {{string:e}}.",
+              "Come back down the same way."
+            ]
           },
           {
             "type": "tool",
@@ -67,7 +76,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now only the {{1}} notes are in play, and above the dots the whole neck shows where they sit. Hop between the ones inside the frame in any order.\nPractice until you can go to each {{1}} without hunting for it.\n{{?key}}In another key the dots sit on other frets, and the roots keep their places among them."
+            "text": "Now only the {{1}} notes are in play, and the whole neck above the dots shows where they sit."
+          },
+          {
+            "type": "text",
+            "text": "Hop between the {{1}} notes inside the frame in any order."
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key the dots sit on other frets, and the roots keep their places among them."
           },
           {
             "type": "tool",
@@ -96,7 +113,14 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track: drums and bass, faster than the metronome was. Play all the dots again, low to high and back, starting from a different {{1}} each time."
+            "text": "Now you play all the dots over drums and bass, a little faster than the metronome was."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track.",
+              "Play all the dots low to high and back, starting from a different {{1}} note each time."
+            ]
           },
           {
             "type": "tool",
@@ -133,7 +157,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Keep the backing track going and make a drill of your own by changing one thing: the direction, the rhythm, or which dots you play. Play it until it feels easy, then change another thing.\nEnd each run on a ringed {{1}} and listen for how it sounds finished."
+            "text": "Now you make a drill of your own by changing one thing: the direction, the rhythm, or which dots you play."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Keep the backing track going.",
+              "Play your drill a few times, then change another thing.",
+              "End each run on a ringed {{1}} note."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "Listen for how a run sounds finished when it ends on {{1}}."
           },
           {
             "type": "tool",

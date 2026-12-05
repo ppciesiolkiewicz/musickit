@@ -2,11 +2,11 @@
   "id": "guitar-intermediate-a-verse-and-a-chorus-with-four-open-chords",
   "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 13,
-    "agents": 2,
-    "teaching": 8
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "Track open-chords (guitar-basic-chords), step 8, on the song-chart tool: a made-up song of a Verse and a Chorus on G, Em, C and D, one chord a bar. Followed by eye with the keys playing, then one strum a bar with the keys left out, then a strum on every beat. The text names no frets or shapes, names the sections as the chart does, and states a tempo move with {{=bpm}}; the key is the lesson, so no key move.",
+  "note": "Track open-chords (guitar-basic-chords), step 8, on the song-chart tool: a made-up song of a Verse and a Chorus on G, Em, C and D, one chord a bar. Followed by eye with the keys playing, then one strum a bar with the keys left out, then a strum on every beat. The text names no frets or shapes, names the sections as the chart does, and states a tempo move with {{=bpm}}; the key is the lesson, so no key move. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "A verse and a chorus with G, Em, C and D",
     "area": "guitar",
@@ -31,7 +31,16 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track at {{=bpm}}. After a bar of count-in clicks, the lit box shows the bar playing, under the name of its section.\nLeave the guitar for now. Follow the lit box through the Verse and the Chorus, and say each chord's name on beat 1 of its box.\nPractice until you can say the next chord before its box lights."
+            "text": "You follow a song with a Verse and a Chorus on {{chord:G}}, {{chord:Em}}, {{chord:C}} and {{chord:D}}, and leave the guitar for now."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track at {{=bpm}}.",
+              "After a bar of count-in clicks, follow the lit box through the Verse and the Chorus. It shows the bar playing, under the name of its section.",
+              "Say each chord's name on beat 1 of its box.",
+              "Say the next chord's name before its box lights."
+            ]
           },
           {
             "type": "tool",
@@ -82,7 +91,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track without the keys: the chords are yours now. Strum each chord once, down, on beat 1 of its box, and use the rest of the bar to move to the next shape.\nIf a change comes late, leave that bar out and come back in on the next beat 1."
+            "text": "Now the backing track plays without the keys, and the chords are yours."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track.",
+              "Strum each chord down once on beat 1 of its box.",
+              "Use the rest of the bar to move to the next shape."
+            ]
           },
           {
             "type": "tool",
@@ -137,7 +154,14 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track again. Strum down on every beat, through the Verse and the Chorus, and change chord where a new box begins.\nKeep going round until every change lands on beat 1 while your eyes stay on the chart."
+            "text": "Now you strum down on every beat, through the Verse and the Chorus."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track again.",
+              "Keep your eyes on the chart, and change chord where a new box begins."
+            ]
           },
           {
             "type": "tool",

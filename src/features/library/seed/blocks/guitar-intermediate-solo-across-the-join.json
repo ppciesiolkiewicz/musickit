@@ -1,12 +1,12 @@
 {
   "id": "guitar-intermediate-solo-across-the-join",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Soloing across the crossing of positions 1 and 2: a solo-over on the 1st and 4th chords with their roots as targets (the chords are tokens, counted the long way), then phrases from one position into the other over drums and bass. Moves holds any key and 80 to 100 bpm; the solo-over's approach hint, which named a letter, is gone, since the app names the targets above the neck.",
+  "note": "Soloing across the crossing of positions 1 and 2: a solo-over on the 1st and 4th chords with their roots as targets (the chords are tokens, counted the long way), then phrases from one position into the other over drums and bass. Moves holds any key and 80 to 100 bpm; the solo-over's approach hint, which named a letter, is gone, since the app names the targets above the neck. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Solo across the crossing",
     "area": "guitar",
@@ -30,7 +30,16 @@
         "cells": [
           {
             "type": "text",
-            "text": "{{chord:i7}} is the 1st chord of the key, built on {{1}}, and {{chord:iv7}} is the 4th, built on {{4}}. Press Play below to start the backing track: it switches between the two. Improvise in positions 1 and 2 of the {{=key}} minor pentatonic scale, and slide from one to the other in the middle of a phrase.\nLand on {{1}} when {{chord:i7}} comes round and on {{4}} when {{chord:iv7}} comes round."
+            "text": "This exercise is in the key of {{=key}} minor. You improvise over two chords, in two positions of the {{=key}} minor pentatonic scale.\n{{chord:i7}} is the 1st chord of the key, built on {{1}}. {{chord:iv7}} is the 4th chord, built on {{4}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track, which switches between {{chord:i7}} and {{chord:iv7}}.",
+              "Improvise in positions 1 and 2 of the {{=key}} minor pentatonic scale.",
+              "Slide from one position to the other in the middle of a phrase.",
+              "Land on {{1}} when {{chord:i7}} comes round, and on {{4}} when {{chord:iv7}} comes round."
+            ]
           },
           {
             "type": "tool",
@@ -69,7 +78,20 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track: drums and bass in {{=key}}, with no chords to follow. Start each phrase in position 2 and end it on a ringed {{1}} in position 1. Then turn it round: start low and end high.\nPractice until the crossing comes in the middle of a phrase without a gap.\n{{?key}}In another key both positions sit on other frets, and the crossing is still a slide on the G string."
+            "text": "Now you improvise over drums and bass in {{=key}}, with no chords to follow.\nThe neck diagram below shows positions 1 and 2 of the scale, with the {{1}} notes ringed."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track.",
+              "Start each phrase in position 2 and end it on a ringed {{1}} note in position 1.",
+              "Next, start each phrase low and end it high.",
+              "Make the crossing in the middle of a phrase, without a gap."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key both positions sit on other frets, and the crossing is still a slide on the {{string:G}}."
           },
           {
             "type": "tool",

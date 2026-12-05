@@ -1,12 +1,12 @@
 {
   "id": "voice-guitar-advanced-first-week-comp-the-ii-v-i-in-g-faster",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "The ii–V–I with 9ths comped two ways: strummed in sixteenths with misses on a strum-along, then mixed with shells and small triads over drums and bass. The old Stage selector of tempos and the key in the title are now moves (any key, 96 to 112 bpm), so the text names the chords by ordinal, as the boxes carry their names, and the line about another key is marked {{?key}}. Close to guitar-advanced-am9-d9-gmaj7 (same chords, same sixteenths strum); this one adds the comping over the backing track.",
+  "note": "The ii–V–I with 9ths comped two ways: strummed in sixteenths with misses on a strum-along, then mixed with shells and small triads over drums and bass. The old Stage selector of tempos and the key in the title are now moves (any key, 96 to 112 bpm), so the text names the chords by ordinal, as the boxes carry their names, and the line about another key is marked {{?key}}. Close to guitar-advanced-am9-d9-gmaj7 (same chords, same sixteenths strum); this one adds the comping over the backing track. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Comp the ii–V–I in {{=key}}, faster",
     "area": "guitar",
@@ -30,7 +30,16 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the metronome at {{=bpm}}. After a bar of count-in, the lit box shows the chord: a bar of the 2nd chord of the key as a minor 9th, a bar of the 5th chord as a 9th, then two bars of the 1st chord as a major 7th. Strum the pattern in the boxes, and miss the strings where a box shows a dot.\nIf a change comes late, keep your hand going and catch the next beat 1."
+            "text": "You strum a pattern of sixteenths over three chords, and miss the strings on some of the strokes.\nThis exercise is in the key of {{=key}} major. {{chord:ii9}} is the 2nd chord of the key, built on {{2}} and played here as a minor 9th chord. {{chord:V9}} is the 5th chord, built on {{5}} and played as a 9th chord. {{chord:Imaj7}} is the 1st chord, built on {{1}} and played as a major 7th chord."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the metronome at {{=bpm}}.",
+              "After a bar of count-in, play the chord in the lit box: one bar of {{chord:ii9}}, one bar of {{chord:V9}}, then two bars of {{chord:Imaj7}}.",
+              "Strum the pattern in the boxes, and miss the strings where a box shows a dot.",
+              "Keep your strumming hand going through each change."
+            ]
           },
           {
             "type": "tool",
@@ -55,7 +64,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track: drums and bass, with the chord boxes lit bar by bar. Comp the same changes, and mix what you have: the full 9th shapes, shells, a small triad up high on the 1st chord. Leave strums out, and keep your hand moving through the gaps.\nPractice until the changes take no thought, even with strums left out.\n{{?key}}In another key the shapes sit on other frets, and the 2nd and 5th chords still lead to the 1st."
+            "text": "Now you comp {{chord:ii9}}, {{chord:V9}} and {{chord:Imaj7}} over the backing track, which plays drums and bass."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track. The chord boxes light up bar by bar.",
+              "Comp the same changes, and mix what you have: the full 9th shapes, shells, or a small triad up high on {{chord:Imaj7}}.",
+              "Leave strums out, and keep your hand moving through the gaps."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key the shapes sit on other frets, and {{chord:ii9}} and {{chord:V9}} still lead to {{chord:Imaj7}}."
           },
           {
             "type": "tool",

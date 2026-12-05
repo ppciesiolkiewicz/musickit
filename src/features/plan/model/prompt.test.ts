@@ -140,7 +140,7 @@ test("the prompt drops repeats arithmetic and the old singing rule, and teaches 
   const rules = promptParts(rated, catalogue()).map((p) => p.text).join("\n");
   assert.doesNotMatch(rules, /repeats/);
   assert.doesNotMatch(all, /"repeats"/);
-  assert.match(all, /split into two exercises rather than exceed 6/);
+  assert.match(all, /split it into two exercises rather than go over/);
   assert.doesNotMatch(all, /Always pair singing with playing/);
   assert.match(all, /at most one block of 3 minutes or less/);
   assert.match(all, /blocks of 2 to 5 minutes each/);
@@ -296,11 +296,11 @@ test("settingsOf: tools once each in order, keys, tempo range, voice; nothing fo
 test("the prompt teaches the choice, stages and variants, cells and hashtags, and never names step-choice, sections or focus", () => {
   const p = buildPrompt(rated, catalogue());
   const rules = promptParts(rated, catalogue()).map((x) => x.text).join("\n");
-  assert.match(rules, /a section with a "choice" of options/);
+  assert.match(rules, /a "choice" in a section's header/);
   assert.doesNotMatch(rules, /\bstep-choice\b/);
   assert.match(p, /### Cells/);
   assert.match(p, /- section : /);
-  assert.match(p, /#guitar #technique/);
+  assert.match(p, /hashtags after the title/);
   assert.doesNotMatch(rules, /"focus"/);
   assert.doesNotMatch(rules, /list of "sections"/);
   assert.match(p, /"label\\?": \\?"stage\\?"/);

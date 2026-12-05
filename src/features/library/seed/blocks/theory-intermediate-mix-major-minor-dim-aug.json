@@ -1,12 +1,12 @@
 {
   "id": "theory-intermediate-mix-major-minor-dim-aug",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Track dim-aug, mix step 3: major, minor, diminished and augmented triads on one root, built on the staff, heard on four chord boxes, then named by ear from any root in the chord game (\"qualities\": maj, min, dim, aug), which now asks all four, in place of pressing chord boxes without looking. The root is moves (any key), named as {{=key}}, with a {{?key}} line, and each section has a feel to reach.",
+  "note": "Track dim-aug, mix step 3: major, minor, diminished and augmented triads on one root, built on the staff, heard on four chord boxes, then named by ear from any root in the chord game (\"qualities\": maj, min, dim, aug), which now asks all four, in place of pressing chord boxes without looking. The root is moves (any key), named as {{=key}}, with a {{?key}} line, and each section has a feel to reach. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Major, minor, diminished or augmented",
     "area": "theory",
@@ -34,7 +34,17 @@
         "cells": [
           {
             "type": "text",
-            "text": "Tap {{1}}, {{3}} and {{5}} on the staff below, then {{1}}, {{b3}} and {{5}}: {{=key}} major and {{=key}} minor, and only the 3rd moved.\nNow tap {{1}}, {{b3}} and the ringed {{b5}} for {{=key}} diminished, then {{1}}, {{3}} and the ringed {{#5}} for {{=key}} augmented: the minor triad with its 5th lowered, and the major triad with its 5th raised.\nPractice until you can hum each 5th before you tap it."
+            "text": "You build four triads on {{=key}} on the staff below, and only the 3rd and the 5th change."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Tap {{1}}, {{3}} and {{5}} for {{=key}} major.",
+              "Tap {{1}}, {{b3}} and {{5}} for {{=key}} minor. Only the 3rd moved.",
+              "Tap {{1}}, {{b3}} and the ringed {{b5}} for {{=key}} diminished, which is the minor triad with its 5th lowered.",
+              "Tap {{1}}, {{3}} and the ringed {{#5}} for {{=key}} augmented, which is the major triad with its 5th raised.",
+              "Hum each 5th before you tap it."
+            ]
           },
           {
             "type": "tool",
@@ -67,7 +77,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press a chord box below to hear the chord. Go from {{=key}} to {{=key}}aug and from {{=key}}m to {{=key}}dim, then press the four in any order.\nPractice until you can hear which way the 5th moved.\n{{?key}}On another root the chords have other names, and the 3rd and the 5th still name the triad."
+            "text": "Now you hear the four triads on the chord boxes below."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press a chord box below to hear the chord.",
+              "Go from {{=key}} to {{=key}}aug, then from {{=key}}m to {{=key}}dim, and listen for which way the 5th moves.",
+              "Press the four in any order."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}On another root the chords have other names, and the 3rd and the 5th still name the triad."
           },
           {
             "type": "tool",
@@ -90,7 +112,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start in the game below: it plays a triad from any root, and you pick Major, Minor, Diminished or Augmented.\nListen to the 3rd first, then to the 5th. If you can't tell, press Replay in the game.\nPractice until you name the triad before the chord has faded."
+            "text": "Now the game plays a triad from any root for you to name."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start button in the game below to hear a triad.",
+              "Listen to the 3rd first, then to the 5th.",
+              "Pick Major, Minor, Diminished or Augmented."
+            ]
           },
           {
             "type": "tool",

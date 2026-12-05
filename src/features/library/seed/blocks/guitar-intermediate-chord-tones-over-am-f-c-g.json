@@ -1,12 +1,12 @@
 {
   "id": "guitar-intermediate-chord-tones-over-am-f-c-g",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Chord tones over Am, F, C and G on the neck: each chord's root, 3rd and 5th followed one per beat, then the 3rds alone with the 3rd ringed, then the learner's own line landing on a 3rd at each change. The chords are written as names and the tempo moves (60 to 80 bpm); a chord's 3rd is said in words, since a note dot would count from the key, and each block has one feel to reach.",
+  "note": "Chord tones over Am, F, C and G on the neck: each chord's root, 3rd and 5th followed one per beat, then the 3rds alone with the 3rd ringed, then the learner's own line landing on a 3rd at each change. The chords are written as names and the tempo moves (60 to 80 bpm); a chord's 3rd is said in words, since a note dot would count from the key, and each block has one feel to reach. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Chord tones over Am, F, C and G",
     "area": "guitar",
@@ -30,7 +30,18 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track at {{=bpm}}, and play the lit note on the neck, one per beat: each chord's root, 3rd, 5th, then the 3rd again. Am has a minor 3rd; F, C and G each have a major 3rd.\nPractice until you can look away from the screen for a whole bar."
+            "text": "You play the root, 3rd and 5th of four chords over the backing track: {{chord:Am}}, {{chord:F}}, {{chord:C}} and {{chord:G}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track at {{=bpm}}.",
+              "Play the lit note on the neck diagram, one note per beat. In each bar you play the chord's root, 3rd and 5th, and then the 3rd again."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{chord:Am}} has a minor 3rd, and {{chord:F}}, {{chord:C}} and {{chord:G}} each have a major 3rd."
           },
           {
             "type": "tool",
@@ -93,7 +104,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track. Now each bar starts on the chord's 3rd, ringed on the neck, and comes back to it. Listen for the bar where the 3rd turns from minor to major.\nThen stop following the lit note and make up your own line that lands on a 3rd each time the chord changes."
+            "text": "Now each bar starts on the chord's 3rd, which is ringed on the neck diagram, and comes back to it."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track.",
+              "Play the lit notes, and listen for the bar where the 3rd turns from minor to major.",
+              "Stop following the lit note, and make up your own line that lands on a 3rd each time the chord changes."
+            ]
           },
           {
             "type": "tool",

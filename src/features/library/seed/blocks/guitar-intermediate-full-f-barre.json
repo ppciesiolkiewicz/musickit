@@ -1,12 +1,12 @@
 {
   "id": "guitar-intermediate-full-f-barre",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "The full F barre built from the open E shape: chord-shapes with written frets and fingers show E fretted with the fingers F needs, then F as the full barre; a strum-along squeezes and releases it, then C to F with a bar to move. The key is the lesson, so moves holds only a tempo range; the fingering lives in the chord boxes, not the text.",
+  "note": "The full F barre built from the open E shape: chord-shapes with written frets and fingers show E fretted with the fingers F needs, then F as the full barre; a strum-along squeezes and releases it, then C to F with a bar to move. The key is the lesson, so moves holds only a tempo range; the fingering lives in the chord boxes, not the text. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "The full F barre",
     "area": "guitar",
@@ -31,7 +31,16 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press a chord box below to hear it. Fret E as the E box shows, with the fingers F needs, then slide the shape up one fret and add the barre the F box shows.\nPick the six strings of F one at a time, and fix only the one that buzzes."
+            "text": "You build the full {{chord:F}} barre chord from the {{chord:E}} chord you know."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press a chord box below to hear its chord.",
+              "Fret {{chord:E}} as its chord box shows, with the fingers that {{chord:F}} needs.",
+              "Slide the shape up one fret and add the barre that the {{chord:F}} chord box shows.",
+              "Pick the six strings of {{chord:F}} one at a time. Where a string buzzes, fix only that one."
+            ]
           },
           {
             "type": "tool",
@@ -56,7 +65,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the metronome at {{=bpm}}. Strum F once on beat 1, then loosen your grip for the rest of the bar without taking your fingers off the strings.\nPractice until every string rings on beat 1."
+            "text": "Now you strum {{chord:F}} once a bar and loosen your grip between the strums."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the metronome at {{=bpm}}.",
+              "Strum {{chord:F}} once on beat 1, so that every string rings.",
+              "Loosen your grip for the rest of the bar without taking your fingers off the strings."
+            ]
           },
           {
             "type": "tool",
@@ -78,7 +95,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the metronome. After a bar of count-in, the lit box shows the chord to play. Strum down once on beat 1, then use the rest of the bar to move to the next chord.\nIf the full F comes late, keep your strumming hand going and catch the next beat 1."
+            "text": "Now you change between {{chord:C}} and the full {{chord:F}}, with one strum a bar."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the metronome.",
+              "After a bar of count-in, play the chord in the lit box.",
+              "Strum down once on beat 1, and use the rest of the bar to move to the next chord."
+            ]
           },
           {
             "type": "tool",

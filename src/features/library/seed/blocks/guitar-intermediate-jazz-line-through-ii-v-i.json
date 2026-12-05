@@ -2,11 +2,11 @@
   "id": "guitar-intermediate-jazz-line-through-ii-v-i",
   "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 19,
-    "agents": 2,
-    "teaching": 11
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "A jazz riff hung off major-on-neck:1: an eighth-note line in one position of C major that lands on the 3rd of G7 and of Cmaj7. missing: chords sounding under a riff, so the ii-V-I is named in the text and not heard.",
+  "note": "A jazz riff hung off major-on-neck:1: an eighth-note line in one position of C major that lands on the 3rd of G7 and of Cmaj7. missing: chords sounding under a riff, so the ii-V-I is named in the text and not heard. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "genre": "jazz",
   "amp": "Tim R Magnatone Super 59 Mkii Ch1 Norm",
   "exercise": {
@@ -27,7 +27,15 @@
     "cells": [
       {
         "type": "text",
-        "text": "Press Play below to hear the line with the metronome, and follow the tab under it. The line is written for three chords, a bar each: Dm7, G7, then Cmaj7, where it stops on a long note and rests for a bar.\nPlay along from the tab, two notes to a beat, with all the notes inside four frets of the C major scale.\nOnce your fingers find the notes without the tab, listen for the first note of the second bar and of the third bar: the line lands there as the chord changes."
+        "text": "You play a line written for three chords in the key of C major: {{chord:Dm7}}, {{chord:G7}} and {{chord:Cmaj7}}, with a bar on each. On {{chord:Cmaj7}} the line stops on a long note, then rests for a bar."
+      },
+      {
+        "type": "list",
+        "items": [
+          "Press the Play button below to hear the line with the metronome.",
+          "Play along from the tab, two notes to a beat. All the notes sit inside four frets of the C major scale.",
+          "Once your fingers find the notes without the tab, listen for the first note of the second bar and of the third bar, where the line lands as the chord changes."
+        ]
       },
       {
         "type": "tool",

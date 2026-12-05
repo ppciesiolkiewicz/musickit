@@ -2,11 +2,11 @@
   "id": "guitar-new-rock-riff-on-the-a-string",
   "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 19,
-    "agents": 2,
-    "teaching": 11
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "A rock riff hung off guitar-melodies:1: the open A string against two fretted notes, in straight eighths. One string, with an open note between every fretted one.",
+  "note": "A rock riff hung off guitar-melodies:1: the open A string against two fretted notes, in straight eighths. One string, with an open note between every fretted one. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "genre": "rock",
   "amp": "Tim R JCM2000 Crunch",
   "exercise": {
@@ -27,7 +27,19 @@
     "cells": [
       {
         "type": "text",
-        "text": "Press Play below to hear the riff with the metronome, and follow the tab under it. The riff, a short phrase that repeats, is two bars on the A string alone, two notes to a beat. The open string comes back after almost every fretted note.\nPlay along from the tab with down strokes, and end on the long open A.\nIf a fretted note buzzes, press just behind the fret and not on top of it."
+        "text": "You play a riff on the {{string:A}} alone, with two notes to a beat. A riff is a short phrase that repeats, and this one is two bars long."
+      },
+      {
+        "type": "list",
+        "items": [
+          "Press the Play button below to hear the riff with the metronome.",
+          "Play along from the tab with down strokes, and press just behind each fret, not on top of it.",
+          "End on the long open {{string:A}}."
+        ]
+      },
+      {
+        "type": "text",
+        "text": "The open string comes back after almost every fretted note."
       },
       {
         "type": "tool",

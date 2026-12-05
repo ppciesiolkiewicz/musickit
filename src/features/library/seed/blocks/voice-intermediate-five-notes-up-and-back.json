@@ -1,12 +1,12 @@
 {
   "id": "voice-intermediate-five-notes-up-and-back",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "The Do to Sol run as one drill at three levels: the five notes one per beat on a staff with the metronome, then the run two and four notes per beat, each pass a semitone higher. The tempo is moves (40 for a first play, up to 110 for an advanced singer), so the faster stages of the old files are the tempo range, not a choice. Each run step states its range and the semitone climb, and the one care line sits where the passes climb. missing: a run-singer prop that caps the top note or the number of keys (its last pass always reaches the top of the voice's range, so the text says where to stop).",
+  "note": "The Do to Sol run as one drill at three levels: the five notes one per beat on a staff with the metronome, then the run two and four notes per beat, each pass a semitone higher. The tempo is moves (40 for a first play, up to 110 for an advanced singer), so the faster stages of the old files are the tempo range, not a choice. Each run step states its range and the semitone climb, and the one care line sits where the passes climb. missing: a run-singer prop that caps the top note or the number of keys (its last pass always reaches the top of the voice's range, so the text says where to stop). Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Five notes up and back, as a run",
     "area": "voice",
@@ -30,7 +30,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start exercise below: the metronome and the mic start together, and your pitch shows as a line on the staff. Sing from the low {{1}} up to {{5}} and back down, one note per beat. Sing it on the note names.\nPractice until each note lands on its click without a slide."
+            "text": "You sing five notes up and back down, one note per beat."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start exercise button below: the metronome and the mic start together, and your pitch shows as a line on the staff.",
+              "Sing from the low {{1}} up to {{5}} and back down. Sing it on the note names.",
+              "Land each note on its click without a slide."
+            ]
           },
           {
             "type": "tool",
@@ -60,7 +68,18 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to hear the run: two chords set the key, and the mic starts with them. The run goes from Do up to Sol and back, two notes per beat, and each pass starts a semitone higher. Sing along on \"ah\", and move to \"oo\" as the passes climb.\nIf the notes smear into each other, sing one pass on \"la\", then go back to \"ah\".\n_Don't reach for high notes: stop singing at the pass where the run stops feeling easy, and listen to the rest._"
+            "text": "Now you sing the five notes as a run, two notes per beat. The run goes from Do up to Sol and back, and each pass starts a semitone higher."
+          },
+          {
+            "type": "text",
+            "text": "_Don't reach for high notes: stop singing at the pass where the run stops feeling easy, and listen to the rest._"
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to hear the run: two chords set the key, and the mic starts with them.",
+              "Sing along on \"ah\", and move to \"oo\" as the passes climb."
+            ]
           },
           {
             "type": "tool",
@@ -83,7 +102,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to hear the run: two chords set the key, and the mic starts with them. Now the run goes from Do up to Sol and back twice in each pass, four notes per beat, and each pass starts a semitone higher. Sing along lightly on \"ah\", and move to \"oo\" as the passes climb.\nPractice until the last Do of each pass lands with the beat.\nIf the notes come out late, sing only the first note of each beat for one pass, then put the others back in."
+            "text": "Now the run goes from Do up to Sol and back twice in each pass, four notes per beat, and each pass starts a semitone higher."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to hear the run: two chords set the key, and the mic starts with them.",
+              "Sing along lightly on \"ah\", and move to \"oo\" as the passes climb.",
+              "Land the last Do of each pass with the beat."
+            ]
           },
           {
             "type": "tool",

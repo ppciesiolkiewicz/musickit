@@ -2,11 +2,11 @@
   "id": "guitar-beginner-g-em-c-d-strumming",
   "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 18,
-    "agents": 2,
-    "teaching": 10
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "Four open chords as a loop, in three sections: the shapes in the order of the loop, down strums on every beat, then the same strums with beat 1 a little harder. The why says what a loop does for the hand; each step names the beat to move on and what to do when a change is late.",
+  "note": "Four open chords as a loop, in three sections: the shapes in the order of the loop, down strums on every beat, then the same strums with beat 1 a little harder. The why says what a loop does for the hand; each step names the beat to move on and what to do when a change is late. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "G, Em, C and D as a loop",
     "area": "guitar",
@@ -31,7 +31,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press a chord box below to hear the chord. The boxes are in the order of the loop: G, Em, C, then D, and after D the loop starts again on G.\nFret each chord in turn and strum it once, slowly.\nGo round until the change from Em to C is as quick as the other three."
+            "text": "You fret {{chord:G}}, {{chord:Em}}, {{chord:C}} and {{chord:D}} in the order of the loop. After {{chord:D}} the loop starts again on {{chord:G}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press a chord box below to hear its chord. The boxes are in the order of the loop.",
+              "Fret each chord in turn and strum it once, slowly.",
+              "Go round the loop a few times, and make the change from {{chord:Em}} to {{chord:C}} as quick as the other three."
+            ]
           },
           {
             "type": "tool",
@@ -54,7 +62,16 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the metronome at {{=bpm}}. After a bar of count-in, the lit box shows the chord to play. Strum down on every beat, one bar for each chord, and start moving your fingers to the next chord on beat 4.\nIf a change comes late, keep your strumming hand going and catch the next beat 1."
+            "text": "Now you play the loop in time, with a down strum on every beat and one bar for each chord."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the metronome at {{=bpm}}.",
+              "After a bar of count-in, play the chord in the lit box.",
+              "Start moving your fingers to the next chord on beat 4.",
+              "Keep your strumming hand going through each change."
+            ]
           },
           {
             "type": "tool",
@@ -79,7 +96,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the metronome. Play the same loop with the same strums, and strum beat 1 of every bar a little harder than beats 2, 3 and 4.\nListen for the start of each bar standing out, so you can hear where each chord begins."
+            "text": "Now you play the same loop with the same strums, and make beat 1 stand out."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the metronome.",
+              "Strum beat 1 of every bar a little harder than beats 2, 3 and 4.",
+              "Listen for the start of each bar standing out, so you can hear where each chord begins."
+            ]
           },
           {
             "type": "tool",

@@ -10,6 +10,23 @@ Add an entry here in the same commit that raises a version, newest first: the ve
 
 ## Prompt
 
+### 38 (2026-12-05)
+
+- "How to word an exercise" follows teaching 30: steps are a numbered list cell under one opening line; no "Practice until" line; no line on what to do when it goes wrong; the tool's verdict is never quoted; the key is named before chords are counted from it; chords are named, never "the two chords"; the big chord diagram is introduced before its first step.
+
+### 37 (2026-12-05)
+
+- A shorter prompt with every rule said once; no rule about what is written changed except the three dropped below.
+- "Exercise format" is a list. What it said about tags and steps is beside the fields in the `Exercise` interface, and what it said about moves, choices and "pinned" is in "Moves and choices".
+- "Moves and choices" holds everything on moves and choices, which was spread over "Exercise format", "Which tool for what" and "Levels": first what to use for which change (key or tempo: moves; position, scale or level: a choice; a new task: a later section), then moves, then choices. The stage example carries `"label": "stage"`.
+- "Which tool for what" names the tool for each job and no longer repeats how to set it (song-chart's sections and form, the interval shape's props, interval-ears' levels, clap-along's and staff-reading's levels, vowel-guide's climb): each tool's own entry says that. "Levels" no longer lists the twelve tools that take a `level`.
+- "Rules for building an exercise": the rules on lit notes, the tools agreeing with the text, notes outside the scale and showing only what the exercise is about are one rule with its parts. Gone, because the tool's entry or the wording rules say the same: what a strum-along is, the breathwork counts by level and what each drill is for, string-singer's drills, melody-singer's tempo for a beginner, the tool of a make-it-your-own block.
+- Dropped: a title ending in hashtags that stand for the area and tags (the fields are the one way); "leave interval-singer's `picker` out" (it is off unless set); the common mistake about stating the minutes per block in the text (the timer shows them, and the wording rules ask for a feel, not a count).
+- The line that a game's answers are named as its buttons show them is in the wording rules only; the copy under "Which tool for what" said "the 4 chord", which those rules forbid.
+- Headings no longer carry rules in brackets ("Cells", "Tools", "Links", "Which tool for what"): the rule is the line under the heading.
+- "How to plan": the progress summary rule is a list.
+- Teaching-voice text (no rule changed, so no new teaching version): what to sing on getting its own clause is said with the singing rule; the buttons for when it goes wrong are named in the one rule about them; the theory calculator is no longer named in the prompt.
+
 ### 36 (2026-12-05)
 
 - The prompt is two prompts joined. Plan-writing: the student, how to plan, the library, the answer format. Block-writing: how one exercise is built (format, fields, cells, tools, levels, links, rules, moves and choices, mistakes), then how it is worded. The browser's authoring guide is the block-writing prompt.
@@ -217,6 +234,18 @@ Add an entry here in the same commit that raises a version, newest first: the ve
 Everything before the prompt had a version.
 
 ## Teaching
+
+### 30 (2026-12-05)
+
+- **Steps are a numbered list.** A section opens with one line on what you play ("You play …", never "In this exercise you play …"). Two or more things to do are a list cell, one step to an item, the control first. At most one text line follows: what to notice, or the `{{?key}}` / `{{?bpm}}` line. A section with one thing to do stays a plain line.
+- **No line that says when the drill is got.** "Practice until …" and "The goal of this practice is …" are gone (they were the rule since teaching 12). A goal that is something to do is the last step; a goal that is only a feel goes.
+- **No line on what to do when it goes wrong**, button or not. Replaces "What to do when it goes wrong is a button". A fix that is the technique itself is a plain step. Sentences opening with "If" are avoided.
+- **The text never quotes the tool's verdict** ("until you see Yes").
+- **Name the key before counting from it**, and **name the chords**, never "the two chords".
+- **The big chord diagram is introduced before its first step**: what the middle circle, the dots, the brown circles and the outer circles are.
+- The third question of the last read asks for the shape of a section, not for one "Practice until".
+- `exercise-example` and `review-teaching-text` follow: their steps and their lists of what to look for.
+- All 366 seed blocks were rewritten to these rules.
 
 ### 29 (2026-12-05)
 

@@ -2,11 +2,11 @@
   "id": "voice-warm-up-the-scale-up-and-back",
   "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 19,
-    "agents": 2,
-    "teaching": 10
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "A warm-up (DayShape2): part 3 of the voice warm-up run, picked by its kind and never for a path step. The whole scale from the low Do, one note at a time, with the line that says what stays the same in another key.",
+  "note": "A warm-up (DayShape2): part 3 of the voice warm-up run, picked by its kind and never for a path step. The whole scale from the low Do, one note at a time, with the line that says what stays the same in another key. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "The {{=key}} major scale, up and back down",
     "kind": "warm-up",
@@ -26,7 +26,19 @@
     "cells": [
       {
         "type": "text",
-        "text": "Press Start exercise below: the drone and the mic start together, and your pitch shows as a line on the staff. Start on the low {{1}} and sing one note at a time up to the next {{1}}, then come back down the same way. Sing along on the note names.\nPractice until each note starts in tune, with no slide up to it.\n{{?key}}In another key every note sits higher or lower, and the scale is still eight notes from {{1}} to {{1}}.\n_Don't reach for high notes: turn back at the first {{1}} above the one you started on._"
+        "text": "You sing the {{=key}} major scale up and back down, over the drone.\n_Don't reach for high notes: turn back at the first {{1}} above the one you started on._"
+      },
+      {
+        "type": "list",
+        "items": [
+          "Press the Start exercise button below: the drone and the mic start together, and your pitch shows as a line on the staff.",
+          "Start on the low {{1}} and sing one note at a time up to the next {{1}}, then come back down the same way. Sing them on the note names.",
+          "Start each note in tune, with no slide up to it."
+        ]
+      },
+      {
+        "type": "text",
+        "text": "{{?key}}In another key every note sits higher or lower, and the scale is still eight notes from {{1}} to {{1}}."
       },
       {
         "type": "tool",

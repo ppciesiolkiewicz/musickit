@@ -1,12 +1,12 @@
 {
   "id": "theory-advanced-thirteenth-chords",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Track sevenths-up, step 9: 13th chords, the 13 stacked on a 7th chord, tapped on the staff, the 7 and 9 pressed on the chord circle and all three named in the ear game (\"qualities\": 7, 9 and 13, its answers named as the buttons show them), then heard on the 5th chord over a backing track. The key is moves (any key): the old Key selector is gone, the chord is named as {{=key}}, and a {{?key}} line says what stays the same. Missing: chord-circle has no 13th chord around its middle chord, so the 13 is only heard in the game and the backing track.",
+  "note": "Track sevenths-up, step 9: 13th chords, the 13 stacked on a 7th chord, tapped on the staff, the 7 and 9 pressed on the chord circle and all three named in the ear game (\"qualities\": 7, 9 and 13, its answers named as the buttons show them), then heard on the 5th chord over a backing track. The key is moves (any key): the old Key selector is gone, the chord is named as {{=key}}, and a {{?key}} line says what stays the same. Missing: chord-circle has no 13th chord around its middle chord, so the 13 is only heard in the game and the backing track. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "13th chords: a 7th chord with the 13",
     "area": "theory",
@@ -30,7 +30,16 @@
         "cells": [
           {
             "type": "text",
-            "text": "{{=key}}13 is {{=key}}7 with one more note stacked on top. Tap {{1}}, {{3}}, {{5}} and {{b7}} from the lowest {{1}} on the staff below, then the ringed {{6}} that comes after the next {{1}}: that note is the 13th.\nThen tap the first {{b7}} and that upper {{6}}, one after the other: those two notes are the sound of a 13th chord.\nPractice until you can hum the 13th before you tap it."
+            "text": "You tap the notes of {{=key}}13, which is {{=key}}7 with one more note stacked on top."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Tap {{1}}, {{3}}, {{5}} and {{b7}} on the staff below, starting from the lowest {{1}}.",
+              "Tap the ringed {{6}} that comes after the next {{1}}. That note is the 13th.",
+              "Tap the first {{b7}} and that upper {{6}}, one after the other. Those two notes are the sound of a 13th chord.",
+              "Hum the 13th before you tap it."
+            ]
           },
           {
             "type": "tool",
@@ -61,7 +70,17 @@
         "cells": [
           {
             "type": "text",
-            "text": "The circle below has the chord on {{=key}} in the middle, the 5th chord of a major key. Press {{=key}}7 on the circle, then {{=key}}9.\nThen press Start in the game under it: it plays a 7th, a 9th or a 13th chord from any root, and you pick Dominant 7, Dominant 9 or Dominant 13.\nPractice until you can tell which high note each chord adds."
+            "text": "Now you hear {{=key}}7 and {{=key}}9 on a diagram, then name 7th, 9th and 13th chords by ear.\nThe diagram below is built round one chord, {{=key}}, the 5th chord of a major key. The big circle in the middle is the chord, and the four coloured dots above it are its notes. Each brown circle around it is another note of the key, named by its distance from the chord's root (M2 is a major 2nd, P4 a perfect 4th, M6 a major 6th, m7 a minor 7th) and its letter. The outer circles are the chords that note makes: in place of the 3rd it makes a sus chord, and on top it makes a 9th, 11th, 13th, 6th or 7th chord. A dashed outline marks a chord that clashes, so use it with care."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the {{=key}}7 circle on the left of the diagram to hear the chord with its 7th.",
+              "Press the {{=key}}9 circle at the top, and listen for the one note it adds on top.",
+              "Press the Start button in the game below. The game plays a 7th, a 9th or a 13th chord from any root.",
+              "Pick Dominant 7, Dominant 9 or Dominant 13.",
+              "Listen for the high note each chord adds."
+            ]
           },
           {
             "type": "tool",
@@ -93,7 +112,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track: three chords, played twice. The second time, the 5th chord in the middle is a 13th chord and the other two stay as they were.\nLook away from the chord boxes and call out \"13\" when the 13th chord comes.\nPractice until you hear the high note the moment that chord starts.\n{{?key}}In another key the chords have other names, and the 13th is still the 6th of the 5th chord, an octave up."
+            "text": "Now the backing track plays three chords twice, in the key where {{=key}}7 is the 5th chord. The second time, {{=key}}7 in the middle becomes {{=key}}13 and the other two chords stay as they were."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track.",
+              "Call out \"13\" when {{=key}}13 comes, before you look at the chord boxes.",
+              "Listen for the high note the moment that chord starts."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key the chords have other names, and the 13th is still the 6th of the 5th chord, an octave up."
           },
           {
             "type": "tool",

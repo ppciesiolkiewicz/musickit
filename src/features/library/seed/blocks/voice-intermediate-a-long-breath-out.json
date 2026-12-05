@@ -1,12 +1,12 @@
 {
   "id": "voice-intermediate-a-long-breath-out",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 15
+    "teaching": 30
   },
-  "note": "Track breath, steps 6 and 8 (a long breath out): one breathwork circle with the \"long-exhale\" drill, at its own lengths (in for 4, out for 8) for intermediate and set to its longest breath out (\"seconds\": 16, six rounds) for advanced; the title's length param says which. The text follows the circle and names the control that runs it again, and the feel to reach is an even flow to the end of the breath. Folds in voice-advanced-a-long-breath-out as the advanced choice.",
+  "note": "Track breath, steps 6 and 8 (a long breath out): one breathwork circle with the \"long-exhale\" drill, at its own lengths (in for 4, out for 8) for intermediate and set to its longest breath out (\"seconds\": 16, six rounds) for advanced; the title's length param says which. The text follows the circle and names the control that runs it again, and the feel to reach is an even flow to the end of the breath. Folds in voice-advanced-a-long-breath-out as the advanced choice. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "A long breath out, {{=length}}",
     "area": "voice",
@@ -24,7 +24,16 @@
     "cells": [
       {
         "type": "text",
-        "text": "Press Start in the circle below. Breathe in while the circle grows, then let the air out slowly until it is small again.\nWhen the rounds are done, press Again in the circle to run them once more.\nSpend the air slowly from the very start of the breath out, so some is left for the end.\nPractice until the air flows as evenly at the end of the breath out as at the start."
+        "text": "You breathe in, then let the air out slowly in one long breath."
+      },
+      {
+        "type": "list",
+        "items": [
+          "Press the Start button in the circle below.",
+          "Breathe in while the circle grows, then let the air out slowly until it is small again.",
+          "Spend the air slowly from the very start of the breath out, so it flows as evenly at the end as at the start.",
+          "When the rounds are done, press the Again button in the circle to run them once more."
+        ]
       },
       {
         "type": "tool",

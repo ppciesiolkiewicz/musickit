@@ -1,12 +1,12 @@
 {
   "id": "guitar-beginner-mix-thirds-and-sixths",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "3rds on the G and B strings and 6ths on the G and high e strings, mixed: a 3rd then a 6th from the same G-string note, 3rds up and 6ths down, then both over the 1st, 4th and 5th chords. The key and tempo move (any key, 60 to 80 bpm): the chords are chord tokens counted the long way once, the title and headings use {{=key}} and tokens, and a {{?key}} line says what stays the same.",
+  "note": "3rds on the G and B strings and 6ths on the G and high e strings, mixed: a 3rd then a 6th from the same G-string note, 3rds up and 6ths down, then both over the 1st, 4th and 5th chords. The key and tempo move (any key, 60 to 80 bpm): the chords are chord tokens counted the long way once, the title and headings use {{=key}} and tokens, and a {{?key}} line says what stays the same. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "3rds and 6ths in {{=key}}, side by side",
     "area": "guitar",
@@ -29,7 +29,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track, and follow the tab. On each note of the G string you play a 3rd, then a 6th: the low note stays, and the upper note moves from the B string to the high e string.\nFor the 6th, play the G string with the pick and the high e string with your middle finger, so the B string stays silent."
+            "text": "This exercise is in the key of {{=key}} major. You play a 3rd and then a 6th on each note of the {{string:G}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track at {{=bpm}}.",
+              "Follow the tab. From the 3rd to the 6th the low note stays, and the upper note moves from the {{string:B}} to the {{string:e}}.",
+              "For the 6th, play the {{string:G}} with the pick and the {{string:e}} with your middle finger, so the {{string:B}} stays silent."
+            ]
           },
           {
             "type": "tool",
@@ -125,7 +133,14 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track. Climb the key in 3rds, then come back down in 6ths, one pair per beat.\nPractice until your picking hand moves from two neighbouring strings to a skipped string without a gap."
+            "text": "Now you climb the key in 3rds, then come back down in 6ths, with one pair per beat."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track.",
+              "Move your picking hand from two neighbouring strings to a skipped string without a gap."
+            ]
           },
           {
             "type": "tool",
@@ -221,7 +236,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "The backing track now plays three chords of {{=key}}, a bar each. {{chord:I}} is the 1st chord of the key, built on {{1}}. {{chord:IV}} is the 4th chord, built on {{4}}, and {{chord:V}} is the 5th chord, built on {{5}}.\nPress Play below to start the backing track. On each chord, play a 3rd on beats 1 and 2 and a 6th on beats 3 and 4, both made of the chord's own notes.\nWhen the 3rd changes to a 6th, the chord under it stays: listen for the moment the pair gets wider.\n{{?key}}In another key the pairs sit on other frets, and each 3rd and 6th still shares its lower note on the G string."
+            "text": "Now the backing track plays three chords of {{=key}} major, a bar each.\n{{chord:I}} is the 1st chord of the key, built on {{1}}. {{chord:IV}} is the 4th chord, built on {{4}}, and {{chord:V}} is the 5th chord, built on {{5}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track.",
+              "On each chord, play a 3rd on beats 1 and 2 and a 6th on beats 3 and 4. Both are made of the chord's own notes.",
+              "Listen for the moment the pair gets wider. The 3rd changes to a 6th there, and the chord under it stays."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key the pairs sit on other frets, and each 3rd and 6th still shares its lower note on the {{string:G}}."
           },
           {
             "type": "tool",

@@ -1,12 +1,12 @@
 {
   "id": "voice-guitar-advanced-first-week-am-d-and-g-triads-on-two-string-sets",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "The 2nd, 5th and 1st chords of a key as small triads, one per beat on the top three strings and then one string set lower, in a play-along with the tab. The chords are tokens (in the title too), counted the long way the first time, the shapes carry their key, so the old Am, D and G copy is now moves (any key, 66 to 90 bpm); each block has its feel to reach, the first named as muscle memory.",
+  "note": "The 2nd, 5th and 1st chords of a key as small triads, one per beat on the top three strings and then one string set lower, in a play-along with the tab. The chords are tokens (in the title too), counted the long way the first time, the shapes carry their key, so the old Am, D and G copy is now moves (any key, 66 to 90 bpm); each block has its feel to reach, the first named as muscle memory. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "{{chord:ii}}, {{chord:V}} and {{chord:I}} triads on two string sets",
     "area": "guitar",
@@ -32,7 +32,14 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track at {{=bpm}} and follow the tab: each triad on the G, B and high e strings, struck once per beat for a bar. The chords go {{chord:ii}}, {{chord:V}}, then two bars of {{chord:I}}.\n{{chord:ii}} is the 2nd chord of the key, {{chord:V}} the 5th chord and {{chord:I}} the 1st chord, the one the key is named after.\nPractice until the changes are in your muscle memory: your hand moves to the next triad without you reading the tab."
+            "text": "You play small triads of three chords on the {{strings:G,B,e}}, striking each one once per beat for a bar. This exercise is in the key of {{=key}} major.\n{{chord:ii}} is the 2nd chord of the key, {{chord:V}} is the 5th chord and {{chord:I}} is the 1st chord, which the key is named after."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track at {{=bpm}}.",
+              "Follow the tab: the chords go {{chord:ii}}, {{chord:V}}, then two bars of {{chord:I}}."
+            ]
           },
           {
             "type": "tool",
@@ -205,7 +212,20 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track: the same chords on the D, G and B strings. The shapes are new, so let the tab lead for the first few rounds, then say each chord's name as you strike it.\nThen stop the backing track and play each chord on both string sets, one after the other.\n{{?key}}In another key the triads sit on other frets, and each keeps its shape on its three strings."
+            "text": "Now you play {{chord:ii}}, {{chord:V}} and {{chord:I}} one string set lower, on the {{strings:D,G,B}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track.",
+              "The shapes are new, so let the tab lead for the first few rounds.",
+              "Say each chord's name as you strike it.",
+              "Stop the backing track and play each chord on both string sets, one after the other."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key the triads sit on other frets, and each keeps its shape on its three strings."
           },
           {
             "type": "tool",

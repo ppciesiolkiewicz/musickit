@@ -1,12 +1,12 @@
 {
   "id": "voice-beginner-skips-falling",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Falling skips by ear: the game plays a note and then one a 3rd or a 5th below, the singer hums the lower note back and picks its name. The answers are named as the game's buttons show them (m3, M3, P5) with the plain word beside each, and the block has its feel to reach. The game asks in keys of its own, so no moves.",
+  "note": "Falling skips by ear: the game plays a note and then one a 3rd or a 5th below, the singer hums the lower note back and picks its name. The answers are named as the game's buttons show them (m3, M3, P5) with the plain word beside each, and the block has its feel to reach. The game asks in keys of its own, so no moves. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Skips, falling",
     "area": "voice",
@@ -24,7 +24,16 @@
     "cells": [
       {
         "type": "text",
-        "text": "Press Start in the game below: it plays a note, then a lower one, a 3rd or a 5th below. Hum the lower note back. Then pick its name: m3 for a minor 3rd, M3 for a major 3rd, P5 for a 5th.\nPractice until you can hum the lower note before you pick."
+        "text": "The game plays a note and then a lower one, a 3rd or a 5th below. You hum the lower note back and name the skip."
+      },
+      {
+        "type": "list",
+        "items": [
+          "Press the Start button in the game below to hear the two notes.",
+          "Hum the lower note back before you pick.",
+          "Pick its name: m3 for a minor 3rd, M3 for a major 3rd or P5 for a 5th.",
+          "Press the Next button in the game for another skip."
+        ]
       },
       {
         "type": "tool",

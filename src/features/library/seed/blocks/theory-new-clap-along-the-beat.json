@@ -2,11 +2,11 @@
   "id": "theory-new-clap-along-the-beat",
   "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 10,
-    "agents": 2,
-    "teaching": 8
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "Track beat (theory-basics), step 1, on the clap-along tool at level new (quarters): taps marked against the click, a longer round with the early or late line read after it, then claps into the mic with the click only counting in. It states its moves (tempo 70 to 110), names the tempo once as a param and mentions no selector.",
+  "note": "Track beat (theory-basics), step 1, on the clap-along tool at level new (quarters): taps marked against the click, a longer round with the early or late line read after it, then claps into the mic with the click only counting in. It states its moves (tempo 70 to 110), names the tempo once as a param and mentions no selector. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Tap the beat, then clap it",
     "area": "theory",
@@ -29,7 +29,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start below to begin a round at {{=bpm}}: the metronome counts one bar in, then a note comes on every beat. Press Space, or tap the lane, as each note reaches the line.\nA note turns green when your tap lands on the beat. When the round ends, press Play again below for another, and practice until most notes turn green without you having to try hard."
+            "text": "You tap along with the metronome, once on every beat."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start button below to begin a round at {{=bpm}}. The metronome counts one bar in, and then a note comes on every beat.",
+              "Press Space, or tap the lane, as each note reaches the line. A note turns green when your tap lands on the beat.",
+              "When the round ends, press the Play again button below for another round."
+            ]
           },
           {
             "type": "tool",
@@ -48,7 +56,18 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start below to begin a longer round, and keep your taps even all the way to the end.\nWhen the round ends, read the line under the numbers: it says whether your taps came early or late on average. Early means you are rushing, so wait for the click."
+            "text": "Now you tap through a longer round."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start button below to begin the round, and keep your taps even all the way to the end.",
+              "When the round ends, read the line under the numbers, which says whether your taps came early or late on average."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "Early means you are rushing, so wait for the click."
           },
           {
             "type": "tool",
@@ -68,7 +87,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now clap. Press Start below to open the mic: the metronome counts one bar in and then stops, so the mic hears only your claps. Clap as each note reaches the line, and keep the beat going yourself.\nIf a clap leaves no mark under its note, clap closer to the mic."
+            "text": "Now you clap into the mic, and the metronome only counts you in."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start button below to open the mic. The metronome counts one bar in and then stops, so the mic hears only your claps.",
+              "Clap as each note reaches the line, and keep the beat going yourself.",
+              "Clap close to the mic, so that every clap leaves a mark under its note."
+            ]
           },
           {
             "type": "tool",

@@ -1,12 +1,12 @@
 {
   "id": "guitar-intermediate-thirds-and-sixths-to-fret-12",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Track double-stops (guitar-caged), step 5: 3rds on the G and B strings and 6ths on the G and high e strings on a double-stops-neck at level intermediate (frets 0 to 12, slid from pair to pair), then a 3rd and a 6th on each chord of a G, C, D backing track in a tab play-along (folded in from guitar-intermediate-thirds-sixths-up-the-neck; it takes the place of the old run past fret 12, which the why still explains). The text carries no frets; the key moves, so the play-along's shape names its key and its grips move with it.",
+  "note": "Track double-stops (guitar-caged), step 5: 3rds on the G and B strings and 6ths on the G and high e strings on a double-stops-neck at level intermediate (frets 0 to 12, slid from pair to pair), then a 3rd and a 6th on each chord of a G, C, D backing track in a tab play-along (folded in from guitar-intermediate-thirds-sixths-up-the-neck; it takes the place of the old run past fret 12, which the why still explains). The text carries no frets; the key moves, so the play-along's shape names its key and its grips move with it. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "{{=key}} major in 3rds and 6ths, up the neck",
     "area": "guitar",
@@ -29,7 +29,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to hear the 3rds on the G and B strings up to fret 12 and back. Then play them yourself, one double stop per slow beat, and slide your fingers along the strings from each one to the next.\nPractice until each slide stops on the right frets without a second try."
+            "text": "You play the {{=key}} major scale in 3rds on the {{strings:G,B}}, two notes at a time, up to fret 12 and back."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to hear the 3rds on the {{strings:G,B}} up to fret 12 and back.",
+              "Play them yourself, one double stop per slow beat.",
+              "Slide your fingers along the strings from each double stop to the next, and stop each slide on the right frets."
+            ]
           },
           {
             "type": "tool",
@@ -49,7 +57,18 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to hear the 6ths on the G and high e strings up to fret 12 and back. Then play them up and back with the same slides, and keep the B string silent.\nWhere the shape stays the same, the whole hand slides; where it changes, one finger slides a fret further than the other."
+            "text": "Now you play the same scale in 6ths on the {{strings:G,e}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to hear the 6ths on the {{strings:G,e}} up to fret 12 and back.",
+              "Play them up and back with the same slides, and keep the {{string:B}} silent."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "Where the shape stays the same, the whole hand slides. Where it changes, one finger slides a fret further than the other."
           },
           {
             "type": "tool",
@@ -69,7 +88,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track: three chords, a bar each. On each chord, play a 3rd on two beats, then a 6th on two beats, as the tab shows.\nFrom the 3rd to the 6th, the note on the G string stays and the other note moves to the high e string.\n{{?key}}In another key the frets are new, and the note on the G string still stays put."
+            "text": "Now you play a 3rd and a 6th on each chord of a backing track, which plays {{chord:I}}, {{chord:IV}} and {{chord:V}} for a bar each."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track.",
+              "On each chord, play a 3rd on two beats and then a 6th on two beats, as the tab shows.",
+              "From the 3rd to the 6th, keep the note on the {{string:G}} and move the other note to the {{string:e}}."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key the frets are new, and the note on the {{string:G}} still stays put."
           },
           {
             "type": "tool",

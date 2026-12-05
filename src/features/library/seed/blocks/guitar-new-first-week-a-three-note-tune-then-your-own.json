@@ -1,12 +1,12 @@
 {
   "id": "guitar-new-first-week-a-three-note-tune-then-your-own",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "A three-note tune from the tab, then tunes of your own from its notes over a drone on the home note. Moves holds any key, so the text names the home note as a degree and the drone's key as a param, and the last block makes the drill the player's own.",
+  "note": "A three-note tune from the tab, then tunes of your own from its notes over a drone on the home note. Moves holds any key, so the text names the home note as a degree and the drone's key as a param, and the last block makes the drill the player's own. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "A three-note tune, then your own",
     "area": "guitar",
@@ -31,7 +31,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to hear the tune, then play along from the tab.\nPractice until your fingers find its three notes without the tab."
+            "text": "You play a short tune made of three notes."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to hear the tune.",
+              "Play along from the tab.",
+              "Now play the tune without the tab, and let your fingers find its three notes."
+            ]
           },
           {
             "type": "tool",
@@ -55,7 +63,20 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the drone on {{=key}}. Make up short tunes from the three notes of the tune above, in any order and any rhythm, and end each one on the tune's last note, {{1}}, the drone's own note.\nThen end one on another note, and listen for the difference: one ending sounds finished, the other sounds on its way somewhere.\n{{?key}}In another key the three notes sit on other frets, and the home note is still the tune's last note."
+            "text": "Now you make up short tunes of your own from the same three notes."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the drone on {{=key}}.",
+              "Make up short tunes from the three notes, in any order and any rhythm.",
+              "End each one on {{1}}, which is the tune's last note and the drone's own note.",
+              "Now end one on another note, and listen for the difference: one ending sounds finished, the other sounds on its way somewhere."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key the three notes sit on other frets, and the home note is still the tune's last note."
           },
           {
             "type": "tool",

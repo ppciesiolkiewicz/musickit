@@ -1,12 +1,12 @@
 {
   "id": "guitar-intermediate-join-positions-1-and-2",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Joining two positions with one word for the way across, \"the crossing\": position 2 alone, then the crossing on a position-neck with cross, then phrases that use it over drums and bass. Two positions are on the screen, so each is numbered with its scale the first time. Key and tempo are moves (any key, 70 to 90 bpm), which carry what guitar-intermediate-joining-boxes did with a second key in C; its crossing on a string the learner picks is now the last line of the crossing section, named by the \"Cross on\" buttons under the neck.",
+  "note": "Joining two positions with one word for the way across, \"the crossing\": position 2 alone, then the crossing on a position-neck with cross, then phrases that use it over drums and bass. Two positions are on the screen, so each is numbered with its scale the first time. Key and tempo are moves (any key, 70 to 90 bpm), which carry what guitar-intermediate-joining-boxes did with a second key in C; its crossing on a string the learner picks is now the last line of the crossing section, named by the \"Cross on\" buttons under the neck. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "{{=key}} minor pentatonic: join positions 1 and 2",
     "area": "guitar",
@@ -30,7 +30,16 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press the first Play below to start the metronome at {{=bpm}}. The neck diagram below shows position 2 of the {{=key}} minor pentatonic scale: each dot is a note to play, and the ringed dots are the {{1}} notes.\nStart on the lowest dot on the low E string and play both dots on each string up to the high e string, then come back down the same way, one note per beat.\nThe goal of this practice is to find the ringed {{1}} notes without looking at the neck."
+            "text": "You play position 2 of the {{=key}} minor pentatonic scale on its own, one note per beat."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the first Play button below to start the metronome at {{=bpm}}.",
+              "On the neck diagram below, start on the lowest dot on the {{string:E}}, and play both dots on each string up to the {{string:e}}.",
+              "Come back down the same way.",
+              "Now find the ringed {{1}} notes without looking at the neck."
+            ]
           },
           {
             "type": "tool",
@@ -66,7 +75,17 @@
         "cells": [
           {
             "type": "text",
-            "text": "The neck diagram below shows only the crossing: position 1 of the {{=key}} minor pentatonic scale on the low strings, position 2 on the high strings. Start on {{1}} note on the low E string and climb position 1. On the G string, slide from the ringed {{4}} up to the ringed {{5}} and finish the climb in position 2.\nCome back down the same way, sliding from {{5}} down to {{4}}.\nOnce the slide lands without looking, press another string beside Cross on under the neck and make the crossing there: same move, new drill."
+            "text": "Now you cross from position 1 to position 2 of the {{=key}} minor pentatonic scale with a slide on the {{string:G}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "On the neck diagram below, find position 1 on the low strings and position 2 on the high strings.",
+              "Start on the {{1}} note on the {{string:E}} and climb position 1.",
+              "On the {{string:G}}, slide from the ringed {{4}} up to the ringed {{5}}, and finish the climb in position 2.",
+              "Come back down the same way, sliding from {{5}} down to {{4}}.",
+              "Once the slide lands without looking, press another string beside Cross on under the neck diagram, and make the crossing there."
+            ]
           },
           {
             "type": "tool",
@@ -93,7 +112,20 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press the first Play below to start the backing track: drums and bass in {{=key}}. Make up short phrases that start in position 1 and use the crossing to end in position 2, then phrases that go back the other way. End each phrase on one of the ringed {{1}} notes.\n{{?key}}In another key both positions sit on other frets, and the crossing is still the slide from {{4}} to {{5}} note on the G string."
+            "text": "Now the backing track plays drums and bass in {{=key}}, and you make up phrases that cross between the two positions."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the first Play button below to start the backing track.",
+              "Make up short phrases that start in position 1 and use the crossing to end in position 2.",
+              "Make up phrases that go back the other way, from position 2 to position 1.",
+              "End each phrase on one of the ringed {{1}} notes."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key both positions sit on other frets, and the crossing is still the slide from the {{4}} note to the {{5}} note on the {{string:G}}."
           },
           {
             "type": "tool",

@@ -1,12 +1,12 @@
 {
   "id": "guitar-beginner-double-stops-in-position-1",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "The two double stops that sit inside one minor pentatonic position on the B and high e strings: played in time from the tab, then found on the neck with only their four notes in play, then used to end the learner's own lines. One position on the screen, so no number; the key and tempo move (any key, 60 to 80 bpm), named only as {{=key}}.",
+  "note": "The two double stops that sit inside one minor pentatonic position on the B and high e strings: played in time from the tab, then found on the neck with only their four notes in play, then used to end the learner's own lines. One position on the screen, so no number; the key and tempo move (any key, 60 to 80 bpm), named only as {{=key}}. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Double stops in the {{=key}} minor pentatonic scale",
     "area": "guitar",
@@ -25,7 +25,15 @@
     "cells": [
       {
         "type": "text",
-        "text": "Press Play below to start the backing track, and follow the tab. Each bar goes from one double stop to the other: both notes together, two single notes, then the next double stop.\nPractice until the jump from one double stop to the other lands on the beat."
+        "text": "You play two double stops from the {{=key}} minor pentatonic scale, both on the {{strings:B,e}}."
+      },
+      {
+        "type": "list",
+        "items": [
+          "Press the Play button below to start the backing track at {{=bpm}}.",
+          "Follow the tab. In each bar you play one double stop, then two single notes, then the other double stop.",
+          "Land the jump from one double stop to the other on the beat."
+        ]
       },
       {
         "type": "tool",
@@ -89,7 +97,7 @@
       },
       {
         "type": "text",
-        "text": "Under this text is the neck with the notes of the {{=key}} minor pentatonic scale, with only the notes of the two double stops in play. Find them on the B and high e strings: {{5}} with {{1}}, and {{b7}} with {{b3}}."
+        "text": "Now you find the two double stops on the neck diagram below. It shows the notes of the {{=key}} minor pentatonic scale, with only the notes of the two double stops in play.\nFind them on the {{strings:B,e}}: {{5}} with {{1}}, and {{b7}} with {{b3}}."
       },
       {
         "type": "tool",
@@ -113,7 +121,11 @@
       },
       {
         "type": "text",
-        "text": "Now every note of the position is in play. Make up short lines from it that end on one of the two double stops.\n{{?key}}In another key the position sits on other frets, and the two double stops are still on the B and high e strings, each at one fret."
+        "text": "Now every note of the position is in play on the neck diagram below.\nMake up short lines from it that end on one of the two double stops."
+      },
+      {
+        "type": "text",
+        "text": "{{?key}}In another key the position sits on other frets, and the two double stops are still on the {{strings:B,e}}, each at one fret."
       },
       {
         "type": "tool",

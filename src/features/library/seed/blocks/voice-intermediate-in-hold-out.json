@@ -1,12 +1,12 @@
 {
   "id": "voice-intermediate-in-hold-out",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 15
+    "teaching": 30
   },
-  "note": "Track breath, steps 4 and 7 (farinelli): one breathwork circle, the count growing by one each round; the advanced choice sets the circle past the easy rounds (\"from\" 7, \"to\" 12) so its minutes go to the long counts. The text says how full to breathe and the feel to reach is a long round as easy as a short one. Folds in voice-advanced-in-hold-out-to-11 as the advanced choice.",
+  "note": "Track breath, steps 4 and 7 (farinelli): one breathwork circle, the count growing by one each round; the advanced choice sets the circle past the easy rounds (\"from\" 7, \"to\" 12) so its minutes go to the long counts. The text says how full to breathe and the feel to reach is a long round as easy as a short one. Folds in voice-advanced-in-hold-out-to-11 as the advanced choice. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "In, hold, out",
     "area": "voice",
@@ -24,7 +24,15 @@
     "cells": [
       {
         "type": "text",
-        "text": "Press Start in the circle below. Breathe in as it grows, hold while it stays and breathe out as it shrinks, each for the count shown in the middle.\nFill to about 80%, not to the top, and keep your shoulders still, so the hold stays easy in the {{=rounds}} rounds.\nPractice until the last round feels as easy as the first."
+        "text": "You breathe in, hold the air and breathe out, each for the same count."
+      },
+      {
+        "type": "list",
+        "items": [
+          "Press the Start button in the circle below.",
+          "Breathe in as the circle grows, hold while it stays and breathe out as it shrinks, each for the count shown in the middle.",
+          "Fill to about 80%, not to the top, and keep your shoulders still, so the hold stays easy in the {{=rounds}} rounds."
+        ]
       },
       {
         "type": "tool",

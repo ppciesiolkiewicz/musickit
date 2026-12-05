@@ -2,11 +2,11 @@
   "id": "guitar-beginner-rock-riff-in-power-chords",
   "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 19,
-    "agents": 2,
-    "teaching": 11
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "A rock riff hung off power-chords:1: one power chord shape moved along the low E string, with a written rest. Shows a rest inside a chord riff.",
+  "note": "A rock riff hung off power-chords:1: one power chord shape moved along the low E string, with a written rest. Shows a rest inside a chord riff. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "genre": "rock",
   "amp": "Tim R JCM2000 Crunch",
   "exercise": {
@@ -27,7 +27,16 @@
     "cells": [
       {
         "type": "text",
-        "text": "Press Play below to hear the riff with the metronome, and follow the tab under it. The riff, a short phrase that repeats, is two bars of one power chord shape with its root on the low E string. The shape is struck twice, then moves up the neck in the first bar and down in the second.\nPlay along from the tab with down strums on the two strings of the shape, and keep the gap after the second strum silent.\nIf the shape lands late, keep both fingers on the strings as you move and only loosen the pressure."
+        "text": "You play a riff, which is a short phrase that repeats, with one power chord shape that has its root on the {{string:E}}.\nThe riff is two bars long. The shape is struck twice, then moves up the neck in the first bar and down in the second."
+      },
+      {
+        "type": "list",
+        "items": [
+          "Press the Play button below to hear the riff with the metronome, and follow the tab.",
+          "Play along from the tab, with down strums on the two strings of the shape.",
+          "Keep the gap after the second strum silent.",
+          "When the shape moves, keep both fingers on the strings and only loosen the pressure."
+        ]
       },
       {
         "type": "tool",

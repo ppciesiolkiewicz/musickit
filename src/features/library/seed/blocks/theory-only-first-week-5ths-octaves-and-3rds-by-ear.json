@@ -1,12 +1,12 @@
 {
   "id": "theory-only-first-week-5ths-octaves-and-3rds-by-ear",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Track intervals, step 2 (interval-ears:2): one ear game at \"level\": \"beginner\" (the 5th, the octave and both 3rds), each answer named as the game's button shows it with its meaning beside it, and a way in that hears each 3rd as the start of a major or a minor chord. Folds in the major-or-minor-3rd drill it was a copy of.",
+  "note": "Track intervals, step 2 (interval-ears:2): one ear game at \"level\": \"beginner\" (the 5th, the octave and both 3rds), each answer named as the game's button shows it with its meaning beside it, and a way in that hears each 3rd as the start of a major or a minor chord. Folds in the major-or-minor-3rd drill it was a copy of. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "5ths, octaves and 3rds, by ear",
     "area": "theory",
@@ -28,7 +28,18 @@
     "cells": [
       {
         "type": "text",
-        "text": "Press Start in the game below to hear two notes, one after the other. Pick P5 for a 5th, P8 for an octave, M3 for a major 3rd or m3 for a minor 3rd.\nSort wide from narrow first: the two 3rds are the narrow ones. For a 3rd, hear the two notes as the start of a chord, and pick M3 if that chord sounds major and m3 if it sounds minor.\nIf two answers sound alike, press Replay in the game and say your answer out loud before you pick it.\nPractice until you name each one without pressing Replay."
+        "text": "You name two notes that the game plays one after the other."
+      },
+      {
+        "type": "list",
+        "items": [
+          "Press the Start button in the game below to hear the two notes.",
+          "Sort wide from narrow first. The two 3rds are the narrow ones.",
+          "For a 3rd, hear the two notes as the start of a chord, which sounds major for M3 and minor for m3.",
+          "Pick P5 for a 5th, P8 for an octave, M3 for a major 3rd or m3 for a minor 3rd.",
+          "Press the Replay button in the game to hear the two notes again, and say your answer out loud before you pick it.",
+          "Once the answers come easily, name each one without pressing the Replay button."
+        ]
       },
       {
         "type": "tool",

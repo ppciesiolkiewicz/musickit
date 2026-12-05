@@ -1,12 +1,12 @@
 {
   "id": "theory-beginner-second-and-fourth",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Track intervals, step 3 (ladder interval-ears:3): the major 2nd and the perfect 4th, tapped on the staff, then the ear game at the level before (the 3rds, the 5th and the octave) and at the game's own level 3, which adds the two. Each game's answers are named as its buttons show them with the plain word beside each, and every section has a feel to reach. Missing: a level word for interval-ears level 3 (\"beginner\" is 2, \"intermediate\" is 4), so the number is written.",
+  "note": "Track intervals, step 3 (ladder interval-ears:3): the major 2nd and the perfect 4th, tapped on the staff, then the ear game at the level before (the 3rds, the 5th and the octave) and at the game's own level 3, which adds the two. Each game's answers are named as its buttons show them with the plain word beside each, and every section has a feel to reach. Missing: a level word for interval-ears level 3 (\"beginner\" is 2, \"intermediate\" is 4), so the number is written. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "The 2nd and the 4th by ear",
     "area": "theory",
@@ -32,7 +32,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Tap {{1}}, then {{2}} on the staff below: a major 2nd, one step of the scale. Then tap {{1}}, then {{4}}: a perfect 4th, three steps up.\nPractice until you can hum the top note of each before you tap it."
+            "text": "You tap a major 2nd and a perfect 4th on the staff."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Tap {{1}}, then {{2}} on the staff below. That is a major 2nd, one step of the scale.",
+              "Tap {{1}}, then {{4}}. That is a perfect 4th, three steps up.",
+              "Hum the top note of each before you tap it."
+            ]
           },
           {
             "type": "tool",
@@ -58,7 +66,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start in the game below: it plays two notes, one after the other, and you pick the interval: m3 for a minor 3rd, M3 for a major 3rd, P5 for a 5th or P8 for an octave.\nPress Replay to hear the two notes again before you pick.\nPractice until the four answers come without humming."
+            "text": "Now the game plays two notes, one after the other, and you name the interval between them."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start button in the game below to hear two notes.",
+              "Press the Replay button to hear the two notes again before you pick.",
+              "Pick m3 for a minor 3rd, M3 for a major 3rd, P5 for a 5th or P8 for an octave."
+            ]
           },
           {
             "type": "tool",
@@ -76,7 +92,14 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start in the game below. This round also asks M2 for a major 2nd and P4 for a perfect 4th.\nWhen two answers sound alike, hum up the scale from the low note and count the steps.\nPractice until the 4th and the 5th no longer get mixed up."
+            "text": "Now the game also asks for M2, a major 2nd, and P4, a perfect 4th."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start button in the game below.",
+              "When two answers sound alike, such as the 4th and the 5th, hum up the scale from the low note and count the steps."
+            ]
           },
           {
             "type": "tool",

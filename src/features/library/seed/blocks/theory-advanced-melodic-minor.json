@@ -1,12 +1,12 @@
 {
   "id": "theory-advanced-melodic-minor",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Track minor-colours, step 3: melodic minor, the raised 6th that closes harmonic minor's gap. Two staffs to tap and compare, natural against melodic minor on a two-scales play-along (pinned to its key, since its backing chord is a chord name), then a line of the student's own over a drone. Every note named is ringed on the staff after it, one extra line per block, and the key is moves with a {{?key}} line on what stays the same.",
+  "note": "Track minor-colours, step 3: melodic minor, the raised 6th that closes harmonic minor's gap. Two staffs to tap and compare, natural against melodic minor on a two-scales play-along (pinned to its key, since its backing chord is a chord name), then a line of the student's own over a drone. Every note named is ringed on the staff after it, one extra line per block, and the key is moves with a {{?key}} line on what stays the same. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Melodic minor: the raised 6th and 7th",
     "area": "theory",
@@ -30,7 +30,14 @@
         "cells": [
           {
             "type": "text",
-            "text": "The first staff below is the {{=key}} harmonic minor scale. Tap {{b6}}, then {{7}}, then {{1}} on it: the first step is wider than any step of a major scale.\nThe second staff is the {{=key}} melodic minor scale, with {{b6}} raised to {{6}}. Tap {{5}}, {{6}}, {{7}} and {{1}} on it.\nPractice until you hear the gap close when you go from the first staff to the second."
+            "text": "You compare two minor scales on {{=key}}. The first staff below is the {{=key}} harmonic minor scale."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Tap {{b6}}, then {{7}}, then {{1}} on the first staff.",
+              "Listen to the step from {{b6}} to {{7}}, which is wider than any step of a major scale."
+            ]
           },
           {
             "type": "tool",
@@ -45,6 +52,17 @@
               ],
               "mic": false
             }
+          },
+          {
+            "type": "text",
+            "text": "The second staff below is the {{=key}} melodic minor scale, with {{b6}} raised to {{6}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Tap {{5}}, {{6}}, {{7}} and {{1}} on the second staff.",
+              "Go back and forth between the two staffs, and listen for the gap closing on the second."
+            ]
           },
           {
             "type": "tool",
@@ -70,7 +88,18 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track: one minor chord for eight bars, four in natural minor, then four in melodic minor. Follow the notes view.\nListen for the bar where two notes change: the faded notes are the ones left out, the raised 6th and 7th in the first half and the natural ones in the second."
+            "text": "Now the backing track plays one minor chord for eight bars, four in natural minor and four in melodic minor."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track.",
+              "Follow the notes view, and listen for the bar where two notes change."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "The faded notes are the ones left out: the raised 6th and 7th in the first half, and the natural ones in the second."
           },
           {
             "type": "tool",
@@ -105,7 +134,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the drone. On the staff under it, tap up the scale from the low {{1}}: it is minor up to {{b3}}, and from {{6}} up it is the same as the major scale.\nThen tap a line of your own that climbs through {{6}} and {{7}} to {{1}}.\n{{?key}}In another key the notes are new, and the top of the scale is still the major scale's."
+            "text": "Now you tap a line of your own over a drone. The scale is minor up to {{b3}}, and from {{6}} up it is the same as the major scale."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the drone.",
+              "Tap up the scale on the staff below, from the low {{1}}.",
+              "Tap a line of your own that climbs through {{6}} and {{7}} to {{1}}."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key the notes are new, and the top of the scale is still the major scale's."
           },
           {
             "type": "tool",

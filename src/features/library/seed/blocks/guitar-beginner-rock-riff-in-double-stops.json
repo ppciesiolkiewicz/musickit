@@ -2,11 +2,11 @@
   "id": "guitar-beginner-rock-riff-in-double-stops",
   "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 19,
-    "agents": 2,
-    "teaching": 11
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "A rock riff hung off double-stops:1: two bars of 4ths on the D and G strings in A minor, one finger moved along the neck. Shows a riff made only of double stops.",
+  "note": "A rock riff hung off double-stops:1: two bars of 4ths on the D and G strings in A minor, one finger moved along the neck. Shows a riff made only of double stops. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "genre": "rock",
   "amp": "Tim R JCM2000 Crunch",
   "exercise": {
@@ -27,7 +27,15 @@
     "cells": [
       {
         "type": "text",
-        "text": "Press Play below to hear the riff with the metronome, and follow the tab under it. A riff is a short phrase that repeats. Every step of this one is a double stop, at the same fret of the D string and the G string.\nPlay along from the tab. Lay one finger flat across both strings and move it along the neck from step to step.\nIf one note of a pair doesn't sound, press with the flat of the finger and not its tip."
+        "text": "You play a riff, a short phrase that repeats, where every step is a double stop at the same fret of the {{strings:D,G}}."
+      },
+      {
+        "type": "list",
+        "items": [
+          "Press the Play button below to hear the riff with the metronome.",
+          "Play along from the tab.",
+          "Lay one finger flat across both strings, and move it along the neck from step to step."
+        ]
       },
       {
         "type": "tool",

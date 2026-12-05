@@ -1,12 +1,12 @@
 {
   "id": "voice-advanced-tunes-with-awkward-leaps",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Three Expert tunes by ear: one with two leaps of a 6th, sung with the tune and then over the chords alone; one that starts on Fa and has a dotted note, with the metronome; and one with two leaps of a 7th, alone and then a cappella. The tunes' notes are degree tokens, each stage names its button, and the old Key choice is moves (key any) with its line opening {{?key}}.",
+  "note": "Three Expert tunes by ear: one with two leaps of a 6th, sung with the tune and then over the chords alone; one that starts on Fa and has a dotted note, with the metronome; and one with two leaps of a 7th, alone and then a cappella. The tunes' notes are degree tokens, each stage names its button, and the old Key choice is moves (key any) with its line opening {{?key}}. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Tunes with awkward leaps and dotted notes",
     "area": "voice",
@@ -30,7 +30,20 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to hear the tune: the mic starts with it. It opens with a leap of a 6th from {{1}} up to {{6}}, and its second bar leaps a 6th again, from {{3}} up to the high {{1}}. Listen once, then sing along. Sing it on \"la\".\nThen press Tune below to mute the tune, and sing it over the chords alone.\nPractice until both leaps land without a slide.\n{{?key}}In another key the notes change, and both leaps are still a 6th."
+            "text": "You sing a tune with two leaps of a 6th. It opens with a leap from {{1}} up to {{6}}, and its second bar leaps from {{3}} up to the high {{1}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to hear the tune: the mic starts with it.",
+              "Listen once, then sing along. Sing it on \"la\".",
+              "Press the Tune button below to mute the tune, and sing it over the chords alone.",
+              "Land both leaps without sliding up to them."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key the notes change, and both leaps are still a 6th."
           },
           {
             "type": "tool",
@@ -53,7 +66,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "This tune starts on {{4}}, not on {{1}}, and its second bar has a dotted note: {{5}} lasts a beat and a half, and a quick {{4}} follows it. Press Play below to hear the tune with the metronome: the mic starts with it. Sing along on \"la\".\nIf the quick {{4}} comes late, clap that bar with the metronome, then sing it again."
+            "text": "Now you sing a tune that starts on {{4}}, not on {{1}}. Its second bar has a dotted note, where {{5}} lasts a beat and a half and a quick {{4}} follows it."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to hear the tune with the metronome: the mic starts with it.",
+              "Sing along on \"la\".",
+              "Clap the second bar along with the metronome, then sing the tune again."
+            ]
           },
           {
             "type": "tool",
@@ -78,7 +99,16 @@
         "cells": [
           {
             "type": "text",
-            "text": "This tune has two leaps of a 7th: from the {{5}} under {{1}} up to {{4}} at the start, and from {{2}} up to the high {{1}} in the second bar. Press Play below to hear it alone, with no chords under it: the mic starts with it. Listen once, then sing along. Sing it on \"la\".\nThen press Tune below to mute the tune, and sing it a cappella.\nIf a leap of a 7th misses, think of the octave and land one note under it."
+            "text": "Now you sing a tune with two leaps of a 7th, with no chords under it. The first leap goes from the {{5}} under {{1}} up to {{4}} at the start, and the second goes from {{2}} up to the high {{1}} in the second bar."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to hear the tune alone: the mic starts with it.",
+              "Listen once, then sing along. Sing it on \"la\".",
+              "For each leap of a 7th, think of the octave and land one note under it.",
+              "Press the Tune button below to mute the tune, and sing it a cappella."
+            ]
           },
           {
             "type": "tool",

@@ -1,12 +1,12 @@
 {
   "id": "theory-intermediate-flat-keys",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Track keys, step 3: the flat keys after F, found anticlockwise on the circle, each one's new flat ringed on its 4th note on three staffs side by side (the keys are the lesson, so they are written out, not a Key selector or moves), then all four flats counted on the piano in A♭ major. Each section has a feel to reach.",
+  "note": "Track keys, step 3: the flat keys after F, found anticlockwise on the circle, each one's new flat ringed on its 4th note on three staffs side by side (the keys are the lesson, so they are written out, not a Key selector or moves), then all four flats counted on the piano in A♭ major. Each section has a feel to reach. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "The flat keys, the other way round",
     "area": "theory",
@@ -32,7 +32,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "The circle below starts on F, the key with one flat. Press B♭, the next key anticlockwise, then E♭ and A♭ after it.\nEach step anticlockwise is a 5th down, and adds one flat.\nPractice until you can say the four keys in order without looking at the circle."
+            "text": "You go anticlockwise round the circle of fifths below, from F, the key with one flat."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press B♭, the next key anticlockwise.",
+              "Press E♭, then A♭.",
+              "Say the four keys in order, from F, without looking at the circle."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "Each step anticlockwise is a 5th down and adds one flat."
           },
           {
             "type": "tool",
@@ -51,7 +63,18 @@
         "cells": [
           {
             "type": "text",
-            "text": "The three staffs below show B♭, E♭ and A♭ major. On each one, tap up the scale from {{1}} and say each letter: the ringed {{4}} is the flat that key adds.\nPractice until you can name the new flat before you tap it.\nFrom one staff to the next the new flat is still the {{4}}, and it is the note the next flat key starts on."
+            "text": "Now you find the flat each key adds, on the three staffs below: B♭, E♭ and A♭ major."
+          },
+          {
+            "type": "list",
+            "items": [
+              "On each staff, tap up the scale from {{1}} and say each letter.",
+              "Name the new flat, the ringed {{4}}, before you tap it."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "From one staff to the next the new flat is still the {{4}}, and it is the note the next flat key starts on."
           },
           {
             "type": "tool",
@@ -101,7 +124,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "The piano below shows A♭ major, four steps anticlockwise from C. Tap up the scale from {{1}} and count the black keys: one for each flat.\nThen say the four flats in the order the keys added them.\nPractice until the four come in order without counting round the circle."
+            "text": "Now you count the flats of A♭ major, four steps anticlockwise from C, on the piano below."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Tap up the scale from {{1}}.",
+              "Count the black keys as you go, one for each flat.",
+              "Say the four flats in the order the keys added them."
+            ]
           },
           {
             "type": "tool",

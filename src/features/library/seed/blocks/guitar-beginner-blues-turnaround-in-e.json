@@ -2,11 +2,11 @@
   "id": "guitar-beginner-blues-turnaround-in-e",
   "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 19,
-    "agents": 2,
-    "teaching": 11
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "A blues riff hung off seventh-shapes:1: a two-bar turnaround in E, a chromatic walk down the A string to B and an open B7. Shows single notes and a full chord in one riff tool.",
+  "note": "A blues riff hung off seventh-shapes:1: a two-bar turnaround in E, a chromatic walk down the A string to B and an open B7. Shows single notes and a full chord in one riff tool. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "genre": "blues",
   "amp": "Tim R Magnatone Super 59 MKii Bridged Driven",
   "exercise": {
@@ -28,7 +28,15 @@
     "cells": [
       {
         "type": "text",
-        "text": "A turnaround is the last two bars of a blues: it leads to the chord that sends the song back to its start.\nPress Play below to hear the turnaround with the metronome, and follow the tab under it. It starts on the open low E string, then walks down the A string one fret at a time, one note per beat.\nPlay along from the tab, and strum the B7 chord at the end with one down strum that rings for two beats.\nIf the B7 comes late, play only the walk down a few times, then add the chord."
+        "text": "You play a blues turnaround in E. A turnaround is the last two bars of a blues, and it leads to the chord that sends the song back to its start."
+      },
+      {
+        "type": "list",
+        "items": [
+          "Press the Play button below to hear the turnaround with the metronome at {{=bpm}}.",
+          "Play along from the tab. The turnaround starts on the open {{string:E}}, then walks down the {{string:A}} one fret at a time, with one note per beat.",
+          "Strum the {{chord:B7}} chord at the end with one down strum that rings for two beats."
+        ]
       },
       {
         "type": "tool",

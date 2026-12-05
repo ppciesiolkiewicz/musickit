@@ -2,11 +2,11 @@
   "id": "theory-intermediate-mix-seventh-chords-and-triads",
   "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 33,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 27
+    "teaching": 30
   },
-  "note": "The four 7th chords and the two triads on one root (sevenths-up:7): pressed in the chord boxes in pairs, named in the ear game by its button labels, then called out over a backing track that holds all four 7th chords. The root stays on G, since the chord kinds are the lesson; the ear game has no half-diminished answer, so that chord is heard in the chord boxes and the backing track only. Rewritten to teaching 27: a chord, a string and a note are tokens, and each pair of chords is said in a whole sentence that names which chord is which.",
+  "note": "The four 7th chords and the two triads on one root (sevenths-up:7): pressed in the chord boxes in pairs, named in the ear game by its button labels, then called out over a backing track that holds all four 7th chords. The root stays on G, since the chord kinds are the lesson; the ear game has no half-diminished answer, so that chord is heard in the chord boxes and the backing track only. Rewritten to teaching 29: the feel to reach is telling the chords by their sound, said once, and the last section is named for the ear, not for looking away. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Four 7th chords and two triads",
     "area": "theory",
@@ -33,7 +33,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "In this exercise you hear six chords on {{note:G}}: two triads and four 7th chords. Press a chord box below to hear its chord.\nPress {{chord:G}} and {{chord:Gm}} first, the two triads. Then press {{chord:Gmaj7}} and {{chord:G7}}. Both are the G major triad with a 7th on top: in {{chord:Gmaj7}} the 7th is a half step under the octave, and in {{chord:G7}} it is a whole step under.\nNext, press {{chord:Gm7}} and {{chord:Gm7♭5}}. {{chord:Gm7}} is the G minor triad with the lower 7th, and {{chord:Gm7♭5}} is the same chord with its 5th lowered a half step.\nPractice until you can name each of the six with your eyes closed."
+            "text": "You hear six chords on {{note:G}}: two triads and four 7th chords."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the {{chord:G}} and {{chord:Gm}} chord boxes below to hear the two triads.",
+              "Press the {{chord:Gmaj7}} and {{chord:G7}} chord boxes. Both are the G major triad with a 7th on top, a half step under the octave in {{chord:Gmaj7}} and a whole step under in {{chord:G7}}.",
+              "Press the {{chord:Gm7}} and {{chord:Gm7♭5}} chord boxes. {{chord:Gm7}} is the G minor triad with the lower 7th, and {{chord:Gm7♭5}} is the same chord with its 5th lowered a half step."
+            ]
           },
           {
             "type": "tool",
@@ -58,7 +66,20 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press the Start button in the game below to hear a chord, on a new root each time. Pick Major, Minor, Dominant 7, Major 7 or Minor 7. Dominant 7 is the chord written with a plain 7, as in {{chord:G7}}.\nListen first to the three notes underneath and decide whether they are major or minor. Then listen for a 7th on top.\nIf two answers sound alike, press the Replay button in the game and listen only for the top note."
+            "text": "Now the game plays a chord for you to name, on a new root each time."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start button in the game below to hear a chord.",
+              "Listen first to the three notes underneath, and decide whether they are major or minor.",
+              "Listen next for a 7th on top.",
+              "Pick Major, Minor, Dominant 7, Major 7 or Minor 7."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "Dominant 7 is the chord written with a plain 7, as in {{chord:G7}}."
           },
           {
             "type": "tool",
@@ -78,12 +99,23 @@
       },
       {
         "type": "section",
-        "heading": "All four, eyes away",
+        "heading": "All four, by ear",
         "minutes": 2,
         "cells": [
           {
             "type": "text",
-            "text": "Now the backing track plays the four 7th chords on {{note:G}} for one bar each, in two orders.\nPress the Play button below to start the backing track. Look away from the chord boxes and call out the chord at each change, then look back to check.\nListen for the bar where the 5th drops. That chord is {{chord:Gm7♭5}}, the half-diminished chord."
+            "text": "Now the backing track plays the four 7th chords on {{note:G}} for one bar each, in two orders."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track.",
+              "Call out the chord at each change, before you look at the lit chord box."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "The bar where the 5th drops is {{chord:Gm7♭5}}, the half-diminished chord."
           },
           {
             "type": "tool",

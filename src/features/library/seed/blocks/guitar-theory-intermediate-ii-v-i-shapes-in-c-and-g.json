@@ -1,12 +1,12 @@
 {
   "id": "guitar-theory-intermediate-ii-v-i-shapes-in-c-and-g",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "The ii–V–I as open 7th shapes in the two keys where all three are open chords: the C shapes heard and strummed in time, then the G shapes, then both keys back to back on one strum-along. The open shapes are the lesson, so the keys stay written (no key moves) and the chords stay letters, counted the long way once per key; the tempo is moves (60 to 80). Every strum-along has its pattern. Folds in the separate C and G shape drills.",
+  "note": "The ii–V–I as open 7th shapes in the two keys where all three are open chords: the C shapes heard and strummed in time, then the G shapes, then both keys back to back on one strum-along. The open shapes are the lesson, so the keys stay written (no key moves) and the chords stay letters, counted the long way once per key; the tempo is moves (60 to 80). Every strum-along has its pattern. Folds in the separate C and G shape drills. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "ii–V–I open 7th shapes in C and G",
     "area": "guitar",
@@ -30,7 +30,17 @@
         "cells": [
           {
             "type": "text",
-            "text": "Dm7 is the 2nd chord in the key of C, G7 is the 5th and Cmaj7 is the 1st: in that order they make the ii–V–I. Press a chord box below to hear it, then fret each shape and pick the strings one at a time to check they ring."
+            "text": "You play the ii–V–I in the key of C major with open 7th shapes.\n{{chord:Dm7}} is the 2nd chord of the key, {{chord:G7}} is the 5th and {{chord:Cmaj7}} is the 1st, and in that order they make the ii–V–I."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press a chord box below to hear its chord.",
+              "Fret each shape, and pick its strings one at a time to check that they ring.",
+              "Press the Play button under the chord boxes to start the metronome at {{=bpm}}.",
+              "After a bar of count-in, play the chord in the lit box.",
+              "Strum down on every beat, with one bar for each box."
+            ]
           },
           {
             "type": "tool",
@@ -42,10 +52,6 @@
                 "Cmaj7"
               ]
             }
-          },
-          {
-            "type": "text",
-            "text": "Press Play below to start the metronome at {{=bpm}}. After a bar of count-in, the lit box shows the chord to play: strum down on every beat, one bar for each chord.\nIf a change comes late, keep your strumming hand going and catch the next beat 1."
           },
           {
             "type": "tool",
@@ -70,7 +76,17 @@
         "cells": [
           {
             "type": "text",
-            "text": "In the key of G the ii–V–I is Am7, D7 and Gmaj7. Press a chord box below to hear it, then fret each shape and check it rings."
+            "text": "Now you play the ii–V–I in the key of G major, which is {{chord:Am7}}, {{chord:D7}} and {{chord:Gmaj7}}, and then both keys in a row."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press a chord box below to hear its chord.",
+              "Fret each shape and check that it rings.",
+              "Press the Play button under the chord boxes to start the metronome again. The boxes run through the ii–V–I in C, then in G.",
+              "Strum down on every beat, and change keys without stopping.",
+              "Have your fingers on each grip before its beat 1."
+            ]
           },
           {
             "type": "tool",
@@ -82,10 +98,6 @@
                 "Gmaj7"
               ]
             }
-          },
-          {
-            "type": "text",
-            "text": "Press Play below to start the metronome again. The boxes run through the ii–V–I in C, then in G: strum down on every beat and change keys without stopping.\nPractice until the six shapes are in your muscle memory: your fingers find each grip before its beat 1."
           },
           {
             "type": "tool",

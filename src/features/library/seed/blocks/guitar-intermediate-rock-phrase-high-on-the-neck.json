@@ -2,11 +2,11 @@
   "id": "guitar-intermediate-rock-phrase-high-on-the-neck",
   "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 19,
-    "agents": 2,
-    "teaching": 11
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "A rock riff hung off pentatonic-positions:5: a two-bar phrase in position 4 of A minor pentatonic, root on the A string at fret 12, landing on the root an octave up.",
+  "note": "A rock riff hung off pentatonic-positions:5: a two-bar phrase in position 4 of A minor pentatonic, root on the A string at fret 12, landing on the root an octave up. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "genre": "rock",
   "amp": "Tim R JCM2000 Crunch",
   "exercise": {
@@ -26,7 +26,15 @@
     "cells": [
       {
         "type": "text",
-        "text": "Press Play below to hear the phrase with the metronome, and follow the tab under it. The phrase is two bars of the A minor pentatonic scale high on the neck. It starts on the home note on the A string, climbs to the G string and comes to rest on the home note an octave higher.\nPlay along from the tab, two notes to a beat, and let the two long notes ring.\nOnce the phrase runs without a stop between the bars, play it without looking at the tab."
+        "text": "You play a phrase of two bars from the A minor pentatonic scale, high on the neck. It starts on the home note on the {{string:A}}, climbs to the {{string:G}} and comes to rest on the home note an octave higher."
+      },
+      {
+        "type": "list",
+        "items": [
+          "Press the Play button below to hear the phrase with the metronome, and follow the tab.",
+          "Play along from the tab, two notes to a beat, and let the two long notes ring.",
+          "When the phrase runs without a stop between the bars, play it without looking at the tab."
+        ]
       },
       {
         "type": "tool",

@@ -2,11 +2,11 @@
   "id": "voice-warm-up-in-hold-out",
   "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 19,
-    "agents": 2,
-    "teaching": 10
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "A warm-up (DayShape2): part 1 of the voice warm-up run, picked by its kind and never for a path step. One breathing drill with one feel to reach, short enough to sit before the first note.",
+  "note": "A warm-up (DayShape2): part 1 of the voice warm-up run, picked by its kind and never for a path step. One breathing drill with one feel to reach, short enough to sit before the first note. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Breathe in, hold, breathe out",
     "kind": "warm-up",
@@ -26,7 +26,15 @@
     "cells": [
       {
         "type": "text",
-        "text": "Press Start in the circle below to begin the breathing: the circle grows as you breathe in, stays while you hold and shrinks as you breathe out.\nKeep your shoulders still and let your belly do the moving.\nStay with the circle until your breath out is as slow at the end as at the start."
+        "text": "You breathe in, hold and breathe out in time with the circle."
+      },
+      {
+        "type": "list",
+        "items": [
+          "Press the Start button in the circle below to begin the breathing. The circle grows as you breathe in, stays while you hold and shrinks as you breathe out.",
+          "Keep your shoulders still and let your belly do the moving.",
+          "Let your breath out as slowly at the end as at the start."
+        ]
       },
       {
         "type": "tool",

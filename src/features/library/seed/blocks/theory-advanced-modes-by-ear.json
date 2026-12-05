@@ -1,12 +1,12 @@
 {
   "id": "theory-advanced-modes-by-ear",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Three modes, each heard against its parent and then found by its one changed note: Mixolydian against major, Dorian against natural minor, Phrygian over a drone, each section with its own feel to reach and the last ending on a line the learner makes up. The text names the changed note as a dot the staff rings, never the letter the tool already shows. Missing: a listening tool that plays two scales one after the other for any instrument (the guitar-play-along's two-scales stands in, listened to only).",
+  "note": "Three modes, each heard against its parent and then found by its one changed note: Mixolydian against major, Dorian against natural minor, Phrygian over a drone, each section with its own feel to reach and the last ending on a line the learner makes up. The text names the changed note as a dot the staff rings, never the letter the tool already shows. Missing: a listening tool that plays two scales one after the other for any instrument (the guitar-play-along's two-scales stands in, listened to only). Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Modes by the one note that changes",
     "area": "theory",
@@ -30,7 +30,14 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track: {{chord:I}} for eight bars, four in G major, then four in G Mixolydian. Follow the notes view and listen for the bar where one note changes."
+            "text": "You hear G major and then G Mixolydian over one chord, {{chord:I}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track. It plays {{chord:I}} for eight bars, four in G major and then four in G Mixolydian.",
+              "Follow the notes view and listen for the bar where one note changes."
+            ]
           },
           {
             "type": "tool",
@@ -55,7 +62,14 @@
           },
           {
             "type": "text",
-            "text": "The note that changed is {{b7}}, a half step under the {{7}} of major. Tap {{1}}, then the ringed {{b7}}, then {{1}} again on the staff below.\nPractice until you can hum {{b7}} before you tap it."
+            "text": "The note that changed is {{b7}}, a half step under the {{7}} of major."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Tap {{1}}, then the ringed {{b7}}, then {{1}} again on the staff below.",
+              "Hum {{b7}} before you tap it."
+            ]
           },
           {
             "type": "tool",
@@ -80,7 +94,14 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track: {{chord:i}} for eight bars, four in D natural minor, then four in D Dorian. This time the note that changes is {{6}}, a half step over the {{b6}} of natural minor."
+            "text": "Now you hear D natural minor and then D Dorian over one chord, {{chord:i}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track. It plays {{chord:i}} for eight bars, four in D natural minor and then four in D Dorian.",
+              "Listen for the bar where one note changes. This time it is {{6}}, a half step over the {{b6}} of natural minor."
+            ]
           },
           {
             "type": "tool",
@@ -105,7 +126,15 @@
           },
           {
             "type": "text",
-            "text": "Tap {{1}}, then the ringed {{6}} on the staff below. Then tap up the scale from {{1}} and stop on {{6}}.\nPractice until the stop on {{6}} sounds bright to you, not dark."
+            "text": "Now you tap that note on the staff below, where {{1}} and {{6}} are ringed."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Tap {{1}}, then the ringed {{6}}.",
+              "Tap up the scale from {{1}} and stop on {{6}}.",
+              "Listen for how bright the stop on {{6}} sounds after natural minor."
+            ]
           },
           {
             "type": "tool",
@@ -130,7 +159,16 @@
         "cells": [
           {
             "type": "text",
-            "text": "Phrygian is natural minor with a lowered 2nd, {{b2}}, a half step above the root.\nPress Play below to start the drone on E. Tap {{1}}, the ringed {{b2}} and {{1}} again on the staff under it. Then tap a line of your own that keeps coming back to {{b2}}.\nPractice until you hear the half step from {{b2}} down to {{1}} as soon as it comes."
+            "text": "Now you tap E Phrygian over a drone. Phrygian is natural minor with a lowered 2nd, {{b2}}, a half step above the root."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the drone on E.",
+              "Tap {{1}}, the ringed {{b2}} and {{1}} again on the staff below.",
+              "Tap a line of your own that keeps coming back to {{b2}}.",
+              "Listen for the half step from {{b2}} down to {{1}} each time it comes."
+            ]
           },
           {
             "type": "tool",

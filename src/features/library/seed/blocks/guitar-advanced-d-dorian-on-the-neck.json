@@ -1,12 +1,12 @@
 {
   "id": "guitar-advanced-d-dorian-on-the-neck",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Moving a mode to a new root: D Dorian found on the whole neck, its crossing from position 1 to 2 on a position-neck with cross, then D Dorian and A Dorian compared in the same frets, each over its own drone. The key is the lesson here, so it has no key move, and the old Variant choice (it set a key) is now two drones with a neck each; the text no longer points back at another exercise, names each position with its scale the first time, and says what to look for between the two.",
+  "note": "Moving a mode to a new root: D Dorian found on the whole neck, its crossing from position 1 to 2 on a position-neck with cross, then D Dorian and A Dorian compared in the same frets, each over its own drone. The key is the lesson here, so it has no key move, and the old Variant choice (it set a key) is now two drones with a neck each; the text no longer points back at another exercise, names each position with its scale the first time, and says what to look for between the two. Rewritten to teaching 29: the first step says what you play before the picture, a string and a note are tokens, and no line says what to do when the crossing goes wrong. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "D Dorian on the neck",
     "area": "guitar",
@@ -30,7 +30,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Below is the whole neck with position 1 of the D Dorian scale framed on it, and the position drawn under it: each dot is a note to play, with {{1}} and {{6}} ringed. It is the same shape as position 1 of A Dorian, five frets higher.\nStart on the ringed {{1}} note on the low E string, play every dot on each string up to the high e string, then come back down the same way.\nThe goal of this practice is to find the ringed {{6}} on each string without looking for it."
+            "text": "You play position 1 of the D Dorian scale. It is the same shape as position 1 of A Dorian, five frets higher.\nThe neck diagram below shows the whole neck with the position framed on it, and the position again under it, with {{1}} and {{6}} ringed."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Start on the ringed {{1}} note on the {{string:E}}.",
+              "Play every dot on each string up to the {{string:e}}.",
+              "Come back down the same way."
+            ]
           },
           {
             "type": "tool",
@@ -60,7 +68,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "The neck diagram below shows only the crossing from position 1 to position 2 of D Dorian, with position 1 on the low strings and position 2 on the high strings. Start on the ringed {{1}} note on the low E string, climb position 1, and on the G string carry on up into position 2 to finish the climb.\nCome back down the same way, crossing back on the G string.\nIf you lose the frets at the crossing, stop on the G string and find the next dot before you play on."
+            "text": "Now play the crossing from position 1 to position 2 of D Dorian. The neck diagram below shows only the crossing, with position 1 on the low strings and position 2 on the high strings."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Start on the ringed {{1}} note on the {{string:E}} and climb position 1.",
+              "On the {{string:G}}, carry on up into position 2 and finish the climb there.",
+              "Come back down the same way, crossing back on the {{string:G}}."
+            ]
           },
           {
             "type": "tool",
@@ -86,7 +102,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play on the first drone below to start it on D. Play the D Dorian position under it from the lowest dot up to the highest and back down, and end on a ringed {{1}}."
+            "text": "Now play the same frets over two drones, first on {{note:D}} and then on {{note:A}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button on the first drone below to start it on {{note:D}}.",
+              "Play the D Dorian position on the first neck diagram, from the lowest dot up to the highest and back down.",
+              "End on a ringed {{1}} note."
+            ]
           },
           {
             "type": "tool",
@@ -116,7 +140,18 @@
           },
           {
             "type": "text",
-            "text": "Now press Play on the second drone below to start it on A. Under it is position 3 of the A Dorian scale, in the same frets. Play it the same way and end on a ringed {{1}}.\nWhen the root moves to A, your hand stays in the same frets: one note has moved a fret, and the ringed notes are in new places."
+            "text": "The second neck diagram shows position 3 of the A Dorian scale, which sits in the same frets."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button on the second drone below to start it on {{note:A}}.",
+              "Play the position the same way and end on a ringed {{1}} note."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "When the root moves to A, your hand stays in the same frets. One note has moved a fret, and the ringed notes are in new places."
           },
           {
             "type": "tool",

@@ -2,11 +2,11 @@
   "id": "guitar-intermediate-blues-chord-stabs",
   "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 19,
-    "agents": 2,
-    "teaching": 11
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "A blues riff hung off seventh-shapes:4: barre A7 and D7 as short stabs over four bars, with rests written into the riff. Shows full chords and silence in a riff tool.",
+  "note": "A blues riff hung off seventh-shapes:4: barre A7 and D7 as short stabs over four bars, with rests written into the riff. Shows full chords and silence in a riff tool. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "genre": "blues",
   "amp": "Tim R Magnatone Super 59 MKii Bridged Driven",
   "exercise": {
@@ -28,7 +28,16 @@
     "cells": [
       {
         "type": "text",
-        "text": "Press Play below to hear the stabs with the metronome, and follow the tab under it. A stab is a chord that sounds for a moment and stops. Each bar has three: two short ones at the start, then a gap, then one that rings for the last beat. The first two bars and the last are A7, the third is D7.\nPlay along from the tab. Strum down, then lift the fretting fingers a little off the frets to stop the chord.\nIf a stab rings on into the gap, lift sooner and keep the fingers touching the strings."
+        "text": "You play chord stabs in a blues in A. A stab is a chord that sounds for a moment and stops, and each bar has three: two short ones at the start, a gap, and one that rings for the last beat."
+      },
+      {
+        "type": "list",
+        "items": [
+          "Press the Play button below to hear the stabs with the metronome.",
+          "Play along from the tab: {{chord:A7}} for the first two bars, {{chord:D7}} for the third and {{chord:A7}} for the last.",
+          "Strum down, then lift your fretting fingers a little off the frets to stop the chord.",
+          "Keep your fingers touching the strings as you lift, so each stab stops before the gap."
+        ]
       },
       {
         "type": "tool",

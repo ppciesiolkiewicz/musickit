@@ -1,12 +1,12 @@
 {
   "id": "voice-warm-up-agility-out-from-do-and-back",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 21,
-    "agents": 2,
-    "teaching": 12
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "An intermediate agility warm-up (part 3), the author's pattern Do Re Do, Do Mi Do, Do Fa Do, Do Sol Do as a run (RUN_STAGES out-from-do, the first), a semitone higher each pass; also sung on /learn/pitch-matching-exercises.",
+  "note": "An intermediate agility warm-up (part 3), the author's pattern Do Re Do, Do Mi Do, Do Fa Do, Do Sol Do as a run (RUN_STAGES out-from-do, the first), a semitone higher each pass; also sung on /learn/pitch-matching-exercises. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Agility: out from Do and back",
     "kind": "warm-up",
@@ -24,7 +24,16 @@
     "cells": [
       {
         "type": "text",
-        "text": "Press Play below to hear the run: the mic starts with it. Sing along on the note names: {{1}} {{2}} {{1}}, {{1}} {{3}} {{1}}, {{1}} {{4}} {{1}}, {{1}} {{5}} {{1}}, quick out and a beat back on {{1}}.\nEach pass starts a semitone higher. Change to \"oo\" when the run gets high.\n_Don't reach for high notes: let a pass go when its top stops feeling easy._"
+        "text": "You sing a run that goes out from {{1}} and straight back, one note further each time.\n_Don't reach for high notes: let a pass go when its top stops feeling easy._"
+      },
+      {
+        "type": "list",
+        "items": [
+          "Press the Play button below to hear the run: the mic starts with it.",
+          "Sing along on the note names: {{1}} {{2}} {{1}}, {{1}} {{3}} {{1}}, {{1}} {{4}} {{1}}, {{1}} {{5}} {{1}}.",
+          "Go out quickly each time, and stay on {{1}} for a beat when you come back.",
+          "Each pass starts a semitone higher. Change to \"oo\" when the run gets high."
+        ]
       },
       {
         "type": "tool",

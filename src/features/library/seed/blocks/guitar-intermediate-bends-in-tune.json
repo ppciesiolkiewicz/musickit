@@ -1,12 +1,12 @@
 {
   "id": "guitar-intermediate-bends-in-tune",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Bends checked by ear: the target note played first, then the bend held against a drone, then a second bend on the B string that ends on the drone's own note, used in the learner's phrases. One minor pentatonic position on the screen, so no number; the key moves (any key) and is named only as {{=key}}, each block's tools sit inside it (its own drone), and a {{?key}} line says what stays the same.",
+  "note": "Bends checked by ear: the target note played first, then the bend held against a drone, then a second bend on the B string that ends on the drone's own note, used in the learner's phrases. One minor pentatonic position on the screen, so no number; the key moves (any key) and is named only as {{=key}}, each block's tools sit inside it (its own drone), and a {{?key}} line says what stays the same. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Bends in tune",
     "area": "guitar",
@@ -29,7 +29,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "The neck diagram below holds the notes of the {{=key}} minor pentatonic scale, a little up the neck. On the G string, play the ringed {{5}} and keep its sound in your ear. Then bend {{4}}, the note under it on the same string, up until it sounds the same.\nPractice until the bend stops on the sound of {{5}} without you checking."
+            "text": "You bend the {{4}} note up until it sounds like the {{5}} note above it on the same string.\nThe neck diagram below shows the notes of the {{=key}} minor pentatonic scale, a little up the neck, with {{4}} and {{5}} ringed."
+          },
+          {
+            "type": "list",
+            "items": [
+              "On the {{string:G}}, play the ringed {{5}} note and keep its sound in your ear.",
+              "Bend the {{4}} note, which is under it on the same string, up until it sounds the same.",
+              "Try the bend alone, without playing the {{5}} note first."
+            ]
           },
           {
             "type": "tool",
@@ -55,7 +63,18 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the drone on {{=key}}. Bend {{4}} up to {{5}} again and hold it at the top.\nListen for the bend to arrive: the held note and the drone sound steady together, and while the bend is short they beat against each other."
+            "text": "Now you hold the same bend against a drone on {{=key}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the drone.",
+              "Bend {{4}} up to {{5}} again and hold it at the top."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "Listen for the bend to arrive. While the bend is short, the held note and the drone beat against each other, and when it arrives they sound steady together."
           },
           {
             "type": "tool",
@@ -92,7 +111,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the drone. On the B string, play the ringed {{1}}, then bend {{b7}} up to it: this bend ends on the drone's own note, so you hear it settle.\nThen make up short phrases that end on one of the two bends.\n{{?key}}In another key the position sits on other frets, and both bends still go up two frets on the same strings."
+            "text": "Now you bend {{b7}} up to {{1}} on the {{string:B}}. This bend ends on the drone's own note, so you hear it settle."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the drone.",
+              "On the {{string:B}}, play the ringed {{1}} note, then bend the {{b7}} note up to it.",
+              "Make up short phrases that end on one of these bends, {{4}} up to {{5}} or {{b7}} up to {{1}}."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key the position sits on other frets, and both bends still go up two frets on the same strings."
           },
           {
             "type": "tool",

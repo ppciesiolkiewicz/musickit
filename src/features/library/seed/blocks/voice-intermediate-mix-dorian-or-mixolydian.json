@@ -1,12 +1,12 @@
 {
   "id": "voice-intermediate-mix-dorian-or-mixolydian",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Singing-modes mix step 3: Dorian and Mixolydian from one Do over one drone, a Scale choice (equals to compare) in every block: the first five notes, the chord on Do, then a made-up phrase in a second key. The scale choice stays (it is not a key or tempo), so the block has no key moves and its second key is written in. missing: a staff that draws both 3rds at once, so a phrase could change mode halfway without the selector.",
+  "note": "Singing-modes mix step 3: Dorian and Mixolydian from one Do over one drone, a Scale choice (equals to compare) in every block: the first five notes, the chord on Do, then a made-up phrase in a second key. The scale choice stays (it is not a key or tempo), so the block has no key moves and its second key is written in. missing: a staff that draws both 3rds at once, so a phrase could change mode halfway without the selector. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Dorian or Mixolydian, from one Do",
     "area": "voice",
@@ -18,7 +18,7 @@
     "concepts": [
       "singing-modes"
     ],
-    "why": "From one Do, Dorian and Mixolydian share six of their seven notes, so the 3rd is the one note that says which mode you are singing: ♭3 in Dorian, 3 in Mixolydian.",
+    "why": "From one Do, Dorian and Mixolydian share six of their seven notes, so the 3rd is the one note that says which mode you are singing: it is ♭3 in Dorian and 3 in Mixolydian.",
     "learnBefore": [
       "/course/9/modes",
       "/course/9/modes-over-drone"
@@ -41,7 +41,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start exercise below: the drone and the mic start together, and your pitch shows as a line on the staff. This is Dorian. Sing its first five notes up from the low {{1}} and back down. Sing them on \"oo\". The ringed note is {{b3}}.\nOnce those five notes land without a slide, sing them in Mixolydian. Use the Scale selector below to change the scale, then press Start exercise to start the drone again.\nWhen you change the scale, the drone stays and only the ringed note moves: it is {{b3}} in Dorian and {{3}} in Mixolydian."
+            "text": "You sing the first five notes of Dorian over a drone, then of Mixolydian over the same drone. The ringed note is {{b3}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start exercise button below: the drone and the mic start together, and your pitch shows as a line on the staff.",
+              "Sing the first five notes up from the low {{1}} and back down. Sing them on \"oo\".",
+              "Once those five notes land without a slide, sing them in Mixolydian. Use the Scale selector below to change the scale, then press the Start exercise button to start the drone again."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "When you change the scale, the drone stays and only the ringed note moves: it is {{b3}} in Dorian and {{3}} in Mixolydian."
           },
           {
             "type": "tool",
@@ -77,7 +89,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start exercise below: the drone and the mic start together, and your pitch shows as a line on the staff. The notes that are not faded are the chord on {{1}}. Sing them up from the low {{1}} and back down. Sing them on \"ah\".\nOnce each note lands without a slide, sing the chord in Mixolydian. Use the Scale selector below to change the scale, then press Start exercise to start the drone again.\nWhen you change the scale, {{1}}, {{5}} and {{b7}} stay where they are, and the ringed note moves up a half step from {{b3}} to {{3}}."
+            "text": "Now you sing the chord on {{1}}, which is the notes on the staff that are not faded."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start exercise button below: the drone and the mic start together, and your pitch shows as a line on the staff.",
+              "Sing the chord up from the low {{1}} and back down. Sing it on \"ah\".",
+              "Once each note lands without a slide, sing the chord in Mixolydian. Use the Scale selector below to change the scale, then press the Start exercise button to start the drone again."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "When you change the scale, {{1}}, {{5}} and {{b7}} stay where they are, and the ringed note moves up a half step from {{b3}} to {{3}}."
           },
           {
             "type": "tool",
@@ -120,7 +144,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start exercise below: the drone and the mic start together, and your pitch shows as a line on the staff. The drone is on a new {{1}} now. Make up a short phrase that passes through the ringed {{b3}} and ends on {{1}}. Sing it on \"la\".\nOnce you can sing the phrase the same way twice, sing it in Mixolydian. Use the Scale selector below to change the scale, then press Start exercise to start the drone again.\nWhen you change the scale, the phrase keeps its shape and its ringed note is a half step higher, {{3}}."
+            "text": "Now the drone is on a new {{1}}, and you make up a short phrase to sing in both modes."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start exercise button below: the drone and the mic start together, and your pitch shows as a line on the staff.",
+              "Make up a short phrase that passes through the ringed {{b3}} and ends on {{1}}. Sing it on \"la\".",
+              "Once you can sing the phrase the same way twice, sing it in Mixolydian. Use the Scale selector below to change the scale, then press the Start exercise button to start the drone again."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "When you change the scale, the phrase keeps its shape and its ringed note moves a half step higher, to {{3}}."
           },
           {
             "type": "tool",

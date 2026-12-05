@@ -1,12 +1,12 @@
 {
   "id": "theory-advanced-all-twelve-intervals",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Track intervals, step 6: the 7ths and the tritone, then all twelve intervals up, then down. The first game narrows to the three new intervals with \"set\" and names each answer as its button shows it with the plain word beside it; the next two are set to \"level\": \"advanced\" and change one thing each (all twelve, then the direction). One extra line per block: a feel, what to do when two answers sound alike, what stays the same going down.",
+  "note": "Track intervals, step 6: the 7ths and the tritone, then all twelve intervals up, then down. The first game narrows to the three new intervals with \"set\" and names each answer as its button shows it with the plain word beside it; the next two are set to \"level\": \"advanced\" and change one thing each (all twelve, then the direction). One extra line per block: a feel, what to do when two answers sound alike, what stays the same going down. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "The 7ths, the tritone, then all twelve",
     "area": "theory",
@@ -29,7 +29,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start in the game below: it plays two notes, one after the other. Pick m7 for a minor 7th, M7 for a major 7th or TT for the tritone.\nPractice until you hear where the upper note stops before you pick: just under the octave, a step under it, or halfway up."
+            "text": "The game plays two notes, one after the other, and they are a minor 7th, a major 7th or the tritone."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start button in the game below to hear the two notes.",
+              "Listen for where the upper note stops: just under the octave, a step under it, or halfway up.",
+              "Pick m7 for a minor 7th, M7 for a major 7th or TT for the tritone."
+            ]
           },
           {
             "type": "tool",
@@ -51,7 +59,14 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start in the game below: now any of the twelve intervals can come.\nIf two answers sound alike, press Replay above the answers and listen to how far the upper note is from the lower one, not to the notes themselves."
+            "text": "Now any of the twelve intervals can come."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start button in the game below to hear the two notes.",
+              "Listen to how far the upper note is from the lower one, not to the notes themselves, and pick the interval's name."
+            ]
           },
           {
             "type": "tool",
@@ -69,7 +84,18 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start in the game below: the same twelve intervals, with the upper note first and the lower one after it.\nWhen you change the direction, the notes come in a new order but the distance between them is the same."
+            "text": "Now the game plays the same twelve intervals with the upper note first and the lower one after it."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start button in the game below to hear the two notes.",
+              "Pick the interval's name."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "Going down, the notes come in a new order and the distance between them is the same."
           },
           {
             "type": "tool",

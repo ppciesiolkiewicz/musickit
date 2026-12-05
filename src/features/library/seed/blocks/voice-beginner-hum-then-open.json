@@ -1,12 +1,12 @@
 {
   "id": "voice-beginner-hum-then-open",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Matching a pitch from a hum: the low Do and then Sol over a drone, each hummed with lips closed and opened to \"oo\" on the same note. The why says why a hum is easy to tune, the drill stays at 3 minutes with one care line, and the key is moves, with a {{?key}} line on what stays the same.",
+  "note": "Matching a pitch from a hum: the low Do and then Sol over a drone, each hummed with lips closed and opened to \"oo\" on the same note. The why says why a hum is easy to tune, the drill stays at 3 minutes with one care line, and the key is moves, with a {{?key}} line on what stays the same. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Hum, then open to \"oo\"",
     "area": "voice",
@@ -24,7 +24,24 @@
     "cells": [
       {
         "type": "text",
-        "text": "Press Start exercise below: the drone and the mic start together, and your pitch shows as a line on the staff. Hum the low {{1}} with your lips closed, then open the hum to \"oo\" on the same note.\nThen skip up to {{5}} the same way: hum it first, then open it to \"oo\".\nPractice until your line stays flat on the staff as the hum opens.\n_Don't reach for high notes: the {{5}} here is the one just above the low {{1}}._\n{{?key}}In another key the drone sits higher or lower, and the hum still opens on the same note."
+        "text": "You hum a note over a drone, and then open the hum to \"oo\" on the same note."
+      },
+      {
+        "type": "text",
+        "text": "_Don't reach for high notes: the {{5}} here is the one just above the low {{1}}._"
+      },
+      {
+        "type": "list",
+        "items": [
+          "Press the Start exercise button below: the drone and the mic start together, and your pitch shows as a line on the staff.",
+          "Hum the low {{1}} with your lips closed, then open the hum to \"oo\" on the same note.",
+          "Skip up to {{5}} and do the same there: hum it first, then open it to \"oo\".",
+          "Keep your line flat on the staff as the hum opens."
+        ]
+      },
+      {
+        "type": "text",
+        "text": "{{?key}}In another key the drone sits higher or lower, and the hum still opens on the same note."
       },
       {
         "type": "tool",

@@ -1,12 +1,12 @@
 {
   "id": "voice-guitar-advanced-first-week-the-octave-run",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "The octave run in three shapes, one section each: the run itself from the runs book, the scale sung in groups of four over the metronome on a staff, then the chord as a run of skips. The tempo is a move (60 up to 80) where the old file had a tempo ladder as a Stage selector; the top notes are sung lighter all the way through.",
+  "note": "The octave run in three shapes, one section each: the run itself from the runs book, the scale sung in groups of four over the metronome on a staff, then the chord as a run of skips. The tempo is a move (60 up to 80) where the old file had a tempo ladder as a Stage selector; the top notes are sung lighter all the way through. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "The octave run, in fours and in skips",
     "area": "voice",
@@ -31,7 +31,18 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to hear the run: two chords set the key, and the mic starts with them. The run climbs the scale from {{1}} to the high {{1}} and comes back, four notes per beat, and each pass starts a semitone higher, the last one reaching the top of your range.\nSing it on \"ah\" and close towards \"oo\" as it climbs, so the top notes come out lighter."
+            "text": "You sing a run that climbs the scale from {{1}} to the high {{1}} and comes back, four notes per beat."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to hear the run: two chords set the key, and the mic starts with them.",
+              "Sing it on \"ah\", and close towards \"oo\" as it climbs, so the top notes come out lighter."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "Each pass starts a semitone higher, and the last one reaches the top of your range."
           },
           {
             "type": "tool",
@@ -54,7 +65,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start exercise below to start the metronome and the mic. Sing the scale in groups of four, one group per beat: {{1}} {{2}} {{3}} {{4}}, then {{2}} {{3}} {{4}} {{5}}, and on up to the high {{1}}. Then come down the same way, each group starting one note lower. Sing it on \"ah\".\nPractice until the way down is as even as the way up.\nIf the groups run into each other, sing just the way up a few times, then add the way down."
+            "text": "Now you sing the scale in groups of four, one group per beat, up to the high {{1}} and back down."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start exercise button below to start the metronome and the mic.",
+              "Sing {{1}} {{2}} {{3}} {{4}}, then {{2}} {{3}} {{4}} {{5}}, and on up to the high {{1}}. Sing it on \"ah\".",
+              "Come down the same way, each group starting one note lower, and keep the way down as even as the way up."
+            ]
           },
           {
             "type": "tool",
@@ -77,7 +96,18 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to hear the next run: the mic starts with it. This one skips round {{1}}, {{3}} and {{5}} before it climbs to the high {{1}} and comes back down, and each pass starts a semitone higher. Sing it on \"oo\", which keeps the top note light."
+            "text": "Now you sing a run that skips round {{1}}, {{3}} and {{5}} before it climbs to the high {{1}} and comes back down."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to hear the run: the mic starts with it.",
+              "Sing it on \"oo\", which keeps the top note light."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "Each pass starts a semitone higher."
           },
           {
             "type": "tool",

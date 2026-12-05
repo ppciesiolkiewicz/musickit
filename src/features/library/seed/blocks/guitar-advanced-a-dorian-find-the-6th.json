@@ -1,12 +1,12 @@
 {
   "id": "guitar-advanced-a-dorian-find-the-6th",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "A mode drilled by its one changed note: hear natural minor switch to Dorian on a two-scales play-along, find the 6th in the position with the root on the low E string, then in the position with the root on the A string over a drone. The key is moves (any key), so the title names it as {{=key}}, notes are degrees, and a {{?key}} line says what stays the same; positions are named by where the root sits. Folds in the D Dorian version of the same drill.",
+  "note": "A mode drilled by its one changed note: hear natural minor switch to Dorian on a two-scales play-along, find the 6th in the position with the root on the low E string, then in the position with the root on the A string over a drone. The key is moves (any key), so the title names it as {{=key}}, notes are degrees, and a {{?key}} line says what stays the same; positions are named by where the root sits. Folds in the D Dorian version of the same drill. Rewritten to teaching 29: each section opens with what you play, a string is a token, and the last line says what to listen for instead of how the note sounds. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "{{=key}} Dorian: find the 6th",
     "area": "guitar",
@@ -17,7 +17,7 @@
     "concepts": [
       "major-on-neck"
     ],
-    "why": "Dorian and natural minor on the same root differ by one note, the 6th, so that note is the only place the mode can be heard. Find it first, then aim for it.",
+    "why": "Dorian and natural minor on the same root differ by one note, the 6th, so that note is the only place where the mode can be heard.",
     "learnBefore": [
       "/course/9/modes",
       "/course/9/modes-over-drone"
@@ -30,7 +30,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the drone on {{1}} and the metronome for eight bars: four in {{=key}} natural minor, then four in {{=key}} Dorian. Play each scale from its lowest {{1}} up and back down along with the neck, and listen for the bar where one note changes.\nThe faded note is the one to leave out, which is {{6}} in the first half and {{b6}} in the second."
+            "text": "You play {{=key}} natural minor for four bars and {{=key}} Dorian for the next four, over a drone on {{1}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the drone and the metronome.",
+              "Play each scale along with the neck diagram, from its lowest {{1}} note up and back down.",
+              "Listen for the bar where one note changes."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "The faded note on the neck diagram is the one to leave out. It is {{6}} in the natural minor bars and {{b6}} in the Dorian bars."
           },
           {
             "type": "tool",
@@ -61,7 +73,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "The note that changed is {{6}}: tap it on the neck diagram below to hear it. The neck shows the {{=key}} Dorian scale in the position with {{1}} note on the low E string. Start on the ringed {{1}} note on the low E string, play up to the high e string and back down, then make up short phrases that pass through {{6}}.\nPractice until your fingers reach for {{6}} without you looking for it."
+            "text": "The note that changed is {{6}}. The neck diagram below shows {{=key}} Dorian in the position with the {{1}} note on the {{string:E}}, with {{1}} and {{6}} ringed."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Tap a ringed {{6}} note to hear it.",
+              "Start on the ringed {{1}} note on the {{string:E}}, play up to the {{string:e}} and come back down.",
+              "Make up short phrases that pass through {{6}}."
+            ]
           },
           {
             "type": "tool",
@@ -88,7 +108,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the drone on {{1}}. Under it is the same scale in the position with {{1}} note on the A string: play it up and back down, and stop for a moment on each ringed {{6}}.\nListen for {{6}} against the drone: it is the note that makes the scale sound brighter than natural minor.\n{{?key}}In another key both positions sit on other frets, and {{6}} keeps its place inside each one."
+            "text": "Now play the same scale over a drone, in the position with the {{1}} note on the {{string:A}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the drone on {{1}}.",
+              "Play the scale on the neck diagram below up and back down.",
+              "Stop for a moment on each ringed {{6}} note, and listen to it against the drone."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key both positions sit on other frets, and {{6}} keeps its place inside each one."
           },
           {
             "type": "tool",

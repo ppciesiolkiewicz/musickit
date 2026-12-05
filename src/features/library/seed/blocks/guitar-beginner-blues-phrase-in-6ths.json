@@ -2,11 +2,11 @@
   "id": "guitar-beginner-blues-phrase-in-6ths",
   "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 19,
-    "agents": 2,
-    "teaching": 11
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "A blues riff hung off double-stops:4: two bars of 6ths on the G and high e strings in A, up from the home pair and back. Shows a double stop across a skipped string in a riff.",
+  "note": "A blues riff hung off double-stops:4: two bars of 6ths on the G and high e strings in A, up from the home pair and back. Shows a double stop across a skipped string in a riff. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "genre": "blues",
   "amp": "Tim R Magnatone Super 59 MKii Bridged Driven",
   "exercise": {
@@ -26,7 +26,16 @@
     "cells": [
       {
         "type": "text",
-        "text": "Press Play below to hear the phrase with the metronome, and follow the tab under it. Every step is a double stop on the G string and the high e string, with the B string between them left out.\nPlay along from the tab. Pick the two strings with the pick and a finger, or with two fingers, so the B string stays silent.\nIf the B string rings, let the finger on the G string lean on it lightly."
+        "text": "You play a blues phrase in double stops on the {{strings:G,e}}, with the {{string:B}} between them left out."
+      },
+      {
+        "type": "list",
+        "items": [
+          "Press the Play button below to hear the phrase with the metronome at {{=bpm}}.",
+          "Play along from the tab.",
+          "Pick the two strings with the pick and a finger, or with two fingers, so the {{string:B}} stays silent.",
+          "Let the finger on the {{string:G}} lean lightly on the {{string:B}} to keep it from ringing."
+        ]
       },
       {
         "type": "tool",

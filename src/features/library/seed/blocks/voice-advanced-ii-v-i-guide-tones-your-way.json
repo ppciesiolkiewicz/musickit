@@ -1,12 +1,12 @@
 {
   "id": "voice-advanced-ii-v-i-guide-tones-your-way",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "From the guide-tone lines to a line of the singer's own over a ii-V-I: the two lines sung with eyes closed, then turns and short runs that join one guide tone to the next, then a free line over a bossa that lands on {{3}} or {{7}} as the last chord arrives. Key and tempo are moves (the faster stages and the second key of the old files), the bossa keeps its distance above the ballad, and the line about another key opens with {{?key}}.",
+  "note": "From the guide-tone lines to a line of the singer's own over a ii-V-I: the two lines sung with eyes closed, then turns and short runs that join one guide tone to the next, then a free line over a bossa that lands on {{3}} or {{7}} as the last chord arrives. Key and tempo are moves (the faster stages and the second key of the old files), the bossa keeps its distance above the ballad, and the line about another key opens with {{?key}}. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "ii-V-I guide tones, your way",
     "area": "voice",
@@ -31,11 +31,16 @@
         "cells": [
           {
             "type": "text",
-            "text": "{{chord:ii7}} is the 2nd chord of the key, built on {{2}}. {{chord:V7}} is the 5th chord, built on {{5}}, and {{chord:Imaj7}} is the 1st, built on {{1}}."
+            "text": "You sing the two guide-tone lines over three chords in the key of {{=key}} major, first from the staff and then with your eyes closed.\n{{chord:ii7}} is the 2nd chord of the key, built on {{2}}. {{chord:V7}} is the 5th chord, built on {{5}}, and {{chord:Imaj7}} is the 1st, built on {{1}}."
           },
           {
-            "type": "text",
-            "text": "Press Start exercise below: the mic and the backing track start together, at {{=bpm}}. Sing the two guide-tone lines, one note per chord: {{4}}, {{4}}, {{3}}, then {{1}}, {{7}}, {{7}}. Sing them on \"ah\".\nThen close your eyes and sing them again.\nPractice until you hear each change coming before its chord box lights."
+            "type": "list",
+            "items": [
+              "Press the Start exercise button below. The mic and the backing track start together, at {{=bpm}}.",
+              "Sing the two guide-tone lines, one note per chord: {{4}}, {{4}}, {{3}}, then {{1}}, {{7}}, {{7}}. Sing them on \"ah\".",
+              "Close your eyes and sing them again.",
+              "Open your eyes, and try to hear each change coming before its chord box lights."
+            ]
           },
           {
             "type": "tool",
@@ -82,7 +87,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start exercise below to start the mic and the backing track. As each chord arrives, put a turn on its ringed note: up to the note above, down to the note below, then hold it. Sing the held notes on \"oo\".\nThen, at the end of a bar, run by step to one of the next chord's ringed notes, so you land as the chord changes. Sing the runs on \"ah\".\nIf a run lands late, shorten it to three notes."
+            "text": "Now you join the guide tones with turns and short runs."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start exercise button below to start the mic and the backing track.",
+              "As each chord arrives, put a turn on its ringed note: go up to the note above, down to the note below, then hold the ringed note. Sing the held notes on \"oo\".",
+              "At the end of a bar, run by step to one of the next chord's ringed notes, so you land as the chord changes. Sing the runs on \"ah\"."
+            ]
           },
           {
             "type": "tool",
@@ -125,7 +138,21 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start exercise below to start the mic and the backing track, now as a bossa. Make up a line over the first two chords, and sing it on any vowel. Whatever you sing, land on {{3}} as {{chord:Imaj7}} arrives, and hold it.\nThen aim for {{7}} instead, and put one hard leap, such as a tritone or a 7th, somewhere in each round.\nOnce both landings come easily, sing whatever you hear and leave a bar empty now and then.\n{{?key}}In another key the chords are new, and the ringed notes are the same numbers."
+            "text": "Now you make up a line over a bossa backing track, and land on a guide tone as {{chord:Imaj7}} arrives."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start exercise button below to start the mic and the backing track.",
+              "Make up a line over {{chord:ii7}} and {{chord:V7}}, and sing it on any vowel.",
+              "Whatever you sing, land on {{3}} as {{chord:Imaj7}} arrives, and hold it.",
+              "Next, aim for {{7}} instead, and put one hard leap, such as a tritone or a 7th, somewhere in each round.",
+              "Once both landings come easily, sing whatever you hear and leave a bar empty now and then."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key the chords are new, and the ringed notes are the same numbers."
           },
           {
             "type": "tool",

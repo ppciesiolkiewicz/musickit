@@ -2,11 +2,11 @@
   "id": "guitar-beginner-spider-new-order",
   "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 18,
-    "agents": 2,
-    "teaching": 10
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "The spider with its fingers in a new order, with the order written out as frets and fingers, where the run starts, which way it goes and where it turns. The why says what the new order trains.",
+  "note": "The spider with its fingers in a new order, with the order written out as frets and fingers, where the run starts, which way it goes and where it turns. The why says what the new order trains. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "The spider in a new finger order",
     "area": "guitar",
@@ -24,7 +24,16 @@
     "cells": [
       {
         "type": "text",
-        "text": "In this exercise you play four frets in a row on every string, with your fingers in a new order: 1, 3, 2, 4.\nPress the Play button above the tab to start the metronome at {{=bpm}}.\nStart on the low E string and play one note per beat. Move up one string at a time to the high e string, then come back down in the same order.\nPractice until the order stops needing thought and every note rings."
+        "text": "You play four frets in a row on every string, with your fingers in a new order: 1, 3, 2, 4."
+      },
+      {
+        "type": "list",
+        "items": [
+          "Press the Play button below to start the metronome at {{=bpm}}.",
+          "Start on the {{string:E}} and play one note per beat.",
+          "Move up one string at a time to the {{string:e}}, then come back down in the same order.",
+          "Make every note ring."
+        ]
       },
       {
         "type": "tool",

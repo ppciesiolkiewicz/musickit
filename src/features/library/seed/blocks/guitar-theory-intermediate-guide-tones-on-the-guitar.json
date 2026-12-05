@@ -1,12 +1,12 @@
 {
   "id": "guitar-theory-intermediate-guide-tones-on-the-guitar",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 19,
-    "agents": 2,
-    "teaching": 11
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "Guide tones as two lines through a ii-V-I, each a guitar-play-along with chord-steps and a cue per chord, so the text names the degrees and what they do (stay put, drop a half step) and never lists the notes. The shapes carry the key, so the block moves in key as well as tempo; the chords are {{chord:…}} tokens, named in the player's key with a card that says which chord of the key each one is.",
+  "note": "Guide tones as two lines through a ii-V-I, each a guitar-play-along with chord-steps and a cue per chord, so the text names the degrees and what they do (stay put, drop a half step) and never lists the notes. The shapes carry the key, so the block moves in key as well as tempo; the chords are {{chord:…}} tokens, named in the player's key with a card that says which chord of the key each one is. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Guide tones through {{chord:ii7}}, {{chord:V7}} and {{chord:Imaj7}}",
     "area": "guitar",
@@ -29,7 +29,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below: the backing track holds each chord softly, and the tab shows your line, one note per beat, with a cue over each new note. Play the line from the tab: the 3rd of {{chord:ii7}} stays put as the 7th of {{chord:V7}}, then drops a half step to the 3rd of {{chord:Imaj7}}.\nPlay it until your hand moves on the change while your ears follow the chords."
+            "text": "You play one line through {{chord:ii7}}, {{chord:V7}} and {{chord:Imaj7}} in the key of {{=key}} major, one note per beat.\nThe 3rd of {{chord:ii7}} stays put as the 7th of {{chord:V7}}, then drops a half step to the 3rd of {{chord:Imaj7}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track, which holds each chord softly.",
+              "Play your line from the tab, and read the cue over each new note.",
+              "Move your hand on the change while your ears follow the chords."
+            ]
           },
           {
             "type": "tool",
@@ -92,7 +100,18 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the other line: the 7th of {{chord:ii7}} drops a half step to the 3rd of {{chord:V7}}, which stays put as the 7th of {{chord:Imaj7}}.\nListen for the half step in each line: it is the sound of the chord changing under you.\n{{?key}}In another key the chords and frets are new, and each line still stays put and drops a half step in the same places."
+            "text": "Now you play the other line, from the 7th of {{chord:ii7}}. It drops a half step to the 3rd of {{chord:V7}}, which stays put as the 7th of {{chord:Imaj7}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the other line.",
+              "Play the line from the tab, and listen for the half step, which is the sound of the chord changing under you."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key the chords and frets are new, and each line still stays put and drops a half step in the same places."
           },
           {
             "type": "tool",

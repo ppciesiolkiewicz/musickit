@@ -1,12 +1,12 @@
 {
   "id": "voice-beginner-do-mi-sol-in-three-keys",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Do Mi Sol up and back from the low Do over a drone. The old block-level Key choice (A, C, D) is moves (key any, first in A, where it sits low for a tenor), so the title names no count of keys and the line about another key opens with {{?key}}; the one care line keeps the singer on the low notes.",
+  "note": "Do Mi Sol up and back from the low Do over a drone. The old block-level Key choice (A, C, D) is moves (key any, first in A, where it sits low for a tenor), so the title names no count of keys and the line about another key opens with {{?key}}; the one care line keeps the singer on the low notes. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Do Mi Sol from any Do",
     "area": "voice",
@@ -24,7 +24,23 @@
     "cells": [
       {
         "type": "text",
-        "text": "Press Start exercise below: the drone and the mic start together, and your pitch shows as a line on the staff. Starting from the low {{1}}, sing {{1}}, {{3}}, {{5}} and back down. Sing it on the note names.\nPractice until the three notes land without a slide.\n_Don't reach for high notes: stay on the low {{1}}, {{3}} and {{5}}._\n{{?key}}In another key the drone and all three notes move, and the two skips stay the same size."
+        "text": "You sing {{1}}, {{3}} and {{5}} up and back down over a drone."
+      },
+      {
+        "type": "text",
+        "text": "_Don't reach for high notes: stay on the low {{1}}, {{3}} and {{5}}._"
+      },
+      {
+        "type": "list",
+        "items": [
+          "Press the Start exercise button below: the drone and the mic start together, and your pitch shows as a line on the staff.",
+          "Start from the low {{1}}, and sing {{1}}, {{3}}, {{5}} and back down. Sing it on the note names.",
+          "Land each of the three notes without sliding to it."
+        ]
+      },
+      {
+        "type": "text",
+        "text": "{{?key}}In another key the drone and all three notes move, and the two skips stay the same size."
       },
       {
         "type": "tool",

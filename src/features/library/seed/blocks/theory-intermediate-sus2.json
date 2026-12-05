@@ -1,12 +1,12 @@
 {
   "id": "theory-intermediate-sus2",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Sus2 heard against the plain chord and against sus4 (sus:2): the 2nd in place of the 3rd tapped on the staff in D, the D chord boxes pressed in pairs, then the same pairs in A, with one line on what stays the same in the second key. The chord names stay letters, as on the chord boxes: chord tokens have no sus chords, so the keys are fixed and there are no moves.",
+  "note": "Sus2 heard against the plain chord and against sus4 (sus:2): the 2nd in place of the 3rd tapped on the staff in D, the D chord boxes pressed in pairs, then the same pairs in A, with one line on what stays the same in the second key. The chord names stay letters, as on the chord boxes: chord tokens have no sus chords, so the keys are fixed and there are no moves. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Sus2: the 2nd in place of the 3rd",
     "area": "theory",
@@ -30,7 +30,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Tap {{1}} {{3}} {{5}} on the staff below: a D major chord, one note at a time. Now tap {{1}} {{2}} {{5}}: Dsus2, with the ringed {{2}} in place of {{3}}.\nPractice until you hear which note moved before you tap it."
+            "text": "You tap a D major chord on the staff one note at a time, then swap its 3rd for the 2nd."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Tap {{1}} {{3}} {{5}} on the staff below to hear a D major chord, one note at a time.",
+              "Now tap {{1}} {{2}} {{5}}. This is Dsus2, with the ringed {{2}} in place of {{3}}.",
+              "Tap both again, and try to hear which note moved before you tap it."
+            ]
           },
           {
             "type": "tool",
@@ -60,7 +68,18 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press a chord box below to hear the chord. Go from Dsus2 to D, where the 2nd rises to the 3rd, then from Dsus4 to D, where the 4th falls to it.\nPractice until you can tell the two sus chords apart by which way they move home."
+            "text": "Now you hear Dsus2 and Dsus4 each move home to D."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Dsus2 chord box below and then the D chord box, and listen for the 2nd rising to the 3rd.",
+              "Press the Dsus4 chord box and then the D chord box, and listen for the 4th falling to the 3rd."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "You can tell Dsus2 and Dsus4 apart by which way they move home."
           },
           {
             "type": "tool",
@@ -82,7 +101,18 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press the chord boxes below in the same way: Asus2 to A, then Asus4 to A.\nIn A the notes are new, and sus2 still rises to the 3rd while sus4 still falls to it."
+            "text": "Now you hear the same two moves on the A chord."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Asus2 chord box below and then the A chord box.",
+              "Press the Asus4 chord box and then the A chord box."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "In A the notes are new, and sus2 still rises to the 3rd while sus4 still falls to it."
           },
           {
             "type": "tool",

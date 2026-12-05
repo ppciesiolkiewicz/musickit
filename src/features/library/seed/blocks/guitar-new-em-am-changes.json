@@ -2,11 +2,11 @@
   "id": "guitar-new-em-am-changes",
   "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 33,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 27
+    "teaching": 30
   },
-  "note": "Em to Am as one change turned three ways: each string checked and the change slowed down with no metronome (the string-by-string check and the care line for sore fingertips folded in from guitar-new-first-week-em-and-am-every-string-ringing, the slow back-and-forth from guitar-new-first-week-em-to-am-one-strum-a-bar), one strum a bar, then a strum on every beat. The why names what makes the change easy (two fingers move as one shape). Its key is the lesson, so its moves are a tempo only (60 to 90), named as a param; the chord boxes show the fingers, so the text never does. Rewritten to teaching 27: a chord, a string and a note are tokens, and no phrase hung on after a comma or a colon, what to do and what to notice on separate lines.",
+  "note": "Em to Am as one change turned three ways: each string checked and the change slowed down with no metronome (the string-by-string check and the care line for sore fingertips folded in from guitar-new-first-week-em-and-am-every-string-ringing, the slow back-and-forth from guitar-new-first-week-em-to-am-one-strum-a-bar), one strum a bar, then a strum on every beat. The why names what makes the change easy (two fingers move as one shape). Its key is the lesson, so its moves are a tempo only (60 to 90), named as a param; the chord boxes show the fingers, so the text never does. Rewritten to teaching 29: each section opens with what you play, one line at the end says when the change is got, and no line says what to do when a change comes late. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Em to Am, clean and in time",
     "area": "guitar",
@@ -19,7 +19,7 @@
       "open-chords",
       "strumming"
     ],
-    "why": "From {{chord:Em}} to {{chord:Am}}, fingers 2 and 3 keep their shape and move across one string together, so the change is one small move plus one finger.",
+    "why": "From Em to Am, fingers 2 and 3 keep their shape and move across one string together, so the change is one small move plus one finger.",
     "learnBefore": [
       "/course/2/one-minute-changes"
     ],
@@ -31,7 +31,17 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press a chord box below to hear how its chord should sound. Fret {{chord:Em}} as shown, then pick its six strings one at a time.\nIf a string buzzes or stays quiet, move that finger closer to its fret and pick the string again.\nNow check {{chord:Am}} the same way, from the {{string:A}} to the {{string:e}}. The × on its chord box marks the {{string:E}}, which {{chord:Am}} leaves out."
+            "text": "You check that every string of {{chord:Em}} and {{chord:Am}} rings clearly."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press a chord box below to hear how the chord sounds.",
+              "Fret {{chord:Em}} as shown, and pick its six strings one at a time.",
+              "Where a string buzzes or stays quiet, move that finger closer to its fret and pick the string again.",
+              "Check {{chord:Am}} the same way. The × on its chord box marks the {{string:E}}, which {{chord:Am}} leaves out, so start on the {{string:A}}.",
+              "Go back and forth between {{chord:Em}} and {{chord:Am}} slowly, with one strum on each, and move fingers 2 and 3 together."
+            ]
           },
           {
             "type": "tool",
@@ -42,10 +52,6 @@
                 "Am"
               ]
             }
-          },
-          {
-            "type": "text",
-            "text": "Next, go back and forth between the two chords slowly, with one strum on each. Watch fingers 2 and 3 in the chord boxes above: they move together across one string.\nPractice until your hand starts to find each shape before you look."
           }
         ]
       },
@@ -56,7 +62,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press the Play button below to start the metronome at {{=bpm}}. After a bar of count-in, the lit box shows the chord to play.\nStrum down once on beat 1, then use the rest of the bar to move to the next chord.\nIf a change comes late, leave that strum out and be ready for the next beat 1."
+            "text": "Now you strum each chord once a bar, in time with the metronome."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the metronome at {{=bpm}}.",
+              "After a bar of count-in, play the chord in the lit box.",
+              "Strum down once on beat 1, and use the rest of the bar to move to the next chord."
+            ]
           },
           {
             "type": "tool",
@@ -79,7 +93,14 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press the Play button below to start the metronome. Now strum down on every beat, with two bars on each chord, and keep your strumming hand going through the change.\nPractice until the change is in your muscle memory: your hand finds {{chord:Am}} and then {{chord:Em}} again without you looking."
+            "text": "Now you strum down on every beat, with two bars on each chord."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the metronome.",
+              "Keep your strumming hand going through the change."
+            ]
           },
           {
             "type": "tool",

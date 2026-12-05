@@ -1,12 +1,12 @@
 {
   "id": "voice-new-up-to-sol",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Track steps-to-leaps, step 4: Do up to Sol by step over a drone, then two Easy Sol-stage tunes at 40 bpm, one starting on Sol, one learned in the named stages down to a cappella. Key and tempo are moves in place of the old Key selector (the second tune sits a step above the others and keeps that distance).",
+  "note": "Track steps-to-leaps, step 4: Do up to Sol by step over a drone, then two Easy Sol-stage tunes at 40 bpm, one starting on Sol, one learned in the named stages down to a cappella. Key and tempo are moves in place of the old Key selector (the second tune sits a step above the others and keeps that distance). Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Five notes: Do up to Sol",
     "area": "voice",
@@ -30,7 +30,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start exercise below: the drone and the mic start together, and your pitch shows as a line on the staff. Sol is the ringed note. Sing from the low {{1}} up to {{5}} one step at a time, then step back down. Sing them on the note names.\nHold {{5}} for a moment at the top, and listen for it settling against the drone.\n_Don't reach for high notes: start from the low {{1}}, so {{5}} stays easy._"
+            "text": "You sing five notes from the low {{1}} up to {{5}}. Sol is the ringed note.\n_Don't reach for high notes: start from the low {{1}}, so {{5}} stays easy._"
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start exercise button below: the drone and the mic start together, and your pitch shows as a line on the staff.",
+              "Sing from the low {{1}} up to {{5}} one step at a time, then step back down. Sing them on the note names.",
+              "Hold {{5}} for a moment at the top, and listen for it settling against the drone."
+            ]
           },
           {
             "type": "tool",
@@ -62,7 +70,20 @@
         "cells": [
           {
             "type": "text",
-            "text": "This tune starts on Sol and steps down to Do. Tap its first note below to hear it. Then press Play below to hear the tune at {{=bpm}}: the mic starts with it. Sing along on the note names.\nPractice until you can start on Sol without tapping it first.\n{{?key}}In another key the notes are new, and the tune still steps down from Sol to Do."
+            "text": "Now you sing a tune that starts on Sol and steps down to Do."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Tap the first note of the tune below to hear it.",
+              "Press the Play button below to hear the tune at {{=bpm}}: the mic starts with it.",
+              "Sing along on the note names.",
+              "Next time, start on Sol without tapping it first."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key the notes are new, and the tune still steps down from Sol to Do."
           },
           {
             "type": "tool",
@@ -86,7 +107,16 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to hear the tune: the mic starts with it. This tune starts on Mi, steps up to Sol and comes home by step, a little lower in each bar. Sing along on the note names.\nSing along with the tune a few times. Then press Tune below to mute the tune, and sing it over the chords alone.\nOnce the names come without thinking, press Chords to mute the chords too, and sing the tune a cappella."
+            "text": "Now you sing a tune that starts on Mi, steps up to Sol and comes home by step, a little lower in each bar."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to hear the tune: the mic starts with it.",
+              "Sing along with the tune a few times, on the note names.",
+              "Press the Tune button below to mute the tune, and sing it over the chords alone.",
+              "Once the names come without thinking, press the Chords button to mute the chords too, and sing the tune a cappella."
+            ]
           },
           {
             "type": "tool",

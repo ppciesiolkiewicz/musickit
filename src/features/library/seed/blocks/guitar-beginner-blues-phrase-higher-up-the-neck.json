@@ -2,11 +2,11 @@
   "id": "guitar-beginner-blues-phrase-higher-up-the-neck",
   "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 19,
-    "agents": 2,
-    "teaching": 11
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "A blues riff hung off pentatonic-positions:3: a two-bar phrase in position 2 of A minor pentatonic, from the root on the B string down to the root on the D string.",
+  "note": "A blues riff hung off pentatonic-positions:3: a two-bar phrase in position 2 of A minor pentatonic, from the root on the B string down to the root on the D string. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "genre": "blues",
   "amp": "Tim R Magnatone Super 59 MKii Bridged Driven",
   "exercise": {
@@ -27,7 +27,16 @@
     "cells": [
       {
         "type": "text",
-        "text": "Press Play below to hear the phrase with the metronome, and follow the tab under it. The phrase is two bars of the A minor pentatonic scale, played in the position that starts where the first one ends. It begins on the home note on the B string, goes up to the high e string and comes down.\nPlay along from the tab, two notes to a beat, and let the long notes ring for their whole beat.\nIf your hand drifts back down the neck, keep your first finger over the lowest fret in the tab."
+        "text": "You play a two-bar phrase from the A minor pentatonic scale, in the position that starts where the first position ends."
+      },
+      {
+        "type": "list",
+        "items": [
+          "Press the Play button below to hear the phrase with the metronome at {{=bpm}}.",
+          "Follow the tab. The phrase begins on the home note on the {{string:B}}, goes up to the {{string:e}} and comes down.",
+          "Play along from the tab, two notes to a beat, and let the long notes ring for their whole beat.",
+          "Keep your first finger over the lowest fret in the tab, so your hand stays up the neck."
+        ]
       },
       {
         "type": "tool",

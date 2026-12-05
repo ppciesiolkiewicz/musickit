@@ -2,11 +2,11 @@
   "id": "guitar-beginner-jam-over-am-and-g",
   "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 18,
-    "agents": 2,
-    "teaching": 10
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "A first solo over two chords: the step says what the backing track plays, what the neck shows and which note is ringed for the chord playing now. Three sections change one thing each: land on the root, land on the root or the 5th, then a question over one chord and its answer over the next.",
+  "note": "A first solo over two chords: the step says what the backing track plays, what the neck shows and which note is ringed for the chord playing now. Three sections change one thing each: land on the root, land on the root or the 5th, then a question over one chord and its answer over the next. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Jam over Am and G",
     "area": "guitar",
@@ -31,7 +31,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track: two bars of Am, then two bars of G, round and round. The neck diagram below shows the notes of the A minor pentatonic scale along the whole neck, and the ringed note is the root of the chord playing now: {{a}} over Am and {{g}} over G. The line above the neck names the note to land on.\nMake up short phrases from the dots between fret 5 and fret 8, and end a phrase on a ringed note each time the chord changes.\nIf you miss a change, stop, wait for the next chord and start a new phrase there."
+            "text": "You make up short phrases over a backing track that plays two bars of {{chord:Am}}, then two bars of {{chord:G}}, round and round."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track.",
+              "Make up short phrases from the dots between fret 5 and fret 8 on the neck diagram below, which shows the notes of the A minor pentatonic scale.",
+              "End a phrase on the ringed note each time the chord changes. The ringed note is the root of the chord playing now, {{a}} over {{chord:Am}} and {{g}} over {{chord:G}}, and the line above the neck diagram names it."
+            ]
           },
           {
             "type": "tool",
@@ -70,7 +78,18 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track again. Two notes are ringed for each chord now, its root and its 5th.\nEnd each phrase on either of the two ringed notes.\nListen for the phrase sounding settled on both, and a little more finished on the root."
+            "text": "Now you end each phrase on the root or the 5th of the chord playing now."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track again.",
+              "End each phrase on one of the two ringed notes, which are the root and the 5th."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "Listen for the phrase sounding settled on both, and a little more finished on the root."
           },
           {
             "type": "tool",
@@ -111,7 +130,16 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track again. Over Am, play a short phrase that stops on a dot that is not ringed: that is the question. Over G, answer it with a phrase that ends on a ringed note.\nLeave a gap after each phrase.\nPractice until the answers come without you planning them."
+            "text": "Now one phrase asks a question over {{chord:Am}}, and the next one answers it over {{chord:G}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track again.",
+              "Over {{chord:Am}}, play a short phrase that stops on a dot that is not ringed. That is the question.",
+              "Over {{chord:G}}, answer it with a phrase that ends on a ringed note.",
+              "Leave a gap after each phrase."
+            ]
           },
           {
             "type": "tool",

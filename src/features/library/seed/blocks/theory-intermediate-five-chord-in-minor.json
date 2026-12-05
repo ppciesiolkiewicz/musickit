@@ -1,12 +1,12 @@
 {
   "id": "theory-intermediate-five-chord-in-minor",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Track minor-colours, step 2: the 5th chord in minor, minor in natural minor and major with the raised 7th, heard on the chord boxes and tapped on the staff, then in a backing track that plays one and then the other, then with its 7th in a second key. Chords are chord tokens counted the long way once; the key is moves (any key), the old Key selector is gone, and the last section's line says what stays the same in the new key.",
+  "note": "Track minor-colours, step 2: the 5th chord in minor, minor in natural minor and major with the raised 7th, heard on the chord boxes and tapped on the staff, then in a backing track that plays one and then the other, then with its 7th in a second key. Chords are chord tokens counted the long way once; the key is moves (any key), the old Key selector is gone, and the last section's line says what stays the same in the new key. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "The 5th chord in minor",
     "area": "theory",
@@ -33,7 +33,14 @@
         "cells": [
           {
             "type": "text",
-            "text": "{{chord:i}} is the 1st chord of {{=key}} minor, built on {{1}}. The 5th chord is built on {{5}}: {{chord:v}} in natural minor and {{chord:V}} in harmonic minor.\nPress a chord box below to hear the chord. Press {{chord:v}}, then {{chord:V}}, and listen for the one note that rises. Then press each of them with {{chord:i}} after it."
+            "text": "You hear the 5th chord of {{=key}} minor two ways, first minor and then major.\n{{chord:i}} is the 1st chord of {{=key}} minor, built on {{1}}. The 5th chord is built on {{5}}, and it is {{chord:v}} in natural minor and {{chord:V}} in harmonic minor."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the {{chord:v}} chord box below, then the {{chord:V}} chord box, and listen for the one note that rises.",
+              "Press each of them again with {{chord:i}} after it."
+            ]
           },
           {
             "type": "tool",
@@ -48,7 +55,15 @@
           },
           {
             "type": "text",
-            "text": "The note that rose is the ringed {{7}} of the key. Tap {{5}}, {{7}} and {{2}} on the staff below: {{chord:V}}, one note at a time. Then tap {{1}}.\nPractice until you can hum {{7}} rising to {{1}} before you tap it."
+            "text": "The note that rose is the ringed {{7}} of the key."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Tap {{5}}, {{7}} and {{2}} on the staff below. Those are the notes of {{chord:V}}, one at a time.",
+              "Tap {{1}} after them.",
+              "Hum {{7}} rising to {{1}} before you tap it."
+            ]
           },
           {
             "type": "tool",
@@ -78,7 +93,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track: four bars with {{chord:v}}, then four with {{chord:V}}, round and round. Listen to the bar before home in each half.\nPractice until you can say which 5th chord is playing without the chord boxes."
+            "text": "Now the backing track plays four bars with {{chord:v}}, then four bars with {{chord:V}}, round and round."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track.",
+              "Listen to the bar before home in each half.",
+              "Say which 5th chord is playing before you look at the chord boxes."
+            ]
           },
           {
             "type": "tool",
@@ -108,7 +131,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track in a new key, a 5th higher: {{chord:i}}, {{chord:iv}}, the major 5th chord with its 7th, {{chord:V7}}, and home. Call out \"five\" when {{chord:V7}} arrives and \"one\" when the backing track comes home.\nPractice until you hear {{chord:V7}} coming before its box lights.\nIn the new key the chords have other names, and the major 5th chord still leads home to the 1st chord."
+            "text": "Now the backing track plays in a new key, a 5th higher. Its chords are {{chord:i}}, {{chord:iv}}, then {{chord:V7}}, which is the major 5th chord with its 7th, and home."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track.",
+              "Call out \"five\" when {{chord:V7}} arrives and \"one\" when the backing track comes home.",
+              "Listen for {{chord:V7}} coming before its box lights."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "In the new key the chords have other names, and the major 5th chord still leads home to the 1st chord."
           },
           {
             "type": "tool",

@@ -1,12 +1,12 @@
 {
   "id": "theory-intermediate-name-the-4-or-the-5-chord",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Hearing the 4th and 5th chords move away from home, two ways: a backing track that takes turns with the chord boxes lit (the chords counted the long way once, as chord tokens), then the ear game with the answer checked. The key is moves (any key), so the first section names the key only as a param and a {{?key}} line says what stays the same; the game names its buttons as they show (IV, V, Replay, Next). Folds in the older listening-only drill of the same step.",
+  "note": "Hearing the 4th and 5th chords move away from home, two ways: a backing track that takes turns with the chord boxes lit (the chords counted the long way once, as chord tokens), then the ear game with the answer checked. The key is moves (any key), so the first section names the key only as a param and a {{?key}} line says what stays the same; the game names its buttons as they show (IV, V, Replay, Next). Folds in the older listening-only drill of the same step. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Name the 4th or the 5th chord",
     "area": "theory",
@@ -29,7 +29,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "{{chord:I}} is the 1st chord of the key, built on the 1st note of the scale. {{chord:IV}} is the 4th chord, built on the 4th note, and {{chord:V}} is the 5th chord, built on the 5th note.\nPress Play below to start the backing track in {{=key}}: {{chord:I}} and {{chord:IV}} take turns, then {{chord:I}} and {{chord:V}}. Say 4 on every {{chord:IV}} and 5 on every {{chord:V}}, with the lit chord box to help.\nListen for how the 4th chord moves away from home and the 5th chord pulls back to it.\n{{?key}}In another key the chords have other names, and the 4th chord still moves away while the 5th chord still pulls back."
+            "text": "You listen to a backing track in the key of {{=key}} major and say the number of each chord as it arrives.\n{{chord:I}} is the 1st chord of the key, built on the 1st note of the scale. {{chord:IV}} is the 4th chord, built on the 4th note, and {{chord:V}} is the 5th chord, built on the 5th note."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track. {{chord:I}} and {{chord:IV}} take turns, then {{chord:I}} and {{chord:V}}.",
+              "Say 4 on every {{chord:IV}} and 5 on every {{chord:V}}, with the lit chord box to help.",
+              "Listen for how the 4th chord moves away from home and the 5th chord pulls back to it."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key the chords have other names, and the 4th chord still moves away while the 5th chord still pulls back."
           },
           {
             "type": "tool",
@@ -59,7 +71,17 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Start in the game below to hear two chords: the 1st chord, then the 4th or the 5th chord, in a new key each time. Pick IV for the 4th chord or V for the 5th chord.\nPress Replay to hear the two chords again before you pick. Press Next for two new chords.\nPractice until you know the answer before the second chord has faded."
+            "text": "Now the game plays two chords for you to name: the 1st chord, then the 4th or the 5th chord, in a new key each time."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Start button in the game below to hear a pair of chords.",
+              "Pick IV for the 4th chord or V for the 5th chord.",
+              "Press the Replay button to hear the pair again before you pick.",
+              "Press the Next button for two new chords.",
+              "Try to know the answer before the second chord has faded."
+            ]
           },
           {
             "type": "tool",

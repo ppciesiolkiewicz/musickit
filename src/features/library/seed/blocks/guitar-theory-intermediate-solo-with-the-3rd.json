@@ -1,12 +1,12 @@
 {
   "id": "guitar-theory-intermediate-solo-with-the-3rd",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "A blues solo that follows the chords: the A minor pentatonic scale with C♯ added (scale-neck \"add\"), first sliding into C♯ over A7 on a solo-over play-along, then over a 12-bar backing track landing on D over D7 as well. The note outside the scale is named with what it is and why it works, the chords are chord tokens counted the long way once, every note named is lit, and the tempo is moves; the key stays, since the added note is a note name.",
+  "note": "A blues solo that follows the chords: the A minor pentatonic scale with C♯ added (scale-neck \"add\"), first sliding into C♯ over A7 on a solo-over play-along, then over a 12-bar backing track landing on D over D7 as well. The note outside the scale is named with what it is and why it works, the chords are chord tokens counted the long way once, every note named is lit, and the tempo is moves; the key stays, since the added note is a note name. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Solo with the 3rd of each chord",
     "area": "guitar",
@@ -30,7 +30,20 @@
         "cells": [
           {
             "type": "text",
-            "text": "{{chord:I7}} is the 1st chord of the blues in A, built on {{1}}, and {{chord:IV7}} is the 4th chord, built on {{4}}. The neck diagram below has the notes of the A minor pentatonic scale, with the ringed {{b3}} and one added note, {{c-sharp}}. {{c-sharp}} is not in the scale: it is the 3rd of {{chord:I7}}, so it fits that chord."
+            "text": "You improvise over a blues in the key of A, and slide into one note outside the scale when {{chord:I7}} comes round.\n{{chord:I7}} is the 1st chord of the blues, built on {{1}}, and {{chord:IV7}} is the 4th chord, built on {{4}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track.",
+              "Improvise with the notes of the A minor pentatonic scale on the neck diagram below.",
+              "When {{chord:I7}} comes round, slide from the ringed {{b3}} note up one fret into the added {{c-sharp}} note.",
+              "Land the slide on {{c-sharp}} as {{chord:I7}} starts, not after it."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{c-sharp}} is not in the scale, but it is the 3rd of {{chord:I7}}, so it fits that chord."
           },
           {
             "type": "tool",
@@ -48,10 +61,6 @@
                 "b3"
               ]
             }
-          },
-          {
-            "type": "text",
-            "text": "Press Play below to start the backing track, and improvise with the notes of the scale. When {{chord:I7}} comes round, slide from {{b3}} up one fret into {{c-sharp}}.\nPractice until the slide lands on {{c-sharp}} as {{chord:I7}} starts, not after it."
           },
           {
             "type": "tool",
@@ -91,7 +100,15 @@
         "cells": [
           {
             "type": "text",
-            "text": "Press Play below to start the backing track: a 12-bar blues in A. When {{chord:IV7}} comes round, land on the ringed {{d}}, its root. When {{chord:I7}} comes back, slide into {{c-sharp}} again.\nIf you lose your place in the 12 bars, wait for the lit box to show {{chord:I7}} and start your next phrase there."
+            "text": "Now you play over the whole 12-bar blues in A, and land on the root of {{chord:IV7}} when it comes round."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track.",
+              "When {{chord:IV7}} comes round, land on the ringed {{d}} note, its root.",
+              "When {{chord:I7}} comes back, slide into {{c-sharp}} again."
+            ]
           },
           {
             "type": "tool",

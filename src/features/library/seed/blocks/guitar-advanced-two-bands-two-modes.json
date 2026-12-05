@@ -1,12 +1,12 @@
 {
   "id": "guitar-advanced-two-bands-two-modes",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "Two backing tracks on one root choose two modes: Dorian over i7 and IV7, then Mixolydian over I, bVII and IV, in the same frets, so the one note that moves (the 3rd) is the lesson. Shows a key that moves (any key, 90 to 110 bpm) with the key only as {{=key}}, the chords counted the long way once as chord tokens, a {{?key}} line for another key, and a feel to reach in each block.",
+  "note": "Two backing tracks on one root choose two modes: Dorian over i7 and IV7, then Mixolydian over I, bVII and IV, in the same frets, so the one note that moves (the 3rd) is the lesson. Shows a key that moves (any key, 90 to 110 bpm) with the key only as {{=key}}, the chords counted the long way once as chord tokens, a {{?key}} line for another key, and a feel to reach in each block. Rewritten to teaching 29: each section opens with what you play, the second set of chords is counted too, and the feel to reach is said once. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "{{=key}} Dorian, then {{=key}} Mixolydian",
     "area": "guitar",
@@ -30,7 +30,16 @@
         "cells": [
           {
             "type": "text",
-            "text": "The backing track loops two chords of {{=key}} Dorian. {{chord:i7}} is the 1st chord of the key, built on {{1}}. {{chord:IV7}} is the 4th chord, built on {{4}}.\nPress Play below to start the backing track. The neck diagram below shows the notes of the {{=key}} Dorian scale, with the root on the low E string. Improvise in it, and lean on the two ringed notes: {{b3}} makes it minor and {{6}} makes it Dorian.\nPractice until you land on {{6}} each time {{chord:IV7}} comes round."
+            "text": "You improvise in {{=key}} Dorian over two chords.\n{{chord:i7}} is the 1st chord of the key, built on {{1}}. {{chord:IV7}} is the 4th chord, built on {{4}}."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track.",
+              "Improvise with the notes on the neck diagram below: {{=key}} Dorian in the position with the root on the {{string:E}}.",
+              "Lean on the two ringed notes: {{b3}} makes the scale minor and {{6}} makes it Dorian.",
+              "Land on {{6}} each time {{chord:IV7}} comes round."
+            ]
           },
           {
             "type": "tool",
@@ -66,7 +75,19 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now the backing track plays {{chord:I}}, {{chord:bVII}} and {{chord:IV}}, and the 1st chord is major. Press Play below to start it. Keep your hand in the same frets and improvise in {{=key}} Mixolydian, leaning on the ringed {{3}} and {{b7}}.\nWhen you change backing tracks, the root stays where it was and one note under your fingers moves up a fret: the minor 3rd becomes the ringed {{3}}.\n{{?key}}In another key both scales sit on other frets, and the 3rd is still the one note that moves."
+            "text": "Now you improvise in {{=key}} Mixolydian over three major chords.\n{{chord:I}} is the 1st chord, {{chord:bVII}} is the chord built on {{b7}}, and {{chord:IV}} is the 4th chord."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Play button below to start the backing track.",
+              "Keep your hand in the same frets. The root stays where it was, and the minor 3rd moves up a fret to the ringed {{3}}.",
+              "Lean on the ringed {{3}} and {{b7}}."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "{{?key}}In another key both scales sit on other frets, and the 3rd is still the one note that moves."
           },
           {
             "type": "tool",

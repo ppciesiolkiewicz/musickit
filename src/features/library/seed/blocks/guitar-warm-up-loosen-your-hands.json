@@ -2,11 +2,11 @@
   "id": "guitar-warm-up-loosen-your-hands",
   "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 19,
-    "agents": 2,
-    "teaching": 10
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "A warm-up (DayShape2): part 1 of the guitar warm-up run, picked by its kind and never for a path step. Hands and wrists loosened away from the neck, with the care line. missing: a tool or a video that shows hand stretches; the block is text only.",
+  "note": "A warm-up (DayShape2): part 1 of the guitar warm-up run, picked by its kind and never for a path step. Hands and wrists loosened away from the neck, with the care line. missing: a tool or a video that shows hand stretches; the block is text only. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Loosen your hands and wrists",
     "kind": "warm-up",
@@ -23,20 +23,17 @@
     "cells": [
       {
         "type": "text",
-        "text": "Rest the guitar on your leg and take both hands off it."
+        "text": "You loosen both hands and wrists before you play."
       },
       {
         "type": "list",
         "items": [
+          "Rest the guitar on your leg and take both hands off it.",
           "Shake both hands out, loose from the wrist.",
           "Make a soft fist, then open your hand wide. Do it a few times with each hand.",
           "Circle each wrist slowly, one way and then the other.",
           "With your picking hand, ease each finger of your fretting hand back a little, one finger at a time, then let it go."
         ]
-      },
-      {
-        "type": "text",
-        "text": "Carry on until both hands feel warm and loose."
       }
     ]
   },

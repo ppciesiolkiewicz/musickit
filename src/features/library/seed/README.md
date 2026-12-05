@@ -70,7 +70,7 @@ set a key and a position). The prompt names each of the five by its file id, the
 ## Writing rules
 
 What a seed file is made of is below. How its text is worded is not: every wording rule (how a sentence goes, what a
-control, a selector, a position, a chord or a string is called, the care line, slow first, when a drill is got) is
+control, a selector, a position, a chord or a string is called, the care line, slow first, steps as a numbered list) is
 written in the `teaching-voice` skill and nowhere else, and the AI prompt's "How to word an exercise" is that skill's
 text. A seed file meets all of it. Don't add a wording rule here.
 

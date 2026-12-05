@@ -1,12 +1,12 @@
 {
   "id": "voice-beginner-a-long-steady-do",
-  "model": "claude-opus-5-5",
+  "model": "claude-fable-5-2",
   "versions": {
-    "prompt": 25,
+    "prompt": 38,
     "agents": 3,
-    "teaching": 14
+    "teaching": 30
   },
-  "note": "One long low Do over a drone, the staff showing only Do, so the pitch line shows every wobble as the breath runs low. The key is moves (key any) with its line opening {{?key}}, and the feel to reach is a flat line to the end of the breath.",
+  "note": "One long low Do over a drone, the staff showing only Do, so the pitch line shows every wobble as the breath runs low. The key is moves (key any) with its line opening {{?key}}, and the feel to reach is a flat line to the end of the breath. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "A long, steady Do",
     "area": "voice",
@@ -24,7 +24,19 @@
     "cells": [
       {
         "type": "text",
-        "text": "Press Start exercise below: the drone and the mic start together, and your pitch shows as a line on the staff. Sing the low {{1}} and hold it, keeping your line flat. Sing it on \"oo\".\nPractice until your line stays flat to the end of your breath: watch for where it starts to wobble as the air runs low.\n{{?key}}In another key the drone sits higher or lower, and the note to hold is still the drone's note."
+        "text": "You hold one long, low {{1}} over a drone."
+      },
+      {
+        "type": "list",
+        "items": [
+          "Press the Start exercise button below: the drone and the mic start together, and your pitch shows as a line on the staff.",
+          "Sing the low {{1}} and hold it. Sing it on \"oo\".",
+          "Keep your line flat to the end of your breath, and watch for where it starts to wobble as the air runs low."
+        ]
+      },
+      {
+        "type": "text",
+        "text": "{{?key}}In another key the drone sits higher or lower, and the note to hold is still the drone's note."
       },
       {
         "type": "tool",
