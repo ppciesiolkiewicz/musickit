@@ -209,7 +209,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play the same three triads one string lower, on the {{strings:D,G,B}}."
+            "text": "Now you play the {{chord:A}}, {{chord:G}} and {{chord:D}} triads one string lower, on the {{strings:D,G,B}}."
           },
           {
             "type": "list",
@@ -388,7 +388,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "The same three triads move down once more, to the {{strings:A,D,G}}."
+            "text": "The {{chord:A}}, {{chord:G}} and {{chord:D}} triads move down once more, to the {{strings:A,D,G}}."
           },
           {
             "type": "list",

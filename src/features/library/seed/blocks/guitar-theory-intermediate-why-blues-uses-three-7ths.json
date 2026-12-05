@@ -86,7 +86,7 @@
           },
           {
             "type": "text",
-            "text": "{{g}} is in the A minor pentatonic scale and {{c-sharp}} is not, so over this chord a blues solo often slides from {{c}} up to {{c-sharp}}."
+            "text": "{{g}} is in the A minor pentatonic scale and {{c-sharp}} is not, so over this chord a blues solo often slides up into {{c-sharp}} from the fret below."
           },
           {
             "type": "tool",

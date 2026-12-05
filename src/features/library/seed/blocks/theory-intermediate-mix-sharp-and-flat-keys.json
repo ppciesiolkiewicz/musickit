@@ -68,12 +68,12 @@
             "type": "list",
             "items": [
               "Say how many sharps or flats the key has, and which ones.",
-              "Tap up the scale from {{1}} and count the black keys to check."
+              "Tap up the scale from {{1}}, and say each letter with its sharp or flat to check."
             ]
           },
           {
             "type": "text",
-            "text": "{{?key}}In another key the black keys are new, and their count is still the number of places from C on the circle."
+            "text": "{{?key}}In another key the sharps or flats are new, and their number is still the number of places from C on the circle."
           },
           {
             "type": "tool",

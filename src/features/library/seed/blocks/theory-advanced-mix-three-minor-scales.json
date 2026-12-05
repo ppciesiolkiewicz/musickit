@@ -93,7 +93,7 @@
             "items": [
               "Press the Play button below to start the backing track.",
               "Follow the notes view, and listen for the bar where {{b6}} goes up a half step to {{6}}.",
-              "Say \"harmonic\" or \"melodic\" as each scale comes, without looking at the notes."
+              "Say \"harmonic\" or \"melodic\" as each scale comes in."
             ]
           },
           {
@@ -132,7 +132,7 @@
             "type": "list",
             "items": [
               "Press the Play button below to start the drone on {{note:D}}.",
-              "On the first staff under it, which shows D melodic minor, tap up from {{5}} through the ringed {{6}} and {{7}} to {{1}}.",
+              "On the first staff below, which shows D melodic minor, tap up from {{5}} through the ringed {{6}} and {{7}} to {{1}}.",
               "On the second staff, which shows D natural minor, tap down from {{1}} through the ringed {{b7}} and {{b6}} to {{5}}.",
               "Now make up lines of your own that climb on one staff and fall on the other."
             ]

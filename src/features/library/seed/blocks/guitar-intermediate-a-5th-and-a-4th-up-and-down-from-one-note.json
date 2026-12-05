@@ -36,7 +36,7 @@
           {
             "type": "list",
             "items": [
-              "Press the Play button below to start the backing track at {{=bpm}}.",
+              "Press the Play button below to start the metronome at {{=bpm}}.",
               "Play along from the tab. Every pair starts on the {{1}} note on the {{string:D}}.",
               "Go up a 5th to the {{5}} note on the {{string:G}}, then down a 5th to the {{4}} note on the {{string:A}}."
             ]
@@ -75,7 +75,7 @@
           {
             "type": "list",
             "items": [
-              "Press the Play button below to start the backing track.",
+              "Press the Play button below to start the metronome.",
               "Go up a 4th to the {{4}} note on the {{string:G}}, then down a 4th to the {{5}} note on the {{string:A}}."
             ]
           },
@@ -117,7 +117,7 @@
           {
             "type": "list",
             "items": [
-              "Press the Play button below to start the backing track.",
+              "Press the Play button below to start the metronome.",
               "Play the 5th up and down.",
               "From a new bar, play the 4th up and down."
             ]

@@ -34,7 +34,7 @@
           {
             "type": "list",
             "items": [
-              "Press the Play button below to start the backing track at {{=bpm}}.",
+              "Press the Play button below to start the metronome at {{=bpm}}.",
               "Play along from the tab, with the low note of each pair first.",
               "Hold the two notes as one shape and move it up the neck."
             ]
@@ -71,7 +71,7 @@
           {
             "type": "list",
             "items": [
-              "Press the Play button below to start the backing track.",
+              "Press the Play button below to start the metronome.",
               "Play the high note of each pair first, then the low note on the {{string:E}}."
             ]
           },
@@ -107,7 +107,7 @@
           {
             "type": "list",
             "items": [
-              "Press the Play button below to start the backing track.",
+              "Press the Play button below to start the metronome.",
               "Play the octaves up the neck with the low note first.",
               "Play them back down with the high note first."
             ]

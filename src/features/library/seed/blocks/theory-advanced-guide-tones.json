@@ -37,7 +37,7 @@
             "type": "list",
             "items": [
               "Press the Play button below to start the backing track.",
-              "On the staff under it, tap the ringed note as each chord arrives."
+              "On the staff below, tap the ringed note as each chord arrives."
             ]
           },
           {
@@ -93,7 +93,7 @@
             "type": "list",
             "items": [
               "Press the Play button below to start the backing track again.",
-              "On the staff under it, tap the ringed note as each chord arrives.",
+              "On the staff below, tap the ringed note as each chord arrives.",
               "Listen for the bar where your note stays and the chord changes under it."
             ]
           },
@@ -150,7 +150,7 @@
             "type": "list",
             "items": [
               "Press the Play button below to start the backing track.",
-              "On the staff under it, tap one line through the three chords.",
+              "On the staff below, tap one line through the three chords.",
               "Tap the other line the next time round."
             ]
           },

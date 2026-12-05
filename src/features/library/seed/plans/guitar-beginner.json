@@ -14,20 +14,20 @@
     "styles": "",
     "notes": ""
   },
-  "model": "claude-fable-5-2",
+  "model": "claude-opus-5-5",
   "versions": {
-    "prompt": 18,
-    "agents": 2,
-    "teaching": 10
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "A beginner's week of three practice days, about 40 minutes each, in the current teaching style: every step says what is on the screen, where a run starts, which way it goes and where it turns, and no step names a scale position by a bare number. Each day opens with a warm-up and ends in something made up or a tune; days 2 and 3 each hold a mix exercise (seven open chords in any order, major and minor triads in one key). The A minor pentatonic scale returns on all three days in a new form: phrases, a riff, down-up picking and a jam over two chords.",
+  "note": "A beginner guitar week of three practice days, about 40 minutes each. The A minor pentatonic scale is the key skill on all three days in a new form (phrases, a riff, down-up picking, a jam over Am and G), each day opens with a hand drill and ends in music of your own, and days 2 and 3 each hold a mix exercise: seven open chords in any order, and major and minor triads in one key.",
   "plan": {
-    "title": "Week 1: a first scale, chords in time and chords made smaller",
-    "summary": "Three practice days of about 40 minutes. Day 1 is the A minor pentatonic scale and the G, C and D chords in time. Day 2 makes chords smaller, as power chords and triads, and mixes all seven open chords. Day 3 adds down-up picking and a strumming pattern, mixes major and minor triads, and ends with a jam over two chords.",
-    "progress": "Techniques: the spider is clean at frets 5 to 8 in the orders 1-2-3-4 and 1-3-2-4 at a slow tempo. Next: the spider from the 1st fret, where the frets are wider.\nBasic chords: G, C, D and Em change in time with down strums; all seven open chords were met in mixed orders, and the island strum on G, Em, C and D is new. A5, D5 and E5 are played as power chords. Next: the island strum at a faster tempo, and power chords with the root on other frets.\nScales: the A minor pentatonic scale from the root on the low E string, with down-up picking, phrases that end on the root, a two-note riff and a jam over Am and G landing on chord notes. Next: the same scale in E, then the position next to it.\nCAGED: G, C and D as triads on the top three strings, one shape moved and three shapes in one place; the minor triads of G major were met in the mix. Next: the same triads one set of strings lower.",
+    "title": "Week 1: the A minor pentatonic scale, open chords in time and triads",
+    "summary": "Three practice days of about 40 minutes. The A minor pentatonic scale comes back every day: phrases that end on the root, a riff of your own, down-up picking and a jam over Am and G. Around it, G, C and D change in time with the metronome, get smaller as power chords and triads, and meet the other open chords in any order.",
+    "progress": "Techniques: the spider at frets 5 to 8 with fingers 1, 2, 3, 4 and then 1, 3, 2, 4, from 50 bpm; down-up picking on the open strings and then on the A minor pentatonic scale. Next: the spider from the 1st fret, where the frets are wider, and down-up picking at 90 bpm.\nBasic chords: G, C and D changed in time with one strum a bar and then a strum on every beat; the G, Em, C and D loop with down strums, then with the island strum; all seven open chords in three orders, so every change came once, and the slowest change played alone. A5, D5 and E5 played as power chords. Next: the island strum at a faster tempo, and the slowest change at the start of each day.\nScales: the A minor pentatonic scale from the root on the low E string, played low to high and back, then only its three roots; phrases that end on the root, question and answer phrases, a riff made from the 1st and the 5th, and a jam over Am and G that lands on the root or the 5th of each chord. A five-note tune in G from tab. Next: the same scale in E, then position 2 of the A minor pentatonic scale.\nCAGED: G, C and D as triads on the G, B and high e strings, first one shape slid along the neck and then three shapes in one place; each major triad of G major turned into its minor triad by moving one note (G to Em, C to Am, D to Bm), then the same round in C. Next: the same triads one set of strings lower, on the D, G and B strings.",
     "days": [
       {
-        "theme": "A first scale and three chords",
+        "theme": "The A minor pentatonic scale, and G, C and D in time",
         "exercises": [
           {
             "block": "guitar-beginner-the-spider-where-position-1-lives",
@@ -52,7 +52,7 @@
         ]
       },
       {
-        "theme": "Chords made smaller: power chords and triads",
+        "theme": "Power chords, triads and all seven open chords",
         "exercises": [
           {
             "block": "guitar-beginner-spider-new-order",
@@ -77,7 +77,7 @@
         ]
       },
       {
-        "theme": "Picking, a strumming pattern and a jam",
+        "theme": "Down-up picking, the island strum and a jam over Am and G",
         "exercises": [
           {
             "block": "guitar-beginner-position-1-with-down-up-picking",

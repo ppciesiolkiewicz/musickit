@@ -9,20 +9,20 @@
       "guitar"
     ]
   },
-  "model": "claude-fable-5-2",
+  "model": "claude-opus-5-5",
   "versions": {
-    "prompt": 2,
-    "agents": 2,
-    "teaching": 5
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "A first week for a brand-new guitarist: the library had no plan at the new level.",
+  "note": "A first week for a brand-new guitarist on an acoustic: seven days of about 15 minutes, one new idea a day. Em to Am in time is the key skill, back on days 1, 2, 4, 5 and 7 in a new form each time (one strum a bar, every beat, a backing track, down and up strums), and most days end with a tune or a song.",
   "plan": {
     "title": "Week 1: your first chords, a steady strum and a tune on one string",
-    "summary": "Em and Am first, then E, A and D, strummed in time with a metronome and with a backing track. Around them: picking the open strings, the spider, the note names on the two lowest strings, and short tunes on one string. One idea a day, and on day 7 you play days 1 to 3 again and hear what has changed.",
-    "progress": "Basic chords: started from nothing. Em and Am met on day 1, changed with one strum a bar from day 2 and with down and up strums on days 5 and 7. E, A and D met on day 3, changed without a metronome on day 4 and played as A A D E on day 6, also over drums and bass. Not tested yet: whether every string rings in A and D, and A to D in time. Next: keep the changes at a slow tempo with down and up strums, then G and C.\nScales: notes on the low E and A strings up to fret 5, natural notes only, by tapping, by name and with the mic. One-string tunes in two keys each, from tab. Next: the same two strings up to fret 12, and a tune that crosses to a second string.\nTechniques: open strings with down strokes, then down and up as a second stage on day 5; the spider from fret 5 at slow tempos, with faster stages on day 6. Next: down and up picking as the starting stage, and the spider from fret 1.\nUnknown still: all six topics were unanswered, so trust this week's ratings over these notes. Likes pop and singer-songwriter: strummed songs are the reward, keep one every day.",
+    "summary": "Seven short days of about 15 minutes for a first guitar. Em and Am come first, then E, A and D, strummed in time with the metronome and then with a backing track. Around them you pick the open strings, play the spider, learn the notes on the low E and A strings up to fret 5, and play short tunes on one string. On day 7 you play the down and up strums again and make up a tune of your own.",
+    "progress": "Basic chords: started from nothing. Em to Am in time from day 1, with one strum a bar, then a strum on every beat, then over a backing track on day 4 and with down and up strums on days 5 and 7. E, A and D met on day 3, the changes Em to Am, E to Am and A to D made back and forth on day 4, and A, A, D, E played as a four-bar song on day 6. Next: Em to Am and A to D at a faster tempo, then G and C.\nScales: the notes on the low E and A strings up to fret 5, found, named and found in every place. Tunes on one string: three long notes going down, a tune that repeats its notes, one that climbs from the 1st note to the 3rd and back, and a three-note tune of their own. Next: the two strings up to fret 12, and a tune that crosses to a second string.\nTechniques: each open string picked with down strokes, then down and up; the spider at frets 5 to 8 with fingers 1, 2, 3, 4, from 50 bpm. Next: down and up picking from the start, and the spider from the 1st fret.\nUnknown still: no topic was answered, so trust this week's ratings over these notes. Likes pop and singer-songwriter, so keep a strummed song in every week.",
     "days": [
       {
-        "theme": "Six strings and your first chord",
+        "theme": "Picking the open strings, Em to Am, and a tune on one string",
         "exercises": [
           {
             "block": "guitar-new-first-week-pick-each-open-string",
@@ -39,7 +39,7 @@
         ]
       },
       {
-        "theme": "Em to Am, and the names of the notes",
+        "theme": "The spider, the notes on the low E and A strings, and Em to Am",
         "exercises": [
           {
             "block": "guitar-beginner-the-spider-where-position-1-lives",
@@ -56,7 +56,7 @@
         ]
       },
       {
-        "theme": "Three new chords: E, A and D",
+        "theme": "E, A and D, and a tune that repeats its notes",
         "exercises": [
           {
             "block": "guitar-new-first-week-pick-each-open-string",
@@ -73,7 +73,7 @@
         ]
       },
       {
-        "theme": "Quicker changes",
+        "theme": "Each change one pair at a time, and Em and Am with a backing track",
         "exercises": [
           {
             "block": "guitar-beginner-the-spider-where-position-1-lives",
@@ -94,7 +94,7 @@
         ]
       },
       {
-        "theme": "Down and up",
+        "theme": "Down and up strums, and a tune that climbs",
         "exercises": [
           {
             "block": "guitar-new-first-week-pick-each-open-string",
@@ -111,7 +111,7 @@
         ]
       },
       {
-        "theme": "A, D and E: a three-chord song",
+        "theme": "A, D and E: a song in four bars",
         "exercises": [
           {
             "block": "guitar-beginner-the-spider-where-position-1-lives",
@@ -128,7 +128,7 @@
         ]
       },
       {
-        "theme": "The first days again, and a tune of your own",
+        "theme": "Down and up strums again, and a tune of your own",
         "exercises": [
           {
             "block": "guitar-new-first-week-pick-each-open-string",
@@ -136,10 +136,6 @@
           },
           {
             "block": "guitar-new-first-week-down-and-up-strums",
-            "choice": "new"
-          },
-          {
-            "block": "guitar-beginner-notes-e-a-to-fret-12",
             "choice": "new"
           },
           {

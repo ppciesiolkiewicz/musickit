@@ -26,20 +26,20 @@
     "cells": [
       {
         "type": "section",
-        "heading": "The two lines, eyes closed",
+        "heading": "The two lines, by ear",
         "minutes": 3,
         "cells": [
           {
             "type": "text",
-            "text": "You sing the two guide-tone lines over three chords in the key of {{=key}} major, first from the staff and then with your eyes closed.\n{{chord:ii7}} is the 2nd chord of the key, built on {{2}}. {{chord:V7}} is the 5th chord, built on {{5}}, and {{chord:Imaj7}} is the 1st, built on {{1}}."
+            "text": "You sing the two guide-tone lines over three chords in the key of {{=key}} major, first from the staff and then by ear.\n{{chord:ii7}} is the 2nd chord of the key, built on {{2}}. {{chord:V7}} is the 5th chord, built on {{5}}, and {{chord:Imaj7}} is the 1st, built on {{1}}."
           },
           {
             "type": "list",
             "items": [
               "Press the Start exercise button below. The mic and the backing track start together, at {{=bpm}}.",
               "Sing the two guide-tone lines, one note per chord: {{4}}, {{4}}, {{3}}, then {{1}}, {{7}}, {{7}}. Sing them on \"ah\".",
-              "Close your eyes and sing them again.",
-              "Open your eyes, and try to hear each change coming before its chord box lights."
+              "Sing them again, and hear each note in your head before its chord arrives.",
+              "Next, try to hear each change coming before its chord box lights."
             ]
           },
           {

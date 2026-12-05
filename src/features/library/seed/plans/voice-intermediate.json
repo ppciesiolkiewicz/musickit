@@ -16,20 +16,20 @@
     "styles": "",
     "notes": ""
   },
-  "model": "claude-fable-5-2",
+  "model": "claude-opus-5-5",
   "versions": {
-    "prompt": 18,
-    "agents": 2,
-    "teaching": 10
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "A demo week for an intermediate singer: three practice days of about 30 minutes, built to show many tools in a short week. Leaps are the key skill and return on all three days in new forms: heard in the ear game and sung from Do, heard falling and sung inside a tune, then heard two at once and sung as a harmony line. Around them sit breathwork, the vowel guide, a run past each edge of the range, and from theory a clap-along and a staff-reading block; each day ends with a tune or a line the singer makes up.",
+  "note": "An intermediate voice week of three practice days, about 30 minutes each. Leaps are the key skill on all three days in a new form (heard and sung up from Do, heard falling and sung in tunes, heard at once and held as a harmony line), with breathing, vowels and range work around them and a tune or a line of the singer's own at the end of each day.",
   "plan": {
-    "title": "Week 1: leaps, runs and a line of your own",
-    "summary": "Three practice days of about 30 minutes. Day 1 is the 4th and the 5th: heard, sung from Do and found inside a tune. Day 2 hears leaps falling, sings five vowels as the note climbs and ends with a run home over chords. Day 3 stretches your range a few notes each way, holds a harmony line over three chords and ends with a line you make up.",
-    "progress": "Breath & range: in, hold and out with the count one longer each round; a hiss into a buzz; five vowels as the note climbs to the break; a few notes past each edge of the range. Next: slides across the break.\nIntervals & leaps: hears the 4th and the 5th beside their neighbours, and leaps falling; sings the 3rd, the 4th and the 5th up from Do. Next: the octave.\nMelodies: a tune that falls a 4th; Do Mi Sol Do as a tune, then a run home over chords. Next: a tune that drops an octave.\nHarmony & improvising: hears two notes at once, holds a harmony line over three chords, makes up a line from Do, Mi and Sol over four chords. Next: the harmony line, then one of their own.\nBasics: sixteenths tapped on the lane; names the notes on ledger lines. Next: quarters to sixteenths mixed.",
+    "title": "Week 1: leaps, a harmony line and a line of your own",
+    "summary": "Three practice days of about 30 minutes. Leaps come back every day: the 4th, the 5th and the octave named by ear and sung up from Do, leaps heard falling and sung inside tunes, then two notes heard at once and held as a harmony line over three chords. Around them come breathing, five vowels as the note climbs, a range a few notes wider each way, and a short block on sixteenths or the notes outside the staff. Each day ends with a tune or a line you make up.",
+    "progress": "Breath & range: in, hold and out with each round a count longer; a hiss into a buzz on the same air; vowels sung one note higher each time, up to where the note feels tight; holds a semitone lower and light holds high in head voice, and a run that finds the edge of the range. Next: slides across the break.\nIntervals & leaps: names the 4th, the 5th and the octave from Do, then with the 3rd and the 6th mixed in, and leaps falling; sings the 3rd, the 4th, the 5th and the octave up from Do, last with the voice not drawn. Next: the octave down, and the 6th sung.\nMelodies: tunes that fall a 4th from Fa and an octave from the high Do, Do Mi Sol up to the high Do, and a run down to Do as the home chord comes back. Next: a tune read from the staff with two leaps in it.\nHarmony & improvising: names two notes heard at once, holds a harmony line over the 1st, 4th and 5th chords that moves one step at a time, then chooses its own notes; a tune that leaps from Do to Sol, then a line of their own from Do, Mi and Sol over four chords. Next: a harmony line over a longer progression.\nBasics: sixteenths tapped and counted on the lane; the notes on ledger lines above and under the staff, read from middle C and the A above the staff. Next: quarters, eighths and sixteenths switching inside one bar.",
     "days": [
       {
-        "theme": "The 4th and the 5th",
+        "theme": "The 4th, the 5th and the octave, heard and sung",
         "exercises": [
           {
             "block": "voice-intermediate-in-hold-out",
@@ -54,7 +54,7 @@
         ]
       },
       {
-        "theme": "Falling leaps, vowels and a run home",
+        "theme": "Falling leaps, vowels as the note climbs, and a run home",
         "exercises": [
           {
             "block": "voice-intermediate-hiss-then-buzz",
@@ -79,7 +79,7 @@
         ]
       },
       {
-        "theme": "Your range, a harmony line and your own line",
+        "theme": "Your range, a harmony line, and your own line from Do, Mi and Sol",
         "exercises": [
           {
             "block": "voice-intermediate-a-few-notes-higher-and-lower",

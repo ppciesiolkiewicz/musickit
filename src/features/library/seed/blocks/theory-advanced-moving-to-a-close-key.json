@@ -111,8 +111,7 @@
             "type": "list",
             "items": [
               "Press the Play button below to start the backing track.",
-              "Look away from the chord boxes, and call out \"home\" when the new home arrives.",
-              "Look back at the lit chord box to check."
+              "Call out \"home\" when the new home arrives, then check it against the lit chord box."
             ]
           },
           {

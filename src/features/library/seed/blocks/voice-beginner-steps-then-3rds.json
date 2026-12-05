@@ -6,11 +6,12 @@
     "agents": 3,
     "teaching": 30
   },
-  "note": "Steps, then a 3rd: a tune that starts on Re, learned in named stages (with the tune, Tune muted, Chords muted), then a tune that opens with a skip from Do to Mi and moves on by step. The old Key selector is now moves (any key, 40 to 60 bpm), with the line about another key marked {{?key}}; both tunes start at a beginner's 40, and the why says what makes the two moves different. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
+  "note": "Steps, then a 3rd: a tune that starts on Re, learned in named stages (with the tune, Tune muted, Chords muted), then a tune that opens with a skip from Do to Mi and moves on by step. The old Key selector is now moves (any key, 40 to 60 bpm), with the line about another key marked {{?key}}; both tunes start at a beginner's 40, and the why says what makes the two moves different. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong. Tagged \"sing\" as well, since it is a singing exercise.",
   "exercise": {
     "title": "Steps, then 3rds",
     "area": "voice",
     "tags": [
+      "sing",
       "song"
     ],
     "topic": "voice-melodies",
@@ -74,7 +75,7 @@
             "items": [
               "Press the Play button below to hear the tune: the mic starts with it.",
               "Sing along on \"oo\".",
-              "Notice how the skip at the start feels different from the steps after it."
+              "Listen for the one skip at the start and the steps that follow it."
             ]
           },
           {

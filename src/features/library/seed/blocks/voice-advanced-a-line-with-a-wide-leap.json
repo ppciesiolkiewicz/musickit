@@ -44,7 +44,7 @@
           },
           {
             "type": "text",
-            "text": "{{?key}}In another key the chords are new, and the line still moves a step or stays at every change."
+            "text": "{{?key}}In another key the chords are new, and the line still lands on the 3rd or the 7th of each chord."
           },
           {
             "type": "tool",

@@ -6,7 +6,7 @@
     "agents": 3,
     "teaching": 30
   },
-  "note": "The two 7ths sung from Do, each found a step under the high Do, with the octave asked too so the high Do stays in the ear; Do moves through six keys and the line about another key says what stays. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
+  "note": "The two 7ths sung from Do, each found a step under the high Do, with the octave asked too so the high Do stays in the ear; Do moves through six keys and the line about another key says what stays. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong. The interval-singer now sets \"dir\": \"up\", since level advanced alone asks the leaps down as well and the text sings them up from Do.",
   "exercise": {
     "title": "Sing the two 7ths and the octave",
     "area": "voice",
@@ -26,14 +26,14 @@
     "cells": [
       {
         "type": "text",
-        "text": "You sing leaps up from Do, and the game shows the name of each one: m7 is the minor 7th, M7 is the major 7th and P8 is the octave."
+        "text": "You sing the leap the game names, up from Do: m7 is the minor 7th, M7 is the major 7th and P8 is the octave."
       },
       {
         "type": "list",
         "items": [
           "Press the Start button below to hear Do: the mic starts with it.",
           "Hear the high Do in your head first. The major 7th lands a half step under it, and the minor 7th a whole step under it.",
-          "Sing that note on \"oo\" and hold it steady until the name of the leap shows.",
+          "Sing that note on \"oo\" and hold it steady until the note's name shows.",
           "Press the Next button below for another leap."
         ]
       },
@@ -60,7 +60,8 @@
             10,
             11,
             12
-          ]
+          ],
+          "dir": "up"
         }
       }
     ]

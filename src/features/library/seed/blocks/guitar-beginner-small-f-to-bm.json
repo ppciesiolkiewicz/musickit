@@ -37,7 +37,7 @@
             "items": [
               "Press the chord box below to hear the small F.",
               "Fret it as shown, and pick the four strings one at a time to check that each one rings.",
-              "Where a string buzzes, roll finger 1 a little onto its side and press closer to the fret."
+              "Roll finger 1 a little onto its side and press close to the fret, so both strings under it ring."
             ]
           },
           {
@@ -165,7 +165,7 @@
             "items": [
               "Press a chord box below to hear its chord.",
               "Fret {{chord:Am}}, then {{chord:Bm}} as shown.",
-              "Pick the strings of {{chord:Bm}} one at a time, and fix only the one that buzzes."
+              "Pick the strings of {{chord:Bm}} one at a time, and listen for each one to ring."
             ]
           },
           {

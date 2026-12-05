@@ -20,18 +20,18 @@
   },
   "model": "claude-opus-5-5",
   "versions": {
-    "prompt": 18,
-    "agents": 2,
-    "teaching": 10
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "A demo week for a beginner who sings and plays: three practice days of about 35 minutes, each the library's beginner guitar and voice blocks side by side. Every day opens with the voice warm-up, has two or three guitar blocks in the middle and ends with a tune sung over chords.",
+  "note": "A beginner week of voice and guitar, three practice days of about 35 minutes. Each day opens with the voice over a drone or on a long breath and ends in music (a step tune of your own, a skipping tune over chords, a jam over Am and G); steps and skips by ear and G, C and D on the guitar each come back in a new form, and days 2 and 3 hold the mix exercise for steps and skips.",
   "plan": {
-    "title": "Week 1: three chords, a first scale and Do Mi Sol",
-    "summary": "Three practice days of about 35 minutes, half guitar and half voice. Day 1 is the G, C and D chords in time, the A minor pentatonic scale and step tunes sung over a drone. Day 2 makes chords smaller and adds the skip from Do to Sol. Day 3 adds a strumming pattern, a jam over two chords, and Sol and La.",
-    "progress": "Basic chords: G, C and D change in time; A5, D5 and E5 as power chords; G, C and D as triads; the full strumming pattern on G, Em, C and D. Next: all seven open chords in any order.\nScales: the A minor pentatonic scale from the root on the low E string, phrases of your own and a jam over Am and G. Next: down-up picking.\nPitch: Do held over a drone, sung in a smooth spot. Next: Do Mi Sol in new keys.\nIntervals: steps and skips told apart, the 3rd and the 5th, then the 6th. Next: skips falling.\nMelodies: step tunes, a skipping tune, Sol La Sol, each then sung over chords. Next: a tune under Do.",
+    "title": "Week 1: G, C and D, the A minor pentatonic scale, and first tunes",
+    "summary": "Three practice days of about 35 minutes, voice and guitar in turn. On the guitar, G, C and D change in time, get smaller as power chords and triads, and go round with Em in the island strum, and the A minor pentatonic scale starts with phrases and ends in a jam over Am and G. On the voice, each day opens over a drone or on a long breath, tells steps from skips by ear, and learns a short tune that turns into singing over chords.",
+    "progress": "Pitch: finds the smooth spot against a drone, and opens a hum to \"oo\" on the same note. Next: find Do before the drone comes in.\nBreath & range: breath paced with the circle, then one long Do on the same slow air. Next: five vowels on one easy note.\nIntervals & leaps: tells a step from a skip by ear and hums both notes back, with the minor 3rd and the major 6th mixed in. Next: Do Mi Sol sung over a drone.\nMelodies: step tunes up to Mi and down from Mi, then a line of their own; a skipping tune and a tune on Sol and La, each sung over the 1st and 5th chords. Next: a tune down from Sol.\nTechniques: the spider at frets 5 to 8 with fingers 1, 2, 3, 4. Next: the order 1, 3, 2, 4, and down-up picking.\nBasic chords: G, C and D in time, one strum a bar and then on every beat; A5, D5 and E5 as power chords; G, Em, C and D with every down and up, then the island strum. Next: all seven open chords in any order.\nScales: the A minor pentatonic scale from the root on the low E string, its three roots alone, phrases that end on the root, and a jam over Am and G that lands on each chord's root or 5th. Next: question and answer phrases, and a riff of their own.\nCAGED: G, C and D as triads on the G, B and high e strings, one shape slid along the neck and then three shapes in one place. Next: the minor triads of G major.",
     "days": [
       {
-        "theme": "Three chords, a first scale and step tunes",
+        "theme": "Do over a drone, G, C and D in time, a first scale and step tunes",
         "exercises": [
           {
             "block": "voice-beginner-find-the-smooth-spot",
@@ -56,7 +56,7 @@
         ]
       },
       {
-        "theme": "Chords made smaller, and Do to Sol",
+        "theme": "A hum opened to \"oo\", power chords, triads and a skipping tune",
         "exercises": [
           {
             "block": "voice-beginner-hum-then-open",
@@ -81,14 +81,10 @@
         ]
       },
       {
-        "theme": "A strumming pattern, a jam, and Sol and La",
+        "theme": "A long Do, Sol and La, the island strum, and a jam over Am and G",
         "exercises": [
           {
             "block": "voice-beginner-breathe-then-hold-do",
-            "choice": "beginner"
-          },
-          {
-            "block": "guitar-beginner-g-em-c-d-full-pattern",
             "choice": "beginner"
           },
           {
@@ -97,6 +93,10 @@
           },
           {
             "block": "voice-beginner-sol-la-sol-then-over-chords",
+            "choice": "beginner"
+          },
+          {
+            "block": "guitar-beginner-g-em-c-d-full-pattern",
             "choice": "beginner"
           },
           {

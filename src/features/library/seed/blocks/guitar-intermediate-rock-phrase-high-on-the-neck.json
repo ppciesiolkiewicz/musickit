@@ -26,14 +26,13 @@
     "cells": [
       {
         "type": "text",
-        "text": "You play a phrase of two bars from the A minor pentatonic scale, high on the neck. It starts on the home note on the {{string:A}}, climbs to the {{string:G}} and comes to rest on the home note an octave higher."
+        "text": "You play a phrase of two bars from the A minor pentatonic scale, high on the neck. It starts on the home note on the {{string:A}}, climbs as high as one note on the {{string:B}}, and comes to rest on the home note an octave higher, on the {{string:G}}."
       },
       {
         "type": "list",
         "items": [
           "Press the Play button below to hear the phrase with the metronome, and follow the tab.",
-          "Play along from the tab, two notes to a beat, and let the two long notes ring.",
-          "When the phrase runs without a stop between the bars, play it without looking at the tab."
+          "Play along from the tab, two notes to a beat, and let the two long notes ring."
         ]
       },
       {

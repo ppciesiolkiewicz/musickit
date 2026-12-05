@@ -34,7 +34,7 @@
           {
             "type": "list",
             "items": [
-              "Press the Play button below to start the backing track at {{=bpm}}.",
+              "Press the Play button below to start the drone and the metronome at {{=bpm}}.",
               "Follow the tab. From the 3rd to the 6th the low note stays, and the upper note moves from the {{string:B}} to the {{string:e}}.",
               "For the 6th, play the {{string:G}} with the pick and the {{string:e}} with your middle finger, so the {{string:B}} stays silent."
             ]
@@ -138,7 +138,7 @@
           {
             "type": "list",
             "items": [
-              "Press the Play button below to start the backing track.",
+              "Press the Play button below to start the drone and the metronome.",
               "Move your picking hand from two neighbouring strings to a skipped string without a gap."
             ]
           },

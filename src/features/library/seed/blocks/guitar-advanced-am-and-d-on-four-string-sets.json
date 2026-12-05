@@ -17,7 +17,7 @@
     "concepts": [
       "triads"
     ],
-    "why": "A triad is three notes on three neighbouring strings, so every set of three strings holds the same chord in a new shape and a new register.",
+    "why": "A triad's three notes fit on any three neighbouring strings, so every set of three strings holds the same chord in a new shape and a new register.",
     "learnBefore": [
       "/course/8/triads-everywhere",
       "/course/5/triads"
@@ -135,7 +135,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now play the same two chords one set of strings lower, on the {{strings:D,G,B}}."
+            "text": "Now play {{chord:Am}} and {{chord:D}} one set of strings lower, on the {{strings:D,G,B}}."
           },
           {
             "type": "list",
@@ -240,7 +240,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "The same two chords move down again, to the {{strings:A,D,G}}."
+            "text": "{{chord:Am}} and {{chord:D}} move down again, to the {{strings:A,D,G}}."
           },
           {
             "type": "list",
@@ -350,7 +350,7 @@
           {
             "type": "list",
             "items": [
-              "Press the Play button below to start the backing track, and play the same two chords there.",
+              "Press the Play button below to start the backing track, and play {{chord:Am}} and {{chord:D}} there.",
               "Stop the backing track and play {{chord:Am}} on all four string sets in a row, from the low strings to the high ones.",
               "Come back down the same way with {{chord:D}}.",
               "Pick a chord of your own and find it on the four string sets the same way."

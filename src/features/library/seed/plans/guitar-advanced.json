@@ -14,20 +14,20 @@
     "styles": "",
     "notes": ""
   },
-  "model": "claude-fable-5-2",
+  "model": "claude-opus-5-5",
   "versions": {
-    "prompt": 18,
-    "agents": 2,
-    "teaching": 10
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "A demo week for an advanced guitarist: four practice days of about 30 minutes. A mode is drilled by the one note that sets it apart, and that method is the key skill on all four days in new forms: Dorian's 6th found and aimed for over D7, triad notes as targets in a Dorian solo, a Dorian tune made up on the improvisation tool, then Mixolydian's ♭7 and the modes from one root (the mix exercise). Triads on four string sets, the five CAGED shapes of one chord, 9th chords and comping over the backing track feed the solos, and each day opens with a short technique warm-up.",
+  "note": "An advanced guitar week of four practice days, about 30 minutes each. A mode is found by the one note that sets it apart, and that is the key skill on all four days in a new form: the 6th of A Dorian, triad notes in a Dorian solo, a Dorian tune, then the ♭7 of A Mixolydian and the modes from one root as the mix exercise. Each day opens with a hand drill and ends in a solo or a tune of your own.",
   "plan": {
-    "title": "Week 1: one note makes the mode",
-    "summary": "Four practice days of about 30 minutes. Day 1 finds the 6th that makes A Dorian and aims for it over Am7 and D7. Day 2 plays Am and D as triads on four sets of strings and lands a solo on their notes. Day 3 joins the five shapes of one chord and makes up a Dorian tune. Day 4 finds the ♭7 that makes A Mixolydian, then plays the modes from one root.",
-    "progress": "Techniques: string skipping and down-up picking in stages, hammer-ons and pull-offs with fingers 3 and 4, the finger order 1, 4, 2, 3. Next: string skipping with three notes a string.\nExtended chords: Am7 and D9; Am9, D9 and Gmaj7; the Dorian vamp comped over the backing track. Next: Dm9 and G9.\nScales: A Dorian by its 6th, aimed for over Am7 and D7; triad notes as landing places in a Dorian solo; a Dorian tune of their own; A Mixolydian by its ♭7; the modes from one root; notes named over the whole neck. Next: the Dorian positions joined, then Dorian in D.\nCAGED: Am and D triads on four sets of strings; one chord in five shapes up the neck. Next: A, G and D triads.",
+    "title": "Week 1: Dorian and Mixolydian, and 9th chords to comp with",
+    "summary": "Four practice days of about 30 minutes. Days 1 to 3 are Dorian: find the 6th that sets A Dorian apart from A natural minor, solo over Am7 and D7, land on the notes of their triads, and make up a tune in D Dorian. Day 4 finds the ♭7 of A Mixolydian and plays the modes from one root. Around them come Am9, D9 and Gmaj7 in sixteenths, Am and D triads on every string set, and one chord in its five CAGED shapes.",
+    "progress": "Techniques: string skipping with two and then three notes a string from 70 bpm, a trill with fingers 3 and 4 from 72 bpm, and the spider in the order 1, 4, 2, 3 from 80 bpm. Next: string skipping inside a scale position, and the trill on the lower strings.\nExtended chords: Am7 to D9, the ii–V–I in G as Am9, D9 and Gmaj7, and the A Dorian vamp of Am9 and D9 over drums and bass, all strummed in sixteenths. Next: a 13th on top of the 5th chord, and the same grooves in a flat key.\nScales: A Dorian told from A natural minor by its 6th, and A Mixolydian from A major by its ♭7, each over a drone; solos over Am7 and D7 that land on the 6th and on triad notes; a tune of their own in D Dorian; the modes from the root A, from Lydian down to Locrian. The notes on the low E and A strings up to fret 12. Next: Mixolydian over a vamp of its own, then Lydian and Phrygian alone over a drone.\nCAGED: Am and D as triads on all four string sets, and the C major chord in its five shapes up the neck, in the order C, A, G, E, D. Next: the five shapes of a minor chord, and a ii–V–I in one area of the neck.",
     "days": [
       {
-        "theme": "The note that makes Dorian",
+        "theme": "A Dorian: its 6th, and a solo over Am7 and D7",
         "exercises": [
           {
             "block": "guitar-intermediate-skip-a-string",
@@ -48,7 +48,7 @@
         ]
       },
       {
-        "theme": "Triads on every string set",
+        "theme": "Am and D triads on every string set, and in a Dorian solo",
         "exercises": [
           {
             "block": "guitar-beginner-notes-e-a-to-fret-12",
@@ -69,7 +69,7 @@
         ]
       },
       {
-        "theme": "One chord in five shapes, and a Dorian tune",
+        "theme": "One chord in five shapes, the ii–V–I with 9ths, and a Dorian tune",
         "exercises": [
           {
             "block": "guitar-advanced-fingers-1-4-2-3",
@@ -90,10 +90,10 @@
         ]
       },
       {
-        "theme": "Mixolydian: the ♭7, and the modes from one root",
+        "theme": "A Mixolydian, and the modes from one root",
         "exercises": [
           {
-            "block": "guitar-beginner-down-up-picking",
+            "block": "guitar-intermediate-skip-a-string",
             "choice": "advanced"
           },
           {

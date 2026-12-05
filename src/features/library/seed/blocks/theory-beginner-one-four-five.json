@@ -36,7 +36,7 @@
             "type": "list",
             "items": [
               "The staff below shows the {{=key}} major scale. Tap the three ringed notes on it, {{1}}, {{4}} and {{5}}.",
-              "Press the Play button under each chord box below, from left to right, to hear the three chords."
+              "Press each chord box below, from left to right, to hear the three chords."
             ]
           },
           {
@@ -114,8 +114,8 @@
             "type": "list",
             "items": [
               "Press the Play button below to start the backing track.",
-              "Look away from the screen, and say the number of each chord.",
-              "Look back at the lit box to check."
+              "Say the number of each chord as soon as it arrives.",
+              "Check each number against the lit chord box."
             ]
           },
           {

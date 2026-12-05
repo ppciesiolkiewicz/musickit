@@ -52,7 +52,7 @@
       },
       {
         "type": "text",
-        "text": "Now the neck diagram below shows the same arpeggio on its own, without the rest of the scale."
+        "text": "Now the neck diagram below shows the {{chord:i}} arpeggio on its own, around the same frets, without the rest of the scale."
       },
       {
         "type": "list",
@@ -63,7 +63,7 @@
       },
       {
         "type": "text",
-        "text": "{{?key}}In another key the arpeggio sits on other frets, and it is still the three ringed notes inside the same position."
+        "text": "{{?key}}In another key the arpeggio sits on other frets, and its notes are still the {{1}}, {{b3}} and {{5}} of the scale."
       },
       {
         "type": "tool",

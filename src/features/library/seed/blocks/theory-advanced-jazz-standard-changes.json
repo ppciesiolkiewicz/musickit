@@ -114,7 +114,7 @@
       },
       {
         "type": "section",
-        "heading": "The chain, without looking",
+        "heading": "The chain by ear",
         "minutes": 3,
         "cells": [
           {
@@ -125,8 +125,7 @@
             "type": "list",
             "items": [
               "Press the Play button below to start the backing track.",
-              "Look away from the chord boxes, and call out \"major\" or \"minor\" on each home chord.",
-              "Look back at the lit chord box to check."
+              "Call out \"major\" or \"minor\" on each home chord, then check it against the lit chord box."
             ]
           },
           {

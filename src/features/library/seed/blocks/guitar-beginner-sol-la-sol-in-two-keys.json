@@ -29,7 +29,7 @@
       {
         "type": "list",
         "items": [
-          "Press the Play button below to hear the tune over the backing track.",
+          "Press the Play button below to hear the tune with the metronome.",
           "Play along from the tab, one note per beat, and hold the last note for its whole bar.",
           "Once you can hum the tune before you play it, play it without looking at the tab."
         ]

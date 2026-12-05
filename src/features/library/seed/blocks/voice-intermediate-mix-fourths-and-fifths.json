@@ -105,7 +105,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you sing a tune in a new key that starts on the Sol under Do. Its leaps are all 5ths but one: near the end it leaps a 4th, from Re up to Sol."
+            "text": "Now you sing a tune in a new key that starts on the Sol under Do. Its skips are 3rds, and its wider leaps are all 5ths but one: near the end it leaps a 4th, from Re up to Sol."
           },
           {
             "type": "list",
@@ -117,7 +117,7 @@
           },
           {
             "type": "text",
-            "text": "In the new key Do has moved, and the leaps are still 5ths and one 4th."
+            "text": "In the new key Do has moved, and the wider leaps are still 5ths and one 4th."
           },
           {
             "type": "tool",

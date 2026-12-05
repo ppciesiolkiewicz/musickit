@@ -161,14 +161,14 @@
             "type": "list",
             "items": [
               "Press the Play button below to start the backing track.",
-              "Say the numbers without looking at the chart.",
+              "Say each chord's number as it arrives.",
               "Press the Show chords button to check.",
               "Put on a song you know, and write the chart of its chorus the same way."
             ]
           },
           {
             "type": "text",
-            "text": "{{?key}}In another key the chords have other names, and the bass still plays each chord's root."
+            "text": "{{?key}}In another key the chords have other names, and each bar keeps its number."
           },
           {
             "type": "tool",

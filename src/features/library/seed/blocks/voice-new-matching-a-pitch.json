@@ -108,8 +108,7 @@
             "type": "list",
             "items": [
               "Press the Start exercise button below to start the drone and the mic.",
-              "Sing the low {{1}}, and keep your line level to the end of the breath. Sing it on \"oo\".",
-              "Close your eyes and find the blend by ear, then open them to check your line."
+              "Sing the low {{1}}, and keep your line level to the end of the breath. Sing it on \"oo\"."
             ]
           },
           {

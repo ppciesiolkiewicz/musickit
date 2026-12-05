@@ -8,7 +8,7 @@
   },
   "note": "Track styles, step 1: the pop loop, its four chords counted the long way once as chord tokens on the key-chords panel, then followed by ear with the chord boxes, then in a second key without looking. The key is moves (any key): the old Key selector is gone, the first key is named only as {{=key}}, and the last section's line says what stays the same in the new key. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
-    "title": "The pop loop: 1 5 6 4",
+    "title": "The pop loop: the 1st, 5th, 6th and 4th chords",
     "area": "theory",
     "tags": [
       "theory",

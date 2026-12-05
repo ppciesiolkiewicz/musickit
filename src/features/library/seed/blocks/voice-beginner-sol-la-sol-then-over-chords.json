@@ -6,11 +6,12 @@
     "agents": 3,
     "teaching": 30
   },
-  "note": "La as the step above Sol: a Sol La Sol tune learned in named stages (with the tune, Tune muted, Chords muted), then the home chord's notes over a backing track of the 1st and 5th chords, written as chord tokens and counted the long way, ending in a line of the singer's own. The old Key selector is now moves (any key, 40 to 60 bpm), and the backing track starts at a beginner's 40 with the tune; the made-up line carries the care line. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
+  "note": "La as the step above Sol: a Sol La Sol tune learned in named stages (with the tune, Tune muted, Chords muted), then the home chord's notes over a backing track of the 1st and 5th chords, written as chord tokens and counted the long way, ending in a line of the singer's own. The old Key selector is now moves (any key, 40 to 60 bpm), and the backing track starts at a beginner's 40 with the tune; the made-up line carries the care line. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong. Tagged \"sing\" as well, since it is a singing exercise.",
   "exercise": {
     "title": "Sol La Sol, then over chords",
     "area": "voice",
     "tags": [
+      "sing",
       "song",
       "improv"
     ],
@@ -63,7 +64,7 @@
       },
       {
         "type": "section",
-        "heading": "Over two chords",
+        "heading": "Over {{chord:I}} and {{chord:V}}",
         "minutes": 5,
         "cells": [
           {

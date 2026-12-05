@@ -66,7 +66,7 @@
           {
             "type": "list",
             "items": [
-              "Press the Play button below to start the drone on {{=key}}, then look away from the tab.",
+              "Press the Play button below to start the drone on {{=key}}.",
               "Play the tune from memory at your own pace, and listen for the last note blending into the drone.",
               "Next, change one thing: the rhythm of the third bar, or the octave you play it in."
             ]

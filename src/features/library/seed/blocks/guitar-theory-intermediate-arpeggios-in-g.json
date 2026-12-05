@@ -17,7 +17,7 @@
     "concepts": [
       "arpeggios"
     ],
-    "why": "Each arpeggio is the 1, 3, 5 and 7 of its chord laid out around its root, so the shape goes wherever the root goes, in any key.",
+    "why": "Each arpeggio is the root, 3rd, 5th and 7th of its chord laid out around the root, so the shape goes wherever the root goes, in any key.",
     "learnBefore": [
       "/course/5/arpeggios",
       "/course/7/sevenths",

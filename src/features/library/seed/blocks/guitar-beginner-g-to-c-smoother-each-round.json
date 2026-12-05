@@ -32,7 +32,7 @@
         "items": [
           "Press a chord box below to hear its chord, then fret it as shown.",
           "Strum {{chord:G}} once, change to {{chord:C}} and strum once, then change back.",
-          "Keep changing for about a minute, rest, and go again.",
+          "Keep changing for about a minute, then start a new round.",
           "Each round, have the next chord ready a little sooner after the strum.",
           "Aim to land all your fingers on the new chord together."
         ]

@@ -9,7 +9,7 @@
   "note": "Shows a choice as stages: one drill, three tempos, one chip each, so the metronome and the neck appear once instead of three times. The text names no tempo and no chip: it says what a stage should feel like before the next one, invites a faster stage by the Stage selector below it, says that Play starts the metronome again, and what to do when a stage is too fast. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "showcase": "stages",
   "exercise": {
-    "title": "Position 1, faster in stages",
+    "title": "A minor pentatonic, faster in stages",
     "area": "guitar",
     "tags": [
       "technique"
@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play position 1 of the A minor pentatonic scale with the metronome, one note per beat. The neck diagram below shows its notes, with each {{1}} note ringed."
+            "text": "You play one position of the A minor pentatonic scale with the metronome, one note per beat. The neck diagram below shows its notes, with each {{1}} note ringed."
           },
           {
             "type": "list",

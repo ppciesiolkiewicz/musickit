@@ -6,7 +6,7 @@
     "agents": 3,
     "teaching": 30
   },
-  "note": "One legato trill, one pick and then the fretting hand alone, on three pairs of fingers: a choice per pair (intermediate 2 and 4, advanced 2 and 3, advanced 3 and 4), each with its legato-trill props in `set`, its tempo in moves and the two fingers as the {{=lower}} and {{=upper}} params. Folds in guitar-advanced-hammer-and-pull-fingers-2-and-3 and guitar-advanced-hammer-and-pull-fingers-3-and-4. One block: the drill, the goal, and a care line. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
+  "note": "One legato trill, one pick and then the fretting hand alone, on three pairs of fingers: a choice per pair (intermediate 2 and 4, advanced 2 and 3, advanced 3 and 4), each with its legato-trill props in `set`, its tempo in moves and the two fingers as the {{=lower}} and {{=upper}} params. Folds in guitar-advanced-hammer-and-pull-fingers-2-and-3 and guitar-advanced-hammer-and-pull-fingers-3-and-4. One block: the drill and its goal. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Hammer and pull, fingers {{=lower}} and {{=upper}}",
     "area": "guitar",

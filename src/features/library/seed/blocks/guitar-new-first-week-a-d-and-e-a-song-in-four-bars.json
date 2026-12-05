@@ -103,7 +103,7 @@
           {
             "type": "list",
             "items": [
-              "Press the Play button below to start the backing track. The lit chord box shows the chord to play.",
+              "Press the Play button below to start the backing track. The lit box shows the chord to play.",
               "Strum down on every beat.",
               "On the {{chord:A}} bars, try a down and an up strum on each beat.",
               "Look away from your fretting hand on the {{chord:A}} bars."

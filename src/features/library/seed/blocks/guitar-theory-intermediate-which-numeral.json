@@ -88,9 +88,8 @@
             "type": "list",
             "items": [
               "Press the Play button below to start the backing track.",
-              "Look away from the screen and say the number of each chord.",
               "Listen for {{chord:Imaj7}}, which sounds like home, and follow the order from there.",
-              "Look back to check."
+              "Say the number of each chord as it arrives, then check it against the lit chord box."
             ]
           },
           {

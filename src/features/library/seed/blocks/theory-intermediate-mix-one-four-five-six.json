@@ -6,9 +6,9 @@
     "agents": 3,
     "teaching": 30
   },
-  "note": "Track hearing-changes, mix step 4: the 1st, 4th, 5th and 6th chords mixed, counted the long way once as chord tokens, followed in a new order, then with chords held for two bars, then in a new key. The key is moves (any key): the old Key selector is gone, and the last section's line says what stays the same in the new key. Missing: backing-track cannot hide its chord boxes (the text asks the player to look away) and plays a fixed order, not a new one each round. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
+  "note": "Track hearing-changes, mix step 4: the 1st, 4th, 5th and 6th chords mixed, counted the long way once as chord tokens, followed in a new order, then with chords held for two bars, then in a new key. The key is moves (any key): the old Key selector is gone, and the last section's line says what stays the same in the new key. Missing: backing-track cannot hide its chord boxes, so the text asks for each number before the check, and it plays a fixed order, not a new one each round. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
-    "title": "1, 4, 5 and 6 in any order",
+    "title": "The 1st, 4th, 5th and 6th chords in any order",
     "area": "theory",
     "tags": [
       "ear"
@@ -38,8 +38,8 @@
             "type": "list",
             "items": [
               "Press the Play button below to start the backing track.",
-              "Look away from the chord boxes, and say each chord's number as it arrives: 1, 4, 5 or 6.",
-              "Look at the lit box to check."
+              "Say each chord's number as it arrives: 1, 4, 5 or 6.",
+              "Check each number against the lit chord box."
             ]
           },
           {
@@ -76,8 +76,8 @@
             "type": "list",
             "items": [
               "Press the Play button below to start the backing track.",
-              "Look away, and say the number when you hear the chord move, before its bar is over.",
-              "Look back at the lit box to check."
+              "Say the number as soon as you hear the chord move, before its bar is over.",
+              "Check each number against the lit chord box."
             ]
           },
           {
@@ -123,7 +123,7 @@
             "items": [
               "Press the Play button below to start the backing track.",
               "Listen to the first chord, which is the 1st chord of the new key.",
-              "Look away, and say the number as each chord starts."
+              "Say the number as each chord starts, and check it against the lit chord box."
             ]
           },
           {

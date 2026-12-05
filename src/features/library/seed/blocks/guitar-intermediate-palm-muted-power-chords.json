@@ -94,7 +94,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play three bars muted and let the chord in the last bar ring."
+            "text": "Now you play {{chord:A5}} for two bars, then {{chord:C5}} and {{chord:D5}}, with three bars muted and the chord in the last bar left to ring."
           },
           {
             "type": "list",

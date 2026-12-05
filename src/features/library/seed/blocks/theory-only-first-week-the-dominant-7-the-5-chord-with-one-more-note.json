@@ -18,7 +18,7 @@
     "concepts": [
       "sevenths-up"
     ],
-    "why": "A chord is every other note of the scale stacked up, and a fourth note on the stack makes a 7th chord. On the 5th note of a major key that gives a major chord with a ♭7, which is the dominant 7.",
+    "why": "A chord is every other note of the scale stacked up, and a fourth note on the stack makes a 7th chord, so on the 5th note of a major key you get a major chord with a ♭7, the dominant 7.",
     "learnBefore": [
       "/course/7/sevenths"
     ],

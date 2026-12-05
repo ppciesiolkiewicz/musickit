@@ -6,7 +6,7 @@
     "agents": 3,
     "teaching": 30
   },
-  "note": "Two CAGED shapes as one drill, a choice each (folds guitar-intermediate-caged-g-shape into this file): an open chord fretted with fingers 2, 3 and 4 (its chord box pinned, so it stays the open shape), the same shape moved up the neck with its arpeggio and scales, then joined to the next shape on its root string. Each choice sets the chord box and the two necks' shapes and fills the shape names and the root string as params; the key is a move, named only as {{=key}}. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
+  "note": "Two CAGED shapes as one drill, a choice each (folds guitar-intermediate-caged-g-shape into this file): an open chord fretted with fingers 2, 3 and 4 (its chord box pinned, so it stays the open shape), the same shape moved up the neck with its arpeggio and scales, then joined to the next shape on its root string. Each choice sets the chord box and the two necks' shapes and fills the shape names and the root string as params; the key is a move, named only as {{=key}}. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong. The first heading names the shape.",
   "exercise": {
     "title": "CAGED: the {{=shape}} shape",
     "area": "guitar",
@@ -25,7 +25,7 @@
     "cells": [
       {
         "type": "section",
-        "heading": "{{=shape}}, moved up",
+        "heading": "The {{=shape}} shape, moved up",
         "minutes": 5,
         "cells": [
           {

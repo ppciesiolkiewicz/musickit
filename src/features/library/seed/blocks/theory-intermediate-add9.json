@@ -81,7 +81,7 @@
             "type": "list",
             "items": [
               "Press the Play button below to start the backing track.",
-              "Say \"add9\" or \"sus2\" as each one arrives, with the lit chord box to help."
+              "Say \"plain\", \"add9\" or \"sus2\" as each chord arrives, with the lit chord box to help."
             ]
           },
           {

@@ -70,7 +70,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you hear {{=key}}7 and {{=key}}9 on a diagram, then name 7th, 9th and 13th chords by ear.\nThe diagram below is built round one chord, {{=key}}, the 5th chord of a major key. The big circle in the middle is the chord, and the four coloured dots above it are its notes. Each brown circle around it is another note of the key, named by its distance from the chord's root (M2 is a major 2nd, P4 a perfect 4th, M6 a major 6th, m7 a minor 7th) and its letter. The outer circles are the chords that note makes: in place of the 3rd it makes a sus chord, and on top it makes a 9th, 11th, 13th, 6th or 7th chord. A dashed outline marks a chord that clashes, so use it with care."
+            "text": "Now you hear {{=key}}7 and {{=key}}9 on a diagram, then name 7th, 9th and 13th chords by ear.\nThe diagram below is built round one chord, {{=key}}7, the 5th chord of a major key. The big circle in the middle is the chord, and the four coloured dots above it are its notes. Each brown circle around it is another note of the key, named by its distance from the chord's root (M2 is a major 2nd, P4 a perfect 4th, M6 a major 6th, m7 a minor 7th) and its letter. The outer circles are the chords that note makes: in place of the 3rd it makes a sus chord, and on top it makes a 9th, 11th, 13th, 6th or 7th chord. A dashed outline marks a chord that clashes, so use it with care."
           },
           {
             "type": "list",

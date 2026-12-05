@@ -33,7 +33,7 @@
         "type": "list",
         "items": [
           "Press the Play button below to hear the run: the mic starts with it.",
-          "Sing along on \"oo\": {{1}} {{2}} {{3}} {{4}} {{5}} and back down to {{1}}."
+          "Sing along on \"oo\"."
         ]
       },
       {

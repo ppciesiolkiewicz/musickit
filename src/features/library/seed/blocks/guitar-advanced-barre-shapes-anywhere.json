@@ -106,7 +106,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play one chord in two places on the neck. {{chord:I}} is the 1st chord of the key of {{=key}} major, built on {{1}}.\nThe neck diagram below shows the {{chord:I}} major chord twice: once with its root on the {{string:E}}, and once with its root on the {{string:A}}, further up the neck.\nStrum the chord with its root on the {{string:E}}, then with its root on the {{string:A}}. Both shapes are movable, and the note under finger 1 names the chord."
+            "text": "Now you play one chord in two places on the neck. {{chord:I}} is the 1st chord of the key of {{=key}} major, built on {{1}}.\nThe neck diagram below shows the {{chord:I}} major chord twice: once with its root on the {{string:E}}, and once with its root on the {{string:A}}.\nStrum {{chord:I}} with its root on the {{string:E}}, then with its root on the {{string:A}}."
           },
           {
             "type": "tool",

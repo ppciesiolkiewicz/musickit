@@ -27,12 +27,12 @@
     "cells": [
       {
         "type": "text",
-        "text": "You play a riff, which is a short phrase that repeats, with one power chord shape that has its root on the {{string:E}}.\nThe riff is two bars long. The shape is struck twice, then moves up the neck in the first bar and down in the second."
+        "text": "You play a riff, which is a short phrase that repeats, with one power chord shape that has its root on the {{string:E}}.\nThe riff is two bars long, and each bar starts with the shape struck twice. In the first bar the shape then moves up the neck and partly back, and in the second it dips lower and comes back."
       },
       {
         "type": "list",
         "items": [
-          "Press the Play button below to hear the riff with the metronome, and follow the tab.",
+          "Press the Play button below to hear the riff with the metronome.",
           "Play along from the tab, with down strums on the two strings of the shape.",
           "Keep the gap after the second strum silent.",
           "When the shape moves, keep both fingers on the strings and only loosen the pressure."

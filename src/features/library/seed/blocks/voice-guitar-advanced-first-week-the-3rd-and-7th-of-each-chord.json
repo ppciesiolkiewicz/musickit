@@ -6,7 +6,7 @@
     "agents": 3,
     "teaching": 30
   },
-  "note": "The 3rd and 7th of each chord of a ii–V–I, alone on the tab, then under a struck shell, then as the target of a short fill after the shell. The eyes-off-the-tab and in-C copies are folded in: looking away is the goal of the first block, and the key is now moves (any key, 66 to 86 bpm). Note names that were fixed to G are gone, so the text follows any key. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
+  "note": "The 3rd and 7th of each chord of a ii–V–I, alone on the tab, then under a struck shell, then as the target of a short fill after the shell. The eyes-off-the-tab and in-C copies are folded in: looking away is the goal of the first block, and the key is now moves (any key, 66 to 86 bpm). Note names that were fixed to G are gone, so the text follows any key. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong. The first two play-alongs now give their shape the key of G, so the chord tokens and degrees in their sections count from G, not from the first chord's root.",
   "exercise": {
     "title": "The 3rd and 7th of each chord",
     "area": "guitar",
@@ -84,7 +84,8 @@
                       "7"
                     ]
                   }
-                ]
+                ],
+                "key": "g"
               },
               "bpm": 66,
               "view": "tab"
@@ -208,7 +209,8 @@
                       }
                     ]
                   }
-                ]
+                ],
+                "key": "g"
               },
               "bpm": 66,
               "view": "tab"

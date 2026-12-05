@@ -82,19 +82,19 @@
       },
       {
         "type": "section",
-        "heading": "Major or minor, eyes away",
+        "heading": "Major or minor, by ear",
         "minutes": 3,
         "cells": [
           {
             "type": "text",
-            "text": "Now the backing track plays {{chord:I}} and {{chord:i}}, the major and minor chords you just built. Each chord lasts one, two or three bars."
+            "text": "Now the backing track plays {{chord:I}} and {{chord:i}}, the major and minor chords you just built. Each chord lasts one or two bars."
           },
           {
             "type": "list",
             "items": [
               "Press the Play button below to start the backing track.",
-              "Look away from the chord boxes, and say major or minor each time the chord changes.",
-              "Look back to check."
+              "Say major or minor each time the chord changes, before you look at the lit chord box.",
+              "Check each answer against the lit chord box."
             ]
           },
           {

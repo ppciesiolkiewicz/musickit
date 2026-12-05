@@ -40,7 +40,7 @@
               "Find the notes of the {{=key}} natural minor scale in one position on the neck diagram below.",
               "Press a chord in the Chords row below to ring its notes in the position and hear it.",
               "Play that chord as a triad on the {{strings:G,B,e}}, then play the scale notes around it.",
-              "Now find each chord again without looking at the neck."
+              "Now find each chord in the position again from memory."
             ]
           },
           {
@@ -285,7 +285,7 @@
             "items": [
               "Press the Play button below to start the backing track.",
               "On each chord, play both notes together, then the top one alone, both again, and then the lower one.",
-              "Move from pair to pair without looking at the neck."
+              "Move from pair to pair with your hand kept in the position."
             ]
           },
           {

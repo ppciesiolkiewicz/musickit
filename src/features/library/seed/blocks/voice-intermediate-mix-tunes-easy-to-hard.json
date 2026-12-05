@@ -69,10 +69,9 @@
           {
             "type": "list",
             "items": [
-              "Tap the last note of this tune below to hear Do, then tap its first note.",
+              "Tap the first note of this tune below to hear Do, where the tune starts and ends.",
               "Sing the tune slowly from the staff. Sing it on \"la\".",
-              "Press the Play button below to check it against the tune: the mic starts with it, so sing along this time.",
-              "Where your tune and the tune you hear part ways, tap that note and sing on from there."
+              "Press the Play button below to check it against the tune: the mic starts with it, so sing along this time."
             ]
           },
           {
@@ -92,19 +91,19 @@
       },
       {
         "type": "section",
-        "heading": "The widest move",
+        "heading": "Hear the skips first",
         "minutes": 3,
         "cells": [
           {
             "type": "text",
-            "text": "Now you listen for the widest move in a tune before you sing it."
+            "text": "Now you listen for the skips in a tune before you sing it."
           },
           {
             "type": "list",
             "items": [
               "Tap the last note of this tune below to hear Do, then tap its first note.",
               "Press the Play button below to hear the tune: the mic starts with it.",
-              "Listen for its widest move, then sing along on \"la\" a few times.",
+              "Listen for where it skips, then sing along on \"la\" a few times.",
               "Press the Tune button below to mute the tune, and sing it over the chords alone.",
               "Once you can start the tune without tapping its first note, press the Chords button to mute the chords too, and sing the tune a cappella."
             ]

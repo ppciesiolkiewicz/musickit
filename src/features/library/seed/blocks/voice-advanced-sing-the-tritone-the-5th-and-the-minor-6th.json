@@ -6,7 +6,7 @@
     "agents": 3,
     "teaching": 30
   },
-  "note": "The tritone and the minor 6th sung from Do, each found as a half step either side of Sol, with P5 asked too so Sol itself stays in the ear; Do moves through six keys and the line about another key says what stays. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
+  "note": "The tritone and the minor 6th sung from Do, each found as a half step either side of Sol, with P5 asked too so Sol itself stays in the ear; Do moves through six keys and the line about another key says what stays. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong. The interval-singer now sets \"dir\": \"up\", since level advanced alone asks the leaps down as well and the text sings them up from Do.",
   "exercise": {
     "title": "Sing the tritone, the 5th and the minor 6th",
     "area": "voice",
@@ -26,14 +26,14 @@
     "cells": [
       {
         "type": "text",
-        "text": "You sing leaps up from Do, and the game shows the name of each one: P5 is the 5th, TT is the tritone and m6 is the minor 6th."
+        "text": "You sing the leap the game names, up from Do: P5 is the 5th, TT is the tritone and m6 is the minor 6th."
       },
       {
         "type": "list",
         "items": [
           "Press the Start button below to hear Do: the mic starts with it.",
           "Hear Sol in your head first. The tritone lands a half step under it, and the minor 6th a half step above it.",
-          "Sing that note on \"oo\" and hold it steady until the name of the leap shows.",
+          "Sing that note on \"oo\" and hold it steady until the note's name shows.",
           "Press the Next button below for another leap."
         ]
       },
@@ -60,7 +60,8 @@
             6,
             7,
             8
-          ]
+          ],
+          "dir": "up"
         }
       }
     ]

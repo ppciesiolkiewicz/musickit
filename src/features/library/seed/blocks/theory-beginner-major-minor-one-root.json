@@ -6,7 +6,7 @@
     "agents": 3,
     "teaching": 30
   },
-  "note": "Track modes (theory-modes), step 1: the major and minor scales from one root over one drone, with the three notes that differ ringed on both staffs; the first block taps the two scales, the second taps a line of the player's own both ways in a second key, which sets up Dorian as minor with one of those notes raised. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
+  "note": "Track modes (theory-modes), step 1: the major and minor scales from one root over one drone, with the three notes that differ ringed on both staffs; the first block taps the two scales, the second taps a line of the player's own both ways in a second key, which sets up Dorian as minor with one of those notes raised. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong. The second section's Key choice (G, A) became moves (any key) on the choice: the first section names its key as {{=key}}, and the second section is a 5th higher and names no selector.",
   "exercise": {
     "title": "Major and minor from one root",
     "area": "theory",
@@ -31,14 +31,14 @@
         "cells": [
           {
             "type": "text",
-            "text": "You tap C major and C minor from the same {{1}} note, over a drone."
+            "text": "You tap {{=key}} major and {{=key}} minor from the same {{1}} note, over a drone."
           },
           {
             "type": "list",
             "items": [
-              "Press the Play button below to start the drone on C.",
-              "Tap up the first staff from {{1}} to the high {{1}}. That is C major.",
-              "Tap up the second staff, C minor, from the same {{1}}.",
+              "Press the Play button below to start the drone on {{=key}}.",
+              "Tap up the first staff from {{1}} to the high {{1}}. That is {{=key}} major.",
+              "Tap up the second staff, {{=key}} minor, from the same {{1}}.",
               "Hum the major {{3}} and the minor {{b3}} before you tap them."
             ]
           },
@@ -93,33 +93,22 @@
         "type": "section",
         "heading": "Your own line, both ways",
         "minutes": 3,
-        "choice": {
-          "options": [
-            {
-              "key": "g"
-            },
-            {
-              "key": "a"
-            }
-          ]
-        },
         "cells": [
           {
             "type": "text",
-            "text": "Now you make up a short line and tap it in major, then in minor."
+            "text": "Now you make up a short line in a new key, a 5th higher, and tap it in major, then in minor."
           },
           {
             "type": "list",
             "items": [
               "Press the Play button below to start the drone.",
               "Tap a short line of your own on the first staff, in major, and end it on {{1}}.",
-              "Tap the same line, note for note, on the second staff, in minor.",
-              "Once you can hear the minor version of a line in your head before you tap it, try another key. Use the Key selector below to change the key, then press the Play button to start the drone again."
+              "Tap the same line, note for note, on the second staff, in minor."
             ]
           },
           {
             "type": "text",
-            "text": "When you change the key, the notes are new but the same three ringed notes still turn major into minor."
+            "text": "In the new key the notes are new, and the same three ringed notes still turn major into minor."
           },
           {
             "type": "tool",
@@ -177,7 +166,10 @@
       "steps": [
         "modes:1"
       ],
-      "minutes": 6
+      "minutes": 6,
+      "moves": {
+        "key": "any"
+      }
     }
   ]
 }

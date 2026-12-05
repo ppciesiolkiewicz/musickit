@@ -6,7 +6,7 @@
     "agents": 3,
     "teaching": 30
   },
-  "note": "A rock riff hung off pentatonic-positions:1: two bars of E minor pentatonic in the open position, on the two lowest strings. missing: a palm-mute mark in a riff. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
+  "note": "A rock riff hung off pentatonic-positions:1: two bars of E minor pentatonic in the open position, on the two lowest strings. missing: a palm-mute mark in a riff. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong. Why and text now say half the notes are the open low E string (7 of 14), not most.",
   "genre": "rock",
   "amp": "Tim R JCM2000 Crunch",
   "exercise": {
@@ -20,14 +20,14 @@
     "concepts": [
       "pentatonic-positions"
     ],
-    "why": "The open low E string is the home note of the riff and the other notes are played around it, so most of the riff is one open string and the fretting hand only adds a note here and there.",
+    "why": "The open low E string is the home note of the riff and the other notes are played around it, so half the riff is one open string and the fretting hand only adds a note here and there.",
     "learnBefore": [
       "/course/5/pentatonic"
     ],
     "cells": [
       {
         "type": "text",
-        "text": "You play a riff, which is a short phrase that repeats, on the {{strings:E,A}}.\nThe riff is two bars long with two notes to a beat, and most of its notes are the open {{string:E}}."
+        "text": "You play a riff, which is a short phrase that repeats, on the {{strings:E,A}}.\nThe riff is two bars long with two notes to a beat, and half of its notes are the open {{string:E}}."
       },
       {
         "type": "list",

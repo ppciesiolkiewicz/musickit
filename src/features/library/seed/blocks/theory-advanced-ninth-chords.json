@@ -76,7 +76,7 @@
             "type": "list",
             "items": [
               "Press the big circle to hear {{chord:V7}}.",
-              "Press the 9th chord at the top, {{chord:V9}}, and listen for the one note it adds on top.",
+              "Press the 9th chord at the top of the diagram, and listen for the one note it adds on top.",
               "Press the Start button in the game below to hear a 7th or a 9th chord on any root.",
               "Listen for the high note of the 9th, and pick Dominant 7 or Dominant 9."
             ]
@@ -110,7 +110,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now the backing track plays three 7th chords of a major key for four bars, {{chord:ii7}}, {{chord:V7}} and {{chord:Imaj7}}, then the same three as 9th chords, {{chord:ii9}}, {{chord:V9}} and {{chord:Imaj9}}."
+            "text": "Now the backing track plays three 7th chords of a major key for four bars, {{chord:ii7}}, {{chord:V7}} and {{chord:Imaj7}}, then the same three chords as 9th chords."
           },
           {
             "type": "list",

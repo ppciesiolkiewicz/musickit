@@ -20,7 +20,7 @@
     "concepts": [
       "arpeggios"
     ],
-    "why": "The first bar climbs the four notes of A7 and the second starts on the 3rd of D7, the one note that tells the ear the chord has changed.",
+    "why": "The first bar climbs the four notes of A7 and the second starts on the 3rd of D7, a note A7 doesn't have, so the ear hears the chord change on the first note of the bar.",
     "learnBefore": [
       "/course/5/arpeggios",
       "/course/7/twelve-bar"

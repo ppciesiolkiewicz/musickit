@@ -37,8 +37,8 @@
             "type": "list",
             "items": [
               "Press the Start button below to hear Do and start the mic.",
-              "Name the neighbour before you sing: Sol for the tritone and the minor 6th, the next Do for the 7ths.",
-              "Sing the landing note on \"oo\", and hold it steady until the game counts it.",
+              "Name the neighbour before you sing: the next Do for the 7ths, Sol for the tritone, and Sol for the minor 6th going up.",
+              "Sing the landing note on \"oo\", and hold it steady until the note's name shows in green.",
               "Press the Next button below for another leap."
             ]
           },
@@ -66,7 +66,7 @@
             "items": [
               "Press the Start button below to hear Do and start the mic.",
               "Hear the neighbour and then the landing note in your head.",
-              "Sing the landing note on \"oo\", and hold it steady until the game counts it.",
+              "Sing the landing note on \"oo\", and hold it steady until the note's name shows in green.",
               "Once the leaps land, sing them without thinking of a neighbour first."
             ]
           },

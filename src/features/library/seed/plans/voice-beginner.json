@@ -15,17 +15,17 @@
     "styles": "",
     "notes": ""
   },
-  "model": "claude-fable-5-2",
+  "model": "claude-opus-5-5",
   "versions": {
-    "prompt": 18,
-    "agents": 2,
-    "teaching": 10
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "A demo week for a beginner singer: three practice days of about 28 minutes, built to show many tools in a short week. Each day opens with a short warm-up and ends with a tune that turns into a line the singer makes up; between them sit an ear game, a voice technique block (the vowel guide, lip rolls, a run) and a short block from theory (clapping the beat, reading the staff). Steps and skips are the key skill and return on all three days: told apart by ear, sung as a skipping tune, then as Do Mi Sol in three keys and a run from Do to Sol.",
+  "note": "A beginner voice week of three practice days, about 28 minutes each. Steps and skips are the key skill on all three days in a new form (by ear, in tunes, as Do Mi Sol and as a run), each day ends with a tune that turns into a line the singer makes up, and the care line keeps every new singer on the low notes.",
   "plan": {
-    "title": "Week 1: Do Mi Sol, in tune, your way",
-    "summary": "Three practice days of about 28 minutes. Day 1 finds Do over a drone, holds one note through five vowels and sings step tunes. Day 2 is lip rolls and the skip from Do up to Sol, with the notes on the lines of the staff. Day 3 sings Do Mi Sol in three keys, turns Do to Sol into a run and ends with a line you make up.",
-    "progress": "Pitch: finds Do over a drone and hears when the note settles. Next: find Do without the drone first.\nBreath & range: paced breath, then one held Do; five vowels on one easy note; lip rolls through the middle of the voice. Next: the vowels as the note climbs.\nIntervals & leaps: tells steps from skips, and a 3rd from a 5th, by ear; sings Do Mi Sol in three keys. Next: falling skips.\nRuns: Do to Sol and back as a run, one note a beat, then two and four. Next: the home chord as a run.\nMelodies: step tunes, a skipping tune and a tune down from Sol, each followed by a line of their own. Next: a longer skipping tune.\nBasics: taps and claps the beat with the metronome; names the notes on the lines and in the spaces of the staff. Next: lines and spaces mixed.",
+    "title": "Week 1: Do Mi Sol, steps and skips, and lines of your own",
+    "summary": "Three practice days of about 28 minutes. Steps and skips come back every day: told apart by ear, sung as step tunes and a skipping tune, then as Do Mi Sol from any Do and as a run from Do to Sol. Each day opens with your voice over a drone or on a long breath, has a short block on the beat or the staff, and ends with a tune that turns into a line you make up.",
+    "progress": "Pitch: finds the smooth spot against a drone on the low Do. Next: find Do before the drone comes in.\nBreath & range: breath paced with the circle, then one long Do on the same slow air; five vowels held on one easy note; lip rolls on one note and down through the middle of the voice. Next: the vowels as the note climbs.\nIntervals & leaps: tells a step from a skip by ear and hums both notes back, with the minor 3rd and the major 6th mixed in; sings Do Mi Sol up and back over a drone from any Do. Next: falling skips.\nRuns: Do up to Sol and back, one note per beat, then as a run of two and four notes per beat, each pass a semitone higher. Next: the home chord as a run.\nMelodies: step tunes up to Mi and down from Mi, a skipping tune sung over the 1st and 5th chords, and a tune down from Sol, each followed by a line of their own on the low notes. Next: a longer tune with steps and skips.\nBasics: taps and claps the beat with the metronome; names the notes on the five lines and in the four spaces of the staff, last by singing them. Next: lines and spaces mixed.",
     "days": [
       {
         "theme": "Do over a drone, five vowels and step tunes",
@@ -33,6 +33,10 @@
           {
             "block": "voice-beginner-find-the-smooth-spot",
             "choice": "beginner"
+          },
+          {
+            "block": "theory-new-clap-along-the-beat",
+            "choice": "new"
           },
           {
             "block": "voice-beginner-steps-or-skips",
@@ -43,17 +47,13 @@
             "choice": "beginner"
           },
           {
-            "block": "theory-new-clap-along-the-beat",
-            "choice": "new"
-          },
-          {
             "block": "voice-beginner-step-tunes-then-your-own",
             "choice": "beginner"
           }
         ]
       },
       {
-        "theme": "Lip rolls, and the skip from Do to Sol",
+        "theme": "A long Do, lip rolls, the lines of the staff and a skipping tune",
         "exercises": [
           {
             "block": "voice-beginner-breathe-then-hold-do",
@@ -78,7 +78,7 @@
         ]
       },
       {
-        "theme": "Do Mi Sol in three keys, a run and your own line",
+        "theme": "Do Mi Sol from any Do, a run, and your own line",
         "exercises": [
           {
             "block": "voice-beginner-do-mi-sol-in-three-keys",

@@ -34,7 +34,7 @@
         "type": "list",
         "items": [
           "Press the Play button below to hear the turnaround with the metronome at {{=bpm}}.",
-          "Play along from the tab. The turnaround starts on the open {{string:E}}, then walks down the {{string:A}} one fret at a time, with one note per beat.",
+          "Play along from the tab. The turnaround starts on the open {{string:E}}, walks down the {{string:A}} one fret at a time and goes back to the open {{string:E}}, with one note per beat.",
           "Strum the {{chord:B7}} chord at the end with one down strum that rings for two beats."
         ]
       },

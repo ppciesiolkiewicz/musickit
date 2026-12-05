@@ -132,8 +132,7 @@
             "type": "list",
             "items": [
               "Tap {{1}}, then the ringed {{6}}.",
-              "Tap up the scale from {{1}} and stop on {{6}}.",
-              "Listen for how bright the stop on {{6}} sounds after natural minor."
+              "Tap up the scale from {{1}} and stop on {{6}}."
             ]
           },
           {
@@ -164,7 +163,7 @@
           {
             "type": "list",
             "items": [
-              "Press the Play button below to start the drone on E.",
+              "Press the Play button below to start the drone on {{note:E}}.",
               "Tap {{1}}, the ringed {{b2}} and {{1}} again on the staff below.",
               "Tap a line of your own that keeps coming back to {{b2}}.",
               "Listen for the half step from {{b2}} down to {{1}} each time it comes."

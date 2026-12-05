@@ -6,7 +6,7 @@
     "agents": 3,
     "teaching": 30
   },
-  "note": "Turns: the turn around the 3rd with the metronome, the same turn inside a short run, then the book's falling pentatonic run, which turns round Mi on its way home. The old Stage selector of tempos and Key selector are now moves (any key, 60 to 80 bpm), every tool written at 60; the run is described as the book writes it, and each block has its feel or fix line. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
+  "note": "Turns: the turn around the 3rd with the metronome, the same turn inside a short run, then the book's falling pentatonic run, which skips back up to Sol on its way home. The old Stage selector of tempos and Key selector are now moves (any key, 60 to 80 bpm), every tool written at 60; the run is described as the book writes it, and each block has its feel or fix line. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Turns",
     "area": "voice",
@@ -122,7 +122,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you sing a run that falls from the high Do through La and Sol to Mi, turns round Mi, and steps down to Do."
+            "text": "Now you sing a run that falls from the high Do through La and Sol to Mi, skips back up to Sol, and steps down to Do."
           },
           {
             "type": "list",

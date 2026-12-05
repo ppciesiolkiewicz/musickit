@@ -17,14 +17,14 @@
     "concepts": [
       "hearing-changes"
     ],
-    "why": "The 6th chord is the only minor chord among the 1, 4, 5 and 6, so its minor sound gives it away before you hear how far the chord moved.",
+    "why": "The 6th chord is the only minor chord among the 1st, 4th, 5th and 6th chords, so its minor sound gives it away before you hear how far the chord moved.",
     "learnBefore": [
       "/course/5/chords-from-scale"
     ],
     "cells": [
       {
         "type": "section",
-        "heading": "The 6 beside the 1",
+        "heading": "The 6th beside the 1st",
         "minutes": 2,
         "cells": [
           {

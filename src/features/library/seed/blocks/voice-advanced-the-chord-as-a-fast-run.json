@@ -6,11 +6,12 @@
     "agents": 3,
     "teaching": 30
   },
-  "note": "Both expert chord runs from the runs book, one per section: round Do, Mi and Sol before the top, then up the chord to a held high Do. Each pass climbs a semitone to the top of the voice, and the tempo is a move (70 up to 100). Folded in from the up-the-chord-hold-the-top drill. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
+  "note": "Both expert chord runs from the runs book, one per section: round Do, Mi and Sol before the top, then up the chord to a held high Do. Each pass climbs a semitone to the top of the voice, and the tempo is a move (70 up to 100). Folded in from the up-the-chord-hold-the-top drill. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong. Tagged \"sing\" as well, since it is a singing exercise.",
   "exercise": {
     "title": "The chord as a fast run",
     "area": "voice",
     "tags": [
+      "sing",
       "technique"
     ],
     "topic": "voice-runs",

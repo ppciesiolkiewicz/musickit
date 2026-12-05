@@ -35,7 +35,7 @@
           {
             "type": "list",
             "items": [
-              "Press the Play button below to start the backing track at {{=bpm}}.",
+              "Press the Play button below to start the metronome at {{=bpm}}.",
               "Play along from the tab. The pairs climb the neck with the low note first, then come back down with the high note first."
             ]
           },
@@ -73,7 +73,7 @@
           {
             "type": "list",
             "items": [
-              "Press the Play button below to start the backing track.",
+              "Press the Play button below to start the metronome.",
               "Play along from the tab."
             ]
           },
@@ -111,7 +111,7 @@
           {
             "type": "list",
             "items": [
-              "Press the Play button below to start the backing track.",
+              "Press the Play button below to start the metronome.",
               "Play along from the tab. The line above it says which of the two is playing."
             ]
           },

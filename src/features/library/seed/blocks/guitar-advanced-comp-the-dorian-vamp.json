@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You strum the two chords of a Dorian vamp in sixteenths, with two bars on each chord. The first is the minor chord on the home note of the key, and the second is the major chord on the 4th note above it. Each has a 9th on top."
+            "text": "You strum the {{=key}} Dorian vamp in sixteenths: {{chord:i7}} and {{chord:IV7}}, two bars each, each with a 9th on top. {{chord:i7}} is the 1st chord of the key, built on {{1}}. {{chord:IV7}} is the 4th chord, built on {{4}}."
           },
           {
             "type": "list",
@@ -63,7 +63,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now play the same two chords over drums and bass, where you are the only one playing the chords."
+            "text": "Now play {{chord:i7}} and {{chord:IV7}}, each with its 9th, over drums and bass, where you are the only one playing the chords."
           },
           {
             "type": "list",
@@ -75,7 +75,7 @@
           },
           {
             "type": "text",
-            "text": "{{?key}}In another key the two shapes sit on other frets, and the second chord is still a 4th above the first."
+            "text": "{{?key}}In another key the two shapes sit on other frets, and {{chord:IV7}} is still a 4th above {{chord:i7}}."
           },
           {
             "type": "tool",

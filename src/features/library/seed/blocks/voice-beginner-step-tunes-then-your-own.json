@@ -6,11 +6,12 @@
     "agents": 3,
     "teaching": 30
   },
-  "note": "Step tunes from Do: a tune up to Mi and home learned in named stages (with the tune, Tune muted, Chords muted), a tune down from Mi, then a tune of the singer's own on the three low notes over a drone, with the care line. The old Key selector is now moves (any key, 40 to 60 bpm), with the line about another key marked {{?key}}; every tune starts at a beginner's 40. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
+  "note": "Step tunes from Do: a tune up to Mi and home learned in named stages (with the tune, Tune muted, Chords muted), a tune down from Mi, then a tune of the singer's own on the three low notes over a drone, with the care line. The old Key selector is now moves (any key, 40 to 60 bpm), with the line about another key marked {{?key}}; every tune starts at a beginner's 40. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong. Tagged \"sing\" as well, since it is a singing exercise.",
   "exercise": {
     "title": "Step tunes, then your own",
     "area": "voice",
     "tags": [
+      "sing",
       "song"
     ],
     "topic": "voice-melodies",

@@ -15,20 +15,20 @@
     "styles": "",
     "notes": ""
   },
-  "model": "claude-fable-5-2",
+  "model": "claude-opus-5-5",
   "versions": {
-    "prompt": 18,
-    "agents": 2,
-    "teaching": 10
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "A demo week for an intermediate guitarist: four practice days of about 30 minutes, built so no two days look alike. Each day opens with a short technique warm-up and ends in music: a solo, a slow blues, a song from a chart, three strums in one song. Between them sit sus chords, two positions joined on a position neck, bends, 3rds and 6ths on the double-stops neck, the E shape on the CAGED neck, and from theory a clap-along and a chord-change game. Day 4 holds the mix exercise for strumming.",
+  "note": "An intermediate guitar week of four practice days, about 30 minutes each, with no two days alike. Each day opens with a hand drill and ends in music: a solo across two positions, a slow blues, a song from a chart, three strums in one song. Day 4 holds the mix exercise for strumming.",
   "plan": {
-    "title": "Week 1: two positions joined, bends and a song",
-    "summary": "Four practice days of about 30 minutes. Day 1 joins the first two positions of the minor pentatonic scale and solos across the join. Day 2 is bends that reach the note, then a slow blues. Day 3 plays 3rds and 6ths up the neck, names a chord change by ear and plays a song from a chart. Day 4 moves the E chord shape up the neck and puts three strumming patterns into one song.",
-    "progress": "Techniques: hammer-ons and pull-offs in stages, then with fingers 2 and 4; down-up picking in stages; the finger order 1, 3, 2, 4; bends matched to the note two frets up. Next: a slide into a note and a bend out of it.\nExtended chords: D, Dsus2 and Dsus4; Cadd9, G, Dsus4 and Em. Next: the sus groove in D.\nScales: the first two positions of the minor pentatonic scale joined with a slide, a solo across the join, a slow blues with one bend a phrase, notes named up the neck. Next: position 3.\nCAGED: the 3rds and 6ths of one key up to fret 12; the E shape as a barre chord. Next: the A shape.\nBasic chords: a verse and a chorus with G, Em, C and D from a chart; three strumming patterns in one song. Next: a song with a bridge.\nBasics: sixteenths tapped on the lane. Next: quarters to sixteenths mixed.\nEar: names the second chord as the 4 or the 5. Next: the 6th chord among them.",
+    "title": "Week 1: two pentatonic positions joined, bends and sus chords",
+    "summary": "Four practice days of about 30 minutes. Day 1 joins positions 1 and 2 of the A minor pentatonic scale with a slide on the G string and solos across the crossing. Day 2 bends notes in tune against a drone and plays a slow minor blues with one bend a phrase. Day 3 plays the G major scale in 3rds and 6ths up to fret 12 and a verse and a chorus on G, Em, C and D. Day 4 moves the E shape up the neck and puts three strums into one song.",
+    "progress": "Techniques: hammer-on and pull-off trills with fingers 1 and 3, then 2 and 4; down-up picking across the strings; the spider in the order 1, 3, 2, 4; whole-step bends from the 4th to the 5th and from the ♭7 to the root, checked against a drone. Next: bends inside a phrase at a faster tempo, and the trill with fingers 3 and 4.\nExtended chords: Dsus2 and Dsus4 around D, with Dsus4 falling to D after G and A; Cadd9, G, Dsus4 and Em with the island strum and in sixteenths. Next: sus chords as barre shapes up the neck.\nScales: positions 1 and 2 of the A minor pentatonic scale joined by the slide from the 4th to the 5th on the G string, a solo across the crossing, and a slow minor blues in A with one bend a phrase. The notes on the low E and A strings up to fret 12. Next: position 3, and the crossing from position 2 to position 3.\nCAGED: the G major scale in 3rds on the G and B strings and in 6ths on the G and high e strings, up to fret 12; the E shape moved up the neck as F, G and A, with its arpeggio, its major pentatonic scale and its major scale in the same frets. Next: the A shape, then the E and A shapes together.\nBasic chords: a verse and a chorus on G, Em, C and D from a song chart, and one song with eighths, the island strum and sixteenths in turn. Next: muted chucks on beats 2 and 4, and a song with a bridge.\nBasics: sixteenths tapped and counted on the lane, from 50 bpm. Next: quarters, eighths and sixteenths switching inside one bar.\nEar: the 4th or the 5th chord named after the 1st chord in C major, then in a new key each time. Next: the 6th chord among them.",
     "days": [
       {
-        "theme": "Two positions and the crossing",
+        "theme": "Positions 1 and 2 of A minor pentatonic, joined by a slide",
         "exercises": [
           {
             "block": "guitar-beginner-hammer-pull-fingers-1-3",
@@ -49,7 +49,7 @@
         ]
       },
       {
-        "theme": "Bends that reach the note",
+        "theme": "Bends in tune, and a slow blues with one bend a phrase",
         "exercises": [
           {
             "block": "guitar-beginner-down-up-picking",
@@ -70,7 +70,7 @@
         ]
       },
       {
-        "theme": "3rds and 6ths, a chord change by ear and a song",
+        "theme": "3rds and 6ths up the neck, the 4th or 5th chord by ear, and a song",
         "exercises": [
           {
             "block": "guitar-intermediate-fingers-1-3-2-4",
@@ -95,7 +95,7 @@
         ]
       },
       {
-        "theme": "The E shape up the neck, and three strums in one song",
+        "theme": "The E shape up the neck, Cadd9 and Dsus4, and three strums in one song",
         "exercises": [
           {
             "block": "guitar-intermediate-hammer-and-pull-fingers-2-and-4",

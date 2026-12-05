@@ -6,7 +6,7 @@
     "agents": 3,
     "teaching": 30
   },
-  "note": "A tune that steps down from Sol to Do, learned in named stages at 40 bpm, then a line of the singer's own from the low Do, Mi and Sol over I IV V I at 40 bpm. The chords are tokens counted the long way, the old Key choice is moves (key any, tempo 40 to 60), the line about another key opens with {{?key}}, and the made-up line carries the one care line. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
+  "note": "A tune that steps down from Sol to Do, learned in named stages at 40 bpm, then a line of the singer's own from the low Do, Mi and Sol over I IV V I at 40 bpm. The chords are tokens counted the long way, the old Key choice is moves (key any, tempo 40 to 60), the line about another key opens with {{?key}}, and the made-up line carries the one care line. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong. The staff of the made-up line now shows only the low Do, Mi and Sol the text asks for (it also showed Fa), with Do ringed.",
   "exercise": {
     "title": "A Sol tune, then your own line",
     "area": "voice",
@@ -94,13 +94,10 @@
               "notes": [
                 "1",
                 "3",
-                "4",
                 "5"
               ],
               "highlight": [
-                "1",
-                "3",
-                "5"
+                "1"
               ]
             }
           },

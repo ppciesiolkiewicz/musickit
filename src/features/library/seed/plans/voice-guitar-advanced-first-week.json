@@ -26,20 +26,20 @@
       "type": "baritone"
     }
   },
-  "model": "claude-fable-5-2",
+  "model": "claude-opus-5-5",
   "versions": {
-    "prompt": 18,
-    "agents": 2,
-    "teaching": 10
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "A demo week for an advanced singer who plays guitar: three practice days of about 45 minutes, taken from the first week of a compare-models Fable 5.2 run of 2026-11-15, with the vowel guide added. Runs are the key skill and return on all three days: a five-note run faster in stages, a run aimed at the chord that is arriving, pentatonic runs at speed and runs over a soul vamp. On guitar, 9th chords, the 3rd and 7th of each chord, sus and add9 chords and a two-chord vamp sit under the voice, and each day ends with singing over the backing track.",
+  "note": "An advanced week of voice and guitar for a gigging singer, three practice days of about 45 minutes. Runs are the key skill on all three days in a new form (taken faster in stages, aimed at the next chord, at speed over a vamp), and the guitar plays the same chords the voice sings over: the ii–V–I in G and the A Dorian vamp.",
   "plan": {
-    "title": "Week 1: fast runs, rich chords",
-    "summary": "Three practice days of about 45 minutes, voice and guitar in turn. Day 1 takes a five-note run faster in stages, plays Am9, D9 and Gmaj7 and sings guide tones over the same ii–V–I in G. Day 2 takes five vowels across the break, finds the 3rd and 7th of each chord on guitar, sings the hard leaps and aims a run at the next chord. Day 3 is pentatonic runs at speed and a soul vamp: you comp it on guitar, then sing runs over it.",
-    "progress": "Runs: a five-note run faster in stages, pentatonic runs at speed, runs aimed at the 3rd of the next chord, runs over a soul vamp. Next: turns, then the octave run.\nExtended chords: Am9, D9 and Gmaj7; the 3rd and 7th of each chord; sus and add9 on top; a two-chord soul vamp comped. Next: Dm9, G9 and Cmaj7, then a turnaround over the backing track.\nIntervals & leaps: the 7ths, the tritone and the minor 6th, each found from a neighbour note. Next: tunes with wide leaps.\nHarmony & improvising: guide tones over the ii–V–I in G. Next: a line of their own over the ii–V–I in C.\nBreath & range: short warm-ups (breath and a lip roll; the middle, then light and high) and five vowels across the break. Keep as warm-up.\nBuilding chords: names minor 7, dominant 7 and major 7 chords by ear. Next: the same, faster.\nEar: names intervals by ear. Next: read the ratings before building on it.",
+    "title": "Week 1: fast runs and rich chords under your voice",
+    "summary": "Three practice days of about 45 minutes, voice and guitar in turn, built round a ii–V–I in G and a Dorian soul vamp in A. You take runs faster in stages, from five notes to pentatonic runs at speed, and aim them at the 3rd of the chord that arrives. On the guitar you play Am9, D9 and Gmaj7, the 3rd and 7th of each chord as shells, Cadd9 and Dsus4 between G and D, and the Am9 and D9 vamp. Around them come guide tones over the ii–V–I, vowels across the break, and the hard leaps heard and sung.",
+    "progress": "Runs: Do up to Sol and back at one, two and four notes per beat; a run that lands on the 3rd of the 1st chord from below and from above, then runs of their own over the ii–V–I in G; pentatonic runs at speed, a falling minor pentatonic run, and runs over the A Dorian vamp that land on the 6th as the 4th chord arrives. Next: the runs at the top of the tempo range, and runs over a turnaround.\nExtended chords: the ii–V–I in G with 9ths (Am9, D9, Gmaj7) in sixteenths; the 3rd and 7th of Am7, D7 and Gmaj7 alone, then as shells, then a shell and a short line; G, Cadd9, Dsus4 and D in sixteenths; the Am9 and D9 vamp over drums and bass. Next: 13ths on the 5th chord, and shells with the root on the low E string.\nBuilding chords: maj7, 7 and m7 named by ear. Next: the half-diminished chord.\nHarmony & improvising: two guide-tone lines over the ii–V–I, then a line of their own. Next: guide tones over a turnaround, with a wide leap.\nBreath & range: in, hold and out; a lip roll up and back down; vowels from round to open across the break. Next: the same vowels a semitone higher.\nIntervals & leaps: the 7ths sung from the high Do and the tritone and the minor 6th from Sol, then every interval in stages, down as well as up. Next: the hard leaps inside a tune.\nEar: intervals named by ear, then all twelve. Next: the chords of a song with the chart hidden.",
     "days": [
       {
-        "theme": "A ii–V–I in G, and where your runs stand",
+        "theme": "A five-note run, the ii–V–I with 9ths, and guide tones over it",
         "exercises": [
           {
             "block": "voice-warm-up-in-hold-out",
@@ -64,7 +64,7 @@
         ]
       },
       {
-        "theme": "Vowels, the 3rd and 7th, and the hard leaps",
+        "theme": "Vowels across the break, shells, the hard leaps and a run into the chord",
         "exercises": [
           {
             "block": "voice-advanced-vowels-across-the-break",
@@ -89,7 +89,7 @@
         ]
       },
       {
-        "theme": "Pentatonic runs at speed, and a soul vamp",
+        "theme": "Pentatonic runs at speed, and runs over a soul vamp",
         "exercises": [
           {
             "block": "voice-warm-up-lip-rolls-up-then-down",

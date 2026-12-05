@@ -30,7 +30,7 @@
         "type": "list",
         "items": [
           "Press the Play button below to hear the run: the mic starts with it.",
-          "Sing along on the note names: {{1}} {{2}} {{1}}, {{1}} {{3}} {{1}}, {{1}} {{4}} {{1}}, {{1}} {{5}} {{1}}.",
+          "Sing along on the note names.",
           "Go out quickly each time, and stay on {{1}} for a beat when you come back.",
           "Each pass starts a semitone higher. Change to \"oo\" when the run gets high."
         ]

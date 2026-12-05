@@ -6,7 +6,7 @@
     "agents": 3,
     "teaching": 30
   },
-  "note": "The E shape of CAGED: open E moved up as a barre (its chord boxes pinned, so they stay the lesson's shapes), then the chord, arpeggio, major pentatonic and major scale in the same frets, the arpeggio alone, and the shape strummed then picked on two chords. The old Key selector is now moves (any key), so the text names the key only as {{=key}}, the chords in time are chord tokens, and a {{?key}} line says what stays the same. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
+  "note": "The E shape of CAGED: open E moved up as a barre (its chord boxes pinned, so they stay the lesson's shapes), then the chord, arpeggio, major pentatonic and major scale in the same frets, the arpeggio alone, and the shape strummed then picked on two chords. The old Key selector is now moves (any key), so the text names the key only as {{=key}}, the chords in time are chord tokens, and a {{?key}} line says what stays the same. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong. The arpeggio-neck uses placement by the root on the low E string instead of a box number, so it stays the E shape in every key; the first heading names the shape.",
   "exercise": {
     "title": "CAGED: the E shape",
     "area": "guitar",
@@ -25,7 +25,7 @@
     "cells": [
       {
         "type": "section",
-        "heading": "E, moved up",
+        "heading": "The E shape, moved up",
         "minutes": 3,
         "cells": [
           {
@@ -42,7 +42,7 @@
           },
           {
             "type": "text",
-            "text": "The name of each chord is the note under finger 1 on the {{string:E}}."
+            "text": "The name of each barre chord is the note under finger 1 on the {{string:E}}, as the open E chord is named by the open {{string:E}}."
           },
           {
             "type": "tool",
@@ -128,12 +128,13 @@
             "tool": {
               "type": "arpeggio-neck",
               "chord": "G",
-              "boxes": [
-                1
-              ],
               "highlight": [
                 "1"
-              ]
+              ],
+              "placement": {
+                "by": "root",
+                "string": 6
+              }
             }
           }
         ]

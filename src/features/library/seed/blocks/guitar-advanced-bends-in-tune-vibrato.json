@@ -81,7 +81,7 @@
           {
             "type": "list",
             "items": [
-              "Play the ringed {{1}} note.",
+              "Play the ringed {{1}} note on the {{string:B}}.",
               "Bend the ringed {{b7}} note two frets under it until the two sound the same.",
               "Try the bend alone, without playing the {{1}} note first."
             ]

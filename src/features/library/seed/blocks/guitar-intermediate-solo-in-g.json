@@ -35,7 +35,7 @@
           {
             "type": "list",
             "items": [
-              "Press the Play button below to start the backing track at {{=bpm}}. It switches between {{chord:i7}} and {{chord:iv7}}.",
+              "Press the Play button below to start the backing track at {{=bpm}}, which switches between {{chord:i7}} and {{chord:iv7}}.",
               "Improvise with the notes of the {{=key}} minor pentatonic scale on the neck diagram below.",
               "End each phrase on a ringed note, which is the root or the 3rd of the chord playing."
             ]
@@ -91,7 +91,7 @@
           },
           {
             "type": "text",
-            "text": "{{?key}}In another key the chords and the scale sit on other frets, and each phrase still ends on the root or the 3rd of the chord playing."
+            "text": "{{?key}}In another key the chords and the scale sit on other frets, and the ringed notes are still the arpeggio of {{chord:i7}} and the root of {{chord:iv7}}."
           },
           {
             "type": "tool",

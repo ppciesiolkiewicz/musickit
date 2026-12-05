@@ -48,9 +48,9 @@
             "items": [
               "Press the Start exercise button below. The drone and the mic start together, and your pitch shows on the staff.",
               "Sing the first five notes of the Locrian mode up from the low {{1}} and back down. Sing it on \"oo\".",
-              "Listen for the ringed {{b5}}, which is a half step above {{4}} and rubs against the drone.",
-              "Once you hear it, sing the same five notes in the Phrygian mode. Use the Scale selector below to change the scale.",
-              "Press the Start exercise button to start the drone again."
+              "Listen for the ringed {{b5}}, a half step above {{4}}.",
+              "Once you hear it, use the Scale selector below to change the scale.",
+              "Press the Start exercise button to start the drone again, and sing the same five notes in the Phrygian mode."
             ]
           },
           {

@@ -6,7 +6,7 @@
     "agents": 3,
     "teaching": 30
   },
-  "note": "The A shape of CAGED: open A moved up as a barre (its chord boxes pinned, so they stay the lesson's shapes), then the chord, arpeggio, major pentatonic and major scale in the same frets, the arpeggio alone, and the chord in the A shape and the E shape. The old Key selector is now moves (any key), so the text names the key only as {{=key}} and a {{?key}} line says what stays the same; each block has one feel or one thing to notice. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
+  "note": "The A shape of CAGED: open A moved up as a barre (its chord boxes pinned, so they stay the lesson's shapes), then the chord, arpeggio, major pentatonic and major scale in the same frets, the arpeggio alone, and the chord in the A shape and the E shape. The old Key selector is now moves (any key), so the text names the key only as {{=key}} and a {{?key}} line says what stays the same; each block has one feel or one thing to notice. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong. The arpeggio-neck uses placement by the root on the A string instead of a box number, so it stays the A shape in every key; the first heading names the shape.",
   "exercise": {
     "title": "CAGED: the A shape",
     "area": "guitar",
@@ -25,7 +25,7 @@
     "cells": [
       {
         "type": "section",
-        "heading": "A, moved up",
+        "heading": "The A shape, moved up",
         "minutes": 3,
         "cells": [
           {
@@ -42,7 +42,7 @@
           },
           {
             "type": "text",
-            "text": "The name of each chord is the note under finger 1 on the {{string:A}}."
+            "text": "The name of each barre chord is the note under finger 1 on the {{string:A}}, as the open A chord is named by the open {{string:A}}."
           },
           {
             "type": "tool",
@@ -128,12 +128,13 @@
             "tool": {
               "type": "arpeggio-neck",
               "chord": "C",
-              "boxes": [
-                2
-              ],
               "highlight": [
                 "1"
-              ]
+              ],
+              "placement": {
+                "by": "root",
+                "string": 5
+              }
             }
           }
         ]
@@ -145,7 +146,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play the {{=key}} chord in two shapes: the A shape, and the E shape higher up the neck."
+            "text": "Now you play the {{=key}} chord in two shapes: the A shape and the E shape."
           },
           {
             "type": "list",

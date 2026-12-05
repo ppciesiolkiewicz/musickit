@@ -62,7 +62,7 @@
       },
       {
         "type": "section",
-        "heading": "Eyes away",
+        "heading": "Before the box lights",
         "minutes": 2,
         "cells": [
           {
@@ -73,8 +73,8 @@
             "type": "list",
             "items": [
               "Press the Play button below to start the backing track again.",
-              "Look away, keep your ear on the bass, and tap the table when you hear the chord move.",
-              "Look back to check that a new chord box is lit."
+              "Keep your ear on the bass, and tap the table when you hear the chord move, before the new chord box lights.",
+              "Check each tap against the lit chord box."
             ]
           },
           {

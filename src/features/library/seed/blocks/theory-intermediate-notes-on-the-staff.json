@@ -35,7 +35,7 @@
             "type": "list",
             "items": [
               "Tap up from the ringed {{g}} and say each letter.",
-              "Tap up again without looking at the labels, and say each letter."
+              "Tap up again from {{g}}, and say each letter before you tap it."
             ]
           },
           {
@@ -69,6 +69,7 @@
           {
             "type": "list",
             "items": [
+              "Press the Start button below to begin the game.",
               "Name the note by pressing its letter, C to B, under the staff.",
               "Read where the game says the note sits, then name the next one.",
               "Name each line straight away, without counting up from the G line."
@@ -93,8 +94,11 @@
             "text": "Now the game below asks the notes in the four spaces between the lines."
           },
           {
-            "type": "text",
-            "text": "Press the letter of each note as it comes."
+            "type": "list",
+            "items": [
+              "Press the Start button below to begin the game.",
+              "Press the letter of each note as it comes."
+            ]
           },
           {
             "type": "tool",
@@ -115,8 +119,11 @@
             "text": "Now the game below asks the notes just under and just above the five lines. Some of them sit on short lines of their own, which are called ledger lines."
           },
           {
-            "type": "text",
-            "text": "Press the letter of each note as it comes."
+            "type": "list",
+            "items": [
+              "Press the Start button below to begin the game.",
+              "Press the letter of each note as it comes."
+            ]
           },
           {
             "type": "tool",

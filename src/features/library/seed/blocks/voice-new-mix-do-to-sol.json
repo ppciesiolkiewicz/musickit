@@ -65,7 +65,7 @@
       },
       {
         "type": "section",
-        "heading": "Up by step, home with a skip",
+        "heading": "Up to Sol and home",
         "minutes": 2,
         "cells": [
           {
@@ -108,7 +108,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you sing a tune that starts on Mi and mixes steps up with skips down. Each skip down jumps over one note, and the next step up fills it in."
+            "text": "Now you sing a tune that starts on Mi and mixes steps up with skips down. Each skip down jumps over one note, and the next step up fills it in. Near the end it skips up from Re to Fa."
           },
           {
             "type": "list",

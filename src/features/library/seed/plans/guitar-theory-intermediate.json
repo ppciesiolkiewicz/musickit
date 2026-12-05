@@ -19,20 +19,20 @@
     "styles": "",
     "notes": ""
   },
-  "model": "claude-fable-5-2",
+  "model": "claude-opus-5-5",
   "versions": {
-    "prompt": null,
-    "agents": 0,
-    "teaching": 0
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "An intermediate guitar plus theory and ear week at 30 minutes a day: 7th chords and the ii-V-I are heard, named, played as shapes, arpeggios and guide tones, moved to a new key and improvised over, with an ear or theory exercise every day between the guitar work. Each step says what to press and where to look.",
+  "note": "An intermediate week of guitar with theory and ear, seven days of about 30 minutes. The ii–V–I is the key skill on five days, each time in a new form (open shapes, built from the scale, arpeggios, guide tones, shells, a solo), with an ear or theory exercise between the guitar work every day and the relative minor and the blues for contrast.",
   "plan": {
-    "title": "Week 1: 7th chords and the ii-V-I",
-    "summary": "Hear and name 7th chords, then play the ii-V-I as shapes, arpeggios, guide tones and solos in C and G, with the relative minor and a blues for contrast.",
-    "progress": "Techniques: alternate picking at 90, string skipping at 80, legato trills. Steady; used as warm-ups.\nExtended chords: open ii-V-I shapes in C and G, comping with the backing track at 80, a 12-bar in A at 90. Next: the same shapes higher up the neck.\nCAGED: arpeggios of Dm7, G7 and Cmaj7 from memory, guide tones through the changes. Next: the arpeggios in G without the chart.\nScales: improvising over ii-V-I landing on 3rds and 7ths; A minor pentatonic with the major 3rd over the blues. Next: longer phrases across two chords.\nBasic chords: heard and played C-G-Am-F against Am-F-C-G. Solid.\nBuilding chords: names major, minor, 7, maj7 and m7 by ear, faster by day 5. Next: add diminished.\nProgressions & styles: finds ii, V and I in C, hears I-vi-ii-V, knows why the blues uses three 7th chords. Next: ii-V-I in a minor key.\nScales & keys: knows C major and A minor share their notes. Next: the same in G and E minor.",
+    "title": "Week 1: 7th chords and the ii–V–I",
+    "summary": "Seven practice days of about 30 minutes. The ii–V–I is the key skill: played as open 7th shapes in C and G, built from the scale, named by ear, played as arpeggios and guide tones, comped with shells, and soloed over in G. Day 3 turns to the relative minor, with one set of notes heard as C major and as A minor, and day 6 to a twelve-bar blues in A on three dominant 7th chords.",
+    "progress": "Techniques: alternate picking with three notes a string from 80 bpm, skipping a string from 80 bpm, and hammer-on and pull-off trills with fingers 1 and 3, then 2 and 4. Next: string skipping inside an arpeggio, and the trills at a faster tempo.\nExtended chords: the ii–V–I in open 7th shapes in C (Dm7, G7, Cmaj7) and in G (Am7, D7, Gmaj7); shells comped short on beats 2 and 4 in C, for the ii–V–I and the I–vi–ii–V; a twelve-bar blues in A on A7, D7 and E7, straight and as a shuffle. Next: the shells moved to G, and the ii–V–I in F.\nCAGED: the arpeggios of Am7, D7 and Gmaj7 one at a time and in a row; the two guide-tone lines through Dm7, G7 and Cmaj7. Next: the three arpeggios in C, starting from the root on the A string.\nScales: a solo over the ii–V–I in G that lands on the 3rds and 7ths, then fills in with the G major scale; one position heard as the A minor pentatonic scale and as the C major pentatonic scale; the A minor pentatonic scale over a blues in A, with a slide from C into C♯ over A7. Next: longer phrases that run across two chords.\nBasic chords: C, Em, Am and G strummed in a song that comes home to C and in one that comes home to Am. Next: a song with a bridge.\nBuilding chords: maj7, 7 and m7 named by ear, and the minor 7th, the major 7th and the octave told apart. Next: the diminished and the half-diminished chord.\nProgressions & styles: the ii–V–I built from the 2nd, 5th and 1st notes of the C major scale; the 1st, 6th, 2nd and 5th chords named by ear in C; why the blues uses three dominant 7th chords. Next: the ii–V–I in a minor key.\nScales & keys: C major and A minor heard as the same notes with a different home note. Next: G major and E minor.",
     "days": [
       {
-        "theme": "Three 7th chords",
+        "theme": "Three 7th chords: the ii–V–I in C and G, by ear and as arpeggios",
         "exercises": [
           {
             "block": "guitar-theory-intermediate-ii-v-i-shapes-in-c-and-g",
@@ -53,7 +53,7 @@
         ]
       },
       {
-        "theme": "Where the ii-V-I comes from",
+        "theme": "Where the ii–V–I comes from, guide tones and a solo",
         "exercises": [
           {
             "block": "guitar-theory-intermediate-alternate-picking",
@@ -74,7 +74,7 @@
         ]
       },
       {
-        "theme": "The relative minor",
+        "theme": "C major and A minor: the same notes, a different home",
         "exercises": [
           {
             "block": "guitar-beginner-hammer-pull-fingers-1-3",
@@ -95,7 +95,7 @@
         ]
       },
       {
-        "theme": "The ii-V-I in G",
+        "theme": "The ii–V–I in G: the 7ths by ear, arpeggios and a solo",
         "exercises": [
           {
             "block": "guitar-theory-intermediate-ii-v-i-shapes-in-c-and-g",
@@ -116,7 +116,7 @@
         ]
       },
       {
-        "theme": "Hearing the changes",
+        "theme": "Four chords by ear, and the I–vi–ii–V with shells",
         "exercises": [
           {
             "block": "guitar-theory-intermediate-picking-skip-a-string",
@@ -137,7 +137,7 @@
         ]
       },
       {
-        "theme": "7ths in a blues",
+        "theme": "Three dominant 7ths in a twelve-bar blues in A",
         "exercises": [
           {
             "block": "guitar-intermediate-hammer-and-pull-fingers-2-and-4",
@@ -158,7 +158,7 @@
         ]
       },
       {
-        "theme": "Review: the week in one jam",
+        "theme": "Review: the ii–V–I from shapes to a solo",
         "exercises": [
           {
             "block": "guitar-theory-intermediate-ii-v-i-shapes-in-c-and-g",

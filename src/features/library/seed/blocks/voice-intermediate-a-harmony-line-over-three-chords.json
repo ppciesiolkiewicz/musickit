@@ -6,7 +6,7 @@
     "agents": 3,
     "teaching": 30
   },
-  "note": "One harmony-line drill over {{chord:I}} {{chord:IV}} {{chord:V}} {{chord:I}}: the roots first, then the written line that moves by step on notes of each chord, then a line the singer chooses. The chords are tokens counted the long way the first time, the tempo and key are moves (the faster stages of the old file are the tempo range), and the line about another key opens with {{?key}}. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
+  "note": "One harmony-line drill over {{chord:I}} {{chord:IV}} {{chord:V}} {{chord:I}}: the roots first, then the written line that moves by step on notes of each chord, then a line the singer chooses. The chords are tokens counted the long way the first time, the tempo and key are moves (the faster stages of the old file are the tempo range), and the line about another key opens with {{?key}}. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong. The staffs label their notes by degree, as the text names them ({{1}}, {{4}}), no longer by solfège.",
   "exercise": {
     "title": "A harmony line over three chords",
     "area": "voice",
@@ -46,7 +46,7 @@
               "scale": "major-ionian",
               "key": "d",
               "voice": "tenor",
-              "labels": "solfege",
+              "labels": "degree",
               "notes": [
                 "1",
                 "4",
@@ -105,7 +105,7 @@
               "scale": "major-ionian",
               "key": "d",
               "voice": "tenor",
-              "labels": "solfege",
+              "labels": "degree",
               "notes": [
                 "2",
                 "3",
@@ -159,7 +159,7 @@
               "scale": "major-ionian",
               "key": "d",
               "voice": "tenor",
-              "labels": "solfege",
+              "labels": "degree",
               "notes": [
                 "1",
                 "2",

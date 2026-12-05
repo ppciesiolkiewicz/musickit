@@ -73,8 +73,8 @@
           {
             "type": "list",
             "items": [
-              "Press the Dsus2 chord box below and then the D chord box, and listen for the 2nd rising to the 3rd.",
-              "Press the Dsus4 chord box and then the D chord box, and listen for the 4th falling to the 3rd."
+              "Press the Dsus2 chord box below and then the {{chord:D}} chord box, and listen for the 2nd rising to the 3rd.",
+              "Press the Dsus4 chord box and then the {{chord:D}} chord box, and listen for the 4th falling to the 3rd."
             ]
           },
           {
@@ -101,13 +101,13 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you hear the same two moves on the A chord."
+            "text": "Now you hear the same two moves on the {{chord:A}} chord."
           },
           {
             "type": "list",
             "items": [
-              "Press the Asus2 chord box below and then the A chord box.",
-              "Press the Asus4 chord box and then the A chord box."
+              "Press the Asus2 chord box below and then the {{chord:A}} chord box.",
+              "Press the Asus4 chord box and then the {{chord:A}} chord box."
             ]
           },
           {

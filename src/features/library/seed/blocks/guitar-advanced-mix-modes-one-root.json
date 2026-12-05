@@ -168,12 +168,12 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you improvise over a backing track with a drone on {{note:A}}. It plays four bars of A Mixolydian and then four bars of A Dorian."
+            "text": "Now you improvise over a drone on {{note:A}}: four bars of A Mixolydian, then four bars of A Dorian."
           },
           {
             "type": "list",
             "items": [
-              "Press the Play button below to start the backing track.",
+              "Press the Play button below to start the drone.",
               "Improvise in each scale, and play the note that changes as soon as the scale does."
             ]
           },

@@ -68,7 +68,7 @@
       },
       {
         "type": "section",
-        "heading": "The note inside E7",
+        "heading": "The note that leads home",
         "minutes": 3,
         "cells": [
           {
@@ -79,7 +79,7 @@
             "type": "list",
             "items": [
               "Press the Play button below to start the backing track again.",
-              "On the staff under it, tap the root of each chord as its box lights.",
+              "On the staff below, tap the root of each chord as its box lights.",
               "Next, tap {{7}} in the {{chord:V7}} bar and {{1}} in the {{chord:i7}} bar.",
               "Land your tap on {{1}} together with the chord."
             ]
@@ -129,8 +129,7 @@
             "type": "list",
             "items": [
               "Press the Play button below to start the backing track.",
-              "Look away from the chord boxes and call out 2, 5 or 1 on each change.",
-              "Look back to check."
+              "Call out 2, 5 or 1 as each chord arrives, then check it against the lit chord box."
             ]
           },
           {

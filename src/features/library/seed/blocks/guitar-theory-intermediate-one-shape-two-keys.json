@@ -6,7 +6,7 @@
     "agents": 3,
     "teaching": 30
   },
-  "note": "One position of five notes played twice: as the minor pentatonic scale over a drone on its root, then as the major pentatonic scale that shares its notes, over a drone on that root. Each block has its own drone so home can be heard, the first naming of the position says the scale and what the dots are, the run says where it starts and turns, and the key and tempo are moves (the second block keeps its distance from the first). Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
+  "note": "One position of five notes played twice: as the minor pentatonic scale over a drone on its root, then as the major pentatonic scale that shares its notes, over a drone on that root. Each block has its own drone so home can be heard, the first naming of the position says the scale and what the dots are, the run says where it starts and turns, and the key and tempo are moves (the second block keeps its distance from the first). Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong. The major pentatonic neck is position 5 (boxes [5]) instead of a placement at fret 5, so it follows the key with the minor neck.",
   "exercise": {
     "title": "One position, minor and major",
     "area": "guitar",
@@ -105,10 +105,9 @@
               "type": "scale-neck",
               "scale": "major-pentatonic",
               "key": "c",
-              "placement": {
-                "by": "fret",
-                "fret": 5
-              },
+              "boxes": [
+                5
+              ],
               "highlight": [
                 "1"
               ]

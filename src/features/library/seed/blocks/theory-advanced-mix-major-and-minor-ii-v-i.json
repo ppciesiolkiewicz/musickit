@@ -143,8 +143,8 @@
             "type": "list",
             "items": [
               "Press the Play button below to start the backing track.",
-              "Look away from the chord boxes, and call out 2, 5 or 1 on each change, and \"major\" or \"minor\" on each home chord.",
-              "Look back at the lit chord box to check.",
+              "Call out 2, 5 or 1 on each change, and \"major\" or \"minor\" on each home chord.",
+              "Check each call against the lit chord box.",
               "Listen for the first chord of each ii–V, and call out which home is coming before it arrives."
             ]
           },

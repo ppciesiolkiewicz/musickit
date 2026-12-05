@@ -99,7 +99,7 @@
             "type": "list",
             "items": [
               "Tap {{1}}, {{b3}} and {{b7}}, then the whole chord.",
-              "Go between the three staffs, and say which note moved before you look."
+              "Go between the three staffs, and say which note moved each time."
             ]
           },
           {

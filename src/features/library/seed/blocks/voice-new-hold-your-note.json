@@ -116,7 +116,7 @@
             "items": [
               "Press the Start exercise button below: the mic and the backing track start together, at {{=bpm}}.",
               "{{5}} is a note of {{chord:I}} and of {{chord:V}}, so sing the low {{5}} and hold it through each change. Sing it on \"oo\".",
-              "Keep your line level when the chord box changes."
+              "Keep your line level when the chord changes."
             ]
           },
           {

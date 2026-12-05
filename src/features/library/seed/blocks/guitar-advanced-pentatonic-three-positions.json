@@ -6,7 +6,7 @@
     "agents": 3,
     "teaching": 30
   },
-  "note": "Track pentatonic-positions (guitar-scales), step 7: a run through three positions of the minor pentatonic scale with two slides, each crossing on its own first with its slide notes ringed, then the run to the metronome and in a solo over the 1st and 4th chords. The old tempo stages and the second key are now moves (any key, 60 to 92 bpm), named only as {{=key}} and {{=bpm}}; the chords are tokens counted the long way once, and the {{?key}} line says what stays the same. missing: position-neck's cross shows one crossing between two positions, so the three-position run is told in the text over a plain three-position neck. Rewritten to teaching 29: each section opens with what you play, a string is a token, and the run's steps are whole sentences. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
+  "note": "Track pentatonic-positions (guitar-scales), step 7: a run through three positions of the minor pentatonic scale with two slides, each crossing on its own first with its slide notes ringed, then the run to the metronome and in a solo over the 1st and 4th chords. The old tempo stages and the second key are now moves (any key, 60 to 92 bpm), named only as {{=key}} and {{=bpm}}; the chords are tokens counted the long way once, and the {{?key}} line says what stays the same. missing: position-neck's cross shows one crossing between two positions, so the three-position run is told in the text over a plain three-position neck. Rewritten to teaching 29: each section opens with what you play, a string is a token, and the run's steps are whole sentences. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong. Audit: the second crossing's position-neck now crosses on the B string (a slide from the 1 to the ♭3, both ringed), as the run in the third block and the key line already said.",
   "exercise": {
     "title": "A run across three positions",
     "area": "guitar",
@@ -72,12 +72,12 @@
             "type": "list",
             "items": [
               "Climb position 2.",
-              "On the {{string:G}}, slide from the ringed {{5}} note up to the ringed {{b7}} note, and finish the climb in position 3."
+              "On the {{string:B}}, slide from the ringed {{1}} note up to the ringed {{b3}} note, and finish the climb in position 3."
             ]
           },
           {
             "type": "text",
-            "text": "This slide is a fret longer than the first, so listen for {{b7}} to know where to stop."
+            "text": "This slide is a fret longer than the first, so listen for {{b3}} to know where to stop."
           },
           {
             "type": "tool",
@@ -87,11 +87,12 @@
               "key": "a",
               "cross": {
                 "from": 2,
-                "to": 3
+                "to": 3,
+                "string": 2
               },
               "highlight": [
-                "5",
-                "b7"
+                "1",
+                "b3"
               ]
             }
           }

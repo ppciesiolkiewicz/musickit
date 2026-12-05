@@ -6,7 +6,7 @@
     "agents": 3,
     "teaching": 30
   },
-  "note": "A tune that climbs to the high Do, learned from the tab and then from the neck. The old tempo Stage selector and Key selector are now moves (any key, 60 to 84 bpm in steps of 12, the neck block kept 12 above), so the text names no selector, the tempo is {{=bpm}}, and {{?key}} and {{?bpm}} lines say what stays the same. Each block has one feel to reach. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
+  "note": "A tune that climbs to the high Do, learned from the tab and then from the neck. The old tempo Stage selector and Key selector are now moves (any key, 60 to 84 bpm in steps of 12, the neck block kept 12 above), so the text names no selector, the tempo is {{=bpm}}, and {{?key}} and {{?bpm}} lines say what stays the same. Each block has one feel to reach. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong. The second heading is now \"From the neck diagram\".",
   "exercise": {
     "title": "A tune to the high Do",
     "area": "guitar",
@@ -61,7 +61,7 @@
       },
       {
         "type": "section",
-        "heading": "On the neck",
+        "heading": "From the neck diagram",
         "minutes": 5,
         "cells": [
           {

@@ -88,7 +88,7 @@
           {
             "type": "list",
             "items": [
-              "Find the ringed {{1}} notes on the neck diagram below. The major scale's {{1}} is the note three frets above the minor scale's root.",
+              "Find the ringed {{1}} notes on the neck diagram below. The major pentatonic scale's {{1}} is the note three frets above the minor pentatonic scale's root.",
               "Play each position up and back down again, and this time start and end on a ringed {{1}} note."
             ]
           },

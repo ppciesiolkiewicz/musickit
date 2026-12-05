@@ -6,11 +6,12 @@
     "agents": 3,
     "teaching": 30
   },
-  "note": "A tune that leaps a 5th, learned in named stages (with the tune, Tune muted, Chords muted), then a line of the singer's own from the home chord's notes over the 1st, 6th, 4th and 5th chords, written as tokens and counted the long way. The old Key selector is now moves (any key, 60 to 90 bpm), with the line about another key marked {{?key}}; the backing track keeps its distance above the tune's tempo. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
+  "note": "A tune that leaps a 5th, learned in named stages (with the tune, Tune muted, Chords muted), then a line of the singer's own from the home chord's notes over the 1st, 6th, 4th and 5th chords, written as tokens and counted the long way. The old Key selector is now moves (any key, 60 to 90 bpm), with the line about another key marked {{?key}}; the backing track keeps its distance above the tune's tempo. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong. Tagged sing, as a singing exercise is.",
   "exercise": {
     "title": "A tune with a 5th, then your own line",
     "area": "voice",
     "tags": [
+      "sing",
       "song",
       "improv"
     ],

@@ -34,8 +34,7 @@
         "items": [
           "Press the Play button below to hear the phrase with the metronome at {{=bpm}}.",
           "Play along from the tab, two notes to a beat.",
-          "Hold the last note until the phrase starts again.",
-          "When your fingers find the notes by themselves, play the phrase from memory."
+          "Hold the last note until the phrase starts again."
         ]
       },
       {

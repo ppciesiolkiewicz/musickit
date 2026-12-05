@@ -20,7 +20,7 @@
     "concepts": [
       "major-on-neck"
     ],
-    "why": "The last note over each chord sits one step above the 3rd of the next chord, so the line lands on the note that names each new chord as it arrives.",
+    "why": "The last note over each chord sits one fret above the 3rd of the next chord, so the line lands on the note that names each new chord as it arrives.",
     "learnBefore": [
       "/course/11/ii-v-i"
     ],
@@ -33,8 +33,8 @@
         "type": "list",
         "items": [
           "Press the Play button below to hear the line with the metronome.",
-          "Play along from the tab, two notes to a beat. All the notes sit inside four frets of the C major scale.",
-          "Once your fingers find the notes without the tab, listen for the first note of the second bar and of the third bar, where the line lands as the chord changes."
+          "Play along from the tab, two notes to a beat. All the notes are from the C major scale and sit inside four frets.",
+          "Listen for the first note of the second bar and of the third bar, which is the 3rd of the chord that starts there."
         ]
       },
       {

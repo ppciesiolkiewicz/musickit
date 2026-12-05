@@ -31,14 +31,14 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play up through three positions of the {{=key}} minor pentatonic scale and back, without looking at the screen."
+            "text": "You play up through three positions of the {{=key}} minor pentatonic scale and back, without looking at the neck."
           },
           {
             "type": "list",
             "items": [
               "Press the Play button below to start the metronome at {{=bpm}}.",
-              "Play positions 1 to 3 of the scale and back, one note per beat, with your eyes off the screen.",
-              "Cross from one position to the next without looking at the neck.",
+              "Play positions 1 to 3 of the scale and back, one note per beat.",
+              "Keep your eyes off your fretting hand, and cross from one position to the next by feel.",
               "Check the neck diagram below for any note you were not sure of."
             ]
           },

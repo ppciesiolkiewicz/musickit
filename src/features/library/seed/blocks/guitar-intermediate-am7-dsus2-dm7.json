@@ -73,7 +73,7 @@
           },
           {
             "type": "text",
-            "text": "Listen for the top note that moves when {{chord:Dsus2}} changes to {{chord:Dm7}}."
+            "text": "Listen for the top two notes that move when {{chord:Dsus2}} changes to {{chord:Dm7}}."
           },
           {
             "type": "tool",

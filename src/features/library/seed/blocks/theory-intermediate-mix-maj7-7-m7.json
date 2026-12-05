@@ -33,14 +33,14 @@
         "cells": [
           {
             "type": "text",
-            "text": "You tap {{=key}}maj7, {{=key}}7 and {{=key}}m7, one note at a time."
+            "text": "You tap {{chord:Imaj7}}, {{chord:I7}} and {{chord:i7}}, one note at a time."
           },
           {
             "type": "list",
             "items": [
-              "Tap {{1}}, {{3}}, {{5}} and {{7}} on the staff below. That is {{=key}}maj7.",
-              "Tap it again with the ringed {{b7}} in place of {{7}}. That is {{=key}}7.",
-              "Keep {{b7}} and tap the ringed {{b3}} in place of {{3}}. That is {{=key}}m7.",
+              "Tap {{1}}, {{3}}, {{5}} and {{7}} on the staff below. That is {{chord:Imaj7}}.",
+              "Tap it again with the ringed {{b7}} in place of {{7}}. That is {{chord:I7}}.",
+              "Keep {{b7}} and tap the ringed {{b3}} in place of {{3}}. That is {{chord:i7}}.",
               "Hum the note that moved before you tap it."
             ]
           },
@@ -81,8 +81,8 @@
             "type": "list",
             "items": [
               "Press a chord box below to hear its chord.",
-              "Go from {{=key}}maj7 to {{=key}}7 and listen for the 7th dropping.",
-              "Go from {{=key}}7 to {{=key}}m7 and listen for the 3rd dropping."
+              "Go from {{chord:Imaj7}} to {{chord:I7}} and listen for the 7th dropping.",
+              "Go from {{chord:I7}} to {{chord:i7}} and listen for the 3rd dropping."
             ]
           },
           {
@@ -121,7 +121,7 @@
           },
           {
             "type": "text",
-            "text": "Dominant 7 is the chord written with a plain 7, as in {{=key}}7."
+            "text": "Dominant 7 is the chord written with a plain 7, as in {{chord:I7}}."
           },
           {
             "type": "tool",

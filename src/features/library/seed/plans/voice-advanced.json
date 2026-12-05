@@ -15,20 +15,20 @@
     "styles": "",
     "notes": ""
   },
-  "model": "claude-fable-5-2",
+  "model": "claude-opus-5-5",
   "versions": {
-    "prompt": 18,
-    "agents": 2,
-    "teaching": 10
+    "prompt": 38,
+    "agents": 3,
+    "teaching": 30
   },
-  "note": "A demo week for an advanced singer: three practice days of about 27 minutes, built to show many tools in a short week. The hard leaps are the key skill and return on all three days: the tritone and the minor 6th found from Sol, both 7ths found from the high Do and then read inside tunes, and all of them with the voice hidden. Around them sit breathwork, a lip roll and the vowel guide, fast runs, a song chart with its chords hidden, and guide-tone lines over a ii-V-I.",
+  "note": "An advanced voice week of three practice days, about 27 minutes each. The hard leaps are the key skill on all three days in a new form (found from Sol and from the high Do, read in tunes, sung with the voice hidden), with an ear game, a run and a line that follows the chords around them.",
   "plan": {
     "title": "Week 1: hard leaps, fast runs and lines that follow the chords",
-    "summary": "Three practice days of about 27 minutes. Day 1 finds the tritone and the minor 6th from Sol, then sings guide tones over a ii-V-I. Day 2 takes five vowels across the break and sings both 7ths, alone and in tunes read from the staff. Day 3 names the chords of a song with the chart hidden, sings the hard leaps without seeing your voice and ends with a line that leaps wide.",
-    "progress": "Breath & range: in, hold and out up to 11 counts; a hiss then a buzz, held for longer; a lip roll, then five vowels on the notes between the two breaks. Next: counts up to 12.\nIntervals & leaps: sings the tritone and the minor 6th found from Sol, and both 7ths found from the high Do; the hard leaps with the voice not drawn. Next: the hard leaps down from Do.\nRuns: a fast pentatonic run and the octave run. Next: a run past the octave.\nMelodies: read tunes with a 7th from the staff. Next: tunes with an octave.\nHarmony & improvising: guide tones over a ii-V-I, and a line of guide tones with a wide leap. Next: guide tones round a turnaround.\nEar: hears the tritone and the minor 6th around the 5th, tells 6ths, 7ths and the octave apart, names the chords of a song with the chart hidden. Next: the hard leaps falling.",
+    "summary": "Three practice days of about 27 minutes. The hard leaps come back every day: the tritone and the minor 6th heard and sung from Sol, both 7ths found from the high Do and read inside tunes, then every hard leap up and down with your voice hidden. Around them come long breaths, vowels across the break, fast runs, the chords of a song named with the chart hidden, and guide-tone lines over a ii–V–I and a turnaround.",
+    "progress": "Breath & range: in, hold and out at the longest rounds; a hiss then a buzz, six seconds a sound; a lip roll, then \"oo\", \"ee\" and three vowels from round to open on the notes where the voice wants to flip. Next: the same vowels a semitone higher.\nIntervals & leaps: sings the tritone and the minor 6th from Sol, and both 7ths and the octave from the high Do; every hard leap up and down from a new Do each time, last with the voice not drawn. Next: the hard leaps down, inside a tune.\nRuns: a fast pentatonic run from Mi to the high Do and one from a held Sol, four notes per beat; the octave run through the whole scale, then on to the high Mi. Next: the runs at a faster tempo, and a run past the octave in a phrase.\nMelodies: tunes read from the staff before they are heard, with a major and a minor 7th, an octave up and down, and a 9th. Next: tunes with a 10th and leaps down.\nHarmony & improvising: two guide-tone lines over a ii–V–I, then a line of their own; a guide-tone line over a turnaround, then one with a wide leap in every round. Next: guide tones over a minor ii–V–I.\nEar: the 4th, the tritone, the 5th and the 6ths around the 5th; the 6ths, the 7ths and the octave told apart; the chords of a song named by number with the chart hidden, then a song with a bridge. Next: the hard leaps falling, by ear.",
     "days": [
       {
-        "theme": "Either side of Sol",
+        "theme": "Either side of Sol: the tritone, the minor 6th, and guide tones",
         "exercises": [
           {
             "block": "voice-intermediate-in-hold-out",
@@ -53,7 +53,7 @@
         ]
       },
       {
-        "theme": "Vowels across the break, and the 7ths",
+        "theme": "Vowels across the break, the two 7ths, and tunes with wide leaps",
         "exercises": [
           {
             "block": "voice-advanced-vowels-across-the-break",
@@ -74,7 +74,7 @@
         ]
       },
       {
-        "theme": "Chords by ear, and leaps you can't see",
+        "theme": "A song's chords by ear, every hard leap, and a line with a wide leap",
         "exercises": [
           {
             "block": "voice-intermediate-hiss-then-buzz",

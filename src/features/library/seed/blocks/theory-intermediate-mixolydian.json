@@ -6,7 +6,7 @@
     "agents": 3,
     "teaching": 30
   },
-  "note": "Mixolydian heard as major with one note lowered (modes:3): the 7th and the ♭7 tapped on two staffs, the ♭7 against a drone, then lines landing on it over a Mixolydian backing track, whose two chords are counted the long way once as chord tokens. The old Key choice is moves (any key), so the key is named only as {{=key}} and a {{?key}} line says the ringed note is still the ♭7. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
+  "note": "Mixolydian heard as major with one note lowered (modes:3): the 7th and the ♭7 tapped on two staffs, the ♭7 against a drone, then lines landing on it over a Mixolydian backing track, whose three chords are counted the long way once as chord tokens. The old Key choice is moves (any key), so the key is named only as {{=key}} and a {{?key}} line says the ringed note is still the ♭7. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Mixolydian: major with a lowered 7th",
     "area": "theory",
@@ -120,12 +120,12 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you make up lines over a backing track in {{=key}} Mixolydian.\n{{chord:I}} is the 1st chord of the key, built on {{1}}. {{chord:bVII}} is the chord built on {{b7}}."
+            "text": "Now you make up lines over a backing track in {{=key}} Mixolydian.\n{{chord:I}} is the 1st chord of the key, built on {{1}}. {{chord:bVII}} is the chord built on {{b7}}, and {{chord:IV}} is the 4th chord, built on {{4}}."
           },
           {
             "type": "list",
             "items": [
-              "Press the Play button below to start the backing track. It plays four bars, with {{chord:I}} first and last.",
+              "Press the Play button below to start the backing track. It plays {{chord:I}}, {{chord:bVII}}, {{chord:IV}} and {{chord:I}}, one bar each.",
               "Tap lines of your own on the staff below.",
               "Land on the ringed {{b7}} when {{chord:bVII}} comes. That note is its root."
             ]
