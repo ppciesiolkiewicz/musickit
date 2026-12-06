@@ -40,6 +40,15 @@ function pluck(midi: number, soft: boolean, accent: boolean, heard: Record<Sound
   osc.stop(at + 0.65);
 }
 
+/** Clicks of count-in before the first note: one bar of four. */
+const COUNT_IN = 4;
+
+/** A count-in click alone, accented on the first of the bar, only when the click is heard. */
+function countClick(accent: boolean, heard: Record<Sound, boolean>) {
+  const ctx = getAudioContext();
+  if (heard.click) clickAt(ctx, getOutputBus(), ctx.currentTime + 0.02, accent);
+}
+
 const STRING_NAMES = ["e", "B", "G", "D", "A", "E"];
 const LEFT = 54, COL = 36, ROW = 24, TOP = 16;
 
@@ -125,7 +134,7 @@ const toggle = (on: boolean, tone: "sky" | "amber") =>
 
 /**
  * A drill as tab (fret on its string, the finger and pick stroke under it) with a play button: the notes sound one per beat at `bpm`,
- * each on a metronome click (accented at the start of each group), round and round, the playing cell lit. `hint` says what to watch for. `show` fixes the row under the tab to the finger or the pick stroke; unset, and when
+ * each on a metronome click (accented at the start of each group), round and round, the playing cell lit, after a bar of count-in clicks. `hint` says what to watch for. `show` fixes the row under the tab to the finger or the pick stroke; unset, and when
  * the drill has both, a Finger / Pick switch lets the student choose, starting on finger. Follow lights the playing note or
  * leaves the tab still; Notes and Click mute the drill's notes and the metronome, each alone, while the beat keeps going.
  */
@@ -141,6 +150,8 @@ function Player({ steps, bpm, hint, group = 4, show }: { steps: DrillStep[]; bpm
   useEffect(() => { heardNow.current = heard; }, [heard]);
   const [playing, setPlaying] = useState(false);
   const [at, setAt] = useState(0);
+  // beats of count-in left; 0 once the drill's notes have started
+  const [counting, setCounting] = useState(0);
   // Standard controls, each kept at Simple while it is off its default, so it can be put back
   const showFollow = useLevelAtLeast("standard", "Follow button", !follow);
   const showSounds = useLevelAtLeast("standard", "Sounds mute buttons", !heard.notes || !heard.click);
@@ -154,14 +165,22 @@ function Player({ steps, bpm, hint, group = 4, show }: { steps: DrillStep[]; bpm
     release.current?.();
     release.current = null;
     setPlaying(false);
+    setCounting(0);
   };
   useEffect(() => stop, []);
 
   const start = async () => {
     await wakeAudio();
     release.current = takeAudioFocus(stop);
-    let i = 0;
+    let i = -COUNT_IN;
     const tick = () => {
+      if (i < 0) {
+        countClick(i === -COUNT_IN, heardNow.current);
+        setCounting(-i);
+        i++;
+        return;
+      }
+      setCounting(0);
       const s = steps[i % steps.length];
       pluck(stepMidi(s), !s.stroke, (i % steps.length) % group === 0, heardNow.current);
       setAt(i % steps.length);
@@ -177,7 +196,7 @@ function Player({ steps, bpm, hint, group = 4, show }: { steps: DrillStep[]; bpm
   return (
     <div ref={spaceRef} className="flex flex-col gap-3 rounded-xl border border-slate-800 bg-slate-900/40 p-3">
       <div className="flex flex-wrap items-center gap-3">
-        <Hint title={playing ? "Stop" : "Play"} description="Starts the metronome and sounds the drill with it, one note per beat, lighting the note playing.">
+        <Hint title={playing ? "Stop" : "Play"} description="Starts the metronome with a bar of count-in, then sounds the drill with it, one note per beat, lighting the note playing.">
           <button type="button" data-tour="drill-play" onClick={playStop} aria-label={playing ? "Stop" : "Play"} title={playing ? "Stop" : "Play"}
             className="rounded-lg border border-sky-400/70 bg-sky-500/20 p-2 text-sky-100">
             <Icon name={playing ? "square" : "play"} size={16} />
@@ -205,6 +224,7 @@ function Player({ steps, bpm, hint, group = 4, show }: { steps: DrillStep[]; bpm
             );
           })}
         </span>}
+        {counting > 0 && <span aria-live="polite" className="text-sm font-semibold text-sky-200">Count-in: {COUNT_IN - counting + 1}</span>}
         <span className="text-sm text-slate-300">{bpm} bpm, one note per beat · {hint}</span>
         {!show && both && showUnder && (
           <div role="group" aria-label="Under the tab" className="ml-auto flex overflow-hidden rounded-lg border border-slate-700 text-xs">
@@ -217,7 +237,7 @@ function Player({ steps, bpm, hint, group = 4, show }: { steps: DrillStep[]; bpm
           </div>
         )}
       </div>
-      <div data-tour="drill-tab"><DrillTab steps={steps} at={playing && follow ? at : -1} group={group} under={under} /></div>
+      <div data-tour="drill-tab"><DrillTab steps={steps} at={playing && follow && !counting ? at : -1} group={group} under={under} /></div>
     </div>
   );
 }

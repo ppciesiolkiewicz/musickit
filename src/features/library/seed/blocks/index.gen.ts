@@ -168,203 +168,205 @@ import f165_guitar_theory_intermediate_why_blues_uses_three_7ths from "./guitar-
 import f166_guitar_warm_up_down_up_on_open_strings from "./guitar-warm-up-down-up-on-open-strings.json";
 import f167_guitar_warm_up_hammer_on_and_pull_off from "./guitar-warm-up-hammer-on-and-pull-off.json";
 import f168_guitar_warm_up_loosen_your_hands from "./guitar-warm-up-loosen-your-hands.json";
-import f169_guitar_warm_up_the_spider_slowly from "./guitar-warm-up-the-spider-slowly.json";
-import f170_showcase_blocks_do_mi_sol from "./showcase-blocks-do-mi-sol.json";
-import f171_showcase_pick_step_tunes from "./showcase-pick-step-tunes.json";
-import f172_showcase_progression_four_ways from "./showcase-progression-four-ways.json";
-import f173_showcase_stages_tempo_ladder from "./showcase-stages-tempo-ladder.json";
-import f174_showcase_variants_same_frets from "./showcase-variants-same-frets.json";
-import f175_theory_advanced_all_twelve_intervals from "./theory-advanced-all-twelve-intervals.json";
-import f176_theory_advanced_click_on_two_and_four from "./theory-advanced-click-on-two-and-four.json";
-import f177_theory_advanced_diminished_seventh from "./theory-advanced-diminished-seventh.json";
-import f178_theory_advanced_guide_tones from "./theory-advanced-guide-tones.json";
-import f179_theory_advanced_jazz_standard_changes from "./theory-advanced-jazz-standard-changes.json";
-import f180_theory_advanced_melodic_minor from "./theory-advanced-melodic-minor.json";
-import f181_theory_advanced_minor_ii_v_i from "./theory-advanced-minor-ii-v-i.json";
-import f182_theory_advanced_mix_all_twelve_down_and_together from "./theory-advanced-mix-all-twelve-down-and-together.json";
-import f183_theory_advanced_mix_major_and_minor_ii_v_i from "./theory-advanced-mix-major-and-minor-ii-v-i.json";
-import f184_theory_advanced_mix_three_minor_scales from "./theory-advanced-mix-three-minor-scales.json";
-import f185_theory_advanced_modes_by_ear from "./theory-advanced-modes-by-ear.json";
-import f186_theory_advanced_moving_to_a_close_key from "./theory-advanced-moving-to-a-close-key.json";
-import f187_theory_advanced_name_notes_quickly from "./theory-advanced-name-notes-quickly.json";
-import f188_theory_advanced_name_the_chords_of_a_hidden_chart from "./theory-advanced-name-the-chords-of-a-hidden-chart.json";
-import f189_theory_advanced_ninth_chords from "./theory-advanced-ninth-chords.json";
-import f190_theory_advanced_song_chords_by_ear from "./theory-advanced-song-chords-by-ear.json";
-import f191_theory_advanced_syncopation from "./theory-advanced-syncopation.json";
-import f192_theory_advanced_thirteenth_chords from "./theory-advanced-thirteenth-chords.json";
-import f193_theory_advanced_up_a_step_last_chorus from "./theory-advanced-up-a-step-last-chorus.json";
-import f194_theory_beginner_clap_along_eighths from "./theory-beginner-clap-along-eighths.json";
-import f195_theory_beginner_eighths from "./theory-beginner-eighths.json";
-import f196_theory_beginner_major_minor_one_root from "./theory-beginner-major-minor-one-root.json";
-import f197_theory_beginner_name_the_notes_in_the_spaces from "./theory-beginner-name-the-notes-in-the-spaces.json";
-import f198_theory_beginner_one_four_five from "./theory-beginner-one-four-five.json";
-import f199_theory_beginner_pop_one_five_six_four from "./theory-beginner-pop-one-five-six-four.json";
-import f200_theory_beginner_second_and_fourth from "./theory-beginner-second-and-fourth.json";
-import f201_theory_beginner_sharps_and_flats from "./theory-beginner-sharps-and-flats.json";
-import f202_theory_intermediate_add9 from "./theory-intermediate-add9.json";
-import f203_theory_intermediate_augmented_triad from "./theory-intermediate-augmented-triad.json";
-import f204_theory_intermediate_clap_along_sixteenths from "./theory-intermediate-clap-along-sixteenths.json";
-import f205_theory_intermediate_diminished_triad from "./theory-intermediate-diminished-triad.json";
-import f206_theory_intermediate_dorian from "./theory-intermediate-dorian.json";
-import f207_theory_intermediate_five_chord_in_minor from "./theory-intermediate-five-chord-in-minor.json";
-import f208_theory_intermediate_flat_keys from "./theory-intermediate-flat-keys.json";
-import f209_theory_intermediate_harmonic_minor from "./theory-intermediate-harmonic-minor.json";
-import f210_theory_intermediate_la_as_home from "./theory-intermediate-la-as-home.json";
-import f211_theory_intermediate_mix_do_or_la_as_home from "./theory-intermediate-mix-do-or-la-as-home.json";
-import f212_theory_intermediate_mix_intervals_up_down_together from "./theory-intermediate-mix-intervals-up-down-together.json";
-import f213_theory_intermediate_mix_maj7_7_m7 from "./theory-intermediate-mix-maj7-7-m7.json";
-import f214_theory_intermediate_mix_major_minor_dim_aug from "./theory-intermediate-mix-major-minor-dim-aug.json";
-import f215_theory_intermediate_mix_one_four_five_six from "./theory-intermediate-mix-one-four-five-six.json";
-import f216_theory_intermediate_mix_quarters_to_sixteenths from "./theory-intermediate-mix-quarters-to-sixteenths.json";
-import f217_theory_intermediate_mix_seventh_chords_and_triads from "./theory-intermediate-mix-seventh-chords-and-triads.json";
-import f218_theory_intermediate_mix_sharp_and_flat_keys from "./theory-intermediate-mix-sharp-and-flat-keys.json";
-import f219_theory_intermediate_mix_sus_add9_or_plain from "./theory-intermediate-mix-sus-add9-or-plain.json";
-import f220_theory_intermediate_mixolydian from "./theory-intermediate-mixolydian.json";
-import f221_theory_intermediate_name_the_4_or_the_5_chord from "./theory-intermediate-name-the-4-or-the-5-chord.json";
-import f222_theory_intermediate_name_the_notes_on_ledger_lines from "./theory-intermediate-name-the-notes-on-ledger-lines.json";
-import f223_theory_intermediate_notes_on_the_staff from "./theory-intermediate-notes-on-the-staff.json";
-import f224_theory_intermediate_seventh_chords from "./theory-intermediate-seventh-chords.json";
-import f225_theory_intermediate_sharp_keys from "./theory-intermediate-sharp-keys.json";
-import f226_theory_intermediate_sixteenths_and_rests from "./theory-intermediate-sixteenths-and-rests.json";
-import f227_theory_intermediate_sus2 from "./theory-intermediate-sus2.json";
-import f228_theory_intermediate_the_6_chord_among_the_4_and_the_5 from "./theory-intermediate-the-6-chord-among-the-4-and-the-5.json";
-import f229_theory_new_clap_along_the_beat from "./theory-new-clap-along-the-beat.json";
-import f230_theory_new_major_or_minor from "./theory-new-major-or-minor.json";
-import f231_theory_new_name_the_notes_on_the_lines from "./theory-new-name-the-notes-on-the-lines.json";
-import f232_theory_new_note_names_a_to_g from "./theory-new-note-names-a-to-g.json";
-import f233_theory_new_steady_beat from "./theory-new-steady-beat.json";
-import f234_theory_only_first_week_3rds_both_notes_at_once from "./theory-only-first-week-3rds-both-notes-at-once.json";
-import f235_theory_only_first_week_5th_or_octave_by_ear from "./theory-only-first-week-5th-or-octave-by-ear.json";
-import f236_theory_only_first_week_5ths_octaves_and_3rds_by_ear from "./theory-only-first-week-5ths-octaves-and-3rds-by-ear.json";
-import f237_theory_only_first_week_c_major_whole_steps_and_half_steps from "./theory-only-first-week-c-major-whole-steps-and-half-steps.json";
-import f238_theory_only_first_week_f_major_its_scale_its_chords_its_7th from "./theory-only-first-week-f-major-its-scale-its-chords-its-7th.json";
-import f239_theory_only_first_week_hear_the_moment_the_chord_changes from "./theory-only-first-week-hear-the-moment-the-chord-changes.json";
-import f240_theory_only_first_week_major_and_minor_chords_one_note_apart from "./theory-only-first-week-major-and-minor-chords-one-note-apart.json";
-import f241_theory_only_first_week_major_key_or_minor_key_by_ear from "./theory-only-first-week-major-key-or-minor-key-by-ear.json";
-import f242_theory_only_first_week_major_pentatonic_five_notes_of_the_major_scale from "./theory-only-first-week-major-pentatonic-five-notes-of-the-major-scale.json";
-import f243_theory_only_first_week_one_sharp_one_flat from "./theory-only-first-week-one-sharp-one-flat.json";
-import f244_theory_only_first_week_sus4_the_4th_in_place_of_the_3rd from "./theory-only-first-week-sus4-the-4th-in-place-of-the-3rd.json";
-import f245_theory_only_first_week_the_1_4_and_5_chords_found_on_the_circle from "./theory-only-first-week-the-1-4-and-5-chords-found-on-the-circle.json";
-import f246_theory_only_first_week_the_dominant_7_the_5_chord_with_one_more_note from "./theory-only-first-week-the-dominant-7-the-5-chord-with-one-more-note.json";
-import f247_voice_advanced_3rds_to_6ths_falling from "./voice-advanced-3rds-to-6ths-falling.json";
-import f248_voice_advanced_6ths_7ths_or_octave from "./voice-advanced-6ths-7ths-or-octave.json";
-import f249_voice_advanced_a_fast_pentatonic_run from "./voice-advanced-a-fast-pentatonic-run.json";
-import f250_voice_advanced_a_line_with_a_wide_leap from "./voice-advanced-a-line-with-a-wide-leap.json";
-import f251_voice_advanced_a_slide_over_two_octaves from "./voice-advanced-a-slide-over-two-octaves.json";
-import f252_voice_advanced_a_whole_song_in_tune from "./voice-advanced-a-whole-song-in-tune.json";
-import f253_voice_advanced_an_octave_slide_a_little_higher from "./voice-advanced-an-octave-slide-a-little-higher.json";
-import f254_voice_advanced_around_the_5th from "./voice-advanced-around-the-5th.json";
-import f255_voice_advanced_every_hard_leap_falling from "./voice-advanced-every-hard-leap-falling.json";
-import f256_voice_advanced_every_hard_leap_up_and_down from "./voice-advanced-every-hard-leap-up-and-down.json";
-import f257_voice_advanced_guide_tones_over_ii_v_i from "./voice-advanced-guide-tones-over-ii-v-i.json";
-import f258_voice_advanced_guide_tones_round_a_turnaround from "./voice-advanced-guide-tones-round-a-turnaround.json";
-import f259_voice_advanced_hard_leaps from "./voice-advanced-hard-leaps.json";
-import f260_voice_advanced_hard_leaps_down_from_do from "./voice-advanced-hard-leaps-down-from-do.json";
-import f261_voice_advanced_ii_v_i_guide_tones_your_way from "./voice-advanced-ii-v-i-guide-tones-your-way.json";
-import f262_voice_advanced_leaps_wider_than_an_octave from "./voice-advanced-leaps-wider-than-an-octave.json";
-import f263_voice_advanced_mix_all_five_modes from "./voice-advanced-mix-all-five-modes.json";
-import f264_voice_advanced_mix_sixths_sevenths_octave from "./voice-advanced-mix-sixths-sevenths-octave.json";
-import f265_voice_advanced_mix_tunes_chords_off from "./voice-advanced-mix-tunes-chords-off.json";
-import f266_voice_advanced_read_tunes_with_an_octave from "./voice-advanced-read-tunes-with-an-octave.json";
-import f267_voice_advanced_sing_the_tritone_the_5th_and_the_minor_6th from "./voice-advanced-sing-the-tritone-the-5th-and-the-minor-6th.json";
-import f268_voice_advanced_sing_the_two_7ths_and_the_octave from "./voice-advanced-sing-the-two-7ths-and-the-octave.json";
-import f269_voice_advanced_singing_locrian from "./voice-advanced-singing-locrian.json";
-import f270_voice_advanced_singing_lydian from "./voice-advanced-singing-lydian.json";
-import f271_voice_advanced_singing_phrygian from "./voice-advanced-singing-phrygian.json";
-import f272_voice_advanced_the_chord_as_a_fast_run from "./voice-advanced-the-chord-as-a-fast-run.json";
-import f273_voice_advanced_the_octave_run from "./voice-advanced-the-octave-run.json";
-import f274_voice_advanced_tunes_with_awkward_leaps from "./voice-advanced-tunes-with-awkward-leaps.json";
-import f275_voice_advanced_two_notes_at_once from "./voice-advanced-two-notes-at-once.json";
-import f276_voice_advanced_vowels_across_the_break from "./voice-advanced-vowels-across-the-break.json";
-import f277_voice_beginner_5th_under_the_tune from "./voice-beginner-5th-under-the-tune.json";
-import f278_voice_beginner_a_long_steady_do from "./voice-beginner-a-long-steady-do.json";
-import f279_voice_beginner_a_longer_skipping_tune_then_your_own from "./voice-beginner-a-longer-skipping-tune-then-your-own.json";
-import f280_voice_beginner_a_skipping_tune_then_over_chords from "./voice-beginner-a-skipping-tune-then-over-chords.json";
-import f281_voice_beginner_a_sol_tune_then_your_own_line from "./voice-beginner-a-sol-tune-then-your-own-line.json";
-import f282_voice_beginner_a_tune_under_do_then_over_three_chords from "./voice-beginner-a-tune-under-do-then-over-three-chords.json";
-import f283_voice_beginner_breathe_then_hold_do from "./voice-beginner-breathe-then-hold-do.json";
-import f284_voice_beginner_do_mi_sol from "./voice-beginner-do-mi-sol.json";
-import f285_voice_beginner_do_mi_sol_in_three_keys from "./voice-beginner-do-mi-sol-in-three-keys.json";
-import f286_voice_beginner_do_re_mi_on_the_beat from "./voice-beginner-do-re-mi-on-the-beat.json";
-import f287_voice_beginner_find_the_smooth_spot from "./voice-beginner-find-the-smooth-spot.json";
-import f288_voice_beginner_five_vowels_on_one_easy_note from "./voice-beginner-five-vowels-on-one-easy-note.json";
-import f289_voice_beginner_hear_and_sing_back from "./voice-beginner-hear-and-sing-back.json";
-import f290_voice_beginner_home_chord_run from "./voice-beginner-home-chord-run.json";
-import f291_voice_beginner_hum_then_open from "./voice-beginner-hum-then-open.json";
-import f292_voice_beginner_lip_rolls_middle from "./voice-beginner-lip-rolls-middle.json";
-import f293_voice_beginner_mix_steps_and_skips from "./voice-beginner-mix-steps-and-skips.json";
-import f294_voice_beginner_mix_whole_octave from "./voice-beginner-mix-whole-octave.json";
-import f295_voice_beginner_siren_to_sol from "./voice-beginner-siren-to-sol.json";
-import f296_voice_beginner_skips_falling from "./voice-beginner-skips-falling.json";
-import f297_voice_beginner_sol_la_sol_then_over_chords from "./voice-beginner-sol-la-sol-then-over-chords.json";
-import f298_voice_beginner_step_tunes_then_your_own from "./voice-beginner-step-tunes-then-your-own.json";
-import f299_voice_beginner_steps_from_the_staff from "./voice-beginner-steps-from-the-staff.json";
-import f300_voice_beginner_steps_or_skips from "./voice-beginner-steps-or-skips.json";
-import f301_voice_beginner_steps_then_3rds from "./voice-beginner-steps-then-3rds.json";
-import f302_voice_guitar_advanced_first_week_a_run_into_the_chord from "./voice-guitar-advanced-first-week-a-run-into-the-chord.json";
-import f303_voice_guitar_advanced_first_week_am_d_and_g_triads_on_two_string_sets from "./voice-guitar-advanced-first-week-am-d-and-g-triads-on-two-string-sets.json";
-import f304_voice_guitar_advanced_first_week_comp_the_ii_v_i_in_g_faster from "./voice-guitar-advanced-first-week-comp-the-ii-v-i-in-g-faster.json";
-import f305_voice_guitar_advanced_first_week_fast_runs_rising_and_falling from "./voice-guitar-advanced-first-week-fast-runs-rising-and-falling.json";
-import f306_voice_guitar_advanced_first_week_name_the_interval_you_hear from "./voice-guitar-advanced-first-week-name-the-interval-you-hear.json";
-import f307_voice_guitar_advanced_first_week_nine_notes_and_the_octave from "./voice-guitar-advanced-first-week-nine-notes-and-the-octave.json";
-import f308_voice_guitar_advanced_first_week_pentatonic_runs_at_speed from "./voice-guitar-advanced-first-week-pentatonic-runs-at-speed.json";
-import f309_voice_guitar_advanced_first_week_runs_over_a_soul_vamp from "./voice-guitar-advanced-first-week-runs-over-a-soul-vamp.json";
-import f310_voice_guitar_advanced_first_week_sus_and_add9_on_top from "./voice-guitar-advanced-first-week-sus-and-add9-on-top.json";
-import f311_voice_guitar_advanced_first_week_the_3rd_and_7th_of_each_chord from "./voice-guitar-advanced-first-week-the-3rd-and-7th-of-each-chord.json";
-import f312_voice_guitar_advanced_first_week_the_octave_run from "./voice-guitar-advanced-first-week-the-octave-run.json";
-import f313_voice_guitar_advanced_first_week_the_set from "./voice-guitar-advanced-first-week-the-set.json";
-import f314_voice_guitar_advanced_first_week_the_turnaround_in_g_two_ways from "./voice-guitar-advanced-first-week-the-turnaround-in-g-two-ways.json";
-import f315_voice_guitar_advanced_first_week_turns from "./voice-guitar-advanced-first-week-turns.json";
-import f316_voice_guitar_advanced_first_week_two_harmony_lines_then_runs_between from "./voice-guitar-advanced-first-week-two-harmony-lines-then-runs-between.json";
-import f317_voice_intermediate_a_few_notes_higher_and_lower from "./voice-intermediate-a-few-notes-higher-and-lower.json";
-import f318_voice_intermediate_a_harmony_line_over_three_chords from "./voice-intermediate-a-harmony-line-over-three-chords.json";
-import f319_voice_intermediate_a_long_breath_out from "./voice-intermediate-a-long-breath-out.json";
-import f320_voice_intermediate_a_run_with_turns from "./voice-intermediate-a-run-with-turns.json";
-import f321_voice_intermediate_a_tune_that_falls_a_4th from "./voice-intermediate-a-tune-that-falls-a-4th.json";
-import f322_voice_intermediate_a_tune_with_a_5th_then_your_own_line from "./voice-intermediate-a-tune-with-a-5th-then-your-own-line.json";
-import f323_voice_intermediate_an_octave_tune_then_every_leap from "./voice-intermediate-an-octave-tune-then-every-leap.json";
-import f324_voice_intermediate_do_mi_sol_do_then_a_run_home from "./voice-intermediate-do-mi-sol-do-then-a-run-home.json";
-import f325_voice_intermediate_five_notes_up_and_back from "./voice-intermediate-five-notes-up-and-back.json";
-import f326_voice_intermediate_five_vowels_as_the_note_climbs from "./voice-intermediate-five-vowels-as-the-note-climbs.json";
-import f327_voice_intermediate_hiss_then_buzz from "./voice-intermediate-hiss-then-buzz.json";
-import f328_voice_intermediate_in_hold_out from "./voice-intermediate-in-hold-out.json";
-import f329_voice_intermediate_leaps from "./voice-intermediate-leaps.json";
-import f330_voice_intermediate_leaps_falling from "./voice-intermediate-leaps-falling.json";
-import f331_voice_intermediate_mix_dorian_or_mixolydian from "./voice-intermediate-mix-dorian-or-mixolydian.json";
-import f332_voice_intermediate_mix_fourths_and_fifths from "./voice-intermediate-mix-fourths-and-fifths.json";
-import f333_voice_intermediate_mix_runs_back_to_back from "./voice-intermediate-mix-runs-back-to-back.json";
-import f334_voice_intermediate_mix_tunes_easy_to_hard from "./voice-intermediate-mix-tunes-easy-to-hard.json";
-import f335_voice_intermediate_nine_notes_up_and_back from "./voice-intermediate-nine-notes-up-and-back.json";
-import f336_voice_intermediate_read_two_tunes_with_a_5th from "./voice-intermediate-read-two-tunes-with-a-5th.json";
-import f337_voice_intermediate_sing_the_3rd_the_4th_and_the_5th from "./voice-intermediate-sing-the-3rd-the-4th-and-the-5th.json";
-import f338_voice_intermediate_singing_dorian from "./voice-intermediate-singing-dorian.json";
-import f339_voice_intermediate_singing_mixolydian from "./voice-intermediate-singing-mixolydian.json";
-import f340_voice_intermediate_six_leaps_to_tell_apart from "./voice-intermediate-six-leaps-to-tell-apart.json";
-import f341_voice_intermediate_slide_to_the_high_do from "./voice-intermediate-slide-to-the-high-do.json";
-import f342_voice_intermediate_slides_across_the_break from "./voice-intermediate-slides-across-the-break.json";
-import f343_voice_intermediate_tunes_with_leaps from "./voice-intermediate-tunes-with-leaps.json";
-import f344_voice_intermediate_two_notes_at_once from "./voice-intermediate-two-notes-at-once.json";
-import f345_voice_new_3rd_and_5th_from_do from "./voice-new-3rd-and-5th-from-do.json";
-import f346_voice_new_do_and_re from "./voice-new-do-and-re.json";
-import f347_voice_new_easy_tunes_by_ear from "./voice-new-easy-tunes-by-ear.json";
-import f348_voice_new_hold_your_note from "./voice-new-hold-your-note.json";
-import f349_voice_new_holding_a_note from "./voice-new-holding-a-note.json";
-import f350_voice_new_matching_a_pitch from "./voice-new-matching-a-pitch.json";
-import f351_voice_new_mix_do_to_sol from "./voice-new-mix-do-to-sol.json";
-import f352_voice_new_up_to_fa from "./voice-new-up-to-fa.json";
-import f353_voice_new_up_to_mi from "./voice-new-up-to-mi.json";
-import f354_voice_new_up_to_sol from "./voice-new-up-to-sol.json";
-import f355_voice_warm_up_agility_do_between_steps from "./voice-warm-up-agility-do-between-steps.json";
-import f356_voice_warm_up_agility_out_from_do_and_back from "./voice-warm-up-agility-out-from-do-and-back.json";
-import f357_voice_warm_up_five_tone_scale from "./voice-warm-up-five-tone-scale.json";
-import f358_voice_warm_up_hiss_then_buzz from "./voice-warm-up-hiss-then-buzz.json";
-import f359_voice_warm_up_in_hold_out from "./voice-warm-up-in-hold-out.json";
-import f360_voice_warm_up_lip_rolls_down from "./voice-warm-up-lip-rolls-down.json";
-import f361_voice_warm_up_lip_rolls_down_then_up from "./voice-warm-up-lip-rolls-down-then-up.json";
-import f362_voice_warm_up_lip_rolls_up_then_down from "./voice-warm-up-lip-rolls-up-then-down.json";
-import f363_voice_warm_up_out_from_do_going_down from "./voice-warm-up-out-from-do-going-down.json";
-import f364_voice_warm_up_out_from_do_going_up from "./voice-warm-up-out-from-do-going-up.json";
-import f365_voice_warm_up_the_scale_up_and_back from "./voice-warm-up-the-scale-up-and-back.json";
+import f169_guitar_warm_up_spider_1_3_2_4 from "./guitar-warm-up-spider-1-3-2-4.json";
+import f170_guitar_warm_up_spider_from_the_1st_fret from "./guitar-warm-up-spider-from-the-1st-fret.json";
+import f171_guitar_warm_up_the_spider_slowly from "./guitar-warm-up-the-spider-slowly.json";
+import f172_showcase_blocks_do_mi_sol from "./showcase-blocks-do-mi-sol.json";
+import f173_showcase_pick_step_tunes from "./showcase-pick-step-tunes.json";
+import f174_showcase_progression_four_ways from "./showcase-progression-four-ways.json";
+import f175_showcase_stages_tempo_ladder from "./showcase-stages-tempo-ladder.json";
+import f176_showcase_variants_same_frets from "./showcase-variants-same-frets.json";
+import f177_theory_advanced_all_twelve_intervals from "./theory-advanced-all-twelve-intervals.json";
+import f178_theory_advanced_click_on_two_and_four from "./theory-advanced-click-on-two-and-four.json";
+import f179_theory_advanced_diminished_seventh from "./theory-advanced-diminished-seventh.json";
+import f180_theory_advanced_guide_tones from "./theory-advanced-guide-tones.json";
+import f181_theory_advanced_jazz_standard_changes from "./theory-advanced-jazz-standard-changes.json";
+import f182_theory_advanced_melodic_minor from "./theory-advanced-melodic-minor.json";
+import f183_theory_advanced_minor_ii_v_i from "./theory-advanced-minor-ii-v-i.json";
+import f184_theory_advanced_mix_all_twelve_down_and_together from "./theory-advanced-mix-all-twelve-down-and-together.json";
+import f185_theory_advanced_mix_major_and_minor_ii_v_i from "./theory-advanced-mix-major-and-minor-ii-v-i.json";
+import f186_theory_advanced_mix_three_minor_scales from "./theory-advanced-mix-three-minor-scales.json";
+import f187_theory_advanced_modes_by_ear from "./theory-advanced-modes-by-ear.json";
+import f188_theory_advanced_moving_to_a_close_key from "./theory-advanced-moving-to-a-close-key.json";
+import f189_theory_advanced_name_notes_quickly from "./theory-advanced-name-notes-quickly.json";
+import f190_theory_advanced_name_the_chords_of_a_hidden_chart from "./theory-advanced-name-the-chords-of-a-hidden-chart.json";
+import f191_theory_advanced_ninth_chords from "./theory-advanced-ninth-chords.json";
+import f192_theory_advanced_song_chords_by_ear from "./theory-advanced-song-chords-by-ear.json";
+import f193_theory_advanced_syncopation from "./theory-advanced-syncopation.json";
+import f194_theory_advanced_thirteenth_chords from "./theory-advanced-thirteenth-chords.json";
+import f195_theory_advanced_up_a_step_last_chorus from "./theory-advanced-up-a-step-last-chorus.json";
+import f196_theory_beginner_clap_along_eighths from "./theory-beginner-clap-along-eighths.json";
+import f197_theory_beginner_eighths from "./theory-beginner-eighths.json";
+import f198_theory_beginner_major_minor_one_root from "./theory-beginner-major-minor-one-root.json";
+import f199_theory_beginner_name_the_notes_in_the_spaces from "./theory-beginner-name-the-notes-in-the-spaces.json";
+import f200_theory_beginner_one_four_five from "./theory-beginner-one-four-five.json";
+import f201_theory_beginner_pop_one_five_six_four from "./theory-beginner-pop-one-five-six-four.json";
+import f202_theory_beginner_second_and_fourth from "./theory-beginner-second-and-fourth.json";
+import f203_theory_beginner_sharps_and_flats from "./theory-beginner-sharps-and-flats.json";
+import f204_theory_intermediate_add9 from "./theory-intermediate-add9.json";
+import f205_theory_intermediate_augmented_triad from "./theory-intermediate-augmented-triad.json";
+import f206_theory_intermediate_clap_along_sixteenths from "./theory-intermediate-clap-along-sixteenths.json";
+import f207_theory_intermediate_diminished_triad from "./theory-intermediate-diminished-triad.json";
+import f208_theory_intermediate_dorian from "./theory-intermediate-dorian.json";
+import f209_theory_intermediate_five_chord_in_minor from "./theory-intermediate-five-chord-in-minor.json";
+import f210_theory_intermediate_flat_keys from "./theory-intermediate-flat-keys.json";
+import f211_theory_intermediate_harmonic_minor from "./theory-intermediate-harmonic-minor.json";
+import f212_theory_intermediate_la_as_home from "./theory-intermediate-la-as-home.json";
+import f213_theory_intermediate_mix_do_or_la_as_home from "./theory-intermediate-mix-do-or-la-as-home.json";
+import f214_theory_intermediate_mix_intervals_up_down_together from "./theory-intermediate-mix-intervals-up-down-together.json";
+import f215_theory_intermediate_mix_maj7_7_m7 from "./theory-intermediate-mix-maj7-7-m7.json";
+import f216_theory_intermediate_mix_major_minor_dim_aug from "./theory-intermediate-mix-major-minor-dim-aug.json";
+import f217_theory_intermediate_mix_one_four_five_six from "./theory-intermediate-mix-one-four-five-six.json";
+import f218_theory_intermediate_mix_quarters_to_sixteenths from "./theory-intermediate-mix-quarters-to-sixteenths.json";
+import f219_theory_intermediate_mix_seventh_chords_and_triads from "./theory-intermediate-mix-seventh-chords-and-triads.json";
+import f220_theory_intermediate_mix_sharp_and_flat_keys from "./theory-intermediate-mix-sharp-and-flat-keys.json";
+import f221_theory_intermediate_mix_sus_add9_or_plain from "./theory-intermediate-mix-sus-add9-or-plain.json";
+import f222_theory_intermediate_mixolydian from "./theory-intermediate-mixolydian.json";
+import f223_theory_intermediate_name_the_4_or_the_5_chord from "./theory-intermediate-name-the-4-or-the-5-chord.json";
+import f224_theory_intermediate_name_the_notes_on_ledger_lines from "./theory-intermediate-name-the-notes-on-ledger-lines.json";
+import f225_theory_intermediate_notes_on_the_staff from "./theory-intermediate-notes-on-the-staff.json";
+import f226_theory_intermediate_seventh_chords from "./theory-intermediate-seventh-chords.json";
+import f227_theory_intermediate_sharp_keys from "./theory-intermediate-sharp-keys.json";
+import f228_theory_intermediate_sixteenths_and_rests from "./theory-intermediate-sixteenths-and-rests.json";
+import f229_theory_intermediate_sus2 from "./theory-intermediate-sus2.json";
+import f230_theory_intermediate_the_6_chord_among_the_4_and_the_5 from "./theory-intermediate-the-6-chord-among-the-4-and-the-5.json";
+import f231_theory_new_clap_along_the_beat from "./theory-new-clap-along-the-beat.json";
+import f232_theory_new_major_or_minor from "./theory-new-major-or-minor.json";
+import f233_theory_new_name_the_notes_on_the_lines from "./theory-new-name-the-notes-on-the-lines.json";
+import f234_theory_new_note_names_a_to_g from "./theory-new-note-names-a-to-g.json";
+import f235_theory_new_steady_beat from "./theory-new-steady-beat.json";
+import f236_theory_only_first_week_3rds_both_notes_at_once from "./theory-only-first-week-3rds-both-notes-at-once.json";
+import f237_theory_only_first_week_5th_or_octave_by_ear from "./theory-only-first-week-5th-or-octave-by-ear.json";
+import f238_theory_only_first_week_5ths_octaves_and_3rds_by_ear from "./theory-only-first-week-5ths-octaves-and-3rds-by-ear.json";
+import f239_theory_only_first_week_c_major_whole_steps_and_half_steps from "./theory-only-first-week-c-major-whole-steps-and-half-steps.json";
+import f240_theory_only_first_week_f_major_its_scale_its_chords_its_7th from "./theory-only-first-week-f-major-its-scale-its-chords-its-7th.json";
+import f241_theory_only_first_week_hear_the_moment_the_chord_changes from "./theory-only-first-week-hear-the-moment-the-chord-changes.json";
+import f242_theory_only_first_week_major_and_minor_chords_one_note_apart from "./theory-only-first-week-major-and-minor-chords-one-note-apart.json";
+import f243_theory_only_first_week_major_key_or_minor_key_by_ear from "./theory-only-first-week-major-key-or-minor-key-by-ear.json";
+import f244_theory_only_first_week_major_pentatonic_five_notes_of_the_major_scale from "./theory-only-first-week-major-pentatonic-five-notes-of-the-major-scale.json";
+import f245_theory_only_first_week_one_sharp_one_flat from "./theory-only-first-week-one-sharp-one-flat.json";
+import f246_theory_only_first_week_sus4_the_4th_in_place_of_the_3rd from "./theory-only-first-week-sus4-the-4th-in-place-of-the-3rd.json";
+import f247_theory_only_first_week_the_1_4_and_5_chords_found_on_the_circle from "./theory-only-first-week-the-1-4-and-5-chords-found-on-the-circle.json";
+import f248_theory_only_first_week_the_dominant_7_the_5_chord_with_one_more_note from "./theory-only-first-week-the-dominant-7-the-5-chord-with-one-more-note.json";
+import f249_voice_advanced_3rds_to_6ths_falling from "./voice-advanced-3rds-to-6ths-falling.json";
+import f250_voice_advanced_6ths_7ths_or_octave from "./voice-advanced-6ths-7ths-or-octave.json";
+import f251_voice_advanced_a_fast_pentatonic_run from "./voice-advanced-a-fast-pentatonic-run.json";
+import f252_voice_advanced_a_line_with_a_wide_leap from "./voice-advanced-a-line-with-a-wide-leap.json";
+import f253_voice_advanced_a_slide_over_two_octaves from "./voice-advanced-a-slide-over-two-octaves.json";
+import f254_voice_advanced_a_whole_song_in_tune from "./voice-advanced-a-whole-song-in-tune.json";
+import f255_voice_advanced_an_octave_slide_a_little_higher from "./voice-advanced-an-octave-slide-a-little-higher.json";
+import f256_voice_advanced_around_the_5th from "./voice-advanced-around-the-5th.json";
+import f257_voice_advanced_every_hard_leap_falling from "./voice-advanced-every-hard-leap-falling.json";
+import f258_voice_advanced_every_hard_leap_up_and_down from "./voice-advanced-every-hard-leap-up-and-down.json";
+import f259_voice_advanced_guide_tones_over_ii_v_i from "./voice-advanced-guide-tones-over-ii-v-i.json";
+import f260_voice_advanced_guide_tones_round_a_turnaround from "./voice-advanced-guide-tones-round-a-turnaround.json";
+import f261_voice_advanced_hard_leaps from "./voice-advanced-hard-leaps.json";
+import f262_voice_advanced_hard_leaps_down_from_do from "./voice-advanced-hard-leaps-down-from-do.json";
+import f263_voice_advanced_ii_v_i_guide_tones_your_way from "./voice-advanced-ii-v-i-guide-tones-your-way.json";
+import f264_voice_advanced_leaps_wider_than_an_octave from "./voice-advanced-leaps-wider-than-an-octave.json";
+import f265_voice_advanced_mix_all_five_modes from "./voice-advanced-mix-all-five-modes.json";
+import f266_voice_advanced_mix_sixths_sevenths_octave from "./voice-advanced-mix-sixths-sevenths-octave.json";
+import f267_voice_advanced_mix_tunes_chords_off from "./voice-advanced-mix-tunes-chords-off.json";
+import f268_voice_advanced_read_tunes_with_an_octave from "./voice-advanced-read-tunes-with-an-octave.json";
+import f269_voice_advanced_sing_the_tritone_the_5th_and_the_minor_6th from "./voice-advanced-sing-the-tritone-the-5th-and-the-minor-6th.json";
+import f270_voice_advanced_sing_the_two_7ths_and_the_octave from "./voice-advanced-sing-the-two-7ths-and-the-octave.json";
+import f271_voice_advanced_singing_locrian from "./voice-advanced-singing-locrian.json";
+import f272_voice_advanced_singing_lydian from "./voice-advanced-singing-lydian.json";
+import f273_voice_advanced_singing_phrygian from "./voice-advanced-singing-phrygian.json";
+import f274_voice_advanced_the_chord_as_a_fast_run from "./voice-advanced-the-chord-as-a-fast-run.json";
+import f275_voice_advanced_the_octave_run from "./voice-advanced-the-octave-run.json";
+import f276_voice_advanced_tunes_with_awkward_leaps from "./voice-advanced-tunes-with-awkward-leaps.json";
+import f277_voice_advanced_two_notes_at_once from "./voice-advanced-two-notes-at-once.json";
+import f278_voice_advanced_vowels_across_the_break from "./voice-advanced-vowels-across-the-break.json";
+import f279_voice_beginner_5th_under_the_tune from "./voice-beginner-5th-under-the-tune.json";
+import f280_voice_beginner_a_long_steady_do from "./voice-beginner-a-long-steady-do.json";
+import f281_voice_beginner_a_longer_skipping_tune_then_your_own from "./voice-beginner-a-longer-skipping-tune-then-your-own.json";
+import f282_voice_beginner_a_skipping_tune_then_over_chords from "./voice-beginner-a-skipping-tune-then-over-chords.json";
+import f283_voice_beginner_a_sol_tune_then_your_own_line from "./voice-beginner-a-sol-tune-then-your-own-line.json";
+import f284_voice_beginner_a_tune_under_do_then_over_three_chords from "./voice-beginner-a-tune-under-do-then-over-three-chords.json";
+import f285_voice_beginner_breathe_then_hold_do from "./voice-beginner-breathe-then-hold-do.json";
+import f286_voice_beginner_do_mi_sol from "./voice-beginner-do-mi-sol.json";
+import f287_voice_beginner_do_mi_sol_in_three_keys from "./voice-beginner-do-mi-sol-in-three-keys.json";
+import f288_voice_beginner_do_re_mi_on_the_beat from "./voice-beginner-do-re-mi-on-the-beat.json";
+import f289_voice_beginner_find_the_smooth_spot from "./voice-beginner-find-the-smooth-spot.json";
+import f290_voice_beginner_five_vowels_on_one_easy_note from "./voice-beginner-five-vowels-on-one-easy-note.json";
+import f291_voice_beginner_hear_and_sing_back from "./voice-beginner-hear-and-sing-back.json";
+import f292_voice_beginner_home_chord_run from "./voice-beginner-home-chord-run.json";
+import f293_voice_beginner_hum_then_open from "./voice-beginner-hum-then-open.json";
+import f294_voice_beginner_lip_rolls_middle from "./voice-beginner-lip-rolls-middle.json";
+import f295_voice_beginner_mix_steps_and_skips from "./voice-beginner-mix-steps-and-skips.json";
+import f296_voice_beginner_mix_whole_octave from "./voice-beginner-mix-whole-octave.json";
+import f297_voice_beginner_siren_to_sol from "./voice-beginner-siren-to-sol.json";
+import f298_voice_beginner_skips_falling from "./voice-beginner-skips-falling.json";
+import f299_voice_beginner_sol_la_sol_then_over_chords from "./voice-beginner-sol-la-sol-then-over-chords.json";
+import f300_voice_beginner_step_tunes_then_your_own from "./voice-beginner-step-tunes-then-your-own.json";
+import f301_voice_beginner_steps_from_the_staff from "./voice-beginner-steps-from-the-staff.json";
+import f302_voice_beginner_steps_or_skips from "./voice-beginner-steps-or-skips.json";
+import f303_voice_beginner_steps_then_3rds from "./voice-beginner-steps-then-3rds.json";
+import f304_voice_guitar_advanced_first_week_a_run_into_the_chord from "./voice-guitar-advanced-first-week-a-run-into-the-chord.json";
+import f305_voice_guitar_advanced_first_week_am_d_and_g_triads_on_two_string_sets from "./voice-guitar-advanced-first-week-am-d-and-g-triads-on-two-string-sets.json";
+import f306_voice_guitar_advanced_first_week_comp_the_ii_v_i_in_g_faster from "./voice-guitar-advanced-first-week-comp-the-ii-v-i-in-g-faster.json";
+import f307_voice_guitar_advanced_first_week_fast_runs_rising_and_falling from "./voice-guitar-advanced-first-week-fast-runs-rising-and-falling.json";
+import f308_voice_guitar_advanced_first_week_name_the_interval_you_hear from "./voice-guitar-advanced-first-week-name-the-interval-you-hear.json";
+import f309_voice_guitar_advanced_first_week_nine_notes_and_the_octave from "./voice-guitar-advanced-first-week-nine-notes-and-the-octave.json";
+import f310_voice_guitar_advanced_first_week_pentatonic_runs_at_speed from "./voice-guitar-advanced-first-week-pentatonic-runs-at-speed.json";
+import f311_voice_guitar_advanced_first_week_runs_over_a_soul_vamp from "./voice-guitar-advanced-first-week-runs-over-a-soul-vamp.json";
+import f312_voice_guitar_advanced_first_week_sus_and_add9_on_top from "./voice-guitar-advanced-first-week-sus-and-add9-on-top.json";
+import f313_voice_guitar_advanced_first_week_the_3rd_and_7th_of_each_chord from "./voice-guitar-advanced-first-week-the-3rd-and-7th-of-each-chord.json";
+import f314_voice_guitar_advanced_first_week_the_octave_run from "./voice-guitar-advanced-first-week-the-octave-run.json";
+import f315_voice_guitar_advanced_first_week_the_set from "./voice-guitar-advanced-first-week-the-set.json";
+import f316_voice_guitar_advanced_first_week_the_turnaround_in_g_two_ways from "./voice-guitar-advanced-first-week-the-turnaround-in-g-two-ways.json";
+import f317_voice_guitar_advanced_first_week_turns from "./voice-guitar-advanced-first-week-turns.json";
+import f318_voice_guitar_advanced_first_week_two_harmony_lines_then_runs_between from "./voice-guitar-advanced-first-week-two-harmony-lines-then-runs-between.json";
+import f319_voice_intermediate_a_few_notes_higher_and_lower from "./voice-intermediate-a-few-notes-higher-and-lower.json";
+import f320_voice_intermediate_a_harmony_line_over_three_chords from "./voice-intermediate-a-harmony-line-over-three-chords.json";
+import f321_voice_intermediate_a_long_breath_out from "./voice-intermediate-a-long-breath-out.json";
+import f322_voice_intermediate_a_run_with_turns from "./voice-intermediate-a-run-with-turns.json";
+import f323_voice_intermediate_a_tune_that_falls_a_4th from "./voice-intermediate-a-tune-that-falls-a-4th.json";
+import f324_voice_intermediate_a_tune_with_a_5th_then_your_own_line from "./voice-intermediate-a-tune-with-a-5th-then-your-own-line.json";
+import f325_voice_intermediate_an_octave_tune_then_every_leap from "./voice-intermediate-an-octave-tune-then-every-leap.json";
+import f326_voice_intermediate_do_mi_sol_do_then_a_run_home from "./voice-intermediate-do-mi-sol-do-then-a-run-home.json";
+import f327_voice_intermediate_five_notes_up_and_back from "./voice-intermediate-five-notes-up-and-back.json";
+import f328_voice_intermediate_five_vowels_as_the_note_climbs from "./voice-intermediate-five-vowels-as-the-note-climbs.json";
+import f329_voice_intermediate_hiss_then_buzz from "./voice-intermediate-hiss-then-buzz.json";
+import f330_voice_intermediate_in_hold_out from "./voice-intermediate-in-hold-out.json";
+import f331_voice_intermediate_leaps from "./voice-intermediate-leaps.json";
+import f332_voice_intermediate_leaps_falling from "./voice-intermediate-leaps-falling.json";
+import f333_voice_intermediate_mix_dorian_or_mixolydian from "./voice-intermediate-mix-dorian-or-mixolydian.json";
+import f334_voice_intermediate_mix_fourths_and_fifths from "./voice-intermediate-mix-fourths-and-fifths.json";
+import f335_voice_intermediate_mix_runs_back_to_back from "./voice-intermediate-mix-runs-back-to-back.json";
+import f336_voice_intermediate_mix_tunes_easy_to_hard from "./voice-intermediate-mix-tunes-easy-to-hard.json";
+import f337_voice_intermediate_nine_notes_up_and_back from "./voice-intermediate-nine-notes-up-and-back.json";
+import f338_voice_intermediate_read_two_tunes_with_a_5th from "./voice-intermediate-read-two-tunes-with-a-5th.json";
+import f339_voice_intermediate_sing_the_3rd_the_4th_and_the_5th from "./voice-intermediate-sing-the-3rd-the-4th-and-the-5th.json";
+import f340_voice_intermediate_singing_dorian from "./voice-intermediate-singing-dorian.json";
+import f341_voice_intermediate_singing_mixolydian from "./voice-intermediate-singing-mixolydian.json";
+import f342_voice_intermediate_six_leaps_to_tell_apart from "./voice-intermediate-six-leaps-to-tell-apart.json";
+import f343_voice_intermediate_slide_to_the_high_do from "./voice-intermediate-slide-to-the-high-do.json";
+import f344_voice_intermediate_slides_across_the_break from "./voice-intermediate-slides-across-the-break.json";
+import f345_voice_intermediate_tunes_with_leaps from "./voice-intermediate-tunes-with-leaps.json";
+import f346_voice_intermediate_two_notes_at_once from "./voice-intermediate-two-notes-at-once.json";
+import f347_voice_new_3rd_and_5th_from_do from "./voice-new-3rd-and-5th-from-do.json";
+import f348_voice_new_do_and_re from "./voice-new-do-and-re.json";
+import f349_voice_new_easy_tunes_by_ear from "./voice-new-easy-tunes-by-ear.json";
+import f350_voice_new_hold_your_note from "./voice-new-hold-your-note.json";
+import f351_voice_new_holding_a_note from "./voice-new-holding-a-note.json";
+import f352_voice_new_matching_a_pitch from "./voice-new-matching-a-pitch.json";
+import f353_voice_new_mix_do_to_sol from "./voice-new-mix-do-to-sol.json";
+import f354_voice_new_up_to_fa from "./voice-new-up-to-fa.json";
+import f355_voice_new_up_to_mi from "./voice-new-up-to-mi.json";
+import f356_voice_new_up_to_sol from "./voice-new-up-to-sol.json";
+import f357_voice_warm_up_agility_do_between_steps from "./voice-warm-up-agility-do-between-steps.json";
+import f358_voice_warm_up_agility_out_from_do_and_back from "./voice-warm-up-agility-out-from-do-and-back.json";
+import f359_voice_warm_up_five_tone_scale from "./voice-warm-up-five-tone-scale.json";
+import f360_voice_warm_up_hiss_then_buzz from "./voice-warm-up-hiss-then-buzz.json";
+import f361_voice_warm_up_in_hold_out from "./voice-warm-up-in-hold-out.json";
+import f362_voice_warm_up_lip_rolls_down from "./voice-warm-up-lip-rolls-down.json";
+import f363_voice_warm_up_lip_rolls_down_then_up from "./voice-warm-up-lip-rolls-down-then-up.json";
+import f364_voice_warm_up_lip_rolls_up_then_down from "./voice-warm-up-lip-rolls-up-then-down.json";
+import f365_voice_warm_up_out_from_do_going_down from "./voice-warm-up-out-from-do-going-down.json";
+import f366_voice_warm_up_out_from_do_going_up from "./voice-warm-up-out-from-do-going-up.json";
+import f367_voice_warm_up_the_scale_up_and_back from "./voice-warm-up-the-scale-up-and-back.json";
 
 export const FILES: Record<string, unknown> = {
   "guitar-advanced-a-dorian-find-the-6th": f0_guitar_advanced_a_dorian_find_the_6th,
@@ -536,201 +538,203 @@ export const FILES: Record<string, unknown> = {
   "guitar-warm-up-down-up-on-open-strings": f166_guitar_warm_up_down_up_on_open_strings,
   "guitar-warm-up-hammer-on-and-pull-off": f167_guitar_warm_up_hammer_on_and_pull_off,
   "guitar-warm-up-loosen-your-hands": f168_guitar_warm_up_loosen_your_hands,
-  "guitar-warm-up-the-spider-slowly": f169_guitar_warm_up_the_spider_slowly,
-  "showcase-blocks-do-mi-sol": f170_showcase_blocks_do_mi_sol,
-  "showcase-pick-step-tunes": f171_showcase_pick_step_tunes,
-  "showcase-progression-four-ways": f172_showcase_progression_four_ways,
-  "showcase-stages-tempo-ladder": f173_showcase_stages_tempo_ladder,
-  "showcase-variants-same-frets": f174_showcase_variants_same_frets,
-  "theory-advanced-all-twelve-intervals": f175_theory_advanced_all_twelve_intervals,
-  "theory-advanced-click-on-two-and-four": f176_theory_advanced_click_on_two_and_four,
-  "theory-advanced-diminished-seventh": f177_theory_advanced_diminished_seventh,
-  "theory-advanced-guide-tones": f178_theory_advanced_guide_tones,
-  "theory-advanced-jazz-standard-changes": f179_theory_advanced_jazz_standard_changes,
-  "theory-advanced-melodic-minor": f180_theory_advanced_melodic_minor,
-  "theory-advanced-minor-ii-v-i": f181_theory_advanced_minor_ii_v_i,
-  "theory-advanced-mix-all-twelve-down-and-together": f182_theory_advanced_mix_all_twelve_down_and_together,
-  "theory-advanced-mix-major-and-minor-ii-v-i": f183_theory_advanced_mix_major_and_minor_ii_v_i,
-  "theory-advanced-mix-three-minor-scales": f184_theory_advanced_mix_three_minor_scales,
-  "theory-advanced-modes-by-ear": f185_theory_advanced_modes_by_ear,
-  "theory-advanced-moving-to-a-close-key": f186_theory_advanced_moving_to_a_close_key,
-  "theory-advanced-name-notes-quickly": f187_theory_advanced_name_notes_quickly,
-  "theory-advanced-name-the-chords-of-a-hidden-chart": f188_theory_advanced_name_the_chords_of_a_hidden_chart,
-  "theory-advanced-ninth-chords": f189_theory_advanced_ninth_chords,
-  "theory-advanced-song-chords-by-ear": f190_theory_advanced_song_chords_by_ear,
-  "theory-advanced-syncopation": f191_theory_advanced_syncopation,
-  "theory-advanced-thirteenth-chords": f192_theory_advanced_thirteenth_chords,
-  "theory-advanced-up-a-step-last-chorus": f193_theory_advanced_up_a_step_last_chorus,
-  "theory-beginner-clap-along-eighths": f194_theory_beginner_clap_along_eighths,
-  "theory-beginner-eighths": f195_theory_beginner_eighths,
-  "theory-beginner-major-minor-one-root": f196_theory_beginner_major_minor_one_root,
-  "theory-beginner-name-the-notes-in-the-spaces": f197_theory_beginner_name_the_notes_in_the_spaces,
-  "theory-beginner-one-four-five": f198_theory_beginner_one_four_five,
-  "theory-beginner-pop-one-five-six-four": f199_theory_beginner_pop_one_five_six_four,
-  "theory-beginner-second-and-fourth": f200_theory_beginner_second_and_fourth,
-  "theory-beginner-sharps-and-flats": f201_theory_beginner_sharps_and_flats,
-  "theory-intermediate-add9": f202_theory_intermediate_add9,
-  "theory-intermediate-augmented-triad": f203_theory_intermediate_augmented_triad,
-  "theory-intermediate-clap-along-sixteenths": f204_theory_intermediate_clap_along_sixteenths,
-  "theory-intermediate-diminished-triad": f205_theory_intermediate_diminished_triad,
-  "theory-intermediate-dorian": f206_theory_intermediate_dorian,
-  "theory-intermediate-five-chord-in-minor": f207_theory_intermediate_five_chord_in_minor,
-  "theory-intermediate-flat-keys": f208_theory_intermediate_flat_keys,
-  "theory-intermediate-harmonic-minor": f209_theory_intermediate_harmonic_minor,
-  "theory-intermediate-la-as-home": f210_theory_intermediate_la_as_home,
-  "theory-intermediate-mix-do-or-la-as-home": f211_theory_intermediate_mix_do_or_la_as_home,
-  "theory-intermediate-mix-intervals-up-down-together": f212_theory_intermediate_mix_intervals_up_down_together,
-  "theory-intermediate-mix-maj7-7-m7": f213_theory_intermediate_mix_maj7_7_m7,
-  "theory-intermediate-mix-major-minor-dim-aug": f214_theory_intermediate_mix_major_minor_dim_aug,
-  "theory-intermediate-mix-one-four-five-six": f215_theory_intermediate_mix_one_four_five_six,
-  "theory-intermediate-mix-quarters-to-sixteenths": f216_theory_intermediate_mix_quarters_to_sixteenths,
-  "theory-intermediate-mix-seventh-chords-and-triads": f217_theory_intermediate_mix_seventh_chords_and_triads,
-  "theory-intermediate-mix-sharp-and-flat-keys": f218_theory_intermediate_mix_sharp_and_flat_keys,
-  "theory-intermediate-mix-sus-add9-or-plain": f219_theory_intermediate_mix_sus_add9_or_plain,
-  "theory-intermediate-mixolydian": f220_theory_intermediate_mixolydian,
-  "theory-intermediate-name-the-4-or-the-5-chord": f221_theory_intermediate_name_the_4_or_the_5_chord,
-  "theory-intermediate-name-the-notes-on-ledger-lines": f222_theory_intermediate_name_the_notes_on_ledger_lines,
-  "theory-intermediate-notes-on-the-staff": f223_theory_intermediate_notes_on_the_staff,
-  "theory-intermediate-seventh-chords": f224_theory_intermediate_seventh_chords,
-  "theory-intermediate-sharp-keys": f225_theory_intermediate_sharp_keys,
-  "theory-intermediate-sixteenths-and-rests": f226_theory_intermediate_sixteenths_and_rests,
-  "theory-intermediate-sus2": f227_theory_intermediate_sus2,
-  "theory-intermediate-the-6-chord-among-the-4-and-the-5": f228_theory_intermediate_the_6_chord_among_the_4_and_the_5,
-  "theory-new-clap-along-the-beat": f229_theory_new_clap_along_the_beat,
-  "theory-new-major-or-minor": f230_theory_new_major_or_minor,
-  "theory-new-name-the-notes-on-the-lines": f231_theory_new_name_the_notes_on_the_lines,
-  "theory-new-note-names-a-to-g": f232_theory_new_note_names_a_to_g,
-  "theory-new-steady-beat": f233_theory_new_steady_beat,
-  "theory-only-first-week-3rds-both-notes-at-once": f234_theory_only_first_week_3rds_both_notes_at_once,
-  "theory-only-first-week-5th-or-octave-by-ear": f235_theory_only_first_week_5th_or_octave_by_ear,
-  "theory-only-first-week-5ths-octaves-and-3rds-by-ear": f236_theory_only_first_week_5ths_octaves_and_3rds_by_ear,
-  "theory-only-first-week-c-major-whole-steps-and-half-steps": f237_theory_only_first_week_c_major_whole_steps_and_half_steps,
-  "theory-only-first-week-f-major-its-scale-its-chords-its-7th": f238_theory_only_first_week_f_major_its_scale_its_chords_its_7th,
-  "theory-only-first-week-hear-the-moment-the-chord-changes": f239_theory_only_first_week_hear_the_moment_the_chord_changes,
-  "theory-only-first-week-major-and-minor-chords-one-note-apart": f240_theory_only_first_week_major_and_minor_chords_one_note_apart,
-  "theory-only-first-week-major-key-or-minor-key-by-ear": f241_theory_only_first_week_major_key_or_minor_key_by_ear,
-  "theory-only-first-week-major-pentatonic-five-notes-of-the-major-scale": f242_theory_only_first_week_major_pentatonic_five_notes_of_the_major_scale,
-  "theory-only-first-week-one-sharp-one-flat": f243_theory_only_first_week_one_sharp_one_flat,
-  "theory-only-first-week-sus4-the-4th-in-place-of-the-3rd": f244_theory_only_first_week_sus4_the_4th_in_place_of_the_3rd,
-  "theory-only-first-week-the-1-4-and-5-chords-found-on-the-circle": f245_theory_only_first_week_the_1_4_and_5_chords_found_on_the_circle,
-  "theory-only-first-week-the-dominant-7-the-5-chord-with-one-more-note": f246_theory_only_first_week_the_dominant_7_the_5_chord_with_one_more_note,
-  "voice-advanced-3rds-to-6ths-falling": f247_voice_advanced_3rds_to_6ths_falling,
-  "voice-advanced-6ths-7ths-or-octave": f248_voice_advanced_6ths_7ths_or_octave,
-  "voice-advanced-a-fast-pentatonic-run": f249_voice_advanced_a_fast_pentatonic_run,
-  "voice-advanced-a-line-with-a-wide-leap": f250_voice_advanced_a_line_with_a_wide_leap,
-  "voice-advanced-a-slide-over-two-octaves": f251_voice_advanced_a_slide_over_two_octaves,
-  "voice-advanced-a-whole-song-in-tune": f252_voice_advanced_a_whole_song_in_tune,
-  "voice-advanced-an-octave-slide-a-little-higher": f253_voice_advanced_an_octave_slide_a_little_higher,
-  "voice-advanced-around-the-5th": f254_voice_advanced_around_the_5th,
-  "voice-advanced-every-hard-leap-falling": f255_voice_advanced_every_hard_leap_falling,
-  "voice-advanced-every-hard-leap-up-and-down": f256_voice_advanced_every_hard_leap_up_and_down,
-  "voice-advanced-guide-tones-over-ii-v-i": f257_voice_advanced_guide_tones_over_ii_v_i,
-  "voice-advanced-guide-tones-round-a-turnaround": f258_voice_advanced_guide_tones_round_a_turnaround,
-  "voice-advanced-hard-leaps": f259_voice_advanced_hard_leaps,
-  "voice-advanced-hard-leaps-down-from-do": f260_voice_advanced_hard_leaps_down_from_do,
-  "voice-advanced-ii-v-i-guide-tones-your-way": f261_voice_advanced_ii_v_i_guide_tones_your_way,
-  "voice-advanced-leaps-wider-than-an-octave": f262_voice_advanced_leaps_wider_than_an_octave,
-  "voice-advanced-mix-all-five-modes": f263_voice_advanced_mix_all_five_modes,
-  "voice-advanced-mix-sixths-sevenths-octave": f264_voice_advanced_mix_sixths_sevenths_octave,
-  "voice-advanced-mix-tunes-chords-off": f265_voice_advanced_mix_tunes_chords_off,
-  "voice-advanced-read-tunes-with-an-octave": f266_voice_advanced_read_tunes_with_an_octave,
-  "voice-advanced-sing-the-tritone-the-5th-and-the-minor-6th": f267_voice_advanced_sing_the_tritone_the_5th_and_the_minor_6th,
-  "voice-advanced-sing-the-two-7ths-and-the-octave": f268_voice_advanced_sing_the_two_7ths_and_the_octave,
-  "voice-advanced-singing-locrian": f269_voice_advanced_singing_locrian,
-  "voice-advanced-singing-lydian": f270_voice_advanced_singing_lydian,
-  "voice-advanced-singing-phrygian": f271_voice_advanced_singing_phrygian,
-  "voice-advanced-the-chord-as-a-fast-run": f272_voice_advanced_the_chord_as_a_fast_run,
-  "voice-advanced-the-octave-run": f273_voice_advanced_the_octave_run,
-  "voice-advanced-tunes-with-awkward-leaps": f274_voice_advanced_tunes_with_awkward_leaps,
-  "voice-advanced-two-notes-at-once": f275_voice_advanced_two_notes_at_once,
-  "voice-advanced-vowels-across-the-break": f276_voice_advanced_vowels_across_the_break,
-  "voice-beginner-5th-under-the-tune": f277_voice_beginner_5th_under_the_tune,
-  "voice-beginner-a-long-steady-do": f278_voice_beginner_a_long_steady_do,
-  "voice-beginner-a-longer-skipping-tune-then-your-own": f279_voice_beginner_a_longer_skipping_tune_then_your_own,
-  "voice-beginner-a-skipping-tune-then-over-chords": f280_voice_beginner_a_skipping_tune_then_over_chords,
-  "voice-beginner-a-sol-tune-then-your-own-line": f281_voice_beginner_a_sol_tune_then_your_own_line,
-  "voice-beginner-a-tune-under-do-then-over-three-chords": f282_voice_beginner_a_tune_under_do_then_over_three_chords,
-  "voice-beginner-breathe-then-hold-do": f283_voice_beginner_breathe_then_hold_do,
-  "voice-beginner-do-mi-sol": f284_voice_beginner_do_mi_sol,
-  "voice-beginner-do-mi-sol-in-three-keys": f285_voice_beginner_do_mi_sol_in_three_keys,
-  "voice-beginner-do-re-mi-on-the-beat": f286_voice_beginner_do_re_mi_on_the_beat,
-  "voice-beginner-find-the-smooth-spot": f287_voice_beginner_find_the_smooth_spot,
-  "voice-beginner-five-vowels-on-one-easy-note": f288_voice_beginner_five_vowels_on_one_easy_note,
-  "voice-beginner-hear-and-sing-back": f289_voice_beginner_hear_and_sing_back,
-  "voice-beginner-home-chord-run": f290_voice_beginner_home_chord_run,
-  "voice-beginner-hum-then-open": f291_voice_beginner_hum_then_open,
-  "voice-beginner-lip-rolls-middle": f292_voice_beginner_lip_rolls_middle,
-  "voice-beginner-mix-steps-and-skips": f293_voice_beginner_mix_steps_and_skips,
-  "voice-beginner-mix-whole-octave": f294_voice_beginner_mix_whole_octave,
-  "voice-beginner-siren-to-sol": f295_voice_beginner_siren_to_sol,
-  "voice-beginner-skips-falling": f296_voice_beginner_skips_falling,
-  "voice-beginner-sol-la-sol-then-over-chords": f297_voice_beginner_sol_la_sol_then_over_chords,
-  "voice-beginner-step-tunes-then-your-own": f298_voice_beginner_step_tunes_then_your_own,
-  "voice-beginner-steps-from-the-staff": f299_voice_beginner_steps_from_the_staff,
-  "voice-beginner-steps-or-skips": f300_voice_beginner_steps_or_skips,
-  "voice-beginner-steps-then-3rds": f301_voice_beginner_steps_then_3rds,
-  "voice-guitar-advanced-first-week-a-run-into-the-chord": f302_voice_guitar_advanced_first_week_a_run_into_the_chord,
-  "voice-guitar-advanced-first-week-am-d-and-g-triads-on-two-string-sets": f303_voice_guitar_advanced_first_week_am_d_and_g_triads_on_two_string_sets,
-  "voice-guitar-advanced-first-week-comp-the-ii-v-i-in-g-faster": f304_voice_guitar_advanced_first_week_comp_the_ii_v_i_in_g_faster,
-  "voice-guitar-advanced-first-week-fast-runs-rising-and-falling": f305_voice_guitar_advanced_first_week_fast_runs_rising_and_falling,
-  "voice-guitar-advanced-first-week-name-the-interval-you-hear": f306_voice_guitar_advanced_first_week_name_the_interval_you_hear,
-  "voice-guitar-advanced-first-week-nine-notes-and-the-octave": f307_voice_guitar_advanced_first_week_nine_notes_and_the_octave,
-  "voice-guitar-advanced-first-week-pentatonic-runs-at-speed": f308_voice_guitar_advanced_first_week_pentatonic_runs_at_speed,
-  "voice-guitar-advanced-first-week-runs-over-a-soul-vamp": f309_voice_guitar_advanced_first_week_runs_over_a_soul_vamp,
-  "voice-guitar-advanced-first-week-sus-and-add9-on-top": f310_voice_guitar_advanced_first_week_sus_and_add9_on_top,
-  "voice-guitar-advanced-first-week-the-3rd-and-7th-of-each-chord": f311_voice_guitar_advanced_first_week_the_3rd_and_7th_of_each_chord,
-  "voice-guitar-advanced-first-week-the-octave-run": f312_voice_guitar_advanced_first_week_the_octave_run,
-  "voice-guitar-advanced-first-week-the-set": f313_voice_guitar_advanced_first_week_the_set,
-  "voice-guitar-advanced-first-week-the-turnaround-in-g-two-ways": f314_voice_guitar_advanced_first_week_the_turnaround_in_g_two_ways,
-  "voice-guitar-advanced-first-week-turns": f315_voice_guitar_advanced_first_week_turns,
-  "voice-guitar-advanced-first-week-two-harmony-lines-then-runs-between": f316_voice_guitar_advanced_first_week_two_harmony_lines_then_runs_between,
-  "voice-intermediate-a-few-notes-higher-and-lower": f317_voice_intermediate_a_few_notes_higher_and_lower,
-  "voice-intermediate-a-harmony-line-over-three-chords": f318_voice_intermediate_a_harmony_line_over_three_chords,
-  "voice-intermediate-a-long-breath-out": f319_voice_intermediate_a_long_breath_out,
-  "voice-intermediate-a-run-with-turns": f320_voice_intermediate_a_run_with_turns,
-  "voice-intermediate-a-tune-that-falls-a-4th": f321_voice_intermediate_a_tune_that_falls_a_4th,
-  "voice-intermediate-a-tune-with-a-5th-then-your-own-line": f322_voice_intermediate_a_tune_with_a_5th_then_your_own_line,
-  "voice-intermediate-an-octave-tune-then-every-leap": f323_voice_intermediate_an_octave_tune_then_every_leap,
-  "voice-intermediate-do-mi-sol-do-then-a-run-home": f324_voice_intermediate_do_mi_sol_do_then_a_run_home,
-  "voice-intermediate-five-notes-up-and-back": f325_voice_intermediate_five_notes_up_and_back,
-  "voice-intermediate-five-vowels-as-the-note-climbs": f326_voice_intermediate_five_vowels_as_the_note_climbs,
-  "voice-intermediate-hiss-then-buzz": f327_voice_intermediate_hiss_then_buzz,
-  "voice-intermediate-in-hold-out": f328_voice_intermediate_in_hold_out,
-  "voice-intermediate-leaps": f329_voice_intermediate_leaps,
-  "voice-intermediate-leaps-falling": f330_voice_intermediate_leaps_falling,
-  "voice-intermediate-mix-dorian-or-mixolydian": f331_voice_intermediate_mix_dorian_or_mixolydian,
-  "voice-intermediate-mix-fourths-and-fifths": f332_voice_intermediate_mix_fourths_and_fifths,
-  "voice-intermediate-mix-runs-back-to-back": f333_voice_intermediate_mix_runs_back_to_back,
-  "voice-intermediate-mix-tunes-easy-to-hard": f334_voice_intermediate_mix_tunes_easy_to_hard,
-  "voice-intermediate-nine-notes-up-and-back": f335_voice_intermediate_nine_notes_up_and_back,
-  "voice-intermediate-read-two-tunes-with-a-5th": f336_voice_intermediate_read_two_tunes_with_a_5th,
-  "voice-intermediate-sing-the-3rd-the-4th-and-the-5th": f337_voice_intermediate_sing_the_3rd_the_4th_and_the_5th,
-  "voice-intermediate-singing-dorian": f338_voice_intermediate_singing_dorian,
-  "voice-intermediate-singing-mixolydian": f339_voice_intermediate_singing_mixolydian,
-  "voice-intermediate-six-leaps-to-tell-apart": f340_voice_intermediate_six_leaps_to_tell_apart,
-  "voice-intermediate-slide-to-the-high-do": f341_voice_intermediate_slide_to_the_high_do,
-  "voice-intermediate-slides-across-the-break": f342_voice_intermediate_slides_across_the_break,
-  "voice-intermediate-tunes-with-leaps": f343_voice_intermediate_tunes_with_leaps,
-  "voice-intermediate-two-notes-at-once": f344_voice_intermediate_two_notes_at_once,
-  "voice-new-3rd-and-5th-from-do": f345_voice_new_3rd_and_5th_from_do,
-  "voice-new-do-and-re": f346_voice_new_do_and_re,
-  "voice-new-easy-tunes-by-ear": f347_voice_new_easy_tunes_by_ear,
-  "voice-new-hold-your-note": f348_voice_new_hold_your_note,
-  "voice-new-holding-a-note": f349_voice_new_holding_a_note,
-  "voice-new-matching-a-pitch": f350_voice_new_matching_a_pitch,
-  "voice-new-mix-do-to-sol": f351_voice_new_mix_do_to_sol,
-  "voice-new-up-to-fa": f352_voice_new_up_to_fa,
-  "voice-new-up-to-mi": f353_voice_new_up_to_mi,
-  "voice-new-up-to-sol": f354_voice_new_up_to_sol,
-  "voice-warm-up-agility-do-between-steps": f355_voice_warm_up_agility_do_between_steps,
-  "voice-warm-up-agility-out-from-do-and-back": f356_voice_warm_up_agility_out_from_do_and_back,
-  "voice-warm-up-five-tone-scale": f357_voice_warm_up_five_tone_scale,
-  "voice-warm-up-hiss-then-buzz": f358_voice_warm_up_hiss_then_buzz,
-  "voice-warm-up-in-hold-out": f359_voice_warm_up_in_hold_out,
-  "voice-warm-up-lip-rolls-down": f360_voice_warm_up_lip_rolls_down,
-  "voice-warm-up-lip-rolls-down-then-up": f361_voice_warm_up_lip_rolls_down_then_up,
-  "voice-warm-up-lip-rolls-up-then-down": f362_voice_warm_up_lip_rolls_up_then_down,
-  "voice-warm-up-out-from-do-going-down": f363_voice_warm_up_out_from_do_going_down,
-  "voice-warm-up-out-from-do-going-up": f364_voice_warm_up_out_from_do_going_up,
-  "voice-warm-up-the-scale-up-and-back": f365_voice_warm_up_the_scale_up_and_back,
+  "guitar-warm-up-spider-1-3-2-4": f169_guitar_warm_up_spider_1_3_2_4,
+  "guitar-warm-up-spider-from-the-1st-fret": f170_guitar_warm_up_spider_from_the_1st_fret,
+  "guitar-warm-up-the-spider-slowly": f171_guitar_warm_up_the_spider_slowly,
+  "showcase-blocks-do-mi-sol": f172_showcase_blocks_do_mi_sol,
+  "showcase-pick-step-tunes": f173_showcase_pick_step_tunes,
+  "showcase-progression-four-ways": f174_showcase_progression_four_ways,
+  "showcase-stages-tempo-ladder": f175_showcase_stages_tempo_ladder,
+  "showcase-variants-same-frets": f176_showcase_variants_same_frets,
+  "theory-advanced-all-twelve-intervals": f177_theory_advanced_all_twelve_intervals,
+  "theory-advanced-click-on-two-and-four": f178_theory_advanced_click_on_two_and_four,
+  "theory-advanced-diminished-seventh": f179_theory_advanced_diminished_seventh,
+  "theory-advanced-guide-tones": f180_theory_advanced_guide_tones,
+  "theory-advanced-jazz-standard-changes": f181_theory_advanced_jazz_standard_changes,
+  "theory-advanced-melodic-minor": f182_theory_advanced_melodic_minor,
+  "theory-advanced-minor-ii-v-i": f183_theory_advanced_minor_ii_v_i,
+  "theory-advanced-mix-all-twelve-down-and-together": f184_theory_advanced_mix_all_twelve_down_and_together,
+  "theory-advanced-mix-major-and-minor-ii-v-i": f185_theory_advanced_mix_major_and_minor_ii_v_i,
+  "theory-advanced-mix-three-minor-scales": f186_theory_advanced_mix_three_minor_scales,
+  "theory-advanced-modes-by-ear": f187_theory_advanced_modes_by_ear,
+  "theory-advanced-moving-to-a-close-key": f188_theory_advanced_moving_to_a_close_key,
+  "theory-advanced-name-notes-quickly": f189_theory_advanced_name_notes_quickly,
+  "theory-advanced-name-the-chords-of-a-hidden-chart": f190_theory_advanced_name_the_chords_of_a_hidden_chart,
+  "theory-advanced-ninth-chords": f191_theory_advanced_ninth_chords,
+  "theory-advanced-song-chords-by-ear": f192_theory_advanced_song_chords_by_ear,
+  "theory-advanced-syncopation": f193_theory_advanced_syncopation,
+  "theory-advanced-thirteenth-chords": f194_theory_advanced_thirteenth_chords,
+  "theory-advanced-up-a-step-last-chorus": f195_theory_advanced_up_a_step_last_chorus,
+  "theory-beginner-clap-along-eighths": f196_theory_beginner_clap_along_eighths,
+  "theory-beginner-eighths": f197_theory_beginner_eighths,
+  "theory-beginner-major-minor-one-root": f198_theory_beginner_major_minor_one_root,
+  "theory-beginner-name-the-notes-in-the-spaces": f199_theory_beginner_name_the_notes_in_the_spaces,
+  "theory-beginner-one-four-five": f200_theory_beginner_one_four_five,
+  "theory-beginner-pop-one-five-six-four": f201_theory_beginner_pop_one_five_six_four,
+  "theory-beginner-second-and-fourth": f202_theory_beginner_second_and_fourth,
+  "theory-beginner-sharps-and-flats": f203_theory_beginner_sharps_and_flats,
+  "theory-intermediate-add9": f204_theory_intermediate_add9,
+  "theory-intermediate-augmented-triad": f205_theory_intermediate_augmented_triad,
+  "theory-intermediate-clap-along-sixteenths": f206_theory_intermediate_clap_along_sixteenths,
+  "theory-intermediate-diminished-triad": f207_theory_intermediate_diminished_triad,
+  "theory-intermediate-dorian": f208_theory_intermediate_dorian,
+  "theory-intermediate-five-chord-in-minor": f209_theory_intermediate_five_chord_in_minor,
+  "theory-intermediate-flat-keys": f210_theory_intermediate_flat_keys,
+  "theory-intermediate-harmonic-minor": f211_theory_intermediate_harmonic_minor,
+  "theory-intermediate-la-as-home": f212_theory_intermediate_la_as_home,
+  "theory-intermediate-mix-do-or-la-as-home": f213_theory_intermediate_mix_do_or_la_as_home,
+  "theory-intermediate-mix-intervals-up-down-together": f214_theory_intermediate_mix_intervals_up_down_together,
+  "theory-intermediate-mix-maj7-7-m7": f215_theory_intermediate_mix_maj7_7_m7,
+  "theory-intermediate-mix-major-minor-dim-aug": f216_theory_intermediate_mix_major_minor_dim_aug,
+  "theory-intermediate-mix-one-four-five-six": f217_theory_intermediate_mix_one_four_five_six,
+  "theory-intermediate-mix-quarters-to-sixteenths": f218_theory_intermediate_mix_quarters_to_sixteenths,
+  "theory-intermediate-mix-seventh-chords-and-triads": f219_theory_intermediate_mix_seventh_chords_and_triads,
+  "theory-intermediate-mix-sharp-and-flat-keys": f220_theory_intermediate_mix_sharp_and_flat_keys,
+  "theory-intermediate-mix-sus-add9-or-plain": f221_theory_intermediate_mix_sus_add9_or_plain,
+  "theory-intermediate-mixolydian": f222_theory_intermediate_mixolydian,
+  "theory-intermediate-name-the-4-or-the-5-chord": f223_theory_intermediate_name_the_4_or_the_5_chord,
+  "theory-intermediate-name-the-notes-on-ledger-lines": f224_theory_intermediate_name_the_notes_on_ledger_lines,
+  "theory-intermediate-notes-on-the-staff": f225_theory_intermediate_notes_on_the_staff,
+  "theory-intermediate-seventh-chords": f226_theory_intermediate_seventh_chords,
+  "theory-intermediate-sharp-keys": f227_theory_intermediate_sharp_keys,
+  "theory-intermediate-sixteenths-and-rests": f228_theory_intermediate_sixteenths_and_rests,
+  "theory-intermediate-sus2": f229_theory_intermediate_sus2,
+  "theory-intermediate-the-6-chord-among-the-4-and-the-5": f230_theory_intermediate_the_6_chord_among_the_4_and_the_5,
+  "theory-new-clap-along-the-beat": f231_theory_new_clap_along_the_beat,
+  "theory-new-major-or-minor": f232_theory_new_major_or_minor,
+  "theory-new-name-the-notes-on-the-lines": f233_theory_new_name_the_notes_on_the_lines,
+  "theory-new-note-names-a-to-g": f234_theory_new_note_names_a_to_g,
+  "theory-new-steady-beat": f235_theory_new_steady_beat,
+  "theory-only-first-week-3rds-both-notes-at-once": f236_theory_only_first_week_3rds_both_notes_at_once,
+  "theory-only-first-week-5th-or-octave-by-ear": f237_theory_only_first_week_5th_or_octave_by_ear,
+  "theory-only-first-week-5ths-octaves-and-3rds-by-ear": f238_theory_only_first_week_5ths_octaves_and_3rds_by_ear,
+  "theory-only-first-week-c-major-whole-steps-and-half-steps": f239_theory_only_first_week_c_major_whole_steps_and_half_steps,
+  "theory-only-first-week-f-major-its-scale-its-chords-its-7th": f240_theory_only_first_week_f_major_its_scale_its_chords_its_7th,
+  "theory-only-first-week-hear-the-moment-the-chord-changes": f241_theory_only_first_week_hear_the_moment_the_chord_changes,
+  "theory-only-first-week-major-and-minor-chords-one-note-apart": f242_theory_only_first_week_major_and_minor_chords_one_note_apart,
+  "theory-only-first-week-major-key-or-minor-key-by-ear": f243_theory_only_first_week_major_key_or_minor_key_by_ear,
+  "theory-only-first-week-major-pentatonic-five-notes-of-the-major-scale": f244_theory_only_first_week_major_pentatonic_five_notes_of_the_major_scale,
+  "theory-only-first-week-one-sharp-one-flat": f245_theory_only_first_week_one_sharp_one_flat,
+  "theory-only-first-week-sus4-the-4th-in-place-of-the-3rd": f246_theory_only_first_week_sus4_the_4th_in_place_of_the_3rd,
+  "theory-only-first-week-the-1-4-and-5-chords-found-on-the-circle": f247_theory_only_first_week_the_1_4_and_5_chords_found_on_the_circle,
+  "theory-only-first-week-the-dominant-7-the-5-chord-with-one-more-note": f248_theory_only_first_week_the_dominant_7_the_5_chord_with_one_more_note,
+  "voice-advanced-3rds-to-6ths-falling": f249_voice_advanced_3rds_to_6ths_falling,
+  "voice-advanced-6ths-7ths-or-octave": f250_voice_advanced_6ths_7ths_or_octave,
+  "voice-advanced-a-fast-pentatonic-run": f251_voice_advanced_a_fast_pentatonic_run,
+  "voice-advanced-a-line-with-a-wide-leap": f252_voice_advanced_a_line_with_a_wide_leap,
+  "voice-advanced-a-slide-over-two-octaves": f253_voice_advanced_a_slide_over_two_octaves,
+  "voice-advanced-a-whole-song-in-tune": f254_voice_advanced_a_whole_song_in_tune,
+  "voice-advanced-an-octave-slide-a-little-higher": f255_voice_advanced_an_octave_slide_a_little_higher,
+  "voice-advanced-around-the-5th": f256_voice_advanced_around_the_5th,
+  "voice-advanced-every-hard-leap-falling": f257_voice_advanced_every_hard_leap_falling,
+  "voice-advanced-every-hard-leap-up-and-down": f258_voice_advanced_every_hard_leap_up_and_down,
+  "voice-advanced-guide-tones-over-ii-v-i": f259_voice_advanced_guide_tones_over_ii_v_i,
+  "voice-advanced-guide-tones-round-a-turnaround": f260_voice_advanced_guide_tones_round_a_turnaround,
+  "voice-advanced-hard-leaps": f261_voice_advanced_hard_leaps,
+  "voice-advanced-hard-leaps-down-from-do": f262_voice_advanced_hard_leaps_down_from_do,
+  "voice-advanced-ii-v-i-guide-tones-your-way": f263_voice_advanced_ii_v_i_guide_tones_your_way,
+  "voice-advanced-leaps-wider-than-an-octave": f264_voice_advanced_leaps_wider_than_an_octave,
+  "voice-advanced-mix-all-five-modes": f265_voice_advanced_mix_all_five_modes,
+  "voice-advanced-mix-sixths-sevenths-octave": f266_voice_advanced_mix_sixths_sevenths_octave,
+  "voice-advanced-mix-tunes-chords-off": f267_voice_advanced_mix_tunes_chords_off,
+  "voice-advanced-read-tunes-with-an-octave": f268_voice_advanced_read_tunes_with_an_octave,
+  "voice-advanced-sing-the-tritone-the-5th-and-the-minor-6th": f269_voice_advanced_sing_the_tritone_the_5th_and_the_minor_6th,
+  "voice-advanced-sing-the-two-7ths-and-the-octave": f270_voice_advanced_sing_the_two_7ths_and_the_octave,
+  "voice-advanced-singing-locrian": f271_voice_advanced_singing_locrian,
+  "voice-advanced-singing-lydian": f272_voice_advanced_singing_lydian,
+  "voice-advanced-singing-phrygian": f273_voice_advanced_singing_phrygian,
+  "voice-advanced-the-chord-as-a-fast-run": f274_voice_advanced_the_chord_as_a_fast_run,
+  "voice-advanced-the-octave-run": f275_voice_advanced_the_octave_run,
+  "voice-advanced-tunes-with-awkward-leaps": f276_voice_advanced_tunes_with_awkward_leaps,
+  "voice-advanced-two-notes-at-once": f277_voice_advanced_two_notes_at_once,
+  "voice-advanced-vowels-across-the-break": f278_voice_advanced_vowels_across_the_break,
+  "voice-beginner-5th-under-the-tune": f279_voice_beginner_5th_under_the_tune,
+  "voice-beginner-a-long-steady-do": f280_voice_beginner_a_long_steady_do,
+  "voice-beginner-a-longer-skipping-tune-then-your-own": f281_voice_beginner_a_longer_skipping_tune_then_your_own,
+  "voice-beginner-a-skipping-tune-then-over-chords": f282_voice_beginner_a_skipping_tune_then_over_chords,
+  "voice-beginner-a-sol-tune-then-your-own-line": f283_voice_beginner_a_sol_tune_then_your_own_line,
+  "voice-beginner-a-tune-under-do-then-over-three-chords": f284_voice_beginner_a_tune_under_do_then_over_three_chords,
+  "voice-beginner-breathe-then-hold-do": f285_voice_beginner_breathe_then_hold_do,
+  "voice-beginner-do-mi-sol": f286_voice_beginner_do_mi_sol,
+  "voice-beginner-do-mi-sol-in-three-keys": f287_voice_beginner_do_mi_sol_in_three_keys,
+  "voice-beginner-do-re-mi-on-the-beat": f288_voice_beginner_do_re_mi_on_the_beat,
+  "voice-beginner-find-the-smooth-spot": f289_voice_beginner_find_the_smooth_spot,
+  "voice-beginner-five-vowels-on-one-easy-note": f290_voice_beginner_five_vowels_on_one_easy_note,
+  "voice-beginner-hear-and-sing-back": f291_voice_beginner_hear_and_sing_back,
+  "voice-beginner-home-chord-run": f292_voice_beginner_home_chord_run,
+  "voice-beginner-hum-then-open": f293_voice_beginner_hum_then_open,
+  "voice-beginner-lip-rolls-middle": f294_voice_beginner_lip_rolls_middle,
+  "voice-beginner-mix-steps-and-skips": f295_voice_beginner_mix_steps_and_skips,
+  "voice-beginner-mix-whole-octave": f296_voice_beginner_mix_whole_octave,
+  "voice-beginner-siren-to-sol": f297_voice_beginner_siren_to_sol,
+  "voice-beginner-skips-falling": f298_voice_beginner_skips_falling,
+  "voice-beginner-sol-la-sol-then-over-chords": f299_voice_beginner_sol_la_sol_then_over_chords,
+  "voice-beginner-step-tunes-then-your-own": f300_voice_beginner_step_tunes_then_your_own,
+  "voice-beginner-steps-from-the-staff": f301_voice_beginner_steps_from_the_staff,
+  "voice-beginner-steps-or-skips": f302_voice_beginner_steps_or_skips,
+  "voice-beginner-steps-then-3rds": f303_voice_beginner_steps_then_3rds,
+  "voice-guitar-advanced-first-week-a-run-into-the-chord": f304_voice_guitar_advanced_first_week_a_run_into_the_chord,
+  "voice-guitar-advanced-first-week-am-d-and-g-triads-on-two-string-sets": f305_voice_guitar_advanced_first_week_am_d_and_g_triads_on_two_string_sets,
+  "voice-guitar-advanced-first-week-comp-the-ii-v-i-in-g-faster": f306_voice_guitar_advanced_first_week_comp_the_ii_v_i_in_g_faster,
+  "voice-guitar-advanced-first-week-fast-runs-rising-and-falling": f307_voice_guitar_advanced_first_week_fast_runs_rising_and_falling,
+  "voice-guitar-advanced-first-week-name-the-interval-you-hear": f308_voice_guitar_advanced_first_week_name_the_interval_you_hear,
+  "voice-guitar-advanced-first-week-nine-notes-and-the-octave": f309_voice_guitar_advanced_first_week_nine_notes_and_the_octave,
+  "voice-guitar-advanced-first-week-pentatonic-runs-at-speed": f310_voice_guitar_advanced_first_week_pentatonic_runs_at_speed,
+  "voice-guitar-advanced-first-week-runs-over-a-soul-vamp": f311_voice_guitar_advanced_first_week_runs_over_a_soul_vamp,
+  "voice-guitar-advanced-first-week-sus-and-add9-on-top": f312_voice_guitar_advanced_first_week_sus_and_add9_on_top,
+  "voice-guitar-advanced-first-week-the-3rd-and-7th-of-each-chord": f313_voice_guitar_advanced_first_week_the_3rd_and_7th_of_each_chord,
+  "voice-guitar-advanced-first-week-the-octave-run": f314_voice_guitar_advanced_first_week_the_octave_run,
+  "voice-guitar-advanced-first-week-the-set": f315_voice_guitar_advanced_first_week_the_set,
+  "voice-guitar-advanced-first-week-the-turnaround-in-g-two-ways": f316_voice_guitar_advanced_first_week_the_turnaround_in_g_two_ways,
+  "voice-guitar-advanced-first-week-turns": f317_voice_guitar_advanced_first_week_turns,
+  "voice-guitar-advanced-first-week-two-harmony-lines-then-runs-between": f318_voice_guitar_advanced_first_week_two_harmony_lines_then_runs_between,
+  "voice-intermediate-a-few-notes-higher-and-lower": f319_voice_intermediate_a_few_notes_higher_and_lower,
+  "voice-intermediate-a-harmony-line-over-three-chords": f320_voice_intermediate_a_harmony_line_over_three_chords,
+  "voice-intermediate-a-long-breath-out": f321_voice_intermediate_a_long_breath_out,
+  "voice-intermediate-a-run-with-turns": f322_voice_intermediate_a_run_with_turns,
+  "voice-intermediate-a-tune-that-falls-a-4th": f323_voice_intermediate_a_tune_that_falls_a_4th,
+  "voice-intermediate-a-tune-with-a-5th-then-your-own-line": f324_voice_intermediate_a_tune_with_a_5th_then_your_own_line,
+  "voice-intermediate-an-octave-tune-then-every-leap": f325_voice_intermediate_an_octave_tune_then_every_leap,
+  "voice-intermediate-do-mi-sol-do-then-a-run-home": f326_voice_intermediate_do_mi_sol_do_then_a_run_home,
+  "voice-intermediate-five-notes-up-and-back": f327_voice_intermediate_five_notes_up_and_back,
+  "voice-intermediate-five-vowels-as-the-note-climbs": f328_voice_intermediate_five_vowels_as_the_note_climbs,
+  "voice-intermediate-hiss-then-buzz": f329_voice_intermediate_hiss_then_buzz,
+  "voice-intermediate-in-hold-out": f330_voice_intermediate_in_hold_out,
+  "voice-intermediate-leaps": f331_voice_intermediate_leaps,
+  "voice-intermediate-leaps-falling": f332_voice_intermediate_leaps_falling,
+  "voice-intermediate-mix-dorian-or-mixolydian": f333_voice_intermediate_mix_dorian_or_mixolydian,
+  "voice-intermediate-mix-fourths-and-fifths": f334_voice_intermediate_mix_fourths_and_fifths,
+  "voice-intermediate-mix-runs-back-to-back": f335_voice_intermediate_mix_runs_back_to_back,
+  "voice-intermediate-mix-tunes-easy-to-hard": f336_voice_intermediate_mix_tunes_easy_to_hard,
+  "voice-intermediate-nine-notes-up-and-back": f337_voice_intermediate_nine_notes_up_and_back,
+  "voice-intermediate-read-two-tunes-with-a-5th": f338_voice_intermediate_read_two_tunes_with_a_5th,
+  "voice-intermediate-sing-the-3rd-the-4th-and-the-5th": f339_voice_intermediate_sing_the_3rd_the_4th_and_the_5th,
+  "voice-intermediate-singing-dorian": f340_voice_intermediate_singing_dorian,
+  "voice-intermediate-singing-mixolydian": f341_voice_intermediate_singing_mixolydian,
+  "voice-intermediate-six-leaps-to-tell-apart": f342_voice_intermediate_six_leaps_to_tell_apart,
+  "voice-intermediate-slide-to-the-high-do": f343_voice_intermediate_slide_to_the_high_do,
+  "voice-intermediate-slides-across-the-break": f344_voice_intermediate_slides_across_the_break,
+  "voice-intermediate-tunes-with-leaps": f345_voice_intermediate_tunes_with_leaps,
+  "voice-intermediate-two-notes-at-once": f346_voice_intermediate_two_notes_at_once,
+  "voice-new-3rd-and-5th-from-do": f347_voice_new_3rd_and_5th_from_do,
+  "voice-new-do-and-re": f348_voice_new_do_and_re,
+  "voice-new-easy-tunes-by-ear": f349_voice_new_easy_tunes_by_ear,
+  "voice-new-hold-your-note": f350_voice_new_hold_your_note,
+  "voice-new-holding-a-note": f351_voice_new_holding_a_note,
+  "voice-new-matching-a-pitch": f352_voice_new_matching_a_pitch,
+  "voice-new-mix-do-to-sol": f353_voice_new_mix_do_to_sol,
+  "voice-new-up-to-fa": f354_voice_new_up_to_fa,
+  "voice-new-up-to-mi": f355_voice_new_up_to_mi,
+  "voice-new-up-to-sol": f356_voice_new_up_to_sol,
+  "voice-warm-up-agility-do-between-steps": f357_voice_warm_up_agility_do_between_steps,
+  "voice-warm-up-agility-out-from-do-and-back": f358_voice_warm_up_agility_out_from_do_and_back,
+  "voice-warm-up-five-tone-scale": f359_voice_warm_up_five_tone_scale,
+  "voice-warm-up-hiss-then-buzz": f360_voice_warm_up_hiss_then_buzz,
+  "voice-warm-up-in-hold-out": f361_voice_warm_up_in_hold_out,
+  "voice-warm-up-lip-rolls-down": f362_voice_warm_up_lip_rolls_down,
+  "voice-warm-up-lip-rolls-down-then-up": f363_voice_warm_up_lip_rolls_down_then_up,
+  "voice-warm-up-lip-rolls-up-then-down": f364_voice_warm_up_lip_rolls_up_then_down,
+  "voice-warm-up-out-from-do-going-down": f365_voice_warm_up_out_from_do_going_down,
+  "voice-warm-up-out-from-do-going-up": f366_voice_warm_up_out_from_do_going_up,
+  "voice-warm-up-the-scale-up-and-back": f367_voice_warm_up_the_scale_up_and_back,
 };

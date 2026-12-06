@@ -1,12 +1,12 @@
 {
   "id": "guitar-warm-up-the-spider-slowly",
-  "model": "claude-fable-5-2",
+  "model": "claude-opus-5-5",
   "versions": {
-    "prompt": 38,
+    "prompt": 40,
     "agents": 3,
-    "teaching": 30
+    "teaching": 31
   },
-  "note": "A warm-up (DayShape2): part 2 of the guitar warm-up run, picked by its kind and never for a path step. The spider as a short warm-up at a slow tempo that moves, apart from the path's spider block: a warm-up is a block of its own because `kind` is the block's. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
+  "note": "A warm-up (DayShape2): part 2 of the guitar warm-up run, picked by its kind and never for a path step. The spider at the 5th fret, where the frets sit closer, for every level from new; two more part-2 spider warm-ups (from the 1st fret, and in the order 1, 3, 2, 4) rotate with it. The steps name the bar of count-in the drill player plays first.",
   "exercise": {
     "title": "The spider, slowly",
     "kind": "warm-up",
@@ -32,9 +32,9 @@
         "type": "list",
         "items": [
           "Press the Play button below to start the metronome at {{=bpm}}.",
-          "Start on the {{string:E}} and play one note per beat.",
+          "After a bar of count-in, start on the {{string:E}} and play one note per beat.",
           "Move up one string at a time to the {{string:e}}, then come back down.",
-          "Try moving only one finger at a time, so that the others stay firmly in place."
+          "Move only one finger at a time, so the others stay in place."
         ]
       },
       {

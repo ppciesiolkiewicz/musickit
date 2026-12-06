@@ -10,6 +10,10 @@ Add an entry here in the same commit that raises a version, newest first: the ve
 
 ## Prompt
 
+### 40 (2026-12-06)
+
+- "How to word an exercise" follows teaching 31: from intermediate, an exercise that names chords gives each one's number in the key, the scale note it is built on, and whether it is major or minor.
+
 ### 39 (2026-12-05)
 
 - A rating reads as its place on the How hard was it? scale and its label ("2/5 Hard"), not stars ("2★ Struggling"); the labels are Too hard, Hard, Just right, Easy, Too easy. "Build on this" names them: 1-2 (too hard, hard) make it easier, 3 (just right) keep the level, 4-5 (easy, too easy) move on.
@@ -238,6 +242,10 @@ Add an entry here in the same commit that raises a version, newest first: the ve
 Everything before the prompt had a version.
 
 ## Teaching
+
+### 31 (2026-12-06)
+
+- **From intermediate, chords come with their place in the key.** An exercise that names chords says the key, each chord's number, the scale note it is built on and its quality, major or minor; a sus or add9 chord is named from the chord it comes from. New and beginner learners get the names alone.
 
 ### 30 (2026-12-05)
 

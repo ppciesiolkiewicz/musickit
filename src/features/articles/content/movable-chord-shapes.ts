@@ -6,13 +6,14 @@ export const movableChordShapes: Article = {
   metaTitle: "Movable Chord Shapes on Guitar: One Shape, Many Chords · attunr",
   description: "Learn one chord shape and slide it along the neck for new chords: what makes a shape movable, why open strings get in the way, and how to find the fret.",
   intro: "Movable shapes are guitar chords you can slide along the neck without changing your finger positions. Here's how they work, with chords to play right on the page.",
-  updated: "2026-11-27",
+  updated: "2026-12-06",
   sings: false,
   topics: ["guitar"],
   blocks: [
     { type: "p", text: "Once you know a chord shape, you know more chords than you think. Slide it up the neck and the same fingers play a new chord. That's a movable shape, and it saves you learning every chord from scratch." },
     { type: "p", text: "Here's the simplest one: this small F has no open strings. Keep your fingers as they are and slide your hand two frets up, and it's G. Press the Play button under each chord box below to hear both." },
-    { type: "row", tools: [{ type: "chord-shapes", chords: ["F", "G"], frets: ["x x 3 2 1 x", "x x 5 4 3 x"] }] },
+    { type: "row", tools: [{ type: "chord-shapes", chords: ["F", "G"], frets: ["x x 3 2 1 x | x x 3 2 1 x", "x x 5 4 3 x | x x 3 2 1 x"] }] },
+    { type: "p", text: "Every chord has a root, {{1}}: the note it's named after. In the F chord the root is F, under your third finger on the D string. Slide the shape and the root goes with it, so the note under that finger names the new chord. Press the Intervals button on a chord box to see the root marked R." },
     { type: "p", text: "The [easy alternatives to barre chords](/learn/barre-chord-alternatives) lean on them all the time. Here's the idea on its own, so you can move any shape you know." },
 
     { type: "h2", text: "What makes a shape movable" },
@@ -20,9 +21,16 @@ export const movableChordShapes: Article = {
     { type: "p", text: "An open string doesn't move with your hand. The open B string plays the same note wherever your fingers are, so after a slide it no longer fits the chord. Up the neck, a finger has to press it instead." },
 
     { type: "h2", text: "Frets and steps" },
-    { type: "p", text: "Slide a shape up one fret and every note in it moves to the next note, so the chord's name moves on with your hand. Slide F up one fret and it's F♯; two frets and it's G." },
-    { type: "p", text: "Most chords have a sharp one between them, like F♯ between F and G. Two pairs don't: one fret above Bm is Cm, and one fret above Em is Fm." },
-    { type: "p", text: "One fret is called a half step, and two frets a whole step. Down works the same way: two frets down, G becomes F again." },
+    { type: "p", text: "Slide a shape up one fret and every note in it moves to the next note, the root too, so the chord's name moves on with your hand." },
+    { type: "list", items: [
+      "F up one fret is F♯, and two frets up is G.",
+      "Bm up one fret is Cm.",
+      "D up two frets is E, and two more is F♯.",
+      "C7 up two frets is D7.",
+    ] },
+    { type: "p", text: "Most chords have a sharp one between them, like F♯ between F and G. Two pairs don't: one fret above B is C, and one fret above E is F." },
+    { type: "guide", slug: "intervals-and-solfege", text: "Want to see where the sharps sit? This guide lays out all twelve notes on a piano and on the guitar neck." },
+    { type: "p", text: "One fret is a half step, and two frets a whole step. Down works the same way: two frets down, G becomes F again." },
 
     { type: "h2", text: "Find the fret for your chord" },
     { type: "p", text: "A shape with its root on the low E string or the A string is the easiest to place: find the chord's name on that string and put the shape's root on that fret." },

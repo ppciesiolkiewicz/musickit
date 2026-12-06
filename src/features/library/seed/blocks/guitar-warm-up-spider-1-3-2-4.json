@@ -1,0 +1,66 @@
+{
+  "id": "guitar-warm-up-spider-1-3-2-4",
+  "model": "claude-opus-5-5",
+  "versions": {
+    "prompt": 40,
+    "agents": 3,
+    "teaching": 31
+  },
+  "note": "A warm-up (DayShape2), part 2 of the guitar run, for intermediate up: the spider with fingers 3 and 2 swapped, so each finger moves on its own. One of three part-2 spider warm-ups the composer rotates.",
+  "exercise": {
+    "title": "The spider in the order 1, 3, 2, 4",
+    "kind": "warm-up",
+    "warmUpPart": 2,
+    "area": "guitar",
+    "tags": [
+      "technique"
+    ],
+    "topic": "guitar-techniques",
+    "concepts": [
+      "spider"
+    ],
+    "why": "Fingers 3 and 2 swap places in the order, so each finger has to move on its own instead of following the one before it.",
+    "learnBefore": [
+      "/course/1/spider"
+    ],
+    "cells": [
+      {
+        "type": "text",
+        "text": "You play the spider with your fingers in a new order: 1, 3, 2, 4."
+      },
+      {
+        "type": "list",
+        "items": [
+          "Press the Play button below to start the metronome at {{=bpm}}.",
+          "After a bar of count-in, start on the {{string:E}} and play one note per beat.",
+          "Move up one string at a time to the {{string:e}}, then come back down.",
+          "Keep the fingers you aren't using close to the strings."
+        ]
+      },
+      {
+        "type": "tool",
+        "tool": {
+          "type": "finger-pattern",
+          "level": "intermediate",
+          "show": "finger",
+          "bpm": 60
+        }
+      }
+    ]
+  },
+  "choices": [
+    {
+      "name": "intermediate",
+      "level": "intermediate",
+      "steps": [],
+      "moves": {
+        "bpm": {
+          "from": 60,
+          "to": 100,
+          "step": 10
+        }
+      },
+      "minutes": 2
+    }
+  ]
+}

@@ -1,10 +1,10 @@
 {
   "id": "guitar-beginner-notes-e-a-to-fret-12",
-  "model": "claude-fable-5-2",
+  "model": "claude-opus-5-5",
   "versions": {
-    "prompt": 38,
+    "prompt": 40,
     "agents": 3,
-    "teaching": 30
+    "teaching": 31
   },
   "note": "The note game on the low E and A strings turned three ways: find and play the named note, say the lit note's name before pressing it, tap every place one note sits. One choice per level: beginner, intermediate and advanced up to fret 12 (note-finder level beginner, step notes-on-neck:2), and new up to fret 5 (note-finder level new, step notes-on-neck:1), the fret range a {{=fret}} param in the title. Folds in guitar-new-notes-on-e-and-a. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
@@ -30,14 +30,14 @@
         "cells": [
           {
             "type": "text",
-            "text": "The game names a note and a string, and you find that note on your guitar."
+            "text": "The game names a note and a string, and you find that note: play it on your guitar, or tap it on the neck diagram below."
           },
           {
             "type": "list",
             "items": [
-              "Press the Playing it (mic) button under the neck diagram below.",
+              "Press the Playing it (mic) button under the neck diagram, and allow the mic when your browser asks. Playing each note helps your hand learn where it is.",
               "Press the Start button above the neck diagram.",
-              "Play the note the game names on your guitar, and say its name out loud. The game hears the note you play.",
+              "Play the note on your guitar, or tap it on the neck diagram, and say its name out loud.",
               "Go straight to the note, without counting frets up from the open string."
             ]
           },

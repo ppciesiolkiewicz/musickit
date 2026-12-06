@@ -6,12 +6,23 @@ export const cagedSystemGuitar: Article = {
   metaTitle: "CAGED System for Beginners: A Visual, Interactive Guide · attunr",
   description: "Learn the CAGED system on an interactive guitar neck: play any major or minor chord in five shapes, from the open chords to the barre chords.",
   intro: "A visual, interactive guide to the CAGED system: the open chords you know, moved up the neck to play one chord in five places. Major chords first, then minor.",
-  updated: "2026-11-27",
+  updated: "2026-12-06",
   sings: false,
   topics: ["guitar", "theory"],
   blocks: [
     { type: "p", text: "You probably know the open chords C, A, G, E and D. Here's the surprise: those five shapes are all you need to play any chord anywhere on the neck." },
-    { type: "p", text: "Here's the trick: take an open chord and play only the strings your fingers press. Slide those fingers up the neck together and you get the same chord higher up. Do it with all five shapes and they join end to end along the neck, always in the same order: C, A, G, E, D. That order is where the name CAGED comes from." },
+    { type: "p", text: "Here's the trick: take an open chord and play only the strings your fingers press. Slide the C chord's fingers up two frets together, and it's the D chord." },
+    { type: "chord-chain", chords: [
+      { chord: "C", frets: "x 3 2 x 1 x | x 3 2 x 1 x", caption: "C shape" },
+      { chord: "D", frets: "x 5 4 x 3 x | x 3 2 x 1 x", caption: "C shape, 2 frets up" },
+    ] },
+    { type: "p", text: "The A chord works the same way. Two frets up it's the B chord, and one more fret makes it the C chord." },
+    { type: "chord-chain", chords: [
+      { chord: "A", frets: "x x 2 2 2 x | x x 1 2 3 x", caption: "A shape" },
+      { chord: "B", frets: "x x 4 4 4 x | x x 1 2 3 x", caption: "A shape, 2 frets up" },
+      { chord: "C", frets: "x x 5 5 5 x | x x 1 2 3 x", caption: "A shape, 3 frets up" },
+    ] },
+    { type: "p", text: "So the C chord now has two places: the open C shape, and the A shape three frets up. All five open shapes can play the C chord, and they join end to end along the neck, always in the same order: C, A, G, E, D. That order is where the name CAGED comes from." },
     { type: "guide", slug: "movable-chord-shapes", text: "Never slid a chord shape up the neck? This guide starts with one shape and two chords." },
     { type: "p", text: "In this guide you'll do it with the major chords first, then the same four steps with the minor chords." },
 

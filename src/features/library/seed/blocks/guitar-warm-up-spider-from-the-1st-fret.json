@@ -1,0 +1,66 @@
+{
+  "id": "guitar-warm-up-spider-from-the-1st-fret",
+  "model": "claude-opus-5-5",
+  "versions": {
+    "prompt": 40,
+    "agents": 3,
+    "teaching": 31
+  },
+  "note": "A warm-up (DayShape2), part 2 of the guitar run, for beginners up: the spider from the 1st fret, where the frets are widest, at a slow tempo that moves. One of three part-2 spider warm-ups the composer rotates.",
+  "exercise": {
+    "title": "The spider from the 1st fret",
+    "kind": "warm-up",
+    "warmUpPart": 2,
+    "area": "guitar",
+    "tags": [
+      "technique"
+    ],
+    "topic": "guitar-techniques",
+    "concepts": [
+      "spider"
+    ],
+    "why": "The frets are widest near the nut, so the spider from the 1st fret stretches the hand a little further on every string before a chord or a scale needs it.",
+    "learnBefore": [
+      "/course/1/spider"
+    ],
+    "cells": [
+      {
+        "type": "text",
+        "text": "You play four frets in a row on every string from the 1st fret, with one finger for each fret."
+      },
+      {
+        "type": "list",
+        "items": [
+          "Press the Play button below to start the metronome at {{=bpm}}.",
+          "After a bar of count-in, start on the {{string:E}} and play one note per beat.",
+          "Move up one string at a time to the {{string:e}}, then come back down.",
+          "Move only one finger at a time, so the others stay in place."
+        ]
+      },
+      {
+        "type": "tool",
+        "tool": {
+          "type": "finger-pattern",
+          "level": "beginner",
+          "show": "finger",
+          "bpm": 60
+        }
+      }
+    ]
+  },
+  "choices": [
+    {
+      "name": "beginner",
+      "level": "beginner",
+      "steps": [],
+      "moves": {
+        "bpm": {
+          "from": 60,
+          "to": 100,
+          "step": 10
+        }
+      },
+      "minutes": 2
+    }
+  ]
+}
