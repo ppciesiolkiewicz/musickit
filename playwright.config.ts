@@ -5,7 +5,10 @@ import { existsSync, readFileSync } from "node:fs";
 
 // The test server's settings, passed to it as env vars, which win over .env and .env.local.
 const e2eEnv = parseEnv(readFileSync(".env.e2e", "utf8")) as Record<string, string>;
-const DATABASE_URL = e2eEnv.DATABASE_URL ?? "";
+// E2E_DB_URL picks another local database for one run: two runs at once (two worktrees, two agents) each need their
+// own, since the warm-up removes every test account of earlier runs. Give each its own E2E_PORT too.
+const DATABASE_URL = process.env.E2E_DB_URL || e2eEnv.DATABASE_URL || "";
+e2eEnv.DATABASE_URL = DATABASE_URL;
 if (!/@(127\.0\.0\.1|localhost):/.test(DATABASE_URL)) throw new Error("e2e needs a local DATABASE_URL (see .env.e2e)");
 
 // End-to-end tests (TaskSeries E2E in tasks.txt). Run with `npm run e2e` or `npm run e2e:ui`.

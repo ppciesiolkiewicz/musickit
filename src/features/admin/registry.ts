@@ -9,6 +9,8 @@ export interface AdminPage {
 
 /** The /admin/admin index; a new page is one entry here and one page under src/app/admin/admin. */
 export const ADMIN_PAGES: AdminPage[] = [
+  { href: "/admin/admin/overview", label: "Overview", desc: "The business at a glance: accounts, subscriptions and payments, who is practicing, the inbox, teachers and sign-ups by week." },
+  { href: "/admin/admin/health", label: "Health", desc: "Checks that the app is in shape: stuck accounts, failed payments, messages waiting, reminders, the exercise library and the server's settings." },
   { href: "/admin/admin/messages", label: "Messages", desc: "Messages from signed-in players (the chat bubble and Send feedback) and the contact form: read, reply, close." },
   { href: "/admin/admin/users", label: "Users", desc: "Every account, newest first, with its role and permissions." },
   { href: "/admin/admin/bookings", label: ADMIN_WORDS.label, desc: ADMIN_WORDS.desc },

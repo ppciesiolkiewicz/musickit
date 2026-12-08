@@ -1,6 +1,6 @@
 # Admin
 
-`/admin` is a hub (`src/app/admin/page.tsx`) over three parts: `/admin/admin` (running the app: messages, users, invites, paid lessons;
+`/admin` is a hub (`src/app/admin/page.tsx`) over three parts: `/admin/admin` (running the app: the overview, the health checks, messages, users, invites, paid lessons;
 the `admin` permission), `/admin/content` (the tools for writing lessons; the `content` permission; its pages and frame live in `src/features/devtools`) and `/admin/dev` (the tools for building
 the app: the prompt, player data, the code; the `dev` permission; `src/features/devtools`). The hub opens to any of the
 three permissions and shows a card for each part the viewer may open (`hub.ts`). Open in development, and in production to a signed-in account with the permission
@@ -12,6 +12,10 @@ read by `next.config.ts`. Rules: `CLAUDE.md`.
 - `registry.ts`: the pages, read by the `/admin/admin` index (`src/app/admin/admin/page.tsx`) and the tabs.
 - `hub.ts`: the hub's cards and `hubSections(open)`.
 - `AdminShell.tsx`, `AdminNav.tsx`: the page frame and its tabs, with links back to the hub and over to `/admin/content` and `/admin/dev`, each only when the viewer may open it.
+- `server/reads.ts`: what the overview and the health page read from the database (`adminFacts`, `libraryFacts`): accounts
+  and plans through `AuthRepo`, the rest as a few plain selects across accounts that no repo has. Read-only, with a 20s limit.
+- `overview/model.ts` (pure: `overview`, `money`, `weekOf`) and `overview/OverviewView.tsx`: the overview's numbers and its cards.
+- `health/model.ts` (pure: one function a check, `healthChecks`, `SETTINGS`) and `health/HealthView.tsx`: the checks and their rows.
 - `messages/MessagesInbox.tsx`: the inbox.
 - `invites/InvitesAdmin.tsx`: invites (teacher and personal).
 - `src/app/admin/admin/users/page.tsx`: the users list, a server page over `listUsers` and `listSessionTimes` on `AuthRepo`
@@ -23,6 +27,44 @@ read by `next.config.ts`. Rules: `CLAUDE.md`.
 - `users/DeleteUser.tsx`: Delete on a users row and its question; `users/deleteLines.ts` turns the count of what goes into its lines.
 - Routes: `src/app/api/admin/messages`, `src/app/api/admin/invites`, `src/app/api/admin/users` (PATCH a person's permissions), `src/app/api/admin/users/[id]` (GET what deleting the account takes, DELETE it), `src/app/api/admin/bookings` (GET the paid lessons) and `src/app/api/admin/bookings/[id]/refunded` (POST Mark refunded).
 - Paid lessons (`/admin/admin/bookings`) is drawn by the booking feature (`features/booking/ui/AdminBookings.tsx`, its words in `ADMIN_WORDS`); its registry entry reads those words.
+
+## Overview (`/admin/admin/overview`)
+
+The business at a glance, read-only, counted by `overview(facts, now)` from the rows `adminFacts` reads. Five cards:
+
+- **Accounts**: all, new in the last 7 and 30 days, still in setup (no plan chosen: `plan_id` null), by role, by plan.
+- **Money**: subscriptions by Stripe status (Trialing, Active, Past due, Cancelled always, any other status as Stripe
+  writes it); subscription payments (`payments`) summed by currency for the last 30 days and all time, without a trial's
+  invoice of 0; paid lessons (`bookings` and `booking_purchases` with `paid_at`): sold, sold in the last 30 days, what
+  was paid, refund owed, refunded.
+- **Use**: accounts seen in the last 7 and 30 days (the newest `sessions.last_seen_at`), accounts that practiced (the
+  newest `progress_entries` or `plan_day_times` row), accounts whose plan document holds a running plan; and the inbox:
+  open threads and those waiting for our reply (open, the sender wrote last).
+- **Teachers**: how many, how many have students, students with a teacher, and the 10 teachers with the most students,
+  each linked to their account page.
+- **Sign-ups by week**: new accounts in each of the last 12 weeks (a week starts on Monday, UTC), as bars.
+
+Each number carries `data-stat="<name>"`, which the e2e spec reads.
+
+## Health (`/admin/admin/health`)
+
+Checks that the app is in shape, read-only. Each is one row: OK, Warning or Problem (`data-level` ok, warn, fail), what
+it found, what to do, and the rows it found (the first 20), linked to the account's page where there is one.
+`healthChecks` runs them in this order:
+
+| Check (`data-check`) | Flags | Level |
+| --- | --- | --- |
+| `setup` | accounts with no plan more than 7 days after signing up | Warning |
+| `past-due` | subscriptions `past_due` or `unpaid` | Problem |
+| `customer-no-status` | a Stripe customer and no subscription status | Warning |
+| `payments-no-user` | payments with no account (a deleted account's stay, so an old one needs nothing) | Warning |
+| `messages` | open threads where the sender wrote last, more than 2 days ago; links to the thread in Messages | Warning |
+| `reminders` | reminders on, set more than 3 days ago, with no email in 3 days | Warning; Problem when no reminder at all has sent in 3 days (the run has stopped) |
+| `library` | the seed files (`curatedBlocks`, as `db:seed-blocks` reads them) against the curated blocks and choices stored | Problem when a seed exercise or choice is missing or a file doesn't parse; Warning when the database only has extras |
+| `settings` | the server's settings by name (`SETTINGS`): set or not, never a value | Problem in production, Warning elsewhere, when one the app needs is missing; the Stripe keys are needed once `STRIPE_ENABLED` is true |
+
+A reminder with no email is often right: a player with nothing left to practice that day gets none (`planWantsReminder`).
+The cron keeps no log of its runs, so the check reads `reminders.sent_on` alone.
 
 ## Users (`/admin/admin/users`)
 

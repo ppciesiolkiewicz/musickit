@@ -10,6 +10,7 @@ import { db } from "./stripe";
 const ROUTES = [
   "/", "/schools", "/faq", "/terms", "/privacy", "/demo", "/login",
   "/admin/admin/users", "/admin/admin/users/00000000-0000-4000-8000-000000000000",
+  "/admin/admin", "/admin/admin/overview", "/admin/admin/health",
   "/claim?token=warm-up",
   // the API the specs set their accounts up through (signed out, they answer an error, but they compile)
   "/api/auth/session", "/api/auth/email-link", "/api/auth/email-code", "/api/account/setup", "/api/me/documents/plan",
