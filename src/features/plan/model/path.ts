@@ -193,8 +193,6 @@ export const PATH: Track[] = [
   g("techniques", "spider", "The spider", ["spider"], [
     s(N, "Fingers 1 2 3 4 from fret 5", "", { ladder: "finger-pattern:new" }),
     s(B, "Fingers 1 2 3 4 from fret 1", "", { ladder: "finger-pattern:beginner" }),
-    s(I, "Fingers 1 3 2 4", "", { ladder: "finger-pattern:intermediate" }),
-    s(A, "Fingers 1 4 2 3", "", { ladder: "finger-pattern:advanced" }),
   ]),
   g("techniques", "picking", "Picking & string skipping", ["string-skipping"], [
     s(N, "Down strokes", "four notes a string", { ladder: "picking-drill:new" }),

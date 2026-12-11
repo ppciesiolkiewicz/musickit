@@ -24,7 +24,7 @@
   "plan": {
     "title": "Week 1: Dorian and Mixolydian, and 9th chords to comp with",
     "summary": "Four practice days of about 30 minutes. Days 1 to 3 are Dorian: find the 6th that sets A Dorian apart from A natural minor, solo over Am7 and D7, land on the notes of their triads, and make up a tune in D Dorian. Day 4 finds the ♭7 of A Mixolydian and plays the modes from one root. Around them come Am9, D9 and Gmaj7 in sixteenths, Am and D triads on every string set, and one chord in its five CAGED shapes.",
-    "progress": "Techniques: string skipping with two and then three notes a string from 70 bpm, a trill with fingers 3 and 4 from 72 bpm, and the spider in the order 1, 4, 2, 3 from 80 bpm. Next: string skipping inside a scale position, and the trill on the lower strings.\nExtended chords: Am7 to D9, the ii–V–I in G as Am9, D9 and Gmaj7, and the A Dorian vamp of Am9 and D9 over drums and bass, all strummed in sixteenths. Next: a 13th on top of the 5th chord, and the same grooves in a flat key.\nScales: A Dorian told from A natural minor by its 6th, and A Mixolydian from A major by its ♭7, each over a drone; solos over Am7 and D7 that land on the 6th and on triad notes; a tune of their own in D Dorian; the modes from the root A, from Lydian down to Locrian. The notes on the low E and A strings up to fret 12. Next: Mixolydian over a vamp of its own, then Lydian and Phrygian alone over a drone.\nCAGED: Am and D as triads on all four string sets, and the C major chord in its five shapes up the neck, in the order C, A, G, E, D. Next: the five shapes of a minor chord, and a ii–V–I in one area of the neck.",
+    "progress": "Techniques: string skipping with two and then three notes a string from 70 bpm, and a trill with fingers 3 and 4 from 72 bpm. Next: string skipping inside a scale position, and the trill on the lower strings.\nExtended chords: Am7 to D9, the ii–V–I in G as Am9, D9 and Gmaj7, and the A Dorian vamp of Am9 and D9 over drums and bass, all strummed in sixteenths. Next: a 13th on top of the 5th chord, and the same grooves in a flat key.\nScales: A Dorian told from A natural minor by its 6th, and A Mixolydian from A major by its ♭7, each over a drone; solos over Am7 and D7 that land on the 6th and on triad notes; a tune of their own in D Dorian; the modes from the root A, from Lydian down to Locrian. The notes on the low E and A strings up to fret 12. Next: Mixolydian over a vamp of its own, then Lydian and Phrygian alone over a drone.\nCAGED: Am and D as triads on all four string sets, and the C major chord in its five shapes up the neck, in the order C, A, G, E, D. Next: the five shapes of a minor chord, and a ii–V–I in one area of the neck.",
     "days": [
       {
         "theme": "A Dorian: its 6th, and a solo over Am7 and D7",
@@ -71,10 +71,6 @@
       {
         "theme": "One chord in five shapes, the ii–V–I with 9ths, and a Dorian tune",
         "exercises": [
-          {
-            "block": "guitar-advanced-fingers-1-4-2-3",
-            "choice": "advanced"
-          },
           {
             "block": "guitar-advanced-am9-d9-gmaj7",
             "choice": "advanced"

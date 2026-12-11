@@ -673,14 +673,14 @@
  },
  {
   "file": "src/components/practice/NoteGame.tsx",
-  "line": 48,
+  "line": 55,
   "min": "advanced",
   "what": "Best sprint, 60-second sprint and Show weak spots",
   "force": null
  },
  {
   "file": "src/components/practice/NoteGame.tsx",
-  "line": 231,
+  "line": 243,
   "min": "advanced",
   "what": "Note on sharing the settings link",
   "force": null
@@ -778,21 +778,21 @@
  },
  {
   "file": "src/features/exercises/basics/DrillPlayer.tsx",
-  "line": 145,
+  "line": 182,
   "min": "standard",
   "what": "Follow button",
   "force": "!follow"
  },
  {
   "file": "src/features/exercises/basics/DrillPlayer.tsx",
-  "line": 146,
+  "line": 183,
   "min": "standard",
   "what": "Sounds mute buttons",
   "force": "!heard.notes || !heard.click"
  },
  {
   "file": "src/features/exercises/basics/DrillPlayer.tsx",
-  "line": 147,
+  "line": 184,
   "min": "standard",
   "what": "Finger and Pick switch",
   "force": "chosen === \"pick\""
@@ -995,14 +995,14 @@
  },
  {
   "file": "src/features/plan/ui/ExerciseCard.tsx",
-  "line": 127,
+  "line": 134,
   "min": "standard",
   "what": "Explore more",
   "force": null
  },
  {
   "file": "src/features/plan/ui/planPieces.tsx",
-  "line": 106,
+  "line": 118,
   "min": "standard",
   "what": "Labels row",
   "force": null

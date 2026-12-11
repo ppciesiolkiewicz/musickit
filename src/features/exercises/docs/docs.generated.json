@@ -482,19 +482,19 @@
   {
     "name": "finger-pattern",
     "kind": "basic",
-    "description": "A finger-pattern drill: the spider and finger permutations,\none finger per fret, played on each string in turn. Use it for dexterity and finger independence warm-ups.",
+    "description": "A finger-pattern drill: the spider,\none finger per fret, played on each string in turn. Use it for dexterity and finger independence warm-ups.",
     "props": [
       {
         "name": "level",
         "type": "\"new\" | \"beginner\" | \"intermediate\" | \"advanced\"",
         "required": false,
-        "description": "how hard, in one word; it sets `fingers` and `fret` where you leave them out: \"new\" 1234 from fret 5 (the frets are closer there), \"beginner\" 1234 from fret 1, \"intermediate\" 1324, \"advanced\" 1423. The tempo is yours to set: a faster `bpm` is the next step inside a level"
+        "description": "how hard, in one word; it sets `fingers` and `fret` where you leave them out: \"new\" 1234 from fret 5 (the frets are closer there), \"beginner\" (and \"intermediate\", \"advanced\") 1234 from fret 1. Another finger order is no harder than the spider: the next step is a faster `bpm`"
       },
       {
         "name": "fingers",
         "type": "string",
         "required": false,
-        "description": "the fretting fingers in playing order, 2-4 different digits 1-4: \"1234\" (the spider), \"1324\", \"13\"; needed unless `level` is set"
+        "description": "the fretting fingers in playing order, 2-4 different digits 1-4: \"1234\" (the spider), \"13\"; needed unless `level` is set"
       },
       {
         "name": "fret",

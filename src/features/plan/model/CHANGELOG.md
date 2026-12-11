@@ -10,6 +10,10 @@ Add an entry here in the same commit that raises a version, newest first: the ve
 
 ## Prompt
 
+### 42 (2026-12-12)
+
+- finger-pattern: the spider is 1 2 3 4 at every level. "intermediate" and "advanced" no longer change the finger order (they were 1324 and 1423), since another order is no harder; the next step is a faster `bpm`. The path's spider ends at the beginner step.
+
 ### 41 (2026-12-12)
 
 - "How to word an exercise" follows teaching 32: a chord's number in the key and whether it is major or minor come first, before its 3rd, 7th or guide tones.

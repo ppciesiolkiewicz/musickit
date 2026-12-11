@@ -15,7 +15,9 @@ const tool = (t: Record<string, unknown>) => t as unknown as PlanTool;
 const r = (concept: string, step: string | null, stars: 1 | 2 | 3 | 4 | 5, on: string): StepRating => ({ concept, step, stars, on });
 
 test("an exercise's step is read from its tools: the level kept on a tool, the stage of a tune, the hardest of several", () => {
-  assert.equal(stepOf("spider", [tool({ type: "finger-pattern", level: "intermediate" })]), "2");
+  assert.equal(stepOf("picking", [tool({ type: "picking-drill", level: "intermediate" })]), "2");
+  // the spider ends at beginner: a higher level is no step
+  assert.equal(stepOf("spider", [tool({ type: "finger-pattern", level: "intermediate" })]), null);
   assert.equal(stepOf("spider", [tool({ type: "finger-pattern", level: "new" }), tool({ type: "finger-pattern", level: "beginner" })]), "1");
   assert.equal(stepOf("spider", [tool({ type: "finger-pattern", fingers: "1234" }), tool({ type: "legato-trill", level: "new" })]), null);
   assert.equal(stepOf("breath", [tool({ type: "breathwork", drill: "box", level: "new" })]), null);
@@ -33,9 +35,9 @@ test("a log's ratings take their step from the plan slot they rated, one rating 
 
 test("a step is solid on a newest rating of 4 or 5, a solid step carries the easier ones, and the player is on the hardest rated step", () => {
   const p = stepProgress([
-    r("spider", "0", 2, "2026-10-01"), r("spider", "1", 3, "2026-10-08"), r("spider", "1", 4, "2026-10-20"),
-    r("spider", "2", 3, "2026-11-01"), r("spider", null, 5, "2026-11-02"), r("spider", "3", 5, "2026-12-01"),
-  ], "2026-11-10").spider;
+    r("picking", "0", 2, "2026-10-01"), r("picking", "1", 3, "2026-10-08"), r("picking", "1", 4, "2026-10-20"),
+    r("picking", "2", 3, "2026-11-01"), r("picking", null, 5, "2026-11-02"), r("picking", "3", 5, "2026-12-01"),
+  ], "2026-11-10").picking;
   assert.deepEqual(p.steps.map((s) => s.state), ["solid", "solid", "working", "none"]);
   assert.deepEqual([p.at, p.noStep, p.ratings, p.state, p.lastOn], [2, 1, 5, "solid", "2026-11-02"]);
   assert.deepEqual([p.steps[1].ratings, p.steps[1].stars, p.steps[1].firstOn, p.steps[1].lastOn], [2, 4, "2026-10-08", "2026-10-20"]);
@@ -83,8 +85,8 @@ const pe = (id: string, steps: string[], stars: 1 | 2 | 3 | 4 | 5, at: string, c
   ({ id, planId: "p", exerciseId: id, day: 0, exercise: 0, title: id, steps, stars, at, ...(concepts ? { concepts } : {}) }) as ProgressEntry;
 
 test("entryProgress: a step is solid exactly when the composer has it solid; a newer low rating is not covered by a harder solid step", () => {
-  const entries = [pe("a", ["spider:3"], 5, "2026-11-01T10:00:00Z"), pe("b", ["spider:1"], 2, "2026-11-05T10:00:00Z"), pe("c", [], 5, "2026-11-06T10:00:00Z", ["spider"])];
-  const p = entryProgress(entries).spider;
+  const entries = [pe("a", ["picking:3"], 5, "2026-11-01T10:00:00Z"), pe("b", ["picking:1"], 2, "2026-11-05T10:00:00Z"), pe("c", [], 5, "2026-11-06T10:00:00Z", ["string-skipping"])];
+  const p = entryProgress(entries).picking;
   assert.deepEqual(p.steps.map((s) => s.state), ["working", "solid", "solid", "none"]);
   assert.equal(p.at, 2);
   assert.equal(p.noStep, 1);

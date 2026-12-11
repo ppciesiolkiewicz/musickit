@@ -36,12 +36,6 @@ export const spider: CourseArticle = {
       "Practice until the order is in your muscle memory: your fingers go 1, 2, 3, 4 without you thinking.",
     ], tool: { type: "finger-pattern", level: "beginner", show: "finger", bpm: 50 } },
 
-    { type: "exercise", title: "4. A new order: 1, 3, 2, 4", lines: [
-      "Fingers 2 and 3 like to move together. This order sends them one after the other, so each learns to move alone.",
-      "Press the Play button below to start the metronome. On each string, play frets 5, 7, 6 and 8 with fingers 1, 3, 2 and 4, as the row under the tab shows.",
-      "Practice until fingers 2 and 3 land one after the other, never together.",
-    ], tool: { type: "finger-pattern", level: "intermediate", fret: 5, show: "finger", bpm: 50 } },
-
     { type: "h2", text: "Make it your own" },
     { type: "list", items: [
       "Play only the low E and A strings, up and back, and listen to every note.",

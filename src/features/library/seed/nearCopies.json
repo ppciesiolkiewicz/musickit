@@ -354,23 +354,6 @@
       ]
     },
     {
-      "id": "g10",
-      "label": "guitar-advanced-fingers-1-4-2-3",
-      "blocks": [
-        "guitar-advanced-fingers-1-4-2-3",
-        "guitar-intermediate-fingers-1-3-2-4"
-      ],
-      "best": 0.963,
-      "pairs": [
-        {
-          "a": "guitar-advanced-fingers-1-4-2-3",
-          "b": "guitar-intermediate-fingers-1-3-2-4",
-          "cos": 0.963,
-          "jac": 0.629
-        }
-      ]
-    },
-    {
       "id": "g11",
       "label": "voice-warm-up-agility-do-between-steps",
       "blocks": [
@@ -655,20 +638,13 @@
     },
     {
       "id": "g22",
-      "label": "guitar-beginner-spider-new-order",
+      "label": "guitar-beginner-the-spider-where-position-1-lives",
       "blocks": [
-        "guitar-beginner-spider-new-order",
         "guitar-beginner-the-spider-where-position-1-lives",
         "guitar-warm-up-the-spider-slowly"
       ],
       "best": 0.945,
       "pairs": [
-        {
-          "a": "guitar-beginner-spider-new-order",
-          "b": "guitar-beginner-the-spider-where-position-1-lives",
-          "cos": 0.94,
-          "jac": 0.488
-        },
         {
           "a": "guitar-beginner-the-spider-where-position-1-lives",
           "b": "guitar-warm-up-the-spider-slowly",

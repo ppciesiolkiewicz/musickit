@@ -47,12 +47,16 @@ export const FARINELLI_LEVELS: Ladder<{ from: number; to: number }> = {
   advanced: { from: 4, to: 20 },
 };
 
-/** finger-pattern: the order of the fingers, and the fret under finger 1 (the frets are closer together higher up). */
+/**
+ * finger-pattern: the order of the fingers, and the fret under finger 1 (the frets are closer together higher up). The
+ * spider is 1 2 3 4 at every level: another order is no harder (user, 2026-12-12), so intermediate and advanced play the
+ * beginner's spider, and a faster `bpm` is the next step.
+ */
 export const FINGER_PATTERN_LEVELS: Ladder<{ fingers: string; fret: number }> = {
   new: { fingers: "1234", fret: 5 },
   beginner: { fingers: "1234", fret: 1 },
-  intermediate: { fingers: "1324", fret: 1 },
-  advanced: { fingers: "1423", fret: 1 },
+  intermediate: { fingers: "1234", fret: 1 },
+  advanced: { fingers: "1234", fret: 1 },
 };
 
 /** picking-drill: the strokes, the notes on each string (fewer: more string changes) and whether a string is skipped. */
