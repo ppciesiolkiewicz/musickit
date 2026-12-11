@@ -74,4 +74,5 @@ tasks.txt
 /e2e/recordings/
 /.next-e2e/
 /.next-e2e-stripe/
+/.next-frames/
 !.env.e2e
