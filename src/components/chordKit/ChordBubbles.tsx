@@ -6,6 +6,7 @@ import { type DegreeChord, type KeyContext, type TriadQuality } from "@/features
 import { strum, strumShape } from "@/lib/chordKit/playback";
 import { shapesForTones } from "@/lib/chordKit/chordShapes";
 import ChordDiagram from "./ChordDiagram";
+import { notePart, type NotePart } from "@/lib/chordKit/notePart";
 import { Info } from "@/components/ui";
 
 const HUE_OF: Record<TriadQuality, keyof typeof HUES> = { maj: "amber", min: "blue", dim: "coral", aug: "purple", other: "blue" };
@@ -24,6 +25,8 @@ interface Pop {
   y: number;
   title: string;
   notes?: string[];
+  /** the same notes, each with its interval from the chord's root and a line on what it is */
+  parts?: NotePart[];
   text: string;
   warn?: boolean;
   /** the chord this bubble stands for, so its guitar fingering can be drawn */
@@ -34,7 +37,6 @@ interface Pop {
 }
 
 const ORD = ["root", "2nd", "3rd", "4th", "5th", "6th", "7th"];
-
 /** Words for a popover: one entry per small bubble of one chord, keyed by "pip-i", "node-i" and "leaf-i-j". */
 function popovers(ctx: KeyContext, ch: DegreeChord): Record<string, Pop> {
   const at = (off: number) => ctx.names[(ch.degree + off) % 7];
@@ -47,7 +49,9 @@ function popovers(ctx: KeyContext, ch: DegreeChord): Record<string, Pop> {
     while (acc.length && m <= acc[acc.length - 1]) m += 12;
     return [...acc, m];
   }, []);
-  out.hub = { x: cx, y: cy, title: `${ch.roman} ${ch.seventhName}`, notes: [0, 2, 4, 6].map(at), text: `Click to hear it. Below: ways to finger it on guitar.`, rootPc, semis: semisOf([0, 2, 4, 6]), midi: midiOf([0, 2, 4, 6]) };
+  const partsOf = (offs: number[], chord?: string, stackLast = false) =>
+    offs.map((o, k) => notePart(at(o), o, semisOf([o])[0], { root: ch.root, chord, degree: ((ch.degree + o) % 7) + 1, stacked: stackLast && k === offs.length - 1 }));
+  out.hub = { x: cx, y: cy, title: `${ch.roman} ${ch.seventhName}`, notes: [0, 2, 4, 6].map(at), parts: partsOf([0, 2, 4, 6], ch.seventhName), text: `Click to hear it. Below: ways to finger it on guitar.`, rootPc, semis: semisOf([0, 2, 4, 6]), midi: midiOf([0, 2, 4, 6]) };
   const roleName = ["root", "3rd", "5th", "7th"];
   ch.formula.forEach((lab, i) => {
     const off = [0, 2, 4, 6][i];
@@ -68,6 +72,7 @@ function popovers(ctx: KeyContext, ch: DegreeChord): Record<string, Pop> {
       x: nx, y: ny,
       title: `${slot.label} above ${ch.root} = ${slot.note}`,
       notes: [at(off)],
+      parts: partsOf([off]),
       text: i === 3
         ? `The note a ${slot.label} above the root completes the seventh chord: ${ch.seventhName}.`
         : `${slot.note} is the ${ORD[off]} of the scale above ${ch.root}. Use it to make ${slot.kids.map((k) => k.text).join(" or ")}.${dashedAny ? " A dashed outline means a clash, so use it with care." : ""}`,
@@ -101,6 +106,7 @@ function popovers(ctx: KeyContext, ch: DegreeChord): Record<string, Pop> {
         x: lx, y: ly,
         title: kid.text,
         notes,
+        parts: partsOf(offs, kid.text, !sus && !six && i !== 3),
         text: text + (kid.dashed ? " It clashes with the chord (for example a half step against a chord tone), so use it with care." : ""),
         warn: kid.dashed,
         rootPc,
@@ -234,7 +240,7 @@ function Bubble({ ctx, ch, items = [], onToggle }: { ctx: KeyContext; ch: Degree
           <b className="text-base text-slate-100">{pop.title}</b>
           {pin && <button type="button" onClick={() => setPin(null)} className="ml-auto rounded border border-slate-700 px-1.5 text-xs text-slate-400 hover:text-slate-200" aria-label="Release">✕ release</button>}
         </div>
-        {pop.notes && <div className="mt-1 text-slate-400">Notes: <span className="text-slate-200">{pop.notes.join(" ")}</span></div>}
+        {pop.parts && <NoteTags key={shown ?? "hub"} parts={pop.parts} />}
         {pop.warn && <p className="mt-1 text-rose-300">Clashes with the chord, use with care.</p>}
         {pop.semis && pop.rootPc !== undefined && <Fingering key={shown ?? "hub"} rootPc={pop.rootPc} semis={pop.semis} ctx={ctx} />}
         {onToggle && <div className="mt-2 flex flex-wrap gap-1.5">
@@ -243,6 +249,34 @@ function Bubble({ ctx, ch, items = [], onToggle }: { ctx: KeyContext; ch: Degree
         </div>}
         {!pin && <p className="mt-2 text-[10px] text-slate-500">Hover a bubble to see it here; click to hear it and keep it.</p>}
       </div>
+    </div>
+  );
+}
+
+/** A chord's notes as tags, each with its interval from the root. Hover or tap a tag for what the note is. */
+function NoteTags({ parts }: { parts: NotePart[] }) {
+  const [at, setAt] = useState<number | null>(null);
+  return (
+    <div className="mt-1.5">
+      <ul className="flex flex-wrap items-center gap-1.5" aria-label="Notes">
+        {parts.map((p, i) => (
+          <li key={i}>
+            <button
+              type="button"
+              tabIndex={-1}
+              onPointerEnter={(e) => e.pointerType === "mouse" && setAt(i)}
+              onPointerLeave={(e) => e.pointerType === "mouse" && setAt(null)}
+              onClick={() => setAt(at === i ? null : i)}
+              aria-pressed={at === i}
+              className={`no-chrome inline-flex items-baseline gap-1 rounded-full border px-2 py-0.5 text-sm transition ${at === i ? "border-sky-400 bg-sky-500/15" : "border-slate-700 hover:border-slate-500"}`}
+            >
+              <span className="font-medium text-slate-100">{p.note}</span>
+              <span className="text-[11px] text-sky-300">{p.label}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-1 min-h-[2lh] text-xs text-slate-400">{at !== null ? parts[at].tip : "Hover or tap a note to see how far it is from the root."}</p>
     </div>
   );
 }
