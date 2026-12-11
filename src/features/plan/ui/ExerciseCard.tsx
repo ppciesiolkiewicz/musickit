@@ -12,7 +12,10 @@ import { catalogue, linkLabel, type CatalogueEntry } from "../model/catalogue";
 import { hashtagLine } from "../model/hashtags";
 import type { Block, PlanExercise } from "../model/types";
 import { RATING_QUESTION, STARS, STAR_LABELS, isStars, type Stars } from "@/features/progress/stars";
-import type { Picks } from "../model/choice";
+import { drawnParts, type Picks } from "../model/choice";
+import { noteRootFor } from "../model/noteText";
+import { explain } from "@/features/course/glossary";
+import { NoteText } from "./reader/NoteText";
 import CellVideo from "@/features/contentVideos/ui/CellVideo";
 import { drawToolOverlay } from "./ToolOverlay";
 import BlockVersions from "./BlockVersions";
@@ -87,7 +90,11 @@ export default function ExerciseCard({ exercise: e, index, done = false, now = f
     told.current = asks;
     onAsks(JSON.parse(asks) as CellAsk[]);
   }, [asks, onAsks]);
-  const title = applyGiven(block, e.given, at).title;
+  const drawn = applyGiven(block, e.given, at);
+  const title = drawn.title;
+  // the why line reads its notes and chords like the text above it, in the key of the block's last tool
+  const drawnCells = drawnParts(drawn, picks).flatMap((p) => p.cells);
+  const whyRoot = noteRootFor(drawnCells, drawnCells.length);
   // the planned time reached: the whole card turns green with a soft glow, and flashes brighter at the moment it happens
   const reached = spent !== undefined && e.minutes > 0 && spent >= e.minutes * 60;
   const [was, setWas] = useState(reached);
@@ -123,7 +130,7 @@ export default function ExerciseCard({ exercise: e, index, done = false, now = f
       <BlockVersions blockId={e.blockId} />
       <LinkSlot title="Learn before" hrefs={e.learnBefore ?? []} />
       <ExerciseSettings><BlockBody block={block} size="card" address={address} given={e.given} at={at} onAt={setAt} picks={picks} onPicks={setPicks} beforeTool={(cell) => (videos?.[cell] ? <CellVideo key={videos[cell].id} video={videos[cell]} draw={drawToolOverlay} /> : null)} afterTool={afterTool} /></ExerciseSettings>
-      {e.why && <p className="border-l-2 border-slate-700 pl-3 text-xs italic leading-relaxed text-slate-400">{e.why}</p>}
+      {e.why && <p className="border-l-2 border-slate-700 pl-3 text-xs italic leading-relaxed text-slate-400"><NoteText pieces={explain([e.why])[0]} root={whyRoot} /></p>}
       <Tier min="standard" what="Explore more"><LinkSlot title="Explore more" hrefs={e.exploreMore ?? []} /></Tier>
       {spent !== undefined && <span className="self-end"><SpentBar seconds={spent} minutes={e.minutes} ticking={ticking} small /></span>}
       {onRate && (

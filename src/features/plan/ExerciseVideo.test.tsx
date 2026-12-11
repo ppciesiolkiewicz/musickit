@@ -26,3 +26,11 @@ test("a tool with a video gets Watch video right above it; a tool without one ge
 test("no videos, no button", () => {
   assert.doesNotMatch(renderToStaticMarkup(<ExerciseCard exercise={exercise} index={0} />), /Watch video/);
 });
+
+test("the why line draws its chord and note tokens, never the braces", () => {
+  const html = renderToStaticMarkup(<ExerciseCard exercise={{ ...exercise, why: "From {{chord:Em}} to {{chord:Am}}, two fingers move together." }} index={0} />);
+  const why = html.slice(html.indexOf("italic"));
+  assert.doesNotMatch(why, /\{\{/);
+  assert.match(why, /Em/);
+  assert.match(why, /Am/);
+});

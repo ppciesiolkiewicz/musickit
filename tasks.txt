@@ -166,6 +166,17 @@ SeedWording9: [NEW 2026-11-25] /demo/voice-intermediate, Tuesday "The 4th and th
 are the same on one day (user, on "Sixteenths on the lane: 1 e & a › Four bars, even"). Look at the day in
 plans/voice-intermediate.json: merge or drop the repeats, or make each one differ in something the player can hear.
 Check whether the composer can also put near-copies on one day (ChoiceSplit3 folds near-copy blocks).
+SeedWording10: [NEW 2026-11-30] "Press Play below" (bare label, no "button") is still in about 250 seed files; the rule
+is in teaching-voice. Sweep it to "Press the Play button below", reading each line (some name another control, or the
+button sits above its tool, as in the drill player). Bad examples and draft rules: tmp/bad_examples.txt.
+SeedWording11: [NEW 2026-11-30] The spider in levels (user, dev note on /plan "The spider, slowly"): level 1 up and down
+the strings; level 2 the fingers stay down going up; level 3 they stay down going down too ("stay down" = no finger
+lifts). finger-pattern can't show or check fingers staying down: maybe a spider tool of its own (MissingTools). Applies
+to the path spider blocks and the warm-up (guitar-warm-up-the-spider-slowly), as choices at levels.
+SeedWording12: [NEW 2026-11-30] [bug/design] A warm-up rated easy never leaves the warm-ups (user: the spider; same for
+Farinelli). warmUp.ts takes the highest choice at or under the player's level and a rating moves nothing. Decide what
+easy does: a harder choice (needs SeedWording11's levels), a faster tempo (moves.bpm already rolls), or rest the block
+for N days / drop it once its top choice is easy.
 [2026-11-25 done, SeedWording3-8, uncommitted] The rules are written: teaching skills at version 12, prompt at 20
 (changelog has both), seed README, glossary words "muscle memory" and "a cappella". Decided there: a chord in text is a
 chord token ({{chord:I}}, the hover card from e4c3c2f1), counted the long way the first time ("{{chord:I}} is the 1st
