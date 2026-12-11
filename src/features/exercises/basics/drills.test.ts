@@ -29,6 +29,8 @@ test("legato trill: only the first note is picked, two frets alternate", () => {
   const s = legatoTrillSteps("13", 3, 5);
   assert.deepEqual(s.map((x) => x.fret), [5, 7, 5, 7, 5, 7, 5, 7]);
   assert.deepEqual(s.map((x) => !!x.stroke), [true, false, false, false, false, false, false, false]);
+  // up to the higher fret is a hammer-on, back down a pull-off
+  assert.deepEqual(s.map((x) => x.legato ?? "-"), ["-", "H", "P", "H", "P", "H", "P", "H"]);
 });
 
 test("midi of low E fret 5 is A2", () => {

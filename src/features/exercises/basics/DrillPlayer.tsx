@@ -7,7 +7,7 @@ import { useSpaceKey } from "@/components/practice/toolKeys";
 import { useCoverage } from "@/features/guide/useCoverage";
 import { useLevelAtLeast } from "@/features/guide/Tier";
 import { clickAt } from "@/features/instruments/click/click";
-import { getAudioContext, getOutputBus, midiToHz, takeAudioFocus, wakeAudio } from "@/features/sound";
+import { getAudioContext, getOutputBus, midiToHz, preloadInstrument, scheduleNote, takeAudioFocus, wakeAudio } from "@/features/sound";
 import { useWidth } from "../play-along/views/common";
 import { stepMidi, type DrillStep } from "./drills";
 
@@ -18,12 +18,20 @@ const SOUNDS: { id: Sound; label: string; icon: "guitar" | "metronome"; what: st
   { id: "click", label: "Click", icon: "metronome", what: "the metronome" },
 ];
 
-/** A plucked note on a metronome click (accented on the first note of a group), each only when `heard`; `soft` for a hammered or pulled one. */
-function pluck(midi: number, soft: boolean, accent: boolean, heard: Record<Sound, boolean>) {
+/** The guitar the drill's notes sound on: the clean electric guitar samples. */
+const GUITAR = "METAL_GUITAR";
+
+/**
+ * A plucked note on a metronome click (accented on the first note of a group), each only when `heard`; `soft` for a
+ * hammered or pulled one, quieter, as a note sounded by the fretting hand is. Sounds on the guitar samples, or on a
+ * small synth while they are still loading.
+ */
+function pluck(midi: number, soft: boolean, accent: boolean, heard: Record<Sound, boolean>, seconds: number) {
   const ctx = getAudioContext();
   const at = ctx.currentTime + 0.02;
   if (heard.click) clickAt(ctx, getOutputBus(), at, accent);
   if (!heard.notes) return;
+  if (scheduleNote({ instrumentId: GUITAR, midi, when: at, duration: Math.min(1.2, seconds), velocity: soft ? 0.6 : 0.9, destination: getOutputBus() })) return;
   const osc = ctx.createOscillator();
   const filter = ctx.createBiquadFilter();
   const gain = ctx.createGain();
@@ -50,7 +58,10 @@ function countClick(accent: boolean, heard: Record<Sound, boolean>) {
 }
 
 const STRING_NAMES = ["e", "B", "G", "D", "A", "E"];
-const LEFT = 54, COL = 36, ROW = 24, TOP = 16;
+const LEFT = 54, COL = 36, ROW = 24;
+/** The staff's top line: lower when a row of H and P marks sits above it. */
+const TOP_PLAIN = 16, TOP_LEGATO = 34;
+const LEGATO_WORD = { H: "hammer on", P: "pull off" } as const;
 
 /** The row under the tab: the fretting finger or the pick stroke. */
 export type Under = "finger" | "pick";
@@ -65,6 +76,8 @@ function DrillTab({ steps, at, group, under }: { steps: DrillStep[]; at: number;
   const perRow = fit >= group ? fit - (fit % group) : fit;
   const showFinger = under !== "pick" && steps.some((s) => s.finger);
   const showStroke = under !== "finger" && steps.some((s) => s.stroke);
+  const marks = (["H", "P"] as const).filter((m) => steps.some((s) => s.legato === m));
+  const TOP = marks.length ? TOP_LEGATO : TOP_PLAIN;
   const staffBottom = TOP + 5 * ROW;
   const fingerY = staffBottom + 24, strokeY = fingerY + (showFinger ? 22 : 0);
   const H = (showStroke ? strokeY : showFinger ? fingerY : staffBottom) + 16;
@@ -91,6 +104,12 @@ function DrillTab({ steps, at, group, under }: { steps: DrillStep[]; at: number;
             {first.stroke === "D" ? "pick down (↑ up)" : "pick up (↓ down)"}
           </span>
         )}
+        {marks.map((m) => (
+          <span key={m} className="flex items-center gap-2">
+            <span className="font-mono text-[15px] font-semibold text-sky-300">{m}</span>
+            {`${LEGATO_WORD[m]}, no pick`}
+          </span>
+        ))}
       </div>
       {rows.map((first) => {
         const row = steps.slice(first, first + perRow);
@@ -113,6 +132,13 @@ function DrillTab({ steps, at, group, under }: { steps: DrillStep[]; at: number;
               const y = TOP + (s.string - 1) * ROW;
               return (
                 <g key={i}>
+                  {s.legato && (
+                    // the slur from the note before (when it is on this row) and the H or P over it, as tab books write them
+                    <>
+                      {i > 0 && <path d={`M ${x(i - 1) + 6} ${y - 11} Q ${x(i) - COL / 2} ${y - 22} ${x(i) - 6} ${y - 11}`} fill="none" stroke={now ? "var(--color-sky-200)" : "var(--color-sky-400)"} strokeWidth={1.5} />}
+                      <text x={i > 0 ? x(i) - COL / 2 : x(i)} y={TOP - 24} textAnchor="middle" dominantBaseline="central" fontSize={13} fontWeight={700} fill={now ? "var(--color-sky-200)" : "var(--color-sky-300)"}>{s.legato}</text>
+                    </>
+                  )}
                   {now && <rect x={x(i) - COL / 2 + 2} y={TOP - 8} width={COL - 4} height={H - TOP} rx={4} fill="var(--color-sky-500)" fillOpacity={0.2} />}
                   <rect x={x(i) - 11} y={y - 10} width={22} height={20} rx={4} fill="var(--color-slate-950)" />
                   <text x={x(i)} y={y} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={600} fill={now ? "var(--color-sky-200)" : "var(--color-slate-100)"}>{s.fret}</text>
@@ -171,6 +197,8 @@ function Player({ steps, bpm, hint, group = 4, show }: { steps: DrillStep[]; bpm
 
   const start = async () => {
     await wakeAudio();
+    // the guitar loads during the count-in; until it has, the notes sound on the synth
+    void preloadInstrument(GUITAR).catch(() => undefined);
     release.current = takeAudioFocus(stop);
     let i = -COUNT_IN;
     const tick = () => {
@@ -182,7 +210,7 @@ function Player({ steps, bpm, hint, group = 4, show }: { steps: DrillStep[]; bpm
       }
       setCounting(0);
       const s = steps[i % steps.length];
-      pluck(stepMidi(s), !s.stroke, (i % steps.length) % group === 0, heardNow.current);
+      pluck(stepMidi(s), !!s.legato, (i % steps.length) % group === 0, heardNow.current, 60 / bpm);
       setAt(i % steps.length);
       i++;
     };

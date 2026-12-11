@@ -1,4 +1,4 @@
-import { TONICS } from "@/features/theory/theory";
+import { TONICS, noteInKey } from "@/features/theory/theory";
 
 const ROMAN = ["i", "ii", "iii", "iv", "v", "vi", "vii"];
 const MAJOR = [0, 2, 4, 5, 7, 9, 11];
@@ -15,7 +15,8 @@ export function numeralChord(numeral: string, keyPc: number): string | null {
   const deg = ROMAN.indexOf(m[2].toLowerCase());
   if (deg < 0) return null;
   const shift = m[1] === "b" || m[1] === "♭" ? -1 : m[1] ? 1 : 0;
-  const root = pcName(keyPc + MAJOR[deg] + shift);
+  // a note of the key by the key's letters (C♯m7 as ii7 of B, never D♭m7); a shifted one (♭VII) by the app's spelling
+  const root = shift ? pcName(keyPc + MAJOR[deg] + shift) : noteInKey(keyPc + MAJOR[deg], keyPc).replace("♭", "b").replace("♯", "#");
   const minor = m[2] === m[2].toLowerCase();
   if (m[3]) return root + (m[4] === "7" ? "m7b5" : "dim");
   return root + (minor ? "m" : "") + (m[4] ?? "");

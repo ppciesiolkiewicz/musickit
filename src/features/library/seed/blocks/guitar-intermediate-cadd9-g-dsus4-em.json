@@ -6,9 +6,9 @@
     "agents": 3,
     "teaching": 31
   },
-  "note": "Four open chords with a sus and an add9 among them: the shapes in pairs, with each chord's place in G major (4, 1, 5, 6) and whether it is major or minor, then the island strum one bar per chord, then the same chords in sixteenths with misses, where the change has to happen inside the last upstroke. Open shapes, so no key move; tempo moves 80 to 100 bpm, the sixteenths 20 below.",
+  "note": "Four open chords with a sus and an add9 among them, all four with fingers 3 and 4 on the B and high e strings at fret 3 (G as 320033, Em as Em7 022033), so only fingers 1 and 2 move: the shapes in pairs, with each chord's place in G major (4, 1, 5, 6) and whether it is major or minor, then the island strum one bar per chord, then the same chords in sixteenths with misses, where the change has to happen inside the last upstroke. Open shapes, so no key move; tempo moves 80 to 100 bpm, the sixteenths 20 below.",
   "exercise": {
-    "title": "Cadd9, G, Dsus4, Em",
+    "title": "Cadd9, G, Dsus4, Em7",
     "area": "guitar",
     "tags": [
       "rhythm"
@@ -30,20 +30,21 @@
         "cells": [
           {
             "type": "text",
-            "text": "You fret four chords: {{chord:Cadd9}}, {{chord:G}}, {{chord:Dsus4}} and {{chord:Em}}."
+            "text": "You fret four chords: {{chord:Cadd9}}, {{chord:G}}, {{chord:Dsus4}} and {{chord:Em7}}."
           },
           {
             "type": "list",
             "items": [
               "Press a chord box below to hear its chord, then fret the four chords as shown.",
+              "Keep fingers 3 and 4 on the {{strings:B,e}} in all four chords, so only fingers 1 and 2 move.",
               "Change between {{chord:Cadd9}} and {{chord:G}}.",
               "Change between {{chord:G}} and {{chord:Dsus4}}.",
-              "In each change, move your fingers together as one shape."
+              "In each change, move fingers 1 and 2 together as one shape."
             ]
           },
           {
             "type": "text",
-            "text": "In the key of G major, {{chord:Cadd9}} is the 4th chord, built on {{4}}, {{chord:G}} the 1st, built on {{1}}, {{chord:Dsus4}} the 5th, built on {{5}}, and {{chord:Em}} the 6th, built on {{6}}. The first three come from major chords, and {{chord:Em}} is minor."
+            "text": "In the key of G major, {{chord:Cadd9}} is the 4th chord, built on {{4}}, {{chord:G}} the 1st, built on {{1}}, {{chord:Dsus4}} the 5th, built on {{5}}, and {{chord:Em7}} the 6th, built on {{6}}. The first three come from major chords, and {{chord:Em7}} is a minor chord with a 7th."
           },
           {
             "type": "tool",
@@ -53,7 +54,13 @@
                 "Cadd9",
                 "G",
                 "Dsus4",
-                "Em"
+                "Em7"
+              ],
+              "frets": [
+                "x 3 2 0 3 3 | x 2 1 0 3 4",
+                "3 2 0 0 3 3 | 2 1 0 0 3 4",
+                "x x 0 2 3 3 | x x 0 1 3 4",
+                "0 2 2 0 3 3 | 0 1 2 0 3 4"
               ]
             }
           }
@@ -85,7 +92,7 @@
                 "Cadd9",
                 "G",
                 "Dsus4",
-                "Em"
+                "Em7"
               ],
               "bpm": 80,
               "pattern": "D . D U . U D U"
@@ -118,7 +125,7 @@
                 "Cadd9",
                 "G",
                 "Dsus4",
-                "Em"
+                "Em7"
               ],
               "bpm": 60,
               "pattern": "D . . U . U D U D . . U . U D U"

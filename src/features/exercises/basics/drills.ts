@@ -8,6 +8,8 @@ export interface DrillStep {
   finger?: number;
   /** the pick stroke: D down, U up; none when the note is hammered or pulled */
   stroke?: "D" | "U";
+  /** a note played with no pick from the note before it on the same string: H hammered on (higher), P pulled off (lower) */
+  legato?: "H" | "P";
 }
 
 /** Strings to play, lowest first (6 to 1); all six when none are given. */
@@ -48,7 +50,7 @@ export function legatoTrillSteps(fingers: string, string: number, fret: number):
   const [a, b] = [Number(fingers[0]), Number(fingers[1])];
   return Array.from({ length: 8 }, (_, i) => {
     const finger = i % 2 === 0 ? a : b;
-    return { string, fret: fret + finger - 1, finger, ...(i === 0 ? { stroke: "D" as const } : {}) };
+    return { string, fret: fret + finger - 1, finger, ...(i === 0 ? { stroke: "D" as const } : { legato: finger > (i % 2 === 0 ? b : a) ? ("H" as const) : ("P" as const) }) };
   });
 }
 

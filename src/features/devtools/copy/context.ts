@@ -99,6 +99,33 @@ export async function sourcesOf(el: Element): Promise<Pick<NoteContext, "source"
 
 const HEADING = "h1,h2,h3,h4,h5,h6";
 
+/** Marks a part of the page that isn't words to read round a note (a heading's "2 min"): left out of the note's context. */
+export const NOTE_SKIP = "data-note-skip";
+
+/**
+ * The words of `root` as a note's context keeps them: like innerText, but a part marked `NOTE_SKIP` is left out, and a
+ * box (a flex item, a chip, a diagram's label) is set apart by a space, so a neck's labels don't run into the words
+ * beside them ("Find every F frets 0–12", not "Find everyFfrets 0–12").
+ */
+export function readText(root: Element): string {
+  const parts: string[] = [];
+  const walk = (n: Node) => {
+    if (n.nodeType === Node.TEXT_NODE) {
+      parts.push(n.textContent ?? "");
+      return;
+    }
+    if (!(n instanceof Element) || n.hasAttribute(NOTE_SKIP) || /^(script|style|template|title)$/i.test(n.tagName)) return;
+    const style = getComputedStyle(n);
+    if (style.display === "none" || style.visibility === "hidden") return;
+    const apart = n instanceof SVGElement ? /^(svg|text|g)$/i.test(n.tagName) : !/^(inline|contents)$/.test(style.display);
+    if (apart) parts.push(" ");
+    n.childNodes.forEach(walk);
+    if (apart) parts.push(" ");
+  };
+  walk(root);
+  return parts.join("").replace(/\s+/g, " ").trim();
+}
+
 /** A box of its own (fixed, or a dialog): what is round it on the page is not its context. */
 const ownBox = (e: Element) => e.getAttribute("role") === "dialog" || e.tagName === "DIALOG" || getComputedStyle(e).position === "fixed";
 
@@ -122,7 +149,7 @@ function underOf(el: Element, root: string): string[] {
       if (s.hasAttribute(root)) continue;
       const h = s.matches(HEADING) ? s : (s as HTMLElement).innerText?.length <= 160 ? s.querySelector(HEADING) : null;
       const l = h ? Number(h.tagName[1]) : 7;
-      const text = h ? squeeze((h as HTMLElement).innerText ?? "", 80) : "";
+      const text = h ? squeeze(readText(h), 80) : "";
       if (text && l < level) {
         out.unshift(text);
         level = l;
@@ -140,8 +167,9 @@ function underOf(el: Element, root: string): string[] {
  * block is most of the page. */
 function aroundOf(el: HTMLElement, text: string): string | undefined {
   for (let e = el.parentElement; e && e !== document.body; e = e.parentElement) {
-    const full = (e.innerText ?? "").replace(/\s+/g, " ").trim();
-    if (full.length > text.length + 10) return full.length <= 1500 ? windowAround(full, text) : undefined;
+    // innerText first, which is quick, to find the block; then its words read apart
+    const rough = (e.innerText ?? "").replace(/\s+/g, " ").trim();
+    if (rough.length > text.length + 10) return rough.length <= 1500 ? windowAround(readText(e), text) : undefined;
   }
   return undefined;
 }

@@ -41,6 +41,13 @@ export default function NoteGame({ initial, syncUrl = true, bare = false }: { in
   const [found, setFound] = useState<string[]>([]);
   const [feedback, setFeedback] = useState<Feedback>(null);
   const [streak, setStreak] = useState(0);
+  // "find every one": the note just finished and the next one, over the neck for a moment, so the new round is plain
+  const [cue, setCue] = useState<{ id: number; done: string; next: string } | null>(null);
+  useEffect(() => {
+    if (!cue) return;
+    const t = setTimeout(() => setCue(null), 1800);
+    return () => clearTimeout(t);
+  }, [cue]);
   const [heat, setHeat] = useState<Heat>({});
   const [heatOn, setShowHeat] = useState(false);
   // the sprint and weak spots are Advanced controls, on the notes page and in an exercise alike.
@@ -65,6 +72,7 @@ export default function NoteGame({ initial, syncUrl = true, bare = false }: { in
     setQ(null);
     setFound([]);
     setFeedback(null);
+    setCue(null);
   };
 
   const ask = useCallback((prev?: NoteQuestion | null) => {
@@ -72,6 +80,7 @@ export default function NoteGame({ initial, syncUrl = true, bare = false }: { in
     setQ(n);
     setFound([]);
     asked.current = performance.now();
+    return n;
   }, [s]);
 
   const hit = useCallback((string: number, fret: number, cur: NoteQuestion) => {
@@ -81,7 +90,7 @@ export default function NoteGame({ initial, syncUrl = true, bare = false }: { in
     setSprint((sp) => (sp && performance.now() < sp.ends ? { ...sp, count: sp.count + 1 } : sp));
     setFeedback({ ok: true, text: `Yes: ${pcName(cur.pc, s.flats)}` });
     playMelody([OPEN_MIDI[string] + fret], 600);
-    ask(cur);
+    return ask(cur);
   }, [ask, s.flats]);
 
   const tap = (string: number, fret: number) => {
@@ -100,7 +109,10 @@ export default function NoteGame({ initial, syncUrl = true, bare = false }: { in
       const nextFound = found.includes(key) ? found : [...found, key];
       setFound(nextFound);
       playMelody([OPEN_MIDI[string] + fret], 500);
-      if (nextFound.length >= positionsOf(q.pc, s).length) hit(string, fret, q);
+      if (nextFound.length >= positionsOf(q.pc, s).length) {
+        const next = hit(string, fret, q);
+        setCue({ id: performance.now(), done: `All ${nextFound.length} ${pcName(q.pc, s.flats)} found`, next: `Next: find every ${pcName(next.pc, s.flats)}` });
+      }
       else setFeedback({ ok: true, text: `${nextFound.length} of ${positionsOf(q.pc, s).length} found` });
       return;
     }
@@ -276,8 +288,16 @@ export default function NoteGame({ initial, syncUrl = true, bare = false }: { in
             </p>
           ) : <p className="text-sm text-slate-400">{hint}</p>}
         </div>
-        <div data-tour="note-finder-neck" className="min-w-0 rounded-2xl border border-slate-800 bg-slate-950/40 p-2">
+        <div data-tour="note-finder-neck" className="relative min-w-0 rounded-2xl border border-slate-800 bg-slate-950/40 p-2">
           <NoteNeck fill from={0} to={15} dots={dots} onCell={q && s.mode !== "name" ? tap : undefined} cellFill={(st, fr) => (showHeat ? heatFill(st, fr) : undefined) ?? dim(st, fr)} />
+          {cue && (
+            <div key={cue.id} aria-hidden className="pointer-events-none absolute inset-0 flex items-center justify-center">
+              <div className="flex flex-col items-center gap-0.5 rounded-2xl border border-sky-400/50 bg-slate-900/95 px-5 py-3 text-center shadow-xl">
+                <span className="text-sm text-slate-300">{cue.done}</span>
+                <span className="text-xl font-semibold text-sky-100 sm:text-2xl" style={{ fontFamily: "var(--font-display), serif" }}>{cue.next}</span>
+              </div>
+            </div>
+          )}
         </div>
         {q && s.mode === "name" && (
           <div className="flex flex-wrap gap-2">{choices.map((pc) => <button key={pc} type="button" onClick={() => name(pc)} className="min-w-14 cursor-pointer rounded-xl border-2 border-slate-600 bg-slate-800 px-4 py-2 text-base font-semibold text-slate-50 transition hover:border-amber-400 hover:bg-slate-700 active:scale-[0.96]">{pcName(pc, s.flats)}</button>)}</div>

@@ -29,7 +29,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play one line through {{chord:ii7}}, {{chord:V7}} and {{chord:Imaj7}} in the key of {{=key}} major, one note per beat.\nThe 3rd of {{chord:ii7}} stays put as the 7th of {{chord:V7}}, then drops a half step to the 3rd of {{chord:Imaj7}}."
+            "text": "You play one line through {{chord:ii7}}, {{chord:V7}} and {{chord:Imaj7}} in the key of {{=key}} major, one note per beat.\n{{chord:ii7}} is the 2nd chord of the key, built on {{2}}, and it is minor. {{chord:V7}} is the 5th chord, built on {{5}}, and {{chord:Imaj7}} is the 1st, built on {{1}}, and both are major."
           },
           {
             "type": "list",
@@ -38,6 +38,10 @@
               "Play your line from the tab, and read the cue over each new note.",
               "Move your hand on the change while your ears follow the chords."
             ]
+          },
+          {
+            "type": "text",
+            "text": "Notice how the 3rd of {{chord:ii7}} stays put as the 7th of {{chord:V7}}, then drops a half step to the 3rd of {{chord:Imaj7}}."
           },
           {
             "type": "tool",

@@ -1,6 +1,6 @@
 import { parseChordQuery } from "@/lib/chordKit/chordSearch";
 import { keySlug, parseKeySlug } from "@/features/theory/keySlug";
-import { TONICS } from "@/features/theory/theory";
+import { MAJOR, TONICS, noteInKey } from "@/features/theory/theory";
 import { pcName } from "@/lib/practice/noteGame";
 import { barChords } from "@/features/exercises/basics/song-chart/chart";
 import type { PlanTool } from "./tools";
@@ -12,33 +12,42 @@ import type { PlanTool } from "./tools";
  */
 
 const pc = (n: number) => ((n % 12) + 12) % 12;
+const ascii = (n: string) => n.replace("♭", "b").replace("♯", "#");
 /** A root as chord names write it ("Bb", "F#"), from the app's key spelling. */
-const rootName = (p: number) => TONICS[pc(p)].name.replace("♭", "b").replace("♯", "#");
+const rootName = (p: number) => ascii(TONICS[pc(p)].name);
 
-/** A chord name moved by `by` semitones, its suffix and slash bass kept ("Dm7" +3 → "Fm7", "G/B" +2 → "A/C#"); unreadable: as it was. */
-export function transposeChord(name: string, by: number): string {
+/** A note as chord names write it ("C#"), in the major key on `key` when there is one (`noteInKey`), else in the app's key spelling. */
+const nameIn = (p: number, key: number | undefined): string => (key === undefined ? rootName(p) : ascii(noteInKey(p, key)));
+
+/**
+ * A chord name moved by `by` semitones, its suffix and slash bass kept ("Dm7" +3 → "Fm7", "G/B" +2 → "A/C#"); unreadable:
+ * as it was. With `key` (the major key it lands in) its notes are spelled in that key ("Am7" +4 in B → "C#m7").
+ */
+export function transposeChord(name: string, by: number, key?: number): string {
   const q = parseChordQuery(name);
   const m = /^\s*([A-Ga-g])([#b♯♭]?)(.*?)(?:\/([A-Ga-g][#b♯♭]?))?\s*$/.exec(name);
   if (!q || !m) return name;
-  const root = rootName(q.rootPc + by);
+  const root = nameIn(q.rootPc + by, key);
   const bass = m[4] ? parseKeySlug(m[4]) : null;
-  // the bass spelled the way the root leans: sharps under A, flats under B♭ or F
-  return root + m[3] + (bass !== null ? `/${pcName(bass + by, root.includes("b") || root === "F").replace("♭", "b").replace("♯", "#")}` : "");
+  if (bass === null) return root + m[3];
+  // no key: the bass spelled the way the root leans, sharps under A, flats under B♭ or F
+  const b = key === undefined || MAJOR.every((st) => pc(key + st) !== pc(bass + by)) ? ascii(pcName(bass + by, root.includes("b") || root === "F")) : nameIn(bass + by, key);
+  return `${root}${m[3]}/${b}`;
 }
 
 /** A guitar-play-along shape moved: every `key` slug, `chord` name and `chords` list, at any depth (two-scales' `a` and `b`). */
-function transposeShape(v: unknown, by: number): unknown {
-  if (Array.isArray(v)) return v.map((x) => transposeShape(x, by));
+function transposeShape(v: unknown, by: number, inKey?: number): unknown {
+  if (Array.isArray(v)) return v.map((x) => transposeShape(x, by, inKey));
   if (!v || typeof v !== "object") return v;
   const out: Record<string, unknown> = {};
   for (const [k, x] of Object.entries(v)) {
     const key = k === "key" ? parseKeySlug(String(x)) : null;
     if (key !== null) out[k] = keySlug(pc(key + by));
-    else if (k === "chord" && typeof x === "string") out[k] = transposeChord(x, by);
-    else if (k === "chords" && Array.isArray(x)) out[k] = x.map((c) => (typeof c === "string" ? transposeChord(c, by) : transposeShape(c, by)));
+    else if (k === "chord" && typeof x === "string") out[k] = transposeChord(x, by, inKey);
+    else if (k === "chords" && Array.isArray(x)) out[k] = x.map((c) => (typeof c === "string" ? transposeChord(c, by, inKey) : transposeShape(c, by, inKey)));
     // a grip's fret moves with its notes, an octave down when it would run past fret 15
     else if (k === "fret" && typeof x === "number") out[k] = x + by > 15 ? x + by - 12 : x + by;
-    else out[k] = transposeShape(x, by);
+    else out[k] = transposeShape(x, by, inKey);
   }
   return out;
 }
@@ -60,8 +69,8 @@ export function canTranspose(tool: PlanTool): boolean {
   return !["note-finder", "interval-ears", "run-singer", "string-singer", "breathwork", "voice-hill", "lip-roll", "vowel-guide", "finger-pattern", "picking-drill", "legato-trill", "clap-along", "staff-reading", "video"].includes(tool.type);
 }
 
-/** A tool moved up by `by` semitones (0: the same tool). */
-export function transposeTool(tool: PlanTool, by: number): PlanTool {
+/** A tool moved up by `by` semitones (0: the same tool); `key`, the major key it lands in, spells its chord names. */
+export function transposeTool(tool: PlanTool, by: number, key?: number): PlanTool {
   const d = pc(by);
   if (!d) return tool;
   switch (tool.type) {
@@ -89,14 +98,14 @@ export function transposeTool(tool: PlanTool, by: number): PlanTool {
       return { ...tool, key: pc(tool.key + d), ...(tool.keys ? { keys: tool.keys.map((k) => pc(k + d)) } : {}) };
     case "chord-shapes":
     case "strum-along":
-      return { ...tool, chords: tool.chords.map((c) => transposeChord(c, d)) };
+      return { ...tool, chords: tool.chords.map((c) => transposeChord(c, d, key)) };
     case "song-chart":
       // the key and every chord of every bar; the section names and the form stay
-      return { ...tool, key: pc(tool.key + d), sections: tool.sections.map((s) => ({ ...s, bars: s.bars.map((bar) => barChords(bar).map((c) => transposeChord(c, d)).join(" ")) })) };
+      return { ...tool, key: pc(tool.key + d), sections: tool.sections.map((s) => ({ ...s, bars: s.bars.map((bar) => barChords(bar).map((c) => transposeChord(c, d, key)).join(" ")) })) };
     case "arpeggio-neck":
-      return { ...tool, chord: transposeChord(tool.chord, d) };
+      return { ...tool, chord: transposeChord(tool.chord, d, key) };
     case "guitar-play-along":
-      return { ...tool, shape: transposeShape(tool.shape, d) as typeof tool.shape };
+      return { ...tool, shape: transposeShape(tool.shape, d, key) as typeof tool.shape };
     default:
       return tool;
   }

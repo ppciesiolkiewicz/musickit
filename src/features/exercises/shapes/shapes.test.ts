@@ -20,6 +20,10 @@ describe("numeralChord", () => {
     assert.equal(numeralChord("bVII", 0), "Bb");
     assert.equal(numeralChord("vii°", 0), "Bdim");
     assert.equal(numeralChord("X", 0), null);
+    // spelled in the key: ii7 of B major is C♯m7, never D♭m7; E♯ in F♯ major falls back to F
+    assert.equal(numeralChord("ii7", 11), "C#m7");
+    assert.equal(numeralChord("IV", 5), "Bb");
+    assert.equal(numeralChord("vii°", 6), "Fdim");
   });
 });
 

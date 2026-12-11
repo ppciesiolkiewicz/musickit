@@ -34,7 +34,7 @@ const PARTS: Record<PartName, Part> = {
   key: {
     // from the tool's own key, so the tool lands on the chip's key also when it was written in another one than option 1;
     // a tool that only has chord names moves by the distance from option 1
-    apply: (tool, value, first) => transposeTool(tool, num(value) - (writtenKey(tool) ?? num(first))),
+    apply: (tool, value, first) => transposeTool(tool, num(value) - (writtenKey(tool) ?? num(first)), pc(num(value))),
     written: writtenKey,
     none: "no tool that can change key",
     say: (v) => keyName(num(v)),

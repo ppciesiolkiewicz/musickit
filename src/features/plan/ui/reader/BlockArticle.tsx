@@ -182,7 +182,7 @@ export function BlockBody({ block: asWritten, size, keyBar = false, address = "e
               <div className="flex flex-col gap-3">
                 <h4 className={`flex flex-wrap items-baseline gap-x-3 gap-y-0.5 font-semibold tracking-tight text-slate-50 ${aside ? "text-xl" : heading}`}>
                   {p.section.heading}
-                  {p.section.minutes && <span className="text-xs font-medium tabular-nums tracking-normal text-slate-400">{p.section.minutes} min</span>}
+                  {p.section.minutes && <span data-note-skip className="text-xs font-medium tabular-nums tracking-normal text-slate-400">{p.section.minutes} min</span>}
                 </h4>
                 {items(p)}
                 <ToSectionTop />

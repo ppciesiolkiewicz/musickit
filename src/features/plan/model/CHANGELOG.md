@@ -10,6 +10,10 @@ Add an entry here in the same commit that raises a version, newest first: the ve
 
 ## Prompt
 
+### 41 (2026-12-12)
+
+- "How to word an exercise" follows teaching 32: a chord's number in the key and whether it is major or minor come first, before its 3rd, 7th or guide tones.
+
 ### 40 (2026-12-06)
 
 - "How to word an exercise" follows teaching 31: from intermediate, an exercise that names chords gives each one's number in the key, the scale note it is built on, and whether it is major or minor.
@@ -242,6 +246,10 @@ Add an entry here in the same commit that raises a version, newest first: the ve
 Everything before the prompt had a version.
 
 ## Teaching
+
+### 32 (2026-12-12)
+
+- **A chord's number and major or minor come first.** They are what the learner keeps from a chord, since its letter name changes with the key: the first text that names the chords says them before anything about the chord's own notes (its 3rd, its 7th, a guide tone).
 
 ### 31 (2026-12-06)
 

@@ -161,6 +161,18 @@ export function spell(letterIdx: number, pc: number, steps: number[]): string[] 
 
 export const tonicName = (pc: number) => (TONICS.find((t) => t.pc === pc) ?? TONICS[0]).name;
 
+/**
+ * The name of a note in the major key on `keyPc`, by the key's own letters (C♯ in B major, never D♭); a note outside the
+ * key, or one the key would spell oddly (E♯, B♯, C♭, F♭, a double sharp or flat), by the app's key spelling (`TONICS`).
+ */
+export function noteInKey(pc: number, keyPc: number): string {
+  const p = ((pc % 12) + 12) % 12;
+  const tonic = TONICS[((keyPc % 12) + 12) % 12];
+  const at = MAJOR.findIndex((st) => (tonic.pc + st) % 12 === p);
+  const name = at >= 0 ? spell(tonic.letter, tonic.pc, MAJOR)[at] : null;
+  return name && !/^(E♯|B♯|C♭|F♭)$|♯♯|♭♭|\?/.test(name) ? name : TONICS[p].name;
+}
+
 /* ---------------------------------------------------------------- chords built on each degree */
 
 export type TriadQuality = "maj" | "min" | "dim" | "aug" | "other";

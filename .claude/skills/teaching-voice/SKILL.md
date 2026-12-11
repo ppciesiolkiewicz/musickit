@@ -1,6 +1,6 @@
 ---
 name: teaching-voice
-version: 31
+version: 32
 description: How musickit plan and block text sounds - plain, short, practical English for seed exercises and plans, the AI prompt's wording rules (built from this file), glossary meanings, about lines and captions, and the exercises inside articles. Use whenever writing or editing that text, alone or from the exercise-example, course-article and review-teaching-text skills; the prose of a /learn article or a course section is article-voice, which loads this first. Its "Words about the app" section is also the house wording for interface copy (buttons, tour steps, notices, flow text), read alongside design:ux-copy.
 ---
 
@@ -42,6 +42,7 @@ The same voice speaks to four levels (new, beginner, intermediate, advanced), an
 - **Few note names in a paragraph.** For new and beginner learners a paragraph names three notes or so, one chord's worth ("So the G chord is G, B and D."). A whole key or scale spelled out in letters (G, A, B, C, D, E and F♯) goes on the picture, not in the sentence; two such lists never share a paragraph at any level. How a thing is built (skip a note, take the next) can wait for the section that teaches it: say what it is now and link there.
 - **Intermediate: build on what they know.** The whole position can be on the screen with the drill's notes ringed, two ideas can share an exercise, and the why can point at a shape or a sound they already have.
 - **From intermediate, chords come with their place in the key.** An exercise that names chords says the key, each chord's number in it, the scale note it is built on, and whether it is major or minor: "In the key of G major, {{chord:G}} is the 1st chord, built on {{1}}, and {{chord:Em}} is the 6th, built on {{6}}." A sus or add9 chord is named from the major or minor chord it comes from. New and beginner learners get the chord names alone.
+- **A chord's number and major or minor come first.** They are what the learner keeps from a chord, since its letter name changes with the key. Say them before anything about the chord's own notes (its 3rd, its 7th, a guide tone, a voice leading), in the first text that names the chords, and keep the rest to one line.
 - **Advanced: say less.** A short name the course has already taught can stand alone, and a step can leave the learner to pick their own notes, keys or positions.
 
 <!-- prompt:end -->

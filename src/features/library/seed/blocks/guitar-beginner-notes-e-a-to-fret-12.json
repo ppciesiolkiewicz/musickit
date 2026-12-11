@@ -6,7 +6,7 @@
     "agents": 3,
     "teaching": 31
   },
-  "note": "The note game on the low E and A strings turned three ways: find and play the named note, say the lit note's name before pressing it, tap every place one note sits. One choice per level: beginner, intermediate and advanced up to fret 12 (note-finder level beginner, step notes-on-neck:2), and new up to fret 5 (note-finder level new, step notes-on-neck:1), the fret range a {{=fret}} param in the title. Folds in guitar-new-notes-on-e-and-a. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
+  "note": "The note game on the low E and A strings turned three ways: find and play the named note, press the lit note's name, tap every place one note sits. One choice per level: beginner, intermediate and advanced up to fret 12 (note-finder level beginner, step notes-on-neck:2), and new up to fret 5 (note-finder level new, step notes-on-neck:1), the fret range a {{=fret}} param in the title. Folds in guitar-new-notes-on-e-and-a. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
   "exercise": {
     "title": "Notes on the low E and A strings, up to fret {{=fret}}",
     "area": "guitar",
@@ -53,18 +53,18 @@
       },
       {
         "type": "section",
-        "heading": "Say the name, then check",
+        "heading": "Name the lit note",
         "minutes": 2,
         "cells": [
           {
             "type": "text",
-            "text": "Now the game lights a note on the neck diagram, and you say its name before you check it."
+            "text": "Now the game lights a note on the neck diagram, and you pick its name from the buttons under the neck diagram."
           },
           {
             "type": "list",
             "items": [
               "Press the Start button in the game below.",
-              "Say the lit note's name out loud, then press that name under the neck diagram to check.",
+              "Press the button under the neck diagram with the lit note's name.",
               "Play the note on your guitar as you answer, so your hand learns the place while your eyes learn the name."
             ]
           },

@@ -27,6 +27,14 @@ describe("transposeChord", () => {
   it("leaves what isn't a chord", () => {
     assert.equal(transposeChord("nope", 2), "nope");
   });
+  it("spells the chord in the key it lands in", () => {
+    // ii of B major is C♯m7, not D♭m7; a chord off the key keeps the app's spelling (B♭ in D minor)
+    assert.equal(transposeChord("Am7", 4, 11), "C#m7");
+    assert.equal(transposeChord("D7", 4, 11), "F#7");
+    assert.equal(transposeChord("C", 10, 2), "Bb");
+    assert.equal(transposeChord("G/B", 6, 1), "Db/F");
+    assert.equal(transposeChord("G/B", 4, 11), "B/D#");
+  });
 });
 
 describe("transposeTool", () => {

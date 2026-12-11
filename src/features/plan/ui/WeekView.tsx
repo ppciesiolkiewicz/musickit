@@ -290,7 +290,7 @@ export function DayPanel({ plan, day, heading, timerLabel, autoStart, onRate, ra
                 {section && (
                   <h3 className={`mb-3 flex items-baseline gap-2 border-b border-slate-800 pb-1.5 text-sm font-semibold text-slate-100 ${i ? "mt-3" : ""}`}>
                     {section.label}
-                    <span className="text-xs font-normal text-slate-400">{section.minutes} min</span>
+                    <span data-note-skip className="text-xs font-normal text-slate-400">{section.minutes} min</span>
                   </h3>
                 )}
                 <ExerciseCard exercise={e} index={i} done={done} now={isNow} ticking={running && focused === i} spent={onTime ? spent[i] ?? 0 : undefined} rating={plan.rated?.[doneKey(day, i)]?.stars ?? null} onRate={onRate && ((s) => onRate(day, i, s))} ratedBy={ratedBy} address={readOnly ? `past-${plan.id}.d${day}.e${i}` : `d${day}.e${i}`} tour={!readOnly} videos={videos.shown[i]} onAsks={(asks) => onAsks(i, asks)} />
