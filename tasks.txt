@@ -177,6 +177,21 @@ SeedWording12: [NEW 2026-11-30] [bug/design] A warm-up rated easy never leaves t
 Farinelli). warmUp.ts takes the highest choice at or under the player's level and a rating moves nothing. Decide what
 easy does: a harder choice (needs SeedWording11's levels), a faster tempo (moves.bpm already rolls), or rest the block
 for N days / drop it once its top choice is easy.
+SeedWording13: [NEW 2026-12-12] The spider in a new finger order is too easy (user, dev note on /plan "The spider in a
+new finger order": "spider only makes sense in the original order"). The path's spider steps 3 and 4 are orders (1 3 2 4,
+1 4 2 3: path.ts, finger-pattern levels intermediate and advanced), and plans/guitar-beginner.json plays
+guitar-beginner-spider-new-order (1 3 2 4, choice "beginner", step spider:3). Waiting on the user: replace steps 3 and 4
+with SeedWording11's levels (fingers stay down going up, then going down too), or only take the block out of the
+beginner plan. Also guitar-intermediate-fingers-1-3-2-4.json (spider:3).
+SeedWording14: [NEW 2026-12-12] guitar-theory-intermediate-guide-tones-on-the-guitar.json is still at teaching 30 /
+prompt 38 (`seed check` fails on versions only). Its first section was fixed in ae4229fa (each chord's number and major or
+minor, teaching 32). Rewrite the rest to teaching 32 and raise its versions; theory-advanced-guide-tones.json may need
+the same read. Then read both on /admin/content/library in a key with sharps (B major) to see C♯m7, not D♭m7.
+[2026-12-12 done, ae4229fa] From the /plan dev notes: chord names spelled in their key (noteInKey), trill H/P marks
+and guitar sound, note-game round cue, Cadd9 G Dsus4 Em7 anchored, name-the-note wording, dev-note context. Not read in
+the browser yet: the DrillPlayer H/P marks and sound (/admin/content/stories, legato-trill), the note game's cue (Find
+every one), the Cadd9 chord boxes. Old saved dev notes keep their old "under"/"around" text (minutes, run-together
+labels); only new notes are fixed.
 [2026-11-25 done, SeedWording3-8, uncommitted] The rules are written: teaching skills at version 12, prompt at 20
 (changelog has both), seed README, glossary words "muscle memory" and "a cappella". Decided there: a chord in text is a
 chord token ({{chord:I}}, the hover card from e4c3c2f1), counted the long way the first time ("{{chord:I}} is the 1st
