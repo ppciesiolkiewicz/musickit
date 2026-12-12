@@ -251,7 +251,7 @@ view, with the parser's warnings.
 `CellAsideContext`, `ui/reader/aside.ts`): a shortcut to a dev note (see *Dev notes*) with a `section` anchor: the seed
 file's id, the exercise's address (`ex`, or `d2.e1` in a plan) and the section's index, a hash of the section
 (`model/comments.ts` `sectionHash`) and the file's last commit from `GET /api/dev/commit` (`server/git.ts`: HEAD, and each
-seed file's last commit and uncommitted state). When the section's hash no longer matches, the note turns orange
+seed file's last commit and uncommitted state; `null` on a server without git, such as production). When the section's hash no longer matches, the note turns orange
 ("section changed", with *keep* to re-pin it); a section that is gone shows rose. The page hands the Notes bar every seed
 item's sections (`SeedSections`, `exampleSections`), open or not, so *Re-pin all to HEAD* here also re-pins every section
 note and *Copy all notes* warns on outdated ones. A section note links to `/admin/content/library?item=<seed id>&note=<id>#item`

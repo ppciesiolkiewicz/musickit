@@ -22,9 +22,18 @@ export interface Commits {
 
 const git = async (...args: string[]) => (await run("git", args, { cwd: process.cwd() })).stdout.trim();
 
-/** HEAD and, for every seed plan and block file, its last commit and uncommitted state. */
-export async function exampleCommits(): Promise<Commits> {
-  const head = await git("rev-parse", "--short", "HEAD");
+/** Whether an error is the git binary being missing (a production server has no git and no checkout). */
+const noGit = (e: unknown) => (e as NodeJS.ErrnoException)?.code === "ENOENT";
+
+/** HEAD and, for every seed plan and block file, its last commit and uncommitted state; null where there is no git. */
+export async function exampleCommits(): Promise<Commits | null> {
+  let head: string;
+  try {
+    head = await git("rev-parse", "--short", "HEAD");
+  } catch (e) {
+    if (noGit(e)) return null;
+    throw e;
+  }
   const dirty = new Set((await git("status", "--porcelain", "--", EXAMPLES)).split("\n").filter(Boolean).map((l) => l.slice(3)));
   const files: Record<string, ExampleFile> = {};
   for (const dir of ["blocks", "plans"]) {
