@@ -4,16 +4,18 @@ import { useEffect, useState } from "react";
 import Icon from "@/components/Icon";
 import { Checkbox, HUE_TONES, toast } from "@/components/ui";
 import { errorOf, send } from "@/features/account/ui/parts";
-import { DEFAULT_TIME, QUARTER_TIMES, type ReminderSettings } from "../model";
+import { DEFAULT_TIME, timeLabel, type ReminderSettings } from "../model";
 import { zoneHere } from "./ReminderSetupBox";
+import { ReminderTimePicker } from "./ReminderTimePicker";
 
 /** The toast after a saved change: what the player now gets. */
 function savedText(before: ReminderSettings | null, next: ReminderSettings): string {
+  const at = timeLabel(next.time);
   if (!next.enabled) {
-    return before?.enabled ? "Reminder off. No more emails." : `Reminder time set to ${next.time}. Tick Email me at to turn it on.`;
+    return before?.enabled ? "Reminder off. No more emails." : `Reminder time set to ${at}. Tick Email me at to turn it on.`;
   }
-  if (before?.enabled) return `Reminder moved to ${next.time}.`;
-  return `Reminder on: one email at ${next.time} on days you haven't finished today's plan.`;
+  if (before?.enabled) return `Reminder moved to ${at}.`;
+  return `Reminder on: one email at ${at} on days you haven't finished today's plan.`;
 }
 
 /**
@@ -64,14 +66,7 @@ export default function ReminderControl() {
         <Checkbox checked={r.enabled} onChange={(on) => void save({ ...r, enabled: on, zone: zoneHere() })} title="An email once a day at this time, while today's plan isn't done.">
           Email me at
         </Checkbox>
-        <select
-          value={r.time}
-          onChange={(e) => void save({ ...r, time: e.target.value, zone: zoneHere() })}
-          className="rounded-md border border-slate-700 bg-slate-950/60 px-1.5 py-0.5 text-sm text-slate-100"
-          aria-label="Reminder email time"
-        >
-          {QUARTER_TIMES.map((t) => <option key={t} value={t}>{t}</option>)}
-        </select>
+        <ReminderTimePicker time={r.time} onChange={(time) => void save({ ...r, time, zone: zoneHere() })} />
       </div>
       {error && <span role="alert" className="absolute left-0 top-full mt-1 w-max max-w-xs text-[11px] text-rose-300">{error}</span>}
     </div>

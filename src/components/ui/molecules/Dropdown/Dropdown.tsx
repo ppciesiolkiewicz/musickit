@@ -12,13 +12,15 @@ const EDGE = 12;
  * A button with a panel of controls under it (above when there is more room there), its right edge on the button's.
  * Portalled and fixed, so a blurred bar or a full-screen player can't trap or clip it; closes on a click outside or Escape.
  */
-export function Dropdown({ label, button, width = "w-72", children }: {
+export function Dropdown({ label, button, width = "w-72", buttonClass, children }: {
   /** the panel's name, and the button's title */
   label: string;
   /** what the button shows (an icon) */
   button: ReactNode;
   /** the panel's width class */
   width?: string;
+  /** replaces the button's own look (size, border, colours), e.g. for a time shown as text inside a coloured row */
+  buttonClass?: string;
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -70,7 +72,7 @@ export function Dropdown({ label, button, width = "w-72", children }: {
   return (
     <span ref={wrap} className="relative inline-flex shrink-0">
       <button type="button" tabIndex={-1} title={label} aria-label={label} aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen(!open)}
-        className={`grid h-8 min-w-8 place-items-center rounded-lg border px-1.5 transition ${open ? "border-sky-400/70 bg-sky-500/15 text-sky-100" : "border-slate-700 text-slate-300 hover:border-slate-500"}`}>
+        className={buttonClass ?? `grid h-8 min-w-8 place-items-center rounded-lg border px-1.5 transition ${open ? "border-sky-400/70 bg-sky-500/15 text-sky-100" : "border-slate-700 text-slate-300 hover:border-slate-500"}`}>
         {button}
       </button>
       {open && place && createPortal(

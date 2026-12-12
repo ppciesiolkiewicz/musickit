@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { QUARTER_TIMES, cleanSettings, dueOn, localNow, type Reminder } from "./model";
+import { QUARTER_TIMES, cleanSettings, fromTwelve, timeLabel, toTwelve, dueOn, localNow, type Reminder } from "./model";
 
 test("QUARTER_TIMES: 96 quarter hours", () => {
   assert.equal(QUARTER_TIMES.length, 96);
@@ -41,4 +41,15 @@ test("dueOn: never late, past midnight either; in the player's zone", () => {
   const w: Reminder = { enabled: true, time: "18:00", zone: "Europe/Warsaw", sentOn: null };
   assert.equal(dueOn(w, new Date("2026-11-18T17:00:00Z")), "2026-11-18");
   assert.equal(dueOn(w, new Date("2026-11-18T18:00:00Z")), null);
+});
+
+test("12-hour time: round trip and label", () => {
+  for (const t of QUARTER_TIMES) {
+    const { hour, minute, pm } = toTwelve(t);
+    assert.equal(fromTwelve(hour, minute, pm), t);
+  }
+  assert.equal(timeLabel("00:00"), "12:00 am");
+  assert.equal(timeLabel("12:15"), "12:15 pm");
+  assert.equal(timeLabel("18:00"), "6:00 pm");
+  assert.equal(timeLabel("09:45"), "9:45 am");
 });

@@ -16,6 +16,24 @@ export const DEFAULT_TIME = "18:00";
 /** "00:00" … "23:45": the scheduler runs every 15 minutes, so a time always falls on a run. */
 export const QUARTER_TIMES: string[] = Array.from({ length: 96 }, (_, i) => `${String(Math.floor(i / 4)).padStart(2, "0")}:${String((i % 4) * 15).padStart(2, "0")}`);
 
+/** A 24-hour "HH:MM" as its 12-hour parts: hour 1–12, minute 0–59, pm. */
+export function toTwelve(time: string): { hour: number; minute: number; pm: boolean } {
+  const [h, m] = time.split(":").map(Number);
+  return { hour: h % 12 || 12, minute: m, pm: h >= 12 };
+}
+
+/** 12-hour parts back to a 24-hour "HH:MM". */
+export function fromTwelve(hour: number, minute: number, pm: boolean): string {
+  const h = (hour % 12) + (pm ? 12 : 0);
+  return `${String(h).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+}
+
+/** "18:00" → "6:00 pm", the way the time is shown to the player. */
+export function timeLabel(time: string): string {
+  const { hour, minute, pm } = toTwelve(time);
+  return `${hour}:${String(minute).padStart(2, "0")} ${pm ? "pm" : "am"}`;
+}
+
 const TIME = /^([01]\d|2[0-3]):(00|15|30|45)$/;
 
 export function validZone(zone: unknown): zone is string {

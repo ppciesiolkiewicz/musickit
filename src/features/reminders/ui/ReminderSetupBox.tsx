@@ -1,7 +1,8 @@
 "use client";
 
 import Icon from "@/components/Icon";
-import { QUARTER_TIMES, type ReminderSettings } from "../model";
+import type { ReminderSettings } from "../model";
+import { ReminderTimePicker } from "./ReminderTimePicker";
 
 /** The browser's time zone, sent with the reminder so its time stays the player's local time. */
 export const zoneHere = () => Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
@@ -24,14 +25,7 @@ export function ReminderSetupBox({ value, onChange }: { value: ReminderSettings;
             <input type="checkbox" className="h-4 w-4 shrink-0 accent-amber-400" checked={on} onChange={(e) => onChange({ ...value, enabled: e.target.checked })} />
             <span className="font-medium text-slate-100">Remind me to practice at</span>
           </label>
-          <select
-            value={value.time}
-            onChange={(e) => onChange({ ...value, time: e.target.value, enabled: true })}
-            className="rounded-md border border-slate-700 bg-slate-950/60 px-2 py-1 text-sm text-slate-100"
-            aria-label="Reminder time"
-          >
-            {QUARTER_TIMES.map((t) => <option key={t} value={t}>{t}</option>)}
-          </select>
+          <ReminderTimePicker size="md" time={value.time} onChange={(time) => onChange({ ...value, time, enabled: true })} />
         </div>
         <span className="text-xs text-slate-400">
           One email a day at this time, only on days you haven&apos;t finished today&apos;s plan. You can change it on the Practice plan page at any time.
