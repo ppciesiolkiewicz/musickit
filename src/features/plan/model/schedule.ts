@@ -129,6 +129,30 @@ export function anotherDay(s: PlanState, day: ComposedDay, meta: DayMeta, newId:
   return { ...s, current: plan };
 }
 
+/** Whether today's plan is done: Finish day pressed, or every exercise rated. Get another plan then makes a second plan for the day (`nextDay`) instead of another try of this one. */
+export function dayComplete(plan: StoredPlan): boolean {
+  const n = plan.config.days[0]?.exercises.length ?? 0;
+  if (isFinished(plan, 0)) return true;
+  if (!n) return false;
+  for (let i = 0; i < n; i++) if (!plan.rated?.[doneKey(0, i)]) return false;
+  return true;
+}
+
+/**
+ * A second plan for today, after today's plan is done (`dayComplete`): the new day is `current` with a new id, no ticks
+ * and no ratings, and the done plan goes first in `history` (Past days lists it). Its choice ids carry over into
+ * `composed.declined`, so a later try of the new plan doesn't pick them again. Without today's own plan, or for the try
+ * it already holds or an earlier one (a late answer), `s` comes back as it is.
+ */
+export function nextDay(s: PlanState, day: ComposedDay, meta: DayMeta, newId: () => string): PlanState {
+  const today = ownDay(s, meta.date);
+  if (!today?.composed || meta.attempt <= today.composed.attempt) return s;
+  const declined = [...today.composed.declined];
+  for (const e of today.config.days[0]?.exercises ?? []) if (e.choiceId && !declined.includes(e.choiceId)) declined.push(e.choiceId);
+  const plan: StoredPlan = { id: newId(), config: dayConfig(day, meta, newId), startedOn: meta.date, done: {}, composed: { attempt: meta.attempt, declined, short: day.short } };
+  return { ...s, current: plan, history: [today, ...s.history].slice(0, HISTORY_CAP) };
+}
+
 /**
  * A week a teacher made for the student, put first in `given`: seven days from `meta.start` (an empty composed day stays,
  * so day numbers match dates), each day's theme "", the exercises stored as `startDay` stores them (new ids, block ids

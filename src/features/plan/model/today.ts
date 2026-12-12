@@ -1,7 +1,7 @@
 import { topicById } from "../intake/topics";
 import { conceptById } from "./concepts";
 import type { ComposedDay } from "./compose";
-import { anotherDay, doneKey, newestWeekFirst, ownDay, startDay, teacherWeek, teacherWeekOn, teacherWeeks, upcomingTeacherWeek } from "./schedule";
+import { anotherDay, doneKey, newestWeekFirst, nextDay, ownDay, startDay, teacherWeek, teacherWeekOn, teacherWeeks, upcomingTeacherWeek } from "./schedule";
 import type { PlanExercise, PlanState, StoredPlan } from "./types";
 import type { ComposeResult } from "../store/composeClient";
 
@@ -193,12 +193,16 @@ export function applyFirst(s: PlanState, date: string, r: ComposeResult, newId: 
 }
 
 /**
- * Another plan's answer applied. `none`: no other exercise for today's steps (only today's rated ones came back, or a 409
+ * Another plan's answer applied: another try of today's plan, or a second plan for today when the server says so (`fresh`: today's
+ * plan was done, `dayComplete`). `none`: no other exercise for today's steps (only today's rated ones came back, or a 409
  * `no-blocks`), the plan stays. A failure, or an answer for a try already stored (late or twice), also leaves it.
  */
 export function applyAnother(s: PlanState, date: string, r: ComposeResult, newId: () => string): { state: PlanState; outcome: "changed" | "none" | TodayFailure } {
   if (!r.ok) return { state: s, outcome: r.code === "no-blocks" ? "none" : failureOf(r.code) };
-  if (!hasNewPicks(ownDay(s, date), r.day)) return { state: s, outcome: "none" };
-  const next = anotherDay(s, r.day, { date: r.date, attempt: r.attempt, ...dayWords(r.date, r.day.exercises) }, newId);
+  // a second plan holds none of the first's exercises, so any exercise but a warm-up is new
+  const fresh = r.fresh ? r.day.exercises.some((e) => e.kind !== "warm-up") : hasNewPicks(ownDay(s, date), r.day);
+  if (!fresh) return { state: s, outcome: "none" };
+  // today's plan was done when the server read it: the answer is a second plan for the day, not another try of this one
+  const next = (r.fresh ? nextDay : anotherDay)(s, r.day, { date: r.date, attempt: r.attempt, ...dayWords(r.date, r.day.exercises) }, newId);
   return next === s ? { state: s, outcome: "failed" } : { state: next, outcome: "changed" };
 }

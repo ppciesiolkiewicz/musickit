@@ -5,11 +5,11 @@ import type { UserDataRepo } from "@/features/userData/server/repo";
 import { composeDay, type Candidate, type ComposedDay } from "../model/compose";
 import { solidRatedAt } from "../model/daySteps";
 import { raisedAnswers } from "../model/topicLevels";
-import { addDays, doneKey, localDate, ownDay } from "../model/schedule";
+import { addDays, dayComplete, doneKey, localDate, ownDay } from "../model/schedule";
 import type { PlanExercise, PlanState, StoredPlan } from "../model/types";
 
 export type ComposeAnswer =
-  | { ok: true; day: ComposedDay; date: string; attempt: number }
+  | { ok: true; day: ComposedDay; date: string; attempt: number; fresh?: boolean }
   | { ok: false; code: "no-answers" | "bad-date" | "no-blocks" };
 
 /** One choice of a library block as a plan stores it: the block's content with the choice's moves, the slot (the choice's minutes), the tags that say what it practises (the choice's steps and level), `blockId` and `choiceId`. */
@@ -50,7 +50,8 @@ function yesterdayOf(state: PlanState, date: string): string[] {
 
 /**
  * Today's plan from the player's answers, ratings and the library's blocks. Writes nothing: the page stores the day.
- * `another` throws away today's unrated exercises (they are never picked again today) and keeps the rated ones.
+ * `another` throws away today's unrated exercises (they are never picked again today) and keeps the rated ones; when
+ * today's plan is done (`dayComplete`) it keeps none and answers `fresh`: a second plan for today, none of the first's exercises in it.
  */
 export async function composeToday(
   d: { library: LibraryRepo; userData: UserDataRepo; today?: () => string },
@@ -68,9 +69,11 @@ export async function composeToday(
   if (!blocks.length) return { ok: false, code: "no-blocks" };
 
   const own = body.another ? ownDay(state, date) : null;
+  // today's plan done (every exercise rated, or Finish day): a second plan for today, nothing kept, none of its exercises again
+  const fresh = !!own && dayComplete(own);
   const before = own?.config.days[0]?.exercises ?? [];
-  const keep = own ? before.filter((_, i) => own.rated?.[doneKey(0, i)]) : [];
-  const unrated = own ? before.filter((_, i) => !own.rated?.[doneKey(0, i)]) : [];
+  const keep = own && !fresh ? before.filter((_, i) => own.rated?.[doneKey(0, i)]) : [];
+  const unrated = own ? before.filter((_, i) => fresh || !own.rated?.[doneKey(0, i)]) : [];
   const attempt = own?.composed ? own.composed.attempt + 1 : 0;
   // choice ids (a stored day's `declined` is read as choice ids too)
   const declined = own?.composed ? [...own.composed.declined, ...unrated.flatMap((e) => (e.choiceId ? [e.choiceId] : []))] : [];
@@ -81,5 +84,5 @@ export async function composeToday(
 
   const day = composeDay({ answers: levelled, solid, blocks, date, yesterday: yesterdayOf(state, date), keep, declined, seed: `${player}:${date}:${attempt}`, history: entries, player });
   if (!day.exercises.length) return { ok: false, code: "no-blocks" };
-  return { ok: true, day, date, attempt };
+  return { ok: true, day, date, attempt, ...(fresh ? { fresh: true } : {}) };
 }

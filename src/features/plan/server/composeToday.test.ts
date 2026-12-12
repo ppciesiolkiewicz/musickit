@@ -5,7 +5,7 @@ import { memoryLibraryRepo } from "@/features/library/server/repo.memory";
 import { memoryUserDataRepo } from "@/features/userData/server/repo.memory";
 import { putEntry, writeDoc } from "@/features/userData/server/data";
 import { startDay } from "../model/schedule";
-import { ratePlan } from "../model/schedule";
+import { finishDay, ratePlan } from "../model/schedule";
 import { EMPTY_STATE, type PlanExercise, type PlanState } from "../model/types";
 import { candidateOf, composeToday } from "./composeToday";
 
@@ -141,17 +141,28 @@ test("another: attempt + 1, rated exercises kept as stored, unrated ones decline
   const a = await composeToday(d, P, { date: "2026-11-18", another: true });
   assert.ok(a.ok);
   assert.equal(a.attempt, 2);
+  assert.equal(a.fresh, undefined);
   assert.deepEqual(a.day.exercises[0], kept);
   // b2 is kept; b1 and b3 (unrated) and b8 (declined before) are never picked again: only b4 is left
   assert.deepEqual(ids(a), ["b2", "b4"]);
 });
 
-test("another with every exercise rated and nothing new: ok with the kept exercises; nothing kept and nothing found: no-blocks", async () => {
+test("another with today's plan done (every exercise rated, or Finish day): a fresh second plan, none of the first's exercises; nothing left: no-blocks", async () => {
   let s = dayOf(state(), "2026-11-18", ["b1", "b2"]);
   s = { ...s, current: ratePlan(ratePlan(s.current!, 0, 0, 5, "2026-11-18T09:00:00Z"), 0, 1, 2, "2026-11-18T09:01:00Z") };
-  const a = await composeToday(await setup(s, lib(["b1", "b2"])), P, { date: "2026-11-18", another: true });
+  const a = await composeToday(await setup(s, lib(["b1", "b2", "b3"])), P, { date: "2026-11-18", another: true });
   assert.ok(a.ok);
-  assert.deepEqual(ids(a), ["b1", "b2"]);
+  assert.equal(a.fresh, true);
+  assert.equal(a.attempt, 1);
+  assert.deepEqual(ids(a), ["b3"]);
+  assert.deepEqual(await composeToday(await setup(s, lib(["b1", "b2"])), P, { date: "2026-11-18", another: true }), { ok: false, code: "no-blocks" });
+  // Finish day with one exercise rated: done too, nothing kept
+  let f = dayOf(state(), "2026-11-18", ["b1", "b2"]);
+  f = { ...f, current: finishDay(ratePlan(f.current!, 0, 0, 5, "2026-11-18T09:00:00Z"), 0, "2026-11-18T09:05:00Z") };
+  const b = await composeToday(await setup(f, lib(["b1", "b2", "b3"])), P, { date: "2026-11-18", another: true });
+  assert.ok(b.ok);
+  assert.equal(b.fresh, true);
+  assert.deepEqual(ids(b), ["b3"]);
   // nothing rated: both go to declined, the library has no others
   const u = dayOf(state(), "2026-11-18", ["b1", "b2"]);
   assert.deepEqual(await composeToday(await setup(u, lib(["b1", "b2"])), P, { date: "2026-11-18", another: true }), { ok: false, code: "no-blocks" });

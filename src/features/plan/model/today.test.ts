@@ -143,6 +143,17 @@ test("applyAnother: new picks change the plan; none, a 409 no-blocks, a failure 
   assert.deepEqual(applyAnother(s, D, { ok: true, day: composed("C"), date: D, attempt: 0 }, n()), { state: s, outcome: "failed" });
 });
 
+test("applyAnother: a fresh answer (today's plan done) makes a second plan; the first goes to Past days", () => {
+  let s: PlanState = startDay(EMPTY_STATE, composed("A"), { date: D, attempt: 0 }, n());
+  s = { ...s, current: ratePlan(s.current!, 0, 0, 4, "2026-11-18T10:00:00Z") };
+  const first = s.current!;
+  const r = applyAnother(s, D, { ok: true, day: composed("C"), date: D, attempt: 1, fresh: true }, () => "new");
+  assert.equal(r.outcome, "changed");
+  assert.notEqual(r.state.current!.id, first.id);
+  assert.equal(r.state.current!.rated, undefined);
+  assert.deepEqual(pastDays(r.state.history, r.state.current, D), [first]);
+});
+
 // --- past midnight with the page open
 
 test("pageDate: the page's date follows the clock, except while an edit or a request is open", () => {

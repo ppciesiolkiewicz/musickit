@@ -6,7 +6,7 @@ import type { ComposedDay } from "../model/compose";
  * a 401; `account-changed`: another account logged in since the page loaded; `failed`: anything else that went wrong.
  */
 export type ComposeResult =
-  | { ok: true; day: ComposedDay; date: string; attempt: number }
+  | { ok: true; day: ComposedDay; date: string; attempt: number; /** a second plan for today: today's was done (`dayComplete`) */ fresh?: boolean }
   | { ok: false; code: "no-answers" | "bad-date" | "no-blocks" | "taught" | "offline" | "logged-out" | "account-changed" | "failed" };
 
 const TIMEOUT_MS = 15_000;
@@ -46,10 +46,10 @@ export async function requestDay(body: { date: string; another: boolean }, fetch
     return { ok: false, code: "failed" };
   }
   if (isAccountChanged(res.status, data)) return { ok: false, code: "account-changed" };
-  const d = data as { ok?: unknown; day?: unknown; date?: unknown; attempt?: unknown; code?: unknown } | null;
+  const d = data as { ok?: unknown; day?: unknown; date?: unknown; attempt?: unknown; fresh?: unknown; code?: unknown } | null;
   if (res.status === 409 && typeof d?.code === "string" && CODES.has(d.code)) return { ok: false, code: d.code as "no-answers" | "bad-date" | "no-blocks" | "taught" };
   if (res.ok && d?.ok === true && isDay(d.day) && typeof d.date === "string" && typeof d.attempt === "number") {
-    return { ok: true, day: d.day, date: d.date, attempt: d.attempt };
+    return { ok: true, day: d.day, date: d.date, attempt: d.attempt, ...(d.fresh === true ? { fresh: true } : {}) };
   }
   return { ok: false, code: "failed" };
 }

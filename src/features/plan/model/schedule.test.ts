@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { addDays, anotherDay, dayBeforeWeek, finishDay, giveWeek, givenPlan, givenToday, hideGiven, isFinished, ownDay, ratePlan, startDay, storedPlans, teacherWeek, teacherWeekOn, upcomingTeacherWeek, updateGiven } from "./schedule";
+import { addDays, anotherDay, dayBeforeWeek, dayComplete, nextDay, finishDay, giveWeek, givenPlan, givenToday, hideGiven, isFinished, ownDay, ratePlan, startDay, storedPlans, teacherWeek, teacherWeekOn, upcomingTeacherWeek, updateGiven } from "./schedule";
 import { HISTORY_CAP, sanitiseState } from "./state";
 import { blockIdOf, blockKeyOf } from "./blockId";
 import type { ComposedDay } from "./compose";
@@ -349,4 +349,31 @@ test("upcomingTeacherWeek: a teacher's week that starts after the date; dayBefor
   assert.deepEqual(dayBeforeWeek(withIds, "2026-11-18"), []);
   const hist: PlanState = { ...EMPTY_STATE, history: [{ ...t("old", "2026-11-03"), config: withIds.given[2].config }] };
   assert.deepEqual(dayBeforeWeek(hist, "2026-11-10"), ["blk-b6/c"], "read from the history too");
+});
+
+test("dayComplete: every exercise rated, or Finish day pressed", () => {
+  const s = startDay(EMPTY_STATE, cday("A", "B"), { date: "2026-11-18", attempt: 0 }, ids());
+  const p = s.current!;
+  assert.equal(dayComplete(p), false);
+  assert.equal(dayComplete(ratePlan(p, 0, 0, 4, "t")), false);
+  assert.equal(dayComplete(ratePlan(ratePlan(p, 0, 0, 4, "t"), 0, 1, 3, "t")), true);
+  assert.equal(dayComplete(finishDay(p, 0, "t")), true);
+});
+
+test("nextDay: a second plan for today; the done one goes to history with its ratings, its choices declined; a late answer changes nothing", () => {
+  let s = startDay(EMPTY_STATE, cday("A", "B"), { date: "2026-11-18", attempt: 0 }, ids("a"));
+  s = { ...s, current: ratePlan(ratePlan(s.current!, 0, 0, 4, "t"), 0, 1, 3, "t") };
+  const first = s.current!;
+  const next = nextDay(s, cday("C"), { date: "2026-11-18", attempt: 1, title: "Wednesday" }, ids("b"));
+  const p = next.current!;
+  assert.notEqual(p.id, first.id);
+  assert.equal(p.startedOn, "2026-11-18");
+  assert.deepEqual(p.done, {});
+  assert.equal(p.rated, undefined);
+  assert.deepEqual(p.composed, { attempt: 1, declined: ["blk-a/one", "blk-b/one"], short: false });
+  assert.deepEqual(p.config.days[0].exercises.map((e) => e.title), ["C"]);
+  assert.equal(next.history[0], first);
+  assert.equal(ownDay(next, "2026-11-18"), p);
+  assert.equal(nextDay(s, cday("C"), { date: "2026-11-18", attempt: 0 }, ids("c")), s);
+  assert.equal(nextDay(s, cday("C"), { date: "2026-11-19", attempt: 1 }, ids("c")), s);
 });
