@@ -9,8 +9,8 @@ export const TRIADS_TOUR: TourStep[] = [
   },
   {
     target: "settings",
-    title: "Root",
-    text: "Pick the root note of the triad here.",
+    title: "Key",
+    text: "Pick the key here. The triad is built on its 1st note, and the IV and V chords come from the same key.",
   },
   {
     target: "scale-criteria",
