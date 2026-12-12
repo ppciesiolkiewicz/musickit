@@ -17,8 +17,11 @@ export function getDb(env: Env = process.env): Db | null {
   const url = databaseUrl(env);
   if (!url) return null;
   if (held.__musickitDb?.url !== url) {
-    // prepare: false so a transaction pooler (Supabase on port 6543) works: it can't keep prepared statements.
-    const client = postgres(url, { max: 5, idle_timeout: 20, connect_timeout: 10, prepare: false });
+    // For a transaction pooler (Supabase on port 6543): prepare: false, since it can't keep prepared statements, and
+    // max_pipeline: 1, since it loses the answers to queries pipelined on one connection (a Promise.all of more queries
+    // than `max`), which left that connection, and every page using it, hanging until the function timed out.
+    // query_timeout (seconds) is the backstop: a query the server never answers rejects and the pool connects again.
+    const client = postgres(url, { max: 5, idle_timeout: 20, connect_timeout: 10, prepare: false, max_pipeline: 1, query_timeout: 30 });
     held.__musickitDb = { url, db: drizzle(client, { schema }) };
   }
   return held.__musickitDb.db;
