@@ -27,7 +27,8 @@ export function chordShapeFor(name: string, voicing: Voicing): VoicedShape | nul
   const full = shapesForTones(q.rootPc, q.semis, ["easy", "medium", "hard"]).filter((r) => r.full).map((r) => r.choice);
   const open = full[0];
   if (!open) return null;
-  const barre = voicing === "barre" ? full.filter((c) => isBarre(c.shape)).sort((a, b) => a.fret - b.fret)[0] : undefined;
+  // the full barre before a lighter voicing on the same fret (C7 x 3 5 3 5 3, not the drop 3 x 3 5 3 5 x)
+  const barre = voicing === "barre" ? full.filter((c) => isBarre(c.shape)).sort((a, b) => a.fret - b.fret || Number(!!a.shape.v) - Number(!!b.shape.v))[0] : undefined;
   const c = barre ?? open;
   return { shape: c.shape, fret: c.fret, midi: shapeMidi(c.shape, c.fret).sort((a, b) => a - b), fellBack: voicing === "barre" && !barre };
 }
@@ -76,7 +77,8 @@ export function shapeFromFrets(name: string, frets: string): VoicedShape | null 
     if (s.at !== undefined ? at !== s.at : (((at - rootFretFor(s, q.rootPc)) % 12) + 12) % 12 !== 0) return false;
     return played.every((i) => s.f[i] !== null && (s.f[i] as number) + at === abs[i] && (abs[i] !== 0 || s.fg![i] === 0));
   };
-  const lib = ALL_SHAPES.find((s) => s.fg && (s.at === undefined || s.at === rootFret || played.every((i) => s.fg![i] !== 0)) && s.rs === ROOT_STRING_AT[ri] && played.every((i) => s.f[i] === f[i] && (abs[i] !== 0 || s.fg![i] === 0))) ?? ALL_SHAPES.find(holds);
+  const exact = ALL_SHAPES.find((s) => s.fg && (s.at === undefined || s.at === rootFret || played.every((i) => s.fg![i] !== 0)) && s.rs === ROOT_STRING_AT[ri] && played.every((i) => s.f[i] === f[i] && (abs[i] !== 0 || s.fg![i] === 0)));
+  const lib = exact ?? ALL_SHAPES.find(holds);
   // fingers written after a bar ("1 x 2 2 1 x | 1 x 3 4 2 x"): one per string, 1 to 4, x on a muted string; they win
   const own = fingerPart?.trim().split(/\s+/);
   if (own && (own.length !== 6 || own.some((g, i) => (abs[i] === null ? !/^x$/i.test(g) : !/^[0-4]$/.test(g))))) return null;
@@ -85,6 +87,8 @@ export function shapeFromFrets(name: string, frets: string): VoicedShape | null 
     id: -1, rs: ROOT_STRING_AT[ri] as RootString, suf: "", fam: third && semis.includes(3) ? "minor" : "major", ext: "triad", f, tags: [], exp: semis,
     ...(third && semis.includes(2) ? { n: { 2: "9" } } : {}),
     ...(fg ? { fg } : {}),
+    // the voicing's name (drop 3, shell) when the frets are a library voicing's own
+    ...(exact?.v ? { v: exact.v } : {}),
     diff: shapeDifficulty({ f }), fit: [],
   };
   return { shape, fret: rootFret, midi: shapeMidi(shape, rootFret).sort((a, b) => a - b), fellBack: false };

@@ -31,7 +31,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You hold one note over two chords, then sing a short run that lands on the 3rd of the chord that arrives. This exercise is in the key of {{=key}} major.\nThe backing track plays {{chord:ii7}}, {{chord:V7}}, then two bars of {{chord:Imaj7}}. {{chord:ii7}} is the 2nd chord of the key, built on {{2}}. {{chord:V7}} is the 5th chord, built on {{5}}, and {{chord:Imaj7}} is the 1st chord, built on {{1}}."
+            "text": "You hold one note over two chords, then sing a short run that lands on the 3rd of the chord that arrives. This exercise is in the key of {{=key}} major.\nThe backing track plays {{chord:ii7}}, {{chord:V7}}, then two bars of {{chord:Imaj7}}. {{chord:ii7}} is the 2nd chord of the key, built on the {{2}} note. {{chord:V7}} is the 5th chord, built on the {{5}} note, and {{chord:Imaj7}} is the 1st chord, built on the {{1}} note."
           },
           {
             "type": "list",

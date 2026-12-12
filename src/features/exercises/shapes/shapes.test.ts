@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { arpeggioPart, chordSteps, expandShape, interval, melody, numeralChord, progression, soloOver, twoScales } from "./index";
+import { arpeggioPart, chordDegree, chordSteps, expandShape, interval, melody, numeralChord, progression, soloOver, twoScales } from "./index";
 import type { Timeline, TimelineEvent } from "../timeline/types";
 import { makeKeyContext } from "@/features/theory/theory";
 import { intervalWalk } from "@/lib/chordKit/scaleChords";
@@ -24,6 +24,27 @@ describe("numeralChord", () => {
     assert.equal(numeralChord("ii7", 11), "C#m7");
     assert.equal(numeralChord("IV", 5), "Bb");
     assert.equal(numeralChord("vii°", 6), "Fdim");
+  });
+  it("reads 9ths and 6ths", () => {
+    assert.equal(numeralChord("V9", 7), "D9");
+    assert.equal(numeralChord("ii9", 0), "Dm9");
+    assert.equal(numeralChord("Imaj9", 0), "Cmaj9");
+    assert.equal(numeralChord("IV6", 0), "F6");
+    assert.equal(numeralChord("vii°9", 0), null);
+  });
+});
+
+describe("chordDegree", () => {
+  it("names a chord's place in a major key", () => {
+    assert.equal(chordDegree("G", 7), "1st");
+    assert.equal(chordDegree("Em", 7), "6th");
+    assert.equal(chordDegree("D7", 7), "5th");
+    assert.equal(chordDegree("Am7", 7), "2nd");
+    assert.equal(chordDegree("G♯m", 11), "6th");
+    assert.equal(chordDegree("F♯7", 11), "5th");
+    assert.equal(chordDegree("Bm7b5", 0), "7th");
+    assert.equal(chordDegree("Bb", 0), null);
+    assert.equal(chordDegree("E", 0), null);
   });
 });
 

@@ -23,8 +23,8 @@ export const vocalWarmUps: Article = {
       "Practice until your breath out is as slow at the end as at the start.",
     ], tool: { type: "breathwork", drill: "farinelli", level: "beginner" } },
 
-    { type: "exercise", title: "2. A hiss, then a buzz", lines: [
-      "Press the Start button in the circle below. Hiss on \"sss\", buzz on \"zzz\", then hiss again, keeping the air at one speed.",
+    { type: "exercise", title: "2. Sss-zzz-sss", lines: [
+      "Press the Start button in the circle below. Hiss on \"sss\", buzz on \"zzz\", then hiss on \"sss\" again, keeping the air at one speed.",
     ], tool: { type: "breathwork", drill: "sss-zzz" } },
 
     { type: "exercise", title: "3. Lip rolls, sliding down", lines: [

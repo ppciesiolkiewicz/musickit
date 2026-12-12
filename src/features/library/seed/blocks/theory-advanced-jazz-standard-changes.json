@@ -31,7 +31,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "This exercise is in the key of {{=key}} major. You hear its two homes, then a chain of chords that lands on each.\n{{chord:Imaj7}} is the 1st chord of the key, built on {{1}}. {{chord:vi7}} is the 6th chord, built on {{6}}, and it is the home chord of the relative minor."
+            "text": "This exercise is in the key of {{=key}} major. You hear its two homes, then a chain of chords that lands on each.\n{{chord:Imaj7}} is the 1st chord of the key, built on the {{1}} note. {{chord:vi7}} is the 6th chord, built on the {{6}} note, and it is the home chord of the relative minor."
           },
           {
             "type": "text",

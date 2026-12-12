@@ -10,7 +10,7 @@ import { soloOver } from "./soloOver";
 import { twoScales } from "./twoScales";
 
 export { arpeggioPart, chordSteps, interval, melody, progression, riff, soloOver, twoScales };
-export { numeralChord } from "./numerals";
+export { chordDegree, numeralChord } from "./numerals";
 export type * from "./shapes.props";
 
 const SHAPES: Record<string, (raw: unknown) => Timeline | null> = {

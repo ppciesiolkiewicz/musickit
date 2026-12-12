@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You improvise in {{=key}} Dorian over two chords.\n{{chord:i7}} is the 1st chord of the key, built on {{1}}. {{chord:IV7}} is the 4th chord, built on {{4}}."
+            "text": "You improvise in {{=key}} Dorian over two chords.\n{{chord:i7}} is the 1st chord of the key, built on the {{1}} note. {{chord:IV7}} is the 4th chord, built on the {{4}} note."
           },
           {
             "type": "list",
@@ -75,7 +75,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you improvise in {{=key}} Mixolydian over three major chords.\n{{chord:I}} is the 1st chord, {{chord:bVII}} is the chord built on {{b7}}, and {{chord:IV}} is the 4th chord."
+            "text": "Now you improvise in {{=key}} Mixolydian over three major chords.\n{{chord:I}} is the 1st chord, {{chord:bVII}} is the chord built on the {{b7}} note, and {{chord:IV}} is the 4th chord."
           },
           {
             "type": "list",

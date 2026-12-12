@@ -1,6 +1,6 @@
 ---
 name: exercise-example
-version: 32
+version: 33
 description: Write or fix a seed exercise (block) or 7-day plan file in src/features/library/seed - what agents find in the library and copy - so it meets every writing rule and reads well against its tools. Use when asked to add, write, improve or fix a seed exercise or plan, or a showcase.
 ---
 
@@ -47,7 +47,7 @@ Agents look these up in the library (`find_blocks`, `get_block`) and copy them a
 
    *The tools and the notes they light*
    - Pick each tool from "Which tool for what" in `blockGuide.ts`, not from the block you are copying: the way from one position to the next is a position-neck with `cross`, a listening exercise for any instrument hears its chords from a backing-track, a tempo in the text has a tool sounding it. The text never carries what the tool shows: no fret numbers, no fingerings, no note lists.
-   - A chord the text names is a chord token (`{{chord:I}}`, `{{chord:V7}}`: "Words" in **teaching-voice**), and the first time the text counts chords it says each one the long way ("{{chord:I}} is the 1st chord of the key, built on {{1}}"), never "the 1 chord".
+   - A chord the text names is a chord token (`{{chord:I}}`, `{{chord:V7}}`: "Words" in **teaching-voice**), and the first time the text counts chords it says each one the long way ("{{chord:I}} is the 1st chord of the key, built on the {{1}} note"), never "the 1 chord".
    - The tool is set to show what the text says it shows: a finger-pattern whose text is about fingers leaves `show` unset or `"finger"`, not `"pick"`.
    - A part the exercise depends on is `"always"` in `parts` (the drone in a drone exercise); a strum-along gets the `pattern` the text describes.
    - Mark every note the text names as `{{3}}` or `{{c-sharp}}`, and light it in the tool right after. `enable` lists the notes in play and `highlight` the few that matter. Never give both the same notes. Never mute the root.

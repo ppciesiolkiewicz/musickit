@@ -129,8 +129,9 @@ export default function ExerciseCard({ exercise: e, index, done = false, now = f
       </div>
       <BlockVersions blockId={e.blockId} />
       <LinkSlot title="Learn before" hrefs={e.learnBefore ?? []} />
+      {/* why the drill works, before the steps, so the player reads it first */}
+      {e.why && <p className="border-l-2 border-sky-500/50 pl-3 text-sm leading-relaxed text-slate-300"><span className="mr-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-sky-300/80">Why</span><NoteText pieces={explain([e.why])[0]} root={whyRoot} /></p>}
       <ExerciseSettings><BlockBody block={block} size="card" address={address} given={e.given} at={at} onAt={setAt} picks={picks} onPicks={setPicks} beforeTool={(cell) => (videos?.[cell] ? <CellVideo key={videos[cell].id} video={videos[cell]} draw={drawToolOverlay} /> : null)} afterTool={afterTool} /></ExerciseSettings>
-      {e.why && <p className="border-l-2 border-slate-700 pl-3 text-xs italic leading-relaxed text-slate-400"><NoteText pieces={explain([e.why])[0]} root={whyRoot} /></p>}
       <Tier min="standard" what="Explore more"><LinkSlot title="Explore more" hrefs={e.exploreMore ?? []} /></Tier>
       {spent !== undefined && <span className="self-end"><SpentBar seconds={spent} minutes={e.minutes} ticking={ticking} small /></span>}
       {onRate && (

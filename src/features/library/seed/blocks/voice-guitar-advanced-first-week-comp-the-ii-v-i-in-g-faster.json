@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You strum a pattern of sixteenths over three chords, and miss the strings on some of the strokes.\nThis exercise is in the key of {{=key}} major. {{chord:ii9}} is the 2nd chord of the key, built on {{2}} and played here as a minor 9th chord. {{chord:V9}} is the 5th chord, built on {{5}} and played as a 9th chord. {{chord:Imaj7}} is the 1st chord, built on {{1}} and played as a major 7th chord."
+            "text": "You strum a pattern of sixteenths over three chords, and miss the strings on some of the strokes.\nThis exercise is in the key of {{=key}} major. {{chord:ii9}} is the 2nd chord of the key, built on the {{2}} note and played here as a minor 9th chord. {{chord:V9}} is the 5th chord, built on the {{5}} note and played as a 9th chord. {{chord:Imaj7}} is the 1st chord, built on the {{1}} note and played as a major 7th chord."
           },
           {
             "type": "list",

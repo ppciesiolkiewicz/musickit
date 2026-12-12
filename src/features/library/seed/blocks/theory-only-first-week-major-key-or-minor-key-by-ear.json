@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You hear a backing track in {{=key}} major that plays two bars of {{chord:I}}, then {{chord:IV}} and {{chord:V}}.\n{{chord:I}} is the 1st chord of the key, built on {{1}}, and it is the chord a major key comes to rest on."
+            "text": "You hear a backing track in {{=key}} major that plays two bars of {{chord:I}}, then {{chord:IV}} and {{chord:V}}.\n{{chord:I}} is the 1st chord of the key, built on the {{1}} note, and it is the chord a major key comes to rest on."
           },
           {
             "type": "list",

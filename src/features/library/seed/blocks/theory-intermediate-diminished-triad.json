@@ -135,7 +135,7 @@
           {
             "type": "list",
             "items": [
-              "Press each chord in turn. {{chord:vii°}} is the 7th chord of the key, built on {{7}}, and it is the only diminished one.",
+              "Press each chord in turn. {{chord:vii°}} is the 7th chord of the key, built on the {{7}} note, and it is the only diminished one.",
               "Press {{chord:vii°}} and then {{chord:I}}, the 1st chord, and listen for the diminished chord leading home.",
               "Hum the home note as soon as {{chord:vii°}} sounds."
             ]

@@ -10,6 +10,10 @@ Add an entry here in the same commit that raises a version, newest first: the ve
 
 ## Prompt
 
+### 43 (2026-12-12)
+
+- "How to word an exercise" follows teaching 33: every exercise has its one sentence of why; a chord is "built on the {{1}} note", never a bare "built on {{1}}"; a step that points at something says "Note that", never "Check that".
+
 ### 42 (2026-12-12)
 
 - finger-pattern: the spider is 1 2 3 4 at every level. "intermediate" and "advanced" no longer change the finger order (they were 1324 and 1423), since another order is no harder; the next step is a faster `bpm`. The path's spider ends at the beginner step.
@@ -250,6 +254,12 @@ Add an entry here in the same commit that raises a version, newest first: the ve
 Everything before the prompt had a version.
 
 ## Teaching
+
+### 33 (2026-12-12)
+
+- **Every exercise has a why.** One sentence, a warm-up too, so the learner knows what the drill is for; it was "never required".
+- **"Built on the {{1}} note".** A chord's scale note is said with "the" and "note", in its own clause, never a bare "built on {{1}}" or a third clause after an aside.
+- **"Note that", never "Check that"**, for a step that points at something to see or feel.
 
 ### 32 (2026-12-12)
 

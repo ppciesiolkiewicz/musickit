@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You find a song's chords by ear, from its bass line.\nThe song below is in the key of {{=key}} major and uses four chords. {{chord:I}} is the 1st chord of the key, built on {{1}}. {{chord:IV}} is the 4th chord, built on {{4}}, {{chord:V}} the 5th chord, built on {{5}}, and {{chord:vi}} the 6th chord, built on {{6}}."
+            "text": "You find a song's chords by ear, from its bass line.\nThe song below is in the key of {{=key}} major and uses four chords. {{chord:I}} is the 1st chord of the key, built on the {{1}} note. {{chord:IV}} is the 4th chord, built on the {{4}} note, {{chord:V}} the 5th chord, built on the {{5}} note, and {{chord:vi}} the 6th chord, built on the {{6}} note."
           },
           {
             "type": "list",

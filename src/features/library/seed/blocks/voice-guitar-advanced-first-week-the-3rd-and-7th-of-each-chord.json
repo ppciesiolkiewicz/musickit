@@ -31,7 +31,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play only the 3rd and the 7th of each chord, one note per beat, while the backing track holds the chord. This exercise is in the key of {{=key}} major.\nThe chords are {{chord:ii7}}, the 2nd chord of the key, built on {{2}}, then {{chord:V7}}, the 5th chord, built on {{5}}, and two bars of {{chord:Imaj7}}, the 1st chord, built on {{1}}."
+            "text": "You play only the 3rd and the 7th of each chord, one note per beat, while the backing track holds the chord. This exercise is in the key of {{=key}} major.\nThe chords are {{chord:ii7}}, {{chord:V7}} and two bars of {{chord:Imaj7}}. {{chord:ii7}} is the 2nd chord of the key, built on the {{2}} note. {{chord:V7}} is the 5th chord, built on the {{5}} note. {{chord:Imaj7}} is the 1st chord, built on the {{1}} note."
           },
           {
             "type": "list",

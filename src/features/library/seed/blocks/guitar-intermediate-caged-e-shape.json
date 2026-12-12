@@ -146,7 +146,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you strum and then pick two chords in the E shape, in the key of {{=key}} major.\n{{chord:I}} is the 1st chord of the key, built on {{1}}, and {{chord:II}} is the same shape two frets up."
+            "text": "Now you strum and then pick two chords in the E shape, in the key of {{=key}} major.\n{{chord:I}} is the 1st chord of the key, built on the {{1}} note, and {{chord:II}} is the same shape two frets up."
           },
           {
             "type": "list",

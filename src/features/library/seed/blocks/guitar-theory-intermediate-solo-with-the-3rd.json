@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You improvise over a blues in the key of A, and slide into one note outside the scale when {{chord:I7}} comes round.\n{{chord:I7}} is the 1st chord of the blues, built on {{1}}, and {{chord:IV7}} is the 4th chord, built on {{4}}."
+            "text": "You improvise over a blues in the key of A, and slide into one note outside the scale when {{chord:I7}} comes round.\n{{chord:I7}} is the 1st chord of the blues, built on the {{1}} note, and {{chord:IV7}} is the 4th chord, built on the {{4}} note."
           },
           {
             "type": "list",

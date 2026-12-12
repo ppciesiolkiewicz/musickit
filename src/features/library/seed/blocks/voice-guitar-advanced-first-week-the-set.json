@@ -34,7 +34,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You sing your own line over {{chord:ii7}}, {{chord:V7}} and two bars of {{chord:Imaj7}}. This exercise is in the key of {{=key}} major.\n{{chord:ii7}} is the 2nd chord of the key, built on {{2}}. {{chord:V7}} is the 5th, built on {{5}}, and {{chord:Imaj7}} is the 1st, built on {{1}}."
+            "text": "You sing your own line over {{chord:ii7}}, {{chord:V7}} and two bars of {{chord:Imaj7}}. This exercise is in the key of {{=key}} major.\n{{chord:ii7}} is the 2nd chord of the key, built on the {{2}} note. {{chord:V7}} is the 5th, built on the {{5}} note, and {{chord:Imaj7}} is the 1st, built on the {{1}} note."
           },
           {
             "type": "list",
@@ -85,7 +85,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now the backing track plays {{chord:I}}, {{chord:V}}, {{chord:vi}} and {{chord:IV}}, and you sing two harmony lines over it.\n{{chord:vi}} is the 6th chord of the key, built on {{6}}, and {{chord:IV}} is the 4th, built on {{4}}."
+            "text": "Now the backing track plays {{chord:I}}, {{chord:V}}, {{chord:vi}} and {{chord:IV}}, and you sing two harmony lines over it.\n{{chord:vi}} is the 6th chord of the key, built on the {{6}} note, and {{chord:IV}} is the 4th, built on the {{4}} note."
           },
           {
             "type": "list",
@@ -136,7 +136,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you sing one long solo over a vamp. The backing track switches between {{chord:i7}}, the 1st chord of this vamp, built on {{1}}, and {{chord:IV7}}, the 4th, built on {{4}}."
+            "text": "Now you sing one long solo over a vamp. The backing track switches between {{chord:i7}}, the 1st chord of this vamp, built on the {{1}} note, and {{chord:IV7}}, the 4th, built on the {{4}} note."
           },
           {
             "type": "list",

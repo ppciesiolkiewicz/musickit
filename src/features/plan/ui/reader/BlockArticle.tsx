@@ -4,6 +4,7 @@ import { Fragment, useContext, useState, type ReactNode } from "react";
 import Icon from "@/components/Icon";
 import { DISPLAY } from "@/components/landing/Display";
 import { explain } from "@/features/course/glossary";
+import { BlockKeyContext } from "@/features/exercises/blockKey";
 import { View as ChoiceChips } from "@/features/exercises/basics/choice";
 import HeadphonesNotice from "@/features/stage/render/HeadphonesNotice";
 import { ExerciseStep, StartExercise } from "@/components/practice/exerciseStep";
@@ -53,6 +54,9 @@ function ToSectionTop() {
   );
 }
 
+/** A chord token written by its number in the key ({{chord:I}}, {{chord:ii7}}, {{chord:♭VII}}), not by its name. */
+const NUMERAL_TOKEN = /\{\{chord:\s*[b#♭♯]?(?:i{1,3}|iv|vi{0,2}|I{1,3}|IV|VI{0,2})(?:°|o|dim)?(?:maj7|maj9|7|9|6)?\s*\}\}/;
+
 /**
  * A block's cells in the order they were written: paragraphs, numbered steps, notices and tools, top to bottom, with its
  * sections as steps (a heading under a rule, its minutes when it is a timed block). Each step is an `ExerciseStep`: when its
@@ -98,8 +102,17 @@ export function BlockBody({ block: asWritten, size, keyBar = false, address = "e
   const pieces = explain(flat.flatMap((s) => (s.type === "text" ? [s.text] : s.type === "list" ? s.items : [])));
   let n = 0;
   // the dots read the part's own (moved) tools first, not a later part's
-  const rootAt = (p: DrawnPart, i: number) => noteRootFor(p.cells, i - p.from) ?? noteRootFor(flat, i);
+  // a block that moves key counts every degree and chord number from the key it is drawn in, not from the nearest tool
+  // (a strum-along's first chord, a second neck in the 4th chord's key)
+  const movedKey = block.moves?.key ? written(block).key : null;
+  const rootAt = (p: DrawnPart, i: number) => (movedKey !== null ? { root: movedKey } : noteRootFor(p.cells, i - p.from) ?? noteRootFor(flat, i));
   const blockAt = pickAt(block.choice, picks, "block");
+  // a part whose text counts chords by number ({{chord:IV}}): its chord boxes say which chord of the key each one is, in
+  // the key that text is read in
+  const chordKey = (p: DrawnPart): number | null => {
+    const at = p.cells.findIndex((c) => (c.type === "text" ? [c.text] : c.type === "list" ? c.items : []).some((t) => NUMERAL_TOKEN.test(t)));
+    return at < 0 ? null : rootAt(p, p.from + at)?.root ?? null;
+  };
   const item = (p: DrawnPart, s: PlainCell, i: number) => {
     switch (s.type) {
       case "text":
@@ -118,7 +131,7 @@ export function BlockBody({ block: asWritten, size, keyBar = false, address = "e
         return (
           <Fragment key={i}>
             {beforeTool?.(toolNo[i])}
-            <ToolFigure key={`${i}-${blockAt}-${p.chips ? pickAt(p.chips, picks, p.id) : ""}-${where.key ?? 0}-${where.bpm ?? 0}`} type={s.tool.type} look={look} measure={measure}><ToolBoundary><ExerciseTool tool={s.tool} /></ToolBoundary></ToolFigure>
+            <ToolFigure key={`${i}-${blockAt}-${p.chips ? pickAt(p.chips, picks, p.id) : ""}-${where.key ?? 0}-${where.bpm ?? 0}`} type={s.tool.type} look={look} measure={measure}><ToolBoundary><BlockKeyContext.Provider value={chordKey(p)}><ExerciseTool tool={s.tool} /></BlockKeyContext.Provider></ToolBoundary></ToolFigure>
             {afterTool?.(toolNo[i])}
           </Fragment>
         );

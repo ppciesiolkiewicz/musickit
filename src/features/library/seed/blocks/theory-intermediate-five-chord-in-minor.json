@@ -33,7 +33,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You hear the 5th chord of {{=key}} minor two ways, first minor and then major.\n{{chord:i}} is the 1st chord of {{=key}} minor, built on {{1}}. The 5th chord is built on {{5}}, and it is {{chord:v}} in natural minor and {{chord:V}} in harmonic minor."
+            "text": "You hear the 5th chord of {{=key}} minor two ways, first minor and then major.\n{{chord:i}} is the 1st chord of {{=key}} minor, built on the {{1}} note. The 5th chord is built on the {{5}} note, and it is {{chord:v}} in natural minor and {{chord:V}} in harmonic minor."
           },
           {
             "type": "list",

@@ -8,6 +8,7 @@ import { useAudioFocus, wakeAudio } from "@/features/sound";
 import { useCoverage } from "@/features/guide/useCoverage";
 import { voiceMapIn, type Registers } from "@/features/theory/registers";
 import { VOICES, type Voice } from "@/features/theory/singing";
+import Icon from "@/components/Icon";
 import { Hint } from "@/components/ui";
 import { PlayerCard } from "../../play-along/PlayerParts";
 import { useVoice, useVoiceRange } from "../voiceChoice";
@@ -237,6 +238,11 @@ export function View({ shape = "down", speed: speedProp = "medium", play: playPr
         <Roll path={shown} registers={map} trace={trace} at={phase === "listen" || phase === "along" || phase === "you" ? now!.at : null} voiceAt={now?.voiceAt ?? 0} phase={phase} voice={voiceNow} near={near} tol={tol} />
       </div>
 
+      {/* a lip roll is a buzz more than a note, so the line can break: the tone is the guide, and speakers would feed it to the mic */}
+      <p className="-mt-1 flex items-start gap-1.5 text-xs leading-snug text-slate-400">
+        <Icon name="headphones" size={14} className="mt-px shrink-0 text-amber-300/80" />
+        <span>Use headphones, so the mic hears your voice and not the tone. The mic doesn&apos;t always hear a lip roll, so follow the tone by ear, and let a gap in your line go.</span>
+      </p>
       <p className="min-h-10 border-t border-slate-800 pt-3 text-sm leading-snug text-slate-300">
         {running ? <><span className="mr-1 text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">Tip</span>{tip}</> : status === "done" ? "Press Restart above to go again." : WHAT_PLAY[play]}
       </p>

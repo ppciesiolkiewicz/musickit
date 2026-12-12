@@ -25,7 +25,7 @@ const TONE: Record<BreathKind, { text: string; bar: string; soft: string }> = {
 
 const WHAT: Record<BreathDrill, string> = {
   farinelli: "Breathe in, hold and breathe out for the same count. Each cycle adds one count.",
-  "sss-zzz": "Hiss on sss, add your voice for zzz, then hiss again. Breathe in between rounds.",
+  "sss-zzz": "Hiss on sss, add your voice for zzz, and hiss on sss again. Breathe in between rounds.",
   "zzz-sss": "Start with your voice on zzz, drop it for sss, then bring it back.",
   cycles: "Breathe in, hold, breathe out, then rest. Follow the circle.",
   "long-exhale": "Breathe in for 4, then let the air out slowly, as even at the end as at the start.",
@@ -171,7 +171,11 @@ export function View({ drill = "farinelli", from, to, seconds, rounds }: Breathw
       <div className="flex items-center gap-3 border-t border-slate-800 pt-3">
         <PlayButton data-tour="breath-play" playing={running} onClick={playStop} space={spaceArmed} />
         <p className="min-h-10 flex-1 text-sm leading-snug text-slate-300">
-          {running ? <><span className="mr-1 text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">Tip</span>{tip}</> : WHAT[drill]}
+          {running ? <>
+            <span className="mr-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-amber-300/80">Tip</span>
+            {/* the tip over a low band of amber, the highlighter the plan's care lines use */}
+            <span key={tip} className="landing-fade text-slate-100 [box-decoration-break:clone]" style={{ backgroundImage: "linear-gradient(transparent 62%, color-mix(in oklab, var(--color-amber-400) 35%, transparent) 62%)" }}>{tip}</span>
+          </> : WHAT[drill]}
         </p>
       </div>
     </PlayerCard>

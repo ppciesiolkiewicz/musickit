@@ -9,7 +9,7 @@ export const iiVI: CourseArticle = {
     { type: "p", text: "Once you can hear one coming, a page of jazz chords turns into a few short moves home. Here's the move in a major key, then in a minor one." },
 
     { type: "exercise", title: "1. Three chords from C major", lines: [
-      "Build a 7th chord on three notes of the C major scale, the way you did in [Chords from the scale](/course/5/chords-from-scale) with one more note on top. Dm7 is the 2nd chord of the key, built on {{2}}. G7 is the 5th chord, built on {{5}}. Cmaj7 is the 1st chord, built on {{1}}.",
+      "Build a 7th chord on three notes of the C major scale, the way you did in [Chords from the scale](/course/5/chords-from-scale) with one more note on top. Dm7 is the 2nd chord of the key, built on the {{2}} note. G7 is the 5th chord, built on the {{5}} note. Cmaj7 is the 1st chord, built on the {{1}} note.",
       "Press the Play button below to start the backing track: Dm7, G7, then two bars of Cmaj7. Say each chord's number as it arrives: 2, 5, then 1.",
       "Listen for the pull in the G7 bar: it leans hard towards Cmaj7, and Cmaj7 sounds like home.",
     ], tool: { type: "backing-track", progression: "ii-v-i", key: "c", style: "swing", bpm: 80 }, after: [

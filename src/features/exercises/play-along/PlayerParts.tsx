@@ -81,12 +81,13 @@ export function chordHues(chords: string[]): Hue[] {
 }
 
 /** A chord card: its colour as a top stripe; `lit` fills and lifts it in that colour, `next` dashes its border. */
-export function ChordCard({ name, hue, lit, next, children, className = "" }: { name: string; hue: Hue; lit: boolean; next?: boolean; children?: ReactNode; className?: string }) {
+export function ChordCard({ name, hue, lit, next, degree, children, className = "" }: { name: string; hue: Hue; lit: boolean; next?: boolean; /** which chord of the key it is ("1st chord"), under the name */ degree?: string | null; children?: ReactNode; className?: string }) {
   return (
     <span role="listitem" aria-current={lit || undefined}
       className={`relative flex max-w-full flex-col gap-1.5 overflow-hidden rounded-xl border px-1.5 pb-1.5 pt-2.5 transition duration-100 ${lit ? `${HUE_TONES[hue].on} -translate-y-0.5` : next ? "border-dashed border-slate-400/70 bg-slate-950/40" : "border-slate-700/70 bg-slate-950/40"} ${className}`}>
       <span aria-hidden className={`absolute inset-x-0 top-0 h-1 ${STRIPE[hue]} ${lit ? "" : "opacity-60"}`} />
       <ChordName name={name} className={`self-start px-1 text-base font-semibold leading-none tracking-tight ${lit ? "text-white" : "text-slate-100"}`} />
+      {degree && <span className={`-mt-1 px-1 text-[11px] leading-none ${lit ? "text-white/80" : "text-sky-300"}`}>{degree}</span>}
       {children}
     </span>
   );

@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "This exercise is in the key of {{=key}} major. First, you hear what a 9th chord adds to a 7th chord.\nThe diagram below is built round {{chord:V7}}, the 5th chord of the key, built on {{5}}. The big circle in the middle is the chord, and the four coloured dots above it are its notes. Each brown circle around it is another note of the key, named by its distance from the chord's root (M2 is a major 2nd) and its letter. The outer circles are the chords that note makes: in place of the 3rd it makes a sus chord, and on top it makes a 9th, 11th, 13th, 6th or 7th chord."
+            "text": "This exercise is in the key of {{=key}} major. First, you hear what a 9th chord adds to a 7th chord.\n{{chord:V7}} is the 5th chord of the key with a 7th added, built on the {{5}} note. The diagram below has it in the middle. The big circle is the chord, and the four coloured dots above it are its notes. Each brown circle around it is another note of the key, named by its distance from the chord's root (M2 is a major 2nd) and its letter. The outer circles are the chords that note makes: in place of the 3rd it makes a sus chord, and on top it makes a 9th, 11th, 13th, 6th or 7th chord."
           },
           {
             "type": "list",
@@ -50,7 +50,7 @@
           },
           {
             "type": "text",
-            "text": "The chord boxes below show {{chord:ii7}} and {{chord:V9}}. {{chord:ii7}} is the 2nd chord of the key, built on {{2}}, and {{chord:V9}} is the 5th chord with a 9th on top."
+            "text": "The chord boxes below show {{chord:ii7}} and {{chord:V9}}. {{chord:ii7}} is the 2nd chord of the key, built on the {{2}} note, and {{chord:V9}} is the 5th chord with a 9th on top."
           },
           {
             "type": "list",

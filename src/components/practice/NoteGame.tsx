@@ -26,10 +26,16 @@ import { useBringIntoView } from "./bringIntoView";
 const MODES: { id: NoteMode; title: string; about: string }[] = [
   { id: "find", title: "Find it on a string", about: "Get a note and a string, and find the fret." },
   { id: "every", title: "Find every one", about: "Find one note everywhere it sits on your strings." },
-  { id: "name", title: "Name the dot", about: "A dot lights up on the neck. Say which note it is." },
+  { id: "name", title: "Name the dot", about: "A dot lights up on the neck diagram. Pick its name." },
 ];
 const LETTER_PC: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 const SPRINT_MS = 60_000;
+
+/** The strings a game asks on, as words: "E and A strings", "G, B and e strings". */
+const stringList = (strings: number[]) => {
+  const l = strings.map((i) => STRING_LETTERS[i]);
+  return `${l.length > 1 ? `${l.slice(0, -1).join(", ")} and ${l[l.length - 1]}` : l[0]} string${l.length > 1 ? "s" : ""}`;
+};
 
 type Feedback = { ok: boolean; text: string } | null;
 
@@ -48,6 +54,13 @@ export default function NoteGame({ initial, syncUrl = true, bare = false }: { in
     const t = setTimeout(() => setCue(null), 1800);
     return () => clearTimeout(t);
   }, [cue]);
+  // a right answer in "find it" and "name the dot": the note, big in the middle of the neck diagram for a moment
+  const [pop, setPop] = useState<{ id: number; name: string } | null>(null);
+  useEffect(() => {
+    if (!pop) return;
+    const t = setTimeout(() => setPop(null), 900);
+    return () => clearTimeout(t);
+  }, [pop]);
   const [heat, setHeat] = useState<Heat>({});
   const [heatOn, setShowHeat] = useState(false);
   // the sprint and weak spots are Advanced controls, on the notes page and in an exercise alike.
@@ -73,6 +86,7 @@ export default function NoteGame({ initial, syncUrl = true, bare = false }: { in
     setFound([]);
     setFeedback(null);
     setCue(null);
+    setPop(null);
   };
 
   const ask = useCallback((prev?: NoteQuestion | null) => {
@@ -89,9 +103,10 @@ export default function NoteGame({ initial, syncUrl = true, bare = false }: { in
     setStreak((n) => n + 1);
     setSprint((sp) => (sp && performance.now() < sp.ends ? { ...sp, count: sp.count + 1 } : sp));
     setFeedback({ ok: true, text: `Yes: ${pcName(cur.pc, s.flats)}` });
+    if (s.mode !== "every") setPop({ id: performance.now(), name: pcName(cur.pc, s.flats) });
     playMelody([OPEN_MIDI[string] + fret], 600);
     return ask(cur);
-  }, [ask, s.flats]);
+  }, [ask, s.flats, s.mode]);
 
   const tap = (string: number, fret: number) => {
     if (!q || s.mode === "name") return;
@@ -155,14 +170,14 @@ export default function NoteGame({ initial, syncUrl = true, bare = false }: { in
   });
 
   const onPlayed = useCallback((pc: number | null) => {
-    if (!q || s.mode === "every") return;
+    if (!q || s.mode !== "find") return;
     const r = micGate.step(gate.current, pc, q.pc);
     gate.current = r.state;
     if (!r.score) return;
     const pos = q.fret !== undefined ? { string: q.string, fret: q.fret } : positionsOf(q.pc, s).find((p) => p.string === q.string)!;
     hit(pos.string, pos.fret, q);
   }, [q, s, hit]);
-  const { status, heard } = useMicPitch(mic && !!q && s.mode !== "every", onPlayed);
+  const { status, heard } = useMicPitch(mic && !!q && s.mode === "find", onPlayed);
 
   useEffect(() => {
     if (!sprint) return;
@@ -210,16 +225,17 @@ export default function NoteGame({ initial, syncUrl = true, bare = false }: { in
   };
   const dim = (string: number, fret: number) => (!s.strings.includes(string) || fret < s.from || fret > s.to ? "rgba(148,163,184,0.06)" : undefined);
   const prompt: ReactNode = !q ? "Press Start to begin" : s.mode === "name" ? "Name the lit note" : s.mode === "every"
-    ? <>Find every<Target>{pcName(q.pc, s.flats)}</Target><span className="text-base text-slate-400">frets {s.from}–{s.to}</span></>
+    ? <>Find every<Target>{pcName(q.pc, s.flats)}</Target>on the {stringList(s.strings)} <span className="text-base text-slate-400">frets {s.from}–{s.to}</span></>
     : <>Find<Target>{pcName(q.pc, s.flats)}</Target>on the {STRING_LETTERS[q.string]} string</>;
   const choices = answerChoices(s.naturals, q?.pc ?? 0);
   const micText = micStatusMessage(status);
   // only offer what works right now: playing the note does nothing until the mic is on
   const hint = !q ? (bare ? "Press Start." : "Pick a game above, then press Start.")
-    : s.mode === "name" ? `Pick its name below${keys.armed ? " or press its letter key" : ""}${mic ? ", or play it on your guitar" : ""}.`
+    : s.mode === "name" ? `Pick its name below${keys.armed ? " or press its letter key" : ""}.`
     : mic && s.mode !== "every" ? "Play it on your guitar, or tap the neck."
     : "Tap the neck.";
-  const answerBy = (
+  // naming the dot is answered with the name buttons alone, so it has no Answer by row
+  const answerBy = s.mode !== "name" && (
     <div data-tour="note-finder-answer-by" className="flex flex-col gap-2">
       <ChipRow label="Answer by" info="Tap the note on the neck, or play it on your guitar and let the mic hear it. With the mic, any octave counts.">
         <Chip on={!mic} onClick={() => setMic(false)}>Tapping the neck</Chip>
@@ -290,6 +306,14 @@ export default function NoteGame({ initial, syncUrl = true, bare = false }: { in
         </div>
         <div data-tour="note-finder-neck" className="relative min-w-0 rounded-2xl border border-slate-800 bg-slate-950/40 p-2">
           <NoteNeck fill from={0} to={15} dots={dots} onCell={q && s.mode !== "name" ? tap : undefined} cellFill={(st, fr) => (showHeat ? heatFill(st, fr) : undefined) ?? dim(st, fr)} />
+          {pop && (
+            <div key={pop.id} aria-hidden className="pointer-events-none absolute inset-0 flex items-center justify-center">
+              <div className="answer-pop flex items-center gap-2 rounded-full border-2 border-emerald-300 bg-emerald-500/90 px-5 py-2 text-emerald-950 shadow-[0_0_32px] shadow-emerald-400/60">
+                <Icon name="check" size={28} />
+                <span className="text-3xl font-semibold" style={{ fontFamily: "var(--font-display), serif" }}>{pop.name}</span>
+              </div>
+            </div>
+          )}
           {cue && (
             <div key={cue.id} aria-hidden className="pointer-events-none absolute inset-0 flex items-center justify-center">
               <div className="flex flex-col items-center gap-0.5 rounded-2xl border border-sky-400/50 bg-slate-900/95 px-5 py-3 text-center shadow-xl">

@@ -69,7 +69,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you make up your own line from three notes, over four chords.\nThe backing track is in the key of {{=key}} major. {{chord:I}} is the 1st chord of the key, built on {{1}}. {{chord:vi}} is the 6th chord, built on {{6}}. {{chord:IV}} is the 4th chord, built on {{4}}, and {{chord:V}} is the 5th chord, built on {{5}}."
+            "text": "Now you make up your own line from three notes, over four chords.\nThe backing track is in the key of {{=key}} major. {{chord:I}} is the 1st chord of the key, built on the {{1}} note. {{chord:vi}} is the 6th chord, built on the {{6}} note. {{chord:IV}} is the 4th chord, built on the {{4}} note, and {{chord:V}} is the 5th chord, built on the {{5}} note."
           },
           {
             "type": "list",

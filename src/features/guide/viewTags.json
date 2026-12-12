@@ -673,14 +673,14 @@
  },
  {
   "file": "src/components/practice/NoteGame.tsx",
-  "line": 55,
+  "line": 68,
   "min": "advanced",
   "what": "Best sprint, 60-second sprint and Show weak spots",
   "force": null
  },
  {
   "file": "src/components/practice/NoteGame.tsx",
-  "line": 243,
+  "line": 259,
   "min": "advanced",
   "what": "Note on sharing the settings link",
   "force": null
@@ -802,6 +802,13 @@
   "line": 14,
   "min": "standard",
   "what": "More section",
+  "force": null
+ },
+ {
+  "file": "src/features/exercises/basics/chord-shapes/index.tsx",
+  "line": 47,
+  "min": "standard",
+  "what": "Voicing tag",
   "force": null
  },
  {
@@ -995,7 +1002,7 @@
  },
  {
   "file": "src/features/plan/ui/ExerciseCard.tsx",
-  "line": 134,
+  "line": 135,
   "min": "standard",
   "what": "Explore more",
   "force": null

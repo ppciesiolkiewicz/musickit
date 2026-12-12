@@ -280,7 +280,7 @@ export const PATH: Track[] = [
     s(B, "Counts 3 to 8", "", { ladder: "farinelli:beginner" }),
     s(B, "A long held note", "one note on one slow breath"),
     s(I, "Counts 4 to 10", "", { ladder: "farinelli:intermediate" }),
-    s(I, "Hiss, then buzz", "the same air with and without the voice"),
+    s(I, "Sss-zzz-sss", "the same air with and without the voice"),
     s(I, "A long breath out", "out for longer than in"),
     s(A, "Counts 4 to 20", "", { ladder: "farinelli:advanced" }),
     s(A, "Longer breaths out", "the hiss, the buzz and the breath out, each held for longer"),

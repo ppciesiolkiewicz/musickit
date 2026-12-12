@@ -32,7 +32,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play four chords of the key of {{=key}} minor as triads inside one position of the scale.\n{{chord:i}} is the 1st chord of the key, built on {{1}}. {{chord:iv}} is the 4th chord, built on {{4}}. {{chord:bVI}} is the 6th chord, built on {{b6}}, and {{chord:bVII}} is the 7th chord, built on {{b7}}."
+            "text": "You play four chords of the key of {{=key}} minor as triads inside one position of the scale.\n{{chord:i}} is the 1st chord of the key, built on the {{1}} note. {{chord:iv}} is the 4th chord, built on the {{4}} note. {{chord:bVI}} is the 6th chord, built on the {{b6}} note, and {{chord:bVII}} is the 7th chord, built on the {{b7}} note."
           },
           {
             "type": "list",

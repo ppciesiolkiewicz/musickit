@@ -7,6 +7,7 @@ import { useCoverage } from "@/features/guide/useCoverage";
 import { CLICK_MAX_BPM, CLICK_MIN_BPM, ClickTrack, clampClick } from "@/features/instruments/model";
 import { getAudioContext, getOutputBus, wakeAudio } from "@/features/sound";
 import { BeatMeter, ChordCard, PlayButton, PlayerCard, TempoControl, chordHues } from "../../play-along/PlayerParts";
+import { useChordDegree } from "../../blockKey";
 import { strumAt, strumBars, strumCounts, strumPattern, type Stroke, type StrumPer, type StrumPos } from "./blocks";
 
 const MAX_BPM = Math.min(240, CLICK_MAX_BPM);
@@ -25,6 +26,7 @@ const SAY: Record<Stroke, string> = { D: "down", U: "up", ".": "miss" };
  */
 export function View({ chords, bpm: initial, per = "bar", beats = 4, pattern }: { chords: string[]; bpm: number; per?: StrumPer; beats?: number; pattern?: string }) {
   useCoverage({ hints: 1 });
+  const degree = useChordDegree();
   const [bpm, setBpm] = useState(initial);
   const [playing, setPlaying] = useState(false);
   const [at, setAt] = useState<StrumPos | null>(null);
@@ -111,7 +113,7 @@ export function View({ chords, bpm: initial, per = "bar", beats = 4, pattern }: 
               const next = countIn !== null && i === 0;
               const inBox = per === "bar" ? strokes.map((_, b) => b) : [j];
               return (
-                <ChordCard key={i} name={chords[i]} hue={hues[i]} lit={lit} next={next} className="min-w-0 flex-1">
+                <ChordCard key={i} name={chords[i]} degree={degree(chords[i])} hue={hues[i]} lit={lit} next={next} className="min-w-0 flex-1">
                   <span className="flex gap-1" aria-hidden>
                     {inBox.map((b) => (
                       <Beat key={b} beat={b} strokes={strokes[b]} now={lit && block!.beat === b} step={step} />

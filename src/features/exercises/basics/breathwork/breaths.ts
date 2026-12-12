@@ -45,8 +45,8 @@ export const FARINELLI = { from: 4, to: 8 };
 
 export const TITLES: Record<BreathDrill, string> = {
   farinelli: "Farinelli breathing",
-  "sss-zzz": "Sss-zzz",
-  "zzz-sss": "Zzz-sss",
+  "sss-zzz": "Sss-zzz-sss",
+  "zzz-sss": "Zzz-sss-zzz",
   cycles: "Breath cycles",
   "long-exhale": "Long breath out",
   "body-scan": "Body scan",

@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You improvise in {{=key}} Mixolydian over three chords, two bars each.\n{{chord:I}} is the 1st chord, built on {{1}}. {{chord:bVII}} is built on {{b7}}, the note that makes the mode Mixolydian. {{chord:IV}} is the 4th chord, built on {{4}}."
+            "text": "You improvise in {{=key}} Mixolydian over three chords, two bars each.\n{{chord:I}} is the 1st chord, built on the {{1}} note. {{chord:bVII}} is built on the {{b7}} note, the note that makes the mode Mixolydian. {{chord:IV}} is the 4th chord, built on the {{4}} note."
           },
           {
             "type": "list",

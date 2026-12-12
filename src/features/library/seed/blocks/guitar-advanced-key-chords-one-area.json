@@ -31,7 +31,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "This exercise is in the key of {{=key}} major. You play its three major chords in one area of the neck.\n{{chord:I}} is the 1st chord of the key, built on {{1}}, and here it is in the E shape. {{chord:IV}} is the 4th chord, built on {{4}}, in the A shape. {{chord:V}} is the 5th chord, built on {{5}}, in the C shape."
+            "text": "This exercise is in the key of {{=key}} major. You play its three major chords in one area of the neck.\n{{chord:I}} is the 1st chord of the key, built on the {{1}} note, and here it is in the E shape. {{chord:IV}} is the 4th chord, built on the {{4}} note, in the A shape. {{chord:V}} is the 5th chord, built on the {{5}} note, in the C shape."
           },
           {
             "type": "list",

@@ -34,7 +34,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You press the four chords of the pop loop. This exercise is in the key of {{=key}} major, and the panel below shows the chord on every note of the key.\n{{chord:I}} is the 1st chord of the key, built on {{1}}. {{chord:V}} is the 5th chord, built on {{5}}. {{chord:vi}} is the 6th chord, built on {{6}}, and {{chord:IV}} is the 4th chord, built on {{4}}."
+            "text": "You press the four chords of the pop loop. This exercise is in the key of {{=key}} major, and the panel below shows the chord on every note of the key.\n{{chord:I}} is the 1st chord of the key, built on the {{1}} note. {{chord:V}} is the 5th chord, built on the {{5}} note. {{chord:vi}} is the 6th chord, built on the {{6}} note, and {{chord:IV}} is the 4th chord, built on the {{4}} note."
           },
           {
             "type": "list",

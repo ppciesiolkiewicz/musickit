@@ -71,7 +71,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you tap the root of each chord while the backing track plays, slower.\n{{chord:Imaj7}} is the 1st chord of the key, built on {{1}}, the major home. {{chord:vi7}} is the 6th chord, built on {{6}}, the minor home."
+            "text": "Now you tap the root of each chord while the backing track plays, slower.\n{{chord:Imaj7}} is the 1st chord of the key, built on the {{1}} note, the major home. {{chord:vi7}} is the 6th chord, built on the {{6}} note, the minor home."
           },
           {
             "type": "list",

@@ -24,7 +24,7 @@ export const oneFourFive: CourseArticle = {
     ] },
 
     { type: "exercise", title: "2. Three chords in time", lines: [
-      "Now put a chord on each note. The G chord is the 1st chord of G major, built on {{1}}. The C chord is the 4th chord, built on {{4}}. The D chord is the 5th chord, built on {{5}}.",
+      "Now put a chord on each note. The G chord is the 1st chord of G major, built on the {{1}} note. The C chord is the 4th chord, built on the {{4}} note. The D chord is the 5th chord, built on the {{5}} note.",
       "Press the Play button below to start the metronome at 60 bpm. After a bar of count-in, the lit chord box shows the chord to play: strum down on every beat.",
       "If a change comes late, keep your strumming hand going and catch the next beat 1.",
     ], tool: { type: "strum-along", chords: ["G", "C", "D", "G"], bpm: 60, pattern: "D D D D" }, after: [
