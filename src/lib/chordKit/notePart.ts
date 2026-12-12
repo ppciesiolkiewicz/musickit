@@ -11,9 +11,9 @@ export interface NotePart { note: string; label: string; tip: string }
  * A note of a chord with its interval from the chord's root: `off` is the scale step above the root (0 root … 6 the 7th),
  * `semis` its distance in semitones, `stacked` a 2nd, 4th or 6th put an octave up (the 9, 11 or 13).
  */
-export function notePart(note: string, off: number, semis: number, opts: { root: string; chord?: string; degree: number; stacked?: boolean }): NotePart {
+export function notePart(note: string, off: number, semis: number, opts: { root: string; chord?: string; degree?: number; stacked?: boolean }): NotePart {
   const of = opts.chord ? ` of ${opts.chord}` : "";
-  const where = ` It is note ${opts.degree} of the scale.`;
+  const where = opts.degree ? ` It is note ${opts.degree} of the scale.` : "";
   if (off === 0) return { note, label: "R", tip: `${note} is the root${of}, the note the chord is built on.${where}` };
   const acc = ((semis - NATURAL[off] + 18) % 12) - 6;
   const num = off + 1 + (opts.stacked ? 7 : 0);
@@ -27,3 +27,9 @@ export function notePart(note: string, off: number, semis: number, opts: { root:
   return { note, label, tip: `${note} is the ${label}${of}, ${a} ${qual} ${NUM_ORD[num]} above ${opts.root}.${up}${where}` };
 }
 
+
+/** The same from a chord box's role for the note ("R", "♭3", "5", "9", as `intervalLabel` gives it) and its semitones above the root. */
+export function rolePart(note: string, role: string, semis: number, opts: { root: string; chord?: string; degree?: number }): NotePart {
+  const n = role === "R" ? 1 : Number(role.replace(/[^0-9]/g, "")) || 1;
+  return notePart(note, (n - 1) % 7, semis, { ...opts, stacked: n > 7 });
+}

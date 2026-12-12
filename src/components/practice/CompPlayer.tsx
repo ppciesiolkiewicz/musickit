@@ -108,7 +108,7 @@ export default function CompPlayer({ chords, patterns, bpm, beats = 4 }: { chord
         {shapes.map(({ name, c }, i) => (
           <div key={`${name}-${i}`} className={`flex w-28 flex-col items-center gap-1 rounded-lg border p-1.5 transition ${at === i ? "border-sky-400 bg-sky-500/10" : "border-transparent"}`}>
             <span className="text-sm text-slate-100">{name}</span>
-            <ChordDiagram shape={c.shape} rootFret={c.fret} />
+            <ChordDiagram shape={c.shape} rootFret={c.fret} tags={false} />
           </div>
         ))}
       </div>

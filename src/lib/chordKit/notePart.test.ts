@@ -21,3 +21,9 @@ test("notePart: diminished 5th and 7th, and a stacked 9", () => {
   assert.match(nine.tip, /a major 9th above F♯\. It is the 2nd put one octave up\./);
   assert.match(notePart("B", 3, 6, o).tip, /an augmented 4th/);
 });
+
+test("rolePart: reads a chord box's role, with the 9 put an octave up", async () => {
+  const { rolePart } = await import("./notePart");
+  assert.equal(rolePart("G♯", "9", 2, { root: "F♯" }).tip, "G♯ is the 9, a major 9th above F♯. It is the 2nd put one octave up.");
+  assert.equal(rolePart("C", "♭3", 3, { root: "A", chord: "Am" }).tip, "C is the ♭3 of Am, a minor 3rd above A.");
+});

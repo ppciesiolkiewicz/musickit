@@ -8,7 +8,9 @@ import { useChordDots, useChordLabels } from "@/features/theory/useLabelSystem";
 import { InfoTip } from "@/components/ui";
 import Icon from "@/components/Icon";
 import { diagramLowFret, intervalLabel, OPEN_NOTE, OPEN_PITCH, ROOT_INDEX, shapeFingers } from "@/lib/chordKit/shapeTools";
+import { rolePart } from "@/lib/chordKit/notePart";
 import { boxRowFactor } from "./Fretboard";
+import NoteTags from "./NoteTags";
 import { useHeardNote } from "./heardNote";
 import { swatchForIndex } from "./palette";
 
@@ -28,6 +30,8 @@ interface Props {
   rootName?: string;
   /** the chord's name, for the one-line text a screen reader (and a search engine) reads in place of the box: "Fmaj7: x-x-3-2-1-0" */
   name?: string;
+  /** the row of note tags under the box (default on): off where the caller lists the notes itself */
+  tags?: boolean;
 }
 
 /**
@@ -36,13 +40,15 @@ interface Props {
  * as a barre. A dot under the pointer shows its note name instead. Clicking it or its play button strums it; the
  * switches under it are shared by every chord box.
  */
-export default function ChordDiagram({ shape, rootFret, onPlay, active, ctx, rootName, name }: Props) {
+export default function ChordDiagram({ shape, rootFret, onPlay, active, ctx, rootName, name, tags = true }: Props) {
   const [mode, setMode] = useChordLabels();
   const [dots, setDots] = useChordDots();
   // the note the microphone hears, ringed on every string that plays it
   const heard = useHeardNote();
   // the string whose dot is under the pointer: its dot shows the note name
   const [hover, setHover] = useState<number | null>(null);
+  // the lit note tag under the box: its dots are ringed
+  const [tagAt, setTagAt] = useState<number | null>(null);
   // chord boxes always show intervals; without a key there is only the chord root to count from
   const system = "interval";
   const from = mode === "key" && ctx ? "scale" : "chord";
@@ -72,6 +78,23 @@ export default function ChordDiagram({ shape, rootFret, onPlay, active, ctx, roo
     return [{ g, a: on[0].a, from: on[0].i, to: on[on.length - 1].i }];
   });
 
+  // one tag per note the chord sounds, lowest interval first, written as its dot is
+  const toneOf = (i: number) => {
+    const semi = (((OPEN_PITCH[i] + (shape.f[i] as number) - OPEN_PITCH[ri]) % 12) + 12) % 12;
+    return { rootPc, rootName, semi, role: intervalLabel(shape, semi), ctx };
+  };
+  const semisPlayed = [...new Set(abs.flatMap((a, i) => (a === null ? [] : [toneOf(i).semi])))].sort((a, b) => a - b);
+  const rootLabel = toneLabel("note", { rootPc, rootName, semi: 0, role: "R", ctx }, "chord");
+  const parts = semisPlayed.map((semi) => {
+    const tone = { rootPc, rootName, semi, role: intervalLabel(shape, semi), ctx };
+    const note = toneLabel("note", tone, from);
+    const pc = (rootPc + semi) % 12;
+    const inKey = ctx ? ctx.steps.findIndex((st) => (ctx.tonic.pc + st) % 12 === pc) : -1;
+    const p = rolePart(note, tone.role, semi, { root: rootLabel, chord: name, degree: inKey >= 0 ? inKey + 1 : undefined });
+    return { ...p, label: toneLabel(system, tone, from) };
+  });
+  const litSemi = tagAt !== null ? semisPlayed[tagAt] : null;
+
   const svg = (
     <svg viewBox={`0 0 ${w} ${h}`} width="100%" aria-hidden>
       {Array.from({ length: rows + 1 }, (_, i) => (
@@ -96,20 +119,23 @@ export default function ChordDiagram({ shape, rootFret, onPlay, active, ctx, roo
               ×
             </text>
           );
-        const semi = (((OPEN_PITCH[i] + (shape.f[i] as number) - OPEN_PITCH[ri]) % 12) + 12) % 12;
-        const role = intervalLabel(shape, semi);
-        const tone = { rootPc, rootName, semi, role, ctx };
+        const tone = toneOf(i);
+        const semi = tone.semi;
         const finger = fingers?.[i];
         const label = hover === i ? toneLabel("note", tone, from) : byFinger ? (finger ? String(finger) : "") : toneLabel(system, tone, from);
-        const point = { onPointerEnter: () => setHover(i), onPointerLeave: () => setHover((h) => (h === i ? null : h)) };
+        const point = {
+          onPointerEnter: () => { setHover(i); setTagAt(semisPlayed.indexOf(semi)); },
+          onPointerLeave: () => { setHover((h) => (h === i ? null : h)); setTagAt(null); },
+        };
         const sw = swatchForIndex(toneColourIndex(tone, from));
         const y = a === 0 ? top - 12 : fretY(a);
         const lit = heard === (OPEN_NOTE[i] + a) % 12;
+        const tagged = litSemi === semi;
         // open strings: a small ring above the nut, like the usual "o", so they never crowd each other
         if (a === 0)
           return (
             <g key={i} {...point}>
-              <circle cx={x} cy={y} r={7} fill="var(--color-slate-950)" stroke={lit ? HEARD : sw.fill} strokeWidth={lit ? 3 : 1.6} />
+              <circle cx={x} cy={y} r={7} fill="var(--color-slate-950)" stroke={lit ? HEARD : tagged ? "var(--color-slate-50)" : sw.fill} strokeWidth={lit || tagged ? 3 : 1.6} />
               <text x={x} y={y} textAnchor="middle" dominantBaseline="central" fill={sw.fill} fontSize={label.length > 2 ? 6 : 7.5} fontWeight={700}>
                 {label}
               </text>
@@ -117,7 +143,7 @@ export default function ChordDiagram({ shape, rootFret, onPlay, active, ctx, roo
           );
         return (
           <g key={i} {...point}>
-            <circle cx={x} cy={y} r={lit ? 10.5 : 9} fill={sw.fill} stroke={lit ? HEARD : sw.line} strokeWidth={lit ? 3 : 1.2} />
+            <circle cx={x} cy={y} r={lit || tagged ? 10.5 : 9} fill={sw.fill} stroke={lit ? HEARD : tagged ? "var(--color-slate-50)" : sw.line} strokeWidth={lit || tagged ? 3 : 1.2} />
             <text x={x} y={y} textAnchor="middle" dominantBaseline="central" fill={sw.text} fontSize={label.length > 2 ? 8 : 10} fontWeight={600}>
               {label}
             </text>
@@ -145,6 +171,7 @@ export default function ChordDiagram({ shape, rootFret, onPlay, active, ctx, roo
           {svg}
         </button>
       ) : svg}
+      {tags && <NoteTags parts={parts} at={tagAt} onAt={setTagAt} />}
       {(onPlay || ctx || fingers) && (
         <div className="mt-0.5 flex flex-wrap items-center justify-center gap-1.5">
           {onPlay && (

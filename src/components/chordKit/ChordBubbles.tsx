@@ -7,6 +7,7 @@ import { strum, strumShape } from "@/lib/chordKit/playback";
 import { shapesForTones } from "@/lib/chordKit/chordShapes";
 import ChordDiagram from "./ChordDiagram";
 import { notePart, type NotePart } from "@/lib/chordKit/notePart";
+import NoteTags from "./NoteTags";
 import { Info } from "@/components/ui";
 
 const HUE_OF: Record<TriadQuality, keyof typeof HUES> = { maj: "amber", min: "blue", dim: "coral", aug: "purple", other: "blue" };
@@ -240,7 +241,7 @@ function Bubble({ ctx, ch, items = [], onToggle }: { ctx: KeyContext; ch: Degree
           <b className="text-base text-slate-100">{pop.title}</b>
           {pin && <button type="button" onClick={() => setPin(null)} className="ml-auto rounded border border-slate-700 px-1.5 text-xs text-slate-400 hover:text-slate-200" aria-label="Release">✕ release</button>}
         </div>
-        {pop.parts && <NoteTags key={shown ?? "hub"} parts={pop.parts} />}
+        {pop.parts && <NoteTags key={shown ?? "hub"} parts={pop.parts} inline />}
         {pop.warn && <p className="mt-1 text-rose-300">Clashes with the chord, use with care.</p>}
         {pop.semis && pop.rootPc !== undefined && <Fingering key={shown ?? "hub"} rootPc={pop.rootPc} semis={pop.semis} ctx={ctx} />}
         {onToggle && <div className="mt-2 flex flex-wrap gap-1.5">
@@ -249,34 +250,6 @@ function Bubble({ ctx, ch, items = [], onToggle }: { ctx: KeyContext; ch: Degree
         </div>}
         {!pin && <p className="mt-2 text-[10px] text-slate-500">Hover a bubble to see it here; click to hear it and keep it.</p>}
       </div>
-    </div>
-  );
-}
-
-/** A chord's notes as tags, each with its interval from the root. Hover or tap a tag for what the note is. */
-function NoteTags({ parts }: { parts: NotePart[] }) {
-  const [at, setAt] = useState<number | null>(null);
-  return (
-    <div className="mt-1.5">
-      <ul className="flex flex-wrap items-center gap-1.5" aria-label="Notes">
-        {parts.map((p, i) => (
-          <li key={i}>
-            <button
-              type="button"
-              tabIndex={-1}
-              onPointerEnter={(e) => e.pointerType === "mouse" && setAt(i)}
-              onPointerLeave={(e) => e.pointerType === "mouse" && setAt(null)}
-              onClick={() => setAt(at === i ? null : i)}
-              aria-pressed={at === i}
-              className={`no-chrome inline-flex items-baseline gap-1 rounded-full border px-2 py-0.5 text-sm transition ${at === i ? "border-sky-400 bg-sky-500/15" : "border-slate-700 hover:border-slate-500"}`}
-            >
-              <span className="font-medium text-slate-100">{p.note}</span>
-              <span className="text-[11px] text-sky-300">{p.label}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
-      <p className="mt-1 min-h-[2lh] text-xs text-slate-400">{at !== null ? parts[at].tip : "Hover or tap a note to see how far it is from the root."}</p>
     </div>
   );
 }
@@ -290,7 +263,7 @@ function Fingering({ rootPc, semis, small, ctx }: { rootPc: number; semis: numbe
   const step = (d: number) => (e: { stopPropagation: () => void }) => { e.stopPropagation(); setI((v) => (v + d + list.length) % list.length); };
   return (
     <div className="mt-2 flex flex-col items-center gap-1 border-t border-slate-800 pt-2">
-      <div className={small ? "w-28" : "w-44"}><ChordDiagram shape={cur.choice.shape} rootFret={cur.choice.fret} onPlay={() => strumShape(cur.choice.shape, cur.choice.fret)} ctx={ctx} /></div>
+      <div className={small ? "w-28" : "w-44"}><ChordDiagram shape={cur.choice.shape} rootFret={cur.choice.fret} tags={false} onPlay={() => strumShape(cur.choice.shape, cur.choice.fret)} ctx={ctx} /></div>
       <div className="flex items-center gap-2 text-xs text-slate-400">
         {list.length > 1 && <button type="button" onClick={step(-1)} aria-label="Previous fingering" className="rounded border border-slate-700 px-1.5">‹</button>}
         <span className="tabular-nums">{cur.choice.shape.at !== undefined ? "open" : `fret ${cur.choice.fret}`}{list.length > 1 ? ` · ${(i % list.length) + 1}/${list.length}` : ""}</span>
