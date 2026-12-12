@@ -1,6 +1,6 @@
 {
   "slug": "microphone-and-audio-interface-for-singing",
-  "query": "best microphone and audio interface for singing practice",
+  "query": "easy microphone and audio interface for singing practice",
   "persona": "singer",
   "written": "2026-11-26",
   "model": "claude-opus-5-5",
@@ -10,6 +10,7 @@
     "voice": 3
   },
   "notes": [
+    "Rename to \"Easy choice for microphone\" instead of Best (2026-12-12)",
     "just recommending Scarlett Focusrite Solo or 2i2 (4th gen if this is the newest) and basic SM58 microphone if you wondered what to purchase",
     "There're also a lot of other options to explore but very important of SM58 is it's popularity and for Digital interface very important to have direct feedback like Scarlett",
     "2i2 should be (if you want to plug in more than one device)",

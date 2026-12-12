@@ -2,11 +2,11 @@ import type { Article } from "../model";
 
 export const microphoneAndAudioInterface: Article = {
   slug: "microphone-and-audio-interface-for-singing",
-  title: "A microphone and audio interface for singing practice",
-  metaTitle: "A Simple Choice: Beginner Microphone and Audio Interface for Singing · attunr",
+  title: "An easy choice of microphone and audio interface for singing",
+  metaTitle: "An Easy Choice of Microphone and Audio Interface for Singing · attunr",
   description: "What to buy if you want a better sound for singing practice: a Shure SM58, a Focusrite Scarlett Solo or 2i2, and why direct monitoring matters.",
   intro: "You don't need any of this to start. But if you're wondering what to buy, here's a simple setup that's hard to go wrong with.",
-  updated: "2026-11-27",
+  updated: "2026-12-12",
   sings: false,
   topics: ["singing"],
   blocks: [

@@ -11,6 +11,7 @@ import { METRONOME_DRONE_TOUR } from "@/features/guide/tours/metronome-drone";
 export const metadata: Metadata = {
   title: "Metronome & drone · attunr",
   description: "An online metronome with a drone: keep time with a click, hold a note to play scales, modes and arpeggios against, and add a drum machine and a bass in the same key and tempo.",
+  alternates: { canonical: "/theory/metronome-drone" },
 };
 
 export default function MetronomeDronePage() {
