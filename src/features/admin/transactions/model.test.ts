@@ -15,6 +15,7 @@ const pay = (id: string, over: Partial<FactTransaction> = {}): FactTransaction =
   number: "INV-1",
   invoiceUrl: "https://example.com/i",
   paidAt: new Date("2026-12-01T00:00:00Z"),
+  refundedAt: null,
   ...over,
 });
 

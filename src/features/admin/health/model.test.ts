@@ -37,14 +37,29 @@ test("a Stripe customer with no subscription status is a warning", () => {
   const c = customerNoStatus(facts({ users: [user("a", { stripeCustomerId: "cus_1" }), user("b", { stripeCustomerId: "cus_2", subscriptionStatus: "trialing" }), user("c")] }));
   assert.equal(c.level, "warn");
   assert.equal(c.found, "1 account has a Stripe customer and no subscription on record.");
-  assert.deepEqual(c.rows, [{ text: "Name a · a@example.com", note: "Customer cus_1", href: "/admin/admin/users/a" }]);
+  assert.deepEqual(c.rows, [
+    {
+      text: "Name a · a@example.com",
+      note: "Customer cus_1",
+      href: "/admin/admin/users/a",
+      actions: [{ kind: "stripe-check", customerId: "cus_1" }, { kind: "stripe-open", customerId: "cus_1" }],
+    },
+  ]);
 });
 
 test("payments with no account are listed, newest first, with the amount", () => {
   const c = paymentsNoUser(facts({ payments: [{ id: "in_1", userId: null, amountCents: 1200, currency: "aud", paidAt: ago(9) }, { id: "in_2", userId: null, amountCents: 500, currency: "usd", paidAt: ago(1) }, { id: "in_3", userId: "a", amountCents: 1, currency: "aud", paidAt: ago(1) }] }));
   assert.equal(c.level, "warn");
-  assert.deepEqual(c.rows, [{ text: "in_2", note: "US$5.00 · paid 2026-12-05" }, { text: "in_1", note: "A$12.00 · paid 2026-11-27" }]);
+  assert.deepEqual(c.rows, [
+    { text: "in_2", note: "US$5.00 · paid 2026-12-05", actions: [{ kind: "refund", invoiceId: "in_2", amount: "US$5.00" }] },
+    { text: "in_1", note: "A$12.00 · paid 2026-11-27", actions: [{ kind: "refund", invoiceId: "in_1", amount: "A$12.00" }] },
+  ]);
   assert.equal(paymentsNoUser(facts()).level, "ok");
+});
+
+test("a refunded payment with no account needs nothing", () => {
+  const c = paymentsNoUser(facts({ payments: [{ id: "in_1", userId: null, amountCents: 1200, currency: "aud", paidAt: ago(9), refundedAt: ago(1) }] }));
+  assert.equal(c.level, "ok");
 });
 
 test("messages: an open thread the sender wrote last in, more than 2 days ago", () => {
@@ -139,4 +154,11 @@ test("every check runs, in the page's order, and the tally counts them", () => {
   const checks = healthChecks(facts({ users: [user("a", { subscriptionStatus: "past_due" }), user("b", { planId: null, createdAt: ago(9) })] }), LIB, FULL_ENV, true, NOW);
   assert.deepEqual(checks.map((c) => c.id), ["setup", "past-due", "customer-no-status", "payments-no-user", "messages", "reminders", "library", "settings"]);
   assert.equal(tally(checks), "1 problem, 1 warning, 6 OK");
+});
+
+test("rows carry the buttons that deal with them", () => {
+  const stuck = stuckInSetup(facts({ users: [user("s", { planId: null, createdAt: ago(30) })] }), NOW);
+  assert.deepEqual(stuck.rows[0].actions, [{ kind: "class-invite", userId: "s" }]);
+  const late = pastDue(facts({ users: [user("p", { stripeCustomerId: "cus_9", subscriptionStatus: "past_due" })] }));
+  assert.deepEqual(late.rows[0].actions?.map((a) => a.kind), ["stripe-check", "stripe-open"]);
 });

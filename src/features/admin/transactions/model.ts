@@ -14,6 +14,7 @@ export interface FactTransaction {
   number: string | null;
   invoiceUrl: string | null;
   paidAt: Date;
+  refundedAt: Date | null;
 }
 
 export interface TransactionFacts {
@@ -36,6 +37,8 @@ export interface TransactionRow {
   reason: string;
   number: string | null;
   invoiceUrl: string | null;
+  /** When it was refunded from here; null while it stands. */
+  refundedAt: Date | null;
 }
 
 export interface Transactions {
@@ -71,6 +74,7 @@ export function transactions(facts: TransactionFacts): Transactions {
     reason: t.reason ? (REASON_LABELS[t.reason] ?? t.reason) : "",
     number: t.number,
     invoiceUrl: t.invoiceUrl,
+    refundedAt: t.refundedAt,
   }));
 
   const counts = new Map<string, number>();

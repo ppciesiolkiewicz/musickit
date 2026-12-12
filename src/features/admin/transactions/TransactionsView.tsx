@@ -1,4 +1,5 @@
 import Link from "next/link";
+import RefundButton from "../actions/RefundButton";
 import { money } from "../overview/model";
 import type { Transactions } from "./model";
 
@@ -6,7 +7,7 @@ const CARD = "rounded-lg border border-slate-700 bg-slate-900/40 p-4";
 const H2 = "text-sm font-semibold text-slate-100";
 const LINK = "text-sky-300 underline-offset-2 hover:underline";
 
-/** Paid invoices (who, plan, how much, when) and how many accounts sit on each plan. Read-only. */
+/** Paid invoices (who, plan, how much, when), each with Refund, and how many accounts sit on each plan. */
 export default function TransactionsView({ view }: { view: Transactions }) {
   const total = view.plans.reduce((n, p) => n + p.count, 0);
   return (
@@ -44,7 +45,8 @@ export default function TransactionsView({ view }: { view: Transactions }) {
                   <th scope="col" className="py-2 pr-3 font-semibold">Plan</th>
                   <th scope="col" className="py-2 pr-3 font-semibold">Billing</th>
                   <th scope="col" className="py-2 pr-3 text-right font-semibold">Amount</th>
-                  <th scope="col" className="py-2 font-semibold">Invoice</th>
+                  <th scope="col" className="py-2 pr-3 font-semibold">Invoice</th>
+                  <th scope="col" className="py-2 font-semibold"><span className="sr-only">Refund</span></th>
                 </tr>
               </thead>
               <tbody>
@@ -65,12 +67,15 @@ export default function TransactionsView({ view }: { view: Transactions }) {
                       {r.reason && <div className="text-xs text-slate-400">{r.reason}</div>}
                     </td>
                     <td className="py-2 pr-3 text-right font-semibold tabular-nums text-slate-100">{r.amount}</td>
-                    <td className="py-2 text-slate-300">
+                    <td className="py-2 pr-3 text-slate-300">
                       {r.invoiceUrl ? (
                         <a href={r.invoiceUrl} target="_blank" rel="noreferrer" className={LINK}>{r.number ?? "Invoice"}</a>
                       ) : (
                         r.number ?? ""
                       )}
+                    </td>
+                    <td className="py-2">
+                      <RefundButton invoiceId={r.id} amount={r.amount} refundedAt={r.refundedAt?.toISOString() ?? null} />
                     </td>
                   </tr>
                 ))}

@@ -23,6 +23,8 @@ export interface FactPayment {
   amountCents: number;
   currency: string;
   paidAt: Date;
+  /** When it was refunded from /admin/admin/transactions; null or missing while it stands. */
+  refundedAt?: Date | null;
 }
 
 /** A paid lesson or package (`bookings` or `booking_purchases` with `paid_at`). */

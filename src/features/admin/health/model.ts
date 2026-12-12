@@ -11,11 +11,23 @@ export type Level = "ok" | "warn" | "fail";
 /** What the page writes for each level. */
 export const LEVEL_LABEL: Record<Level, string> = { ok: "OK", warn: "Warning", fail: "Problem" };
 
+/**
+ * A button on a row that deals with it, drawn by `RowActions`: bring the account in step with Stripe, open the customer
+ * in Stripe, close a waiting thread, send the free class invite, or refund a payment.
+ */
+export type RowAction =
+  | { kind: "stripe-check"; customerId: string }
+  | { kind: "stripe-open"; customerId: string }
+  | { kind: "close-thread"; threadId: string }
+  | { kind: "class-invite"; userId: string }
+  | { kind: "refund"; invoiceId: string; amount: string };
+
 export interface CheckRow {
   text: string;
   /** A second, quieter line: a date, an amount, what a setting is for. */
   note?: string;
   href?: string;
+  actions?: RowAction[];
 }
 
 export interface Check {
@@ -45,10 +57,13 @@ export function stuckInSetup(facts: AdminFacts, now: Date): Check {
     title: `Accounts in setup for more than ${SETUP_DAYS} days`,
     level: stuck.length ? "warn" : "ok",
     found: stuck.length ? `${n(stuck.length, "account has", "accounts have")} no plan yet.` : `No account has waited more than ${SETUP_DAYS} days to choose a plan.`,
-    todo: stuck.length ? "Each signed up and stopped at choosing a plan. Write to them, or delete the accounts that won't come back." : null,
-    rows: stuck.map((u) => ({ text: `${u.name || "No name"} · ${u.email}`, note: `Signed up ${day(u.createdAt)}`, href: userHref(u.id) })),
+    todo: stuck.length ? "Each signed up and stopped at choosing a plan. Send them the free class invite, or delete the accounts that won't come back from Users." : null,
+    rows: stuck.map((u) => ({ text: `${u.name || "No name"} · ${u.email}`, note: `Signed up ${day(u.createdAt)}`, href: userHref(u.id), actions: [{ kind: "class-invite", userId: u.id }] })),
   };
 }
+
+const stripeActions = (customerId: string | null): RowAction[] =>
+  customerId ? [{ kind: "stripe-check", customerId }, { kind: "stripe-open", customerId }] : [];
 
 /** Subscriptions whose last payment failed (`past_due`, or `unpaid` once Stripe has stopped retrying). */
 export function pastDue(facts: AdminFacts): Check {
@@ -58,8 +73,8 @@ export function pastDue(facts: AdminFacts): Check {
     title: "Subscriptions past due",
     level: late.length ? "fail" : "ok",
     found: late.length ? `${n(late.length, "subscription has", "subscriptions have")} a payment that failed.` : "No subscription has a failed payment.",
-    todo: late.length ? "Open each customer in Stripe to see the failed payment, then write to the player." : null,
-    rows: late.map((u) => ({ text: `${u.name || "No name"} · ${u.email}`, note: `Stripe status: ${u.subscriptionStatus}`, href: userHref(u.id) })),
+    todo: late.length ? "Press Check with Stripe to load what Stripe has now. When the payment still failed, open the customer in Stripe, then write to the player." : null,
+    rows: late.map((u) => ({ text: `${u.name || "No name"} · ${u.email}`, note: `Stripe status: ${u.subscriptionStatus}`, href: userHref(u.id), actions: stripeActions(u.stripeCustomerId) })),
   };
 }
 
@@ -73,21 +88,25 @@ export function customerNoStatus(facts: AdminFacts): Check {
     found: open.length
       ? `${n(open.length, "account has", "accounts have")} a Stripe customer and no subscription on record.`
       : "Every account with a Stripe customer has a subscription on record.",
-    todo: open.length ? "Each opened Checkout. Either they left before paying, or Stripe's message about the subscription never arrived: look the customer up in Stripe." : null,
-    rows: open.map((u) => ({ text: `${u.name || "No name"} · ${u.email}`, note: `Customer ${u.stripeCustomerId}`, href: userHref(u.id) })),
+    todo: open.length ? "Each opened Checkout. Either they left before paying, or Stripe's message about the subscription never arrived. Press Check with Stripe to load what Stripe has: a row that stays here left before paying." : null,
+    rows: open.map((u) => ({ text: `${u.name || "No name"} · ${u.email}`, note: `Customer ${u.stripeCustomerId}`, href: userHref(u.id), actions: stripeActions(u.stripeCustomerId) })),
   };
 }
 
 /** Payments whose account is gone, or was never matched. */
 export function paymentsNoUser(facts: AdminFacts): Check {
-  const loose = facts.payments.filter((p) => !p.userId).sort((a, b) => b.paidAt.getTime() - a.paidAt.getTime());
+  const loose = facts.payments.filter((p) => !p.userId && !p.refundedAt).sort((a, b) => b.paidAt.getTime() - a.paidAt.getTime());
   return {
     id: "payments-no-user",
     title: "Payments with no account",
     level: loose.length ? "warn" : "ok",
     found: loose.length ? `${n(loose.length, "payment has", "payments have")} no account.` : "Every payment has its account.",
-    todo: loose.length ? "A payment keeps its record when its account is deleted, so an old one needs nothing. For a new one, look the invoice up in Stripe to see who paid." : null,
-    rows: loose.map((p) => ({ text: p.id, note: `${money(p.amountCents, p.currency)} · paid ${day(p.paidAt)}` })),
+    todo: loose.length ? "A payment keeps its record when its account is deleted, so an old one needs nothing. For a new one, look the invoice up in Stripe to see who paid, and refund it when they ask." : null,
+    rows: loose.map((p) => ({
+      text: p.id,
+      note: `${money(p.amountCents, p.currency)} · paid ${day(p.paidAt)}`,
+      ...(p.amountCents > 0 ? { actions: [{ kind: "refund" as const, invoiceId: p.id, amount: money(p.amountCents, p.currency) }] } : {}),
+    })),
   };
 }
 
@@ -99,8 +118,8 @@ export function waitingThreads(facts: AdminFacts, now: Date): Check {
     title: `Messages waiting more than ${REPLY_DAYS} days`,
     level: late.length ? "warn" : "ok",
     found: late.length ? `${n(late.length, "message is", "messages are")} waiting for a reply.` : `No message has waited more than ${REPLY_DAYS} days for a reply.`,
-    todo: late.length ? "Open each one in Messages and reply, or close it when there is nothing to answer." : null,
-    rows: late.map((t) => ({ text: t.email ?? "No email", note: `Waiting since ${day(t.lastUserAt!)}`, href: `/admin/admin/messages?thread=${t.id}` })),
+    todo: late.length ? "Open each one in Messages and reply, or press Close when there is nothing to answer." : null,
+    rows: late.map((t) => ({ text: t.email ?? "No email", note: `Waiting since ${day(t.lastUserAt!)}`, href: `/admin/admin/messages?thread=${t.id}`, actions: [{ kind: "close-thread", threadId: t.id }] })),
   };
 }
 
@@ -213,6 +232,7 @@ export const SETTINGS: Setting[] = [
   { name: "STRIPE_SECRET_KEY", what: "Talks to Stripe: Checkout, subscriptions, paid lessons.", need: "payments" },
   { name: "STRIPE_WEBHOOK_SECRET", what: "Proves a message about a payment came from Stripe.", need: "payments" },
   { name: "STRIPE_EARLY_COUPON", what: "The coupon that takes the early price off at Checkout.", need: "optional" },
+  { name: "CALENDLY_CLASS_BOOKING_URL", what: "The Calendly page the free class invite links to (/admin/admin/class-invites).", need: "optional" },
   { name: "GOOGLE_CLIENT_ID", what: "Log in with Google.", need: "optional" },
   { name: "GOOGLE_CLIENT_SECRET", what: "Log in with Google.", need: "optional" },
 ];

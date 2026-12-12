@@ -1,6 +1,6 @@
 # Admin
 
-`/admin` is a hub (`src/app/admin/page.tsx`) over three parts: `/admin/admin` (running the app: the overview, the health checks, messages, users, invites, paid lessons;
+`/admin` is a hub (`src/app/admin/page.tsx`) over three parts: `/admin/admin` (running the app: the overview, the health checks, messages, users, invites, class invites, paid lessons;
 the `admin` permission), `/admin/content` (the tools for writing lessons; the `content` permission; its pages and frame live in `src/features/devtools`) and `/admin/dev` (the tools for building
 the app: the prompt, player data, the code; the `dev` permission; `src/features/devtools`). The hub opens to any of the
 three permissions and shows a card for each part the viewer may open (`hub.ts`). Open in development, and in production to a signed-in account with the permission
@@ -18,6 +18,8 @@ read by `next.config.ts`. Rules: `CLAUDE.md`.
 - `health/model.ts` (pure: one function a check, `healthChecks`, `SETTINGS`) and `health/HealthView.tsx`: the checks and their rows.
 - `messages/MessagesInbox.tsx`: the inbox.
 - `invites/InvitesAdmin.tsx`: invites (teacher and personal).
+- `classInvites/ClassInvitesAdmin.tsx` and `classInvites/email.ts` (pure: the email, its default words, `bookingUrl`), over `server/classInvites.ts`: the free class invite.
+- `actions/`: the buttons that change something from a read-only page: `RowActions.tsx` (the health rows), `RefundButton.tsx` (Transactions and the health page), `call.ts` (their fetch, with a 30 s limit). Their Stripe work is `server/stripeActions.ts` (`checkWithStripe`, `refundPayment`).
 - `src/app/admin/admin/users/page.tsx`: the users list, a server page over `listUsers`, `listSessionTimes`, `listPlans` and `listInvites` on `AuthRepo` (each account's plan, and the invite or join code it came through, counted per join code above the table),
   `listPlanSummaries` on `UserDataRepo` and `listAll` on `ReminderRepo`, drawn by `users/UsersTable.tsx`.
 - `src/app/admin/admin/users/[id]/page.tsx`: one account's page, a server page over `userById` on `AuthRepo` and the plan
@@ -26,7 +28,7 @@ read by `next.config.ts`. Rules: `CLAUDE.md`.
 - `src/app/admin/admin/transactions/page.tsx`: Transactions, over `transactionFacts` (`server/reads.ts`: paid invoices joined to their account, the plans, each account's plan), counted by `transactions` (`transactions/model.ts`, pure) and drawn by `transactions/TransactionsView.tsx`: paid invoices newest first (trial $0 left out), totals by currency, and accounts per plan.
 - `users/PermissionTicks.tsx`: one person's Dev, Content, Admin and Notes boxes on the users list; `users/messages.ts` holds what it says when a save fails.
 - `users/DeleteUser.tsx`: Delete on a users row and its question; `users/deleteLines.ts` turns the count of what goes into its lines.
-- Routes: `src/app/api/admin/messages`, `src/app/api/admin/invites`, `src/app/api/admin/users` (PATCH a person's permissions), `src/app/api/admin/users/[id]` (GET what deleting the account takes, DELETE it), `src/app/api/admin/bookings` (GET the paid lessons) and `src/app/api/admin/bookings/[id]/refunded` (POST Mark refunded).
+- Routes: `src/app/api/admin/messages`, `src/app/api/admin/invites`, `src/app/api/admin/class-invites` (GET the accounts and the last words, POST send), `src/app/api/admin/stripe-check` (POST Check with Stripe), `src/app/api/admin/payments/[id]/refund` (POST Refund), `src/app/api/admin/users` (PATCH a person's permissions), `src/app/api/admin/users/[id]` (GET what deleting the account takes, DELETE it), `src/app/api/admin/bookings` (GET the paid lessons) and `src/app/api/admin/bookings/[id]/refunded` (POST Mark refunded).
 - Paid lessons (`/admin/admin/bookings`) is drawn by the booking feature (`features/booking/ui/AdminBookings.tsx`, its words in `ADMIN_WORDS`); its registry entry reads those words.
 
 ## Overview (`/admin/admin/overview`)
@@ -49,8 +51,16 @@ Each number carries `data-stat="<name>"`, which the e2e spec reads.
 
 ## Health (`/admin/admin/health`)
 
-Checks that the app is in shape, read-only. Each is one row: OK, Warning or Problem (`data-level` ok, warn, fail), what
-it found, what to do, and the rows it found (the first 20), linked to the account's page where there is one.
+Checks that the app is in shape. Each is one row: OK, Warning or Problem (`data-level` ok, warn, fail), what
+it found, what to do, and the rows it found (the first 20), linked to the account's page where there is one. A flagged
+row carries the buttons that deal with it (`RowAction`, drawn by `actions/RowActions.tsx`):
+
+- `setup`: Send class invite (opens Class invites with the account ticked).
+- `past-due` and `customer-no-status`: Check with Stripe (`checkWithStripe`: the customer's newest subscription through
+  `syncSubscription` and its paid invoices through `recordInvoice`, as the webhook would have) and Open in Stripe (the
+  test dashboard when `STRIPE_SECRET_KEY` is a test key).
+- `payments-no-user`: Refund, as on Transactions. A refunded payment drops off the check.
+- `messages`: Close.
 `healthChecks` runs them in this order:
 
 | Check (`data-check`) | Flags | Level |
@@ -66,6 +76,27 @@ it found, what to do, and the rows it found (the first 20), linked to the accoun
 
 A reminder with no email is often right: a player with nothing left to practice that day gets none (`planWantsReminder`).
 The cron keeps no log of its runs, so the check reads `reminders.sent_on` alone.
+
+## Transactions: Refund
+
+Each paid invoice has Refund. It asks first, with "Also cancel the subscription" ticked, then `refundPayment` finds the
+invoice's payment in Stripe (`invoicePayments`), refunds it in full (an idempotency key per invoice, so it refunds once),
+sets `payments.refunded_at`, and when asked cancels the subscription at once and syncs it. The row then says
+"Refunded" and the date. The totals still count a refunded payment.
+
+## Class invites (`/admin/admin/class-invites`)
+
+Emails a free music class, booked on our Calendly page (`CALENDLY_CLASS_BOOKING_URL`, an https address; listed under
+Server settings on the health page), to the accounts ticked. The page shows the booking link, the words to edit
+(subject, message, the last line for an account with a subscription and the one for everyone else), and a preview of
+the email as either gets it (`classInviteEmail`, the same code that sends). The words start from the last send (the
+defaults, `DEFAULT_CLASS_TEXT`, before the first). A subscriber is `trialing`, `active`, `past_due` or `unpaid`: Stripe
+may still charge them, so their last line offers to cancel and refund.
+
+Send asks first, then emails each account through Resend (`sendClassInvites`, at most 50 at a time), replies going to
+`CONTACT_TO_EMAIL`, and keeps a `class_invites` row per email sent with the words. The list shows each account's
+subscription status, News and offers, and the days it was invited. Any account can be sent to: News and offers is shown,
+not enforced. A failed send stays ticked and says why.
 
 ## Users (`/admin/admin/users`)
 

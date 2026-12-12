@@ -1,4 +1,5 @@
 import Link from "next/link";
+import RowActions from "../actions/RowActions";
 import { LEVEL_LABEL, tally, type Check, type Level } from "./model";
 
 const BADGE: Record<Level, string> = {
@@ -11,7 +12,7 @@ const EDGE: Record<Level, string> = { ok: "border-slate-700", warn: "border-ambe
 /** How many rows a check lists before it says how many more there are. */
 const SHOWN = 20;
 
-function Row({ check }: { check: Check }) {
+function Row({ check, stripeTest }: { check: Check; stripeTest: boolean }) {
   const rows = check.rows.slice(0, SHOWN);
   return (
     <li data-check={check.id} data-level={check.level} className={`rounded-lg border bg-slate-900/40 p-4 ${EDGE[check.level]}`}>
@@ -30,7 +31,10 @@ function Row({ check }: { check: Check }) {
               ) : (
                 <span className="min-w-0 break-words text-slate-100">{r.text}</span>
               )}
-              {r.note && <span className="min-w-0 text-xs text-slate-400 sm:max-w-[60%] sm:text-right">{r.note}</span>}
+              <div className="flex min-w-0 flex-col sm:max-w-[60%] sm:items-end">
+                {r.note && <span className="min-w-0 text-xs text-slate-400 sm:text-right">{r.note}</span>}
+                {r.actions && r.actions.length > 0 && <RowActions actions={r.actions} stripeTest={stripeTest} />}
+              </div>
             </li>
           ))}
         </ul>
@@ -40,14 +44,17 @@ function Row({ check }: { check: Check }) {
   );
 }
 
-/** The health checks, one row each: how it stands, what it found, what to do. Read-only. */
-export default function HealthView({ checks }: { checks: Check[] }) {
+/**
+ * The health checks, one row each: how it stands, what it found, what to do, and on a flagged row the buttons that deal
+ * with it (`RowActions`). `stripeTest`: the server's Stripe key is a test key, so Open in Stripe goes to test mode.
+ */
+export default function HealthView({ checks, stripeTest = false }: { checks: Check[]; stripeTest?: boolean }) {
   return (
     <>
       <p data-tally className="mb-3 text-sm text-slate-400">{tally(checks)}</p>
       <ul className="space-y-3">
         {checks.map((c) => (
-          <Row key={c.id} check={c} />
+          <Row key={c.id} check={c} stripeTest={stripeTest} />
         ))}
       </ul>
     </>

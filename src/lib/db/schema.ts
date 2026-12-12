@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import { bigint, boolean, check, date, index, integer, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, unique, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import type { Permission } from "../../features/account/model";
+import type { ClassText } from "../../features/admin/classInvites/email";
 import type { BlockVideos } from "../../features/contentVideos/server/rules";
 
 /**
@@ -566,9 +567,29 @@ export const payments = pgTable(
     number: text("number"),
     invoiceUrl: text("invoice_url"),
     paidAt: at("paid_at").notNull(),
+    /** When an admin refunded it in full from /admin/admin/transactions; null while it stands. */
+    refundedAt: at("refunded_at"),
     createdAt: at("created_at").notNull().defaultNow(),
   },
   (t) => [index("payments_user").on(t.userId)],
+).enableRLS();
+
+/**
+ * One free-class invite emailed from /admin/admin/class-invites: who got it, at which address, with which booking link
+ * and words, and when. A row per send, so sending twice shows twice. Goes with the account.
+ */
+export const classInvites = pgTable(
+  "class_invites",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    email: text("email").notNull(),
+    bookingUrl: text("booking_url").notNull(),
+    /** The words as sent (`ClassText`: subject, message, closing lines), so the page can start from the last ones. */
+    words: jsonb("words").$type<ClassText>().notNull(),
+    sentAt: at("sent_at").notNull().defaultNow(),
+  },
+  (t) => [index("class_invites_user").on(t.userId)],
 ).enableRLS();
 
 /**

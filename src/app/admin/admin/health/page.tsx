@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 /**
  * Checks that the app is in shape: accounts, subscriptions, payments, messages, reminders, the exercise library
  * against its seed files, and the server's settings by name (never a value). Read straight from the database and
- * judged by `healthChecks`; the layout lets only an admin in (anyone in development).
+ * judged by `healthChecks`; a flagged row has buttons that deal with it. The layout lets only an admin in (anyone in development).
  */
 export default async function HealthPage() {
   let checks: Check[] | null = null;
@@ -24,7 +24,7 @@ export default async function HealthPage() {
   return (
     <AdminShell>
       {error && <p className="text-sm text-amber-200">{error}</p>}
-      {checks && <HealthView checks={checks} />}
+      {checks && <HealthView checks={checks} stripeTest={!!process.env.STRIPE_SECRET_KEY?.startsWith("sk_test")} />}
     </AdminShell>
   );
 }

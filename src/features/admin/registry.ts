@@ -15,5 +15,6 @@ export const ADMIN_PAGES: AdminPage[] = [
   { href: "/admin/admin/users", label: "Users", desc: "Every account, newest first, with its role and permissions." },
   { href: "/admin/admin/transactions", label: "Transactions", desc: "Who paid for a plan, how much and when, and how many accounts are on each plan." },
   { href: "/admin/admin/bookings", label: ADMIN_WORDS.label, desc: ADMIN_WORDS.desc },
+  { href: "/admin/admin/class-invites", label: "Class invites", desc: "Email the free class invite with the booking link: edit the words, preview the email, tick who gets it." },
   { href: "/admin/admin/invites", label: "Invites", desc: "Links that put a teacher or a player on a free demo plan: make one, see who joined." },
 ];

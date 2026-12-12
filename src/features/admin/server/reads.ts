@@ -45,7 +45,7 @@ export async function adminFacts(): Promise<AdminFacts | null> {
       db.select({ userId: planDayTimes.userId, at: max(planDayTimes.updatedAt) }).from(planDayTimes).groupBy(planDayTimes.userId),
       // the document is never loaded: only whether it holds a running plan
       db.select({ userId: userDocuments.userId }).from(userDocuments).where(and(eq(userDocuments.kind, "plan"), sql`jsonb_typeof(${userDocuments.data} -> 'current') = 'object'`)),
-      db.select({ id: payments.id, userId: payments.userId, amountCents: payments.amountCents, currency: payments.currency, paidAt: payments.paidAt }).from(payments),
+      db.select({ id: payments.id, userId: payments.userId, amountCents: payments.amountCents, currency: payments.currency, paidAt: payments.paidAt, refundedAt: payments.refundedAt }).from(payments),
       // a lesson of a package is paid for by the package, so it has no `paid_at` of its own
       db.select(paid).from(bookings).where(isNotNull(bookings.paidAt)),
       db.select(paidPackage).from(bookingPurchases).where(isNotNull(bookingPurchases.paidAt)),
@@ -111,6 +111,7 @@ export async function transactionFacts(): Promise<TransactionFacts | null> {
           number: payments.number,
           invoiceUrl: payments.invoiceUrl,
           paidAt: payments.paidAt,
+          refundedAt: payments.refundedAt,
         })
         .from(payments)
         .leftJoin(users, eq(users.id, payments.userId)),
