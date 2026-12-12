@@ -23,6 +23,7 @@ read by `next.config.ts`. Rules: `CLAUDE.md`.
 - `src/app/admin/admin/users/[id]/page.tsx`: one account's page, a server page over `userById` on `AuthRepo` and the plan
   document as stored (`getDoc`), laid out by `users/userPlans.ts` (pure: `userPlans`, `allComments`) and drawn by
   `users/UserDetail.tsx`. `users/Answers.tsx` draws a questionnaire's answers, here and in the list's fold.
+- `src/app/admin/admin/transactions/page.tsx`: Transactions, over `transactionFacts` (`server/reads.ts`: paid invoices joined to their account, the plans, each account's plan), counted by `transactions` (`transactions/model.ts`, pure) and drawn by `transactions/TransactionsView.tsx`: paid invoices newest first (trial $0 left out), totals by currency, and accounts per plan.
 - `users/PermissionTicks.tsx`: one person's Dev, Content, Admin and Notes boxes on the users list; `users/messages.ts` holds what it says when a save fails.
 - `users/DeleteUser.tsx`: Delete on a users row and its question; `users/deleteLines.ts` turns the count of what goes into its lines.
 - Routes: `src/app/api/admin/messages`, `src/app/api/admin/invites`, `src/app/api/admin/users` (PATCH a person's permissions), `src/app/api/admin/users/[id]` (GET what deleting the account takes, DELETE it), `src/app/api/admin/bookings` (GET the paid lessons) and `src/app/api/admin/bookings/[id]/refunded` (POST Mark refunded).

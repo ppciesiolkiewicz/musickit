@@ -5,6 +5,7 @@ import { getDb } from "@/lib/db/client";
 import { blocks, bookingPurchases, bookings, choices, messageThreads, payments, planDayTimes, progressEntries, reminders, sessions, teacherStudents, userDocuments, users } from "@/lib/db/schema";
 import type { LibraryFacts } from "../health/model";
 import type { AdminFacts } from "../overview/model";
+import type { TransactionFacts } from "../transactions/model";
 
 /**
  * What the overview and the health page read from the database: every account and plan through `AuthRepo`, and the
@@ -86,5 +87,41 @@ export async function libraryFacts(): Promise<LibraryFacts | null> {
   return {
     seed: { blocks: seed.blocks.map((b) => b.id), choices: seed.blocks.flatMap((b) => b.choices.map((c) => c.id)), skipped: seed.skipped },
     stored: { blocks: storedBlocks.map((b) => b.id), choices: storedChoices.map((c) => c.id) },
+  };
+}
+
+/** The paid invoices with their account's name and email, the plans, and each account's plan, for /admin/admin/transactions. Null with no database. */
+export async function transactionFacts(): Promise<TransactionFacts | null> {
+  const db = getDb();
+  const deps = auth();
+  if (!db || !deps) return null;
+  const [rows, plans, accounts] = await inTime(
+    Promise.all([
+      db
+        .select({
+          id: payments.id,
+          userId: payments.userId,
+          name: users.name,
+          email: users.email,
+          planId: payments.planId,
+          billing: payments.billing,
+          amountCents: payments.amountCents,
+          currency: payments.currency,
+          reason: payments.reason,
+          number: payments.number,
+          invoiceUrl: payments.invoiceUrl,
+          paidAt: payments.paidAt,
+        })
+        .from(payments)
+        .leftJoin(users, eq(users.id, payments.userId)),
+      deps.repo.listPlans(),
+      deps.repo.listUsers(),
+    ]),
+    "Reading the transactions",
+  );
+  return {
+    transactions: rows.map((r) => ({ ...r, billing: r.billing ?? null })),
+    plans: plans.map((p) => ({ id: p.id, name: p.name })),
+    accountPlans: accounts.map((u) => u.planId),
   };
 }

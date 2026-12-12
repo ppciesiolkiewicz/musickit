@@ -10,7 +10,7 @@ export interface HubSection {
 
 export const HUB_SECTIONS: HubSection[] = [
   { href: "/admin/content", label: "Content", desc: "The library, the learning path, the riff maker and the other tools for writing and recording lessons.", permission: "content" },
-  { href: "/admin/admin", label: "Admin", desc: "The numbers and health checks, players' messages, accounts and invites.", permission: "admin" },
+  { href: "/admin/admin", label: "Admin", desc: "The numbers and health checks, players' messages, accounts, payments and invites.", permission: "admin" },
   { href: "/admin/dev", label: "Dev tools", desc: "The autoplan prompt, the plan algorithm, player data, the code and the pitch.", permission: "dev" },
 ];
 
