@@ -187,6 +187,16 @@ SeedWording14: [NEW 2026-12-12] guitar-theory-intermediate-guide-tones-on-the-gu
 prompt 38 (`seed check` fails on versions only). Its first section was fixed in ae4229fa (each chord's number and major or
 minor, teaching 32). Rewrite the rest to teaching 32 and raise its versions; theory-advanced-guide-tones.json may need
 the same read. Then read both on /admin/content/library in a key with sharps (B major) to see C♯m7, not D♭m7.
+SeedWording15: [NEW 2026-12-12] Left from b90cfd84 (the /plan dev-note round: note game, chord numbers, V9, Drop 3
+tag, why on top, sss-zzz-sss, lip-roll headphones, teaching 33 / prompt 43). Not read in the browser yet: the Why line's
+new place at the top of the exercise card on /plan; the Drop 3 / Shell tag and its (i) on chord boxes (Standard view,
+e.g. guitar-advanced-barre-shapes-anywhere › Root on the low E string, G7); the breathwork tip on its amber band while
+running; the lip-roll tool's headphones line. The 77 seed files touched by sweeps ("built on the {{1}} note", "Note
+that") keep their old versions, so `seed check` fails on versions only: they still need a rewrite to teaching 33 (every
+exercise has a why, a chord's note in its own clause). Since a block in a key move now counts its text from the block's
+key, not the nearest tool, read a few key-move blocks whose text names {{1}}-style notes next to a pinned tool in another
+key, to see the dots and chord names still match the picture. Decide: should chord boxes say "1st chord" for
+intermediate learners outside /plan (articles, course), where no part counts chords by number?
 [2026-12-12 done, ae4229fa] From the /plan dev notes: chord names spelled in their key (noteInKey), trill H/P marks
 and guitar sound, note-game round cue, Cadd9 G Dsus4 Em7 anchored, name-the-note wording, dev-note context. Not read in
 the browser yet: the DrillPlayer H/P marks and sound (/admin/content/stories, legato-trill), the note game's cue (Find
