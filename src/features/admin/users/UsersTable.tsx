@@ -14,6 +14,10 @@ export interface UserListRow {
   times: SessionTimes | null;
   plan: PlanSummary | null;
   reminder: Reminder | null;
+  /** The name of the plan the account is on (Student, Teacher…); null before it chose one. */
+  planName: string | null;
+  /** The note of the invite it joined with: a join code ("INDIEAPPCIRCLE") or who the invite was for; null when it joined with none. */
+  via: string | null;
 }
 
 const day = (d: Date) => d.toISOString().slice(0, 10);
@@ -28,6 +32,19 @@ function summary(a: PlanAnswers | null, answered: number, comments: number): str
   const said = comments > 0 ? [commentCount(comments)] : [];
   if (!a) return ["No questionnaire answers yet", ...said].join(" · ");
   return [a.areas.map(areaLabel).join(", "), `${a.minutes} min a day`, `answered ${times(answered)}`, ...said].join(" · ");
+}
+
+/** The plan the account is on, how it pays, when the plan stops and the invite or join code it joined with. */
+function AccountPlan({ u, name, via }: { u: UserRow; name: string | null; via: string | null }) {
+  const pays = u.subscriptionStatus ? `Stripe: ${u.subscriptionStatus}` : u.paymentExempt ? "free (had it before payments)" : "not paying";
+  return (
+    <div className="flex flex-col gap-0.5 text-xs">
+      <span className="text-sm text-slate-100">{name ?? "None yet"}</span>
+      {name && <span className="text-slate-400">{u.billing === "month" ? "monthly" : "yearly"} · {pays}</span>}
+      {u.planEndsAt && <span className="text-slate-400">ends {day(u.planEndsAt)}</span>}
+      {via && <span className="w-fit rounded bg-sky-900/60 px-1.5 py-0.5 text-sky-200">via {via}</span>}
+    </div>
+  );
 }
 
 /** A ticked or empty box that shows a consent and can't be changed here; `title` says since when. */
@@ -70,7 +87,7 @@ function Details({ u, t, r }: { u: UserRow; t: SessionTimes | null; r: Reminder 
 }
 
 /**
- * Every account with its consents (terms, news and offers, daily reminder: ticks the admin can't change), when it was
+ * Every account with its plan (name, how it pays, when it stops, the invite or join code it came through), its consents (terms, news and offers, daily reminder: ticks the admin can't change), when it was
  * last seen, how many plans it holds and its permissions (ticked in place); folded under each row, its last log-in (over
  * all its browsers; nothing once it has logged out everywhere), the consents' dates, the reminder's time and its latest
  * questionnaire answers with a link to the account's own page (`UserDetail`: every questionnaire, every plan, every comment), and Delete on every row but the viewer's own. The name links there too; the fold's line counts the comments (the questionnaire's notes and the plans'). `viewerId` is the signed-in admin, whose own Admin box stays ticked; null when the viewer is not an admin (development without a login, or a signed-in person with no admin permission).
@@ -84,15 +101,16 @@ export default function UsersTable({ rows, viewerId }: { rows: UserListRow[]; vi
             <th className="py-2 pr-4 font-medium">Name</th>
             <th className="py-2 pr-4 font-medium">Email</th>
             <th className="py-2 pr-4 font-medium">Role</th>
+            <th className="py-2 pr-4 font-medium" title="The plan they are on, how they pay, and the invite or join code they joined with">Account plan</th>
             <th className="py-2 pr-4 font-medium" title="What of /admin they may open on the live site">Permissions</th>
             <th className="py-2 pr-4 font-medium">Joined</th>
             <th className="py-2 pr-4 font-medium" title="What they agreed to. Only they can change it, on /account">Consents</th>
             <th className="py-2 pr-4 font-medium" title="Updated at most once a day">Last seen</th>
-            <th className="py-2 pr-4 font-medium" title="Their own plans, the running one and earlier ones, and plans a teacher gave">Plans</th>
+            <th className="py-2 pr-4 font-medium" title="Their own plans, the running one and earlier ones, and plans a teacher gave">Practice plans</th>
             <th className="py-2 font-medium"><span className="sr-only">Delete</span></th>
           </tr>
         </thead>
-        {rows.map(({ user: u, times: t, plan, reminder }) => {
+        {rows.map(({ user: u, times: t, plan, reminder, planName, via }) => {
           const answers = plan?.answers ? migrateAnswers(plan.answers) : null;
           const comments = (plan?.comments ?? 0) + (answers?.notes.trim() ? 1 : 0);
           const page = `/admin/admin/users/${u.id}`;
@@ -102,6 +120,7 @@ export default function UsersTable({ rows, viewerId }: { rows: UserListRow[]; vi
                 <td className="pt-2 pr-4 text-slate-100"><Link href={page} className="underline decoration-slate-600 underline-offset-2 hover:decoration-slate-300">{u.name}</Link></td>
                 <td className="pt-2 pr-4 text-slate-300">{u.email}</td>
                 <td className="pt-2 pr-4 text-slate-300">{ROLE_LABEL[u.role]}</td>
+                <td className="pt-2 pr-4"><AccountPlan u={u} name={planName} via={via} /></td>
                 <td className="pt-2 pr-4">
                   <PermissionTicks userId={u.id} initial={u.permissions} self={u.id === viewerId} />
                 </td>
@@ -115,7 +134,7 @@ export default function UsersTable({ rows, viewerId }: { rows: UserListRow[]; vi
                 <td className="pt-2 text-right">{u.id !== viewerId && <DeleteUser userId={u.id} name={u.name} />}</td>
               </tr>
               <tr>
-                <td colSpan={9} className="pb-2 pt-1">
+                <td colSpan={10} className="pb-2 pt-1">
                   <details>
                     <summary className="cursor-pointer text-xs text-slate-400">{summary(answers, Math.max(1, plan?.answered ?? 0), comments)}</summary>
                     <Details u={u} t={t} r={reminder} />

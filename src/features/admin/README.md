@@ -18,7 +18,7 @@ read by `next.config.ts`. Rules: `CLAUDE.md`.
 - `health/model.ts` (pure: one function a check, `healthChecks`, `SETTINGS`) and `health/HealthView.tsx`: the checks and their rows.
 - `messages/MessagesInbox.tsx`: the inbox.
 - `invites/InvitesAdmin.tsx`: invites (teacher and personal).
-- `src/app/admin/admin/users/page.tsx`: the users list, a server page over `listUsers` and `listSessionTimes` on `AuthRepo`
+- `src/app/admin/admin/users/page.tsx`: the users list, a server page over `listUsers`, `listSessionTimes`, `listPlans` and `listInvites` on `AuthRepo` (each account's plan, and the invite or join code it came through, counted per join code above the table),
   `listPlanSummaries` on `UserDataRepo` and `listAll` on `ReminderRepo`, drawn by `users/UsersTable.tsx`.
 - `src/app/admin/admin/users/[id]/page.tsx`: one account's page, a server page over `userById` on `AuthRepo` and the plan
   document as stored (`getDoc`), laid out by `users/userPlans.ts` (pure: `userPlans`, `allComments`) and drawn by
