@@ -13,6 +13,7 @@
     "lint": "eslint",
     "docs:exercises": "tsx scripts/gen-exercise-docs.ts",
     "theory": "npx tsx scripts/theory.ts",
+    "ug-theory": "node scripts/ug-theory/build.mjs",
     "structure": "npx tsx scripts/structure.ts",
     "view-tags": "npx tsx scripts/view-tags.ts",
     "compare-models": "npx tsx scripts/compare-models.ts",
