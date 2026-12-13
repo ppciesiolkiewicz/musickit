@@ -106,18 +106,18 @@ function CopyDay({ from, onCopy, onClose }: { from: Weekday; onCopy: (days: Week
 /** Any hours at all, weekly or on a date: a teacher with none is asked how they want to set them. */
 export const hasHours = (av: Availability): boolean => av.extra.length > 0 || WEEKDAYS.some((d) => av.weekly[d].length > 0);
 
-/** The two ways to set hours as cards, over the calendar (alone on a first visit): Set hours yourself opens the form, Set hours with AI the AI box. */
+/** The two ways to set hours as cards, over the calendar (alone on a first visit): Set hours with AI first and coloured (the AI box), then Set hours yourself (the form). */
 function HowToSet({ heading, onHand, onAi }: { heading: string; onHand: () => void; onAi?: () => void }) {
   const ways = [
-    { key: "hand", icon: "pencil" as const, label: W.byHand, helpText: W.byHandHelp, on: onHand },
     ...(onAi ? [{ key: "ai", icon: "sparkles" as const, label: W.withAi, helpText: W.withAiHelp, on: onAi }] : []),
+    { key: "hand", icon: "pencil" as const, label: W.byHand, helpText: W.byHandHelp, on: onHand },
   ];
   return (
     <section className={panel}>
       <Heading>{heading}</Heading>
       <div role="group" aria-label={W.howLabel} className="grid gap-3 sm:grid-cols-2">
         {ways.map((w) => (
-          <button key={w.key} type="button" onClick={w.on} className="flex flex-col items-start gap-1 rounded-xl border border-slate-700 bg-slate-950/40 p-4 text-left transition-colors hover:border-sky-500">
+          <button key={w.key} type="button" onClick={w.on} className={`flex flex-col items-start gap-1 rounded-xl border p-4 text-left transition-colors ${w.key === "ai" ? "border-sky-500/60 bg-sky-500/15 hover:border-sky-400 hover:bg-sky-500/20" : "border-slate-700 bg-slate-950/40 hover:border-sky-500"}`}>
             <span className="flex items-center gap-2 text-sm font-semibold text-slate-100"><Icon name={w.icon} size={14} />{w.label}</span>
             <span className={help}>{w.helpText}</span>
           </button>
