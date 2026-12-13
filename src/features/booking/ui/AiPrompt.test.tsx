@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
 import { AI_WORDS as A } from "../model/words";
-import { AiPromptView, type AiPromptProps } from "./AiPrompt";
+import { AiAskView, AiPromptView, type AiPromptProps } from "./AiPrompt";
 
 const noop = () => {};
 const unescape = (html: string) => html.replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
@@ -10,20 +10,22 @@ const unescape = (html: string) => html.replace(/&#x27;/g, "'").replace(/&quot;/
 const buttonOf = (html: string, text: string) => [...html.matchAll(/<button[^>]*>.*?<\/button>/g)].map((m) => m[0]).find((b) => b.includes(text));
 const disabled = (html: string, text: string) => / disabled=""/.test(buttonOf(html, text) ?? "");
 
-const draw = (over: Partial<AiPromptProps> = {}) => {
-  const props: AiPromptProps = {
+const propsOf = (over: Partial<AiPromptProps>): AiPromptProps => ({
+    open: false, onClose: noop,
     ask: "", onAsk: noop, copy: { kind: "idle" }, onCopy: noop,
     paste: "", onPaste: noop, pasting: { busy: false, error: null }, onSubmitPaste: noop,
     aiChange: null, onUndo: noop, undo: { busy: false, error: null },
     checking: { busy: false, error: null }, onCheck: noop, zone: "Australia/Sydney",
     ...over,
-  };
-  return unescape(renderToStaticMarkup(<AiPromptView {...props} />));
-};
+});
+/** The modal's inside (a Modal draws nothing on the server, so the view's own modal can't be read here). */
+const draw = (over: Partial<AiPromptProps> = {}) => unescape(renderToStaticMarkup(<AiAskView {...propsOf(over)} />));
+/** What sits on the page. */
+const page = (over: Partial<AiPromptProps> = {}) => unescape(renderToStaticMarkup(<AiPromptView {...propsOf(over)} />));
 
 test("idle: the box for the sentence, Copy prompt (disabled with nothing typed), Paste the result and Check for changes", () => {
   const html = draw();
-  assert.ok(html.includes(A.heading));
+  assert.ok(html.includes(A.help));
   assert.ok(html.includes(A.askLabel));
   assert.ok(disabled(html, A.copy));
   assert.ok(html.includes(A.pasteLabel));
@@ -56,13 +58,15 @@ test("pasting and copying draw their busy words", () => {
   assert.ok(draw({ paste: "x", pasting: { busy: true, error: null } }).includes(A.pasting));
 });
 
-test("after a change by AI: the line of what changed, when, and Undo", () => {
-  const html = draw({ aiChange: { line: "Add hours on Wed 9 Dec 2026: 3pm to 7pm", at: "2026-12-02T00:05:00.000Z" } });
-  assert.ok(html.includes(A.changed("Add hours on Wed 9 Dec 2026: 3pm to 7pm")));
+test("after a change by AI: on the page, folded, what changed and Undo; nothing without one", () => {
+  assert.equal(page(), "");
+  const html = page({ aiChange: { line: "Add hours on Wed 9 Dec 2026: 3pm to 7pm; Days off: Sun 20 Dec 2026", at: "2026-12-02T00:05:00.000Z" } });
+  assert.match(html, /<details[^>]*><summary[^>]*>Changed by your AI agent<\/summary>/);
+  assert.doesNotMatch(html, /<details[^>]* open/, "folded until opened");
+  assert.ok(html.includes("<li>Add hours on Wed 9 Dec 2026: 3pm to 7pm</li>"));
+  assert.ok(html.includes("<li>Days off: Sun 20 Dec 2026</li>"));
   assert.ok(html.includes(A.undo));
-  const two = draw({ aiChange: { line: "Add hours on Wed 9 Dec 2026: 3pm to 7pm; Days off: Sun 20 Dec 2026", at: "2026-12-02T00:05:00.000Z" } });
-  assert.ok(two.includes(A.changedHeading));
-  assert.ok(two.includes("<li>Days off: Sun 20 Dec 2026</li>"));
-  const failed = draw({ aiChange: { line: "x", at: "2026-12-02T00:05:00.000Z" }, undo: { busy: false, error: "There is no change from your AI agent to undo." } });
+  assert.ok(!html.includes(A.askLabel), "the sentence box is in the modal");
+  const failed = page({ aiChange: { line: "x", at: "2026-12-02T00:05:00.000Z" }, undo: { busy: false, error: "There is no change from your AI agent to undo." } });
   assert.ok(failed.includes("There is no change from your AI agent to undo."));
 });

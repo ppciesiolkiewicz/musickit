@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Icon from "@/components/Icon";
 import { Button, Modal, toast } from "@/components/ui";
 import { localNow } from "@/features/reminders/model";
@@ -9,7 +9,7 @@ import { AI_LINK_MINUTES } from "../model/changes";
 import { buildPrompt } from "../model/prompt";
 import type { TeacherSetup } from "../model/types";
 import { AI_WORDS as A, PROMPT } from "../model/words";
-import { Heading, errorLine, help, input, panel, primary } from "./parts";
+import { errorLine, help, input, panel, primary } from "./parts";
 
 /** The teacher's sentence is at most this long: a prompt, not a document. */
 const ASK_MAX = 1000;
@@ -18,6 +18,8 @@ type Busy = { busy: boolean; error: string | null };
 export type CopyState = { kind: "idle" } | { kind: "busy" } | { kind: "failed"; error: string } | { kind: "copied"; prompt: string; until: string; clipboard: boolean; madeAt?: number };
 
 export type AiPromptProps = {
+  open: boolean;
+  onClose: () => void;
   ask: string;
   onAsk: (s: string) => void;
   copy: CopyState;
@@ -35,23 +37,39 @@ export type AiPromptProps = {
 };
 
 /**
- * The AI box on the Availability tab, as drawn from its state: the sentence and Copy prompt (with how long the link works,
- * and the prompt to select when the clipboard refused), Paste the result, Check for changes, and after a change by AI
- * the line of what changed with Undo.
+ * The AI box on the Availability tab, as drawn from its state. On the page, after a change by AI: Changed by your AI
+ * agent, folded, with what changed inside and Undo beside it. While `open`, a modal with the sentence and Copy prompt
+ * (with how long the link works, and the prompt to select when the clipboard refused), Check for changes and Paste the
+ * result.
  */
 export function AiPromptView(p: AiPromptProps) {
+  return (
+    <>
+      {p.aiChange && (
+        <section className={`${panel} flex flex-col gap-2`}>
+          <div className="flex flex-wrap items-start gap-2">
+            <details className="min-w-0 flex-1 text-sm text-slate-200">
+              <summary className="cursor-pointer py-1 font-medium">{A.changedHeading}</summary>
+              <ul className="mt-1 list-disc space-y-0.5 pl-5">
+                {p.aiChange.line.split("; ").map((part, i) => <li key={i}>{part}</li>)}
+              </ul>
+            </details>
+            <Button size="sm" disabled={p.undo.busy} onClick={p.onUndo}><Icon name="rotate-ccw" size={12} />{p.undo.busy ? A.undoing : A.undo}</Button>
+          </div>
+          {p.undo.error && <p role="alert" className={errorLine}>{p.undo.error}</p>}
+        </section>
+      )}
+      {p.open && <Modal title={A.heading} medium onClose={p.onClose}><AiAskView {...p} /></Modal>}
+    </>
+  );
+}
+
+/** Inside the AI modal: the sentence and Copy prompt, Check for changes, and Paste the result. */
+export function AiAskView(p: AiPromptProps) {
   const copied = p.copy.kind === "copied" ? p.copy : null;
   return (
-    <section className={panel}>
-      <Heading helpText={A.help}>{A.heading}</Heading>
-
-      {p.aiChange && (
-        <div className="mb-3 flex flex-col gap-2 rounded-xl border border-sky-500/30 bg-sky-500/5 p-3 sm:flex-row sm:items-center">
-          <ChangedLines line={p.aiChange.line} />
-          <Button className="self-start sm:self-auto" disabled={p.undo.busy} onClick={p.onUndo}><Icon name="rotate-ccw" size={12} />{p.undo.busy ? A.undoing : A.undo}</Button>
-        </div>
-      )}
-      {p.undo.error && <p role="alert" className={`${errorLine} mb-3`}>{p.undo.error}</p>}
+    <div>
+      <p className={`${help} mb-3`}>{A.help}</p>
 
       <label className="flex flex-col gap-1 text-xs text-slate-400">
         {A.askLabel}
@@ -84,7 +102,7 @@ export function AiPromptView(p: AiPromptProps) {
         {p.pasting.error && <p role="alert" className={errorLine}>{p.pasting.error}</p>}
         <Button className="mt-1 self-start" disabled={!p.paste.trim() || p.pasting.busy} onClick={p.onSubmitPaste}>{p.pasting.busy ? A.pasting : A.pasteButton}</Button>
       </div>
-    </section>
+    </div>
   );
 }
 
@@ -93,7 +111,10 @@ export function AiPromptView(p: AiPromptProps) {
  * saves what the agent printed; Undo puts back the hours from before the last AI change. Each of the three saves over
  * the stored hours, so with unsaved hand edits (`dirty`) it first asks, in the app's `Modal`, to save or discard them.
  */
-export function AiPrompt({ setup, dirty, origin, deviceZone, onTake, onSaveHours, onDiscardHours, checking, onCheck }: {
+export function AiPrompt({ open, onClose, setup, dirty, origin, deviceZone, onTake, onSaveHours, onDiscardHours, checking, onCheck }: {
+  /** The modal with the sentence, Copy prompt and Paste the result is showing. */
+  open: boolean;
+  onClose: () => void;
   setup: TeacherSetup;
   dirty: boolean;
   origin: string;
@@ -145,6 +166,7 @@ export function AiPrompt({ setup, dirty, origin, deviceZone, onTake, onSaveHours
     setPaste("");
     setPasting({ busy: false, error: null });
     toast(A.pasteSaved);
+    onClose();
   };
 
   const doUndo = async () => {
@@ -155,6 +177,15 @@ export function AiPrompt({ setup, dirty, origin, deviceZone, onTake, onSaveHours
     setUndo({ busy: false, error: null });
     toast(A.undone);
   };
+
+  // a change by AI arriving (Check for changes) closes the modal: the new hours are on the page
+  const changedAt = setup.aiChange?.at ?? null;
+  const seenAt = useRef(changedAt);
+  useEffect(() => {
+    if (changedAt === seenAt.current) return;
+    seenAt.current = changedAt;
+    if (changedAt) onClose();
+  }, [changedAt, onClose]);
 
   // once a change by AI is saved after the link was made, the link is used: its line goes
   const spent = copy.kind === "copied" && !!setup.aiChange && copy.madeAt !== undefined && Date.parse(setup.aiChange.at) >= copy.madeAt;
@@ -167,7 +198,7 @@ export function AiPrompt({ setup, dirty, origin, deviceZone, onTake, onSaveHours
 
   return (
     <>
-      <AiPromptView ask={ask} onAsk={(s) => { setAsk(s); if (copy.kind === "failed") setCopy({ kind: "idle" }); }} copy={spent ? { kind: "idle" } : copy} onCopy={() => guard(() => void doCopy())}
+      <AiPromptView open={open} onClose={onClose} ask={ask} onAsk={(s) => { setAsk(s); if (copy.kind === "failed") setCopy({ kind: "idle" }); }} copy={spent ? { kind: "idle" } : copy} onCopy={() => guard(() => void doCopy())}
         paste={paste} onPaste={(s) => { setPaste(s); setPasting((x) => ({ ...x, error: null })); }} pasting={pasting} onSubmitPaste={() => guard(() => void doPaste())}
         aiChange={setup.aiChange} onUndo={() => guard(() => void doUndo())} undo={undo} checking={checking} onCheck={onCheck} zone={setup.availability.zone} />
       {pending && (
@@ -188,19 +219,5 @@ export function AiPrompt({ setup, dirty, origin, deviceZone, onTake, onSaveHours
         </Modal>
       )}
     </>
-  );
-}
-
-/** What the AI agent changed: one sentence for one change, else a heading and one line per change. */
-function ChangedLines({ line }: { line: string }) {
-  const parts = line.split("; ");
-  if (parts.length === 1) return <p className="min-w-0 flex-1 text-sm text-slate-200">{A.changed(line)}</p>;
-  return (
-    <div className="min-w-0 flex-1 text-sm text-slate-200">
-      <p>{A.changedHeading}</p>
-      <ul className="mt-1 list-disc space-y-0.5 pl-5">
-        {parts.map((part, i) => <li key={i}>{part}</li>)}
-      </ul>
-    </div>
   );
 }

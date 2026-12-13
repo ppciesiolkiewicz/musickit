@@ -333,8 +333,8 @@ export default function BookingApp() {
     ) : tab === "availability" ? (
       <AvailabilityEditorView draft={avDraft} saved={hoursBase ?? setup.availability} outside={setup.outside} onChange={(av) => { setAvDraft(av); setAvSave((s) => ({ ...s, error: null })); }}
         onSave={() => void saveHours()} onDiscard={() => setAvDraft(hoursBase ?? setup.availability)} busy={avSave.busy} error={avSave.error} deviceZone={zone} lengths={setup.offers.map((o) => o.minutes)} now={now}
-        startMode={setup.aiChange ? "ai" : hasHours(setup.availability) ? "hand" : null}
-        aiPanel={<AiPrompt setup={setup} dirty={hoursDirty} origin={origin} deviceZone={zone} onTake={takeHours} onSaveHours={saveHours} onDiscardHours={() => setAvDraft(hoursBase ?? setup.availability)}
+        askHow={!hasHours(setup.availability)}
+        ai={({ open, onClose }) => <AiPrompt open={open} onClose={onClose} setup={setup} dirty={hoursDirty} origin={origin} deviceZone={zone} onTake={takeHours} onSaveHours={saveHours} onDiscardHours={() => setAvDraft(hoursBase ?? setup.availability)}
           checking={checking} onCheck={() => void reloadHours(false)} />} />
     ) : (
       <PageSettingsView page={page} draft={pageDraft} offers={setup.offers} availability={setup.availability} today={today} origin={origin}

@@ -7,7 +7,7 @@ import { BookingView, type SetupState } from "./BookingApp";
 import { PageSettingsView, emptyDraft, draftOf, type PageDraft } from "./PageSettings";
 import { OfferForm, OffersView, emptyOffer, offerInput, pricePerLesson } from "./OfferEditor";
 import { PAGE_WORDS as W } from "../model/words";
-import { AvailabilityEditorView } from "./AvailabilityEditor";
+import { AvailabilityEditorView, HoursForm } from "./AvailabilityEditor";
 import { AvailabilityCalendar, setDayOff, setTimeTaken } from "./AvailabilityCalendar";
 
 const noop = () => {};
@@ -133,16 +133,19 @@ test("the Save bar shows only when the draft and the saved hours differ", () => 
   assert.ok(button(changed, "Discard changes"));
 });
 
-test("the editor names the zone, draws a row per weekday, and the outside line", () => {
-  const html = editor(wedAv(), wedAv(), { outside: 2 });
+test("Set hours yourself names the zone and draws a row per weekday, days off and the rules; the tab has the outside line", () => {
+  const form = (av: Availability) => unescape(renderToStaticMarkup(<HoursForm draft={av} onChange={noop} deviceZone={SYD} today="2026-12-02" />));
+  const html = form(wedAv());
   assert.match(html, /Times are in Australia\/Sydney\./);
   for (const d of ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]) assert.match(html, new RegExp(d));
   assert.match(html, /value="15:00"/);
   assert.match(html, /aria-label="Wednesday from"/);
-  assert.match(html, /2 booked lessons are outside your hours\. They stay booked\./);
-  const bad = editor({ ...wedAv(), weekly: { ...wedAv().weekly, wed: [{ from: "19:00", to: "15:00" }] } }, wedAv());
-  assert.match(bad, /The end must come after the start\./);
-  assert.match(bad, /Fix the hours marked above to see the calendar\./);
+  for (const part of ["Time zone", "Weekly hours", "Days off", "Booking rules"]) assert.match(html, new RegExp(`>${part}<`));
+  assert.doesNotMatch(html, />Dates<|Extra hours/);
+  assert.match(editor(wedAv(), wedAv(), { outside: 2 }), /2 booked lessons are outside your hours\. They stay booked\./);
+  const badAv = { ...wedAv(), weekly: { ...wedAv().weekly, wed: [{ from: "19:00", to: "15:00" }] } };
+  assert.match(form(badAv), /The end must come after the start\./);
+  assert.match(editor(badAv, wedAv()), /Some hours in Set hours yourself are wrong\. Fix them to see the calendar\./);
 });
 
 test("the calendar opens on the first free day, Wednesday, with its times from 15:00 and its hours", () => {
@@ -181,19 +184,20 @@ test("a time taken off and put back leaves the hours as they were", () => {
   assert.deepEqual(setTimeTaken(taken, "2026-12-09", "16:00", false), av);
 });
 
-test("with no hours the tab asks how to set them; with hours it opens on Set hours yourself", () => {
-  const first = editor(defaultAvailability(SYD), defaultAvailability(SYD), { startMode: null, aiPanel: <p>AI box</p> });
+test("with no hours the tab asks how to set them; with hours, the two ways are buttons over the calendar", () => {
+  const ai = ({ open }: { open: boolean }) => <p>{open ? "AI modal" : "AI change"}</p>;
+  const first = editor(defaultAvailability(SYD), defaultAvailability(SYD), { askHow: true, ai });
   assert.match(first, /How do you want to set your hours\?/);
   assert.match(first, /Set hours yourself/);
   assert.match(first, /Set hours with AI/);
-  assert.doesNotMatch(first, />Weekly hours<|AI box|>Calendar</, "nothing else until a way is chosen");
-  const hand = editor(wedAv(), wedAv(), { startMode: "hand", aiPanel: <p>AI box</p> });
-  assert.match(hand, />Weekly hours</);
-  assert.doesNotMatch(hand, /AI box/);
-  const ai = editor(wedAv(), wedAv(), { startMode: "ai", aiPanel: <p>AI box</p> });
-  assert.match(ai, /AI box/);
-  assert.match(ai, />Calendar</);
-  assert.doesNotMatch(ai, />Weekly hours</);
+  assert.doesNotMatch(first, />Calendar</, "nothing else until a way is chosen");
+  const hand = editor(wedAv(), wedAv(), { ai });
+  assert.match(hand, /Set hours yourself<\/button>/);
+  assert.match(hand, /Set hours with AI<\/button>/);
+  assert.match(hand, />Calendar</);
+  assert.doesNotMatch(hand, />Weekly hours<|>Booking rules</, "the form is in the Set hours yourself modal");
+  assert.match(hand, /AI change/);
+  assert.doesNotMatch(hand, /AI modal/, "the AI modal opens only from its button");
 });
 
 test("Day off adds a one-day span, and switched off splits the span around the day", () => {

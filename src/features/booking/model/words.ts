@@ -113,7 +113,7 @@ export const AI_WORDS = {
   failed: "attunr couldn't save the change, and this link has stopped working. Ask the teacher to check the Availability tab in attunr and press Copy prompt for a new link.",
 
   // the Availability tab
-  heading: "Change your hours with AI",
+  heading: "Set hours with AI",
   help: "Write what you want to change, press Copy prompt and paste the prompt into your own AI agent. The agent checks the change with you, then saves it to your hours. attunr doesn't send anything to an AI.",
   askLabel: "What do you want to change?",
   askPlaceholder: "I'm available for the next 2 weeks on Wednesday 3pm to 7pm",
@@ -128,8 +128,7 @@ export const AI_WORDS = {
   pasting: "Saving…",
   pasteRefused: (reason: string) => `attunr couldn't use that result, and nothing was saved. Paste everything your AI agent printed, or give it this to fix: ${reason}`,
   pasteSaved: "Change saved.",
-  changed: (line: string) => `Changed by your AI agent: ${line}.`,
-  changedHeading: "Changed by your AI agent:",
+  changedHeading: "Changed by your AI agent",
   undo: "Undo",
   undoing: "Undoing…",
   undone: "Your hours are back to how they were before that change.",
@@ -307,6 +306,7 @@ export const PAGE_WORDS = {
   saveOffer: "Save offer",
 
   // availability
+  zoneHeading: "Time zone",
   zoneLine: (zone: string) => `Times are in ${zone}.`,
   zoneFromDevice: (zone: string) => `Times are in ${zone}, the time zone of this device.`,
   changeZone: "Change time zone",
@@ -330,11 +330,6 @@ export const PAGE_WORDS = {
   rangeOrder: "The end must come after the start.",
   rangeQuarter: "Use quarter hours, like 15:00 or 15:15.",
   tooManyRanges: "That's 6, the most hours for one day.",
-  datesHeading: "Dates",
-  extraHeading: "Extra hours",
-  extraHelp: "Hours on one date, on top of the weekly hours.",
-  noExtra: "No extra hours.",
-  dateLabel: "Date",
   fromLabel: "From",
   untilLabel: "Until",
   extraLine: (date: string, from: string, to: string) => `${date}, ${from} to ${to}`,
@@ -386,11 +381,11 @@ export const PAGE_WORDS = {
   // the two ways to set hours
   howHeading: "How do you want to set your hours?",
   byHand: "Set hours yourself",
-  byHandHelp: "Choose your weekly hours, dates and booking rules.",
+  byHandHelp: "Choose your weekly hours, days off and booking rules.",
   withAi: "Set hours with AI",
   withAiHelp: "Say when you teach in a sentence. Your own AI agent saves it to your hours.",
   howLabel: "How to set hours",
-  previewBroken: "Fix the hours marked above to see the calendar.",
+  previewBroken: "Some hours in Set hours yourself are wrong. Fix them to see the calendar.",
   outside: (n: number) => (n === 1 ? "1 booked lesson is outside your hours. It stays booked." : `${plural(n, "booked lesson", "booked lessons")} are outside your hours. They stay booked.`),
 } as const;
 
