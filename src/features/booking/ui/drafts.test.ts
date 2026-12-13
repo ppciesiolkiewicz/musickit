@@ -31,3 +31,10 @@ test("the hours baseline, which Discard changes goes back to: the opening draft 
   assert.equal(hoursBaseline({ hasPage: true, savedAv: utc, firstAv: syd }), utc);
   assert.equal(hoursBaseline({ hasPage: false, savedAv: utc, firstAv: null }), utc);
 });
+
+test("hours read back with their keys in another order (Postgres jsonb) are not unsaved", () => {
+  const reordered = JSON.parse(JSON.stringify(Object.fromEntries(Object.entries(syd).reverse()))) as typeof syd;
+  reordered.weekly = Object.fromEntries(Object.entries(syd.weekly).reverse()) as typeof syd.weekly;
+  assert.equal(unsaved({ page, pageDraft: draft, firstPageDraft: null, avDraft: syd, savedAv: reordered, firstAv: null }).hours, false);
+  assert.equal(unsaved({ page, pageDraft: draft, firstPageDraft: null, avDraft: { ...syd, gap: syd.gap + 5 }, savedAv: reordered, firstAv: null }).hours, true);
+});

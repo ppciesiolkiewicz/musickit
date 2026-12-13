@@ -20,8 +20,12 @@ export function rangeError(r: { from: string; to: string }): string | null {
   return toMinutes(r.from) < toMinutes(r.to) ? null : W.rangeOrder;
 }
 
-/** The same config, field by field: what the Save bar compares. */
-export const sameAvailability = (a: Availability, b: Availability): boolean => JSON.stringify(a) === JSON.stringify(b);
+/** JSON with every object's keys sorted, so the same value always gives the same text (Postgres `jsonb` hands keys back in its own order). */
+const sortedJson = (v: unknown): string =>
+  JSON.stringify(v, (_k, x: unknown) => (x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([p], [q]) => (p < q ? -1 : p > q ? 1 : 0))) : x));
+
+/** The same config, field by field, whatever order the keys come in: what the Save bar compares. */
+export const sameAvailability = (a: Availability, b: Availability): boolean => sortedJson(a) === sortedJson(b);
 
 /** A day switched on with no hours of its own gets these. */
 const DEFAULT_RANGE: Range = { from: "09:00", to: "17:00" };
