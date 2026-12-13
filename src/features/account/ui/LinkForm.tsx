@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { cleanEmail } from "../model";
 import { Card, ErrorLine, FIELD, GoogleButton, LABEL, LINK, OrLine, PRIMARY, errorOf, send } from "./parts";
+import { signupStep } from "./signupEvents";
 
 /** Why Google sent the person back to /login without signing in (`?error=`, set by the callback route). */
 const GOOGLE_ERRORS: Record<string, string> = {
@@ -67,6 +68,7 @@ export default function LinkForm({ google, next, error, bare = false }: {
     setState({ kind: "sending" });
     const r = await send("/api/auth/email-link", "POST", { email, next });
     if (!r.ok) {
+      signupStep("login_email_failed", { reason: typeof r.body.field === "string" ? r.body.field : "error" });
       if (r.body.field === "wait" && typeof r.body.wait === "number") {
         resend.start(email, r.body.wait);
         return setState({ kind: "wait" });
@@ -74,6 +76,7 @@ export default function LinkForm({ google, next, error, bare = false }: {
       return setState({ kind: "error", message: errorOf(r) });
     }
     if (typeof r.body.redirect === "string") return window.location.assign(r.body.redirect);
+    signupStep("login_email_sent");
     resend.start(String(r.body.email ?? email), r.body.resendIn);
     const text = (v: unknown) => (typeof v === "string" ? v : null);
     setState({ kind: "sent", email: String(r.body.email ?? email), lasts: text(r.body.lasts) ?? "1 hour", devLink: text(r.body.devLink), devCode: text(r.body.devCode), devError: text(r.body.devError) });
@@ -150,7 +153,11 @@ function CodeForm({ email }: { email: string }) {
     setBusy(true);
     setError(null);
     const r = await send("/api/auth/email-code", "POST", { email, code });
-    if (r.ok && typeof r.body.redirect === "string") return window.location.assign(r.body.redirect);
+    if (r.ok && typeof r.body.redirect === "string") {
+      signupStep("login_code_used", null, true);
+      return window.location.assign(r.body.redirect);
+    }
+    signupStep("login_code_failed", { reason: typeof r.body.field === "string" ? r.body.field : "error" });
     setBusy(false);
     setError(errorOf(r));
   };

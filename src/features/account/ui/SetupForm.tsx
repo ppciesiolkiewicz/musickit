@@ -10,6 +10,7 @@ import { paidThroughCheckout } from "../billing";
 import { AudienceLead, AudienceSwitch, BillingSwitch, EarlyOffer, NoChargeLine, PlanOption, planGrid, planHue, startAudience, type Loaded } from "./PlanPicker";
 import { audienceOf, type Audience } from "./planPitch";
 import { Card, ErrorLine, FIELD, LABEL, PRIMARY, errorOf, send } from "./parts";
+import { signupStep } from "./signupEvents";
 import { VOICE_CARE_ERROR, VoiceCareBox } from "./VoiceCare";
 
 /**
@@ -91,6 +92,9 @@ export default function SetupForm({ next, start, boxes, extra, payments = false 
     setPlanError(noPlan ? "Please pick a plan." : null);
     setTermsError(terms ? null : "Please agree to the terms of use.");
     setError(null);
+    // what kept Continue from going on, so the funnel shows which part of setup people stop at
+    const missing = noName ? "name" : noPlan ? "plan" : !terms ? "terms" : !care ? "voice_care" : null;
+    if (missing) signupStep("account_setup_stopped", { missing });
     if (noName) return showName();
     if (noPlan) return showPlans();
     setCareError(care ? null : VOICE_CARE_ERROR);
@@ -100,6 +104,8 @@ export default function SetupForm({ next, start, boxes, extra, payments = false 
     setBusy(true);
     const plan = chosenPlan ? { planId: chosenPlan.id, billing: shownBilling } : {};
     const r = await send("/api/account/setup", "POST", { name: shown, ...(taught ? {} : plan), emailUpdates: shownEmails, acceptTerms: terms, ...extra?.() });
+    if (r.ok) signupStep("account_setup_completed", { plan: chosenPlan?.id ?? null, billing: chosenPlan ? shownBilling : null, taught, audience: shownAudience }, true);
+    else signupStep("account_setup_failed", { reason: typeof r.body.field === "string" ? r.body.field : "error" });
     // payments on and a paid plan with no subscription: on to Stripe's Checkout, which comes back to `next`
     if (r.ok && (r.body.account as { needsPayment?: boolean } | undefined)?.needsPayment) {
       const paid = await send("/api/account/checkout", "POST", { next });

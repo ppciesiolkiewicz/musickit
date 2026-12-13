@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Card, ErrorLine, LINK, errorOf, send } from "./parts";
+import { signupStep } from "./signupEvents";
 
 /**
  * /login/confirm: where the mailed link lands. The page spends the token from the browser, not the link itself:
@@ -17,7 +18,11 @@ export default function ConfirmLink({ token }: { token: string }) {
     if (!token || sent.current) return;
     sent.current = true;
     void send("/api/auth/email-link/confirm", "POST", { token }).then((r) => {
-      if (r.ok && typeof r.body.redirect === "string") return window.location.assign(r.body.redirect);
+      if (r.ok && typeof r.body.redirect === "string") {
+        signupStep("login_link_used", null, true);
+        return window.location.assign(r.body.redirect);
+      }
+      signupStep("login_link_failed", { reason: typeof r.body.field === "string" ? r.body.field : "error" });
       setError(errorOf(r));
     });
   }, [token]);

@@ -3,6 +3,7 @@
 import { ACCOUNT_CHANGED_WORDS, accountHeaders, isAccountChanged } from "../serverAccountStore";
 import type { ReactNode } from "react";
 import Icon from "@/components/Icon";
+import { signupStep } from "./signupEvents";
 /** Shared pieces of the log-in and account screens. */
 
 export const FIELD =
@@ -53,7 +54,7 @@ export function GoogleButton({ next }: { next?: string | null }) {
   if (next) q.set("next", next);
   const query = q.toString();
   return (
-    <a href={`/api/auth/google/start${query ? `?${query}` : ""}`} className={SECONDARY}>
+    <a href={`/api/auth/google/start${query ? `?${query}` : ""}`} className={SECONDARY} onClick={() => signupStep("login_google_clicked", null, true)}>
       <svg aria-hidden viewBox="0 0 18 18" width="16" height="16">
         <path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z" />
         <path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z" />
