@@ -240,7 +240,7 @@ test("savePasted takes the fenced JSON an agent prints, and Undo after either pa
   const printed = "Here is the change. Paste it into attunr:\n\n```json\n" + JSON.stringify(TWO_WEDS, null, 2) + "\n```";
   const pasted = await savePasted(h, tess, printed, NOW);
   assert.ok(pasted.ok);
-  assert.match(pasted.changed, /Add hours on Wed 9 Dec 2026/);
+  assert.match(pasted.changed, /Add hours every Wednesday, Wed 9 Dec 2026/);
   assert.equal((await h.repo.pageOf(tess.id))?.aiChange, pasted.changed);
   assert.ok((await undoAiChange(h, tess, NOW)).ok);
   assert.deepEqual(await hoursOf(h, tess.id), HOURS);

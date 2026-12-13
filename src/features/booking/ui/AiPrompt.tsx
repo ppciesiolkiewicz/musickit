@@ -47,7 +47,7 @@ export function AiPromptView(p: AiPromptProps) {
 
       {p.aiChange && (
         <div className="mb-3 flex flex-col gap-2 rounded-xl border border-sky-500/30 bg-sky-500/5 p-3 sm:flex-row sm:items-center">
-          <p className="min-w-0 flex-1 text-sm text-slate-200">{A.changed(p.aiChange.line)}</p>
+          <ChangedLines line={p.aiChange.line} />
           <Button className="self-start sm:self-auto" disabled={p.undo.busy} onClick={p.onUndo}><Icon name="rotate-ccw" size={12} />{p.undo.busy ? A.undoing : A.undo}</Button>
         </div>
       )}
@@ -188,5 +188,19 @@ export function AiPrompt({ setup, dirty, origin, deviceZone, onTake, onSaveHours
         </Modal>
       )}
     </>
+  );
+}
+
+/** What the AI agent changed: one sentence for one change, else a heading and one line per change. */
+function ChangedLines({ line }: { line: string }) {
+  const parts = line.split("; ");
+  if (parts.length === 1) return <p className="min-w-0 flex-1 text-sm text-slate-200">{A.changed(line)}</p>;
+  return (
+    <div className="min-w-0 flex-1 text-sm text-slate-200">
+      <p>{A.changedHeading}</p>
+      <ul className="mt-1 list-disc space-y-0.5 pl-5">
+        {parts.map((part, i) => <li key={i}>{part}</li>)}
+      </ul>
+    </div>
   );
 }

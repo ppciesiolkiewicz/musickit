@@ -60,6 +60,9 @@ test("after a change by AI: the line of what changed, when, and Undo", () => {
   const html = draw({ aiChange: { line: "Add hours on Wed 9 Dec 2026: 3pm to 7pm", at: "2026-12-02T00:05:00.000Z" } });
   assert.ok(html.includes(A.changed("Add hours on Wed 9 Dec 2026: 3pm to 7pm")));
   assert.ok(html.includes(A.undo));
+  const two = draw({ aiChange: { line: "Add hours on Wed 9 Dec 2026: 3pm to 7pm; Days off: Sun 20 Dec 2026", at: "2026-12-02T00:05:00.000Z" } });
+  assert.ok(two.includes(A.changedHeading));
+  assert.ok(two.includes("<li>Days off: Sun 20 Dec 2026</li>"));
   const failed = draw({ aiChange: { line: "x", at: "2026-12-02T00:05:00.000Z" }, undo: { busy: false, error: "There is no change from your AI agent to undo." } });
   assert.ok(failed.includes("There is no change from your AI agent to undo."));
 });

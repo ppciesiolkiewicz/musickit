@@ -150,4 +150,24 @@ describe("describeChange", () => {
     assert.match(parts[1], /17 Nov 2026/);
     assert.match(parts[2], /Wednesday/);
   });
+
+  it("gives a run of daily hours one line", () => {
+    const ops: AvailabilityOp[] = Array.from({ length: 31 }, (_, i) => ({ op: "add_hours", date: `2027-01-${String(i + 1).padStart(2, "0")}`, from: "11:00", to: "18:00" }));
+    assert.equal(describeChange(ops), "Add hours every day, Fri 1 Jan 2027 to Sun 31 Jan 2027: 11am to 6pm");
+  });
+
+  it("gives the same weekday week after week one line, and ends a run where the times or the step change", () => {
+    const text = describeChange([
+      { op: "add_hours", date: "2026-12-09", from: "15:00", to: "19:00" },
+      { op: "add_hours", date: "2026-12-16", from: "15:00", to: "19:00" },
+      { op: "add_hours", date: "2026-12-23", from: "15:00", to: "19:00" },
+      { op: "add_hours", date: "2026-12-24", from: "15:00", to: "19:00" },
+      { op: "add_hours", date: "2026-12-25", from: "10:00", to: "12:00" },
+    ]);
+    assert.deepEqual(text.split("; "), [
+      "Add hours every Wednesday, Wed 9 Dec 2026 to Wed 23 Dec 2026: 3pm to 7pm",
+      "Add hours on Thu 24 Dec 2026: 3pm to 7pm",
+      "Add hours on Fri 25 Dec 2026: 10am to 12pm",
+    ]);
+  });
 });

@@ -141,22 +141,61 @@ const dated = (date: string) => {
 };
 const span = (from: string, to: string) => (from === to ? LINES.spanOne(dated(from)) : LINES.spanJoin(dated(from), dated(to)));
 
-/** One short line per op, joined with "; ", for the teacher to read back. */
+const nextDay = (date: string, days: number) => new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+type AddHours = Extract<AvailabilityOp, { op: "add_hours" }>;
+
+/**
+ * One short line per op, joined with "; ", for the teacher to read back. A run of add_hours with the same times on
+ * days in a row, or on the same weekday week after week, is one line: a month of daily hours reads as one line, not 31.
+ */
 export function describeChange(ops: AvailabilityOp[]): string {
-  return ops
-    .map((o) => {
-      switch (o.op) {
-        case "set_weekly":
-          return o.ranges.length === 0 ? LINES.weeklyCleared(DAY_NAMES[o.day]) : LINES.weekly(DAY_NAMES[o.day], o.ranges.map(times).join(LINES.hoursJoin));
-        case "add_hours":
-          return LINES.addHours(dated(o.date), times(o));
-        case "remove_hours":
-          return LINES.removeHours(dated(o.date));
-        case "add_days_off":
-          return LINES.daysOff(span(o.from, o.to));
-        case "remove_days_off":
-          return LINES.removeDaysOff(span(o.from, o.to));
+  const lines: string[] = [];
+  for (let i = 0; i < ops.length; i++) {
+    const o = ops[i];
+    if (o.op === "add_hours") {
+      const run = addHoursRun(ops, i);
+      if (run.length > 1) {
+        const first = run[0], last = run[run.length - 1];
+        const s = span(first.date, last.date);
+        const weekly = nextDay(first.date, 7) === run[1].date;
+        const wd = WEEKDAYS[(new Date(`${first.date}T00:00:00Z`).getUTCDay() + 6) % 7];
+        lines.push(weekly ? LINES.addHoursWeekly(DAY_NAMES[wd], s, times(o)) : LINES.addHoursDaily(s, times(o)));
+        i += run.length - 1;
+        continue;
       }
-    })
-    .join("; ");
+    }
+    lines.push(describeOp(o));
+  }
+  return lines.join("; ");
+}
+
+/** The add_hours ops from `i` on with the same times, a day or a week apart (the step set by the first two). */
+function addHoursRun(ops: AvailabilityOp[], i: number): AddHours[] {
+  const first = ops[i] as AddHours;
+  const run = [first];
+  let step = 0;
+  for (let j = i + 1; j < ops.length; j++) {
+    const o = ops[j];
+    if (o.op !== "add_hours" || o.from !== first.from || o.to !== first.to) break;
+    const prev = run[run.length - 1].date;
+    if (step === 0) step = nextDay(prev, 1) === o.date ? 1 : nextDay(prev, 7) === o.date ? 7 : -1;
+    if (step < 0 || nextDay(prev, step) !== o.date) break;
+    run.push(o);
+  }
+  return run;
+}
+
+function describeOp(o: AvailabilityOp): string {
+  switch (o.op) {
+    case "set_weekly":
+      return o.ranges.length === 0 ? LINES.weeklyCleared(DAY_NAMES[o.day]) : LINES.weekly(DAY_NAMES[o.day], o.ranges.map(times).join(LINES.hoursJoin));
+    case "add_hours":
+      return LINES.addHours(dated(o.date), times(o));
+    case "remove_hours":
+      return LINES.removeHours(dated(o.date));
+    case "add_days_off":
+      return LINES.daysOff(span(o.from, o.to));
+    case "remove_days_off":
+      return LINES.removeDaysOff(span(o.from, o.to));
+  }
 }
