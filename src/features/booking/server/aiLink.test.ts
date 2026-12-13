@@ -15,7 +15,7 @@ import { undoAiChange } from "./setup";
 const NOW = new Date("2026-12-02T00:00:00.000Z"); // Wednesday 11:00 in Sydney
 const MIN = 60_000;
 const plan = (id: string, role: "teacher" | "student"): Plan => ({ id, name: id, role, monthCents: 0, yearCents: 0, trialDays: 0, students: role === "teacher" ? 5 : null, extraStudents: 0, autoplansPerMonth: 0, batch: false, enabled: true, sort: 1 });
-const HOURS: Availability = { ...defaultAvailability("Australia/Sydney"), weekly: { ...defaultAvailability("x").weekly, wed: [{ from: "15:00", to: "19:00" }] } };
+const HOURS: Availability = { ...defaultAvailability("Australia/Sydney"), weekly: { ...defaultAvailability("x").weekly, wed: [{ from: "15:00", to: "19:00" }] }, notice: 12 };
 /** "Available for the next 2 weeks on Wednesday 3pm to 7pm", as an agent sends it. */
 const TWO_WEDS = { changes: [{ op: "add_hours", date: "2026-12-09", from: "15:00", to: "19:00" }, { op: "add_hours", date: "2026-12-16", from: "15:00", to: "19:00" }] };
 const OFF = { changes: [{ op: "add_days_off", from: "2026-12-17", to: "2026-12-20" }] };

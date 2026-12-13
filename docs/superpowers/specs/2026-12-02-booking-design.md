@@ -109,7 +109,7 @@ Stored as one JSON config per teacher, edited as a draft on the page and saved w
   extra:  [{ date: "2026-12-09", from: "15:00", to: "19:00" }],       // hours on one date, on top of weekly
   off:    [{ from: "2026-11-17", to: "2026-12-20" }],                 // whole days with no hours, both ends included
   step: 30,          // minutes between slot starts
-  notice: 12,        // hours: the soonest a slot can be booked from now
+  notice: 4,         // hours: the soonest a slot can be booked from now
   horizon: 60,       // days ahead a slot can be booked
   gap: 0             // minutes kept free before and after a lesson
 }

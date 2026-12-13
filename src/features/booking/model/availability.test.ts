@@ -11,7 +11,7 @@ test("a good config comes back clean", () => {
 test("defaults", () => {
   const d = defaultAvailability("Australia/Sydney");
   assert.equal(d.step, 30);
-  assert.equal(d.notice, 12);
+  assert.equal(d.notice, 4);
   assert.equal(d.horizon, 60);
   assert.equal(d.gap, 0);
   assert.deepEqual(d.weekly.mon, []);

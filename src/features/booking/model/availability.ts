@@ -30,7 +30,7 @@ export const LIMITS = { rangesPerDay: 6, extra: 200, off: 100, closed: 500, noti
 
 export function defaultAvailability(zone: string): Availability {
   const weekly = Object.fromEntries(WEEKDAYS.map((d) => [d, []])) as unknown as Record<Weekday, Range[]>;
-  return { zone, weekly, extra: [], off: [], step: 30, notice: 12, horizon: 60, gap: 0 };
+  return { zone, weekly, extra: [], off: [], step: 30, notice: 4, horizon: 60, gap: 0 };
 }
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;

@@ -76,6 +76,6 @@ describe("hoursCard", () => {
     const c = card(base);
     assert.ok(c.includes("No free time for a 45-minute lesson in the next 60 days."));
     assert.ok(c.includes("Students can book up to Thu 11 Feb 2027, 60 days ahead."), c);
-    assert.ok(c.includes("A lesson can be booked until 12 hours before it starts."));
+    assert.ok(c.includes("A lesson can be booked until 4 hours before it starts."));
   });
 });
