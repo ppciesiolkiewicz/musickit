@@ -258,7 +258,7 @@ test("the offer form's Package: lessons, one price and the price per lesson work
   assert.ok(html.includes(W.lessonsLabel));
   assert.ok(html.includes(W.priceLabelPackage));
   assert.ok(html.includes(W.perLesson("$40")));
-  assert.ok(!html.includes(W.onceLabel));
+  assert.ok(html.includes(W.onceHelp.package));
   assert.equal(pricePerLesson({ kind: "package", lessons: 3, price: "100" }), "$33.33");
   assert.equal(pricePerLesson({ kind: "lesson", lessons: 1, price: "100" }), null);
   assert.equal(pricePerLesson({ kind: "package", lessons: 3, price: "0" }), null);

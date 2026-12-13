@@ -64,7 +64,7 @@ test("cleanOffer", () => {
   assert.equal(cleanOffer(offer({ kind: "package", lessons: 5, lengths: [{ minutes: 30, priceCents: 0 }, { minutes: 60, priceCents: 0 }] })), null, "a package has one length");
   assert.equal(cleanOffer(offer({ kind: "package", lessons: 1 })), null);
   assert.equal(cleanOffer(offer({ lengths: [{ minutes: 45, priceCents: -1 }] })), null);
-  assert.equal(cleanOffer(offer({ kind: "package", lessons: 5, once: true })), null);
+  assert.equal(cleanOffer(offer({ kind: "package", lessons: 5, once: true }))?.once, true, "an intro package can be bought once");
   assert.equal(cleanOffer(offer({ lessons: 2 })), null);
   assert.equal(cleanOffer(offer({ kind: "package", lessons: 5 }))?.lessons, 5);
 });

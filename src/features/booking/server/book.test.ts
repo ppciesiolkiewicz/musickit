@@ -217,6 +217,13 @@ test("once per student: a second live booking of the offer is used; a cancelled 
   assert.ok((await book(d, guest(intro.id, WED(2)), null, NOW)).ok);
 });
 
+test("once per student, two bookings at once: the insert lets one in and answers the other used", async () => {
+  const { d, offer, tess } = await setup();
+  const intro = await offer(tess.id, { once: true, lengths: [{ minutes: 30, priceCents: 0 }] });
+  const both = await Promise.all([book(d, guest(intro.id, WED()), null, NOW), book(d, guest(intro.id, WED(2)), null, NOW)]);
+  assert.deepEqual(both.map((r) => (r.ok ? "ok" : r.error)).sort(), ["ok", "used"]);
+});
+
 test("too-many: OPEN_PER_EMAIL upcoming bookings with one teacher, and BOOKED_PER_EMAIL_DAY across teachers", async () => {
   const { d, lesson, offer, teacherWithPage } = await setup();
   for (let i = 0; i < OPEN_PER_EMAIL; i++) assert.ok((await book(d, guest(lesson.id, WED(i * 2)), null, NOW)).ok);

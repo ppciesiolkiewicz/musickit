@@ -83,7 +83,7 @@ test("Book waits for a time, then names what is being booked", () => {
 
 test("a used once-offer shows as used and can't be chosen", () => {
   const html = view({ load: { kind: "ready", page: page({ signedIn: true, offers: [{ ...offer, used: true }, here] }) }, offerId: "o2" });
-  assert.ok(html.includes(W.used));
+  assert.ok(html.includes(W.used.lesson));
   assert.match(button(html, "Trial lesson") ?? "", / disabled=""/);
 });
 

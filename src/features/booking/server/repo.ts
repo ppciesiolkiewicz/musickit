@@ -128,9 +128,11 @@ export interface BookingRepo {
    * ended at `now`, overlaps [startsAt - gap, endsAt + gap) ("taken"). With `purchase` (buying a package) the purchase
    * row goes in with its first lesson, in the same transaction. Else, for a row with a `purchaseId` (a lesson from
    * lessons left), under the same lock: "no-lessons" unless that purchase is `active`, of this teacher and this student,
-   * and has fewer live bookings than its `lessons`, so two bookings of the last lesson at once give one "ok".
+   * and has fewer live bookings than its `lessons`, so two bookings of the last lesson at once give one "ok". With
+   * `once` (an offer each student can book once), under the same lock: "used" when `usedOnce` is true for the row's
+   * student and offer, so two bookings of a trial at once give one "ok".
    */
-  insertBooking(row: BookingRow, gapMinutes: number, now: Date, purchase?: PurchaseRow): Promise<"ok" | "taken" | "no-lessons">;
+  insertBooking(row: BookingRow, gapMinutes: number, now: Date, purchase?: PurchaseRow, opts?: { once?: boolean }): Promise<"ok" | "taken" | "no-lessons" | "used">;
   booking(id: string): Promise<BookingRow | null>;
   updateBooking(id: string, patch: Partial<BookingRow>): Promise<void>;
   /**
@@ -164,6 +166,12 @@ export interface BookingRepo {
   busyOf(teacherId: string, from: Date, to: Date, now: Date): Promise<{ start: Date; end: Date }[]>;
   /** Booked or live-held, past ones included. `now` defaults to the present. */
   countLive(input: { teacherId: string; studentId: string; offerId?: string; now?: Date }): Promise<number>;
+  /**
+   * Whether the student has used a once-offer: a live booking of it (a single lesson, or any lesson of its package, past
+   * ones included), or a purchase of it that is active or held with a live hold. A cancelled lesson, a released hold and
+   * a package closed with no lesson booked don't count.
+   */
+  usedOnce(input: { teacherId: string; studentId: string; offerId: string; now: Date }): Promise<boolean>;
   insertPurchase(row: PurchaseRow): Promise<void>;
   purchase(id: string): Promise<PurchaseRow | null>;
   updatePurchase(id: string, patch: Partial<PurchaseRow>): Promise<void>;

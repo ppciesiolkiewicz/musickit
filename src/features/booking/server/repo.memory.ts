@@ -10,6 +10,10 @@ export function memoryBookingRepo(): BookingRepo {
   const offers = new Map<string, OfferRow>();
   const bookings = new Map<string, BookingRow>();
   const purchases = new Map<string, PurchaseRow>();
+  const usedOnce = (teacherId: string, studentId: string, offerId: string, now: Date) =>
+    [...bookings.values()].some((b) => b.teacherId === teacherId && b.studentId === studentId && b.offerId === offerId && live(b, now))
+    || [...purchases.values()].some((p) => p.teacherId === teacherId && p.studentId === studentId && p.offerId === offerId
+      && (p.state === "active" || (p.state === "held" && p.holdUntil !== null && p.holdUntil > now)));
   const byStart = (a: BookingRow, b: BookingRow) => a.startsAt.getTime() - b.startsAt.getTime();
   const newest = <T extends { paidAt: Date | null }>(a: T, b: T) => (b.paidAt?.getTime() ?? 0) - (a.paidAt?.getTime() ?? 0);
 
@@ -54,13 +58,14 @@ export function memoryBookingRepo(): BookingRepo {
     async deleteOffer(teacherId, id) {
       if (offers.get(id)?.teacherId === teacherId) offers.delete(id);
     },
-    async insertBooking(row, gapMinutes, now, purchase) {
+    async insertBooking(row, gapMinutes, now, purchase, opts) {
       const from = row.startsAt.getTime() - gapMinutes * MIN;
       const to = row.endsAt.getTime() + gapMinutes * MIN;
       for (const b of bookings.values()) {
         if (b.teacherId !== row.teacherId || !live(b, now)) continue;
         if (b.startsAt.getTime() < to && b.endsAt.getTime() > from) return "taken";
       }
+      if (opts?.once && row.teacherId && row.studentId && row.offerId && usedOnce(row.teacherId, row.studentId, row.offerId, now)) return "used";
       if (purchase) purchases.set(purchase.id, { ...purchase });
       else if (row.purchaseId !== null) {
         const p = purchases.get(row.purchaseId);
@@ -122,6 +127,9 @@ export function memoryBookingRepo(): BookingRepo {
         .filter((b) => b.teacherId === teacherId && live(b, now) && b.startsAt < to && b.endsAt > from)
         .sort(byStart)
         .map((b) => ({ start: b.startsAt, end: b.endsAt }));
+    },
+    async usedOnce({ teacherId, studentId, offerId, now }) {
+      return usedOnce(teacherId, studentId, offerId, now);
     },
     async countLive({ teacherId, studentId, offerId, now = new Date() }) {
       return [...bookings.values()].filter((b) => b.teacherId === teacherId && b.studentId === studentId && (offerId === undefined || b.offerId === offerId) && live(b, now)).length;

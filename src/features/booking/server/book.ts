@@ -112,8 +112,8 @@ async function purchaseOf(d: BookingDeps, teacherId: string, viewer: Account | n
 const live = (b: BookingRow, now: Date) => b.state === "booked" || (b.state === "held" && b.holdUntil !== null && b.holdUntil > now);
 
 /**
- * The page a student sees: the teacher's name, the page, its enabled lessons (with `used` for a once-offer the viewer
- * used) and the teacher's zone. Never the teacher's email. Its own teacher gets it too (`own`), even while it is off (`preview`).
+ * The page a student sees: the teacher's name, the page, its enabled lessons and packages (with `used` for a
+ * once-offer the viewer used and holds no lessons of) and the teacher's zone. Never the teacher's email. Its own teacher gets it too (`own`), even while it is off (`preview`).
  */
 export async function publicPage(d: BookingDeps, handle: string, viewer: Account | null, now: Date): Promise<{ ok: true; page: PublicPage } | Refused> {
   const open = await openPage(d, handle, viewer, now, false);
@@ -130,7 +130,8 @@ export async function publicPage(d: BookingDeps, handle: string, viewer: Account
         id: o.id, kind: o.kind, name: buy?.purchase.name ?? o.name, description: o.description,
         lengths: buy ? [{ minutes: buy.purchase.minutes, priceCents: buy.purchase.priceCents }] : o.lengths.map((l) => ({ ...l })), lessons: buy?.purchase.lessons ?? o.lessons,
         pay: buy?.purchase.pay ?? o.pay, once: o.once, enabled: o.enabled, sort: o.sort,
-        used: !!viewer && o.kind === "lesson" && o.once && (await d.repo.countLive({ teacherId: teacher.id, studentId: viewer.id, offerId: o.id, now })) > 0,
+        // a package the viewer holds is shown as theirs, to book from; a once-offer used otherwise can't be chosen
+        used: !!viewer && o.once && !buy && (await d.repo.usedOnce({ teacherId: teacher.id, studentId: viewer.id, offerId: o.id, now })),
         lessonsLeft: buy?.left ?? null,
         purchaseId: buy?.purchase.id ?? null,
       };
@@ -289,8 +290,8 @@ async function bookFor(
   const studentId = booker.user.id;
   if (b.purchase) return fromPackage(d, { ...b, purchase: b.purchase }, now);
   const offer = b.offer!;
-  // once per student is for a single lesson; a package can be bought again
-  if (offer.kind === "lesson" && offer.once && (await d.repo.countLive({ teacherId: teacher.id, studentId, offerId: offer.id, now })) > 0) return refused("used");
+  // once per student: a single lesson booked, or a package bought, once; checked again inside the insert
+  if (offer.once && (await d.repo.usedOnce({ teacherId: teacher.id, studentId, offerId: offer.id, now }))) return refused("used");
   // a free lesson has nothing to pay, whichever way it is paid: booked at once
   const held = offer.pay === "here" && offer.priceCents > 0;
   // the limits per email are for a booking made at once; a held one is limited by the page's hourly cap (in `book`)
@@ -316,7 +317,9 @@ async function bookFor(
     startsAt: new Date(at), endsAt: new Date(at + offer.minutes * MINUTE), state: held ? "held" : "booked",
     holdUntil, note: b.note, cancelledAt: null, cancelledBy: null, cancelLine: null, createdAt: now, ...unpaid,
   };
-  if ((await d.repo.insertBooking(row, page.availability.gap, now, purchase)) !== "ok") return refused("slot-taken");
+  const inserted = await d.repo.insertBooking(row, page.availability.gap, now, purchase, { once: offer.once });
+  if (inserted === "used") return refused("used");
+  if (inserted !== "ok") return refused("slot-taken");
   b.own.bookingId = row.id;
   b.own.purchaseId = purchase?.id ?? null;
   if (held) return { ok: true, state: "held", bookingId: row.id, purchaseId: purchase?.id ?? null, made: booker.made };

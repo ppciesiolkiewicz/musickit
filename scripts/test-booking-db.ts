@@ -120,6 +120,23 @@ test("the last lesson of a package under twenty inserts at once (twenty times): 
   assert.equal(await repo.usedLessons(p.id, NOW), 2);
 });
 
+test("a once-offer under twenty inserts at once, different times: one ok, nineteen used; a once-package bought once", async () => {
+  const t = await user("teacher");
+  const s = await user("student");
+  const offerId = randomUUID();
+  const results = await Promise.all(Array.from({ length: 20 }, (_, i) => repo.insertBooking(lesson(t, s, at(50, i * 2), { offerId }), 0, NOW, undefined, { once: true })));
+  console.log("# twenty inserts of a once-offer:", JSON.stringify(tally(results)));
+  assert.deepEqual(tally(results), { ok: 1, used: 19 });
+  assert.equal(await repo.usedOnce({ teacherId: t, studentId: s, offerId, now: NOW }), true);
+  const packId = randomUUID();
+  const buys = await Promise.all(Array.from({ length: 5 }, (_, i) => {
+    const p = { ...pack(t, s, 3), offerId: packId };
+    return repo.insertBooking(lesson(t, s, at(60, i * 2), { offerId: packId, purchaseId: p.id }), 0, NOW, p, { once: true });
+  }));
+  assert.deepEqual(tally(buys), { ok: 1, used: 4 });
+  assert.equal((await repo.purchasesOf({ studentId: s })).filter((p) => p.offerId === packId).length, 1);
+});
+
 test("cancelIfLive twice at once: one true", async () => {
   const t = await user("teacher");
   const s = await user("student");

@@ -229,12 +229,34 @@ test("a time taken when buying makes no purchase", async () => {
   assert.deepEqual(await t.repo.purchasesOf({ studentId: bo.id }), []);
 });
 
+test("an intro package once per student: bought once, its lessons still booked from it, used once it is used up or bought again", async () => {
+  const t = await setup();
+  const intro = await t.offer(t.tess.id, { name: "Intro pack", lessons: 2, once: true });
+  const p = await t.buy(intro);
+  // while Sam holds lessons of it, the page shows the package as theirs, not used
+  const shown = async () => {
+    const r = await publicPage(t.d, "tess-guitar", t.sam, NOW);
+    assert.ok(r.ok);
+    return r.page.offers.find((o) => o.id === intro.id)!;
+  };
+  assert.deepEqual({ used: (await shown()).used, left: (await shown()).lessonsLeft }, { used: false, left: 1 });
+  assert.deepEqual(await book(t.d, { handle: "tess-guitar", offerId: intro.id, start: WED(4) }, t.sam, NOW), { ok: false, error: "used" });
+  const u = await t.use(p.id, WED(2));
+  assert.ok(u.ok);
+  // used up: shown as used, and buying it again is refused
+  assert.deepEqual({ used: (await shown()).used, left: (await shown()).lessonsLeft }, { used: true, left: null });
+  assert.deepEqual(await book(t.d, { handle: "tess-guitar", offerId: intro.id, start: WED(4) }, t.sam, NOW), { ok: false, error: "used" });
+  // another student can still buy it
+  const bo = await t.person("bo@example.com");
+  assert.ok((await book(t.d, { handle: "tess-guitar", offerId: intro.id, start: WED(6) }, bo, NOW)).ok);
+});
+
 test("cleanOffer's package rules still hold", () => {
   const o = { kind: "package", name: "Pack", description: "", lengths: [{ minutes: 45, priceCents: 20000 }], lessons: 5, pay: "teacher", once: false, enabled: true };
   assert.equal(cleanOffer(o)?.lessons, 5);
   assert.equal(cleanOffer({ ...o, lessons: 1 }), null);
   assert.equal(cleanOffer({ ...o, lessons: 51 }), null);
-  assert.equal(cleanOffer({ ...o, once: true }), null);
+  assert.equal(cleanOffer({ ...o, once: true })?.once, true);
   assert.equal(cleanOffer({ ...o, kind: "lesson" }), null);
 });
 

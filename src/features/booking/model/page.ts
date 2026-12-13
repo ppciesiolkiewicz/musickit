@@ -93,7 +93,6 @@ export function cleanOffer(raw: unknown): Omit<Offer, "id" | "sort"> | null {
   const lengths = cleanLengths(r.lengths, pay);
   if (!lengths || (r.kind === "package" && lengths.length !== 1)) return null;
   if (typeof r.once !== "boolean" || typeof r.enabled !== "boolean") return null;
-  if (r.kind === "package" && r.once) return null;
   return { kind: r.kind, name, description, lengths, lessons, pay, once: r.once, enabled: r.enabled };
 }
 

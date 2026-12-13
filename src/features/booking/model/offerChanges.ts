@@ -116,7 +116,6 @@ export function applyOfferOps(
     const merged = { ...base, ...op.fields };
     // a single lesson is one lesson; a package left without its count is refused below
     if (merged.kind === "lesson" && op.fields.lessons === undefined) merged.lessons = 1;
-    if (merged.kind === "package") merged.once = false;
     if (merged.kind === "package" && merged.lengths.length !== 1) return { ok: false, reason: R.packageLength(i) };
     if (merged.kind === "package" && merged.lessons < 2) return { ok: false, reason: R.packageLessons(i, PAGE_LIMITS.lessonsMax) };
     if (merged.kind === "lesson" && merged.lessons !== 1) return { ok: false, reason: R.lessonLessons(i) };

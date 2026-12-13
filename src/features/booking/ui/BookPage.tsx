@@ -73,7 +73,7 @@ export type BookPageProps = {
 
 /**
  * "45 minutes · $50 · You pay Tess directly · Each student can book it once", or for a package "5 lessons, 45 minutes
- * each · $200 · $40 a lesson · You pay Tess directly".
+ * each · $200 · $40 a lesson · You pay Tess directly · Each student can buy it once".
  */
 export function offerLine(o: PageOffer, teacher: string): string {
   const pkg = o.kind === "package";
@@ -83,7 +83,7 @@ export function offerLine(o: PageOffer, teacher: string): string {
   const cheapest = Math.min(...o.lengths.map((l) => l.priceCents));
   const allFree = o.lengths.every((l) => l.priceCents === 0);
   const price = allFree ? [W.free] : many ? [W.fromPrice(cheapest === 0 ? W.free : dollars(cheapest))] : [dollars(first.priceCents), ...(pkg ? [W.perLesson(dollars(Math.round(first.priceCents / o.lessons)))] : [])];
-  return [what, ...price, ...(allFree ? [] : [o.pay === "here" ? W.payHere : W.payTeacher(teacher)]), ...(!pkg && o.once && !o.used ? [W.once] : [])].join(" · ");
+  return [what, ...price, ...(allFree ? [] : [o.pay === "here" ? W.payHere : W.payTeacher(teacher)]), ...(o.once && !o.used && o.purchaseId === null ? [W.once[o.kind]] : [])].join(" · ");
 }
 
 /** The length of `o` a booking is for: `minutes` when it is one of the offer's, else its first. */
@@ -174,7 +174,7 @@ function Offers({ page, handle, offerId, onOffer }: { page: PublicPage; handle: 
               </span>
               <span className="pl-6 text-xs text-slate-400">{offerLine(o, page.teacherName)}</span>
               {o.description && <span className="whitespace-pre-line wrap-break-word pl-6 text-xs text-slate-300">{o.description}</span>}
-              {o.used && <span className="pl-6 text-xs text-amber-300">{W.used}</span>}
+              {o.used && <span className="pl-6 text-xs text-amber-300">{W.used[o.kind]}</span>}
               {o.lessonsLeft !== null && <span className="pl-6 text-xs font-medium text-sky-300">{W.lessonsLeft(o.lessonsLeft, o.lessons)}</span>}
             </button>
           );

@@ -58,7 +58,7 @@ export function offerInput(d: OfferDraft): { ok: true; offer: OfferInput } | { o
     if (lengths.length === 0) return { ok: false, error: W.lengthsMissing };
   }
   if (d.pay === "here" && lengths.some((l) => l.priceCents > 0 && l.priceCents < PAGE_LIMITS.payHereMinCents)) return { ok: false, error: W.payHereMin };
-  return { ok: true, offer: { kind: d.kind, name: d.name.trim(), description: d.description.trim(), lengths, lessons: pkg ? Math.max(2, d.lessons) : 1, pay: d.pay, once: pkg ? false : d.once, enabled: d.enabled } };
+  return { ok: true, offer: { kind: d.kind, name: d.name.trim(), description: d.description.trim(), lengths, lessons: pkg ? Math.max(2, d.lessons) : 1, pay: d.pay, once: d.once, enabled: d.enabled } };
 }
 
 /** The price of one lesson of a package, from the typed price and the number of lessons; null when there is no price to divide. */
@@ -73,7 +73,7 @@ export function switchKind(d: OfferDraft, kind: OfferKind): OfferDraft {
   if (kind === d.kind) return d;
   if (kind === "package") {
     const m = OFFER_LENGTHS.find((x) => d.prices[x] !== null && d.prices[x] !== undefined) ?? d.minutes;
-    return { ...d, kind, minutes: m, price: d.prices[m] ?? d.price, lessons: Math.max(2, d.lessons), once: false };
+    return { ...d, kind, minutes: m, price: d.prices[m] ?? d.price, lessons: Math.max(2, d.lessons) };
   }
   return { ...d, kind, prices: { ...noPrices(), [d.minutes]: d.price }, lessons: 1 };
 }
@@ -162,12 +162,10 @@ export function OfferForm({ draft, canTakePayment, onChange, error }: { draft: O
           </span>
         )}
       </div>
-      {!pkg && (
-        <div className="flex flex-col gap-1">
-          <Checkbox checked={draft.once} onChange={(once) => onChange({ ...draft, once })}><span className="text-sm">{W.onceLabel}</span></Checkbox>
-          <span className={help}>{W.onceHelp}</span>
-        </div>
-      )}
+      <div className="flex flex-col gap-1">
+        <Checkbox checked={draft.once} onChange={(once) => onChange({ ...draft, once })}><span className="text-sm">{W.onceLabel}</span></Checkbox>
+        <span className={help}>{W.onceHelp[draft.kind]}</span>
+      </div>
       <Checkbox checked={draft.enabled} onChange={(enabled) => onChange({ ...draft, enabled })}><span className="text-sm">{W.enabledLabel}</span></Checkbox>
       {error && <p role="alert" className={errorLine}>{error}</p>}
     </div>

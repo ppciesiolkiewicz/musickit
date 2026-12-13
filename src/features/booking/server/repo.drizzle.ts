@@ -13,6 +13,17 @@ const offer = (r: typeof bookingOffers.$inferSelect) => r as OfferRow;
 const purchaseRow = (r: typeof bookingPurchases.$inferSelect) => r as PurchaseRow;
 const bookingRow = (r: typeof bookings.$inferSelect) => r as BookingRow;
 
+/** Whether the student used a once-offer (`BookingRepo.usedOnce`), read through `q`: the pool, or a transaction under the teacher's lock. */
+async function usedOnceIn(q: Pick<Db, "select">, teacherId: string, studentId: string, offerId: string, now: Date): Promise<boolean> {
+  const b = await q.select({ id: bookings.id }).from(bookings)
+    .where(and(eq(bookings.teacherId, teacherId), eq(bookings.studentId, studentId), eq(bookings.offerId, offerId), liveAt(now))).limit(1);
+  if (b.length > 0) return true;
+  const p = await q.select({ id: bookingPurchases.id }).from(bookingPurchases)
+    .where(and(eq(bookingPurchases.teacherId, teacherId), eq(bookingPurchases.studentId, studentId), eq(bookingPurchases.offerId, offerId),
+      or(eq(bookingPurchases.state, "active"), and(eq(bookingPurchases.state, "held"), gt(bookingPurchases.holdUntil, now))))).limit(1);
+  return p.length > 0;
+}
+
 /** The repo over Postgres. */
 export function drizzleBookingRepo(db: Db): BookingRepo {
   return {
@@ -60,7 +71,7 @@ export function drizzleBookingRepo(db: Db): BookingRepo {
     async deleteOffer(teacherId, id) {
       await db.delete(bookingOffers).where(and(eq(bookingOffers.id, id), eq(bookingOffers.teacherId, teacherId)));
     },
-    async insertBooking(row, gapMinutes, now, purchase) {
+    async insertBooking(row, gapMinutes, now, purchase, opts) {
       return db.transaction(async (tx) => {
         // one lock a teacher, held to the end of the transaction: two bookings for one teacher run one after the other
         await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${row.teacherId ?? ""}))`);
@@ -70,6 +81,8 @@ export function drizzleBookingRepo(db: Db): BookingRepo {
           .where(and(row.teacherId ? eq(bookings.teacherId, row.teacherId) : sql`false`, liveAt(now), lt(bookings.startsAt, to), gt(bookings.endsAt, from)))
           .limit(1);
         if (clash.length > 0) return "taken" as const;
+        // once per student, under the teacher's lock: every booking and purchase of the offer is this teacher's
+        if (opts?.once && row.teacherId && row.studentId && row.offerId && (await usedOnceIn(tx, row.teacherId, row.studentId, row.offerId, now))) return "used" as const;
         if (purchase) await tx.insert(bookingPurchases).values(purchase);
         else if (row.purchaseId !== null) {
           // lessons left, counted under the teacher's lock: every booking of a purchase is its teacher's, so two bookings
@@ -147,6 +160,9 @@ export function drizzleBookingRepo(db: Db): BookingRepo {
       const rows = await db.select({ start: bookings.startsAt, end: bookings.endsAt }).from(bookings)
         .where(and(eq(bookings.teacherId, teacherId), liveAt(now), lt(bookings.startsAt, to), gt(bookings.endsAt, from))).orderBy(bookings.startsAt);
       return rows;
+    },
+    async usedOnce({ teacherId, studentId, offerId, now }) {
+      return usedOnceIn(db, teacherId, studentId, offerId, now);
     },
     async countLive({ teacherId, studentId, offerId, now = new Date() }) {
       const [r] = await db.select({ n: sql<number>`count(*)::int` }).from(bookings)
