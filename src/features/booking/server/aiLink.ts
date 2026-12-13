@@ -3,6 +3,7 @@ import { hashToken, toAccount } from "@/features/account/server/auth";
 import { validZone } from "@/features/reminders/model";
 import { LIMITS, defaultAvailability, localDate, type Availability } from "../model/availability";
 import { AI_BODY_MAX, AI_LINK_MINUTES, AI_TRIES, applyChange, describeChange, parseChange, type AvailabilityOp } from "../model/changes";
+import { CARD_MINUTES_DEFAULT, hoursCard, type CardHeading } from "../model/card";
 import { calendarFor, changeFormat } from "../model/prompt";
 import { REASONS } from "../model/words";
 import { saveAvailability, type BookingDeps } from "./setup";
@@ -27,7 +28,7 @@ const KIND = "availability" as const;
  * `spent`: the change fitted when checked, the token was spent, and then it no longer fitted the hours as they are (the
  * teacher saved meanwhile). Nothing is saved and the link is dead: the route answers it as `gone`, with the reason.
  */
-export type AiSave = { ok: true; changed: string; outside: number } | { ok: false; code: "gone" | "bad-change" | "too-many-tries" | "spent"; reason: string; left?: number };
+export type AiSave = { ok: true; changed: string; outside: number; card: string } | { ok: false; code: "gone" | "bad-change" | "too-many-tries" | "spent"; reason: string; left?: number };
 
 /** A token from a URL could be one of ours (`newToken`: 43 base64url characters); anything else makes no query. */
 const plausible = (token: unknown): token is string => typeof token === "string" && /^[A-Za-z0-9_-]{20,100}$/.test(token);
@@ -66,13 +67,41 @@ async function hoursOf(d: BookingDeps, teacherId: string): Promise<Availability>
   return (await d.repo.pageOf(teacherId))?.availability ?? defaultAvailability("UTC");
 }
 
-/** What a GET on the link answers: the teacher's hours, today in their zone, the calendar ahead and the change format. Changes nothing. */
-export async function readByToken(d: BookingDeps, token: unknown, now: Date): Promise<{ availability: Availability; today: string; calendar: string[]; format: string } | null> {
+const DAY_MS = 86_400_000;
+
+/**
+ * The hours card (`hoursCard`) for `av`: the first free time is for the teacher's shortest enabled offer (or
+ * `CARD_MINUTES_DEFAULT` with none), around the lessons already booked. Reads only.
+ */
+export async function cardOf(d: BookingDeps, teacherId: string, av: Availability, now: Date, heading: CardHeading): Promise<string> {
+  const [offers, busy] = await Promise.all([
+    d.repo.offersOf(teacherId),
+    d.repo.busyOf(teacherId, new Date(now.getTime() - DAY_MS), new Date(now.getTime() + (av.horizon + 1) * DAY_MS), now),
+  ]);
+  const lengths = offers.filter((o) => o.enabled).map((o) => o.minutes);
+  return hoursCard(av, { now, busy, minutes: lengths.length ? Math.min(...lengths) : CARD_MINUTES_DEFAULT, heading });
+}
+
+/** What a GET on the link answers: the teacher's hours, today in their zone, the calendar ahead, the hours card and the change format. Changes nothing. */
+export async function readByToken(d: BookingDeps, token: unknown, now: Date): Promise<{ availability: Availability; today: string; calendar: string[]; card: string; format: string } | null> {
   const teacher = await teacherOf(d, token, now);
   if (!teacher) return null;
   const availability = await hoursOf(d, teacher.id);
   const today = localDate(now, availability.zone);
-  return { availability, today, calendar: calendarFor(today, availability), format: changeFormat() };
+  return { availability, today, calendar: calendarFor(today, availability), card: await cardOf(d, teacher.id, availability, now, "now"), format: changeFormat() };
+}
+
+/**
+ * A preview on the link (`POST …?preview=1`): the change checked against the hours, read back as a line and as the
+ * hours card after it. Saves nothing, spends nothing and counts no try, like a GET: the agent shows the card to the
+ * teacher before they say yes. `gone` for a link that no longer works.
+ */
+export async function previewByToken(d: BookingDeps, token: unknown, raw: unknown, now: Date): Promise<{ ok: true; changed: string; card: string } | { ok: false; code: "gone" | "bad-change"; reason: string }> {
+  const teacher = await teacherOf(d, token, now);
+  if (!teacher) return { ok: false, code: "gone", reason: "" };
+  const checked = check(raw, await hoursOf(d, teacher.id));
+  if (!checked.ok) return { ok: false, code: "bad-change", reason: checked.reason };
+  return { ok: true, changed: describeChange(checked.ops), card: await cardOf(d, teacher.id, checked.next, now, "after") };
 }
 
 /** The ops of a change and the hours they make from `av`, or why not. */
@@ -119,5 +148,5 @@ async function save(d: BookingDeps, teacher: Account, ops: AvailabilityOp[], nex
   const changed = describeChange(ops);
   const saved = await saveAvailability(d, teacher, next, { ai: changed }, now);
   if (!saved.ok) throw new Error(`saveAvailability refused a checked change: ${saved.error}`);
-  return { ok: true, changed, outside: saved.setup.outside };
+  return { ok: true, changed, outside: saved.setup.outside, card: await cardOf(d, teacher.id, next, now, "saved") };
 }

@@ -85,7 +85,8 @@ export type TeacherSetup = {
  * What `POST /api/booking/availability/link` answers the teacher: the token of a new link for their AI agent (the only
  * place it is ever sent), when it stops working, today in their zone and the set-up (the page a first link makes).
  */
-export type AiLinkAnswer = { token: string; expiresAt: string; today: string; setup: TeacherSetup };
+/** `card`: the hours card (`hoursCard`) of the hours now, for the prompt. */
+export type AiLinkAnswer = { token: string; expiresAt: string; today: string; card: string; setup: TeacherSetup };
 
 export type PublicPage = {
   teacherName: string;

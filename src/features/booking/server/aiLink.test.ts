@@ -302,6 +302,7 @@ test("the link route: only the signed-in teacher from this site gets a link, and
   const body = await read(ok);
   assert.equal(typeof body.token, "string");
   assert.equal(body.today, "2026-12-02");
+  assert.match(body.card, /^Your hours now\n/);
   assert.ok(body.setup && body.setup.availability);
   assert.ok(await readByToken(h, body.token, NOW));
 });
@@ -330,6 +331,38 @@ test("GET on the link answers the hours, today and the format, and changes nothi
   assert.equal(gone.status, 410);
   headersOk(gone);
   assert.equal((await read(gone)).code, "gone");
+});
+
+test("a preview on the link reads the change back as a card, saves nothing and counts no try; the save then carries a card too", async () => {
+  const { h, store, teacher } = await setup();
+  const tess = await teacher("tess@example.com");
+  const { token } = await newAiLink(h, tess.account, NOW);
+  const row = () => ({ ...store.tokens.find((t) => t.tokenHash === hashToken(token))! });
+  const before = row();
+  const preview = (body: string) => aiPostRoute(h, at(`/api/booking/ai/${token}?preview=1`, "POST", { body }), token);
+
+  const ok = await preview(JSON.stringify(OFF));
+  assert.equal(ok.status, 200);
+  headersOk(ok);
+  const body = await read(ok);
+  assert.match(body.message, /Nothing was saved/);
+  assert.match(body.changed, /Days off: Thu 17 Dec 2026 to Sun 20 Dec 2026/);
+  assert.match(body.card, /^Your hours after this change\nToday is Wed 2 Dec 2026 \(Australia\/Sydney\)\./);
+  assert.match(body.card, /First free time for a 30-minute lesson: Wed 9 Dec 2026 at 3pm, in 7 days\./, "12 hours' notice rules out 3pm today");
+  assert.match(body.card, /Thu 17 Dec 2026 to Sun 20 Dec 2026, in 2 weeks/);
+
+  const bad = await preview(JSON.stringify({ changes: [{ op: "nope" }] }));
+  assert.equal(bad.status, 400);
+  assert.match((await read(bad)).message, /unknown op/);
+  assert.deepEqual(row(), before, "no try counted, not used");
+  assert.deepEqual(await hoursOf(h, tess.account.id), HOURS, "nothing saved");
+
+  const get = await read(await aiGetRoute(h, at(`/api/booking/ai/${token}`, "GET", { type: null }), token));
+  assert.match(get.card, /^Your hours now\n/);
+
+  const saved = await read(await aiPostRoute(h, at(`/api/booking/ai/${token}`, "POST", { body: JSON.stringify(OFF) }), token));
+  assert.match(saved.card, /^Your hours, saved\n/);
+  assert.equal((await preview(JSON.stringify(OFF))).status, 410, "a spent link previews nothing");
 });
 
 test("POST on the link: size, content type, a bad change, a good one, then gone; the body is never echoed", async () => {

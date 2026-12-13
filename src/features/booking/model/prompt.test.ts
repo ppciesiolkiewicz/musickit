@@ -34,9 +34,10 @@ describe("buildPrompt", () => {
       assert.ok(i >= 0, String(re));
       return i;
     };
-    const order = [at(/unclear/i), at(/plain words/i), at(/\byes\b/i), at(/POST/), at(/cannot send a request/i)];
+    const order = [at(/unclear/i), at(/Preview the change/), at(/plain words/i), at(/Wait for the teacher to say yes/), at(/Save the change/), at(/print only the JSON/i)];
     assert.deepEqual([...order].sort((a, b) => a - b), order);
-    assert.match(p, /print only the JSON/i);
+    assert.ok(p.includes(`${input.link}?preview=1`), "the preview link");
+    assert.match(p, /never work one out yourself/);
   });
 
   it("matches what the link does: POST with JSON, the body shape, the limit, 20 minutes, one save, the tries", () => {
@@ -52,6 +53,16 @@ describe("buildPrompt", () => {
   it("asks the teacher before sending, and holds nothing about the teacher but the hours", () => {
     assert.match(p, /Wait for the teacher to say yes/);
     assert.doesNotMatch(p, /@|example\.com\/book/);
+  });
+});
+
+describe("the hours card in the prompt", () => {
+  it("is there, fenced, when the link's answer carried one, and left out when not", () => {
+    const card = "Your hours now\nToday is Wed 2 Dec 2026 (Australia/Sydney).";
+    const p = buildPrompt({ ...input, card });
+    assert.ok(p.includes("```\n" + card + "\n```"));
+    assert.ok(p.indexOf(card) < p.indexOf("The current availability"));
+    assert.doesNotMatch(buildPrompt(input), /worked out by attunr/);
   });
 });
 

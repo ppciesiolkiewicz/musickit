@@ -5,7 +5,7 @@ import { Button } from "@/components/ui";
 import { weekdayOf } from "../model/availability";
 import { DAY_SHORT, MONTH_NAMES, PAGE_WORDS as W } from "../model/words";
 
-/** The look every booking screen shares: panels, inputs, the save bar, headings and short dates. */
+/** The look every booking screen shares: panels, inputs, the save bar, rows, headings and short dates. */
 
 export const panel = "metal-panel rounded-2xl border border-slate-800 bg-slate-900/40 p-4";
 export const input = "rounded-lg border border-slate-700 bg-slate-950/60 px-2.5 py-1.5 text-sm text-slate-100 placeholder:text-slate-600 focus:border-sky-500 focus:outline-none aria-[invalid=true]:border-rose-500";
@@ -41,6 +41,11 @@ export function SaveBar({ line, onSave, onDiscard, busy, error, canSave = true }
       </div>
     </div>
   );
+}
+
+/** One field group in a panel, with a rule above it except the first. */
+export function Row({ children }: { children: ReactNode }) {
+  return <div className="flex flex-col gap-2 border-t border-slate-800 pt-4 first:border-t-0 first:pt-0">{children}</div>;
 }
 
 export function Heading({ children, helpText }: { children: ReactNode; helpText?: string }) {

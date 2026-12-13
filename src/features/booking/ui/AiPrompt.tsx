@@ -145,7 +145,7 @@ export function AiPrompt({ open, onClose, setup, dirty, origin, deviceZone, onTa
     onTake(r.setup);
     const av = r.setup.availability;
     const end = localNow(new Date(r.expiresAt), av.zone);
-    const prompt = buildPrompt({ ask: ask.trim(), today: r.today, av, link: `${origin}/api/booking/ai/${r.token}`, expires: PROMPT.until(end.hhmm, end.date, av.zone) });
+    const prompt = buildPrompt({ ask: ask.trim(), today: r.today, av, link: `${origin}/api/booking/ai/${r.token}`, expires: PROMPT.until(end.hhmm, end.date, av.zone), card: r.card });
     let clipboard = false;
     try {
       await navigator.clipboard.writeText(prompt);

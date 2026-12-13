@@ -34,10 +34,11 @@ export function changeFormat(): string {
 
 /**
  * The text a teacher copies into their AI agent: the ask, today, the zone, the link and when it stops working (`expires`,
- * worded by `PROMPT.until`), the calendar of the dates ahead with their weekdays, the current availability, the steps and the change format. Nothing else about the teacher.
+ * worded by `PROMPT.until`), the calendar of the dates ahead with their weekdays, the hours card (`hoursCard`, when the
+ * link's answer carried one), the current availability, the steps and the change format. Nothing else about the teacher.
  */
-export function buildPrompt(input: { ask: string; today: string; av: Availability; link: string; expires: string }): string {
-  const { ask, today, av, link, expires } = input;
+export function buildPrompt(input: { ask: string; today: string; av: Availability; link: string; expires: string; card?: string }): string {
+  const { ask, today, av, link, expires, card } = input;
   return [
     PROMPT.intro,
     "",
@@ -53,11 +54,12 @@ export function buildPrompt(input: { ask: string; today: string; av: Availabilit
     PROMPT.calendarHeading,
     ...calendarFor(today, av),
     "",
+    ...(card ? [PROMPT.cardHeading, "```", card, "```", ""] : []),
     PROMPT.currentHeading,
     JSON.stringify(av),
     "",
     PROMPT.stepsHeading,
-    ...PROMPT.steps(AI_TRIES).map((s, i) => `${i + 1}. ${s}`),
+    ...PROMPT.steps(link, AI_TRIES).map((s, i) => `${i + 1}. ${s}`),
     "",
     changeFormat(),
   ].join("\n");

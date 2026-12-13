@@ -57,6 +57,36 @@ export const LINES = {
   spanOne: (a: string) => a,
 } as const;
 
+/**
+ * The hours card (`hoursCard`): the teacher's hours worked out into dates by attunr, for the agent to show the teacher as
+ * it is. Every date carries its weekday and how far from today it is, so neither the agent nor the teacher counts days.
+ */
+export const CARD = {
+  headingNow: "Your hours now",
+  headingAfter: "Your hours after this change",
+  headingSaved: "Your hours, saved",
+  today: (date: string, zone: string) => `Today is ${date} (${zone}).`,
+  firstFree: (minutes: number, date: string, time: string, when: string) => `First free time for a ${minutes}-minute lesson: ${date} at ${time}, ${when}.`,
+  noFree: (minutes: number, days: number) => `No free time for a ${minutes}-minute lesson in the next ${days} days.`,
+  daysHeading: (n: number) => `The next ${n} days:`,
+  dayHours: (date: string, hours: string) => `${date}: ${hours}`,
+  /** "Sun 13 Dec 2026 (today)" */
+  marked: (date: string, when: string) => `${date} (${when})`,
+  noHours: "no hours",
+  dayOff: "day off",
+  offHeading: "Days off ahead:",
+  offSpan: (span: string, when: string) => `${span}, ${when}`,
+  offMore: (n: number) => `and ${n} more`,
+  horizon: (date: string, days: number) => `Students can book up to ${date}, ${days} days ahead.`,
+  notice: (hours: number) => `A lesson can be booked until ${hours === 1 ? "1 hour" : `${hours} hours`} before it starts.`,
+  // how far a date is from today
+  isToday: "today",
+  tomorrow: "tomorrow",
+  inDays: (n: number) => `in ${n} days`,
+  inWeeks: (n: number) => (n === 1 ? "in 1 week" : `in ${n} weeks`),
+  inMonths: (n: number) => (n === 1 ? "in 1 month" : `in ${n} months`),
+} as const;
+
 /** The prompt a teacher copies for their AI agent. Plain instructions to an AI. */
 export const PROMPT = {
   intro: "You change a music teacher's availability for lessons on attunr. Follow the steps below.",
@@ -65,16 +95,18 @@ export const PROMPT = {
   today: (today: string, weekday: string) => `Today is ${weekday} ${today}.`,
   zone: (zone: string) => `All dates and times are in the teacher's time zone, ${zone}. Dates are YYYY-MM-DD. Times are HH:MM, 24-hour, on a quarter hour.`,
   link: (link: string, minutes: number, until: string) => `The link is ${link}. It works for ${minutes} minutes, until ${until}, and saves one change.`,
-  get: "A GET request on the link returns the current availability, today's date, the calendar and the change format. It changes nothing.",
+  get: "A GET request on the link returns the current availability, today's date, the calendar, the hours card and the change format. It changes nothing.",
+  cardHeading: "The teacher's hours now, worked out by attunr. When the teacher asks when they are free next or what a week looks like, answer from this card:",
   calendarHeading: "The calendar, one week to a line. Take every weekday from here, and never work one out yourself:",
   currentHeading: "The current availability (\"closed\" lists start times the teacher took off single dates; a change can't edit them, and they stay):",
   stepsHeading: "Steps, in this order:",
-  steps: (tries: number) => [
+  steps: (link: string, tries: number) => [
     "If anything in the request is unclear, ask the teacher about it before you go on.",
-    "Say the change back to the teacher in plain words, with the times written out and each date with its weekday from the calendar.",
-    "Wait for the teacher to say yes. Do not send anything before that.",
-    "POST { \"changes\": [...] } to the link, with the header Content-Type: application/json. The answer has a \"message\": read it to the teacher.",
-    `If the answer is an error, its "message" says what to fix. Fix the change and send it again. After ${tries} bad changes the link stops working.`,
+    `Preview the change: POST { "changes": [...] } to ${link}?preview=1, with the header Content-Type: application/json. A preview saves nothing. Its answer has "card", the teacher's hours after the change as attunr works them out: show "card" to the teacher exactly as it is, in a code block. Then say the change back in plain words, with the times written out and each date with its weekday from the calendar. Say how far away a date is ("in 3 days", "in 2 weeks") only as the card or the calendar gives it, and never work one out yourself.`,
+    "If you cannot send a request, say the change back to the teacher in plain words instead, with the times written out and each date with its weekday from the calendar.",
+    "Wait for the teacher to say yes. Do not save anything before that.",
+    `Save the change: POST the same { "changes": [...] } to ${link}, without ?preview=1. The answer has a "message": read it to the teacher, and show its "card" as it is, in a code block.`,
+    `If the answer is an error, its "message" says what to fix. Fix the change, preview it again and send it again. After ${tries} bad saves the link stops working.`,
     "If the link no longer works, ask the teacher to press Copy prompt in attunr again and give you the new prompt.",
     "If you cannot send a request, print only the JSON for the teacher to paste into Paste the result in attunr, and nothing else.",
   ],
@@ -100,9 +132,11 @@ const fallOutside = (n: number) => (n === 1 ? "1 booked lesson now falls" : `${n
  * about the account.
  */
 export const AI_WORDS = {
-  read: "This is the teacher's availability now, today's date in their time zone, the calendar of the dates ahead with their weekdays and the change format. To change it, POST a change to this link after the teacher says yes.",
+  read: "This is the teacher's availability now, today's date in their time zone, the calendar of the dates ahead with their weekdays, the hours card and the change format. Show the teacher \"card\" as it is when they ask about their hours. To change them, preview the change with ?preview=1 at the end of this link, then POST it to this link after the teacher says yes.",
+  preview: (changed: string) => `Nothing was saved. The change reads: ${changed}. Show the teacher "card" as it is, in a code block, and ask them to say yes. Then POST the same change to this link without ?preview=1 to save it.`,
+  previewBad: (reason: string) => `${reason} Nothing was saved. Fix the change and preview it again.`,
   saved: (changed: string, outside: number) =>
-    `Saved: ${changed}.${outside > 0 ? ` ${fallOutside(outside)} outside the teacher's hours. They stay booked.` : ""} The teacher can undo this change on the Availability tab in attunr.`,
+    `Saved: ${changed}.${outside > 0 ? ` ${fallOutside(outside)} outside the teacher's hours. They stay booked.` : ""} The teacher can undo this change on the Availability tab in attunr. Show the teacher "card" as it is, in a code block.`,
   badChange: (reason: string, left: number) => `${reason} Nothing was saved. Fix the change and send it again. This link takes ${left} more bad ${left === 1 ? "change" : "changes"}.`,
   tooManyTries: (reason: string, tries: number) => `${reason} Nothing was saved, and after ${tries} bad changes this link has stopped working. Ask the teacher to press Copy prompt in attunr for a new one.`,
   gone: "This link no longer works: it ran out of time, already saved a change, or a newer prompt replaced it. Ask the teacher to press Copy prompt in attunr for a new one.",

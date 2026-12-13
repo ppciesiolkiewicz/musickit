@@ -12,7 +12,7 @@ import type { BookedAnswer, CheckoutAnswer } from "../model/types";
 import { localDate } from "../model/availability";
 import { ADMIN_WORDS, AI_WORDS, BOOK_WORDS, CANCEL_WORDS, SETUP_WORDS } from "../model/words";
 import { book, myBookings, openBookingLink, openPage, peekBookingLink, publicPage, slotsOf, unmake, type BookError } from "./book";
-import { AI_BODY_MAX, AI_TRIES, newAiLink, readByToken, saveByToken, savePasted } from "./aiLink";
+import { AI_BODY_MAX, AI_TRIES, cardOf, newAiLink, previewByToken, readByToken, saveByToken, savePasted } from "./aiLink";
 import { cancelBooking, isUuid, teacherBookings, type CancelError } from "./cancel";
 import { confirmPaid, markRefunded, paidList, releaseHold, startLessonCheckout, type StripePort } from "./pay";
 import { adminAddress, bookedStudentEmail, bookedTeacherEmail, cancelledEmail } from "./mail";
@@ -541,7 +541,8 @@ export async function aiLinkRoute(h: BookingHttpDeps, req: Request): Promise<Res
     const zone = validZone(body.zone) ? body.zone : undefined;
     const { token, expiresAt } = await newAiLink(h, me.account, now, zone);
     const setup = await getSetup(h, me.account, now);
-    const res = json({ token, expiresAt: expiresAt.toISOString(), today: localDate(now, setup.availability.zone), setup }, 200, me.cookies);
+    const card = await cardOf(h, me.account.id, setup.availability, now, "now");
+    const res = json({ token, expiresAt: expiresAt.toISOString(), today: localDate(now, setup.availability.zone), card, setup }, 200, me.cookies);
     res.headers.set("cache-control", "no-store");
     return res;
   } catch (error) {
@@ -580,7 +581,7 @@ export async function aiGetRoute(h: BookingHttpDeps, _req: Request, token: strin
   try {
     const r = await readByToken(h, token, h.auth.now());
     if (!r) return aiGone();
-    return aiAnswer({ message: AI_WORDS.read, today: r.today, zone: r.availability.zone, availability: r.availability, calendar: r.calendar, format: r.format }, 200);
+    return aiAnswer({ message: AI_WORDS.read, today: r.today, zone: r.availability.zone, card: r.card, availability: r.availability, calendar: r.calendar, format: r.format }, 200);
   } catch (error) {
     console.error("[booking] ai link read failed", error instanceof Error ? error.message : "unknown");
     return aiAnswer({ message: AI_WORDS.failed, code: "failed" }, 500);
@@ -622,8 +623,14 @@ export async function aiPostRoute(h: BookingHttpDeps, req: Request, token: strin
   const text = await readCapped(req, AI_BODY_MAX);
   if (text === null) return aiAnswer({ message: AI_WORDS.tooBig(AI_BODY_MAX), code: "too-big" }, 413);
   try {
+    if (new URL(req.url).searchParams.get("preview") === "1") {
+      const p = await previewByToken(h, token, text, h.auth.now());
+      if (p.ok) return aiAnswer({ message: AI_WORDS.preview(p.changed), changed: p.changed, card: p.card }, 200);
+      if (p.code === "gone") return aiGone();
+      return aiAnswer({ message: AI_WORDS.previewBad(p.reason), code: p.code }, 400);
+    }
     const r = await saveByToken(h, token, text, h.auth.now());
-    if (r.ok) return aiAnswer({ message: AI_WORDS.saved(r.changed, r.outside), changed: r.changed, outside: r.outside }, 200);
+    if (r.ok) return aiAnswer({ message: AI_WORDS.saved(r.changed, r.outside), changed: r.changed, outside: r.outside, card: r.card }, 200);
     if (r.code === "gone") return aiGone();
     // spent, then the change no longer fitted: a dead link, with why and what to do
     if (r.code === "spent") return aiAnswer({ message: AI_WORDS.spent(r.reason), code: "gone" }, 410);

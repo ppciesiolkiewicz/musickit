@@ -162,15 +162,17 @@ export function applyChange(av: Availability, ops: AvailabilityOp[]): Availabili
   return cleanAvailability({ ...av, weekly, extra, off });
 }
 
-const clock = (hhmm: string) => {
+/** "15:00" as "3pm", "09:30" as "9:30am". */
+export const clock = (hhmm: string) => {
   const h = Number(hhmm.slice(0, 2));
   const m = hhmm.slice(3, 5);
   const h12 = h % 12 === 0 ? 12 : h % 12;
   return `${h12}${m === "00" ? "" : `:${m}`}${h < 12 ? "am" : "pm"}`;
 };
-const times = (r: Range) => LINES.timeTo(clock(r.from), clock(r.to));
+export const times = (r: Range) => LINES.timeTo(clock(r.from), clock(r.to));
 const day = (date: string) => `${new Date(`${date}T00:00:00Z`).getUTCDate()} ${MONTH_NAMES[Number(date.slice(5, 7)) - 1]} ${date.slice(0, 4)}`;
-const dated = (date: string) => `${DAY_NAMES[weekdayOf(date)].slice(0, 3)} ${day(date)}`;
+/** "2026-12-16" as "Wed 16 Dec 2026". */
+export const dated = (date: string) => `${DAY_NAMES[weekdayOf(date)].slice(0, 3)} ${day(date)}`;
 const span = (from: string, to: string) => (from === to ? LINES.spanOne(dated(from)) : LINES.spanJoin(dated(from), dated(to)));
 
 type AddHours = Extract<AvailabilityOp, { op: "add_hours" }>;

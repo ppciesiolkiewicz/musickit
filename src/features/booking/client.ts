@@ -83,7 +83,7 @@ export async function postAiLink(zone: string | null, fetcher: typeof fetch = fe
   if ("ok" in r) return r;
   const b = r.body as Partial<AiLinkAnswer>;
   const ok = typeof b.token === "string" && /^[A-Za-z0-9_-]+$/.test(b.token) && typeof b.expiresAt === "string" && !Number.isNaN(Date.parse(b.expiresAt)) && typeof b.today === "string" && isSetup(b.setup);
-  return ok ? { ok: true, token: b.token!, expiresAt: b.expiresAt!, today: b.today!, setup: b.setup! } : failure("failed");
+  return ok ? { ok: true, token: b.token!, expiresAt: b.expiresAt!, today: b.today!, card: typeof b.card === "string" ? b.card : "", setup: b.setup! } : failure("failed");
 }
 
 /** `PUT /api/booking/offers/order`: every offer id, each once, in the new order. */
