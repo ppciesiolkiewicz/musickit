@@ -152,7 +152,9 @@ export const AI_WORDS = {
   askLabel: "What do you want to change?",
   askPlaceholder: "I'm available for the next 2 weeks on Wednesday 3pm to 7pm",
   copy: "Copy prompt",
-  copying: "Making the prompt…",
+  copying: "Preparing the prompt…",
+  /** The Copy prompt button once the prompt is on the clipboard, until the sentence changes. */
+  copiedButton: "Prompt copied",
   copied: (until: string) => `Prompt copied. Paste it into your AI agent. Its link works until ${until} and saves one change.`,
   copyRefused: (until: string) => `attunr couldn't copy the prompt. Select it below and copy it yourself. Its link works until ${until} and saves one change.`,
   promptLabel: "The prompt",
@@ -200,14 +202,13 @@ export const SETUP_WORDS = {
 /** Short weekday names for a date in a list ("Wed 9 Dec"), Monday first like `WEEKDAYS`. */
 export const DAY_SHORT = { mon: "Mon", tue: "Tue", wed: "Wed", thu: "Thu", fri: "Fri", sat: "Sat", sun: "Sun" } as const;
 
-const and = (parts: string[]) => (parts.length < 2 ? parts.join("") : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`);
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-/** Every line of the teacher's `/booking` page. The tabs are Bookings, Availability and Booking page settings; a thing a student books is an offer. */
+/** Every line of the teacher's `/booking` page. The tabs are Your upcoming bookings, Availability, Profile and Booking page settings; a thing a student books is an offer. */
 export const PAGE_WORDS = {
   title: "Booking",
   intro: "Your booking page, what students can book and the hours you teach. Students pick a free time on your page.",
-  tabs: { bookings: "Bookings", availability: "Availability", page: "Booking page settings" },
+  tabs: { bookings: "Your upcoming bookings", availability: "Availability", profile: "Profile", page: "Booking page settings" },
   tabsLabel: "Booking",
 
   // who is looking
@@ -233,7 +234,7 @@ export const PAGE_WORDS = {
   pageSaved: "Booking page saved.",
   hoursSaved: "Hours saved.",
   leaveTitle: "Leave without saving?",
-  leaveBody: "Your changes on the Booking page settings or Availability tab aren't saved. If you leave now, they're lost.",
+  leaveBody: "Some of your changes on this page aren't saved. If you leave now, they're lost.",
   leave: "Leave without saving",
   stay: "Keep editing",
 
@@ -241,16 +242,23 @@ export const PAGE_WORDS = {
   switchLabel: "Take bookings on this page",
   isOn: "Your page is on. Anyone it's open to can book a time.",
   isOff: "Your page is off. Students who open the link are told you aren't taking bookings.",
-  needs: (parts: { page: boolean; offer: boolean; hours: boolean }) => {
-    const todo = [
-      ...(parts.page ? ["save the page"] : []),
-      ...(parts.offer ? ["add an offer that is on"] : []),
-      ...(parts.hours ? ["add your hours on the Availability tab"] : []),
-    ];
-    return `To switch your page on, ${and(todo)}.`;
-  },
+  isOffNotReady: "Your page is off. You can switch it on when the steps above are done.",
+
+  // before students can book: the steps the switch waits for
+  stepsHeading: "Before students can book",
+  stepOffer: "Add an offer, like a 45-minute lesson.",
+  stepOfferDone: "You have an offer that is on.",
+  stepHours: "Set the hours you teach.",
+  stepHoursDone: "Your hours are set.",
+  stepSave: "Save your booking page with the Save button below.",
+  stepDone: "Done:",
+  stepToDo: "To do:",
+  openAvailability: "Open Availability",
+  profileNudge: "Students see your photo and bio at the top of your page. Add them on the Profile tab.",
+  openProfile: "Open Profile",
 
   // the address
+  linkHeading: "Address and who can book",
   handleLabel: "Page address",
   handleHelp: "3 to 30 lower-case letters, numbers or hyphens.",
   linkLabel: "Your page",
@@ -266,6 +274,7 @@ export const PAGE_WORDS = {
 
   // about you
   aboutHeading: "About you",
+  aboutHelp: "Students see this at the top of your booking page.",
   photoLabel: "Photo",
   photoHelp: "A square crop of your photo shows on your page.",
   photoAlt: "Your photo",
@@ -397,7 +406,7 @@ export const PAGE_WORDS = {
   takeTime: (time: string, date: string) => `Take ${time} off ${date}`,
   putBackTime: (time: string, date: string) => `Put ${time} back on ${date}`,
   takenOff: "taken off",
-  bookedStay: "Lessons already booked stay booked. To cancel one, use the Bookings tab.",
+  bookedStay: "Lessons already booked stay booked. To cancel one, use the Your upcoming bookings tab.",
   takeDayOff: "Take the day off",
   dayOffTitle: (date: string) => `Take ${date} off?`,
   dayOffBody: "Students can't book any time on this day.",

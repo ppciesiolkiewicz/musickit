@@ -55,6 +55,9 @@ test("a failed link or paste shows its line", () => {
 
 test("pasting and copying draw their busy words", () => {
   assert.ok(draw({ ask: "x", copy: { kind: "busy" } }).includes(A.copying));
+  assert.ok(draw({ ask: "x", copy: { kind: "copied", prompt: "P", until: "11:20", clipboard: true, ask: "x" } }).includes(`${A.copiedButton}</button>`), "Prompt copied on the button");
+  assert.ok(!draw({ ask: "x and y", copy: { kind: "copied", prompt: "P", until: "11:20", clipboard: true, ask: "x" } }).includes(`${A.copiedButton}</button>`), "a changed sentence needs a new prompt");
+  assert.ok(!draw({ ask: "x", copy: { kind: "copied", prompt: "P", until: "11:20", clipboard: false, ask: "x" } }).includes(`${A.copiedButton}</button>`), "not when the clipboard refused");
   assert.ok(draw({ paste: "x", pasting: { busy: true, error: null } }).includes(A.pasting));
 });
 

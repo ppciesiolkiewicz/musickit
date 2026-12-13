@@ -19,7 +19,8 @@ import { primary } from "./parts";
 import BookingsTab from "./BookingsList";
 import { hoursBaseline, unsaved } from "./drafts";
 import { DeleteOffer, OfferModal, OffersView } from "./OfferEditor";
-import { PageSettingsView, draftOf, emptyDraft, sameDraft, squarePhoto, type PageDraft } from "./PageSettings";
+import { PageSettingsView, draftOf, emptyDraft, sameDraft, withPart, type DraftPart, type PageDraft } from "./PageSettings";
+import { ProfileView, squarePhoto } from "./Profile";
 
 /** Who is looking: still unknown, a site without accounts, signed out, an account without students, a teacher. */
 export type Access = "loading" | "no-accounts" | "logged-out" | "not-teacher" | "teacher";
@@ -27,13 +28,13 @@ export type Access = "loading" | "no-accounts" | "logged-out" | "not-teacher" | 
 /** The set-up as the page has it. */
 export type SetupState = { kind: "loading" } | { kind: "error"; error: string } | { kind: "ready"; setup: TeacherSetup };
 
-export const TABS = ["bookings", "availability", "page"] as const;
+export const TABS = ["bookings", "availability", "profile", "page"] as const;
 export type Tab = (typeof TABS)[number];
 /** The set-up out of an answer, without its `ok`. */
 const setupOf = (r: TeacherSetup): TeacherSetup => ({ page: r.page, offers: r.offers, availability: r.availability, canTakePayment: r.canTakePayment, aiChange: r.aiChange, outside: r.outside });
 
 /** Each tab's icon, drawn before its name. */
-const TAB_ICONS = { bookings: "calendar", availability: "clock", page: "settings" } as const;
+const TAB_ICONS = { bookings: "calendar", availability: "clock", profile: "circle-user-round", page: "settings" } as const;
 
 const isTab = (t: unknown): t is Tab => typeof t === "string" && (TABS as readonly string[]).includes(t);
 
@@ -41,7 +42,7 @@ const warn = <Icon name="alert-triangle" size={14} />;
 
 /**
  * The page as drawn from its state, so tests draw every state without a server: who may see it, the set-up (loading,
- * failed with Try again), then the three tabs with `panel`, the chosen tab's content.
+ * failed with Try again), then the four tabs with `panel`, the chosen tab's content. On a phone the tabs sit two by two; wider, in one row, each as wide as its name.
  */
 export function BookingView({ access, state, tab, onTab, onRetry, panel }: { access: Access; state: SetupState; tab: Tab; onTab: (t: Tab) => void; onRetry: () => void; panel: ReactNode }) {
   if (access === "loading") return <p className="text-sm text-slate-500">{W.loading}</p>;
@@ -73,10 +74,10 @@ export function BookingView({ access, state, tab, onTab, onRetry, panel }: { acc
   }
   return (
     <div className="flex flex-col gap-4">
-      <div role="tablist" aria-label={W.tabsLabel} className="flex gap-1 rounded-xl border border-slate-800 bg-slate-950/40 p-1">
+      <div role="tablist" aria-label={W.tabsLabel} className="grid grid-cols-2 gap-1 rounded-xl border border-slate-800 bg-slate-950/40 p-1 sm:flex">
         {TABS.map((t) => (
           <button key={t} type="button" role="tab" id={`booking-tab-${t}`} aria-selected={tab === t} aria-controls="booking-panel" onClick={() => onTab(t)}
-            className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-sm leading-tight transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400 ${tab === t ? "metal-btn bg-sky-500/20 text-sky-100" : "text-slate-400 hover:text-slate-200"}`}><Icon name={TAB_ICONS[t]} size={14} className="shrink-0" />{W.tabs[t]}</button>
+            className={`flex min-w-0 items-center justify-center gap-1.5 rounded-lg sm:flex-auto px-2 py-2 text-sm leading-tight transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400 ${tab === t ? "metal-btn bg-sky-500/20 text-sky-100" : "text-slate-400 hover:text-slate-200"}`}><Icon name={TAB_ICONS[t]} size={14} className="shrink-0" />{W.tabs[t]}</button>
         ))}
       </div>
       <div role="tabpanel" id="booking-panel" aria-labelledby={`booking-tab-${tab}`}>{panel}</div>
@@ -94,9 +95,9 @@ function deviceZone(): string | null {
 }
 
 /**
- * The teacher's `/booking`: loads the set-up (`GET /api/booking/page`), holds the tab in `?tab=` and a draft for each of
- * the Booking page settings and Availability tabs. Each tab saves with its own Save; the switch, the photo and the offers save at
- * once. Leaving by a link with unsaved changes asks first, in a `Modal`.
+ * The teacher's `/booking`: loads the set-up (`GET /api/booking/page`), holds the tab in `?tab=`, one draft of the page's
+ * own fields (the Profile and Booking page settings tabs each edit and save their part of it) and one of the hours. Each
+ * tab saves with its own Save; the switch, the photo and the offers save at once. Leaving by a link with unsaved changes asks first, in a `Modal`.
  */
 export default function BookingApp() {
   const router = useRouter();
@@ -277,9 +278,16 @@ export default function BookingApp() {
 
   const today = localDate(now, setup.availability.zone);
 
-  const savePage = async () => {
-    const r = await run(putPage({ ...pageDraft, enabled: page?.enabled ?? false, photoUrl: page?.photoUrl ?? null, zone: zone ?? undefined }), setPageSave);
+  /** Saves one tab's fields over the saved page (the whole draft on a first visit, which makes the page). */
+  const savePage = async (part: DraftPart) => {
+    const fields = page ? withPart(part, draftOf(page), pageDraft) : pageDraft;
+    const r = await run(putPage({ ...fields, enabled: page?.enabled ?? false, photoUrl: page?.photoUrl ?? null, zone: zone ?? undefined }), setPageSave);
     if (r === null) toast(W.pageSaved);
+  };
+  const discardPage = (part: DraftPart) => page && setPageDraft(withPart(part, pageDraft, draftOf(page)));
+  const editPage = (d: PageDraft) => {
+    setPageDraft(d);
+    setPageSave((s) => ({ ...s, error: null }));
   };
   const savedFields = () => (page ? { ...draftOf(page), enabled: page.enabled, photoUrl: page.photoUrl } : null);
   const onToggle = (on: boolean) => {
@@ -339,10 +347,13 @@ export default function BookingApp() {
         askHow={!hasHours(setup.availability)}
         ai={({ open, onClose }) => <AiPrompt open={open} onClose={onClose} setup={setup} dirty={hoursDirty} origin={origin} deviceZone={zone} onTake={takeHours} onSaveHours={saveHours} onDiscardHours={() => setAvDraft(hoursBase ?? setup.availability)}
           checking={checking} onCheck={() => void reloadHours(false)} />} />
+    ) : tab === "profile" ? (
+      <ProfileView page={page} draft={pageDraft} onChange={editPage} onSave={() => void savePage("profile")} onDiscard={() => discardPage("profile")} busy={pageSave.busy} error={pageSave.error}
+        photo={photo} onPhoto={(f) => void onPhoto(f)} onRemovePhoto={onRemovePhoto} />
     ) : (
       <PageSettingsView page={page} draft={pageDraft} offers={setup.offers} availability={setup.availability} today={today} origin={origin}
-        onChange={(d) => { setPageDraft(d); setPageSave((s) => ({ ...s, error: null })); }} onSave={() => void savePage()} onDiscard={() => page && setPageDraft(draftOf(page))} busy={pageSave.busy} error={pageSave.error}
-        onToggle={onToggle} toggle={toggle} photo={photo} onPhoto={(f) => void onPhoto(f)} onRemovePhoto={onRemovePhoto} onCopyLink={onCopyLink}
+        onChange={editPage} onSave={() => void savePage("link")} onDiscard={() => discardPage("link")} busy={pageSave.busy} error={pageSave.error}
+        onToggle={onToggle} toggle={toggle} onCopyLink={onCopyLink} onAddOffer={() => setEditing("new")} onOpenTab={chooseTab}
         offersPanel={<OffersView offers={setup.offers} busy={offersState.busy} error={offersState.error} onAdd={() => setEditing("new")} onEdit={setEditing} onToggle={toggleOffer} onMove={moveOffer} onDelete={setDeleting} />} />
     );
 

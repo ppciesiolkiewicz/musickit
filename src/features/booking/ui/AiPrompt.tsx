@@ -15,7 +15,7 @@ import { errorLine, help, input, panel, primary } from "./parts";
 const ASK_MAX = 1000;
 
 type Busy = { busy: boolean; error: string | null };
-export type CopyState = { kind: "idle" } | { kind: "busy" } | { kind: "failed"; error: string } | { kind: "copied"; prompt: string; until: string; clipboard: boolean; madeAt?: number };
+export type CopyState = { kind: "idle" } | { kind: "busy" } | { kind: "failed"; error: string } | { kind: "copied"; prompt: string; until: string; clipboard: boolean; madeAt?: number; ask?: string };
 
 export type AiPromptProps = {
   open: boolean;
@@ -67,6 +67,8 @@ export function AiPromptView(p: AiPromptProps) {
 /** Inside the AI modal: the sentence and Copy prompt, Check for changes, and Paste the result. */
 export function AiAskView(p: AiPromptProps) {
   const copied = p.copy.kind === "copied" ? p.copy : null;
+  // the button says Prompt copied until the sentence changes, which needs a new prompt
+  const justCopied = !!copied?.clipboard && copied.ask === p.ask;
   return (
     <div>
       <p className={`${help} mb-3`}>{A.help}</p>
@@ -76,7 +78,7 @@ export function AiAskView(p: AiPromptProps) {
         <textarea className={`${input} min-h-[4.5rem]`} maxLength={ASK_MAX} placeholder={A.askPlaceholder} value={p.ask} onChange={(e) => p.onAsk(e.target.value)} />
       </label>
       <div className="mt-2 flex flex-wrap items-center gap-2">
-        <Button className={primary} disabled={!p.ask.trim() || p.copy.kind === "busy"} onClick={p.onCopy}><Icon name="copy" size={12} />{p.copy.kind === "busy" ? A.copying : A.copy}</Button>
+        <Button className={primary} disabled={!p.ask.trim() || p.copy.kind === "busy"} onClick={p.onCopy}><Icon name={justCopied ? "check" : "copy"} size={12} />{p.copy.kind === "busy" ? A.copying : justCopied ? A.copiedButton : A.copy}</Button>
         <Button disabled={p.checking.busy} onClick={p.onCheck}><Icon name="rotate-ccw" size={12} />{p.checking.busy ? A.checking : A.check}</Button>
       </div>
       {p.copy.kind === "failed" && <p role="alert" className={`${errorLine} mt-2`}>{p.copy.error}</p>}
@@ -155,7 +157,7 @@ export function AiPrompt({ open, onClose, setup, dirty, origin, deviceZone, onTa
     }
     // when the link was made, by the server's clock: a change saved after it hides this line
     const madeAt = Date.parse(r.expiresAt) - AI_LINK_MINUTES * 60_000;
-    setCopy({ kind: "copied", prompt, until: end.hhmm, clipboard, madeAt });
+    setCopy({ kind: "copied", prompt, until: end.hhmm, clipboard, madeAt, ask });
   };
 
   const doPaste = async () => {

@@ -4,7 +4,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { defaultAvailability, type Availability } from "../model/availability";
 import type { Offer, PageSettings } from "../model/types";
 import { BookingView, type SetupState } from "./BookingApp";
-import { PageSettingsView, emptyDraft, draftOf, type PageDraft } from "./PageSettings";
+import { PageSettingsView, emptyDraft, draftOf, partDiffers, withPart, type PageDraft } from "./PageSettings";
+import { ProfileView } from "./Profile";
 import { OfferForm, OffersView, emptyOffer, offerInput, pricePerLesson } from "./OfferEditor";
 import { PAGE_WORDS as W } from "../model/words";
 import { AvailabilityEditorView, HoursForm } from "./AvailabilityEditor";
@@ -35,10 +36,18 @@ const settings = (over: Partial<Parameters<typeof PageSettingsView>[0]> = {}) =>
   const props: Parameters<typeof PageSettingsView>[0] = {
     page, draft: draftOf(page), offers: [offer], availability: wedAv(), today: TODAY, origin: ORIGIN,
     onChange: noop, onSave: noop, onDiscard: noop, busy: false, error: null,
-    onToggle: noop, toggle: { busy: false, error: null }, photo: { busy: false, error: null }, onPhoto: noop, onRemovePhoto: noop, onCopyLink: noop,
+    onToggle: noop, toggle: { busy: false, error: null }, onCopyLink: noop, onAddOffer: noop, onOpenTab: noop,
     offersPanel: null, ...over,
   };
   return unescape(renderToStaticMarkup(<PageSettingsView {...props} />));
+};
+
+const profile = (over: Partial<Parameters<typeof ProfileView>[0]> = {}) => {
+  const props: Parameters<typeof ProfileView>[0] = {
+    page, draft: draftOf(page), onChange: noop, onSave: noop, onDiscard: noop, busy: false, error: null,
+    photo: { busy: false, error: null }, onPhoto: noop, onRemovePhoto: noop, ...over,
+  };
+  return unescape(renderToStaticMarkup(<ProfileView {...props} />));
 };
 
 const editor = (draft: Availability, saved: Availability, over: Partial<Parameters<typeof AvailabilityEditorView>[0]> = {}) =>
@@ -53,7 +62,7 @@ test("loading, failed with Try again, and the panel once the set-up is in", () =
   const ready = shell({ kind: "ready", setup: { page, offers: [], availability: wedAv(), canTakePayment: false, aiChange: null, outside: 0 } });
   assert.match(ready, /PANEL/);
   assert.match(ready, /role="tablist"/);
-  for (const t of ["Bookings", "Availability", "Booking page settings"]) assert.match(ready, new RegExp(`role="tab"[^>]*>.*?</svg>${t}<`));
+  for (const t of ["Your upcoming bookings", "Availability", "Profile", "Booking page settings"]) assert.match(ready, new RegExp(`role="tab"[^>]*>.*?</svg>${t}<`));
   assert.match(ready, /aria-selected="true"[^>]*>.*?<\/svg>Booking page settings</);
 });
 
@@ -64,42 +73,70 @@ test("an account that can't have a booking page gets a line and Change your plan
   assert.match(shell({ kind: "loading" }, "logged-out"), /Log in to set up your booking page/);
 });
 
-test("a first visit: the address from the name, the not-saved bar, and the switch off with what to do", () => {
+test("a first visit: the address from the name, the not-saved bar, and the steps with a button for each", () => {
   const html = settings({ page: null, draft: { ...emptyDraft(), handle: "tess" }, offers: [], availability: defaultAvailability(SYD) });
   assert.match(html, /value="tess"/);
   assert.match(html, /Your booking page isn't saved yet\./);
   assert.ok(button(html, ">Save<"), "a Save button");
   const sw = buttons(html).find((b) => b.includes('role="checkbox"'));
   assert.match(sw!, / disabled=""/);
-  assert.match(html, /To switch your page on, save the page, add an offer that is on and add your hours on the Availability tab\./);
+  assert.match(html, />Before students can book</);
+  for (const step of [W.stepOffer, W.stepHours, W.stepSave]) assert.ok(html.includes(step), step);
+  assert.ok(button(html, W.addOffer), "Add an offer by its step");
+  assert.ok(button(html, W.openAvailability), "Open Availability by its step");
+  assert.ok(html.includes(W.isOffNotReady));
+  assert.ok(button(html, W.openProfile), "a pointer to the Profile tab");
   assert.doesNotMatch(html, /Copy link/, "no link to copy before the page is saved");
 });
 
-test("a filled page: the full link with Copy link, who can book, the bio counter, the chips", () => {
+test("a filled page: the full link with Copy link and who can book; the profile fields are on the Profile tab", () => {
   const html = settings();
   assert.match(html, /https:\/\/attunr\.example\.com\/book\/tess-guitar/);
   assert.ok(button(html, "Copy link"));
   assert.match(html, /Anyone with the link/);
   assert.match(html, /Only my students/);
+  assert.doesNotMatch(html, /Before students can book/, "nothing left to do");
+  assert.doesNotMatch(html, /5 \/ 600|>Bio</, "the bio is on the Profile tab");
+  assert.doesNotMatch(html, /Open Profile/, "the page has a bio");
+  assert.doesNotMatch(html, /aren't saved/, "no Save bar while nothing changed");
+  assert.doesNotMatch(settings({ draft: { ...draftOf(page), bio: "Hello there" } }), /aren't saved/, "a profile edit is the Profile tab's to save");
+  assert.match(settings({ draft: { ...draftOf(page), handle: "tess" } }), /You have changes that aren't saved\./);
+});
+
+test("the Profile tab: the photo, the bio counter, the chips, and its own Save bar", () => {
+  const html = profile();
+  assert.match(html, />About you</);
+  assert.match(html, /Choose a photo/);
   assert.match(html, /5 \/ 600/);
   assert.match(html, /Blues/);
   assert.match(html, /Ear training/);
   assert.match(html, /aria-pressed="true"[^>]*>Beginner/);
-  assert.doesNotMatch(html, /aren't saved/, "no Save bar while nothing changed");
-  const changed = settings({ draft: { ...draftOf(page), bio: "Hello there" } });
-  assert.match(changed, /You have changes that aren't saved\./);
+  assert.doesNotMatch(html, /aren't saved/);
+  assert.doesNotMatch(profile({ draft: { ...draftOf(page), handle: "tess" } }), /aren't saved/, "an address edit is Booking page settings' to save");
+  assert.match(profile({ draft: { ...draftOf(page), bio: "Hello there" } }), /You have changes that aren't saved\./);
 });
 
-test("the switch: disabled with its reason when the page can't be on, free when it can", () => {
+test("each tab saves and discards only its own fields", () => {
+  const edited: PageDraft = { ...draftOf(page), handle: "tess", bio: "New bio" };
+  assert.ok(partDiffers("link", edited, draftOf(page)));
+  assert.ok(partDiffers("profile", edited, draftOf(page)));
+  assert.deepEqual(withPart("profile", draftOf(page), edited), { ...draftOf(page), bio: "New bio" }, "Profile's Save leaves the address as saved");
+  assert.deepEqual(withPart("link", draftOf(page), edited), { ...draftOf(page), handle: "tess" }, "Booking page settings' Save leaves the bio as saved");
+  assert.deepEqual(withPart("link", edited, draftOf(page)), { ...draftOf(page), bio: "New bio" }, "a discard on one tab keeps the other's edits");
+});
+
+test("the switch: disabled with the steps left when the page can't be on, free when it can", () => {
   const noOffer = settings({ offers: [{ ...offer, enabled: false }] });
   assert.match(buttons(noOffer).find((b) => b.includes('role="checkbox"'))!, / disabled=""/);
-  assert.match(noOffer, /To switch your page on, add an offer that is on\./);
+  assert.ok(noOffer.includes(W.stepOffer));
+  assert.ok(noOffer.includes(W.stepHoursDone), "the hours are ticked");
   const noHours = settings({ availability: defaultAvailability(SYD) });
-  assert.match(noHours, /To switch your page on, add your hours on the Availability tab\./);
+  assert.ok(noHours.includes(W.stepHours));
+  assert.ok(noHours.includes(W.stepOfferDone), "the offer is ticked");
   const ok = settings();
   assert.doesNotMatch(buttons(ok).find((b) => b.includes('role="checkbox"'))!, / disabled=""/);
-  assert.doesNotMatch(ok, /To switch your page on/);
-  assert.match(ok, /Your page is off\./);
+  assert.doesNotMatch(ok, /Before students can book/);
+  assert.ok(ok.includes(W.isOff));
 });
 
 test("Pay here is disabled with the not-open line and Send feedback when the account can't take payment", () => {
