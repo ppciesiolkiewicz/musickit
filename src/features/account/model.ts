@@ -84,14 +84,6 @@ export function can(account: Account | null, feature: Feature): boolean {
   return (FEATURES[feature] as readonly Role[]).includes(account.role) || hasPermission(account, "admin");
 }
 
-/**
- * The home page that speaks to this person: the music-school page (/schools) for a teacher or an owner, who work for a
- * school, and the solo musicians' page (/) for a student. A student of a school gets / too: that page talks to them as a player.
- */
-export function homePage(account: Account): "/" | "/schools" {
-  return account.role === "student" ? "/" : "/schools";
-}
-
 const isRole = (r: unknown): r is Role => (ROLES as readonly unknown[]).includes(r);
 
 const isAccount = (a: unknown): a is Account => {
