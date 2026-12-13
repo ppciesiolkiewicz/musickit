@@ -70,7 +70,7 @@ export const CARD = {
   stepsHeading: "Before students can book",
   stepOffer: { done: "You have an offer that is on.", todo: "Add an offer, like a 45-minute lesson." },
   stepHours: { done: "Your hours are set.", todo: "Set the hours you teach." },
-  stepPage: { done: "Your booking page is on.", todo: "Switch your page on in attunr: Booking page settings tab, Take bookings on this page. Only you can do this." },
+  stepPage: { done: "Your booking page is on.", todo: "Switch your page on in attunr: Booking page settings tab, Booking page on. Only you can do this." },
   stepProfile: { done: "Your profile has a photo or a bio.", todo: "Add a photo and a bio on the Profile tab in attunr, so students see who they book. Only you can do this." },
   // the offers
   offersHeading: "What students can book",
@@ -317,7 +317,7 @@ export const PAGE_WORDS = {
   stay: "Keep editing",
 
   // the switch
-  switchLabel: "Take bookings on this page",
+  switchLabel: "Booking page on",
   isOn: "Your page is on. Anyone it's open to can book a time.",
   isOff: "Your page is off. Students who open the link are told you aren't taking bookings.",
   isOffNotReady: "Your page is off. You can switch it on when the steps above are done.",

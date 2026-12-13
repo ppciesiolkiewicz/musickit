@@ -74,10 +74,10 @@ export function BookingView({ access, state, tab, onTab, onRetry, panel }: { acc
   }
   return (
     <div className="flex flex-col gap-4">
-      <div role="tablist" aria-label={W.tabsLabel} className="grid grid-cols-2 gap-1 rounded-xl border border-slate-800 bg-slate-950/40 p-1 sm:flex">
+      <div role="tablist" aria-label={W.tabsLabel} className="grid grid-cols-2 gap-1 rounded-xl border border-slate-800 bg-slate-950/40 p-1 lg:grid-cols-4">
         {TABS.map((t) => (
           <button key={t} type="button" role="tab" id={`booking-tab-${t}`} aria-selected={tab === t} aria-controls="booking-panel" onClick={() => onTab(t)}
-            className={`flex min-w-0 items-center justify-center gap-1.5 rounded-lg sm:flex-auto px-2 py-2 text-sm leading-tight transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400 ${tab === t ? "metal-btn bg-sky-500/20 text-sky-100" : "text-slate-400 hover:text-slate-200"}`}><Icon name={TAB_ICONS[t]} size={14} className="shrink-0" />{W.tabs[t]}</button>
+            className={`flex min-w-0 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm leading-tight transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400 ${tab === t ? "metal-btn bg-sky-500/20 text-sky-100" : "text-slate-400 hover:text-slate-200"}`}><Icon name={TAB_ICONS[t]} size={14} className="shrink-0" /><span className="min-w-0 text-balance lg:whitespace-nowrap">{W.tabs[t]}</span></button>
         ))}
       </div>
       <div role="tabpanel" id="booking-panel" aria-labelledby={`booking-tab-${tab}`}>{panel}</div>

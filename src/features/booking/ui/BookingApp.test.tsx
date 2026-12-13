@@ -62,8 +62,8 @@ test("loading, failed with Try again, and the panel once the set-up is in", () =
   const ready = shell({ kind: "ready", setup: { page, offers: [], availability: wedAv(), canTakePayment: false, aiChange: null, outside: 0 } });
   assert.match(ready, /PANEL/);
   assert.match(ready, /role="tablist"/);
-  for (const t of ["Your upcoming bookings", "Availability", "Profile", "Booking page settings"]) assert.match(ready, new RegExp(`role="tab"[^>]*>.*?</svg>${t}<`));
-  assert.match(ready, /aria-selected="true"[^>]*>.*?<\/svg>Booking page settings</);
+  for (const t of ["Your upcoming bookings", "Availability", "Profile", "Booking page settings"]) assert.match(ready, new RegExp(`role="tab"[^>]*>.*?</svg><span[^>]*>${t}<`));
+  assert.match(ready, /aria-selected="true"[^>]*>.*?<\/svg><span[^>]*>Booking page settings</);
 });
 
 test("an account that can't have a booking page gets a line and Change your plan, not a blank page", () => {
