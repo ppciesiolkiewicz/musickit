@@ -8,7 +8,7 @@ import { PageSettingsView, emptyDraft, draftOf, type PageDraft } from "./PageSet
 import { OfferForm, OffersView, emptyOffer, offerInput, pricePerLesson } from "./OfferEditor";
 import { PAGE_WORDS as W } from "../model/words";
 import { AvailabilityEditorView } from "./AvailabilityEditor";
-import { AvailabilityPreview } from "./AvailabilityPreview";
+import { AvailabilityCalendar, setDayOff } from "./AvailabilityCalendar";
 
 const noop = () => {};
 const SYD = "Australia/Sydney";
@@ -142,18 +142,38 @@ test("the editor names the zone, draws a row per weekday, and the outside line",
   assert.match(html, /2 booked lessons are outside your hours\. They stay booked\./);
   const bad = editor({ ...wedAv(), weekly: { ...wedAv().weekly, wed: [{ from: "19:00", to: "15:00" }] } }, wedAv());
   assert.match(bad, /The end must come after the start\./);
-  assert.match(bad, /Fix the hours marked above to see the preview\./);
+  assert.match(bad, /Fix the hours marked above to see the calendar\./);
 });
 
-test("the preview lists Wednesday 15:00 for the weekly Wednesday hours", () => {
-  const html = unescape(renderToStaticMarkup(<AvailabilityPreview av={wedAv()} minutes={60} now={NOW} />));
-  assert.match(html, /Wed 9 Dec/);
+test("the calendar opens on the first free day, Wednesday, with its times from 15:00 and its hours", () => {
+  const html = unescape(renderToStaticMarkup(<AvailabilityCalendar av={wedAv()} minutes={60} now={NOW} onChange={noop} />));
+  assert.match(html, /December 2026/);
+  assert.match(html, /aria-label="Wed 9 Dec, 7 free times"[^>]*aria-pressed="true"/);
+  assert.match(html, /aria-label="Thu 10 Dec, no free times"/);
+  assert.match(html, /Free times on Wed 9 Dec/);
   assert.match(html, /15:00/);
   assert.match(html, /18:00/);
   assert.doesNotMatch(html, /18:30/, "a 60-minute lesson must end by 19:00");
-  assert.doesNotMatch(html, /Thu 10 Dec/);
-  const none = unescape(renderToStaticMarkup(<AvailabilityPreview av={defaultAvailability(SYD)} minutes={60} now={NOW} />));
-  assert.match(none, /No free times in the next 4 weeks\./);
+  assert.match(html, /15:00 to 19:00, every Wednesday/);
+  assert.match(html, /aria-label="Add hours on Wed 9 Dec"/);
+  assert.match(html, />Day off</);
+  const none = unescape(renderToStaticMarkup(<AvailabilityCalendar av={defaultAvailability(SYD)} minutes={60} now={NOW} onChange={noop} />));
+  assert.match(none, /No free times in the next 60 days\./);
+  assert.match(none, /Free times on Mon 7 Dec/, "with no free time it opens on today, so hours can be added");
+  const off = unescape(renderToStaticMarkup(<AvailabilityCalendar av={{ ...wedAv(), extra: [{ date: "2026-12-10", from: "09:00", to: "11:00" }], off: [{ from: "2026-12-09", to: "2026-12-09" }] }} minutes={60} now={NOW} onChange={noop} />));
+  assert.match(off, /aria-label="Wed 9 Dec, day off"/);
+  assert.match(off, /Free times on Thu 10 Dec/);
+  assert.match(off, /09:00 to 11:00, this date only/);
+  assert.match(off, /aria-label="Remove Thu 10 Dec, 09:00 to 11:00"/);
+});
+
+test("Day off adds a one-day span, and switched off splits the span around the day", () => {
+  assert.deepEqual(setDayOff([], "2026-12-09", true), [{ from: "2026-12-09", to: "2026-12-09" }]);
+  const span = [{ from: "2026-12-30", to: "2027-01-02" }];
+  assert.deepEqual(setDayOff(span, "2026-12-31", true), span);
+  assert.deepEqual(setDayOff(span, "2026-12-31", false), [{ from: "2026-12-30", to: "2026-12-30" }, { from: "2027-01-01", to: "2027-01-02" }]);
+  assert.deepEqual(setDayOff(span, "2026-12-30", false), [{ from: "2026-12-31", to: "2027-01-02" }]);
+  assert.deepEqual(setDayOff([{ from: "2026-12-09", to: "2026-12-09" }], "2026-12-09", false), []);
 });
 
 test("draftOf keeps the page's own fields and leaves out the switch and the photo", () => {

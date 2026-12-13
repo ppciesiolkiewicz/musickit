@@ -5,20 +5,13 @@ import Icon from "@/components/Icon";
 import { Button, Checkbox, Modal, Notice, NumberField, Select } from "@/components/ui";
 import { LIMITS, WEEKDAYS, localDate, type Availability, type Range, type Weekday } from "../model/availability";
 import { DAY_NAMES, PAGE_WORDS as W } from "../model/words";
-import { AvailabilityPreview } from "./AvailabilityPreview";
+import { AvailabilityCalendar } from "./AvailabilityCalendar";
+import { TIME, rangeError, toMinutes } from "./ranges";
 import { Heading, SaveBar, errorLine, help, input, panel, primary, shortDate } from "./parts";
 
 /** A time box wide enough for "03:00 PM" where the browser shows 12-hour times, and sharing a phone's width in a row of two. */
 const timeWidth = "min-w-0 flex-1 px-2 sm:w-[8.5rem] sm:flex-none";
 
-const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
-const toMinutes = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
-
-/** What is wrong with a from–to range, in words, or null. */
-export function rangeError(r: { from: string; to: string }): string | null {
-  if (!TIME.test(r.from) || !TIME.test(r.to) || toMinutes(r.from) % 15 !== 0 || toMinutes(r.to) % 15 !== 0) return W.rangeQuarter;
-  return toMinutes(r.from) < toMinutes(r.to) ? null : W.rangeOrder;
-}
 
 /** JSON with every object's keys sorted, so the same value always gives the same text (Postgres `jsonb` hands keys back in its own order). */
 const sortedJson = (v: unknown): string =>
@@ -199,9 +192,9 @@ function Dates({ draft, onChange, today }: { draft: Availability; onChange: (av:
 }
 
 /**
- * The Availability tab as drawn from its state: the AI box, the zone, a row per weekday, Dates, the booking rules, a preview of the
- * next 4 weeks from the draft, the line about booked lessons outside the saved hours, and a Save bar while the draft
- * differs from the saved hours. `lengths` are the lesson lengths the preview can show (the offers').
+ * The Availability tab as drawn from its state: the AI box, the zone, a row per weekday, Dates, the booking rules, the
+ * calendar of free times from the draft (where a day's date-only hours and day off are changed too), the line about booked lessons outside the saved hours, and a Save bar while the draft
+ * differs from the saved hours. `lengths` are the lesson lengths the calendar can show (the offers').
  */
 export function AvailabilityEditorView({ draft, saved, outside, onChange, onSave, onDiscard, busy, error, deviceZone, lengths, now, aiPanel }: {
   draft: Availability;
@@ -298,12 +291,12 @@ export function AvailabilityEditorView({ draft, saved, outside, onChange, onSave
       </section>
 
       <section className={panel}>
-        <Heading helpText={W.previewHelp}>{W.previewHeading}</Heading>
+        <Heading helpText={W.calendarHelp}>{W.calendarHeading}</Heading>
         <div className="mb-3 flex items-center gap-2 text-xs text-slate-400">
           <span>{W.previewLength}</span>
           <Select aria-label={W.previewLength} value={previewMinutes} options={lengthOptions.map((m) => ({ value: m, label: W.minutes(m) }))} onChange={setMinutes} size="sm" />
         </div>
-        {invalid ? <p className="text-sm text-amber-300">{W.previewBroken}</p> : <AvailabilityPreview av={draft} minutes={previewMinutes} now={now} />}
+        {invalid ? <p className="text-sm text-amber-300">{W.previewBroken}</p> : <AvailabilityCalendar av={draft} minutes={previewMinutes} now={now} onChange={onChange} />}
       </section>
 
       {dirty && <SaveBar line={W.unsaved} onSave={onSave} onDiscard={onDiscard} busy={busy} error={error} canSave={!invalid} />}
