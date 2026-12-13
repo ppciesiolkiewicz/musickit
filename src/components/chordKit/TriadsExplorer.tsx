@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
 import { SettingsPanel, SettingsRow, SettingsSection } from "@/components/ui";
 import { KeyRow, LabelsRow, PocketSection, ScaleFacts, keyAndScaleName, usePocketStatus } from "@/features/settings";
 import { INVERSIONS, STRING_GROUPS, TRIAD_QUALITIES, chordShapesOf, nearbyFourthFifth, triadVoicings, type StringGroup, type TriadQuality, type TriadVoicing } from "@/lib/chordKit/triads";
@@ -35,12 +34,29 @@ export function fretWindow(vs: TriadVoicing[], pad = 0): { lo: number; rows: num
 /** the highest fret a box draws */
 const MAX_FRET = 17;
 
+/** One note on tap, lit while it sounds; the box around it keeps its own press (the whole chord). */
+function useNoteTap() {
+  const [on, setOn] = useState<string | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const tap = (midi: number, key: string) => (e: React.MouseEvent) => {
+    e.stopPropagation();
+    strum([midi], { holdMs: 900 });
+    setOn(key);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setOn(null), 700);
+  };
+  return [on, tap] as const;
+}
+
 /**
  * Small chord box for three adjacent strings; the note the microphone hears (`HeardNote`) is ringed.
+ * Pressing the box plays the chord; tapping a note plays that note alone.
  * `win` draws it in a fret window shared with its neighbours, so boxes side by side show where the hand moves.
  * `hoverPc`/`onHover` light one note across several boxes (a mouse over a dot): the same pitch is ringed, the rest faded.
+ * `roots` (an essential-triads card) marks where the card's I, IV and V chords are built, with their numerals, as the Roots box does.
  */
-export function TriadBox({ v, rootPc, onPlay, active, win, caption, hoverPc = null, onHover, from, wide = false }: { v: TriadVoicing; rootPc: number; onPlay: () => void; active: boolean; win?: { lo: number; rows: number }; caption?: string; hoverPc?: number | null; onHover?: (pc: number | null) => void; from?: TriadVoicing & { rootPc: number; name: string }; wide?: boolean }) {
+export function TriadBox({ v, rootPc, onPlay, active, win, caption, hoverPc = null, onHover, from, wide = false, roots }: { v: TriadVoicing; rootPc: number; onPlay: () => void; active: boolean; win?: { lo: number; rows: number }; caption?: string; hoverPc?: number | null; onHover?: (pc: number | null) => void; from?: TriadVoicing & { rootPc: number; name: string }; wide?: boolean; roots?: CardRoot[] }) {
   const q = TRIAD_QUALITIES.find((x) => x.id === v.quality)!;
   const [system] = useLabelSystem();
   const heard = useHeardNote();
@@ -48,8 +64,12 @@ export function TriadBox({ v, rootPc, onPlay, active, win, caption, hoverPc = nu
   const { lo, rows } = win ?? fretWindow([v]);
   const chord = TONICS.find((t) => t.pc === rootPc)!.name + q.symbol;
   const w = left + 5 * ss + 16, h = top + rows * fsz + 10;
+  const [noteOn, tap] = useNoteTap();
+  const yOf = (f: number) => (f === 0 ? top - 10 : top + (f - lo) * fsz + fsz / 2);
+  // a note of this shape, or a dashed I note, sits there: the numeral goes beside it instead of a mark of its own
+  const taken = (si: number, f: number) => v.group.strings.some((s, gi) => s === si && (v.frets[gi] === f || (from && from.frets[gi] === f)));
   return (
-    <button type="button" onClick={onPlay} title="Click to hear it" className={`cursor-pointer rounded-lg p-1 text-center transition hover:bg-slate-800/60 ${active ? "bg-slate-800/80 ring-1 ring-sky-400" : ""}`}>
+    <button type="button" onClick={onPlay} title="Press the box to hear the chord. Tap a note to hear it alone." className={`cursor-pointer rounded-lg p-1 text-center transition hover:bg-slate-800/60 ${active ? "bg-slate-800/80 ring-1 ring-sky-400" : ""}`}>
       <svg viewBox={`0 0 ${w} ${h}`} width="100%" role="img" aria-label={`Triad at fret ${v.lowestFret}`}>
         {Array.from({ length: rows + 1 }, (_, i) => <line key={i} x1={left} x2={left + 5 * ss} y1={top + i * fsz} y2={top + i * fsz} stroke="var(--color-slate-500)" strokeWidth={i === 0 && lo === 1 ? 3 : 1} />)}
         {Array.from({ length: 6 }, (_, i) => <line key={i} x1={left + i * ss} x2={left + i * ss} y1={top} y2={top + rows * fsz} stroke="var(--color-slate-500)" strokeWidth={1 + (5 - i) * 0.12} />)}
@@ -68,10 +88,10 @@ export function TriadBox({ v, rootPc, onPlay, active, win, caption, hoverPc = nu
           const ya = a === 0 ? top - 10 : top + (a - lo) * fsz + fsz / 2, yb = b === 0 ? top - 10 : top + (b - lo) * fsz + fsz / 2;
           const shared = hoverPc === pc;
           return (
-            <g key={`from${si}`} opacity={hoverPc != null && !shared ? 0.3 : 1} onPointerEnter={onHover && ((e) => e.pointerType === "mouse" && onHover(pc))} onPointerLeave={onHover && (() => onHover(null))}>
+            <g key={`from${si}`} className="cursor-pointer" onClick={tap(from.midi[gi], `from${si}`)} opacity={hoverPc != null && !shared ? 0.3 : 1} onPointerEnter={onHover && ((e) => e.pointerType === "mouse" && onHover(pc))} onPointerLeave={onHover && (() => onHover(null))}>
               <title>{`${name}, the ${role === "R" ? "root" : role} of ${from.name}: your finger moves from here`}</title>
               <line x1={x} x2={x} y1={ya + (ya < yb ? 9 : -9)} y2={yb} stroke="var(--color-slate-500)" strokeWidth={1.5} strokeDasharray="2 2" />
-              {shared && <circle cx={x} cy={ya} r={12} fill="none" stroke="var(--color-sky-400)" strokeWidth={1.5} />}
+              {(shared || noteOn === `from${si}`) && <circle cx={x} cy={ya} r={12} fill="none" stroke={noteOn === `from${si}` ? HEARD : "var(--color-sky-400)"} strokeWidth={1.5} />}
               <circle cx={x} cy={ya} r={8.5} fill="var(--color-slate-950)" stroke={sw.fill} strokeOpacity={0.85} strokeWidth={1.3} strokeDasharray="2.5 2" />
               {shared && <text x={x} y={ya} textAnchor="middle" dominantBaseline="central" fill={sw.fill} fillOpacity={0.85} fontSize={label.length > 2 ? 6.5 : 8} fontWeight={600}>{label}</text>}
             </g>
@@ -93,14 +113,30 @@ export function TriadBox({ v, rootPc, onPlay, active, win, caption, hoverPc = nu
           const shared = hoverPc === pc;
           const name = toneLabel("note", { rootPc, semi: q.semis[v.tones[gi]], role });
           return (
-            <g key={si} className="group" opacity={hoverPc != null && !shared ? 0.3 : 1} onPointerEnter={onHover && ((e) => e.pointerType === "mouse" && onHover(pc))} onPointerLeave={onHover && (() => onHover(null))}>
+            <g key={si} className="group cursor-pointer" onClick={tap(v.midi[gi], `${si}`)} opacity={hoverPc != null && !shared ? 0.3 : 1} onPointerEnter={onHover && ((e) => e.pointerType === "mouse" && onHover(pc))} onPointerLeave={onHover && (() => onHover(null))}>
               <title>{`${name}, the ${role === "R" ? "root" : role} of ${chord}`}</title>
-              {shared && <circle cx={x} cy={y} r={13} fill="none" stroke="var(--color-sky-400)" strokeWidth={2} />}
+              {(shared || noteOn === `${si}`) && <circle cx={x} cy={y} r={13} fill="none" stroke={noteOn === `${si}` ? HEARD : "var(--color-sky-400)"} strokeWidth={2} />}
               {/* the root gets a ring of its own, so the chord's home note is found at a glance */}
               {v.tones[gi] === 0 && !shared && <circle cx={x} cy={y} r={12} fill="none" stroke="var(--color-slate-300)" strokeWidth={1.2} />}
               <circle cx={x} cy={y} r={lit ? 10.5 : 9} fill={sw.fill} stroke={lit ? HEARD : sw.line} strokeWidth={lit ? 3 : 1.2} />
               {/* as on NoteDot, a mouse over the dot swaps its label: the note name, or its place in the chord when the label is the name */}
               <DotLabel label={label} hover={system === "note" ? (role === "R" ? "R" : role) : name} size={(t) => (t.length > 2 ? 8 : 10)} x={x} y={y} textAnchor="middle" dominantBaseline="central" fill={sw.text} fontWeight={600} />
+            </g>
+          );
+        })}
+        {/* the card's I, IV and V roots: a faint ringed numeral where no note is, a small tag beside a note that is one */}
+        {roots?.filter((r, i) => roots.findIndex((o) => o.si === r.si && o.fret === r.fret) === i).map((r) => {
+          const x = left + r.si * ss, y = yOf(r.fret);
+          const lit = hoverPc === r.pc;
+          if (taken(r.si, r.fret)) return (
+            <text key={r.numeral} x={x + 12} y={y - 9} textAnchor="start" dominantBaseline="central" fontSize={7.5} fontWeight={700} fill={lit ? "var(--color-sky-300)" : "var(--color-slate-300)"} pointerEvents="none" className="font-serif">{r.numeral}</text>
+          );
+          const key = `root${r.numeral}`;
+          return (
+            <g key={r.numeral} className="cursor-pointer" opacity={noteOn === key || lit ? 0.9 : 0.45} onClick={tap(r.midi, key)} onPointerEnter={onHover && ((e) => e.pointerType === "mouse" && onHover(r.pc))} onPointerLeave={onHover && (() => onHover(null))}>
+              <title>{`${r.name}, the note the ${r.numeral} chord is built on`}</title>
+              <circle cx={x} cy={y} r={8} fill="var(--color-slate-950)" stroke={noteOn === key ? HEARD : "var(--color-slate-400)"} strokeWidth={noteOn === key ? 2 : 1} />
+              <text x={x} y={y} textAnchor="middle" dominantBaseline="central" fill="var(--color-slate-300)" fontSize={r.numeral.length > 2 ? 6.5 : 7.5} fontWeight={600} pointerEvents="none">{r.numeral}</text>
             </g>
           );
         })}
@@ -137,7 +173,7 @@ function RootsBox({ g, roots, win, hoverPc = null, onHover }: { g: StringGroup; 
     timers.current.push(setTimeout(() => setLit(null), order.length * 750));
   };
   return (
-    <button type="button" onClick={play} title="Click to hear the three notes" className={`cursor-pointer rounded-lg p-1 text-center transition hover:bg-slate-800/60 ${lit ? "bg-slate-800/80 ring-1 ring-sky-400" : ""}`}>
+    <button type="button" onClick={play} title="Press the box to hear the three notes in turn. Tap a note to hear it alone." className={`cursor-pointer rounded-lg p-1 text-center transition hover:bg-slate-800/60 ${lit ? "bg-slate-800/80 ring-1 ring-sky-400" : ""}`}>
       <svg viewBox={`0 0 ${w} ${h}`} width="100%" role="img" aria-label={`The notes the chords are built on: ${roots.map((r) => `${r.numeral} on ${r.name}`).join(", ")}`}>
         {Array.from({ length: rows + 1 }, (_, i) => <line key={i} x1={left} x2={left + 5 * ss} y1={top + i * fsz} y2={top + i * fsz} stroke="var(--color-slate-500)" strokeWidth={i === 0 && lo === 1 ? 3 : 1} />)}
         {Array.from({ length: 6 }, (_, i) => <line key={i} x1={left + i * ss} x2={left + i * ss} y1={top} y2={top + rows * fsz} stroke="var(--color-slate-500)" strokeWidth={1 + (5 - i) * 0.12} />)}
@@ -158,7 +194,7 @@ function RootsBox({ g, roots, win, hoverPc = null, onHover }: { g: StringGroup; 
           const x = left + r.si * ss, y = r.fret === 0 ? top - 10 : top + (r.fret - lo) * fsz + fsz / 2;
           const shared = hoverPc === r.pc, on = lit === `${r.si}-${r.fret}`;
           return (
-            <g key={r.numeral} className="group" opacity={hoverPc != null && !shared ? 0.3 : 1} onPointerEnter={onHover && ((e) => e.pointerType === "mouse" && onHover(r.pc))} onPointerLeave={onHover && (() => onHover(null))}>
+            <g key={r.numeral} className="group cursor-pointer" onClick={(e) => { e.stopPropagation(); timers.current.forEach(clearTimeout); strum([r.midi], { holdMs: 900 }); setLit(`${r.si}-${r.fret}`); timers.current = [setTimeout(() => setLit(null), 700)]; }} opacity={hoverPc != null && !shared ? 0.3 : 1} onPointerEnter={onHover && ((e) => e.pointerType === "mouse" && onHover(r.pc))} onPointerLeave={onHover && (() => onHover(null))}>
               <title>{`${r.name}, the note the ${r.numeral} chord is built on`}</title>
               {(shared || on) && <circle cx={x} cy={y} r={13} fill="none" stroke={on ? HEARD : "var(--color-sky-400)"} strokeWidth={2} />}
               <circle cx={x} cy={y} r={9.5} fill={GROUP_SWATCH.root.fill} stroke={GROUP_SWATCH.root.line} strokeWidth={1.2} />
@@ -219,7 +255,7 @@ function RootsChip({ roots, keyName }: { roots: CardRoot[]; keyName: string }) {
 const STRING_NAMES = ["low E", "A", "D", "G", "B", "high e"];
 
 /** What the marks in an essential-triads card mean: the three chord notes by colour, the dashed I note and the line it moves along. */
-function CardLegend({ q, one }: { q: (typeof TRIAD_QUALITIES)[number]; one: string }) {
+function CardLegend({ q, one, four, five }: { q: (typeof TRIAD_QUALITIES)[number]; one: string; four: string; five: string }) {
   const dot = (t: number) => (t === 0 ? GROUP_SWATCH.root : swatchFor(q.labels[t]));
   const names = ["Root (ringed)", `${q.labels[1]}rd`, `${q.labels[2]}th`];
   return (
@@ -239,6 +275,13 @@ function CardLegend({ q, one }: { q: (typeof TRIAD_QUALITIES)[number]; one: stri
           <line x1={17} x2={33} stroke="var(--color-slate-500)" strokeWidth={1.5} strokeDasharray="2 2" />
         </svg>
         Where a finger was in {one}, and where it moves
+      </span>
+      <span className="inline-flex items-center gap-1.5">
+        <svg width="22" height="22" viewBox="-11 -11 22 22" aria-hidden>
+          <circle r={8} fill="none" stroke="var(--color-slate-400)" strokeWidth={1} opacity={0.6} />
+          <text textAnchor="middle" dominantBaseline="central" fill="var(--color-slate-300)" fontSize={7.5} fontWeight={600}>{four}</text>
+        </svg>
+        The note the {one}, {four} or {five} chord is built on
       </span>
     </div>
   );
@@ -316,6 +359,7 @@ export default function TriadsExplorer({ initialTonic = DEFAULT_KEY_PC, initialQ
   const [oneRoot, fourRoot, fiveRoot] = [0, 5, 7].map((semi) => TONICS.find((t) => t.pc === (tonicPc + semi) % 12)!.name);
   const groups = STRING_GROUPS.filter((g) => groupIds.includes(g.id));
   // the chord's three notes by name: root, 3rd, 5th
+  const keyName = `${tonic.name} ${quality === "min" ? "minor" : "major"}`;
   const toneNames = q.semis.map((semi, t) => toneLabel("note", { rootPc: tonicPc, semi, role: q.labels[t] }));
 
   const groupKey = groupIds.join();
@@ -387,24 +431,20 @@ export default function TriadsExplorer({ initialTonic = DEFAULT_KEY_PC, initialQ
             Triad shapes you already know from open chords (the top of F, Am, C, D…), moved to this key. {one} is the chord you picked, built on the 1st note of the key. {four} is the chord built on the 4th note, {fourName}, and {five} the chord built on the 5th note, {fiveName}. Most songs in a key lean on these three chords, so each card shows the {four} and {five} shapes closest to the {one} shape: all three sit under one hand, and the boxes in a card show the same frets. Example: F at x-x-3-2-1 has B♭ at 3-3-3 and C at 2-0-1 under the same hand.
           </Info>
         </h3>
-        {/* the course section that teaches the 1st, 4th and 5th chords, which every card here is built from */}
-        <div className="mb-3 rounded-lg border border-slate-800 bg-slate-950/40 px-3 py-2 text-xs">
-          <div className="mb-0.5 uppercase tracking-wider text-slate-500">Before you learn this</div>
-          <p className="text-slate-300">Each card plays the 1st, 4th and 5th chords of the key, the three most songs use. <Link href="/course/5/one-four-five" className="whitespace-nowrap text-sky-300 hover:underline">Learn them in the course: 1 → 4 → 5 → 1 →</Link></p>
+        {/* how to read a card, in the articles' voice: the chords by name first, then each part of a card left to right */}
+        <div className="mb-3 max-w-3xl space-y-2 text-sm text-slate-300">
+          <p>Each card is one hand position. It holds the {chordName} chord and the two chords that go with it in most songs, so you can change chords without your hand moving up or down the neck.</p>
+          <p>{chordName} is the 1st chord of {keyName}, built on the {oneRoot} note. {fourName} is the 4th chord, built on the {fourRoot} note, and {fiveName} is the 5th chord, built on the {fiveRoot} note. The cards mark them {one}, {four} and {five}.</p>
+          <p>Read a card from left to right:</p>
+          <ol className="list-decimal space-y-1 pl-5">
+            <li>The Roots box shows only the notes the three chords are built on. Press it to hear them in the order {one} {four} {five} {one}.</li>
+            <li>The next three boxes are the {chordName}, {fourName} and {fiveName} chords. Each dot is a note, coloured by its job in the chord, and the root has a ring around it.</li>
+            <li>In the {four} and {five} boxes, a dashed circle shows where a finger was in {chordName}, and the dotted line shows where it moves. A note with no dashed circle stays where it was.</li>
+            <li>The faint circles marked {one}, {four} and {five} are the three roots again, so you can see where each chord&apos;s home note sits under your hand.</li>
+          </ol>
+          <p>Press a box to hear the chord. Tap a note to hear it alone, and point at a note to see the same note in the other boxes.</p>
         </div>
-        <p className="mb-2 text-xs text-slate-400">The {chordName} triad in shapes you know from open chords. Each card adds the {four} and {five} chords closest to it, so all three sit under one hand.</p>
-        {/* which note of the key each chord is built on: the notes the Roots box rings */}
-        <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-slate-400">
-          <span>The Roots box rings the note each chord is built on:</span>
-          {([[one, oneRoot, "1st"], [four, fourRoot, "4th"], [five, fiveRoot, "5th"]] as const).map(([n, root, nth]) => (
-            <span key={nth} className="inline-flex items-center gap-1.5">
-              <span className="rounded-full border border-slate-700 bg-slate-900/80 px-2 py-0.5 font-medium text-slate-200">{n}</span>
-              <span><b className="text-slate-200">{root}</b>, the {nth} note</span>
-            </span>
-          ))}
-        </div>
-        <p className="mb-3 text-xs text-slate-500">Point at a note to see it in the other boxes.</p>
-        <CardLegend q={q} one={one} />
+        <CardLegend q={q} one={one} four={four} five={five} />
         <div className="flex flex-col gap-5">
           {data.map(({ g, inv }) => (
             <div key={g.id}>
@@ -437,7 +477,7 @@ export default function TriadsExplorer({ initialTonic = DEFAULT_KEY_PC, initialQ
                           return (
                             <div key={r.roman}>
                               <div className="mb-1 flex justify-center"><NumeralChip roman={r.roman} from={r.roman === "I" ? undefined : base} home={one} numeral={numeral(r.roman)} keyName={`${tonic.name} ${quality === "min" ? "minor" : "major"}`} rootPc={r.rootPc} v={r.v} /></div>
-                              <TriadBox v={r.v} rootPc={r.rootPc} win={win} caption={INVERSIONS[r.v.inversion].short} from={r.roman === "I" ? undefined : { ...base, rootPc: tonicPc, name: chordName }} wide active={playing === id} onPlay={() => play(r.v, id)}
+                              <TriadBox v={r.v} rootPc={r.rootPc} win={win} caption={INVERSIONS[r.v.inversion].short} from={r.roman === "I" ? undefined : { ...base, rootPc: tonicPc, name: chordName }} wide roots={roots} active={playing === id} onPlay={() => play(r.v, id)}
                                 hoverPc={hover?.card === card ? hover.pc : null} onHover={(pc) => setHover(pc == null ? null : { card, pc })} />
                             </div>
                           );

@@ -26,7 +26,7 @@ export const TRIADS_TOUR: TourStep[] = [
   {
     target: "triads-essential",
     title: "Essential triads",
-    text: "Shapes you know from open chords, each with the IV and V chords under the same hand. Tap a shape to hear it.",
+    text: "Shapes you know from open chords, each with the IV and V chords under the same hand. Press a box to hear the chord. Tap a note to hear it alone.",
   },
   {
     target: "triads-group",
