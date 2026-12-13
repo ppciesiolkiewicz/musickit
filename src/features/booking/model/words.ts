@@ -169,11 +169,11 @@ export const DAY_SHORT = { mon: "Mon", tue: "Tue", wed: "Wed", thu: "Thu", fri: 
 const and = (parts: string[]) => (parts.length < 2 ? parts.join("") : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`);
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-/** Every line of the teacher's `/booking` page. The tabs are Bookings, Availability and Booking page; a thing a student books is an offer. */
+/** Every line of the teacher's `/booking` page. The tabs are Bookings, Availability and Booking page settings; a thing a student books is an offer. */
 export const PAGE_WORDS = {
   title: "Booking",
   intro: "Your booking page, what students can book and the hours you teach. Students pick a free time on your page.",
-  tabs: { bookings: "Bookings", availability: "Availability", page: "Booking page" },
+  tabs: { bookings: "Bookings", availability: "Availability", page: "Booking page settings" },
   tabsLabel: "Booking",
 
   // who is looking
@@ -188,7 +188,7 @@ export const PAGE_WORDS = {
 
   // the Bookings tab with nothing in it
   noBookings: "No bookings yet. When a student books a lesson on your page, it shows here.",
-  noBookingsOff: "No bookings yet. Your page is off, so students can't book. Switch it on in the Booking page tab.",
+  noBookingsOff: "No bookings yet. Your page is off, so students can't book. Switch it on in the Booking page settings tab.",
 
   // saving a tab
   unsaved: "You have changes that aren't saved.",
@@ -199,7 +199,7 @@ export const PAGE_WORDS = {
   pageSaved: "Booking page saved.",
   hoursSaved: "Hours saved.",
   leaveTitle: "Leave without saving?",
-  leaveBody: "Your changes on the Booking page or Availability tab aren't saved. If you leave now, they're lost.",
+  leaveBody: "Your changes on the Booking page settings or Availability tab aren't saved. If you leave now, they're lost.",
   leave: "Leave without saving",
   stay: "Keep editing",
 

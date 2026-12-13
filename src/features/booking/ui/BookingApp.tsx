@@ -32,6 +32,9 @@ export type Tab = (typeof TABS)[number];
 /** The set-up out of an answer, without its `ok`. */
 const setupOf = (r: TeacherSetup): TeacherSetup => ({ page: r.page, offers: r.offers, availability: r.availability, canTakePayment: r.canTakePayment, aiChange: r.aiChange, outside: r.outside });
 
+/** Each tab's icon, drawn before its name. */
+const TAB_ICONS = { bookings: "calendar", availability: "clock", page: "settings" } as const;
+
 const isTab = (t: unknown): t is Tab => typeof t === "string" && (TABS as readonly string[]).includes(t);
 
 const warn = <Icon name="alert-triangle" size={14} />;
@@ -73,7 +76,7 @@ export function BookingView({ access, state, tab, onTab, onRetry, panel }: { acc
       <div role="tablist" aria-label={W.tabsLabel} className="flex gap-1 rounded-xl border border-slate-800 bg-slate-950/40 p-1">
         {TABS.map((t) => (
           <button key={t} type="button" role="tab" id={`booking-tab-${t}`} aria-selected={tab === t} aria-controls="booking-panel" onClick={() => onTab(t)}
-            className={`flex-1 whitespace-nowrap rounded-lg px-2 py-2 text-sm transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400 ${tab === t ? "metal-btn bg-sky-500/20 text-sky-100" : "text-slate-400 hover:text-slate-200"}`}>{W.tabs[t]}</button>
+            className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-sm leading-tight transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400 ${tab === t ? "metal-btn bg-sky-500/20 text-sky-100" : "text-slate-400 hover:text-slate-200"}`}><Icon name={TAB_ICONS[t]} size={14} className="shrink-0" />{W.tabs[t]}</button>
         ))}
       </div>
       <div role="tabpanel" id="booking-panel" aria-labelledby={`booking-tab-${tab}`}>{panel}</div>
@@ -92,7 +95,7 @@ function deviceZone(): string | null {
 
 /**
  * The teacher's `/booking`: loads the set-up (`GET /api/booking/page`), holds the tab in `?tab=` and a draft for each of
- * the Booking page and Availability tabs. Each tab saves with its own Save; the switch, the photo and the offers save at
+ * the Booking page settings and Availability tabs. Each tab saves with its own Save; the switch, the photo and the offers save at
  * once. Leaving by a link with unsaved changes asks first, in a `Modal`.
  */
 export default function BookingApp() {

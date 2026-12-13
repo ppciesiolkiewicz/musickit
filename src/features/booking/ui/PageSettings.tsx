@@ -10,7 +10,7 @@ import type { Audience, Offer, PageSettings } from "../model/types";
 import { PAGE_WORDS as W, SETUP_WORDS } from "../model/words";
 import { Heading, SaveBar, errorLine, help, input, panel } from "./parts";
 
-/** The page's own fields the Booking page tab edits and saves with Save. The switch and the photo save at once. */
+/** The page's own fields the Booking page settings tab edits and saves with Save. The switch and the photo save at once. */
 export type PageDraft = Pick<PageSettings, "handle" | "audience" | "bio" | "styles" | "levels" | "tags">;
 
 export const emptyDraft = (): PageDraft => ({ handle: "", audience: "anyone", bio: "", styles: [], levels: [], tags: [] });
@@ -85,7 +85,7 @@ function Row({ children }: { children: ReactNode }) {
 }
 
 /**
- * The Booking page tab as drawn from its state: the switch (disabled with what it still needs), the address with the full
+ * The Booking page settings tab as drawn from its state: the switch (disabled with what it still needs), the address with the full
  * link and Copy link, who can book, the photo, the bio with a counter, styles, levels and tags, then `offersPanel`, and
  * the Save bar while the fields differ from the saved page (always on a first visit, which has no page yet).
  */
