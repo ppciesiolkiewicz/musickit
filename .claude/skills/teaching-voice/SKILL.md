@@ -1,6 +1,6 @@
 ---
 name: teaching-voice
-version: 33
+version: 34
 description: How musickit plan and block text sounds - plain, short, practical English for seed exercises and plans, the AI prompt's wording rules (built from this file), glossary meanings, about lines and captions, and the exercises inside articles. Use whenever writing or editing that text, alone or from the exercise-example, course-article and review-teaching-text skills; the prose of a /learn article or a course section is article-voice, which loads this first. Its "Words about the app" section is also the house wording for interface copy (buttons, tour steps, notices, flow text), read alongside design:ux-copy.
 ---
 
@@ -96,6 +96,7 @@ It uses the same chordKit code the app draws with, so the text and the picture a
   - "the neck diagram" for any picture of the guitar neck with notes on it, the same on every page: "The neck diagram below shows…", "under the neck diagram", "the second neck diagram". Never "the fret diagram", and never "the neck" alone for the picture: "the neck" is the guitar's own neck ("further up the neck", "without looking at the neck").
   - A technique is named by its explained word, so the app can add its note: "play a hammer-on with finger 3 and a pull-off back to finger 1", not "hammer finger 3 on and pull it off". The same for a trill, a slide, a bend.
   - The thing a drill practises gets one word, the same in every step and heading of the exercise: "the crossing" for the way from one position to the next (not "the way across" in one step and "the slide" in the next), "the tune", "the run".
+- **"A" never opens a sentence before a word a letter could name.** "A chord with its 3rd as the lowest note" reads as the A chord. Start the sentence another way ("The chord's 3rd is its lowest note"), or say "any", "one" or "the". A bare letter that is a chord or a note gets its noun beside it: "a C chord", not "C with E at the bottom".
 - **A letter is written as what it is.** A, D, E, G and B each name a note, a chord and a string, and the app can't tell which from the words round it. So a letter that stands for one of them is a token, and the app draws each its own way:
   - `{{note:A}}` is the note, drawn as its dot (the same as `{{a}}`; `{{note:c-sharp}}`, `{{note:B♭}}`).
   - `{{chord:A}}`, `{{chord:Am7}}`, `{{chord:F♯m}}` is the chord by its name, drawn with a card that holds its chord box. It is for a block with no key move, where the chords are the lesson; in a block that moves key a chord is its number (`{{chord:I}}`, below).
