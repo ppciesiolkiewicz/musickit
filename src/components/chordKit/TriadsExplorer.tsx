@@ -288,11 +288,9 @@ function NumeralChip({ roman, numeral, keyName, rootPc, v, from, home = "I" }: {
             ))}
           </span>
           {(() => {
-            const low = rows[rows.length - 1];
-            const where = low.fret === 0 ? `the open ${STRING_NAMES[low.si]} string` : `the ${STRING_NAMES[low.si]} string`;
-            return v.inversion === 0
-              ? <span>{low.note}, the note the chord is named after, is on the lowest string here, {where}. That makes this shape root position.</span>
-              : <span>The note on the lowest string here is {low.note}, the {low.role} of the chord, on {where}, and not {root}. A shape with the {low.role} on the lowest string is called {INVERSIONS[v.inversion].label}.</span>;
+            // where the chord's root is in this shape, and nothing more: the rows above already list every note
+            const r = rows.find((x) => x.t === 0)!;
+            return <span>The root, {r.note}, is on the {r.fret === 0 ? "open " : ""}{STRING_NAMES[r.si]} string.</span>;
           })()}
           {from && <span>{stays.length ? `From ${home}, ${stays.map((r) => r.note).join(" and ")} ${stays.length > 1 ? "stay" : "stays"} where ${stays.length > 1 ? "they are" : "it is"}.` : `From ${home}, every finger moves.`}</span>}
     </PillCard>

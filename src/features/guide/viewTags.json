@@ -442,21 +442,21 @@
  },
  {
   "file": "src/components/chordKit/TriadsExplorer.tsx",
-  "line": 375,
+  "line": 373,
   "min": "standard",
   "what": "Click, drone, drums and bass",
   "force": "!!pocket && (pocket.playing.length > 0 || pocket.heard)"
  },
  {
   "file": "src/components/chordKit/TriadsExplorer.tsx",
-  "line": 381,
+  "line": 379,
   "min": "standard",
   "what": "Strings row",
   "force": "groupIds.length < STRING_GROUPS.length"
  },
  {
   "file": "src/components/chordKit/TriadsExplorer.tsx",
-  "line": 391,
+  "line": 389,
   "min": "standard",
   "what": "Labels row",
   "force": null
