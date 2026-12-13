@@ -29,9 +29,9 @@ export const STRING_GROUPS: StringGroup[] = [
 ];
 
 export const INVERSIONS = [
-  { id: 0, label: "Root position", short: "Root", order: [0, 1, 2] },
-  { id: 1, label: "1st inversion", short: "1st inv.", order: [1, 2, 0] },
-  { id: 2, label: "2nd inversion", short: "2nd inv.", order: [2, 0, 1] },
+  { id: 0, label: "Root position", short: "Root", term: "root-position", order: [0, 1, 2] },
+  { id: 1, label: "1st inversion", short: "1st inv.", term: "first-inversion", order: [1, 2, 0] },
+  { id: 2, label: "2nd inversion", short: "2nd inv.", term: "second-inversion", order: [2, 0, 1] },
 ] as const;
 
 export interface TriadVoicing {

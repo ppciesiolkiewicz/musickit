@@ -7,6 +7,7 @@ import { INVERSIONS, STRING_GROUPS, TRIAD_QUALITIES, chordShapesOf, nearbyFourth
 import { GROUP_SWATCH, swatchFor } from "./palette";
 import { useHeardNote } from "./heardNote";
 import { DotLabel } from "./DotLabel";
+import InversionTerm from "./InversionTerm";
 import { OPEN_MIDI } from "@/lib/chordKit/shapeTools";
 import { strum } from "@/lib/chordKit/playback";
 import { TONICS } from "@/features/theory/theory";
@@ -55,7 +56,7 @@ function useNoteTap() {
  * `win` draws it in a fret window shared with its neighbours, so boxes side by side show where the hand moves.
  * `hoverPc`/`onHover` light one note across several boxes (a mouse over a dot): the same pitch is ringed, the rest faded.
  */
-export function TriadBox({ v, rootPc, onPlay, active, win, caption, hoverPc = null, onHover, from, wide = false }: { v: TriadVoicing; rootPc: number; onPlay: () => void; active: boolean; win?: { lo: number; rows: number }; caption?: string; hoverPc?: number | null; onHover?: (pc: number | null) => void; from?: TriadVoicing & { rootPc: number; name: string }; wide?: boolean }) {
+export function TriadBox({ v, rootPc, onPlay, active, win, caption, hoverPc = null, onHover, from, wide = false }: { v: TriadVoicing; rootPc: number; onPlay: () => void; active: boolean; win?: { lo: number; rows: number }; caption?: React.ReactNode; hoverPc?: number | null; onHover?: (pc: number | null) => void; from?: TriadVoicing & { rootPc: number; name: string }; wide?: boolean }) {
   const q = TRIAD_QUALITIES.find((x) => x.id === v.quality)!;
   const [system] = useLabelSystem();
   const heard = useHeardNote();
@@ -65,7 +66,9 @@ export function TriadBox({ v, rootPc, onPlay, active, win, caption, hoverPc = nu
   const w = left + 5 * ss + 16, h = top + rows * fsz + 10;
   const [noteOn, tap] = useNoteTap();
   return (
-    <button type="button" onClick={onPlay} title="Press the box to hear the chord. Tap a note to hear it alone." className={`cursor-pointer rounded-lg p-1 text-center transition hover:bg-slate-800/60 ${active ? "bg-slate-800/80 ring-1 ring-sky-400" : ""}`}>
+    // the caption sits outside the button, so a glossary word in it can be pointed at without playing the chord
+    <div className={`rounded-lg p-1 text-center transition hover:bg-slate-800/60 ${active ? "bg-slate-800/80 ring-1 ring-sky-400" : ""}`}>
+    <button type="button" onClick={onPlay} title="Press the box to hear the chord. Tap a note to hear it alone." className="block w-full cursor-pointer">
       <svg viewBox={`0 0 ${w} ${h}`} width="100%" role="img" aria-label={`Triad at fret ${v.lowestFret}`}>
         {Array.from({ length: rows + 1 }, (_, i) => <line key={i} x1={left} x2={left + 5 * ss} y1={top + i * fsz} y2={top + i * fsz} stroke="var(--color-slate-500)" strokeWidth={i === 0 && lo === 1 ? 3 : 1} />)}
         {Array.from({ length: 6 }, (_, i) => <line key={i} x1={left + i * ss} x2={left + i * ss} y1={top} y2={top + rows * fsz} stroke="var(--color-slate-500)" strokeWidth={1 + (5 - i) * 0.12} />)}
@@ -121,8 +124,9 @@ export function TriadBox({ v, rootPc, onPlay, active, win, caption, hoverPc = nu
           );
         })}
       </svg>
-      <div className="text-xs tabular-nums text-slate-500">{caption ?? `fret ${v.lowestFret === 0 ? "0 (open)" : v.lowestFret}`}</div>
     </button>
+      <div className="text-xs tabular-nums text-slate-500">{caption ?? `fret ${v.lowestFret === 0 ? "0 (open)" : v.lowestFret}`}</div>
+    </div>
   );
 }
 
@@ -449,7 +453,7 @@ export default function TriadsExplorer({ initialTonic = DEFAULT_KEY_PC, initialQ
                           return (
                             <div key={r.roman}>
                               <div className="mb-1 flex justify-center"><NumeralChip roman={r.roman} from={r.roman === "I" ? undefined : base} home={one} numeral={numeral(r.roman)} keyName={`${tonic.name} ${quality === "min" ? "minor" : "major"}`} rootPc={r.rootPc} v={r.v} /></div>
-                              <TriadBox v={r.v} rootPc={r.rootPc} win={win} caption={INVERSIONS[r.v.inversion].short} from={r.roman === "I" ? undefined : { ...base, rootPc: tonicPc, name: chordName }} wide active={playing === id} onPlay={() => play(r.v, id)}
+                              <TriadBox v={r.v} rootPc={r.rootPc} win={win} caption={<InversionTerm inversion={r.v.inversion} short />} from={r.roman === "I" ? undefined : { ...base, rootPc: tonicPc, name: chordName }} wide active={playing === id} onPlay={() => play(r.v, id)}
                                 hoverPc={hover?.card === card ? hover.pc : null} onHover={(pc) => setHover(pc == null ? null : { card, pc })} />
                             </div>
                           );
@@ -481,7 +485,7 @@ export default function TriadsExplorer({ initialTonic = DEFAULT_KEY_PC, initialQ
                 {inv.map(({ inv: iv, list }) => (
                   <div key={iv.id}>
                     <div className="mb-1 flex items-baseline gap-2 text-xs">
-                      <b className="text-slate-200">{iv.label}</b>
+                      <b className="text-slate-200"><InversionTerm inversion={iv.id} /></b>
                       <span className="text-slate-500">{toneNames[iv.id]} lowest</span>
                     </div>
                     <div className="grid max-w-5xl grid-cols-2 gap-3 sm:grid-cols-4 2xl:grid-cols-2">

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import InversionTerm from "@/components/chordKit/InversionTerm";
 import { TriadBox } from "@/components/chordKit/TriadsExplorer";
 import { INVERSIONS, STRING_GROUPS, TRIAD_QUALITIES, triadVoicings, type TriadQuality } from "@/lib/chordKit/triads";
 import { strum } from "@/features/sound";
@@ -45,7 +46,7 @@ export default function TriadsPlugin() {
           const v = triadVoicings(rootPc, quality, inv.id as 0 | 1 | 2, group)[0];
           return (
             <div key={inv.id} className="flex flex-col items-center">
-              <span className="text-[11px] text-slate-500">{inv.short}</span>
+              <span className="text-[11px] text-slate-500"><InversionTerm inversion={inv.id} short /></span>
               {v ? <TriadBox v={v} rootPc={rootPc} active={playing === inv.id} onPlay={() => { strum([...v.midi], { gapMs: 60, holdMs: 1200 }); setPlaying(inv.id); setTimeout(() => setPlaying((p) => (p === inv.id ? null : p)), 600); }} /> : <span className="py-6 text-xs text-slate-500">no closed shape</span>}
             </div>
           );

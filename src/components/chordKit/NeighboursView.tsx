@@ -1,11 +1,12 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import InversionTerm from "./InversionTerm";
 import ChordDiagram from "./ChordDiagram";
 import NoteNeck, { type NeckDot } from "@/components/theory/NoteNeck";
 import { CAGED_LETTERS, cagedBoxes, type CagedLetter } from "@/lib/chordKit/caged";
 import { neighbours, regionOf, type Neighbour } from "@/lib/chordKit/neighbours";
-import { STRING_GROUPS, INVERSIONS, triadVoicings } from "@/lib/chordKit/triads";
+import { STRING_GROUPS, triadVoicings } from "@/lib/chordKit/triads";
 import { OPEN_MIDI } from "@/lib/chordKit/shapeTools";
 import { strumShape, strum } from "@/lib/chordKit/playback";
 import { DEFAULT_KEY_PC } from "@/features/theory/theory";
@@ -107,9 +108,11 @@ export default function NeighboursView() {
             <ul className="mt-2 grid gap-1 text-xs text-slate-300 sm:grid-cols-2 lg:grid-cols-3">
               {voicings.map((v, i) => (
                 <li key={i}>
+                  {/* the inversion's name sits outside the button, so pointing at it shows its meaning without playing */}
                   <button type="button" onClick={() => strum(v.midi)} className="cursor-pointer rounded px-1 text-left hover:bg-slate-800/70">
-                    <span className="text-slate-500">{v.group.label.replace(/ \(.*/, "")}</span> · {INVERSIONS[v.inversion].short} · frets {v.frets.join("-")}
+                    <span className="text-slate-500">{v.group.label.replace(/ \(.*/, "")}</span> · frets {v.frets.join("-")}
                   </button>
+                  <span className="text-slate-500">· </span><InversionTerm inversion={v.inversion} short />
                 </li>
               ))}
             </ul>

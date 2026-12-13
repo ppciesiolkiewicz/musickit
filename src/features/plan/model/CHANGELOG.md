@@ -10,6 +10,10 @@ Add an entry here in the same commit that raises a version, newest first: the ve
 
 ## Prompt
 
+### 44 (2026-12-13)
+
+- The explained words the prompt lists gain "root position", "1st inversion" and "2nd inversion".
+
 ### 43 (2026-12-12)
 
 - "How to word an exercise" follows teaching 33: every exercise has its one sentence of why; a chord is "built on the {{1}} note", never a bare "built on {{1}}"; a step that points at something says "Note that", never "Check that".
