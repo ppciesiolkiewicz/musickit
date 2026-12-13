@@ -30,7 +30,7 @@ const FALLBACK_ZONE = "UTC";
 const DAY_MS = 86_400_000;
 
 const toSettings = (r: PageRow): PageSettings => ({ handle: r.handle, enabled: r.enabled, audience: r.audience, photoUrl: r.photoUrl, bio: r.bio, styles: r.styles, levels: r.levels, tags: r.tags });
-const toOffer = (r: OfferRow): Offer => ({ id: r.id, kind: r.kind, name: r.name, description: r.description, minutes: r.minutes, lessons: r.lessons, priceCents: r.priceCents, pay: r.pay, once: r.once, enabled: r.enabled, sort: r.sort });
+const toOffer = (r: OfferRow): Offer => ({ id: r.id, kind: r.kind, name: r.name, description: r.description, lengths: r.lengths.map((l) => ({ ...l })), lessons: r.lessons, pay: r.pay, once: r.once, enabled: r.enabled, sort: r.sort });
 const minutesOf = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
 
 /** Upcoming booked lessons that do not sit wholly inside one range of the hours for their local date. */

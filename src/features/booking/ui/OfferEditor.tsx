@@ -3,21 +3,32 @@
 import { useState } from "react";
 import Link from "next/link";
 import Icon from "@/components/Icon";
-import { Button, Checkbox, Chip, Modal, NumberField, Select } from "@/components/ui";
+import { Button, Checkbox, Chip, Modal, NumberField } from "@/components/ui";
 import { dollars } from "@/features/account/plans";
 import { FEEDBACK_HREF } from "@/features/messages/ui/FeedbackPage";
 import type { OfferInput } from "../client";
 import { PAGE_LIMITS } from "../model/page";
-import type { Offer, OfferKind, Pay } from "../model/types";
+import { OFFER_LENGTHS, type Offer, type OfferKind, type OfferLength, type Pay } from "../model/types";
 import { PAGE_WORDS as W, SETUP_WORDS } from "../model/words";
 import { Heading, errorLine, help, input, panel, primary } from "./parts";
 
-/** An offer as the form holds it: the price as typed. */
-export type OfferDraft = { kind: OfferKind; name: string; description: string; minutes: number; lessons: number; price: string; pay: Pay; once: boolean; enabled: boolean };
+/**
+ * An offer as the form holds it: each length's price as typed, `null` for a length not ticked. A package keeps one
+ * length ticked (`minutes`, the chips) and its price in `price`.
+ */
+export type OfferDraft = { kind: OfferKind; name: string; description: string; prices: Record<number, string | null>; minutes: number; lessons: number; price: string; pay: Pay; once: boolean; enabled: boolean };
 
-export const emptyOffer = (): OfferDraft => ({ kind: "lesson", name: "", description: "", minutes: 45, lessons: 1, price: "", pay: "teacher", once: false, enabled: true });
+const typed = (cents: number) => (cents / 100).toFixed(cents % 100 ? 2 : 0);
+const noPrices = (): Record<number, string | null> => Object.fromEntries(OFFER_LENGTHS.map((m) => [m, null]));
 
-export const offerDraftOf = (o: Offer): OfferDraft => ({ kind: o.kind, name: o.name, description: o.description, minutes: o.minutes, lessons: o.lessons, price: (o.priceCents / 100).toFixed(o.priceCents % 100 ? 2 : 0), pay: o.pay, once: o.once, enabled: o.enabled });
+export const emptyOffer = (): OfferDraft => ({ kind: "lesson", name: "", description: "", prices: { ...noPrices(), 45: "" }, minutes: 45, lessons: 1, price: "", pay: "teacher", once: false, enabled: true });
+
+export const offerDraftOf = (o: Offer): OfferDraft => {
+  const prices = noPrices();
+  for (const l of o.lengths) prices[l.minutes] = typed(l.priceCents);
+  const first = o.lengths[0] ?? { minutes: 45, priceCents: 0 };
+  return { kind: o.kind, name: o.name, description: o.description, prices, minutes: first.minutes, lessons: o.lessons, price: typed(first.priceCents), pay: o.pay, once: o.once, enabled: o.enabled };
+};
 
 /** Cents from a typed price ("50", "49.5", "$49.50"), or null when it isn't one from $0 to the limit. */
 export function priceCents(typed: string): number | null {
@@ -30,11 +41,24 @@ export function priceCents(typed: string): number | null {
 /** The offer to send, or the line that says what to fix. */
 export function offerInput(d: OfferDraft): { ok: true; offer: OfferInput } | { ok: false; error: string } {
   if (!d.name.trim()) return { ok: false, error: W.nameMissing };
-  const cents = priceCents(d.price);
-  if (cents === null) return { ok: false, error: W.priceBad };
-  if (d.pay === "here" && cents > 0 && cents < PAGE_LIMITS.payHereMinCents) return { ok: false, error: W.payHereMin };
   const pkg = d.kind === "package";
-  return { ok: true, offer: { kind: d.kind, name: d.name.trim(), description: d.description.trim(), minutes: d.minutes, lessons: pkg ? Math.max(2, d.lessons) : 1, priceCents: cents, pay: d.pay, once: pkg ? false : d.once, enabled: d.enabled } };
+  const lengths: OfferLength[] = [];
+  if (pkg) {
+    const cents = priceCents(d.price);
+    if (cents === null) return { ok: false, error: W.priceBad };
+    lengths.push({ minutes: d.minutes, priceCents: cents });
+  } else {
+    for (const m of OFFER_LENGTHS) {
+      const p = d.prices[m];
+      if (p === null || p === undefined) continue;
+      const cents = priceCents(p);
+      if (cents === null) return { ok: false, error: W.priceBadFor(m) };
+      lengths.push({ minutes: m, priceCents: cents });
+    }
+    if (lengths.length === 0) return { ok: false, error: W.lengthsMissing };
+  }
+  if (d.pay === "here" && lengths.some((l) => l.priceCents > 0 && l.priceCents < PAGE_LIMITS.payHereMinCents)) return { ok: false, error: W.payHereMin };
+  return { ok: true, offer: { kind: d.kind, name: d.name.trim(), description: d.description.trim(), lengths, lessons: pkg ? Math.max(2, d.lessons) : 1, pay: d.pay, once: pkg ? false : d.once, enabled: d.enabled } };
 }
 
 /** The price of one lesson of a package, from the typed price and the number of lessons; null when there is no price to divide. */
@@ -44,13 +68,25 @@ export function pricePerLesson(d: Pick<OfferDraft, "kind" | "lessons" | "price">
   return dollars(Math.round(cents / d.lessons));
 }
 
-/** "45 minutes · $50 · Pay the teacher · Once per student" */
-export function offerSummary(o: Offer): string {
-  const what = o.kind === "package" ? W.packageOf(o.lessons, o.minutes) : W.minutes(o.minutes);
-  return [what, o.priceCents === 0 ? W.free : dollars(o.priceCents), W.pay[o.pay], ...(o.once ? [W.once] : [])].join(" · ");
+/** The draft as the other kind: a package takes the first ticked length and its price; a lesson ticks the package's length. */
+export function switchKind(d: OfferDraft, kind: OfferKind): OfferDraft {
+  if (kind === d.kind) return d;
+  if (kind === "package") {
+    const m = OFFER_LENGTHS.find((x) => d.prices[x] !== null && d.prices[x] !== undefined) ?? d.minutes;
+    return { ...d, kind, minutes: m, price: d.prices[m] ?? d.price, lessons: Math.max(2, d.lessons), once: false };
+  }
+  return { ...d, kind, prices: { ...noPrices(), [d.minutes]: d.price }, lessons: 1 };
 }
 
-const LENGTHS = Array.from({ length: (PAGE_LIMITS.minutesMax - PAGE_LIMITS.minutesMin) / 15 + 1 }, (_, i) => PAGE_LIMITS.minutesMin + i * 15);
+const price = (cents: number) => (cents === 0 ? W.free : dollars(cents));
+
+/** "30 minutes, $35 · 60 minutes, $60 · Pay the teacher · Once per student"; a package "5 lessons of 45 minutes · $200 · …" */
+export function offerSummary(o: Offer): string {
+  const what = o.kind === "package"
+    ? [W.packageOf(o.lessons, o.lengths[0]?.minutes ?? 0), price(o.lengths[0]?.priceCents ?? 0)]
+    : o.lengths.map((l) => W.lengthPrice(l.minutes, price(l.priceCents)));
+  return [...what, W.pay[o.pay], ...(o.once ? [W.once] : [])].join(" · ");
+}
 
 /** The fields of one offer. Pay here is disabled, with the line and Send feedback, for an account that can't take payment. */
 export function OfferForm({ draft, canTakePayment, onChange, error }: { draft: OfferDraft; canTakePayment: boolean; onChange: (d: OfferDraft) => void; error: string | null }) {
@@ -61,7 +97,7 @@ export function OfferForm({ draft, canTakePayment, onChange, error }: { draft: O
         <span className="text-sm text-slate-300">{W.kindLabel}</span>
         <div className="flex flex-wrap gap-2">
           {(["lesson", "package"] as const).map((k) => (
-            <Chip key={k} on={draft.kind === k} onClick={() => onChange({ ...draft, kind: k, lessons: k === "package" ? Math.max(2, draft.lessons) : 1, once: k === "package" ? false : draft.once })}>{W.kind[k]}</Chip>
+            <Chip key={k} on={draft.kind === k} onClick={() => onChange(switchKind(draft, k))}>{W.kind[k]}</Chip>
           ))}
         </div>
       </div>
@@ -74,24 +110,44 @@ export function OfferForm({ draft, canTakePayment, onChange, error }: { draft: O
         <textarea className={`${input} min-h-20`} value={draft.description} maxLength={PAGE_LIMITS.description} onChange={(e) => onChange({ ...draft, description: e.target.value })} />
         <span className="flex justify-between gap-2"><span className={help}>{W.descriptionHelp}</span><span className={`${help} shrink-0 whitespace-nowrap tabular-nums`}>{W.count(draft.description.length, PAGE_LIMITS.description)}</span></span>
       </label>
-      <div className="flex flex-wrap gap-4">
-        <div className="flex flex-col gap-1 text-sm text-slate-300">
-          <span>{W.lengthLabel}</span>
-          <Select aria-label={W.lengthLabel} value={draft.minutes} options={LENGTHS.map((m) => ({ value: m, label: W.minutes(m) }))} onChange={(minutes) => onChange({ ...draft, minutes })} className="w-40" />
-        </div>
-        {pkg && (
+      {pkg ? (
+        <>
+          <div className="flex flex-wrap gap-4">
+            <div className="flex flex-col gap-1.5 text-sm text-slate-300">
+              <span>{W.lengthLabel}</span>
+              <div className="flex flex-wrap gap-2">
+                {OFFER_LENGTHS.map((m) => <Chip key={m} on={draft.minutes === m} onClick={() => onChange({ ...draft, minutes: m })}>{W.minutes(m)}</Chip>)}
+              </div>
+            </div>
+            <label className="flex flex-col gap-1 text-sm text-slate-300">
+              {W.lessonsLabel}
+              <NumberField aria-label={W.lessonsLabel} value={draft.lessons} min={2} max={PAGE_LIMITS.lessonsMax} onCommit={(lessons) => onChange({ ...draft, lessons })} className={`${input} w-24`} />
+            </label>
+          </div>
           <label className="flex flex-col gap-1 text-sm text-slate-300">
-            {W.lessonsLabel}
-            <NumberField aria-label={W.lessonsLabel} value={draft.lessons} min={2} max={PAGE_LIMITS.lessonsMax} onCommit={(lessons) => onChange({ ...draft, lessons })} className={`${input} w-24`} />
+            {W.priceLabelPackage}
+            <span className="flex items-center gap-1.5"><span className="text-slate-400">$</span><input className={`${input} w-32`} inputMode="decimal" value={draft.price} placeholder="0" onChange={(e) => onChange({ ...draft, price: e.target.value })} aria-invalid={(draft.price.trim() !== "" && priceCents(draft.price) === null) || undefined} /></span>
+            <span className={help}>{W.priceHelp}</span>
+            {pricePerLesson(draft) && <span className="text-xs text-slate-300" aria-live="polite">{W.perLesson(pricePerLesson(draft)!)}</span>}
           </label>
-        )}
-      </div>
-      <label className="flex flex-col gap-1 text-sm text-slate-300">
-        {pkg ? W.priceLabelPackage : W.priceLabel}
-        <span className="flex items-center gap-1.5"><span className="text-slate-400">$</span><input className={`${input} w-32`} inputMode="decimal" value={draft.price} placeholder="0" onChange={(e) => onChange({ ...draft, price: e.target.value })} aria-invalid={(draft.price.trim() !== "" && priceCents(draft.price) === null) || undefined} /></span>
-        <span className={help}>{W.priceHelp}</span>
-        {pricePerLesson(draft) && <span className="text-xs text-slate-300" aria-live="polite">{W.perLesson(pricePerLesson(draft)!)}</span>}
-      </label>
+        </>
+      ) : (
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-1 text-sm text-slate-300">{W.lengthsLabel}</legend>
+          {OFFER_LENGTHS.map((m) => {
+            const p = draft.prices[m] ?? null;
+            return (
+              <div key={m} className="flex min-h-9 flex-wrap items-center gap-3">
+                <Checkbox checked={p !== null} onChange={(on) => onChange({ ...draft, prices: { ...draft.prices, [m]: on ? "" : null } })}><span className="inline-block w-24 text-sm">{W.minutes(m)}</span></Checkbox>
+                {p !== null && (
+                  <span className="flex items-center gap-1.5"><span className="text-slate-400">$</span><input className={`${input} w-28`} inputMode="decimal" aria-label={W.priceFor(m)} value={p} placeholder="0" onChange={(e) => onChange({ ...draft, prices: { ...draft.prices, [m]: e.target.value } })} aria-invalid={(p.trim() !== "" && priceCents(p) === null) || undefined} /></span>
+                )}
+              </div>
+            );
+          })}
+          <span className={help}>{W.lengthsHelp}</span>
+        </fieldset>
+      )}
       <div className="flex flex-col gap-1.5">
         <span className="text-sm text-slate-300">{W.payLabel}</span>
         <div className="flex flex-wrap gap-2">

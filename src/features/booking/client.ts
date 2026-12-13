@@ -129,7 +129,7 @@ function isPublicPage(b: unknown): b is PublicPage {
   return (
     !!x && typeof x.teacherName === "string" && typeof x.zone === "string" && typeof x.signedIn === "boolean" && typeof x.own === "boolean" && typeof x.preview === "boolean" &&
     !!x.page && typeof x.page.handle === "string" &&
-    Array.isArray(x.offers) && x.offers.every((o) => !!o && typeof o.id === "string" && typeof o.name === "string" && typeof o.minutes === "number" && typeof o.used === "boolean")
+    Array.isArray(x.offers) && x.offers.every((o) => !!o && typeof o.id === "string" && typeof o.name === "string" && Array.isArray(o.lengths) && o.lengths.length > 0 && o.lengths.every((l) => typeof l?.minutes === "number" && typeof l?.priceCents === "number") && typeof o.used === "boolean")
   );
 }
 
@@ -145,9 +145,9 @@ export async function fetchPublicPage(handle: string, fetcher: typeof fetch = fe
   return isPublicPage(r.body) ? { ok: true, ...r.body } : failure("failed");
 }
 
-/** `GET /api/book/<handle>/slots?offer=<id>`: the free starts of the offer, UTC ISO times, ascending. */
-export async function fetchSlots(handle: string, offerId: string, fetcher: typeof fetch = fetch): Promise<{ ok: true; starts: string[] } | Failure> {
-  const r = await send(`${path(handle)}/slots?offer=${encodeURIComponent(offerId)}`, "GET", undefined, fetcher);
+/** `GET /api/book/<handle>/slots?offer=<id>&minutes=<length>`: the free starts of the offer in that length (its only one when left out), UTC ISO times, ascending. */
+export async function fetchSlots(handle: string, offerId: string, minutes: number | null = null, fetcher: typeof fetch = fetch): Promise<{ ok: true; starts: string[] } | Failure> {
+  const r = await send(`${path(handle)}/slots?offer=${encodeURIComponent(offerId)}${minutes === null ? "" : `&minutes=${minutes}`}`, "GET", undefined, fetcher);
   if ("ok" in r) return r;
   const starts = r.body.starts;
   return Array.isArray(starts) && starts.every((s) => typeof s === "string") ? { ok: true, starts } : failure("failed");
@@ -157,7 +157,7 @@ export async function fetchSlots(handle: string, offerId: string, fetcher: typeo
  * What the booking form sends. `name` and `email` only when signed out; `zone` is the device's, for the time in the
  * student's email. `purchaseId`: book from that package's lessons left (signed in as its buyer), with no payment.
  */
-export type BookingInput = { offerId: string; start: string; name?: string; email?: string; note?: string; zone?: string; purchaseId?: string };
+export type BookingInput = { offerId: string; minutes?: number; start: string; name?: string; email?: string; note?: string; zone?: string; purchaseId?: string };
 
 const isPackNote = (x: unknown): x is PackNote => !!x && typeof (x as PackNote).left === "number" && typeof (x as PackNote).bought === "boolean";
 const isHeldPackage = (x: unknown): x is HeldPackage => {

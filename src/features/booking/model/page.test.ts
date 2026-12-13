@@ -5,7 +5,7 @@ import { canEnable, canTakePayment, cleanHandle, cleanOffer, cleanPage, photoPat
 import type { Offer, PageSettings } from "./types";
 
 const page = (over: Record<string, unknown> = {}) => ({ handle: "jo-smith", enabled: true, audience: "anyone", photoUrl: null, bio: " Hi ", styles: ["Blues"], levels: ["Beginner"], tags: [], ...over });
-const offer = (over: Record<string, unknown> = {}) => ({ kind: "lesson", name: "One lesson", description: "", minutes: 45, lessons: 1, priceCents: 6000, pay: "teacher", once: false, enabled: true, ...over });
+const offer = (over: Record<string, unknown> = {}) => ({ kind: "lesson", name: "One lesson", description: "", lengths: [{ minutes: 45, priceCents: 6000 }], lessons: 1, pay: "teacher", once: false, enabled: true, ...over });
 
 test("cleanHandle", () => {
   assert.equal(cleanHandle("Jo Smith!"), null);
@@ -46,20 +46,24 @@ test("cleanPage: a photo is an https address or this site's photo path, nothing 
 
 test("cleanOffer: a Pay here price from 1 to 49 cents is refused (Stripe's least in Australian dollars is 50 cents); 0 is a free lesson", () => {
   for (const kind of ["lesson", "package"] as const) {
-    const o = (priceCents: number, pay = "here") => offer({ kind, lessons: kind === "package" ? 5 : 1, priceCents, pay });
+    const o = (priceCents: number, pay = "here") => offer({ kind, lessons: kind === "package" ? 5 : 1, lengths: [{ minutes: 45, priceCents }], pay });
     assert.equal(cleanOffer(o(1)), null, `${kind} 1`);
     assert.equal(cleanOffer(o(49)), null, `${kind} 49`);
-    assert.equal(cleanOffer(o(50))?.priceCents, 50, `${kind} 50`);
-    assert.equal(cleanOffer(o(0))?.priceCents, 0, `${kind} free`);
-    assert.equal(cleanOffer(o(49, "teacher"))?.priceCents, 49, `${kind} paid to the teacher`);
+    assert.equal(cleanOffer(o(50))?.lengths[0].priceCents, 50, `${kind} 50`);
+    assert.equal(cleanOffer(o(0))?.lengths[0].priceCents, 0, `${kind} free`);
+    assert.equal(cleanOffer(o(49, "teacher"))?.lengths[0].priceCents, 49, `${kind} paid to the teacher`);
   }
 });
 
 test("cleanOffer", () => {
   assert.ok(cleanOffer(offer()));
-  assert.equal(cleanOffer(offer({ minutes: 50 })), null);
+  assert.equal(cleanOffer(offer({ lengths: [{ minutes: 50, priceCents: 0 }] })), null, "only 30, 45, 60 or 90 minutes");
+  assert.equal(cleanOffer(offer({ lengths: [] })), null, "at least one length");
+  assert.equal(cleanOffer(offer({ lengths: [{ minutes: 30, priceCents: 0 }, { minutes: 30, priceCents: 100 }] })), null, "each length once");
+  assert.deepEqual(cleanOffer(offer({ lengths: [{ minutes: 60, priceCents: 6000 }, { minutes: 30, priceCents: 3500 }] }))?.lengths, [{ minutes: 30, priceCents: 3500 }, { minutes: 60, priceCents: 6000 }], "shortest first");
+  assert.equal(cleanOffer(offer({ kind: "package", lessons: 5, lengths: [{ minutes: 30, priceCents: 0 }, { minutes: 60, priceCents: 0 }] })), null, "a package has one length");
   assert.equal(cleanOffer(offer({ kind: "package", lessons: 1 })), null);
-  assert.equal(cleanOffer(offer({ priceCents: -1 })), null);
+  assert.equal(cleanOffer(offer({ lengths: [{ minutes: 45, priceCents: -1 }] })), null);
   assert.equal(cleanOffer(offer({ kind: "package", lessons: 5, once: true })), null);
   assert.equal(cleanOffer(offer({ lessons: 2 })), null);
   assert.equal(cleanOffer(offer({ kind: "package", lessons: 5 }))?.lessons, 5);

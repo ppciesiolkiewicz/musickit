@@ -1,7 +1,7 @@
 import type { Account } from "@/features/account/model";
 import { LEVEL_MARKS } from "@/features/students/model/sliders";
 import type { Availability } from "./availability";
-import type { Audience, Offer, PageSettings, Pay } from "./types";
+import { OFFER_LENGTHS, type Audience, type Offer, type OfferLength, type PageSettings, type Pay } from "./types";
 
 export const PAGE_LIMITS = { bio: 600, chips: 8, chip: 24, offers: 10, name: 60, description: 300, minutesMin: 15, minutesMax: 180, lessonsMax: 50, priceMaxCents: 200_000, payHereMinCents: 50, note: 500, cancelLine: 300 };
 
@@ -85,18 +85,33 @@ export function cleanOffer(raw: unknown): Omit<Offer, "id" | "sort"> | null {
   const name = r.name.trim();
   const description = r.description.trim();
   if (!name || name.length > PAGE_LIMITS.name || description.length > PAGE_LIMITS.description) return null;
-  const { minutes, lessons, priceCents } = r;
-  if (typeof minutes !== "number" || !Number.isInteger(minutes) || minutes % 15 !== 0 || minutes < PAGE_LIMITS.minutesMin || minutes > PAGE_LIMITS.minutesMax) return null;
+  const { lessons } = r;
   if (typeof lessons !== "number" || !Number.isInteger(lessons)) return null;
   if (r.kind === "lesson" ? lessons !== 1 : lessons < 2 || lessons > PAGE_LIMITS.lessonsMax) return null;
-  if (typeof priceCents !== "number" || !Number.isInteger(priceCents) || priceCents < 0 || priceCents > PAGE_LIMITS.priceMaxCents) return null;
   if (r.pay !== "here" && r.pay !== "teacher") return null;
   const pay: Pay = r.pay;
-  // Stripe takes no less than 50 cents in Australian dollars: a Pay here price is 0 (free) or at least that
-  if (pay === "here" && priceCents > 0 && priceCents < PAGE_LIMITS.payHereMinCents) return null;
+  const lengths = cleanLengths(r.lengths, pay);
+  if (!lengths || (r.kind === "package" && lengths.length !== 1)) return null;
   if (typeof r.once !== "boolean" || typeof r.enabled !== "boolean") return null;
   if (r.kind === "package" && r.once) return null;
-  return { kind: r.kind, name, description, minutes, lessons, priceCents, pay, once: r.once, enabled: r.enabled };
+  return { kind: r.kind, name, description, lengths, lessons, pay, once: r.once, enabled: r.enabled };
+}
+
+/** An offer's lengths, sorted shortest first: 1 to 4, each from `OFFER_LENGTHS` once, each with a price; null on any bad one. */
+export function cleanLengths(raw: unknown, pay: Pay): OfferLength[] | null {
+  if (!Array.isArray(raw) || raw.length === 0 || raw.length > OFFER_LENGTHS.length) return null;
+  const out: OfferLength[] = [];
+  for (const l of raw) {
+    if (!l || typeof l !== "object") return null;
+    const { minutes, priceCents } = l as Record<string, unknown>;
+    if (typeof minutes !== "number" || !(OFFER_LENGTHS as readonly number[]).includes(minutes)) return null;
+    if (out.some((o) => o.minutes === minutes)) return null;
+    if (typeof priceCents !== "number" || !Number.isInteger(priceCents) || priceCents < 0 || priceCents > PAGE_LIMITS.priceMaxCents) return null;
+    // Stripe takes no less than 50 cents in Australian dollars: a Pay here price is 0 (free) or at least that
+    if (pay === "here" && priceCents > 0 && priceCents < PAGE_LIMITS.payHereMinCents) return null;
+    out.push({ minutes, priceCents });
+  }
+  return out.sort((a, b) => a.minutes - b.minutes);
 }
 
 /** An email lower-cased and trimmed, with a `+tag` taken off the part before the "@". */

@@ -18,8 +18,8 @@ const TODAY = "2026-12-07";
 const NOW = new Date("2026-12-07T00:00:00Z");
 
 const page: PageSettings = { handle: "tess-guitar", enabled: false, audience: "anyone", photoUrl: null, bio: "Hello", styles: ["Blues"], levels: ["Beginner"], tags: ["Ear training"] };
-const offer: Offer = { id: "o1", kind: "lesson", name: "Trial lesson", description: "", minutes: 45, lessons: 1, priceCents: 5000, pay: "teacher", once: true, enabled: true, sort: 1 };
-const pack: Offer = { id: "o2", kind: "package", name: "Starter pack", description: "", minutes: 45, lessons: 5, priceCents: 20000, pay: "teacher", once: false, enabled: false, sort: 2 };
+const offer: Offer = { id: "o1", kind: "lesson", name: "Trial lesson", description: "", lengths: [{ minutes: 45, priceCents: 5000 }], lessons: 1, pay: "teacher", once: true, enabled: true, sort: 1 };
+const pack: Offer = { id: "o2", kind: "package", name: "Starter pack", description: "", lengths: [{ minutes: 45, priceCents: 20000 }], lessons: 5, pay: "teacher", once: false, enabled: false, sort: 2 };
 const wedAv = (): Availability => {
   const d = defaultAvailability(SYD);
   return { ...d, weekly: { ...d.weekly, wed: [{ from: "15:00", to: "19:00" }] } };
@@ -152,7 +152,7 @@ test("Pay here is disabled with the not-open line and Send feedback when the acc
 test("the offers list: what each offer is, on or off, and the way to add one", () => {
   const html = unescape(renderToStaticMarkup(<OffersView offers={[offer, pack]} busy={false} error={null} onAdd={noop} onEdit={noop} onToggle={noop} onMove={noop} onDelete={noop} />));
   assert.match(html, /Trial lesson/);
-  assert.match(html, /45 minutes · \$50 · Pay the teacher · Once per student/);
+  assert.match(html, /45 minutes, \$50 · Pay the teacher · Once per student/);
   assert.match(html, /5 lessons of 45 minutes · \$200 · Pay the teacher/);
   assert.ok(button(html, "Add an offer"));
   assert.match(button(html, "Move Trial lesson up")!, / disabled=""/, "the first can't go up");
@@ -265,7 +265,7 @@ test("the offer form's Package: lessons, one price and the price per lesson work
 });
 
 test("the offer form: a Pay here price under 50 cents says why, by the form; 0 and 50 cents go through", () => {
-  const draft = (price: string, pay: "here" | "teacher" = "here") => ({ ...emptyOffer(), name: "Trial", price, pay });
+  const draft = (price: string, pay: "here" | "teacher" = "here") => ({ ...emptyOffer(), name: "Trial", prices: { ...emptyOffer().prices, 45: price }, pay });
   assert.deepEqual(offerInput(draft("0.49")), { ok: false, error: W.payHereMin });
   assert.deepEqual(offerInput(draft("0.01")), { ok: false, error: W.payHereMin });
   assert.ok(offerInput(draft("0.50")).ok);
@@ -274,4 +274,16 @@ test("the offer form: a Pay here price under 50 cents says why, by the form; 0 a
   const html = renderToStaticMarkup(<OfferForm draft={draft("0.49")} canTakePayment onChange={noop} error={W.payHereMin} />).replace(/&#x27;/g, "'");
   assert.match(html, /role="alert"/);
   assert.ok(html.includes(W.payHereMin));
+});
+
+test("the offer form: a single lesson sends each ticked length with its price, shortest first; none ticked or a bad price says what to fix", () => {
+  const base = { ...emptyOffer(), name: "Guitar lesson" };
+  const r = offerInput({ ...base, prices: { 30: "35", 45: null, 60: "60", 90: null } });
+  assert.ok(r.ok);
+  assert.deepEqual(r.offer.lengths, [{ minutes: 30, priceCents: 3500 }, { minutes: 60, priceCents: 6000 }]);
+  assert.deepEqual(offerInput({ ...base, prices: { 30: null, 45: null, 60: null, 90: null } }), { ok: false, error: W.lengthsMissing });
+  assert.deepEqual(offerInput({ ...base, prices: { 30: null, 45: null, 60: "abc", 90: null } }), { ok: false, error: W.priceBadFor(60) });
+  const pkg = offerInput({ ...base, kind: "package", lessons: 5, minutes: 60, price: "200" });
+  assert.ok(pkg.ok);
+  assert.deepEqual(pkg.offer.lengths, [{ minutes: 60, priceCents: 20000 }]);
 });

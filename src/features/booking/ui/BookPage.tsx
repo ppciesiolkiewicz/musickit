@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import Icon from "@/components/Icon";
-import { Button, Notice, btn } from "@/components/ui";
+import { Button, Chip, Notice, btn } from "@/components/ui";
 import { dollars } from "@/features/account/plans";
 import { loginHref } from "@/lib/publicPaths";
 import { fetchPublicPage, fetchSlots, postBooking, postCheckoutLeft } from "../client";
@@ -47,6 +47,8 @@ export type BookPageProps = {
   handle: string;
   load: Load;
   offerId: string | null;
+  /** the length chosen for an offer with more than one; null for its first */
+  minutes: number | null;
   slots: Slots;
   start: string | null;
   /** the browser's time zone */
@@ -62,6 +64,7 @@ export type BookPageProps = {
   onRetry: () => void;
   /** choosing an offer, or choosing it again to load its times after a failure */
   onOffer: (id: string) => void;
+  onLength: (minutes: number) => void;
   onStart: (start: string) => void;
   onForm: (form: BookForm) => void;
   onBook: () => void;
@@ -74,9 +77,32 @@ export type BookPageProps = {
  */
 export function offerLine(o: PageOffer, teacher: string): string {
   const pkg = o.kind === "package";
-  const what = pkg ? W.packageIncludes(o.lessons, o.minutes) : W.minutes(o.minutes);
-  const price = o.priceCents === 0 ? [W.free] : [dollars(o.priceCents), ...(pkg ? [W.perLesson(dollars(Math.round(o.priceCents / o.lessons)))] : [])];
-  return [what, ...price, ...(o.priceCents === 0 ? [] : [o.pay === "here" ? W.payHere : W.payTeacher(teacher)]), ...(!pkg && o.once && !o.used ? [W.once] : [])].join(" · ");
+  const first = o.lengths[0] ?? { minutes: 0, priceCents: 0 };
+  const many = !pkg && o.lengths.length > 1;
+  const what = pkg ? W.packageIncludes(o.lessons, first.minutes) : many ? W.minutesOr(o.lengths.map((l) => l.minutes)) : W.minutes(first.minutes);
+  const cheapest = Math.min(...o.lengths.map((l) => l.priceCents));
+  const allFree = o.lengths.every((l) => l.priceCents === 0);
+  const price = allFree ? [W.free] : many ? [W.fromPrice(cheapest === 0 ? W.free : dollars(cheapest))] : [dollars(first.priceCents), ...(pkg ? [W.perLesson(dollars(Math.round(first.priceCents / o.lessons)))] : [])];
+  return [what, ...price, ...(allFree ? [] : [o.pay === "here" ? W.payHere : W.payTeacher(teacher)]), ...(!pkg && o.once && !o.used ? [W.once] : [])].join(" · ");
+}
+
+/** The length of `o` a booking is for: `minutes` when it is one of the offer's, else its first. */
+export function lengthOf(o: PageOffer, minutes: number | null) {
+  return o.lengths.find((l) => l.minutes === minutes) ?? o.lengths[0];
+}
+
+/** The lengths of the chosen offer as chips, each with its price; drawn only for an offer with more than one. */
+function Lengths({ offer, minutes, onLength }: { offer: PageOffer; minutes: number | null; onLength: (m: number) => void }) {
+  const chosen = lengthOf(offer, minutes)?.minutes;
+  return (
+    <Panel heading={W.lengthHeading}>
+      <div className="flex flex-wrap gap-2" role="group" aria-label={W.lengthHeading}>
+        {offer.lengths.map((l) => (
+          <Chip key={l.minutes} on={l.minutes === chosen} onClick={() => onLength(l.minutes)}>{W.lengthOption(l.minutes, l.priceCents === 0 ? W.free : dollars(l.priceCents))}</Chip>
+        ))}
+      </div>
+    </Panel>
+  );
 }
 
 /** The payment line of a booked lesson, as the email says it. */
@@ -269,7 +295,8 @@ export function BookPageView(p: BookPageProps) {
   const canBook = !page.own && !!offer && !offer.used && !!p.start && !p.sending && !p.paying;
   // lessons left are booked with no payment; buying a package books its first lesson
   const fromLessons = !!offer && offer.purchaseId !== null;
-  const payHere = !!offer && !fromLessons && offer.pay === "here" && offer.priceCents > 0;
+  const length = offer ? lengthOf(offer, p.minutes) : null;
+  const payHere = !!offer && !fromLessons && offer.pay === "here" && (length?.priceCents ?? 0) > 0;
   const buying = !!offer && !fromLessons && offer.kind === "package";
 
   return (
@@ -284,6 +311,7 @@ export function BookPageView(p: BookPageProps) {
       )}
       <Teacher page={page} />
       <Offers page={page} handle={p.handle} offerId={p.offerId} onOffer={p.onOffer} />
+      {offer && offer.kind === "lesson" && offer.lengths.length > 1 && <Lengths offer={offer} minutes={p.minutes} onLength={p.onLength} />}
       <Times zone={p.zone} offerId={p.offerId} slots={p.slots} start={p.start} onOffer={p.onOffer} onStart={p.onStart} />
       <section className={panel}>
         <Heading>{page.signedIn ? W.noteHeading : W.detailsHeading}</Heading>
@@ -313,7 +341,7 @@ export function BookPageView(p: BookPageProps) {
           )}
           <div className="flex flex-col gap-2 border-t border-slate-800 pt-4">
             {offer && p.start ? (
-              <p className="text-sm text-slate-200"><span className="text-slate-400">{W.summaryLabel}: </span>{W.summary(offer.name, offer.minutes, shortWhen(p.start, p.zone))}</p>
+              <p className="text-sm text-slate-200"><span className="text-slate-400">{W.summaryLabel}: </span>{W.summary(offer.name, length?.minutes ?? 0, shortWhen(p.start, p.zone))}</p>
             ) : (
               !page.own && <p className="text-sm text-slate-400">{W.chooseTime}</p>
             )}
@@ -344,6 +372,7 @@ export default function BookPage({ handle }: { handle: string }) {
   const [zone] = useState(() => (typeof window === "undefined" ? "UTC" : deviceZone()));
   const [load, setLoad] = useState<Load>({ kind: "loading" });
   const [offerId, setOfferId] = useState<string | null>(null);
+  const [minutes, setMinutes] = useState<number | null>(null);
   const [slots, setSlots] = useState<Slots>({ kind: "idle" });
   const [start, setStart] = useState<string | null>(null);
   const [form, setForm] = useState<BookForm>({ name: "", email: "", note: "" });
@@ -358,10 +387,10 @@ export default function BookPage({ handle }: { handle: string }) {
   /** the latest times asked for; an older answer arriving late is dropped */
   const slotAsk = useRef(0);
 
-  const loadSlots = useCallback((id: string) => {
+  const loadSlots = useCallback((id: string, length: number | null) => {
     const n = ++slotAsk.current;
     setSlots({ kind: "loading" });
-    void fetchSlots(handle, id).then((r) => {
+    void fetchSlots(handle, id, length).then((r) => {
       if (n === slotAsk.current) setSlots(r.ok ? { kind: "ready", starts: r.starts } : { kind: "failed", error: r.error });
     });
   }, [handle]);
@@ -375,8 +404,10 @@ export default function BookPage({ handle }: { handle: string }) {
       setLoad({ kind: "ready", page });
       const first = page.offers.find((o) => !o.used) ?? null;
       setOfferId(first?.id ?? null);
+      const m = first?.lengths[0]?.minutes ?? null;
+      setMinutes(m);
       setStart(null);
-      if (first) loadSlots(first.id);
+      if (first) loadSlots(first.id, m);
       else setSlots({ kind: "idle" });
     });
     return () => {
@@ -412,10 +443,22 @@ export default function BookPage({ handle }: { handle: string }) {
   };
 
   const chooseOffer = (id: string) => {
+    const o = load.kind === "ready" ? load.page.offers.find((x) => x.id === id) : undefined;
+    // the same offer again (Try again) keeps its length; another starts on its first
+    const m = id === offerId && minutes !== null ? minutes : o?.lengths[0]?.minutes ?? null;
     setOfferId(id);
+    setMinutes(m);
     setStart(null);
     setError(null);
-    loadSlots(id);
+    loadSlots(id, m);
+  };
+
+  const chooseLength = (m: number) => {
+    if (!offerId) return;
+    setMinutes(m);
+    setStart(null);
+    setError(null);
+    loadSlots(offerId, m);
   };
 
   const signedIn = load.kind === "ready" && load.page.signedIn;
@@ -428,7 +471,7 @@ export default function BookPage({ handle }: { handle: string }) {
     setSending(true);
     setError(null);
     const purchaseId = load.kind === "ready" ? load.page.offers.find((o) => o.id === offerId)?.purchaseId ?? null : null;
-    const r = await postBooking(handle, { offerId, start, zone, ...(form.note.trim() ? { note: form.note.trim() } : {}), ...(signedIn ? {} : { name, email }), ...(purchaseId ? { purchaseId } : {}) });
+    const r = await postBooking(handle, { offerId, ...(minutes !== null && !purchaseId ? { minutes } : {}), start, zone, ...(form.note.trim() ? { note: form.note.trim() } : {}), ...(signedIn ? {} : { name, email }), ...(purchaseId ? { purchaseId } : {}) });
     setSending(false);
     if (r.ok && "checkout" in r) {
       setPaying(true);
@@ -443,7 +486,7 @@ export default function BookPage({ handle }: { handle: string }) {
     setError({ code: r.code, error: r.error });
     if (r.code === "slot-taken" || r.code === "slot" || r.code === "checkout-failed") {
       setStart(null);
-      loadSlots(offerId);
+      loadSlots(offerId, minutes);
     }
   };
 
@@ -457,8 +500,8 @@ export default function BookPage({ handle }: { handle: string }) {
   };
 
   return (
-    <BookPageView handle={handle} load={load} offerId={offerId} slots={slots} start={start} zone={zone} form={form} sending={sending} error={error} booked={booked} back={back} paying={paying}
-      onRetry={reload} onOffer={chooseOffer} onStart={(s) => { setStart(s); setError(null); }} onForm={(f) => { setForm(f); setError((e) => (e && FIELDS.has(e.code) ? null : e)); }}
+    <BookPageView handle={handle} load={load} offerId={offerId} minutes={minutes} slots={slots} start={start} zone={zone} form={form} sending={sending} error={error} booked={booked} back={back} paying={paying}
+      onRetry={reload} onOffer={chooseOffer} onLength={chooseLength} onStart={(s) => { setStart(s); setError(null); }} onForm={(f) => { setForm(f); setError((e) => (e && FIELDS.has(e.code) ? null : e)); }}
       onBook={() => void book()} onAgain={again} />
   );
 }

@@ -78,7 +78,7 @@ export async function cardOf(d: BookingDeps, teacherId: string, av: Availability
     d.repo.offersOf(teacherId),
     d.repo.busyOf(teacherId, new Date(now.getTime() - DAY_MS), new Date(now.getTime() + (av.horizon + 1) * DAY_MS), now),
   ]);
-  const lengths = offers.filter((o) => o.enabled).map((o) => o.minutes);
+  const lengths = offers.filter((o) => o.enabled).flatMap((o) => o.lengths.map((l) => l.minutes));
   return hoursCard(av, { now, busy, minutes: lengths.length ? Math.min(...lengths) : CARD_MINUTES_DEFAULT, heading });
 }
 

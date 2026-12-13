@@ -39,7 +39,7 @@ async function setup(over: { validId?: (id: string) => boolean } = {}) {
   const eve = await person("eve@example.com", "student");
   const page: PageRow = { teacherId: tess.account.id, handle: "tess-guitar", enabled: true, audience: "anyone", photoUrl: null, bio: "", styles: [], levels: [], tags: [], availability: HOURS, prevAvailability: null, aiChange: null, aiChangedAt: null, updatedAt: NOW };
   assert.equal(await repo.createPage(page), "ok");
-  await repo.saveOffer({ id: "offer1", teacherId: tess.account.id, kind: "lesson", name: "One lesson", description: "", minutes: 30, lessons: 1, priceCents: 5000, pay: "teacher", once: false, enabled: true, sort: 1, createdAt: NOW });
+  await repo.saveOffer({ id: "offer1", teacherId: tess.account.id, kind: "lesson", name: "One lesson", description: "", lengths: [{ minutes: 30, priceCents: 5000 }], lessons: 1, pay: "teacher", once: false, enabled: true, sort: 1, createdAt: NOW });
   async function lesson(id: string, over: Partial<BookingRow> = {}): Promise<BookingRow> {
     const row: BookingRow = {
       id, teacherId: tess.account.id, studentId: sam.account.id, teacherName: "Tess Teacher", teacherEmail: "tess@example.com", studentName: "Sam Student", studentEmail: "sam@example.com",

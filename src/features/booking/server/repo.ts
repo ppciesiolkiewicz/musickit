@@ -1,5 +1,5 @@
 import type { Availability } from "../model/availability";
-import type { Audience, OfferKind, Pay } from "../model/types";
+import type { Audience, OfferKind, OfferLength, Pay } from "../model/types";
 
 /** The teacher's page. `availability` is the hours; `prevAvailability` is what they were before the last AI change. */
 export type PageRow = {
@@ -25,9 +25,9 @@ export type OfferRow = {
   kind: OfferKind;
   name: string;
   description: string;
-  minutes: number;
+  /** Shortest first; a package has one. See `Offer.lengths`. */
+  lengths: OfferLength[];
   lessons: number;
-  priceCents: number;
   pay: Pay;
   once: boolean;
   enabled: boolean;

@@ -414,6 +414,20 @@
       "when": 1797050545446,
       "tag": "0058_class_invites",
       "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1797133171374,
+      "tag": "0059_offer_lengths",
+      "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1797133177178,
+      "tag": "0060_offer_lengths_only",
+      "breakpoints": true
     }
   ]
 }

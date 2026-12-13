@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { BookingView, PublicPage } from "../model/types";
 import { BOOK_WORDS, STUDENT_WORDS as W } from "../model/words";
-import { BookPageView, backFrom, type BookPageProps } from "./BookPage";
+import { BookPageView, backFrom, offerLine, type BookPageProps } from "./BookPage";
 import { MyBookingsView } from "./MyBookings";
 import { OpenBookingsView } from "./OpenBookings";
 import { SlotPickerView, groupByDay } from "./SlotPicker";
@@ -14,8 +14,8 @@ const buttons = (html: string) => [...html.matchAll(/<button[^>]*>.*?<\/button>/
 const button = (html: string, text: string) => buttons(html).find((b) => b.includes(text));
 const SYD = "Australia/Sydney";
 
-const offer = { id: "o1", kind: "lesson" as const, name: "Trial lesson", description: "A first look at your playing.", minutes: 45, lessons: 1, priceCents: 5000, pay: "teacher" as const, once: true, enabled: true, sort: 1, used: false, lessonsLeft: null, purchaseId: null };
-const here = { ...offer, id: "o2", name: "Paid lesson", once: false, pay: "here" as const, priceCents: 6000, sort: 2 };
+const offer = { id: "o1", kind: "lesson" as const, name: "Trial lesson", description: "A first look at your playing.", lengths: [{ minutes: 45, priceCents: 5000 }], lessons: 1, pay: "teacher" as const, once: true, enabled: true, sort: 1, used: false, lessonsLeft: null, purchaseId: null };
+const here = { ...offer, id: "o2", name: "Paid lesson", once: false, pay: "here" as const, lengths: [{ minutes: 45, priceCents: 6000 }], sort: 2 };
 const page = (over: Partial<PublicPage> = {}): PublicPage => ({
   teacherName: "Tess Example",
   page: { handle: "tess", enabled: true, audience: "anyone", photoUrl: null, bio: "I teach blues guitar.", styles: ["Blues"], levels: ["Beginner"], tags: ["Ear training"] },
@@ -30,9 +30,9 @@ const STARTS = ["2026-12-09T04:00:00.000Z", "2026-12-09T05:00:00.000Z", "2026-12
 
 const view = (over: Partial<BookPageProps> = {}) => {
   const props: BookPageProps = {
-    handle: "tess", load: { kind: "ready", page: page() }, offerId: "o1", slots: { kind: "ready", starts: STARTS }, start: null, zone: SYD,
+    handle: "tess", load: { kind: "ready", page: page() }, offerId: "o1", minutes: null, slots: { kind: "ready", starts: STARTS }, start: null, zone: SYD,
     form: { name: "", email: "", note: "" }, sending: false, error: null, booked: null,
-    onRetry: noop, onOffer: noop, onStart: noop, onForm: noop, onBook: noop, onAgain: noop, ...over,
+    onRetry: noop, onOffer: noop, onLength: noop, onStart: noop, onForm: noop, onBook: noop, onAgain: noop, ...over,
   };
   return unescape(renderToStaticMarkup(<BookPageView {...props} />));
 };
@@ -171,7 +171,7 @@ test("Pay here: the line by Book lesson says who is paid, where, in what, and th
   assert.match(W.payNote, /attunr/);
   assert.match(W.payNote, /Australian dollars, GST included/);
   assert.ok(!view({ offerId: "o1", start: STARTS[0] }).includes(W.payNote));
-  assert.ok(!view({ offerId: "o2", load: { kind: "ready", page: page({ offers: [offer, { ...here, priceCents: 0 }] }) } }).includes(W.payNote), "a free lesson has nothing to pay");
+  assert.ok(!view({ offerId: "o2", load: { kind: "ready", page: page({ offers: [offer, { ...here, lengths: [{ minutes: 45, priceCents: 0 }] }] }) } }).includes(W.payNote), "a free lesson has nothing to pay");
   const going = view({ offerId: "o2", start: STARTS[0], paying: true });
   assert.match(button(going, W.toPayment) ?? "", / disabled=""/);
 });
@@ -204,7 +204,7 @@ test("My bookings: paid, refund owed and refunded, and the receipt only as an ht
   assert.equal((html.match(new RegExp(`>${W.receipt}<`, "g")) ?? []).length, 1);
 });
 
-const pack = { ...offer, id: "o3", kind: "package" as const, name: "Starter pack", description: "", lessons: 5, minutes: 45, priceCents: 20000, once: false, sort: 3 };
+const pack = { ...offer, id: "o3", kind: "package" as const, name: "Starter pack", description: "", lessons: 5, lengths: [{ minutes: 45, priceCents: 20000 }], once: false, sort: 3 };
 
 test("a package shows what is included, its price and the price per lesson; signed out, a way to log in to use lessons left", () => {
   const html = view({ load: { kind: "ready", page: page({ offers: [pack] }) }, offerId: "o3", start: STARTS[0] });
@@ -256,4 +256,13 @@ test("My bookings: a held lesson (being paid for) has no Cancel", () => {
   const html = mine({ state: { kind: "ready", upcoming: [bookingView({ state: "held", pay: "here" })], past: [] }, onCancel: noop });
   assert.ok(html.includes(W.waiting));
   assert.ok(!button(html, W.cancel));
+});
+
+test("an offer in several lengths: its line names them and the lowest price, and Choose a length shows each with its price", () => {
+  const many = { ...offer, id: "o9", once: false, lengths: [{ minutes: 30, priceCents: 3500 }, { minutes: 60, priceCents: 6000 }] };
+  assert.equal(offerLine(many, "Tess"), "30 or 60 minutes · from $35 · You pay Tess directly");
+  const html = view({ offerId: "o9", minutes: 60, load: { kind: "ready", page: page({ offers: [many] }) } });
+  assert.ok(html.includes(W.lengthHeading));
+  assert.ok(html.includes("30 minutes, $35") && html.includes("60 minutes, $60"));
+  assert.ok(!view().includes(W.lengthHeading), "one length: no choice to make");
 });

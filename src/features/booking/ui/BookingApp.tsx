@@ -311,7 +311,7 @@ export default function BookingApp() {
 
   const saveOffer = (o: OfferInput) => run(editing && editing !== "new" ? putOffer(editing.id, o) : postOffer(o), () => {});
   const toggleOffer = (o: Offer, on: boolean) => {
-    void run(putOffer(o.id, { kind: o.kind, name: o.name, description: o.description, minutes: o.minutes, lessons: o.lessons, priceCents: o.priceCents, pay: o.pay, once: o.once, enabled: on }), setOffersState);
+    void run(putOffer(o.id, { kind: o.kind, name: o.name, description: o.description, lengths: o.lengths, lessons: o.lessons, pay: o.pay, once: o.once, enabled: on }), setOffersState);
   };
   const moveOffer = (i: number, by: -1 | 1) => {
     const ids = setup.offers.map((o) => o.id);
@@ -343,7 +343,7 @@ export default function BookingApp() {
       <BookingsTab zone={setup.availability.zone} now={now} pageOn={!!page?.enabled} />
     ) : tab === "availability" ? (
       <AvailabilityEditorView draft={avDraft} saved={hoursBase ?? setup.availability} outside={setup.outside} onChange={(av) => { setAvDraft(av); setAvSave((s) => ({ ...s, error: null })); }}
-        onSave={() => void saveHours()} onDiscard={() => setAvDraft(hoursBase ?? setup.availability)} busy={avSave.busy} error={avSave.error} deviceZone={zone} lengths={setup.offers.map((o) => o.minutes)} now={now}
+        onSave={() => void saveHours()} onDiscard={() => setAvDraft(hoursBase ?? setup.availability)} busy={avSave.busy} error={avSave.error} deviceZone={zone} lengths={setup.offers.flatMap((o) => o.lengths.map((l) => l.minutes))} now={now}
         askHow={!hasHours(setup.availability)}
         ai={({ open, onClose }) => <AiPrompt open={open} onClose={onClose} setup={setup} dirty={hoursDirty} origin={origin} deviceZone={zone} onTake={takeHours} onSaveHours={saveHours} onDiscardHours={() => setAvDraft(hoursBase ?? setup.availability)}
           checking={checking} onCheck={() => void reloadHours(false)} />} />

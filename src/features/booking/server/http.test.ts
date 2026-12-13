@@ -14,7 +14,7 @@ import type { Account } from "@/features/account/model";
 const T0 = new Date("2026-12-02T00:00:00.000Z");
 const plan = (id: string): Plan => ({ id, name: id, role: "teacher", monthCents: 0, yearCents: 0, trialDays: 0, students: 5, extraStudents: 0, autoplansPerMonth: 0, batch: false, enabled: true, sort: 1 });
 const PAGE = { handle: "tess-guitar", enabled: false, audience: "anyone", photoUrl: null, bio: "Hello", styles: [], levels: [], tags: [], zone: "Australia/Sydney" };
-const OFFER = { kind: "lesson", name: "One lesson", description: "", minutes: 30, lessons: 1, priceCents: 5000, pay: "teacher", once: false, enabled: true };
+const OFFER = { kind: "lesson", name: "One lesson", description: "", lengths: [{ minutes: 30, priceCents: 5000 }], lessons: 1, pay: "teacher", once: false, enabled: true };
 
 async function setup(opts: { photos?: boolean } = {}) {
   const store = memoryRepo([plan("teacher-x")]);
@@ -98,7 +98,7 @@ test("offers: create, edit, delete; pay-here-closed and not-found", async () => 
   const closed = await offerRoute(h, call("/api/booking/offers", "POST", teacher.cookie, { ...OFFER, pay: "here" }), null);
   assert.equal(closed.status, 403);
   assert.equal((await read(closed)).code, "pay-here-closed");
-  assert.equal((await offerRoute(h, call("/api/booking/offers", "POST", teacher.cookie, { ...OFFER, minutes: 1 }), null)).status, 400);
+  assert.equal((await offerRoute(h, call("/api/booking/offers", "POST", teacher.cookie, { ...OFFER, lengths: [{ minutes: 1, priceCents: 0 }] }), null)).status, 400);
   assert.equal((await offerDeleteRoute(h, call("/api/booking/offers/nope", "DELETE", teacher.cookie), "nope")).status, 404);
   const gone = await offerDeleteRoute(h, call(`/api/booking/offers/${id}`, "DELETE", teacher.cookie), id);
   assert.equal(gone.status, 200);
@@ -217,7 +217,7 @@ async function bookable(opts: { pay?: "here" | "teacher" } = {}) {
   const s = await setup();
   const hours = { ...defaultAvailability("Australia/Sydney"), weekly: { ...defaultAvailability("x").weekly, wed: [{ from: "15:00", to: "19:00" }] } };
   await s.h.repo.createPage({ teacherId: s.teacher.id, handle: "tess-guitar", enabled: true, audience: "anyone", photoUrl: null, bio: "Hi", styles: [], levels: [], tags: [], availability: hours, prevAvailability: null, aiChange: null, aiChangedAt: null, updatedAt: T0 });
-  await s.h.repo.saveOffer({ id: "lesson1", teacherId: s.teacher.id, kind: "lesson", name: "One lesson", description: "", minutes: 30, lessons: 1, priceCents: 5000, pay: opts.pay ?? "teacher", once: false, enabled: true, sort: 1, createdAt: T0 });
+  await s.h.repo.saveOffer({ id: "lesson1", teacherId: s.teacher.id, kind: "lesson", name: "One lesson", description: "", lengths: [{ minutes: 30, priceCents: 5000 }], lessons: 1, pay: opts.pay ?? "teacher", once: false, enabled: true, sort: 1, createdAt: T0 });
   const sent: { to: string[]; subject: string; text: string }[] = [];
   s.h.sendMail = async (m) => {
     sent.push(m);

@@ -170,7 +170,7 @@ test("createPage: another teacher's handle is handle-taken; a teacher who has a 
 
 test("offers, updates and paid rows", async () => {
   const repo = memoryBookingRepo();
-  const o = { id: uid(), teacherId: "t1", kind: "lesson" as const, name: "A", description: "", minutes: 60, lessons: 1, priceCents: 0, pay: "teacher" as const, once: false, enabled: true, sort: 0, createdAt: NOW };
+  const o = { id: uid(), teacherId: "t1", kind: "lesson" as const, name: "A", description: "", lengths: [{ minutes: 60, priceCents: 0 }], lessons: 1, pay: "teacher" as const, once: false, enabled: true, sort: 0, createdAt: NOW };
   await repo.saveOffer(o);
   await repo.saveOffer({ ...o, name: "B" });
   assert.deepEqual((await repo.offersOf("t1")).map((x) => x.name), ["B"]);

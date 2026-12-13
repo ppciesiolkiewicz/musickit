@@ -636,10 +636,9 @@ export const bookingOffers = pgTable("booking_offers", {
   kind: text("kind").notNull(),
   name: text("name").notNull(),
   description: text("description").notNull(),
-  minutes: integer("minutes").notNull(),
+  /** [{ minutes, priceCents }], shortest first: the lengths it is booked in, each with its price (cents, AUD, GST included). A package has one. */
+  lengths: jsonb("lengths").$type<{ minutes: number; priceCents: number }[]>().notNull().default([]),
   lessons: integer("lessons").notNull(),
-  /** Australian dollars in cents, GST included. */
-  priceCents: integer("price_cents").notNull(),
   /** "here" (paid through the app) or "teacher" (paid to the teacher). */
   pay: text("pay").notNull(),
   once: boolean("once").notNull(),

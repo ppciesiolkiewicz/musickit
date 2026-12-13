@@ -67,7 +67,7 @@ async function setup(env: Record<string, string> = OPEN_ENV) {
   const tess = await person("tess@example.com", "teacher");
   const page: PageRow = { teacherId: tess.id, handle: "tess-guitar", enabled: true, audience: "anyone", photoUrl: null, bio: "", styles: [], levels: [], tags: [], availability: HOURS, prevAvailability: null, aiChange: null, aiChangedAt: null, updatedAt: NOW };
   assert.equal(await repo.createPage(page), "ok");
-  const paid: OfferRow = { id: "offer-paid", teacherId: tess.id, kind: "lesson", name: "One lesson", description: "", minutes: 30, lessons: 1, priceCents: 5000, pay: "here", once: false, enabled: true, sort: 1, createdAt: NOW };
+  const paid: OfferRow = { id: "offer-paid", teacherId: tess.id, kind: "lesson", name: "One lesson", description: "", lengths: [{ minutes: 30, priceCents: 5000 }], lessons: 1, pay: "here", once: false, enabled: true, sort: 1, createdAt: NOW };
   const free: OfferRow = { ...paid, id: "offer-teacher", pay: "teacher", sort: 2 };
   await repo.saveOffer(paid);
   await repo.saveOffer(free);
@@ -491,7 +491,7 @@ test("two confirmPaid at once for a new account make exactly one token", async (
 
 test("a free Pay here lesson booked signed out keeps the per-email limits", async () => {
   const t = await setup();
-  await t.repo.saveOffer({ ...t.paid, id: "offer-free-here", priceCents: 0 });
+  await t.repo.saveOffer({ ...t.paid, id: "offer-free-here", lengths: [{ minutes: 30, priceCents: 0 }] });
   const starts = ["2026-12-09T04:00:00.000Z", "2026-12-09T05:00:00.000Z", "2026-12-09T06:00:00.000Z", "2026-12-09T07:00:00.000Z"];
   const results = [];
   for (const start of starts) results.push(await book(t.d, { handle: "tess-guitar", offerId: "offer-free-here", start, name: "Nina", email: "nina@example.com" }, null, NOW));

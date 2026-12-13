@@ -15,15 +15,23 @@ export type PageSettings = {
   tags: string[];
 };
 
+/** The lesson lengths an offer can have, in minutes. */
+export const OFFER_LENGTHS = [30, 45, 60, 90] as const;
+
+/** One length of an offer and its price: Australian dollars in cents, GST included. A package's is for the whole package. */
+export type OfferLength = { minutes: number; priceCents: number };
+
 export type Offer = {
   id: string;
   kind: OfferKind;
   name: string;
   description: string;
-  minutes: number;
+  /**
+   * The lengths a student can book it in, shortest first, each from `OFFER_LENGTHS` once, each with its own price. A
+   * single lesson has 1 to 4; a package has exactly 1. A booking or a purchase copies the one chosen.
+   */
+  lengths: OfferLength[];
   lessons: number;
-  /** Australian dollars in cents, GST included. */
-  priceCents: number;
   pay: Pay;
   /** A student can buy it once. */
   once: boolean;

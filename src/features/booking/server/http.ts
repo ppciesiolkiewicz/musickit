@@ -223,7 +223,9 @@ export async function slotsRoute(h: BookingHttpDeps, req: Request, handle: strin
   try {
     const me = await viewerOf(h, req);
     cookies = me.cookies;
-    const r = await slotsOf(h, handle, new URL(req.url).searchParams.get("offer") ?? "", me.account, h.auth.now());
+    const q = new URL(req.url).searchParams;
+    const m = q.get("minutes");
+    const r = await slotsOf(h, handle, q.get("offer") ?? "", me.account, h.auth.now(), m === null ? undefined : Number(m));
     return r.ok ? json({ starts: r.starts }, 200, cookies) : refusedWith(r.error, cookies);
   } catch (error) {
     return bookUnexpected("slots", error, cookies);
@@ -273,10 +275,10 @@ export async function bookRoute(h: BookingHttpDeps, req: Request, handle: string
     const payOpen = !!h.stripe && canTakePayment(teacher, h.env);
     // a lesson from lessons left pays nothing, so a closed Pay here doesn't stop it
     const fromPackage = body.purchaseId !== undefined && body.purchaseId !== null;
-    if (!payOpen && !fromPackage && typeof body.offerId === "string" && (await h.repo.offersOf(page.teacherId)).some((o) => o.id === body.offerId && o.enabled && o.pay === "here" && o.priceCents > 0)) {
+    if (!payOpen && !fromPackage && typeof body.offerId === "string" && (await h.repo.offersOf(page.teacherId)).some((o) => o.id === body.offerId && o.enabled && o.pay === "here" && o.lengths.some((l) => l.priceCents > 0))) {
       return bookFail("pay-here-closed", 403, cookies);
     }
-    const r = await book(h, { handle, offerId: body.offerId, start: body.start, name: body.name, email: body.email, note: body.note, purchaseId: body.purchaseId }, me.account, now);
+    const r = await book(h, { handle, offerId: body.offerId, minutes: body.minutes, start: body.start, name: body.name, email: body.email, note: body.note, purchaseId: body.purchaseId }, me.account, now);
     if (!r.ok) return refusedWith(r.error, cookies);
     const teacherZone = page.availability.zone;
     const base = baseUrl(req, h.env);

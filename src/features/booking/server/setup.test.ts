@@ -22,7 +22,7 @@ function deps(env: Record<string, string> = {}) {
 }
 
 const PAGE = { handle: "tess-guitar", enabled: false, audience: "anyone", photoUrl: null, bio: "Hello", styles: ["Blues"], levels: ["Beginner"], tags: [], zone: "Australia/Sydney" };
-const OFFER = { kind: "lesson", name: "One lesson", description: "", minutes: 30, lessons: 1, priceCents: 5000, pay: "teacher", once: false, enabled: true };
+const OFFER = { kind: "lesson", name: "One lesson", description: "", lengths: [{ minutes: 30, priceCents: 5000 }], lessons: 1, pay: "teacher", once: false, enabled: true };
 const HOURS: Availability = { ...defaultAvailability("Australia/Sydney"), weekly: { ...defaultAvailability("x").weekly, wed: [{ from: "15:00", to: "19:00" }] } };
 
 test("a student's account is not-teacher in every rule", async () => {
@@ -205,7 +205,7 @@ test("saveOffer: pay here is closed outside BOOKING_PAY_HERE_EMAILS and open ins
 
 test("saveOffer: a bad offer, the 11th offer, an edit, and an id that is not the teacher's", async () => {
   const d = deps();
-  assert.deepEqual(await saveOffer(d, tess, null, { ...OFFER, minutes: 7 }), { ok: false, error: "offer" });
+  assert.deepEqual(await saveOffer(d, tess, null, { ...OFFER, lengths: [{ minutes: 7, priceCents: 0 }] }), { ok: false, error: "offer" });
   for (let i = 0; i < 10; i++) assert.ok((await saveOffer(d, tess, null, { ...OFFER, name: `Offer ${i}` })).ok);
   assert.deepEqual(await saveOffer(d, tess, null, OFFER), { ok: false, error: "offers-full" });
   const list = (await getSetup(d, tess, NOW)).offers;

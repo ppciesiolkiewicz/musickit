@@ -39,7 +39,7 @@ async function setup() {
     return t;
   }
   async function offer(teacherId: string, o: Partial<OfferRow> = {}): Promise<OfferRow> {
-    const row: OfferRow = { id: `offer${++n}`, teacherId, kind: "lesson", name: "One lesson", description: "", minutes: 30, lessons: 1, priceCents: 5000, pay: "teacher", once: false, enabled: true, sort: 1, createdAt: NOW, ...o };
+    const row: OfferRow = { id: `offer${++n}`, teacherId, kind: "lesson", name: "One lesson", description: "", lengths: [{ minutes: 30, priceCents: 5000 }], lessons: 1, pay: "teacher", once: false, enabled: true, sort: 1, createdAt: NOW, ...o };
     await repo.saveOffer(row);
     return row;
   }
@@ -124,7 +124,7 @@ test("a typed email that is the teacher's is like any other: it says nothing abo
 
 test("the start is checked before any account: a bad start makes no account and tells nothing about the email", async () => {
   const { d, store, offer, tess } = await setup();
-  const intro = await offer(tess.id, { once: true, priceCents: 0 });
+  const intro = await offer(tess.id, { once: true, lengths: [{ minutes: 30, priceCents: 0 }] });
   assert.ok((await book(d, guest(intro.id, WED(), "used@example.com"), null, NOW)).ok);
   // this email would be `used`; with a bad start it is `slot`, like an unknown email's
   assert.deepEqual(await book(d, guest(intro.id, "2026-12-09T04:10:00.000Z", "used@example.com"), null, NOW), { ok: false, error: "slot" });
@@ -209,7 +209,7 @@ test("an existing account's email: account existing, no token, the typed name on
 
 test("once per student: a second live booking of the offer is used; a cancelled one doesn't count", async () => {
   const { d, offer, tess } = await setup();
-  const intro = await offer(tess.id, { once: true, priceCents: 0 });
+  const intro = await offer(tess.id, { once: true, lengths: [{ minutes: 30, priceCents: 0 }] });
   const first = await book(d, guest(intro.id, WED()), null, NOW);
   assert.ok(first.ok && first.state === "booked");
   assert.deepEqual(await book(d, guest(intro.id, WED(2)), null, NOW), { ok: false, error: "used" });
@@ -371,4 +371,22 @@ test("myBookings: only the account's own rows, upcoming soonest first and past",
   const after = await myBookings(d, sam, new Date(Date.parse(WED(1)) + MIN));
   assert.deepEqual(after.upcoming.map((b) => b.start), [WED(2)]);
   assert.deepEqual(after.past.map((b) => b.start), [WED(0)]);
+});
+
+test("an offer in several lengths: the times and the booking are for the length chosen, at its price; a length not offered is refused", async () => {
+  const { d, tess, offer } = await setup();
+  const both = await offer(tess.id, { name: "Guitar lesson", lengths: [{ minutes: 30, priceCents: 3500 }, { minutes: 60, priceCents: 6000 }] });
+  // Wednesday 3pm to 7pm: 30 minutes starts up to 6:30pm, 60 minutes up to 6pm
+  const s30 = await slotsOf(d, "tess-guitar", both.id, null, NOW, 30);
+  const s60 = await slotsOf(d, "tess-guitar", both.id, null, NOW, 60);
+  assert.ok(s30.ok && s60.ok);
+  assert.ok(s30.starts.includes(WED(7)) && !s60.starts.includes(WED(7)), "6:30pm fits 30 minutes, not 60");
+  assert.deepEqual(await slotsOf(d, "tess-guitar", both.id, null, NOW, 45), { ok: false, error: "offer" });
+  assert.deepEqual(await slotsOf(d, "tess-guitar", both.id, null, NOW), { ok: false, error: "offer" }, "more than one length: the length must be sent");
+
+  const r = await book(d, guest(both.id, WED(), "nina@example.com", { minutes: 60 }), null, NOW);
+  assert.ok(r.ok);
+  const row = (await d.repo.bookingsOfTeacher(tess.id, new Date(0), new Date("2027-12-31"))).find((b) => b.studentEmail === "nina@example.com");
+  assert.deepEqual({ minutes: row?.minutes, priceCents: row?.priceCents, ends: row?.endsAt.toISOString() }, { minutes: 60, priceCents: 6000, ends: WED(2) });
+  assert.deepEqual(await book(d, guest(both.id, WED(4), "omar@example.com", { minutes: 90 }), null, NOW), { ok: false, error: "offer" });
 });

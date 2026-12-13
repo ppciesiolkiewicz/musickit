@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { CLIENT_WORDS, deleteOffer, fetchTeacherBookings, postCancel, fetchBookingLink, fetchMyBookings, fetchPublicPage, fetchSlots, postBooking, postBookingLink, postCheckoutLeft, fetchAdminPaid, postRefunded, fetchSetup, postOffer, postPhoto, postUndo, putAvailability, putOffer, putOfferOrder, putPage } from "./client";
+import type { OfferInput } from "./client";
 import { defaultAvailability } from "./model/availability";
 import type { PageSettings } from "./model/types";
 
 const answer = (status: number, body: unknown): typeof fetch => (async () => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } })) as typeof fetch;
 const setup = { page: null, offers: [], availability: defaultAvailability("UTC"), canTakePayment: false, aiChange: null, outside: 0 };
-const offer = { kind: "lesson", name: "One", description: "", minutes: 30, lessons: 1, priceCents: 0, pay: "teacher", once: false, enabled: true } as const;
+const offer: OfferInput = { kind: "lesson", name: "One", description: "", lengths: [{ minutes: 30, priceCents: 0 }], lessons: 1, pay: "teacher", once: false, enabled: true };
 
 test("fetchSetup reads the set-up; another shape is a failure", async () => {
   assert.deepEqual(await fetchSetup(answer(200, setup)), { ok: true, ...setup });
@@ -62,7 +63,7 @@ test("the student's calls: paths, methods, shapes, and the route's codes", async
   assert.equal((await fetchPublicPage("tess", reply({ teacherName: "Tess" }))).ok, false);
   assert.equal((await fetchPublicPage("tess", reply({ ...publicPage, own: undefined }))).ok, false);
   assert.deepEqual(await fetchPublicPage("tess", reply({ error: "Off.", code: "off" }, 409)), { ok: false, code: "off", error: "Off." });
-  assert.deepEqual(await fetchSlots("tess", "o 1", reply({ starts: ["2026-12-09T04:00:00.000Z"] })), { ok: true, starts: ["2026-12-09T04:00:00.000Z"] });
+  assert.deepEqual(await fetchSlots("tess", "o 1", null, reply({ starts: ["2026-12-09T04:00:00.000Z"] })), { ok: true, starts: ["2026-12-09T04:00:00.000Z"] });
   const booked = { booking: view, account: "email", mail: "sent", package: null };
   assert.deepEqual(await postBooking("tess", { offerId: "o1", start: view.start, name: "Nina", email: "nina@example.com", zone: "UTC" }, reply(booked)), { ok: true, ...booked });
   assert.equal((await postBooking("tess", { offerId: "o1", start: view.start }, reply({ ...booked, account: "new" }))).ok, false);

@@ -4,7 +4,7 @@ import type { UserRow } from "@/features/account/server/repo";
 import { termsVersion } from "@/features/account/terms";
 import { PAGE_LIMITS } from "../model/page";
 import { slotsFor } from "../model/slots";
-import type { BookingView, MyBookings, PackNote, PublicPage } from "../model/types";
+import type { BookingView, MyBookings, OfferLength, PackNote, PublicPage } from "../model/types";
 import { liveBuys, livePurchase, myPackages, packNote, toView, viewOf, viewsOf } from "./packages";
 import { isUuid } from "./cancel";
 import type { StripePort } from "./pay";
@@ -81,11 +81,20 @@ export async function openPage(d: BookingDeps, handle: unknown, viewer: Account 
   return { page, teacher, own: false };
 }
 
-/** An enabled offer of this teacher: a single lesson or a package. */
-async function offerOf(d: BookingDeps, teacherId: string, offerId: unknown): Promise<OfferRow | null> {
+/** An offer with the one length a booking chose: what the booking and the purchase copy. */
+export type ChosenOffer = Omit<OfferRow, "lengths"> & OfferLength;
+
+/**
+ * An enabled offer of this teacher in one of its lengths: a single lesson or a package. `minutes` left out picks the
+ * offer's only length; with more than one it must be sent. Null for anything else.
+ */
+async function offerOf(d: BookingDeps, teacherId: string, offerId: unknown, minutes?: unknown): Promise<ChosenOffer | null> {
   if (typeof offerId !== "string") return null;
   const o = (await d.repo.offersOf(teacherId)).find((x) => x.id === offerId);
-  return o && o.enabled ? o : null;
+  if (!o || !o.enabled) return null;
+  const length = minutes === undefined || minutes === null ? (o.lengths.length === 1 ? o.lengths[0] : undefined) : o.lengths.find((l) => l.minutes === minutes);
+  if (!length) return null;
+  return { id: o.id, teacherId: o.teacherId, kind: o.kind, name: o.name, description: o.description, lessons: o.lessons, pay: o.pay, once: o.once, enabled: o.enabled, sort: o.sort, createdAt: o.createdAt, minutes: length.minutes, priceCents: length.priceCents };
 }
 
 /**
@@ -118,8 +127,9 @@ export async function publicPage(d: BookingDeps, handle: string, viewer: Account
     offers.map(async (o) => {
       const buy = o.kind === "package" ? buys.find((b) => b.purchase.offerId === o.id) : undefined;
       return {
-        id: o.id, kind: o.kind, name: buy?.purchase.name ?? o.name, description: o.description, minutes: buy?.purchase.minutes ?? o.minutes, lessons: buy?.purchase.lessons ?? o.lessons,
-        priceCents: buy?.purchase.priceCents ?? o.priceCents, pay: buy?.purchase.pay ?? o.pay, once: o.once, enabled: o.enabled, sort: o.sort,
+        id: o.id, kind: o.kind, name: buy?.purchase.name ?? o.name, description: o.description,
+        lengths: buy ? [{ minutes: buy.purchase.minutes, priceCents: buy.purchase.priceCents }] : o.lengths.map((l) => ({ ...l })), lessons: buy?.purchase.lessons ?? o.lessons,
+        pay: buy?.purchase.pay ?? o.pay, once: o.once, enabled: o.enabled, sort: o.sort,
         used: !!viewer && o.kind === "lesson" && o.once && (await d.repo.countLive({ teacherId: teacher.id, studentId: viewer.id, offerId: o.id, now })) > 0,
         lessonsLeft: buy?.left ?? null,
         purchaseId: buy?.purchase.id ?? null,
@@ -131,7 +141,7 @@ export async function publicPage(d: BookingDeps, handle: string, viewer: Account
     const old = all.find((o) => o.id === b.purchase.offerId);
     const p = b.purchase;
     shown.push({
-      id: p.offerId ?? p.id, kind: "package", name: p.name, description: old?.description ?? "", minutes: p.minutes, lessons: p.lessons, priceCents: p.priceCents, pay: p.pay,
+      id: p.offerId ?? p.id, kind: "package", name: p.name, description: old?.description ?? "", lengths: [{ minutes: p.minutes, priceCents: p.priceCents }], lessons: p.lessons, pay: p.pay,
       once: false, enabled: false, sort: old?.sort ?? Number.MAX_SAFE_INTEGER, used: false, lessonsLeft: b.left, purchaseId: p.id,
     });
   }
@@ -152,13 +162,13 @@ export async function publicPage(d: BookingDeps, handle: string, viewer: Account
 /** The lessons that are in the way of a new one, from now to the end of the horizon. */
 const busy = (d: BookingDeps, page: PageRow, now: Date) => d.repo.busyOf(page.teacherId, new Date(now.getTime() - DAY), new Date(now.getTime() + (page.availability.horizon + 1) * DAY), now);
 
-/** The free starts for an offer, ISO UTC, ascending. A booked time is simply not there: nothing says why. */
-export async function slotsOf(d: BookingDeps, handle: string, offerId: string, viewer: Account | null, now: Date): Promise<{ ok: true; starts: string[] } | Refused> {
+/** The free starts for an offer in one of its lengths (`minutes`, or its only one), ISO UTC, ascending. A booked time is simply not there: nothing says why. */
+export async function slotsOf(d: BookingDeps, handle: string, offerId: string, viewer: Account | null, now: Date, minutesAsked?: number): Promise<{ ok: true; starts: string[] } | Refused> {
   const open = await openPage(d, handle, viewer, now, false);
   if ("ok" in open) return open;
   // a package the viewer holds is timed by what they bought, whatever the offer is now
   const bought = viewer && typeof offerId === "string" && offerId ? await livePurchase(d, open.teacher.id, viewer.id, offerId, now) : null;
-  const offer = bought ? null : await offerOf(d, open.teacher.id, offerId);
+  const offer = bought ? null : await offerOf(d, open.teacher.id, offerId, minutesAsked);
   const minutes = bought?.minutes ?? offer?.minutes;
   if (!minutes) return refused("offer");
   const starts = slotsFor(open.page.availability, { minutes, busy: await busy(d, open.page, now), now });
@@ -209,7 +219,7 @@ export async function unmake(d: BookingDeps, id: string, own: OwnRows = { bookin
  */
 export async function book(
   d: BookingDeps & { stripe?: StripePort | null },
-  input: { handle: unknown; offerId: unknown; start: unknown; name?: unknown; email?: unknown; note?: unknown; purchaseId?: unknown },
+  input: { handle: unknown; offerId: unknown; minutes?: unknown; start: unknown; name?: unknown; email?: unknown; note?: unknown; purchaseId?: unknown },
   viewer: Account | null,
   now: Date,
 ): Promise<Booked> {
@@ -218,12 +228,12 @@ export async function book(
   const { page, teacher } = open;
   // lessons left of a package: signed in as its buyer only; the purchase's copy is used, whatever the offer is now
   let purchase: PurchaseRow | null = null;
-  let offer: OfferRow | null = null;
+  let offer: ChosenOffer | null = null;
   if (input.purchaseId !== undefined && input.purchaseId !== null) {
     purchase = await purchaseOf(d, teacher.id, viewer, input.purchaseId);
     if (!purchase) return refused("no-lessons");
   } else {
-    offer = await offerOf(d, teacher.id, input.offerId);
+    offer = await offerOf(d, teacher.id, input.offerId, input.minutes);
     if (!offer) return refused("offer");
   }
   const minutes = purchase?.minutes ?? offer!.minutes;
@@ -272,7 +282,7 @@ export async function book(
  */
 async function bookFor(
   d: BookingDeps,
-  b: { page: PageRow; teacher: UserRow; offer: OfferRow | null; purchase: PurchaseRow | null; booker: Booker; name: string; email: string; note: string; at: number; signedOut: boolean; own: OwnRows },
+  b: { page: PageRow; teacher: UserRow; offer: ChosenOffer | null; purchase: PurchaseRow | null; booker: Booker; name: string; email: string; note: string; at: number; signedOut: boolean; own: OwnRows },
   now: Date,
 ): Promise<Booked> {
   const { page, teacher, booker } = b;

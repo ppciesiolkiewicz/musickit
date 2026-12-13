@@ -330,8 +330,15 @@ export const PAGE_WORDS = {
   descriptionLabel: "Description",
   descriptionHelp: "What the student gets, in a line or two.",
   lengthLabel: "Lesson length",
+  lengthsLabel: "Lengths and prices",
+  lengthsHelp: "Tick each length students can book, and give it a price in Australian dollars, GST included. 0 makes it free.",
+  lengthsMissing: "Tick at least one length.",
+  /** The price box beside a ticked length, for a screen reader. */
+  priceFor: (minutes: number) => `Price for ${minutes} minutes`,
+  priceBadFor: (minutes: number) => `Type a price for ${minutes} minutes in dollars, like 50 or 49.50, up to $2,000.`,
+  /** "30 minutes, $35" in an offer's summary line */
+  lengthPrice: (minutes: number, price: string) => `${minutes} minutes, ${price}`,
   lessonsLabel: "Lessons in the package",
-  priceLabel: "Price in Australian dollars, GST included",
   priceHelp: "0 makes it free.",
   priceLabelPackage: "Price for the whole package, in Australian dollars, GST included",
   perLesson: (price: string) => `That's ${price} a lesson.`,
@@ -485,6 +492,12 @@ export const STUDENT_WORDS = {
   // the offers
   offersHeading: "Choose a lesson",
   minutes: (n: number) => `${n} minutes`,
+  /** "30 or 60 minutes", "30, 45 or 60 minutes" for an offer in more than one length */
+  minutesOr: (ns: number[]) => `${ns.slice(0, -1).join(", ")} or ${ns[ns.length - 1]} minutes`,
+  /** The lowest price of an offer in more than one length. */
+  fromPrice: (price: string) => `from ${price}`,
+  lengthHeading: "Choose a length",
+  lengthOption: (minutes: number, price: string) => `${minutes} minutes, ${price}`,
   free: "Free",
   payTeacher: (teacher: string) => `You pay ${teacher} directly`,
   payHere: "You pay attunr when you book",

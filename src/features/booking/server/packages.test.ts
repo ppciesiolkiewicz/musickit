@@ -73,7 +73,7 @@ async function setup() {
     return t;
   }
   async function offer(teacherId: string, o: Partial<OfferRow> = {}): Promise<OfferRow> {
-    const row: OfferRow = { id: `offer${++n}`, teacherId, kind: "package", name: "Starter pack", description: "", minutes: 30, lessons: 5, priceCents: 20000, pay: "teacher", once: false, enabled: true, sort: 1, createdAt: NOW, ...o };
+    const row: OfferRow = { id: `offer${++n}`, teacherId, kind: "package", name: "Starter pack", description: "", lengths: [{ minutes: 30, priceCents: 20000 }], lessons: 5, pay: "teacher", once: false, enabled: true, sort: 1, createdAt: NOW, ...o };
     await repo.saveOffer(row);
     return row;
   }
@@ -171,12 +171,12 @@ test("a closed purchase gives no lessons; markRefunded closes it and leaves its 
 test("turning the package off or changing its length changes nothing for the buyer: the purchase's copy is used", async () => {
   const t = await setup();
   const p = await t.buy();
-  await t.repo.saveOffer({ ...t.pack, minutes: 60, name: "Bigger pack", lessons: 10, enabled: false });
+  await t.repo.saveOffer({ ...t.pack, lengths: [{ minutes: 60, priceCents: 20000 }], name: "Bigger pack", lessons: 10, enabled: false });
   const page = await publicPage(t.d, "tess-guitar", t.sam, NOW);
   assert.ok(page.ok);
   const mine = page.page.offers.find((o) => o.purchaseId === p.id);
   assert.ok(mine, "the buyer still sees their package");
-  assert.deepEqual({ name: mine.name, minutes: mine.minutes, lessons: mine.lessons, left: mine.lessonsLeft }, { name: "Starter pack", minutes: 30, lessons: 5, left: 4 });
+  assert.deepEqual({ name: mine.name, minutes: mine.lengths[0].minutes, lessons: mine.lessons, left: mine.lessonsLeft }, { name: "Starter pack", minutes: 30, lessons: 5, left: 4 });
   // the times are for 30 minutes: the last half hour of the day is a start
   const slots = await slotsOf(t.d, "tess-guitar", t.pack.id, t.sam, NOW);
   assert.ok(slots.ok && slots.starts.includes(WED(7)));
@@ -230,7 +230,7 @@ test("a time taken when buying makes no purchase", async () => {
 });
 
 test("cleanOffer's package rules still hold", () => {
-  const o = { kind: "package", name: "Pack", description: "", minutes: 45, lessons: 5, priceCents: 20000, pay: "teacher", once: false, enabled: true };
+  const o = { kind: "package", name: "Pack", description: "", lengths: [{ minutes: 45, priceCents: 20000 }], lessons: 5, pay: "teacher", once: false, enabled: true };
   assert.equal(cleanOffer(o)?.lessons, 5);
   assert.equal(cleanOffer({ ...o, lessons: 1 }), null);
   assert.equal(cleanOffer({ ...o, lessons: 51 }), null);
