@@ -1,0 +1,456 @@
+// attunr on a UG tab page: the key, capo and tuning, each chord's number in the key, the scales that fit, a reader
+// view built from the tab's own data, and autoscroll.
+// Runs in the page (MAIN world) so it can read UG's data store, after theory.js (built from musickit) has set
+// window.MusickitTheory. Everything stays in this page: nothing is sent anywhere.
+//
+// Source: musickit scripts/ug-theory/overlay.js. `npm run ug-theory` copies it into every extension that carries it
+// (the public attunr one and the private saved-tabs one). Two of them can be installed at once: both run in the page's
+// MAIN world, so the first one to run sets window.__mkOverlay and the second one stops.
+(() => {
+  const T = window.MusickitTheory;
+  if (!T || window.__mkOverlay) return;
+  window.__mkOverlay = true;
+
+  const PREF = "mk-overlay";
+  const prefs = (() => { try { return JSON.parse(localStorage.getItem(PREF)) || {}; } catch { return {}; } })();
+  const savePrefs = () => { try { localStorage.setItem(PREF, JSON.stringify(prefs)); } catch {} };
+  prefs.badges ??= true;
+  prefs.size ??= 18;
+  prefs.speed ??= 3;
+
+  const SIZES = [14, 16, 18, 20, 22, 25, 28, 32];
+  const SPEEDS = [6, 9, 13, 18, 25, 34, 46, 62, 84]; // px a second
+  const mod12 = (n) => ((n % 12) + 12) % 12;
+  const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+  function readSong() {
+    const d = window.UGAPP?.store?.page?.data;
+    const content = d?.tab_view?.wiki_tab?.content;
+    if (!d?.tab || typeof content !== "string") return null;
+    const meta = d.tab_view.meta || {};
+    return {
+      title: `${d.tab.artist_name || ""} – ${d.tab.song_name || ""}`,
+      tonality: meta.tonality || d.tab.tonality_name || "",
+      capo: Number(meta.capo) || 0,
+      tuning: meta.tuning || null,
+      content,
+      chords: [...content.matchAll(/\[ch\](.*?)\[\/ch\]/g)].map((m) => m[1].trim()).filter(Boolean),
+    };
+  }
+
+  // The chords UG has drawn: only the lines near the screen, transposed if its Transpose was used.
+  const shownSpans = () => [...document.querySelectorAll(".js-tab-text pre span[data-name]")];
+
+  // ---------------------------------------------------------------- the page parts
+
+  const host = document.createElement("div");
+  host.id = "mk-overlay";
+  const root = host.attachShadow({ mode: "open" });
+  root.innerHTML = `
+  <style>
+    :host { all: initial; }
+    * { box-sizing: border-box; }
+    .wrap { position: fixed; z-index: 2147483000; right: 16px; bottom: 16px; left: 16px; pointer-events: none;
+      font: 13px/1.45 system-ui, -apple-system, sans-serif; color: #e6eaef; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+    .wrap > * { pointer-events: auto; }
+    .bar { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+    .group { display: flex; align-items: center; gap: 2px; background: #0b5f8a; border-radius: 999px; box-shadow: 0 4px 16px rgb(0 0 0 / .3); }
+    .pill, .step { border: 0; border-radius: 999px; padding: 8px 14px; background: #0b5f8a; color: #fff; font: 600 13px/1 system-ui, sans-serif;
+      cursor: pointer; box-shadow: 0 4px 16px rgb(0 0 0 / .3); }
+    .group .pill { box-shadow: none; }
+    .pill[aria-pressed="true"] { background: #ffcd4d; color: #151a21; }
+    .step { box-shadow: none; padding: 8px 10px; font-size: 15px; }
+    .speed { color: #fff; font: 600 12px/1 system-ui, sans-serif; padding: 0 2px; font-variant-numeric: tabular-nums; }
+    [hidden] { display: none !important; }
+    button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid #ffcd4d; outline-offset: 2px; }
+    .panel { width: min(380px, calc(100vw - 32px)); max-height: min(70vh, 640px); overflow: auto; background: #151a21; border: 1px solid #2a323d;
+      border-radius: 12px; padding: 14px 16px; box-shadow: 0 10px 40px rgb(0 0 0 / .4); }
+    h2 { font: 650 15px/1.3 system-ui, sans-serif; margin: 0 0 2px; color: #fff; }
+    h3 { font: 600 11px/1.3 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: #8e99a8; margin: 14px 0 6px; }
+    p { margin: 0 0 6px; }
+    .muted { color: #8e99a8; }
+    .key { font-size: 15px; color: #fff; }
+    .key b { color: #ffcd4d; }
+    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    td { padding: 5px 6px 5px 0; border-top: 1px solid #232a34; vertical-align: top; }
+    td.sym { font: 700 13px ui-monospace, Menlo, monospace; color: #ffcd4d; white-space: nowrap; }
+    td.rn { font-weight: 650; white-space: nowrap; }
+    td.notes { color: #b6c0cc; }
+    td.notes i { font-style: normal; color: #8e99a8; font-size: 11px; }
+    tr.out td.rn { color: #ff9b85; }
+    .out-note { color: #ff9b85; font-size: 12px; }
+    ul { margin: 0; padding: 0 0 0 16px; }
+    li { margin: 2px 0; }
+    .panel a { color: #7fc4e8; }
+    label { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+    .panel label { margin-top: 12px; }
+    .row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .x { border: 0; background: none; color: #8e99a8; font-size: 18px; line-height: 1; cursor: pointer; padding: 2px 4px; }
+
+    /* Reader view: the tab drawn again from UG's data, big and calm. */
+    .reader { --bg: #fbfaf7; --ink: #1d2126; --soft: #6b7480; --line: #e4e1da; --chord: #0b5f8a; --rn: #0b7a55; --out: #c2410c; --tool: #fff;
+      position: fixed; inset: 0; z-index: 2147482000; overflow: auto; background: var(--bg); color: var(--ink);
+      font: 15px/1.5 system-ui, -apple-system, sans-serif; overscroll-behavior: contain; }
+    @media (prefers-color-scheme: dark) {
+      .reader { --bg: #12161b; --ink: #e8ebef; --soft: #8e99a8; --line: #262d36; --chord: #7fc4e8; --rn: #6fd3a5; --out: #ff9b85; --tool: #1a2028; }
+    }
+    .tools { position: sticky; top: 0; z-index: 1; background: var(--tool); border-bottom: 1px solid var(--line); padding: 10px 16px; }
+    .tools-in { max-width: 980px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+    .title { flex: 1 1 260px; min-width: 0; }
+    .title h1 { font: 650 17px/1.3 system-ui, sans-serif; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .title p { margin: 0; color: var(--soft); font-size: 13px; }
+    .title b { color: var(--ink); font-weight: 600; }
+    .ctl { display: flex; align-items: center; gap: 4px; color: var(--soft); font-size: 13px; }
+    .ctl button, .close { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 8px; min-width: 32px; height: 32px;
+      padding: 0 8px; font: 600 14px/1 system-ui, sans-serif; cursor: pointer; }
+    .ctl output { min-width: 26px; text-align: center; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .close { padding: 0 12px; }
+    .sheet { max-width: 980px; margin: 0 auto; padding: 20px 16px 50vh; overflow-x: auto;
+      font-family: ui-monospace, "Roboto Mono", "SF Mono", Menlo, monospace; white-space: pre; line-height: 1.5; }
+    .ln { min-height: 1.5em; }
+    .cl { color: var(--chord); font-weight: 700; }
+    .nums .cl { padding-top: .8em; }
+    .c { position: relative; }
+    .nums .c::before { content: attr(data-rn); position: absolute; left: 0; bottom: 100%; margin-bottom: -.1em;
+      font: 650 .68em/1 system-ui, -apple-system, sans-serif; color: var(--rn); white-space: nowrap; }
+    .nums .c.out::before { color: var(--out); }
+    .sec { font: 650 .75em/1 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--soft);
+      margin: 1.4em 0 .5em; }
+    .sec:first-child { margin-top: 0; }
+  </style>
+  <div class="reader" id="reader" hidden></div>
+  <div class="wrap">
+    <div class="panel" id="panel" hidden></div>
+    <div class="bar">
+      <button class="pill" id="readerBtn" type="button" aria-pressed="false">Reader view</button>
+      <div class="group">
+        <button class="pill" id="scroll" type="button" aria-pressed="false">Autoscroll</button>
+        <span id="speedCtl" hidden style="display:flex;align-items:center">
+          <button class="step" id="slower" type="button" aria-label="Scroll slower">−</button>
+          <span class="speed" id="speed"></span>
+          <button class="step" id="faster" type="button" aria-label="Scroll faster">+</button>
+        </span>
+      </div>
+      <button class="pill" id="pill" type="button" aria-expanded="false">Theory</button>
+    </div>
+  </div>`;
+  const $ = (id) => root.getElementById(id);
+
+  // Numbers over the chords in UG's own tab. Set as an attribute and drawn by CSS, so UG's chord text and spacing
+  // are left alone. (UG works out which lines to draw from its own line sizes, so its text can't be made bigger.)
+  const badgeCss = document.createElement("style");
+  badgeCss.textContent = `
+    .js-tab-text pre span[data-mk-rn] { position: relative; }
+    .mk-badges .js-tab-text pre span[data-mk-rn]::before { all: initial; content: attr(data-mk-rn); position: absolute;
+      left: calc(100% - 7px); top: -2px; font: 700 10px/1 system-ui, -apple-system, sans-serif; color: #0b5f8a;
+      pointer-events: none; white-space: nowrap; opacity: 1; z-index: 1; }
+    .mk-badges .js-tab-text pre span[data-mk-out]::before { color: #c2410c; }`;
+
+  let song = null;
+  let shift = 0; // semitones UG's Transpose has moved the chords
+  let analysis = null;
+
+  function currentShift() {
+    if (!song?.chords.length) return 0;
+    return T.findShift(song.chords, shownSpans().map((s) => s.dataset.name), shift) ?? shift;
+  }
+
+  // ---------------------------------------------------------------- the theory panel
+
+  function render() {
+    const a = T.analyse({ tonality: song.tonality, capo: song.capo, chords: song.chords });
+    if (!a.shapes) {
+      $("panel").innerHTML = `<div class="row"><h2>${esc(song.title)}</h2><button class="x" id="x" aria-label="Close">×</button></div>
+        <p class="muted">No chords found in this tab, so there is no key to show.</p>`;
+      $("x").onclick = toggle;
+      return a;
+    }
+    const from = {
+      ug: "Key from the tab.",
+      "ug-shapes": "Key from the tab. It names the chord shapes, so it is the key under the capo.",
+      guess: "The tab gives no key: this is the key the chords fit best.",
+    }[a.keyFrom] || "";
+    const keyLine = a.sounding
+      ? `<p class="key">Sounds in <b>${esc(a.sounding.name)}</b></p>
+         <p>With the capo on fret ${song.capo}, you play shapes in <b>${esc(a.shapes.name)}</b>. The numbers count from ${esc(a.shapes.name.split(" ")[0])}.</p>`
+      : `<p class="key">Key <b>${esc(a.shapes.name)}</b></p>`;
+    const tuning = song.tuning?.value ? `${song.tuning.name ? song.tuning.name + ": " : ""}${song.tuning.value}` : "not given";
+    const rows = a.chords
+      .map((c) => `<tr class="${c.outside.length ? "out" : ""}"><td class="sym">${esc(c.sym)}</td><td class="rn">${esc(c.roman)}</td>
+        <td class="notes">${c.notes.map((n) => `${esc(n.name)} <i>${esc(n.degree)}</i>`).join("&nbsp; ")}
+        ${c.outside.length ? `<div class="out-note">${esc(c.outside.join(", "))} ${c.outside.length > 1 ? "are" : "is"} outside the key</div>` : ""}</td></tr>`)
+      .join("");
+    const tonic = a.shapes.name.split(" ")[0];
+    const scales = a.fits.length
+      ? `<p class="muted">Every chord's notes are in these scales, all starting on ${esc(tonic)}:</p>
+         <ul>${a.fits.map((s) => `<li><a href="${esc(s.href)}" target="_blank" rel="noopener">${esc(s.name)}</a></li>`).join("")}</ul>`
+      : `<p class="muted">No scale on ${esc(tonic)} holds every chord. The closest:</p>
+         <ul>${a.closest.map((s) => `<li><a href="${esc(s.href)}" target="_blank" rel="noopener">${esc(s.name)}</a> <span class="out-note">(not ${esc(s.outside.join(", "))})</span></li>`).join("")}</ul>`;
+    const solo = a.pentatonic
+      ? `<p style="margin-top:8px">For a solo, start with the <a href="${esc(a.pentatonic.href)}" target="_blank" rel="noopener">${esc(a.pentatonic.name)}</a> scale${a.sounding ? `, played as if in ${esc(tonic)} above the capo` : ""}.</p>`
+      : "";
+    $("panel").innerHTML = `
+      <div class="row"><h2>${esc(song.title)}</h2><button class="x" id="x" aria-label="Close">×</button></div>
+      ${keyLine}
+      <p class="muted">${esc(from)}${shift ? ` The page is transposed by ${shift > 6 ? shift - 12 : shift}; the table shows the tab as written.` : ""}</p>
+      <p>Tuning: ${esc(tuning)}</p>
+      <h3>Chords</h3>
+      <table>${rows}</table>
+      ${a.unread.length ? `<p class="muted">Not read: ${esc(a.unread.join(", "))}</p>` : ""}
+      <h3>Scales</h3>
+      ${scales}
+      ${solo}
+      <label><input type="checkbox" id="badges" ${prefs.badges ? "checked" : ""}> Show chord numbers in the tab</label>`;
+    $("x").onclick = toggle;
+    $("badges").onchange = (e) => setBadges(e.target.checked);
+    return a;
+  }
+
+  function setBadges(on) {
+    prefs.badges = on;
+    savePrefs();
+    document.documentElement.classList.toggle("mk-badges", on);
+    $("reader").querySelector(".sheet")?.classList.toggle("nums", on);
+    for (const id of ["badges", "rNums"]) {
+      const box = root.getElementById(id);
+      if (box) box.checked = on;
+    }
+  }
+
+  // Number the chords as shown, in the key moved by the same amount as the page's Transpose.
+  function badge(a) {
+    if (!a?.shapes) return;
+    const key = { pc: mod12(a.shapes.pc + shift), minor: a.shapes.minor };
+    const spans = shownSpans();
+    const nums = T.numberChords(spans.map((s) => s.dataset.name), key);
+    for (const s of spans) {
+      const n = nums[s.dataset.name];
+      if (!n) continue;
+      if (s.dataset.mkRn !== n.roman) s.dataset.mkRn = n.roman;
+      if (n.inKey) delete s.dataset.mkOut;
+      else s.dataset.mkOut = "";
+    }
+  }
+
+  function toggle() {
+    const open = $("panel").hidden;
+    $("panel").hidden = !open;
+    $("pill").setAttribute("aria-expanded", String(open));
+    prefs.open = open;
+    savePrefs();
+  }
+
+  // ---------------------------------------------------------------- reader view
+
+  let readerShift = 0; // the reader's own transpose, starting from the page's
+
+  function sheetHtml() {
+    const key = analysis?.shapes ? { pc: mod12(analysis.shapes.pc + readerShift), minor: analysis.shapes.minor } : null;
+    const nums = analysis?.shapes ? T.numberChords(song.chords, analysis.shapes) : {};
+    const chord = (sym) => {
+      const n = nums[sym];
+      const shown = T.transposeChord(sym, readerShift, key);
+      return n
+        ? `<span class="c${n.inKey ? "" : " out"}" data-rn="${esc(n.roman)}">${esc(shown)}</span>`
+        : `<span class="c">${esc(shown)}</span>`;
+    };
+    return song.content
+      .replace(/\[\/?tab\]/g, "")
+      .split(/\r?\n/)
+      .map((line) => {
+        const plain = line.replace(/\[\/?ch\]/g, "");
+        const head = plain.match(/^\s*\[([^\]]+)\]\s*$/);
+        if (head) return `<div class="sec">${esc(head[1])}</div>`;
+        if (!line.includes("[ch]")) return `<div class="ln">${esc(plain.replace(/\s+$/, ""))}</div>`;
+        let html = "";
+        let at = 0;
+        for (const m of line.matchAll(/\[ch\](.*?)\[\/ch\]/g)) {
+          html += esc(line.slice(at, m.index)) + chord(m[1].trim());
+          at = m.index + m[0].length;
+        }
+        return `<div class="ln cl">${html}${esc(line.slice(at).replace(/\s+$/, ""))}</div>`;
+      })
+      .join("");
+  }
+
+  function readerKeyLine() {
+    if (!analysis?.shapes) return "";
+    const label = (pc) => esc(T.keyLabelOf({ pc: mod12(pc), minor: analysis.shapes.minor }));
+    const k = analysis.shapes.pc + readerShift;
+    return song.capo
+      ? `Shapes in <b>${label(k)}</b> · Capo on fret ${song.capo}, so it sounds in <b>${label(k + song.capo)}</b>`
+      : `Key <b>${label(k)}</b>`;
+  }
+
+  function drawReader() {
+    const r = $("reader");
+    const t = readerShift > 6 ? readerShift - 12 : readerShift;
+    r.innerHTML = `
+      <div class="tools"><div class="tools-in">
+        <div class="title"><h1>${esc(song.title)}</h1><p id="rKey">${readerKeyLine()}</p></div>
+        <div class="ctl">Transpose
+          <button type="button" id="tDown" aria-label="Transpose down a semitone">−</button>
+          <output id="tVal">${t > 0 ? "+" + t : t}</output>
+          <button type="button" id="tUp" aria-label="Transpose up a semitone">+</button></div>
+        <div class="ctl">Text size
+          <button type="button" id="aDown" aria-label="Smaller text">A−</button>
+          <button type="button" id="aUp" aria-label="Larger text">A+</button></div>
+        ${analysis?.shapes ? `<label class="ctl"><input type="checkbox" id="rNums" ${prefs.badges ? "checked" : ""}> Chord numbers</label>` : ""}
+        <button type="button" class="close" id="rClose" aria-label="Close reader view">Close</button>
+      </div></div>
+      <div class="sheet${prefs.badges ? " nums" : ""}" style="font-size:${prefs.size}px">${sheetHtml()}</div>`;
+    $("tDown").onclick = () => transpose(-1);
+    $("tUp").onclick = () => transpose(1);
+    $("aDown").onclick = () => textSize(-1);
+    $("aUp").onclick = () => textSize(1);
+    $("rClose").onclick = () => setReader(false);
+    if ($("rNums")) $("rNums").onchange = (e) => setBadges(e.target.checked);
+  }
+
+  function transpose(d) {
+    readerShift = mod12(readerShift + d);
+    const top = $("reader").scrollTop;
+    drawReader();
+    $("reader").scrollTop = top;
+  }
+
+  function textSize(d) {
+    const i = Math.max(0, Math.min(SIZES.length - 1, SIZES.indexOf(prefs.size) + d));
+    const r = $("reader");
+    const frac = r.scrollTop / Math.max(1, r.scrollHeight - r.clientHeight);
+    prefs.size = SIZES[i] ?? 18;
+    savePrefs();
+    r.querySelector(".sheet").style.fontSize = prefs.size + "px";
+    r.scrollTop = frac * (r.scrollHeight - r.clientHeight); // stay at the same place in the song
+  }
+
+  let pageOverflow = "";
+  function setReader(on) {
+    const r = $("reader");
+    if (on === !r.hidden) return;
+    if (on) {
+      readerShift = shift;
+      drawReader();
+      r.hidden = false;
+      pageOverflow = document.documentElement.style.overflow;
+      document.documentElement.style.overflow = "hidden";
+      r.focus?.();
+    } else {
+      r.hidden = true;
+      r.innerHTML = "";
+      document.documentElement.style.overflow = pageOverflow;
+    }
+    $("readerBtn").setAttribute("aria-pressed", String(on));
+    prefs.reader = on;
+    savePrefs();
+  }
+
+  // ---------------------------------------------------------------- autoscroll
+
+  let scrolling = false;
+  let last = 0;
+  let carry = 0;
+  const scroller = () => ($("reader").hidden ? document.scrollingElement || document.documentElement : $("reader"));
+
+  function drawSpeed() {
+    prefs.speed = Math.max(0, Math.min(SPEEDS.length - 1, prefs.speed));
+    $("speed").textContent = `Speed ${prefs.speed + 1}`;
+    $("slower").disabled = prefs.speed === 0;
+    $("faster").disabled = prefs.speed === SPEEDS.length - 1;
+  }
+
+  function tick(t) {
+    if (!scrolling) return;
+    const dt = last ? Math.min(0.1, (t - last) / 1000) : 0;
+    last = t;
+    carry += SPEEDS[prefs.speed] * dt;
+    const px = Math.floor(carry);
+    if (px) {
+      carry -= px;
+      const el = scroller();
+      el.scrollBy({ top: px, behavior: "instant" });
+      if (el.scrollTop + el.clientHeight >= el.scrollHeight - 2) return setScrolling(false); // the end of the song
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function setScrolling(on) {
+    scrolling = on;
+    last = 0;
+    carry = 0;
+    $("scroll").textContent = on ? "Pause" : "Autoscroll";
+    $("scroll").setAttribute("aria-pressed", String(on));
+    $("speedCtl").hidden = !on;
+    if (on) {
+      drawSpeed();
+      requestAnimationFrame(tick);
+    }
+  }
+
+  function setSpeed(d) {
+    prefs.speed += d;
+    drawSpeed();
+    savePrefs();
+  }
+
+  // ---------------------------------------------------------------- start
+
+  let lastUrl = "";
+  function refresh() {
+    const s = readSong();
+    if (!s) return;
+    if (location.href !== lastUrl || !song) {
+      lastUrl = location.href;
+      song = s;
+      shift = 0;
+    }
+    shift = currentShift();
+    analysis = render();
+    $("pill").textContent = analysis.shapes
+      ? `Theory · ${analysis.sounding ? analysis.sounding.name : analysis.shapes.name}`
+      : "Theory";
+    badge(analysis);
+  }
+
+  function start() {
+    if (!readSong()) return; // not a chords page with UG's data (Pro tabs, official tabs)
+    document.head.append(badgeCss);
+    document.body.append(host);
+    document.documentElement.classList.toggle("mk-badges", prefs.badges);
+    $("pill").onclick = toggle;
+    $("readerBtn").onclick = () => setReader($("reader").hidden);
+    $("scroll").onclick = () => setScrolling(!scrolling);
+    $("slower").onclick = () => setSpeed(-1);
+    $("faster").onclick = () => setSpeed(1);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !$("reader").hidden) setReader(false);
+    });
+    if (prefs.open) toggle();
+    refresh();
+    if (prefs.reader) setReader(true);
+    // UG draws the chords of the lines near the screen as you scroll, redraws the tab when you transpose or
+    // simplify, and changes page without a reload.
+    let t = 0;
+    new MutationObserver(() => {
+      clearTimeout(t);
+      t = setTimeout(() => {
+        if (location.href !== lastUrl) {
+          song = null;
+          if (!$("reader").hidden) setReader(false);
+        }
+        const before = shift;
+        if (!song || currentShift() !== before) refresh();
+        else badge(analysis);
+      }, 250);
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+
+  // UG fills its store while it loads: wait for it for up to 10 s.
+  let tries = 0;
+  const wait = setInterval(() => {
+    if (readSong() || ++tries > 40) {
+      clearInterval(wait);
+      start();
+    }
+  }, 250);
+})();

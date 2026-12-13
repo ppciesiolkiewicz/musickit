@@ -1,6 +1,6 @@
 /**
- * Music theory for the UG tabs browser extension (../ug-saved-tabs-export, not in this repo).
- * Built by `npm run ug-theory` into that extension's theory.js as `window.MusickitTheory`, so the overlay on an
+ * Music theory for the UG browser extensions (../attunr-ug and ../ug-saved-tabs-export, not in this repo).
+ * Built by `npm run ug-theory` into each extension's theory.js as `window.MusickitTheory`, so the overlay on an
  * Ultimate Guitar page names keys, chord numbers and scales with the same code the app draws with.
  * The extension is plain JavaScript: rebuild after changing this file or the theory code it uses.
  */
@@ -65,6 +65,31 @@ export interface Key {
 
 const ctxOf = (k: Key): KeyContext => makeKeyContext(k.pc, 0, k.minor ? 5 : 0);
 const keyLabel = (k: Key) => `${keyName(k.pc)} ${k.minor ? "minor" : "major"}`;
+
+/** "A♭ major" for a key, as the overlay's panels name it. */
+export const keyLabelOf = (k: Key): string => keyLabel(k);
+
+// Spelled the way UG writes chords (ASCII), with flats in the keys that use them.
+const SHARP_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+const FLAT_NAMES = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"];
+const FLAT_MAJORS = new Set([5, 10, 3, 8, 1, 6]); // F B♭ E♭ A♭ D♭ G♭
+
+/**
+ * A chord symbol moved by some semitones, spelled for the key it lands in: transposeChord("D/F#", 3, key) → "F/A".
+ * The symbol is returned as it was when its root can't be read ("N.C.").
+ */
+export function transposeChord(sym: string, semis: number, key: Key | null): string {
+  if (!mod12(semis)) return sym;
+  const flats = key ? FLAT_MAJORS.has(mod12(key.pc + (key.minor ? 3 : 0))) : false;
+  const names = flats ? FLAT_NAMES : SHARP_NAMES;
+  const move = (note: string) => {
+    const pc = notePc(note);
+    return pc === null ? note : names[mod12(pc + semis)];
+  };
+  const m = sym.match(/^([A-G][#b♯♭]?)(.*?)(?:\/([A-G][#b♯♭]?))?$/);
+  if (!m) return sym;
+  return move(m[1]) + m[2] + (m[3] ? "/" + move(m[3]) : "");
+}
 
 /** UG's tonality: "F#m", "Bb", "C# minor". */
 export function parseKey(s: string | null | undefined): Key | null {
@@ -236,4 +261,27 @@ export function analyse(input: SongInput): Analysis {
     closest: fits.length ? [] : all.slice(0, 2),
     pentatonic: { name: `${keyName(shapes.pc)} ${shapes.minor ? "minor" : "major"} pentatonic`, href: SITE + scaleHref(pent, shapes.pc), outside: [] },
   };
+}
+
+// ---------------------------------------------------------------- UG's Transpose
+
+/**
+ * How many semitones UG's Transpose has moved the chords on the page.
+ * UG only draws the chords of the lines near the screen, so `shown` is a run from the middle of `written`, not its
+ * start: the answer is the shift that makes the shown roots a run of the written ones. `prefer` (the last answer) is
+ * tried first, so a short run that fits more than one shift keeps it. Null when no shift fits (UG's Simplify swaps
+ * the chords themselves).
+ */
+export function findShift(written: string[], shown: string[], prefer = 0): number | null {
+  const roots = (syms: string[]) => syms.map(rootPc).filter((p): p is number => p !== null);
+  const w = roots(written);
+  const s = roots(shown);
+  if (!s.length) return prefer;
+  const fits = (k: number) => {
+    const moved = s.map((p) => mod12(p - k));
+    for (let i = 0; i + moved.length <= w.length; i++) if (moved.every((p, j) => w[i + j] === p)) return true;
+    return false;
+  };
+  for (const k of [...new Set([mod12(prefer), 0, ...Array.from({ length: 12 }, (_, i) => i)])]) if (fits(k)) return k;
+  return null;
 }

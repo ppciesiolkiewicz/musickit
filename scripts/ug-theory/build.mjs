@@ -1,29 +1,42 @@
-// Builds scripts/ug-theory/entry.ts into the UG tabs extension as theory.js (window.MusickitTheory).
-// The extension lives next to this repo; pass another folder as the first argument.
-//   npm run ug-theory [-- ../ug-saved-tabs-export]
+// Builds the attunr overlay for Ultimate Guitar tab pages into the browser extensions that carry it:
+// scripts/ug-theory/entry.ts becomes theory.js (window.MusickitTheory), and overlay.js is copied as it is.
+// The extensions live next to this repo: ../attunr-ug (public: theory, reader view, autoscroll) and
+// ../ug-saved-tabs-export (private: saving tabs, plus the same overlay). Pass other folders as arguments.
+//   npm run ug-theory [-- ../attunr-ug ../ug-saved-tabs-export]
 import { build } from "esbuild";
-import { existsSync } from "node:fs";
+import { copyFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const extDir = path.resolve(process.argv[2] ?? path.join(here, "../../../ug-saved-tabs-export"));
-if (!existsSync(path.join(extDir, "manifest.json"))) {
-  console.error(`ug-theory: no extension at ${extDir} (no manifest.json)`);
+const given = process.argv.slice(2);
+const dirs = (given.length ? given : ["../../../attunr-ug", "../../../ug-saved-tabs-export"].map((d) => path.join(here, d))).map((d) =>
+  path.resolve(d),
+);
+
+const found = dirs.filter((d) => {
+  const ok = existsSync(path.join(d, "manifest.json"));
+  if (!ok) console.warn(`ug-theory: skipped ${d} (no manifest.json)`);
+  return ok;
+});
+if (!found.length) {
+  console.error("ug-theory: no extension to build into");
   process.exit(1);
 }
 
-const out = path.join(extDir, "theory.js");
-await build({
-  entryPoints: [path.join(here, "entry.ts")],
-  outfile: out,
-  bundle: true,
-  format: "iife",
-  globalName: "MusickitTheory",
-  platform: "browser",
-  target: "chrome120",
-  minify: true,
-  legalComments: "none",
-  banner: { js: "// Built from musickit scripts/ug-theory/entry.ts by `npm run ug-theory`. Don't edit: rebuild." },
-});
-console.log(`wrote ${out}`);
+for (const dir of found) {
+  await build({
+    entryPoints: [path.join(here, "entry.ts")],
+    outfile: path.join(dir, "theory.js"),
+    bundle: true,
+    format: "iife",
+    globalName: "MusickitTheory",
+    platform: "browser",
+    target: "chrome120",
+    minify: true,
+    legalComments: "none",
+    banner: { js: "// Built from musickit scripts/ug-theory/entry.ts by `npm run ug-theory`. Don't edit: rebuild." },
+  });
+  copyFileSync(path.join(here, "overlay.js"), path.join(dir, "overlay.js"));
+  console.log(`wrote ${dir}/theory.js and overlay.js`);
+}
