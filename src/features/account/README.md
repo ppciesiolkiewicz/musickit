@@ -156,7 +156,7 @@ name (Google's is filled in) and choose a plan, with no payment; the three main 
   there is no session cookie.
 - `ui/`: the screens. `LinkForm` (`/login`), `ConfirmLink` (`/login/confirm`), `AccountPanel`
   (`/account`: the open-beta line with a Send feedback link (to `/feedback`) across the top; under it, on a wide screen, a narrow column with the Profile card (email, role, name), beside a wide Plan card whose plans sit side by side; under everything Log out and Delete account (it opens a contact form, source `delete-account`, with the email and the message filled in, and for a subscriber a line pointing to Manage billing; there is no `DELETE /api/account` since 2026-11-28 (user): we delete the account on /admin/admin/users, after cancelling any subscription in Stripe; /terms and /privacy promise it here)), `AccountLink` (the corner of the top nav: Log in, or the name with a
-  menu of Your profile, Home page, Booking (`/booking`, for a teacher: `can("students")`), My bookings (`/bookings`), Send feedback and Log out, opened on hover or a tap).
+  menu of Your profile, Home page, Booking (`/booking`, for a teacher: `can("students")`) or My bookings (`/bookings`, for everyone else), Send feedback and Log out, opened on hover or a tap).
 - The Send feedback page is `/feedback` in `src/features/messages` (`FEEDBACK_HREF`): each send starts a new thread with us, answered in the chat bubble. `/account#feedback` sends people there.
 - `server/`: sign-in itself, server only.
   - `auth.ts`: the rules, with no HTTP and no SQL in them: `requestEmailLink`, `openEmailLink`, `openEmailCode`, `googleSignIn`,

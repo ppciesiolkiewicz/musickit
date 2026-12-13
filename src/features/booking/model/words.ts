@@ -486,8 +486,6 @@ export const STUDENT_WORDS = {
   // My bookings
   mineTitle: "My bookings",
   mineIntro: "The lessons you've booked with your teachers.",
-  // a teacher on My bookings: the lessons students book with them are on Booking, not here
-  mineTeacher: "This page lists the lessons you book with other teachers. Your own booking page, your hours and the lessons students book with you are in Booking.",
   loadingMine: "Loading your bookings…",
   mineZone: (zone: string) => `Times are in ${zone}, the time zone of this device.`,
   empty: "No bookings yet. When you book a lesson on a teacher's booking page, it shows here.",
