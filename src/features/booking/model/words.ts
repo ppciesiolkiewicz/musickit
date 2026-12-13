@@ -380,6 +380,7 @@ export const PAGE_WORDS = {
   closedFull: "That's 500 times taken off, the most attunr keeps. Put some back, or take a whole day off.",
   // the two ways to set hours
   howHeading: "How do you want to set your hours?",
+  changeHeading: "Change your hours",
   byHand: "Set hours yourself",
   byHandHelp: "Choose your weekly hours, days off and booking rules.",
   withAi: "Set hours with AI",

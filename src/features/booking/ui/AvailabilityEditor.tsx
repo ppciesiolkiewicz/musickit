@@ -106,16 +106,16 @@ function CopyDay({ from, onCopy, onClose }: { from: Weekday; onCopy: (days: Week
 /** Any hours at all, weekly or on a date: a teacher with none is asked how they want to set them. */
 export const hasHours = (av: Availability): boolean => av.extra.length > 0 || WEEKDAYS.some((d) => av.weekly[d].length > 0);
 
-/** The two ways to set hours as cards, for a teacher with no hours yet: Set hours yourself opens the form, Set hours with AI the AI box. */
-function HowToSet({ onHand, onAi }: { onHand: () => void; onAi?: () => void }) {
+/** The two ways to set hours as cards, over the calendar (alone on a first visit): Set hours yourself opens the form, Set hours with AI the AI box. */
+function HowToSet({ heading, onHand, onAi }: { heading: string; onHand: () => void; onAi?: () => void }) {
   const ways = [
     { key: "hand", icon: "pencil" as const, label: W.byHand, helpText: W.byHandHelp, on: onHand },
     ...(onAi ? [{ key: "ai", icon: "sparkles" as const, label: W.withAi, helpText: W.withAiHelp, on: onAi }] : []),
   ];
   return (
     <section className={panel}>
-      <Heading>{W.howHeading}</Heading>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <Heading>{heading}</Heading>
+      <div role="group" aria-label={W.howLabel} className="grid gap-3 sm:grid-cols-2">
         {ways.map((w) => (
           <button key={w.key} type="button" onClick={w.on} className="flex flex-col items-start gap-1 rounded-xl border border-slate-700 bg-slate-950/40 p-4 text-left transition-colors hover:border-sky-500">
             <span className="flex items-center gap-2 text-sm font-semibold text-slate-100"><Icon name={w.icon} size={14} />{w.label}</span>
@@ -270,9 +270,9 @@ export function HoursForm({ draft, onChange, deviceZone, today }: { draft: Avail
 
 /**
  * The Availability tab as drawn from its state: the line about booked lessons outside the saved hours, then, with no
- * hours yet (`askHow`), two cards that ask how to set them. After that it is Set hours yourself, one panel of the zone,
- * a row per weekday, days off and the booking rules, with Set hours with AI beside its name opening the AI box in a
- * modal (`ai`); then the calendar of free times from the draft, where a time or a whole day is taken off and a day's
+ * hours yet (`askHow`), two cards that ask how to set them, alone. After that the same two cards under Change your hours:
+ * Set hours yourself opens the zone, a row per weekday, days off and the booking rules in a modal, and Set hours with
+ * AI the AI box in a modal (`ai`); then the calendar of free times from the draft, where a time or a whole day is taken off and a day's
  * date-only hours changed, and a Save bar while the draft differs from the saved hours. `lengths` are the lesson
  * lengths the calendar can show (the offers').
  */
@@ -314,12 +314,7 @@ export function AvailabilityEditorView({ draft, saved, outside, onChange, onSave
     <div className="flex flex-col gap-4">
       {outside > 0 && <Notice tone="warn" icon={<Icon name="alert-triangle" size={14} />}>{W.outside(outside)}</Notice>}
       {ai?.({ open: aiOpen, onClose: () => setAiOpen(false) })}
-      {showCards ? <HowToSet onHand={openHand} onAi={ai && (() => setAiOpen(true))} /> : (
-        <div role="group" aria-label={W.howLabel} className="flex flex-wrap gap-2">
-          <Button onClick={openHand}><Icon name="pencil" size={12} />{W.byHand}</Button>
-          {ai && <Button onClick={() => setAiOpen(true)}><Icon name="sparkles" size={12} />{W.withAi}</Button>}
-        </div>
-      )}
+      <HowToSet heading={showCards ? W.howHeading : W.changeHeading} onHand={openHand} onAi={ai && (() => setAiOpen(true))} />
       {handOpen && (
         <Modal title={W.byHand} large onClose={() => setHandOpen(false)}>
           <div className="flex flex-col gap-4">

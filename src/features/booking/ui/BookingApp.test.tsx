@@ -184,7 +184,7 @@ test("a time taken off and put back leaves the hours as they were", () => {
   assert.deepEqual(setTimeTaken(taken, "2026-12-09", "16:00", false), av);
 });
 
-test("with no hours the tab asks how to set them; with hours, the two ways are buttons over the calendar", () => {
+test("with no hours the tab asks how to set them; with hours, the same two cards sit over the calendar", () => {
   const ai = ({ open }: { open: boolean }) => <p>{open ? "AI modal" : "AI change"}</p>;
   const first = editor(defaultAvailability(SYD), defaultAvailability(SYD), { askHow: true, ai });
   assert.match(first, /How do you want to set your hours\?/);
@@ -192,8 +192,9 @@ test("with no hours the tab asks how to set them; with hours, the two ways are b
   assert.match(first, /Set hours with AI/);
   assert.doesNotMatch(first, />Calendar</, "nothing else until a way is chosen");
   const hand = editor(wedAv(), wedAv(), { ai });
-  assert.match(hand, /Set hours yourself<\/button>/);
-  assert.match(hand, /Set hours with AI<\/button>/);
+  assert.match(hand, /Change your hours/);
+  assert.match(hand, /Set hours yourself<\/span>.*Choose your weekly hours/);
+  assert.match(hand, /Set hours with AI<\/span>.*Say when you teach in a sentence/);
   assert.match(hand, />Calendar</);
   assert.doesNotMatch(hand, />Weekly hours<|>Booking rules</, "the form is in the Set hours yourself modal");
   assert.match(hand, /AI change/);
