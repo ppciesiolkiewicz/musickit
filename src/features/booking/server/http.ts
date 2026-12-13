@@ -575,12 +575,12 @@ function aiAnswer(body: Record<string, unknown>, status: number): Response {
 
 const aiGone = () => aiAnswer({ message: AI_WORDS.gone, code: "gone" }, 410);
 
-/** GET /api/booking/ai/<token>: the teacher's hours, today in their zone and the change format. Changes nothing. */
+/** GET /api/booking/ai/<token>: the teacher's hours, today in their zone, the calendar ahead and the change format. Changes nothing. */
 export async function aiGetRoute(h: BookingHttpDeps, _req: Request, token: string): Promise<Response> {
   try {
     const r = await readByToken(h, token, h.auth.now());
     if (!r) return aiGone();
-    return aiAnswer({ message: AI_WORDS.read, today: r.today, zone: r.availability.zone, availability: r.availability, format: r.format }, 200);
+    return aiAnswer({ message: AI_WORDS.read, today: r.today, zone: r.availability.zone, availability: r.availability, calendar: r.calendar, format: r.format }, 200);
   } catch (error) {
     console.error("[booking] ai link read failed", error instanceof Error ? error.message : "unknown");
     return aiAnswer({ message: AI_WORDS.failed, code: "failed" }, 500);

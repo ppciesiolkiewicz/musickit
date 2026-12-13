@@ -3,7 +3,7 @@ import { hashToken, toAccount } from "@/features/account/server/auth";
 import { validZone } from "@/features/reminders/model";
 import { LIMITS, defaultAvailability, localDate, type Availability } from "../model/availability";
 import { AI_BODY_MAX, AI_LINK_MINUTES, AI_TRIES, applyChange, describeChange, parseChange, type AvailabilityOp } from "../model/changes";
-import { changeFormat } from "../model/prompt";
+import { calendarFor, changeFormat } from "../model/prompt";
 import { REASONS } from "../model/words";
 import { saveAvailability, type BookingDeps } from "./setup";
 
@@ -66,12 +66,13 @@ async function hoursOf(d: BookingDeps, teacherId: string): Promise<Availability>
   return (await d.repo.pageOf(teacherId))?.availability ?? defaultAvailability("UTC");
 }
 
-/** What a GET on the link answers: the teacher's hours, today in their zone and the change format. Changes nothing. */
-export async function readByToken(d: BookingDeps, token: unknown, now: Date): Promise<{ availability: Availability; today: string; format: string } | null> {
+/** What a GET on the link answers: the teacher's hours, today in their zone, the calendar ahead and the change format. Changes nothing. */
+export async function readByToken(d: BookingDeps, token: unknown, now: Date): Promise<{ availability: Availability; today: string; calendar: string[]; format: string } | null> {
   const teacher = await teacherOf(d, token, now);
   if (!teacher) return null;
   const availability = await hoursOf(d, teacher.id);
-  return { availability, today: localDate(now, availability.zone), format: changeFormat() };
+  const today = localDate(now, availability.zone);
+  return { availability, today, calendar: calendarFor(today, availability), format: changeFormat() };
 }
 
 /** The ops of a change and the hours they make from `av`, or why not. */

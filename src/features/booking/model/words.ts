@@ -1,6 +1,6 @@
 /** Wording for the AI change format: the prompt a teacher copies, the reasons `parseChange` gives an agent, and the line read back to the teacher. */
 
-export const OP_NAMES = ["set_weekly", "add_hours", "remove_hours", "add_days_off", "remove_days_off"] as const;
+export const OP_NAMES = ["set_weekly", "add_hours", "add_hours_range", "remove_hours", "add_days_off", "remove_days_off"] as const;
 
 export const DAY_NAMES = { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday", sat: "Saturday", sun: "Sunday" } as const;
 export const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
@@ -29,6 +29,10 @@ export const REASONS = {
   badDate: (i: number, field: string, value: unknown) => `Change ${i} has ${field} ${quote(value)}, which is not a date. Use YYYY-MM-DD, like 2026-12-09.`,
   badTime: (i: number, field: string, value: unknown) => `Change ${i} has ${field} ${quote(value)}, which is not a time. Use HH:MM on a quarter hour, 24-hour, like 15:00.`,
   hoursOrder: (i: number) => `Change ${i} has "from" at or after "to". The start must come before the end.`,
+  rangeOrder: (i: number) => `Change ${i} has "start_date" after "end_date". The first date must not come after the last.`,
+  rangeTooLong: (i: number, max: number) => `Change ${i} covers more than ${max} days. Split it into shorter ranges.`,
+  badDays: (i: number, value: unknown) => `Change ${i} has "days" ${quote(value)}. Send a list of mon, tue, wed, thu, fri, sat or sun, or leave "days" out for every date.`,
+  noDates: (i: number) => `Change ${i} has no date from "start_date" to "end_date" that falls on its "days". Check the dates against the calendar.`,
   spanOrder: (i: number) => `Change ${i} has "from" after "to". The first date must not come after the last.`,
   tooBig: (l: { rangesPerDay: number; extra: number; off: number }) =>
     `The change leaves more hours than attunr can keep. Keep to ${l.rangesPerDay} sets of hours on one weekday, ${l.extra} sets of extra hours on dates and ${l.off} spans of days off. Send a smaller change.`,
@@ -44,6 +48,8 @@ export const LINES = {
   addHours: (date: string, time: string) => `Add hours on ${date}: ${time}`,
   addHoursDaily: (span: string, time: string) => `Add hours every day, ${span}: ${time}`,
   addHoursWeekly: (day: string, span: string, time: string) => `Add hours every ${day}, ${span}: ${time}`,
+  /** "Monday", "Monday and Wednesday", "Monday, Wednesday and Friday" */
+  dayList: (names: string[]) => (names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`),
   removeHours: (date: string) => `Remove the extra hours on ${date}`,
   daysOff: (span: string) => `Days off: ${span}`,
   removeDaysOff: (span: string) => `Remove the days off inside ${span}`,
@@ -56,15 +62,16 @@ export const PROMPT = {
   intro: "You change a music teacher's availability for lessons on attunr. Follow the steps below.",
   askHeading: "What the teacher asked for:",
   contextHeading: "Context:",
-  today: (today: string) => `Today is ${today}.`,
+  today: (today: string, weekday: string) => `Today is ${weekday} ${today}.`,
   zone: (zone: string) => `All dates and times are in the teacher's time zone, ${zone}. Dates are YYYY-MM-DD. Times are HH:MM, 24-hour, on a quarter hour.`,
   link: (link: string, minutes: number, until: string) => `The link is ${link}. It works for ${minutes} minutes, until ${until}, and saves one change.`,
-  get: "A GET request on the link returns the current availability, today's date and the change format. It changes nothing.",
+  get: "A GET request on the link returns the current availability, today's date, the calendar and the change format. It changes nothing.",
+  calendarHeading: "The calendar, one week to a line. Take every weekday from here, and never work one out yourself:",
   currentHeading: "The current availability:",
   stepsHeading: "Steps, in this order:",
   steps: (tries: number) => [
     "If anything in the request is unclear, ask the teacher about it before you go on.",
-    "Say the change back to the teacher in plain words, with the dates and times written out.",
+    "Say the change back to the teacher in plain words, with the times written out and each date with its weekday from the calendar.",
     "Wait for the teacher to say yes. Do not send anything before that.",
     "POST { \"changes\": [...] } to the link, with the header Content-Type: application/json. The answer has a \"message\": read it to the teacher.",
     `If the answer is an error, its "message" says what to fix. Fix the change and send it again. After ${tries} bad changes the link stops working.`,
@@ -75,11 +82,12 @@ export const PROMPT = {
   ops: [
     "{ \"op\": \"set_weekly\", \"day\": \"wed\", \"ranges\": [{ \"from\": \"15:00\", \"to\": \"19:00\" }] }: replaces that weekday's weekly hours. \"day\" is mon, tue, wed, thu, fri, sat or sun. [] clears the day.",
     "{ \"op\": \"add_hours\", \"date\": \"2026-12-09\", \"from\": \"15:00\", \"to\": \"19:00\" }: adds hours on one date, on top of the weekly hours.",
+    "{ \"op\": \"add_hours_range\", \"start_date\": \"2027-01-04\", \"end_date\": \"2027-01-31\", \"days\": [\"mon\", \"wed\"], \"from\": \"15:00\", \"to\": \"19:00\" }: adds the same hours on every date from start_date to end_date, both included, that falls on one of \"days\". Leave \"days\" out for every date. attunr works out the weekdays.",
     "{ \"op\": \"remove_hours\", \"date\": \"2026-12-09\" }: removes every extra hour added on that date.",
     "{ \"op\": \"add_days_off\", \"from\": \"2026-12-01\", \"to\": \"2026-12-20\" }: no lessons from the first date to the last, both included. Use this to remove all availability between two dates.",
     "{ \"op\": \"remove_days_off\", \"from\": \"2026-12-01\", \"to\": \"2026-12-20\" }: removes the days off that sit wholly inside that range.",
   ],
-  rangeNote: "For a weekly change over several weeks, send one add_hours for each date.",
+  rangeNote: "For the same hours on several dates, send one add_hours_range, not one add_hours for each date.",
   /** When the link stops working, as the prompt says it: the time and date in the teacher's zone. */
   until: (hhmm: string, date: string, zone: string) => `${hhmm} on ${date} (${zone})`,
 } as const;
@@ -92,7 +100,7 @@ const fallOutside = (n: number) => (n === 1 ? "1 booked lesson now falls" : `${n
  * about the account.
  */
 export const AI_WORDS = {
-  read: "This is the teacher's availability now, today's date in their time zone and the change format. To change it, POST a change to this link after the teacher says yes.",
+  read: "This is the teacher's availability now, today's date in their time zone, the calendar of the dates ahead with their weekdays and the change format. To change it, POST a change to this link after the teacher says yes.",
   saved: (changed: string, outside: number) =>
     `Saved: ${changed}.${outside > 0 ? ` ${fallOutside(outside)} outside the teacher's hours. They stay booked.` : ""} The teacher can undo this change on the Availability tab in attunr.`,
   badChange: (reason: string, left: number) => `${reason} Nothing was saved. Fix the change and send it again. This link takes ${left} more bad ${left === 1 ? "change" : "changes"}.`,

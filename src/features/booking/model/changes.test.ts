@@ -171,3 +171,41 @@ describe("describeChange", () => {
     ]);
   });
 });
+
+describe("add_hours_range", () => {
+  const range = (extra: Record<string, unknown>) => parseChange({ changes: [{ op: "add_hours_range", start_date: "2027-01-01", end_date: "2027-01-31", from: "11:00", to: "18:00", ...extra }] });
+
+  it("adds the hours on every date of the range when days is left out", () => {
+    const p = range({});
+    assert.ok(p.ok);
+    const out = applyChange(av, p.ops);
+    assert.equal(out?.extra.length, 31);
+    assert.deepEqual(out?.extra[0], { date: "2027-01-01", from: "11:00", to: "18:00" });
+    assert.equal(out?.extra[30].date, "2027-01-31");
+    assert.equal(describeChange(p.ops), "Add hours every day, Fri 1 Jan 2027 to Sun 31 Jan 2027: 11am to 6pm");
+  });
+
+  it("works out the weekdays itself: Mondays and Wednesdays of January 2027", () => {
+    const p = range({ days: ["wed", "mon"] });
+    assert.ok(p.ok);
+    const dates = applyChange(av, p.ops)?.extra.map((e) => e.date);
+    assert.deepEqual(dates, ["2027-01-04", "2027-01-06", "2027-01-11", "2027-01-13", "2027-01-18", "2027-01-20", "2027-01-25", "2027-01-27"]);
+    assert.equal(describeChange(p.ops), "Add hours every Monday and Wednesday, Fri 1 Jan 2027 to Sun 31 Jan 2027: 11am to 6pm");
+  });
+
+  it("refuses a bad range with a reason that names the field", () => {
+    for (const [extra, re] of [
+      [{ start_date: "2027-02-01" }, /start_date.*after.*end_date/],
+      [{ end_date: "2027-13-01" }, /end_date/],
+      [{ days: ["monday"] }, /"days"/],
+      [{ days: [] }, /"days"/],
+      [{ end_date: "2028-06-01" }, /more than 366 days/],
+      [{ end_date: "2027-01-02", days: ["wed"] }, /no date/],
+      [{ from: "18:00", to: "11:00" }, /before the end/],
+    ] as const) {
+      const p = range(extra);
+      assert.ok(!p.ok, JSON.stringify(extra));
+      assert.match(p.reason, re);
+    }
+  });
+});

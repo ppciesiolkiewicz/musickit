@@ -54,7 +54,8 @@ test("a link is read five times and saves once; the second save is gone", async 
     assert.ok(r);
     assert.deepEqual(r.availability, HOURS);
     assert.equal(r.today, "2026-12-02");
-    assert.match(r.format, /add_hours/);
+    assert.match(r.format, /add_hours_range/);
+    assert.equal(r.calendar[0], "Wed 2026-12-02, Thu 2026-12-03, Fri 2026-12-04, Sat 2026-12-05, Sun 2026-12-06");
   }
   const saved = await saveByToken(h, token, TWO_WEDS, NOW);
   assert.ok(saved.ok);

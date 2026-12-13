@@ -2,7 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { defaultAvailability } from "./availability";
 import { AI_TRIES, MAX_OPS } from "./changes";
-import { buildPrompt } from "./prompt";
+import { buildPrompt, calendar } from "./prompt";
 
 const av = defaultAvailability("Australia/Sydney");
 const input = {
@@ -21,7 +21,7 @@ describe("buildPrompt", () => {
   });
 
   it("names every op", () => {
-    for (const op of ["set_weekly", "add_hours", "remove_hours", "add_days_off", "remove_days_off"]) assert.ok(p.includes(op), op);
+    for (const op of ["set_weekly", "add_hours", "add_hours_range", "remove_hours", "add_days_off", "remove_days_off"]) assert.ok(p.includes(op), op);
   });
 
   it("says a GET on the link returns the current availability", () => {
@@ -52,5 +52,23 @@ describe("buildPrompt", () => {
   it("asks the teacher before sending, and holds nothing about the teacher but the hours", () => {
     assert.match(p, /Wait for the teacher to say yes/);
     assert.doesNotMatch(p, /@|example\.com\/book/);
+  });
+});
+
+describe("calendar", () => {
+  it("gives each date its weekday, one week to a line, from today to a Sunday", () => {
+    const c = calendar("2026-12-13", 20);
+    assert.equal(c[0], "Sun 2026-12-13");
+    assert.equal(c[1], "Mon 2026-12-14, Tue 2026-12-15, Wed 2026-12-16, Thu 2026-12-17, Fri 2026-12-18, Sat 2026-12-19, Sun 2026-12-20");
+    assert.match(c[c.length - 1], /^Mon .* Sun \d{4}-\d{2}-\d{2}$/);
+    assert.ok(c.join(" ").includes("Fri 2027-01-01"), "1 January 2027 is a Friday");
+  });
+
+  it("is in the prompt, with today's weekday, as far as the booking horizon and at least two months", () => {
+    const p = buildPrompt({ ...input, av: { ...av, horizon: 30 } });
+    assert.match(p, /Today is Wednesday 2026-12-02\./);
+    assert.match(p, /never work one out yourself/);
+    assert.ok(p.includes("Sun 2027-02-07"), "62 days from 2 Dec 2026 runs into February");
+    assert.ok(buildPrompt({ ...input, av: { ...av, horizon: 120 } }).includes("2027-03-31"));
   });
 });

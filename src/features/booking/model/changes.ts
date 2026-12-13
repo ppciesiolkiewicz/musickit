@@ -4,6 +4,8 @@ import { DAY_NAMES, LINES, MONTH_NAMES, REASONS } from "./words";
 export type AvailabilityOp =
   | { op: "set_weekly"; day: Weekday; ranges: Range[] }
   | { op: "add_hours"; date: string; from: string; to: string }
+  /** The same hours on every date from start_date to end_date (both included) that falls on one of `days`; null is every date. */
+  | { op: "add_hours_range"; start_date: string; end_date: string; days: Weekday[] | null; from: string; to: string }
   | { op: "remove_hours"; date: string }
   | { op: "add_days_off"; from: string; to: string }
   | { op: "remove_days_off"; from: string; to: string };
@@ -12,6 +14,8 @@ export const MAX_OPS = 50;
 export const AI_LINK_MINUTES = 20;
 /** Bad changes a link takes; the last of them ends it. */
 export const AI_TRIES = 10;
+/** The most days one add_hours_range may cover. */
+export const RANGE_DAYS_MAX = 366;
 /** The most characters a change (a request body, or a pasted result) may have. */
 export const AI_BODY_MAX = 20_000;
 export type ParsedChange = { ok: true; ops: AvailabilityOp[] } | { ok: false; reason: string };
@@ -26,6 +30,19 @@ function isDate(d: unknown): d is string {
   return !Number.isNaN(t.getTime()) && t.toISOString().slice(0, 10) === d;
 }
 const isTime = (t: unknown): t is string => typeof t === "string" && TIME.test(t) && minutes(t) % 15 === 0;
+
+/** The date `days` days after a YYYY-MM-DD date. */
+export const nextDay = (date: string, days: number) => new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+/** The weekday of a YYYY-MM-DD date. attunr works it out, so an agent never has to. */
+export const weekdayOf = (date: string): Weekday => WEEKDAYS[(new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7];
+const daysFrom = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
+
+/** The dates an add_hours_range adds hours on, in order. */
+function rangeDates(o: { start_date: string; end_date: string; days: Weekday[] | null }): string[] {
+  const out: string[] = [];
+  for (let d = o.start_date; d <= o.end_date; d = nextDay(d, 1)) if (!o.days || o.days.includes(weekdayOf(d))) out.push(d);
+  return out;
+}
 
 /**
  * The text between the first and the last Markdown code fence, without its language tag, or the text itself when it has
@@ -75,6 +92,23 @@ function parseOp(i: number, raw: unknown): { op: AvailabilityOp } | { reason: st
       if (fault) return { reason: fault };
       return { op: { op: "add_hours", date: o.date, from: o.from as string, to: o.to as string } };
     }
+    case "add_hours_range": {
+      if (!isDate(o.start_date)) return { reason: REASONS.badDate(i, "start_date", o.start_date) };
+      if (!isDate(o.end_date)) return { reason: REASONS.badDate(i, "end_date", o.end_date) };
+      if (o.start_date > o.end_date) return { reason: REASONS.rangeOrder(i) };
+      if (daysFrom(o.start_date, o.end_date) + 1 > RANGE_DAYS_MAX) return { reason: REASONS.rangeTooLong(i, RANGE_DAYS_MAX) };
+      let days: Weekday[] | null = null;
+      if (o.days !== undefined && o.days !== null) {
+        const list = o.days;
+        if (!Array.isArray(list) || list.length === 0 || !list.every((d) => typeof d === "string" && (WEEKDAYS as readonly string[]).includes(d))) return { reason: REASONS.badDays(i, list) };
+        days = WEEKDAYS.filter((d) => list.includes(d));
+      }
+      const fault = hoursFault(i, o);
+      if (fault) return { reason: fault };
+      const op = { op: "add_hours_range" as const, start_date: o.start_date, end_date: o.end_date, days, from: o.from as string, to: o.to as string };
+      if (rangeDates(op).length === 0) return { reason: REASONS.noDates(i) };
+      return { op };
+    }
     case "remove_hours":
       if (!isDate(o.date)) return { reason: REASONS.badDate(i, "date", o.date) };
       return { op: { op: "remove_hours", date: o.date } };
@@ -120,6 +154,7 @@ export function applyChange(av: Availability, ops: AvailabilityOp[]): Availabili
   for (const o of ops) {
     if (o.op === "set_weekly") weekly = { ...weekly, [o.day]: o.ranges.map((r) => ({ ...r })) };
     else if (o.op === "add_hours") extra.push({ date: o.date, from: o.from, to: o.to });
+    else if (o.op === "add_hours_range") for (const date of rangeDates(o)) extra.push({ date, from: o.from, to: o.to });
     else if (o.op === "remove_hours") extra = extra.filter((e) => e.date !== o.date);
     else if (o.op === "add_days_off") off.push({ from: o.from, to: o.to });
     else off = off.filter((s) => !(s.from >= o.from && s.to <= o.to));
@@ -135,13 +170,9 @@ const clock = (hhmm: string) => {
 };
 const times = (r: Range) => LINES.timeTo(clock(r.from), clock(r.to));
 const day = (date: string) => `${new Date(`${date}T00:00:00Z`).getUTCDate()} ${MONTH_NAMES[Number(date.slice(5, 7)) - 1]} ${date.slice(0, 4)}`;
-const dated = (date: string) => {
-  const wd = WEEKDAYS[(new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7];
-  return `${DAY_NAMES[wd].slice(0, 3)} ${day(date)}`;
-};
+const dated = (date: string) => `${DAY_NAMES[weekdayOf(date)].slice(0, 3)} ${day(date)}`;
 const span = (from: string, to: string) => (from === to ? LINES.spanOne(dated(from)) : LINES.spanJoin(dated(from), dated(to)));
 
-const nextDay = (date: string, days: number) => new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
 type AddHours = Extract<AvailabilityOp, { op: "add_hours" }>;
 
 /**
@@ -158,8 +189,7 @@ export function describeChange(ops: AvailabilityOp[]): string {
         const first = run[0], last = run[run.length - 1];
         const s = span(first.date, last.date);
         const weekly = nextDay(first.date, 7) === run[1].date;
-        const wd = WEEKDAYS[(new Date(`${first.date}T00:00:00Z`).getUTCDay() + 6) % 7];
-        lines.push(weekly ? LINES.addHoursWeekly(DAY_NAMES[wd], s, times(o)) : LINES.addHoursDaily(s, times(o)));
+        lines.push(weekly ? LINES.addHoursWeekly(DAY_NAMES[weekdayOf(first.date)], s, times(o)) : LINES.addHoursDaily(s, times(o)));
         i += run.length - 1;
         continue;
       }
@@ -191,6 +221,10 @@ function describeOp(o: AvailabilityOp): string {
       return o.ranges.length === 0 ? LINES.weeklyCleared(DAY_NAMES[o.day]) : LINES.weekly(DAY_NAMES[o.day], o.ranges.map(times).join(LINES.hoursJoin));
     case "add_hours":
       return LINES.addHours(dated(o.date), times(o));
+    case "add_hours_range": {
+      const s = span(o.start_date, o.end_date);
+      return o.days ? LINES.addHoursWeekly(LINES.dayList(o.days.map((d) => DAY_NAMES[d])), s, times(o)) : LINES.addHoursDaily(s, times(o));
+    }
     case "remove_hours":
       return LINES.removeHours(dated(o.date));
     case "add_days_off":
