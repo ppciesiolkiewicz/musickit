@@ -78,7 +78,7 @@ export function AiAskView(p: AiPromptProps) {
         <textarea className={`${input} min-h-[4.5rem]`} maxLength={ASK_MAX} placeholder={A.askPlaceholder} value={p.ask} onChange={(e) => p.onAsk(e.target.value)} />
       </label>
       <div className="mt-2 flex flex-wrap items-center gap-2">
-        <Button className={primary} disabled={!p.ask.trim() || p.copy.kind === "busy"} onClick={p.onCopy}><Icon name={justCopied ? "check" : "copy"} size={12} />{p.copy.kind === "busy" ? A.copying : justCopied ? A.copiedButton : A.copy}</Button>
+        <Button className={primary} disabled={p.copy.kind === "busy"} onClick={p.onCopy}><Icon name={justCopied ? "check" : "copy"} size={12} />{p.copy.kind === "busy" ? A.copying : justCopied ? A.copiedButton : A.copy}</Button>
         <Button disabled={p.checking.busy} onClick={p.onCheck}><Icon name="rotate-ccw" size={12} />{p.checking.busy ? A.checking : A.check}</Button>
       </div>
       {p.copy.kind === "failed" && <p role="alert" className={`${errorLine} mt-2`}>{p.copy.error}</p>}
@@ -147,7 +147,7 @@ export function AiPrompt({ open, onClose, setup, dirty, origin, deviceZone, onTa
     onTake(r.setup);
     const av = r.setup.availability;
     const end = localNow(new Date(r.expiresAt), av.zone);
-    const prompt = buildPrompt({ ask: ask.trim(), today: r.today, av, link: `${origin}/api/booking/ai/${r.token}`, expires: PROMPT.until(end.hhmm, end.date, av.zone), card: r.card });
+    const prompt = buildPrompt({ ask: ask.trim(), today: r.today, av, link: `${origin}/api/booking/ai/${r.token}`, expires: PROMPT.until(end.hhmm, end.date, av.zone), card: r.card, offers: r.setup.offers, canTakePayment: r.setup.canTakePayment });
     let clipboard = false;
     try {
       await navigator.clipboard.writeText(prompt);

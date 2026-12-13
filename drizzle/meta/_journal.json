@@ -428,6 +428,13 @@
       "when": 1797133177178,
       "tag": "0060_offer_lengths_only",
       "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1797133666549,
+      "tag": "0061_page_prev_offers",
+      "breakpoints": true
     }
   ]
 }

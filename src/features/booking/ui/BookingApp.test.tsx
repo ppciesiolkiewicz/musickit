@@ -231,7 +231,7 @@ test("with no hours the tab asks how to set them; with hours, the same two cards
   const hand = editor(wedAv(), wedAv(), { ai });
   assert.match(hand, /Change your hours/);
   assert.match(hand, /Set hours yourself<\/span>.*Choose your weekly hours/);
-  assert.match(hand, /Set hours with AI<\/span>.*Say when you teach in a sentence/);
+  assert.match(hand, /Set hours with AI<\/span>.*Say what you teach and when/);
   assert.match(hand, />Calendar</);
   assert.doesNotMatch(hand, />Weekly hours<|>Booking rules</, "the form is in the Set hours yourself modal");
   assert.match(hand, /AI change/);

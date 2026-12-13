@@ -23,11 +23,11 @@ const draw = (over: Partial<AiPromptProps> = {}) => unescape(renderToStaticMarku
 /** What sits on the page. */
 const page = (over: Partial<AiPromptProps> = {}) => unescape(renderToStaticMarkup(<AiPromptView {...propsOf(over)} />));
 
-test("idle: the box for the sentence, Copy prompt (disabled with nothing typed), Paste the result and Check for changes", () => {
+test("idle: the box for the sentence, Copy prompt (on with nothing typed: the agent starts from the guide), Paste the result and Check for changes", () => {
   const html = draw();
   assert.ok(html.includes(A.help));
   assert.ok(html.includes(A.askLabel));
-  assert.ok(disabled(html, A.copy));
+  assert.ok(!disabled(html, A.copy));
   assert.ok(html.includes(A.pasteLabel));
   assert.ok(html.includes(A.pasteButton));
   assert.ok(html.includes(A.check));

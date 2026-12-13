@@ -64,7 +64,7 @@ const refused = (error: SetupError): SetupResult => ({ ok: false, error });
 const done = async (d: BookingDeps, teacher: Account): Promise<SetupResult> => ({ ok: true, setup: await getSetup(d, teacher, d.auth.now()) });
 
 /** A page with no enabled offer is not offered: turn it off in the same step. Only the page's fields are written, never its hours. */
-async function offIfNothingToBook(d: BookingDeps, teacherId: string): Promise<void> {
+export async function offIfNothingToBook(d: BookingDeps, teacherId: string): Promise<void> {
   const [row, offers] = await Promise.all([d.repo.pageOf(teacherId), d.repo.offersOf(teacherId)]);
   if (row?.enabled && !offers.some((o) => o.enabled)) await d.repo.updatePageSettings(teacherId, { ...toSettings(row), enabled: false, updatedAt: d.auth.now() });
 }
@@ -164,8 +164,32 @@ export async function saveOffer(d: BookingDeps, teacher: Account, id: string | n
     row = { ...clean, id, teacherId: teacher.id, sort: old.sort, createdAt: old.createdAt };
   }
   await d.repo.saveOffer(row);
+  await endAiUndo(d, teacher.id);
   await offIfNothingToBook(d, teacher.id);
   return done(d, teacher);
+}
+
+/**
+ * A teacher's own edit to the offers ends the last AI change's Undo, as a save of the hours does: Undo would otherwise
+ * put back offers from before the teacher's edit. Writes only the AI change's columns.
+ */
+async function endAiUndo(d: BookingDeps, teacherId: string): Promise<void> {
+  if ((await d.repo.pageOf(teacherId))?.aiChange) await d.repo.clearAiChange(teacherId);
+}
+
+/**
+ * The offers of an AI change written over `before`: an offer gone from `after` is deleted, a new or changed one saved
+ * (a new one with `createdAt` now). Then the page goes off when nothing is left to book.
+ */
+export async function writeOffers(d: BookingDeps, teacherId: string, before: Offer[], after: Offer[], now: Date): Promise<void> {
+  const rows = new Map((await d.repo.offersOf(teacherId)).map((r) => [r.id, r]));
+  for (const o of before) if (!after.some((a) => a.id === o.id)) await d.repo.deleteOffer(teacherId, o.id);
+  for (const o of after) {
+    const old = before.find((b) => b.id === o.id);
+    if (old && JSON.stringify(old) === JSON.stringify(o)) continue;
+    await d.repo.saveOffer({ id: o.id, teacherId, kind: o.kind, name: o.name, description: o.description, lengths: o.lengths.map((l) => ({ ...l })), lessons: o.lessons, pay: o.pay, once: o.once, enabled: o.enabled, sort: o.sort, createdAt: rows.get(o.id)?.createdAt ?? now });
+  }
+  await offIfNothingToBook(d, teacherId);
 }
 
 /** Puts the teacher's offers in the order of `ids`: every one of their offers, each once. */
@@ -179,6 +203,7 @@ export async function orderOffers(d: BookingDeps, teacher: Account, ids: unknown
     const o = byId.get(id)!;
     if (o.sort !== i + 1) await d.repo.saveOffer({ ...o, sort: i + 1 });
   }
+  await endAiUndo(d, teacher.id);
   return done(d, teacher);
 }
 
@@ -186,29 +211,33 @@ export async function removeOffer(d: BookingDeps, teacher: Account, id: string):
   if (!can(teacher, "students")) return refused("not-teacher");
   if (!(await d.repo.offersOf(teacher.id)).some((o) => o.id === id)) return refused("not-found");
   await d.repo.deleteOffer(teacher.id, id);
+  await endAiUndo(d, teacher.id);
   await offIfNothingToBook(d, teacher.id);
   return done(d, teacher);
 }
 
 /**
  * Saves the hours, making the page first when there is none (a first visit that starts on Availability). By an AI agent
- * the old hours are kept with the line that was read back, for Undo; by the teacher both are cleared.
+ * the old hours are kept with the line that was read back, and the old offers when the change touched any
+ * (`prevOffers`), for Undo; by the teacher all are cleared.
  */
-export async function saveAvailability(d: BookingDeps, teacher: Account, raw: unknown, by: "teacher" | { ai: string }, now: Date): Promise<SetupResult> {
+export async function saveAvailability(d: BookingDeps, teacher: Account, raw: unknown, by: "teacher" | { ai: string; prevOffers?: Offer[] | null }, now: Date): Promise<SetupResult> {
   if (!can(teacher, "students")) return refused("not-teacher");
   const availability = cleanAvailability(raw);
   if (!availability) return refused("availability");
   const existing = await pageOrNew(d, teacher, availability.zone);
   const ai = by === "teacher" ? null : by.ai;
-  await d.repo.updateAvailability(teacher.id, { availability, prevAvailability: ai === null ? null : existing.availability, aiChange: ai, aiChangedAt: ai === null ? null : now, updatedAt: now });
+  const prevOffers = by === "teacher" ? null : by.prevOffers ?? null;
+  await d.repo.updateAvailability(teacher.id, { availability, prevAvailability: ai === null ? null : existing.availability, prevOffers, aiChange: ai, aiChangedAt: ai === null ? null : now, updatedAt: now });
   return { ok: true, setup: await getSetup(d, teacher, now) };
 }
 
-/** Puts back the hours from before the last AI change, exactly. */
+/** Puts back the hours, and the offers when it changed any, from before the last AI change, exactly. */
 export async function undoAiChange(d: BookingDeps, teacher: Account, now: Date): Promise<SetupResult> {
   if (!can(teacher, "students")) return refused("not-teacher");
   const existing = await d.repo.pageOf(teacher.id);
   if (!existing?.prevAvailability) return refused("nothing-to-undo");
-  await d.repo.updateAvailability(teacher.id, { availability: existing.prevAvailability, prevAvailability: null, aiChange: null, aiChangedAt: null, updatedAt: now });
+  await d.repo.updateAvailability(teacher.id, { availability: existing.prevAvailability, prevAvailability: null, prevOffers: null, aiChange: null, aiChangedAt: null, updatedAt: now });
+  if (existing.prevOffers) await writeOffers(d, teacher.id, (await d.repo.offersOf(teacher.id)).map(toOffer), existing.prevOffers, now);
   return { ok: true, setup: await getSetup(d, teacher, now) };
 }

@@ -1,6 +1,6 @@
 /** Wording for the AI change format: the prompt a teacher copies, the reasons `parseChange` gives an agent, and the line read back to the teacher. */
 
-export const OP_NAMES = ["set_weekly", "add_hours", "add_hours_range", "remove_hours", "add_days_off", "remove_days_off"] as const;
+export const OP_NAMES = ["set_weekly", "add_hours", "add_hours_range", "remove_hours", "add_days_off", "remove_days_off", "add_offer", "update_offer", "remove_offer"] as const;
 
 export const DAY_NAMES = { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday", sat: "Saturday", sun: "Sunday" } as const;
 export const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
@@ -62,19 +62,38 @@ export const LINES = {
  * it is. Every date carries its weekday and how far from today it is, so neither the agent nor the teacher counts days.
  */
 export const CARD = {
-  headingNow: "Your hours now",
-  headingAfter: "Your hours after this change",
-  headingSaved: "Your hours, saved",
+  headingNow: "Your booking page now",
+  headingAfter: "Your booking page after this change",
+  headingSaved: "Your booking page, saved",
   today: (date: string, zone: string) => `Today is ${date} (${zone}).`,
+  // before students can book: the same steps as the Booking page settings tab
+  stepsHeading: "Before students can book",
+  stepOffer: { done: "You have an offer that is on.", todo: "Add an offer, like a 45-minute lesson." },
+  stepHours: { done: "Your hours are set.", todo: "Set the hours you teach." },
+  stepPage: { done: "Your booking page is on.", todo: "Switch your page on in attunr: Booking page settings tab, Take bookings on this page. Only you can do this." },
+  stepProfile: { done: "Your profile has a photo or a bio.", todo: "Add a photo and a bio on the Profile tab in attunr, so students see who they book. Only you can do this." },
+  // the offers
+  offersHeading: "What students can book",
+  noOffers: "No offers yet. An offer is what a student books, like a 45-minute lesson.",
+  offerColumns: ["Offer", "Lengths and prices", "Paid", "On"] as const,
+  offerKind: { lesson: "single lesson", package: "package" },
+  packageOf: (lessons: number, minutes: number, price: string) => `${lessons} lessons of ${minutes} minutes, ${price} in all`,
+  lengthPrice: (minutes: number, price: string) => `${minutes} min ${price}`,
+  free: "free",
+  paid: { teacher: "to you", here: "through attunr" },
+  on: { yes: "yes", no: "no" },
+  // free times
   firstFree: (minutes: number, date: string, time: string, when: string) => `First free time for a ${minutes}-minute lesson: ${date} at ${time}, ${when}.`,
   noFree: (minutes: number, days: number) => `No free time for a ${minutes}-minute lesson in the next ${days} days.`,
-  daysHeading: (n: number) => `The next ${n} days:`,
-  dayHours: (date: string, hours: string) => `${date}: ${hours}`,
+  firstOpen: (date: string, time: string, when: string) => `First open hour: ${date} at ${time}, ${when}. Students can book it once you have an offer.`,
+  noOpen: (days: number) => `No open hours in the next ${days} days.`,
+  daysHeading: (n: number) => `The next ${n} days`,
+  dayColumns: ["Day", "Hours"] as const,
   /** "Sun 13 Dec 2026 (today)" */
   marked: (date: string, when: string) => `${date} (${when})`,
   noHours: "no hours",
   dayOff: "day off",
-  offHeading: "Days off ahead:",
+  offHeading: "Days off ahead",
   offSpan: (span: string, when: string) => `${span}, ${when}`,
   offMore: (n: number) => `and ${n} more`,
   horizon: (date: string, days: number) => `Students can book up to ${date}, ${days} days ahead.`,
@@ -89,24 +108,37 @@ export const CARD = {
 
 /** The prompt a teacher copies for their AI agent. Plain instructions to an AI. */
 export const PROMPT = {
-  intro: "You change a music teacher's availability for lessons on attunr. Follow the steps below.",
+  intro: "You help a music teacher set up lessons students can book on attunr: what they offer (lessons, their lengths and prices) and the hours they teach. Guide the teacher one question at a time, and follow the steps below.",
   askHeading: "What the teacher asked for:",
+  askEmpty: "(Nothing yet. Start with the guide below.)",
   contextHeading: "Context:",
   today: (today: string, weekday: string) => `Today is ${weekday} ${today}.`,
   zone: (zone: string) => `All dates and times are in the teacher's time zone, ${zone}. Dates are YYYY-MM-DD. Times are HH:MM, 24-hour, on a quarter hour.`,
   link: (link: string, minutes: number, until: string) => `The link is ${link}. It works for ${minutes} minutes, until ${until}, and saves one change.`,
-  get: "A GET request on the link returns the current availability, today's date, the calendar, the hours card and the change format. It changes nothing.",
-  cardHeading: "The teacher's hours now, worked out by attunr. When the teacher asks when they are free next or what a week looks like, answer from this card:",
+  get: "A GET request on the link returns the card, the offers, the current availability, today's date, the calendar and the change format. It changes nothing.",
+  cardHeading: "The teacher's booking page now, worked out by attunr. Answer questions about their offers, hours and free times from this card:",
+  offersHeading: "The teacher's offers (\"offers\"; an update_offer or remove_offer names one by its \"id\"; prices in cents here, in dollars in a change):",
+  payHere: (can: boolean) => (can ? "This teacher can take payment through attunr (pay \"here\")." : "This teacher can't take payment through attunr yet: every offer is paid to the teacher (pay \"teacher\")."),
   calendarHeading: "The calendar, one week to a line. Take every weekday from here, and never work one out yourself:",
   currentHeading: "The current availability (\"closed\" lists start times the teacher took off single dates; a change can't edit them, and they stay):",
+  guideHeading: "The guide. Do what the teacher asked first. Then, or when they asked for nothing, walk them through what is still missing under \"Before students can book\" in the card, in this order, one question at a time, and suggest a common answer each time:",
+  guide: [
+    "Offers: what they teach and how. For each offer: a name, single lesson or package, the lengths (30, 45, 60 or 90 minutes; a single lesson can have several, a package has one) with a price for each in Australian dollars, GST included, and for a package how many lessons. Ask whether students pay the teacher directly or through attunr only when the teacher can take payment through attunr.",
+    "Hours: the weekly hours for each day they teach, then hours on single dates if they want any.",
+    "Days off ahead: holidays or weeks away.",
+    "Then say what only the teacher can do in attunr, as the card says it: switching the page on, and the profile.",
+  ],
+  guideNote: "Put everything the teacher agrees to into one change: offers and hours go together. Tell the teacher that the change saves only when they say yes.",
+  cannot: "The link can't change the page address, who can book, the photo, the bio, the time zone, the notice, how far ahead students can book, the gap between lessons or the switch that turns the page on. When the teacher asks for one, say where it is in attunr: the Booking page settings tab for the switch, the address and who can book; the Profile tab for the photo and bio; the Availability tab for the rest.",
   stepsHeading: "Steps, in this order:",
   steps: (link: string, tries: number) => [
-    "If anything in the request is unclear, ask the teacher about it before you go on.",
-    `Preview the change: POST { "changes": [...] } to ${link}?preview=1, with the header Content-Type: application/json. A preview saves nothing. Its answer has "card", the teacher's hours after the change as attunr works them out: show "card" to the teacher exactly as it is, in a code block. Then say the change back in plain words, with the times written out and each date with its weekday from the calendar. Say how far away a date is ("in 3 days", "in 2 weeks") only as the card or the calendar gives it, and never work one out yourself.`,
+    "If anything the teacher said is unclear, ask about it before you go on.",
+    `Preview the change: POST { "changes": [...] } to ${link}?preview=1, with the header Content-Type: application/json. A preview saves nothing. Its answer has "card", the booking page after the change as attunr works it out. Show "card" to the teacher exactly as it is: it is Markdown, so let it show as tables. Then say the change back in plain words, with the times written out and each date with its weekday from the calendar. Say how far away a date is ("in 3 days", "in 2 weeks") only as the card or the calendar gives it, and never work one out yourself.`,
     "If you cannot send a request, say the change back to the teacher in plain words instead, with the times written out and each date with its weekday from the calendar.",
     "Wait for the teacher to say yes. Do not save anything before that.",
-    `Save the change: POST the same { "changes": [...] } to ${link}, without ?preview=1. The answer has a "message": read it to the teacher, and show its "card" as it is, in a code block.`,
+    `Save the change: POST the same { "changes": [...] } to ${link}, without ?preview=1. The answer has a "message": read it to the teacher, and show its "card" as it is.`,
     `If the answer is an error, its "message" says what to fix. Fix the change, preview it again and send it again. After ${tries} bad saves the link stops working.`,
+    "After a save, say what is still to do under \"Before students can book\" in the card.",
     "If the link no longer works, ask the teacher to press Copy prompt in attunr again and give you the new prompt.",
     "If you cannot send a request, print only the JSON for the teacher to paste into Paste the result in attunr, and nothing else.",
   ],
@@ -118,10 +150,56 @@ export const PROMPT = {
     "{ \"op\": \"remove_hours\", \"date\": \"2026-12-09\" }: removes every extra hour added on that date.",
     "{ \"op\": \"add_days_off\", \"from\": \"2026-12-01\", \"to\": \"2026-12-20\" }: no lessons from the first date to the last, both included. Use this to remove all availability between two dates.",
     "{ \"op\": \"remove_days_off\", \"from\": \"2026-12-01\", \"to\": \"2026-12-20\" }: removes the days off that sit wholly inside that range.",
+    "{ \"op\": \"add_offer\", \"name\": \"Guitar lesson\", \"kind\": \"lesson\", \"lengths\": [{ \"minutes\": 30, \"price\": 35 }, { \"minutes\": 60, \"price\": 60 }] }: a new offer. \"lengths\" has 1 to 4 of 30, 45, 60 or 90 minutes, each once, with \"price\" in Australian dollars, GST included (0 is free). \"kind\" is \"lesson\" (a single lesson) or \"package\" (with \"lessons\" from 2 to 50, exactly one length, and the price for the whole package). Also optional: \"description\" (a line or two), \"pay\" (\"teacher\", the default, or \"here\"), \"once\" (true when each student can book it once; single lessons only), \"enabled\" (true by default).",
+    "{ \"op\": \"update_offer\", \"id\": \"<id from offers>\", \"lengths\": [{ \"minutes\": 60, \"price\": 65 }] }: changes only the fields sent, with the same fields as add_offer. \"lengths\" replaces all of the offer's lengths, so send every length it keeps.",
+    "{ \"op\": \"remove_offer\", \"id\": \"<id from offers>\" }: deletes the offer. Lessons already booked stay booked. To stop it for a while, send update_offer with \"enabled\": false instead.",
   ],
   rangeNote: "For the same hours on several dates, send one add_hours_range, not one add_hours for each date.",
   /** When the link stops working, as the prompt says it: the time and date in the teacher's zone. */
   until: (hhmm: string, date: string, zone: string) => `${hhmm} on ${date} (${zone})`,
+} as const;
+
+/** Why an offer change was refused. Read by an agent, so each says what is wrong and what to send. Change numbers start at 1. */
+export const OFFER_REASONS = {
+  lengths: (i: number) => `Change ${i} needs "lengths": a list of 1 to 4 { "minutes", "price" }, like [{ "minutes": 60, "price": 60 }].`,
+  minutes: (i: number, v: unknown) => `Change ${i} has a length of ${quote(v)} minutes. Use 30, 45, 60 or 90.`,
+  lengthTwice: (i: number, m: number) => `Change ${i} has ${m} minutes twice. Send each length once.`,
+  price: (i: number, m: number) => `Change ${i} has no price for ${m} minutes that attunr can use. Send dollars as a number, like 60 or 49.5, from 0 to 2000.`,
+  kind: (i: number) => `Change ${i} has a "kind" that is not "lesson" or "package".`,
+  name: (i: number, max: number) => `Change ${i} needs a "name" of 1 to ${max} characters.`,
+  description: (i: number, max: number) => `Change ${i} has a "description" over ${max} characters. Make it shorter.`,
+  lessons: (i: number, max: number) => `Change ${i} has "lessons" that is not a whole number from 1 to ${max}.`,
+  pay: (i: number) => `Change ${i} has a "pay" that is not "teacher" or "here".`,
+  flag: (i: number, k: string) => `Change ${i} has "${k}" that is not true or false.`,
+  noId: (i: number) => `Change ${i} has no "id". Take the offer's id from "offers".`,
+  nothingToChange: (i: number) => `Change ${i} changes nothing. Send the fields to change, or leave the change out.`,
+  unknownId: (i: number, id: unknown) => `Change ${i} names the offer ${quote(id)}, which is not one of the teacher's offers. Take the id from "offers".`,
+  tooMany: (max: number) => `The teacher can have at most ${max} offers. Remove one first, or change one that is there.`,
+  packageLength: (i: number) => `Change ${i} makes a package with more or less than one length. A package has exactly one length, and its price is for the whole package.`,
+  packageLessons: (i: number, max: number) => `Change ${i} makes a package without "lessons" from 2 to ${max}. Send how many lessons it has.`,
+  lessonLessons: (i: number) => `Change ${i} makes a single lesson with "lessons" other than 1. Leave "lessons" out for a single lesson.`,
+  payHereClosed: (i: number) => `Change ${i} sets "pay" to "here", but this teacher can't take payment through attunr yet. Use "teacher".`,
+  payHereMin: (i: number) => `Change ${i} has a price under 0.50 with "pay": "here". Make it 0 (free) or at least 0.50.`,
+  bad: (i: number) => `Change ${i} doesn't make an offer attunr can keep. Check it against the add_offer format.`,
+} as const;
+
+/** One line a teacher reads back for an offer change. */
+export const OFFER_LINES = {
+  add: (name: string, what: string) => `New offer ${name}: ${what}`,
+  update: (name: string, what: string) => `${name}: ${what}`,
+  remove: (name: string) => `Remove the offer ${name}`,
+  lengths: (parts: string[]) => parts.join(", "),
+  lengthPrice: (minutes: number, price: string) => `${minutes} minutes ${price}`,
+  free: "free",
+  packageOf: (lessons: number, minutes: number, price: string) => `${lessons} lessons of ${minutes} minutes, ${price}`,
+  renamed: (name: string) => `renamed to ${name}`,
+  description: "new description",
+  kind: { lesson: "a single lesson", package: "a package" },
+  lessons: (n: number) => `${n} lessons`,
+  pay: { teacher: "paid to you", here: "paid through attunr" },
+  once: { yes: "each student can book it once", no: "students can book it again" },
+  enabled: { yes: "on", no: "off" },
+  join: ", ",
 } as const;
 
 const fallOutside = (n: number) => (n === 1 ? "1 booked lesson now falls" : `${n} booked lessons now fall`);
@@ -132,11 +210,11 @@ const fallOutside = (n: number) => (n === 1 ? "1 booked lesson now falls" : `${n
  * about the account.
  */
 export const AI_WORDS = {
-  read: "This is the teacher's availability now, today's date in their time zone, the calendar of the dates ahead with their weekdays, the hours card and the change format. Show the teacher \"card\" as it is when they ask about their hours. To change them, preview the change with ?preview=1 at the end of this link, then POST it to this link after the teacher says yes.",
-  preview: (changed: string) => `Nothing was saved. The change reads: ${changed}. Show the teacher "card" as it is, in a code block, and ask them to say yes. Then POST the same change to this link without ?preview=1 to save it.`,
+  read: "This is the teacher's booking page now: the card, the offers, the availability, today's date in their time zone, the calendar of the dates ahead with their weekdays and the change format. Show the teacher \"card\" as it is when they ask about their offers or hours. To change them, preview the change with ?preview=1 at the end of this link, then POST it to this link after the teacher says yes.",
+  preview: (changed: string) => `Nothing was saved. The change reads: ${changed}. Show the teacher "card" as it is, and ask them to say yes. Then POST the same change to this link without ?preview=1 to save it.`,
   previewBad: (reason: string) => `${reason} Nothing was saved. Fix the change and preview it again.`,
   saved: (changed: string, outside: number) =>
-    `Saved: ${changed}.${outside > 0 ? ` ${fallOutside(outside)} outside the teacher's hours. They stay booked.` : ""} The teacher can undo this change on the Availability tab in attunr. Show the teacher "card" as it is, in a code block.`,
+    `Saved: ${changed}.${outside > 0 ? ` ${fallOutside(outside)} outside the teacher's hours. They stay booked.` : ""} The teacher can undo this change on the Availability tab in attunr. Show the teacher "card" as it is, then say what is still to do under "Before students can book".`,
   badChange: (reason: string, left: number) => `${reason} Nothing was saved. Fix the change and send it again. This link takes ${left} more bad ${left === 1 ? "change" : "changes"}.`,
   tooManyTries: (reason: string, tries: number) => `${reason} Nothing was saved, and after ${tries} bad changes this link has stopped working. Ask the teacher to press Copy prompt in attunr for a new one.`,
   gone: "This link no longer works: it ran out of time, already saved a change, or a newer prompt replaced it. Ask the teacher to press Copy prompt in attunr for a new one.",
@@ -148,7 +226,7 @@ export const AI_WORDS = {
 
   // the Availability tab
   heading: "Set hours with AI",
-  help: "Write what you want to change, press Copy prompt and paste the prompt into your own AI agent. The agent checks the change with you, then saves it to your hours. attunr doesn't send anything to an AI.",
+  help: "Write what you want to change, press Copy prompt and paste the prompt into your own AI agent. The agent walks you through your offers and hours, checks the change with you, then saves it. Leave the box empty to start from the beginning. attunr doesn't send anything to an AI.",
   askLabel: "What do you want to change?",
   askPlaceholder: "I'm available for the next 2 weeks on Wednesday 3pm to 7pm",
   copy: "Copy prompt",
@@ -434,7 +512,7 @@ export const PAGE_WORDS = {
   byHand: "Set hours yourself",
   byHandHelp: "Choose your weekly hours, days off and booking rules.",
   withAi: "Set hours with AI",
-  withAiHelp: "Say when you teach in a sentence. Your own AI agent saves it to your hours.",
+  withAiHelp: "Say what you teach and when, in a sentence or a chat. Your own AI agent sets up your offers and hours.",
   howLabel: "How to set hours",
   previewBroken: "Some hours in Set hours yourself are wrong. Fix them to see the calendar.",
   outside: (n: number) => (n === 1 ? "1 booked lesson is outside your hours. It stays booked." : `${plural(n, "booked lesson", "booked lessons")} are outside your hours. They stay booked.`),

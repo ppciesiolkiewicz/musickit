@@ -1,5 +1,7 @@
 import { type Availability, cleanAvailability, type DateSpan, type DatedRange, type Range, WEEKDAYS, type Weekday } from "./availability";
-import { DAY_NAMES, LINES, MONTH_NAMES, REASONS } from "./words";
+import { isOfferOp, parseOfferOp, type OfferOp } from "./offerChanges";
+import type { Offer, OfferLength } from "./types";
+import { DAY_NAMES, LINES, MONTH_NAMES, OFFER_LINES, REASONS } from "./words";
 
 export type AvailabilityOp =
   | { op: "set_weekly"; day: Weekday; ranges: Range[] }
@@ -18,7 +20,12 @@ export const AI_TRIES = 10;
 export const RANGE_DAYS_MAX = 366;
 /** The most characters a change (a request body, or a pasted result) may have. */
 export const AI_BODY_MAX = 20_000;
-export type ParsedChange = { ok: true; ops: AvailabilityOp[] } | { ok: false; reason: string };
+/** One change an agent sends: to the hours, or to an offer. */
+export type ChangeOp = AvailabilityOp | OfferOp;
+export type ParsedChange = { ok: true; ops: ChangeOp[] } | { ok: false; reason: string };
+export const hourOps = (ops: ChangeOp[]): AvailabilityOp[] => ops.filter((o): o is AvailabilityOp => !isOfferOp(o));
+/** The offer ops of a change, each with its number in the whole change (from 1), for the reasons. */
+export const offerOps = (ops: ChangeOp[]): { i: number; op: OfferOp }[] => ops.flatMap((op, n) => (isOfferOp(op) ? [{ i: n + 1, op }] : []));
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -70,7 +77,7 @@ function spanFault(i: number, o: { from?: unknown; to?: unknown }): string | nul
 }
 
 /** An op, or the reason it is wrong. `i` counts from 1. */
-function parseOp(i: number, raw: unknown): { op: AvailabilityOp } | { reason: string } {
+function parseOp(i: number, raw: unknown): { op: ChangeOp } | { reason: string } {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return { reason: REASONS.notObject(i) };
   const o = raw as Record<string, unknown>;
   switch (o.op) {
@@ -119,7 +126,7 @@ function parseOp(i: number, raw: unknown): { op: AvailabilityOp } | { reason: st
       return { op: { op: o.op, from: o.from as string, to: o.to as string } };
     }
     default:
-      return { reason: REASONS.unknownOp(i, o.op) };
+      return parseOfferOp(i, o) ?? { reason: REASONS.unknownOp(i, o.op) };
   }
 }
 
@@ -137,7 +144,7 @@ export function parseChange(raw: unknown): ParsedChange {
   if (!Array.isArray(list)) return { ok: false, reason: REASONS.noList };
   if (list.length === 0) return { ok: false, reason: REASONS.empty };
   if (list.length > MAX_OPS) return { ok: false, reason: REASONS.tooMany(list.length, MAX_OPS) };
-  const ops: AvailabilityOp[] = [];
+  const ops: ChangeOp[] = [];
   for (let n = 0; n < list.length; n++) {
     const r = parseOp(n + 1, list[n]);
     if ("reason" in r) return { ok: false, reason: r.reason };
@@ -146,8 +153,12 @@ export function parseChange(raw: unknown): ParsedChange {
   return { ok: true, ops };
 }
 
-/** The availability with the ops applied in order, or null when the result is not a valid availability (too many entries). */
-export function applyChange(av: Availability, ops: AvailabilityOp[]): Availability | null {
+/**
+ * The availability with the hours ops applied in order, or null when the result is not a valid availability (too many
+ * entries). Offer ops are left for `applyOfferOps`.
+ */
+export function applyChange(av: Availability, all: ChangeOp[]): Availability | null {
+  const ops = hourOps(all);
   let weekly = { ...av.weekly };
   let extra: DatedRange[] = av.extra.map((e) => ({ ...e }));
   let off: DateSpan[] = av.off.map((o) => ({ ...o }));
@@ -181,7 +192,8 @@ type AddHours = Extract<AvailabilityOp, { op: "add_hours" }>;
  * One short line per op, joined with "; ", for the teacher to read back. A run of add_hours with the same times on
  * days in a row, or on the same weekday week after week, is one line: a month of daily hours reads as one line, not 31.
  */
-export function describeChange(ops: AvailabilityOp[]): string {
+export function describeChange(all: ChangeOp[], offers: Pick<Offer, "id" | "name">[] = []): string {
+  const ops = hourOps(all);
   const lines: string[] = [];
   for (let i = 0; i < ops.length; i++) {
     const o = ops[i];
@@ -198,7 +210,29 @@ export function describeChange(ops: AvailabilityOp[]): string {
     }
     lines.push(describeOp(o));
   }
+  for (const { op } of offerOps(all)) lines.push(describeOffer(op, offers));
   return lines.join("; ");
+}
+
+const priceWord = (cents: number) => (cents === 0 ? OFFER_LINES.free : `$${(cents / 100).toFixed(cents % 100 ? 2 : 0)}`);
+const lengthsLine = (ls: OfferLength[]) => OFFER_LINES.lengths(ls.map((l) => OFFER_LINES.lengthPrice(l.minutes, priceWord(l.priceCents))));
+
+/** An offer op as the teacher reads it back: the offer by its name, and what is set. */
+function describeOffer(op: OfferOp, offers: Pick<Offer, "id" | "name">[]): string {
+  const nameOf = (id: string) => offers.find((o) => o.id === id)?.name ?? id;
+  if (op.op === "remove_offer") return OFFER_LINES.remove(nameOf(op.id));
+  const f = op.fields;
+  const parts: string[] = [];
+  if (op.op === "update_offer" && f.name) parts.push(OFFER_LINES.renamed(f.name));
+  if (f.kind) parts.push(OFFER_LINES.kind[f.kind]);
+  if (f.lengths) parts.push(f.kind === "package" && f.lessons ? OFFER_LINES.packageOf(f.lessons, f.lengths[0].minutes, priceWord(f.lengths[0].priceCents)) : lengthsLine(f.lengths));
+  else if (f.lessons !== undefined) parts.push(OFFER_LINES.lessons(f.lessons));
+  if (f.pay) parts.push(OFFER_LINES.pay[f.pay]);
+  if (f.once !== undefined) parts.push(OFFER_LINES.once[f.once ? "yes" : "no"]);
+  if (f.enabled !== undefined) parts.push(OFFER_LINES.enabled[f.enabled ? "yes" : "no"]);
+  if (f.description !== undefined) parts.push(OFFER_LINES.description);
+  const what = parts.join(OFFER_LINES.join);
+  return op.op === "add_offer" ? OFFER_LINES.add(f.name ?? "", what) : OFFER_LINES.update(nameOf(op.id), what);
 }
 
 /** The add_hours ops from `i` on with the same times, a day or a week apart (the step set by the first two). */

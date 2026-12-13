@@ -623,6 +623,8 @@ export const bookingPages = pgTable("booking_pages", {
   tags: text("tags").array().notNull(),
   availability: jsonb("availability").notNull(),
   prevAvailability: jsonb("prev_availability"),
+  /** The offers before the last AI change that changed any (each with its id and sort), for Undo; null when it changed none. */
+  prevOffers: jsonb("prev_offers"),
   aiChange: text("ai_change"),
   aiChangedAt: at("ai_changed_at"),
   updatedAt: at("updated_at").notNull().defaultNow(),

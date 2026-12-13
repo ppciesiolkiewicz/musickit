@@ -43,9 +43,12 @@ export function drizzleBookingRepo(db: Db): BookingRepo {
       return rows === null ? "handle-taken" : rows.length > 0 ? "ok" : "missing";
     },
     async updateAvailability(teacherId, h) {
-      const set = { availability: h.availability, prevAvailability: h.prevAvailability, aiChange: h.aiChange, aiChangedAt: h.aiChangedAt, updatedAt: h.updatedAt };
+      const set = { availability: h.availability, prevAvailability: h.prevAvailability, prevOffers: h.prevOffers ?? null, aiChange: h.aiChange, aiChangedAt: h.aiChangedAt, updatedAt: h.updatedAt };
       const rows = await db.update(bookingPages).set(set).where(eq(bookingPages.teacherId, teacherId)).returning({ id: bookingPages.teacherId });
       return rows.length > 0;
+    },
+    async clearAiChange(teacherId) {
+      await db.update(bookingPages).set({ prevAvailability: null, prevOffers: null, aiChange: null, aiChangedAt: null }).where(eq(bookingPages.teacherId, teacherId));
     },
     async offersOf(teacherId) {
       const rows = await db.select().from(bookingOffers).where(eq(bookingOffers.teacherId, teacherId)).orderBy(bookingOffers.sort, bookingOffers.createdAt);

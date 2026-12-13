@@ -6,7 +6,7 @@ import { hashToken, startSession, toAccount, type AuthDeps } from "@/features/ac
 import { memoryRepo } from "@/features/account/server/repo.memory";
 import { cleanAvailability, defaultAvailability, type Availability } from "../model/availability";
 import { MAX_OPS } from "../model/changes";
-import { AI_BODY_MAX, AI_LINK_TTL, AI_TRIES, newAiLink, readByToken, saveByToken, savePasted } from "./aiLink";
+import { AI_BODY_MAX, AI_LINK_TTL, AI_TRIES, newAiLink, previewByToken, readByToken, saveByToken, savePasted } from "./aiLink";
 import { aiGetRoute, aiLinkRoute, aiPostRoute, pasteRoute, type BookingHttpDeps } from "./http";
 import type { BookingRow, PageRow } from "./repo";
 import { memoryBookingRepo } from "./repo.memory";
@@ -302,7 +302,7 @@ test("the link route: only the signed-in teacher from this site gets a link, and
   const body = await read(ok);
   assert.equal(typeof body.token, "string");
   assert.equal(body.today, "2026-12-02");
-  assert.match(body.card, /^Your hours now\n/);
+  assert.match(body.card, /^\*\*Your booking page now\*\*\n/);
   assert.ok(body.setup && body.setup.availability);
   assert.ok(await readByToken(h, body.token, NOW));
 });
@@ -347,8 +347,8 @@ test("a preview on the link reads the change back as a card, saves nothing and c
   const body = await read(ok);
   assert.match(body.message, /Nothing was saved/);
   assert.match(body.changed, /Days off: Thu 17 Dec 2026 to Sun 20 Dec 2026/);
-  assert.match(body.card, /^Your hours after this change\nToday is Wed 2 Dec 2026 \(Australia\/Sydney\)\./);
-  assert.match(body.card, /First free time for a 30-minute lesson: Wed 9 Dec 2026 at 3pm, in 7 days\./, "12 hours' notice rules out 3pm today");
+  assert.match(body.card, /^\*\*Your booking page after this change\*\*\n\nToday is Wed 2 Dec 2026 \(Australia\/Sydney\)\./);
+  assert.match(body.card, /First open hour: Wed 9 Dec 2026 at 3pm, in 7 days\./, "no offer yet; 12 hours' notice rules out 3pm today");
   assert.match(body.card, /Thu 17 Dec 2026 to Sun 20 Dec 2026, in 2 weeks/);
 
   const bad = await preview(JSON.stringify({ changes: [{ op: "nope" }] }));
@@ -358,10 +358,10 @@ test("a preview on the link reads the change back as a card, saves nothing and c
   assert.deepEqual(await hoursOf(h, tess.account.id), HOURS, "nothing saved");
 
   const get = await read(await aiGetRoute(h, at(`/api/booking/ai/${token}`, "GET", { type: null }), token));
-  assert.match(get.card, /^Your hours now\n/);
+  assert.match(get.card, /^\*\*Your booking page now\*\*\n/);
 
   const saved = await read(await aiPostRoute(h, at(`/api/booking/ai/${token}`, "POST", { body: JSON.stringify(OFF) }), token));
-  assert.match(saved.card, /^Your hours, saved\n/);
+  assert.match(saved.card, /^\*\*Your booking page, saved\*\*\n/);
   assert.equal((await preview(JSON.stringify(OFF))).status, 410, "a spent link previews nothing");
 });
 
@@ -411,4 +411,75 @@ test("the paste route: signed in, same site, and the same parser and save", asyn
   const setup2 = await read(ok);
   assert.deepEqual(setup2.availability.off, [{ from: "2026-12-17", to: "2026-12-20" }]);
   assert.match(setup2.aiChange.line, /Days off/);
+});
+
+/* ---- offers in a change ---- */
+
+const GUITAR = { op: "add_offer", name: "Guitar lesson", lengths: [{ minutes: 60, price: 60 }, { minutes: 30, price: 35 }] };
+
+test("one change sets hours and adds an offer: previewed, saved, read back by name, and undone together", async () => {
+  const { h, teacher } = await setup();
+  const { account: tess } = await teacher("tess@example.com");
+  const { token } = await newAiLink(h, tess, NOW);
+  const change = { changes: [{ op: "set_weekly", day: "fri", ranges: [{ from: "10:00", to: "14:00" }] }, GUITAR] };
+
+  const preview = await read(await aiPostRoute(h, at(`/api/booking/ai/${token}?preview=1`, "POST", { body: JSON.stringify(change) }), token));
+  assert.equal(preview.changed, "Friday hours: 10am to 2pm; New offer Guitar lesson: 30 minutes $35, 60 minutes $60");
+  assert.match(preview.card, /\| Guitar lesson \(single lesson\) \| 30 min \$35, 60 min \$60 \| to you \| yes \|/);
+  assert.match(preview.card, /First free time for a 30-minute lesson: Fri 4 Dec 2026 at 10am, in 2 days\./);
+  assert.equal((await h.repo.offersOf(tess.id)).length, 0, "a preview saves nothing");
+
+  const saved = await saveByToken(h, token, change, NOW);
+  assert.ok(saved.ok);
+  const offers = await h.repo.offersOf(tess.id);
+  assert.deepEqual(offers.map((o) => ({ name: o.name, lengths: o.lengths, pay: o.pay, enabled: o.enabled })), [{ name: "Guitar lesson", lengths: [{ minutes: 30, priceCents: 3500 }, { minutes: 60, priceCents: 6000 }], pay: "teacher", enabled: true }]);
+  assert.deepEqual((await hoursOf(h, tess.id))?.weekly.fri, [{ from: "10:00", to: "14:00" }]);
+
+  assert.ok((await undoAiChange(h, tess, NOW)).ok);
+  assert.equal((await h.repo.offersOf(tess.id)).length, 0, "Undo takes the new offer away");
+  assert.deepEqual(await hoursOf(h, tess.id), HOURS, "and puts the hours back");
+});
+
+test("update_offer and remove_offer name an offer by id; a bad id, a fifth length, a package of two lengths and Pay here without payment are refused with what to fix", async () => {
+  const { h, teacher } = await setup();
+  const { account: tess } = await teacher("tess@example.com");
+  const { token } = await newAiLink(h, tess, NOW);
+  assert.ok((await saveByToken(h, token, { changes: [GUITAR, { op: "add_offer", name: "Trial", lengths: [{ minutes: 30, price: 0 }], once: true }] }, NOW)).ok);
+  const [guitar, trial] = await h.repo.offersOf(tess.id);
+  const link = (await newAiLink(h, tess, NOW)).token;
+  const preview = async (changes: unknown[]) => previewByToken(h, link, { changes }, NOW);
+
+  const bad = [
+    [{ op: "update_offer", id: "nope", name: "X" }, /names the offer "nope"/],
+    [{ op: "update_offer", id: guitar.id, lengths: [{ minutes: 50, price: 50 }] }, /Use 30, 45, 60 or 90/],
+    [{ op: "add_offer", name: "Pack", kind: "package", lessons: 5, lengths: [{ minutes: 30, price: 100 }, { minutes: 60, price: 200 }] }, /exactly one length/],
+    [{ op: "add_offer", name: "Paid", pay: "here", lengths: [{ minutes: 30, price: 40 }] }, /can't take payment through attunr/],
+    [{ op: "add_offer", lengths: [{ minutes: 30, price: 40 }] }, /needs a "name"/],
+  ] as const;
+  for (const [op, reason] of bad) {
+    const r = await preview([op]);
+    assert.ok(!r.ok && r.code === "bad-change", JSON.stringify(op));
+    assert.match(r.reason, reason);
+  }
+
+  const r = await preview([{ op: "update_offer", id: guitar.id, lengths: [{ minutes: 60, price: 65 }], enabled: false }, { op: "remove_offer", id: trial.id }]);
+  assert.ok(r.ok);
+  assert.equal(r.changed, "Guitar lesson: 60 minutes $65, off; Remove the offer Trial");
+});
+
+test("an AI change that leaves nothing to book turns the page off, and a teacher's own offer edit ends its Undo", async () => {
+  const { h, teacher } = await setup();
+  const { account: tess } = await teacher("tess@example.com");
+  assert.ok((await saveByToken(h, (await newAiLink(h, tess, NOW)).token, { changes: [GUITAR] }, NOW)).ok);
+  const page = await h.repo.pageOf(tess.id);
+  await h.repo.updatePageSettings(tess.id, { handle: page!.handle, enabled: true, audience: page!.audience, photoUrl: null, bio: "", styles: [], levels: [], tags: [], updatedAt: NOW });
+  const [guitar] = await h.repo.offersOf(tess.id);
+  assert.ok((await saveByToken(h, (await newAiLink(h, tess, NOW)).token, { changes: [{ op: "update_offer", id: guitar.id, enabled: false }] }, NOW)).ok);
+  assert.equal((await h.repo.pageOf(tess.id))?.enabled, false, "no offer on: the page is off");
+
+  const { saveOffer } = await import("./setup");
+  const [off] = await h.repo.offersOf(tess.id);
+  assert.ok((await saveOffer(h, tess, off.id, { ...off, name: "Renamed by hand" })).ok);
+  assert.equal((await h.repo.pageOf(tess.id))?.aiChange, null, "the hand edit ends the AI change");
+  assert.deepEqual(await undoAiChange(h, tess, NOW), { ok: false, error: "nothing-to-undo" });
 });

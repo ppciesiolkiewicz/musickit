@@ -1,4 +1,5 @@
 import type { Availability } from "./availability";
+import type { Offer } from "./types";
 import { AI_LINK_MINUTES, AI_TRIES, MAX_OPS, nextDay, weekdayOf } from "./changes";
 import { DAY_NAMES, PROMPT } from "./words";
 
@@ -37,13 +38,13 @@ export function changeFormat(): string {
  * worded by `PROMPT.until`), the calendar of the dates ahead with their weekdays, the hours card (`hoursCard`, when the
  * link's answer carried one), the current availability, the steps and the change format. Nothing else about the teacher.
  */
-export function buildPrompt(input: { ask: string; today: string; av: Availability; link: string; expires: string; card?: string }): string {
-  const { ask, today, av, link, expires, card } = input;
+export function buildPrompt(input: { ask: string; today: string; av: Availability; link: string; expires: string; card?: string; offers?: Offer[]; canTakePayment?: boolean }): string {
+  const { ask, today, av, link, expires, card, offers = [], canTakePayment = false } = input;
   return [
     PROMPT.intro,
     "",
     PROMPT.askHeading,
-    ask,
+    ask || PROMPT.askEmpty,
     "",
     PROMPT.contextHeading,
     PROMPT.today(today, DAY_NAMES[weekdayOf(today)]),
@@ -54,9 +55,19 @@ export function buildPrompt(input: { ask: string; today: string; av: Availabilit
     PROMPT.calendarHeading,
     ...calendarFor(today, av),
     "",
-    ...(card ? [PROMPT.cardHeading, "```", card, "```", ""] : []),
+    ...(card ? [PROMPT.cardHeading, "", card, "", "---", ""] : []),
+    PROMPT.offersHeading,
+    JSON.stringify(offers.map((o) => ({ id: o.id, kind: o.kind, name: o.name, description: o.description, lengths: o.lengths, lessons: o.lessons, pay: o.pay, once: o.once, enabled: o.enabled }))),
+    PROMPT.payHere(canTakePayment),
+    "",
     PROMPT.currentHeading,
     JSON.stringify(av),
+    "",
+    PROMPT.guideHeading,
+    ...PROMPT.guide.map((s) => `- ${s}`),
+    PROMPT.guideNote,
+    "",
+    PROMPT.cannot,
     "",
     PROMPT.stepsHeading,
     ...PROMPT.steps(link, AI_TRIES).map((s, i) => `${i + 1}. ${s}`),

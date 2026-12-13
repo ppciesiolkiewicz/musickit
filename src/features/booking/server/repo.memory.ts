@@ -38,8 +38,12 @@ export function memoryBookingRepo(): BookingRepo {
     async updateAvailability(teacherId, hours) {
       const p = pages.get(teacherId);
       if (!p) return false;
-      pages.set(teacherId, copyPage({ ...p, ...hours }));
+      pages.set(teacherId, copyPage({ ...p, ...hours, prevOffers: hours.prevOffers ?? null }));
       return true;
+    },
+    async clearAiChange(teacherId) {
+      const p = pages.get(teacherId);
+      if (p) pages.set(teacherId, copyPage({ ...p, prevAvailability: null, prevOffers: null, aiChange: null, aiChangedAt: null }));
     },
     async offersOf(teacherId) {
       return [...offers.values()].filter((o) => o.teacherId === teacherId).sort((a, b) => a.sort - b.sort || a.createdAt.getTime() - b.createdAt.getTime()).map((o) => ({ ...o }));

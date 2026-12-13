@@ -1,5 +1,5 @@
 import type { Availability } from "../model/availability";
-import type { Audience, OfferKind, OfferLength, Pay } from "../model/types";
+import type { Audience, Offer, OfferKind, OfferLength, Pay } from "../model/types";
 
 /** The teacher's page. `availability` is the hours; `prevAvailability` is what they were before the last AI change. */
 export type PageRow = {
@@ -14,6 +14,8 @@ export type PageRow = {
   tags: string[];
   availability: Availability;
   prevAvailability: Availability | null;
+  /** The offers before the last AI change, when it changed any; Undo puts them back. Missing is none. */
+  prevOffers?: Offer[] | null;
   aiChange: string | null;
   aiChangedAt: Date | null;
   updatedAt: Date;
@@ -98,7 +100,7 @@ export type BookingRow = Parties & PaidFields & {
 export type PageSettingsRow = Pick<PageRow, "handle" | "enabled" | "audience" | "photoUrl" | "bio" | "styles" | "levels" | "tags" | "updatedAt">;
 
 /** The hours and the AI change kept for Undo: what `updateAvailability` writes. */
-export type PageHoursRow = Pick<PageRow, "availability" | "prevAvailability" | "aiChange" | "aiChangedAt" | "updatedAt">;
+export type PageHoursRow = Pick<PageRow, "availability" | "prevAvailability" | "prevOffers" | "aiChange" | "aiChangedAt" | "updatedAt">;
 
 /** Where bookings are kept: Postgres (`repo.drizzle.ts`) or memory for tests (`repo.memory.ts`). */
 export interface BookingRepo {
@@ -116,6 +118,8 @@ export interface BookingRepo {
   updatePageSettings(teacherId: string, fields: PageSettingsRow): Promise<"ok" | "handle-taken" | "missing">;
   /** Only the hours columns of an existing page; false when the teacher has no page. */
   updateAvailability(teacherId: string, hours: PageHoursRow): Promise<boolean>;
+  /** Drops the last AI change and what Undo would put back (a teacher's own edit to the offers), writing nothing else. */
+  clearAiChange(teacherId: string): Promise<void>;
   offersOf(teacherId: string): Promise<OfferRow[]>;
   saveOffer(row: OfferRow): Promise<void>;
   deleteOffer(teacherId: string, id: string): Promise<void>;

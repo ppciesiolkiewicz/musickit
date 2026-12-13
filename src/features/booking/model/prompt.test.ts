@@ -56,13 +56,30 @@ describe("buildPrompt", () => {
   });
 });
 
-describe("the hours card in the prompt", () => {
-  it("is there, fenced, when the link's answer carried one, and left out when not", () => {
-    const card = "Your hours now\nToday is Wed 2 Dec 2026 (Australia/Sydney).";
+describe("the card, the offers and the guide in the prompt", () => {
+  it("has the card as Markdown when the link's answer carried one, and leaves it out when not", () => {
+    const card = "**Your booking page now**\n\nToday is Wed 2 Dec 2026 (Australia/Sydney).";
     const p = buildPrompt({ ...input, card });
-    assert.ok(p.includes("```\n" + card + "\n```"));
+    assert.ok(p.includes(`\n\n${card}\n\n---`));
     assert.ok(p.indexOf(card) < p.indexOf("The current availability"));
     assert.doesNotMatch(buildPrompt(input), /worked out by attunr/);
+  });
+
+  it("has the offers with their ids, whether Pay here is open, the offer ops and the guide", () => {
+    const offer = { id: "o1", kind: "lesson" as const, name: "Guitar lesson", description: "", lengths: [{ minutes: 60, priceCents: 6000 }], lessons: 1, pay: "teacher" as const, once: false, enabled: true, sort: 1 };
+    const p = buildPrompt({ ...input, offers: [offer], canTakePayment: false });
+    assert.ok(p.includes('"id":"o1"') && p.includes('"lengths":[{"minutes":60,"priceCents":6000}]'));
+    assert.match(p, /can't take payment through attunr yet/);
+    for (const op of ["add_offer", "update_offer", "remove_offer"]) assert.ok(p.includes(op), op);
+    assert.match(p, /30, 45, 60 or 90 minutes/);
+    assert.match(p, /one question at a time/);
+    assert.match(p, /offers and hours go together/i);
+    assert.match(p, /Booking page settings tab/);
+    assert.ok(p.indexOf("The guide") < p.indexOf("Steps, in this order"));
+  });
+
+  it("starts from the guide when the teacher asked for nothing", () => {
+    assert.match(buildPrompt({ ...input, ask: "" }), /What the teacher asked for:\n\(Nothing yet\. Start with the guide below\.\)/);
   });
 });
 

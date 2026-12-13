@@ -583,7 +583,7 @@ export async function aiGetRoute(h: BookingHttpDeps, _req: Request, token: strin
   try {
     const r = await readByToken(h, token, h.auth.now());
     if (!r) return aiGone();
-    return aiAnswer({ message: AI_WORDS.read, today: r.today, zone: r.availability.zone, card: r.card, availability: r.availability, calendar: r.calendar, format: r.format }, 200);
+    return aiAnswer({ message: AI_WORDS.read, today: r.today, zone: r.availability.zone, card: r.card, offers: r.offers, canTakePayment: r.canTakePayment, availability: r.availability, calendar: r.calendar, format: r.format }, 200);
   } catch (error) {
     console.error("[booking] ai link read failed", error instanceof Error ? error.message : "unknown");
     return aiAnswer({ message: AI_WORDS.failed, code: "failed" }, 500);
