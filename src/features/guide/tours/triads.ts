@@ -10,7 +10,7 @@ export const TRIADS_TOUR: TourStep[] = [
   {
     target: "settings",
     title: "Key",
-    text: "Pick the key here. The triad is built on its 1st note, and the IV and V chords come from the same key.",
+    text: "Pick the key here. The triad is built on its 1st note.",
   },
   {
     target: "scale-criteria",
@@ -27,6 +27,7 @@ export const TRIADS_TOUR: TourStep[] = [
     target: "triads-essential",
     title: "Essential triads",
     text: "Shapes you know from open chords, each with the IV and V chords under the same hand. Press a box to hear the chord. Tap a note to hear it alone.",
+    minLevel: "standard",
   },
   {
     target: "triads-group",

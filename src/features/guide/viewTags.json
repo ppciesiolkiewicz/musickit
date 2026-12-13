@@ -462,6 +462,13 @@
   "force": null
  },
  {
+  "file": "src/components/chordKit/TriadsExplorer.tsx",
+  "line": 399,
+  "min": "standard",
+  "what": "Essential triads",
+  "force": null
+ },
+ {
   "file": "src/components/chordKit/WheelCompare.tsx",
   "line": 158,
   "min": "standard",

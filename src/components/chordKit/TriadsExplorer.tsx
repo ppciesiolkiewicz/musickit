@@ -395,6 +395,8 @@ export default function TriadsExplorer({ initialTonic = DEFAULT_KEY_PC, initialQ
           </Info>
         </p>
 
+      {/* the I IV V cards: Standard; Simple shows the triads alone */}
+      <Tier min="standard" what="Essential triads">
       <section data-tour="triads-essential" className="metal-panel rounded-2xl border border-slate-800 bg-slate-900/40 p-4">
         <h3 className="mb-1 flex items-center gap-1 text-sm font-medium text-slate-100">
           Essential triads
@@ -461,6 +463,7 @@ export default function TriadsExplorer({ initialTonic = DEFAULT_KEY_PC, initialQ
           ))}
         </div>
       </section>
+      </Tier>
 
       <section className="metal-panel rounded-2xl border border-slate-800 bg-slate-900/40 p-4">
         <h3 className="mb-1 flex items-center gap-1 text-sm font-medium text-slate-100">
