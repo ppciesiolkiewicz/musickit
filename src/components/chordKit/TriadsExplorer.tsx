@@ -124,19 +124,24 @@ export function TriadBox({ v, rootPc, onPlay, active, win, caption, hoverPc = nu
             </g>
           );
         })}
-        {/* the card's I, IV and V roots: a faint ringed numeral where no note is, a small tag beside a note that is one */}
+        {/* the card's I, IV and V roots, each as a small numeral pill: centred on top of the dot (or dashed circle)
+            that sits on it, or on the string by itself where no note is, faint and tappable */}
         {roots?.filter((r, i) => roots.findIndex((o) => o.si === r.si && o.fret === r.fret) === i).map((r) => {
           const x = left + r.si * ss, y = yOf(r.fret);
-          const lit = hoverPc === r.pc;
-          if (taken(r.si, r.fret)) return (
-            <text key={r.numeral} x={x + 12} y={y - 9} textAnchor="start" dominantBaseline="central" fontSize={7.5} fontWeight={700} fill={lit ? "var(--color-sky-300)" : "var(--color-slate-300)"} pointerEvents="none" className="font-serif">{r.numeral}</text>
+          const lit = hoverPc === r.pc, key = `root${r.numeral}`, on = noteOn === key;
+          const pw = 5 + r.numeral.length * 4.5, ph = 11;
+          const pill = (cx: number, cy: number) => (
+            <>
+              <rect x={cx - pw / 2} y={cy - ph / 2} width={pw} height={ph} rx={ph / 2} fill="var(--color-slate-900)" stroke={on ? HEARD : lit ? "var(--color-sky-400)" : "var(--color-slate-500)"} strokeWidth={on ? 1.5 : 1} />
+              <text x={cx} y={cy + 0.5} textAnchor="middle" dominantBaseline="central" fill={lit ? "var(--color-sky-200)" : "var(--color-slate-200)"} fontSize={7} fontWeight={700} pointerEvents="none" className="font-serif">{r.numeral}</text>
+            </>
           );
-          const key = `root${r.numeral}`;
+          if (taken(r.si, r.fret)) return <g key={r.numeral} pointerEvents="none">{pill(x, y - 12)}</g>;
           return (
-            <g key={r.numeral} className="cursor-pointer" opacity={noteOn === key || lit ? 0.9 : 0.45} onClick={tap(r.midi, key)} onPointerEnter={onHover && ((e) => e.pointerType === "mouse" && onHover(r.pc))} onPointerLeave={onHover && (() => onHover(null))}>
+            <g key={r.numeral} className="cursor-pointer" opacity={on || lit ? 1 : 0.55} onClick={tap(r.midi, key)} onPointerEnter={onHover && ((e) => e.pointerType === "mouse" && onHover(r.pc))} onPointerLeave={onHover && (() => onHover(null))}>
               <title>{`${r.name}, the note the ${r.numeral} chord is built on`}</title>
-              <circle cx={x} cy={y} r={8} fill="var(--color-slate-950)" stroke={noteOn === key ? HEARD : "var(--color-slate-400)"} strokeWidth={noteOn === key ? 2 : 1} />
-              <text x={x} y={y} textAnchor="middle" dominantBaseline="central" fill="var(--color-slate-300)" fontSize={r.numeral.length > 2 ? 6.5 : 7.5} fontWeight={600} pointerEvents="none">{r.numeral}</text>
+              <circle cx={x} cy={y} r={9} fill="transparent" />
+              {pill(x, y)}
             </g>
           );
         })}
@@ -278,8 +283,8 @@ function CardLegend({ q, one, four, five }: { q: (typeof TRIAD_QUALITIES)[number
       </span>
       <span className="inline-flex items-center gap-1.5">
         <svg width="22" height="22" viewBox="-11 -11 22 22" aria-hidden>
-          <circle r={8} fill="none" stroke="var(--color-slate-400)" strokeWidth={1} opacity={0.6} />
-          <text textAnchor="middle" dominantBaseline="central" fill="var(--color-slate-300)" fontSize={7.5} fontWeight={600}>{four}</text>
+          <rect x={-7.5} y={-5.5} width={15} height={11} rx={5.5} fill="var(--color-slate-900)" stroke="var(--color-slate-500)" strokeWidth={1} />
+          <text y={0.5} textAnchor="middle" dominantBaseline="central" fill="var(--color-slate-200)" fontSize={7} fontWeight={700} className="font-serif">{four}</text>
         </svg>
         The note the {one}, {four} or {five} chord is built on
       </span>
