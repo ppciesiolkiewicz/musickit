@@ -23,7 +23,7 @@ const addDays = (date: string, n: number) => new Date(Date.parse(`${date}T00:00:
  * least `notice` hours and at most `horizon` days from now, and keeps `gap` minutes clear on both sides of every lesson
  * already in the way: a start `s` of a lesson of length `l` is refused when `s < end + gap && s + l + gap > start`, the
  * bounds `insertBooking` uses, so every start offered is one the insert accepts. A local time that does not exist
- * (clocks forward) gives no slot.
+ * (clocks forward) gives no slot, and neither does a start the teacher took off that date (`closed`).
  */
 export function slotsFor(av: Availability, input: { minutes: number; busy: Busy[]; now: Date }): Date[] {
   const { now, busy } = input;
@@ -32,10 +32,13 @@ export function slotsFor(av: Availability, input: { minutes: number; busy: Busy[
   const length = input.minutes * MIN;
   const starts = new Set<number>();
   const last = localDate(new Date(latest), av.zone);
+  const closed = new Set((av.closed ?? []).map((c) => `${c.date} ${c.at}`));
   for (let date = addDays(localDate(now, av.zone), -1); date <= last; date = addDays(date, 1)) {
     for (const r of hoursOn(av, date)) {
       for (let m = minutes(r.from); m + input.minutes <= minutes(r.to); m += av.step) {
-        const at = zonedToUtc(date, `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`, av.zone);
+        const hhmm = `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+        if (closed.has(`${date} ${hhmm}`)) continue;
+        const at = zonedToUtc(date, hhmm, av.zone);
         if (!at) continue;
         const s = at.getTime();
         if (s < earliest || s > latest) continue;

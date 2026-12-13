@@ -8,7 +8,7 @@ import { PageSettingsView, emptyDraft, draftOf, type PageDraft } from "./PageSet
 import { OfferForm, OffersView, emptyOffer, offerInput, pricePerLesson } from "./OfferEditor";
 import { PAGE_WORDS as W } from "../model/words";
 import { AvailabilityEditorView } from "./AvailabilityEditor";
-import { AvailabilityCalendar, setDayOff } from "./AvailabilityCalendar";
+import { AvailabilityCalendar, setDayOff, setTimeTaken } from "./AvailabilityCalendar";
 
 const noop = () => {};
 const SYD = "Australia/Sydney";
@@ -156,15 +156,44 @@ test("the calendar opens on the first free day, Wednesday, with its times from 1
   assert.doesNotMatch(html, /18:30/, "a 60-minute lesson must end by 19:00");
   assert.match(html, /15:00 to 19:00, every Wednesday/);
   assert.match(html, /aria-label="Add hours on Wed 9 Dec"/);
-  assert.match(html, />Day off</);
+  assert.match(html, />Take the day off</);
+  assert.match(html, /aria-label="Take 16:00 off Wed 9 Dec"[^>]*aria-pressed="false"|aria-pressed="false"[^>]*aria-label="Take 16:00 off Wed 9 Dec"/);
+  assert.match(html, /Lessons already booked stay booked\./);
+  const taken = unescape(renderToStaticMarkup(<AvailabilityCalendar av={{ ...wedAv(), closed: [{ date: "2026-12-09", at: "16:00" }] }} minutes={60} now={NOW} onChange={noop} />));
+  assert.match(taken, /aria-label="Wed 9 Dec, 6 free times"/, "a time taken off is not a free time");
+  assert.match(taken, /aria-label="Put 16:00 back on Wed 9 Dec"/, "and it shows, to put back");
   const none = unescape(renderToStaticMarkup(<AvailabilityCalendar av={defaultAvailability(SYD)} minutes={60} now={NOW} onChange={noop} />));
   assert.match(none, /No free times in the next 60 days\./);
   assert.match(none, /Free times on Mon 7 Dec/, "with no free time it opens on today, so hours can be added");
   const off = unescape(renderToStaticMarkup(<AvailabilityCalendar av={{ ...wedAv(), extra: [{ date: "2026-12-10", from: "09:00", to: "11:00" }], off: [{ from: "2026-12-09", to: "2026-12-09" }] }} minutes={60} now={NOW} onChange={noop} />));
   assert.match(off, /aria-label="Wed 9 Dec, day off"/);
+  const offDay = unescape(renderToStaticMarkup(<AvailabilityCalendar av={{ ...wedAv(), off: [{ from: "2026-12-09", to: "2026-12-09" }], extra: [{ date: "2026-12-08", from: "09:00", to: "11:00" }] }} minutes={60} now={NOW} onChange={noop} />));
+  assert.match(offDay, /Free times on Tue 8 Dec/);
   assert.match(off, /Free times on Thu 10 Dec/);
   assert.match(off, /09:00 to 11:00, this date only/);
   assert.match(off, /aria-label="Remove Thu 10 Dec, 09:00 to 11:00"/);
+});
+
+test("a time taken off and put back leaves the hours as they were", () => {
+  const av = wedAv();
+  const taken = setTimeTaken(av, "2026-12-09", "16:00", true);
+  assert.deepEqual(taken.closed, [{ date: "2026-12-09", at: "16:00" }]);
+  assert.deepEqual(setTimeTaken(taken, "2026-12-09", "16:00", false), av);
+});
+
+test("with no hours the tab asks how to set them; with hours it opens on Set hours yourself", () => {
+  const first = editor(defaultAvailability(SYD), defaultAvailability(SYD), { startMode: null, aiPanel: <p>AI box</p> });
+  assert.match(first, /How do you want to set your hours\?/);
+  assert.match(first, /Set hours yourself/);
+  assert.match(first, /Set hours with AI/);
+  assert.doesNotMatch(first, />Weekly hours<|AI box|>Calendar</, "nothing else until a way is chosen");
+  const hand = editor(wedAv(), wedAv(), { startMode: "hand", aiPanel: <p>AI box</p> });
+  assert.match(hand, />Weekly hours</);
+  assert.doesNotMatch(hand, /AI box/);
+  const ai = editor(wedAv(), wedAv(), { startMode: "ai", aiPanel: <p>AI box</p> });
+  assert.match(ai, /AI box/);
+  assert.match(ai, />Calendar</);
+  assert.doesNotMatch(ai, />Weekly hours</);
 });
 
 test("Day off adds a one-day span, and switched off splits the span around the day", () => {

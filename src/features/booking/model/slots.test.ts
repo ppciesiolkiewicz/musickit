@@ -104,3 +104,11 @@ test("a start in the hour skipped at the clocks change is left out", () => {
   const got = iso(slotsFor(av, { minutes: 30, busy: [], now: new Date("2026-10-01T00:00:00Z") }));
   assert.deepEqual(got, ["2026-10-03T16:00:00.000Z", "2026-10-03T16:30:00.000Z"]);
 });
+
+test("a start taken off a date (closed) gives no slot there, and other dates keep it", () => {
+  const av = wedAv({ closed: [{ date: "2026-12-09", at: "16:00" }] });
+  const got = iso(slotsFor(av, { minutes: 60, busy: [], now }));
+  assert.ok(!got.includes("2026-12-09T05:00:00.000Z"), "16:00 Sydney on Wed 9 Dec is taken off");
+  assert.ok(got.includes("2026-12-09T04:30:00.000Z"), "15:30 stays");
+  assert.ok(got.includes("2026-12-16T05:00:00.000Z"), "16:00 on the next Wednesday stays");
+});

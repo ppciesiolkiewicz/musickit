@@ -2,6 +2,7 @@
 
 - **No client file imports `server/`.** A shape both sides need goes in `model/types.ts`.
 - **Slots are computed, never stored.** `slotsFor` works them out from the availability config and the booked lessons each time; only a booked lesson is saved.
+- **A time or a day taken off never cancels a lesson.** `closed` and `off` only stop new bookings (`slotsFor`, so `book` refuses them too); a lesson already booked stays, and the calendar and the Take the day off question say so. An AI change can't edit `closed`, and `applyChange` keeps it.
 - **Slots and the insert keep the same gap.** The gap is on both sides of a lesson in the way, with the bounds `insertBooking` uses (`s < end + gap && s + length + gap > start`), so every start offered is one the insert accepts; `repo.test.ts` runs the two over one fixture. Change one, change both.
 - **Times are kept in UTC; the teacher's rules are in their zone.** Convert only with `zonedToUtc` and `localDate`, so a weekly hour stays at the same local time across a clock change.
 - **All strings a person reads live in `model/words.ts`.**

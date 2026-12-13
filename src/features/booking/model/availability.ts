@@ -6,6 +6,8 @@ export type Weekday = (typeof WEEKDAYS)[number];
 export type Range = { from: string; to: string };
 /** A range on one date, "YYYY-MM-DD". */
 export type DatedRange = { date: string; from: string; to: string };
+/** A start time taken off one date: no lesson starts at `at` ("HH:MM") on `date`, whatever the hours say. */
+export type ClosedStart = { date: string; at: string };
 /** Dates, both ends included, from <= to. */
 export type DateSpan = { from: string; to: string };
 export type Availability = {
@@ -13,6 +15,8 @@ export type Availability = {
   weekly: Record<Weekday, Range[]>;
   extra: DatedRange[];
   off: DateSpan[];
+  /** Start times the teacher took off single dates. Missing on hours saved before there were any. */
+  closed?: ClosedStart[];
   step: 15 | 30 | 60;
   /** Hours before a lesson that it can still be booked. */
   notice: number;
@@ -22,7 +26,7 @@ export type Availability = {
   gap: number;
 };
 
-export const LIMITS = { rangesPerDay: 6, extra: 200, off: 100, noticeMax: 168, horizonMax: 365, gapMax: 120 };
+export const LIMITS = { rangesPerDay: 6, extra: 200, off: 100, closed: 500, noticeMax: 168, horizonMax: 365, gapMax: 120 };
 
 export function defaultAvailability(zone: string): Availability {
   const weekly = Object.fromEntries(WEEKDAYS.map((d) => [d, []])) as unknown as Record<Weekday, Range[]>;
@@ -95,7 +99,21 @@ export function cleanAvailability(raw: unknown): Availability | null {
     off.push({ from, to });
   }
   off.sort((a, b) => a.from.localeCompare(b.from));
-  return { zone: r.zone, weekly, extra, off, step: r.step, notice: r.notice, horizon: r.horizon, gap: r.gap };
+  const closed: ClosedStart[] = [];
+  if (r.closed !== undefined) {
+    if (!Array.isArray(r.closed) || r.closed.length > LIMITS.closed) return null;
+    const seen = new Set<string>();
+    for (const c of r.closed) {
+      if (!c || typeof c !== "object") return null;
+      const { date, at } = c as ClosedStart;
+      if (!validDate(date) || typeof at !== "string" || !TIME.test(at)) return null;
+      if (seen.has(`${date} ${at}`)) continue;
+      seen.add(`${date} ${at}`);
+      closed.push({ date, at });
+    }
+    closed.sort((a, b) => a.date.localeCompare(b.date) || a.at.localeCompare(b.at));
+  }
+  return { zone: r.zone, weekly, extra, off, ...(closed.length ? { closed } : {}), step: r.step, notice: r.notice, horizon: r.horizon, gap: r.gap };
 }
 
 /** The UTC instant of a local date and time in a zone, or null when that local time does not exist (the hour skipped when clocks go forward). */

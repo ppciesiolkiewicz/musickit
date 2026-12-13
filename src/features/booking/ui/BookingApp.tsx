@@ -14,7 +14,7 @@ import { suggestHandle } from "../model/page";
 import type { Offer, TeacherSetup } from "../model/types";
 import { PAGE_WORDS as W } from "../model/words";
 import { AiPrompt } from "./AiPrompt";
-import { AvailabilityEditorView } from "./AvailabilityEditor";
+import { AvailabilityEditorView, hasHours } from "./AvailabilityEditor";
 import { primary } from "./parts";
 import BookingsTab from "./BookingsList";
 import { hoursBaseline, unsaved } from "./drafts";
@@ -333,6 +333,7 @@ export default function BookingApp() {
     ) : tab === "availability" ? (
       <AvailabilityEditorView draft={avDraft} saved={hoursBase ?? setup.availability} outside={setup.outside} onChange={(av) => { setAvDraft(av); setAvSave((s) => ({ ...s, error: null })); }}
         onSave={() => void saveHours()} onDiscard={() => setAvDraft(hoursBase ?? setup.availability)} busy={avSave.busy} error={avSave.error} deviceZone={zone} lengths={setup.offers.map((o) => o.minutes)} now={now}
+        startMode={setup.aiChange ? "ai" : hasHours(setup.availability) ? "hand" : null}
         aiPanel={<AiPrompt setup={setup} dirty={hoursDirty} origin={origin} deviceZone={zone} onTake={takeHours} onSaveHours={saveHours} onDiscardHours={() => setAvDraft(hoursBase ?? setup.availability)}
           checking={checking} onCheck={() => void reloadHours(false)} />} />
     ) : (

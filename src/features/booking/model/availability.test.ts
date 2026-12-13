@@ -61,3 +61,14 @@ test("localDate and weekdayOf", () => {
   assert.equal(weekdayOf("2026-12-13"), "sun");
   assert.equal(weekdayOf("2026-12-07"), "mon");
 });
+
+test("closed start times: left out when missing or empty, sorted and de-duplicated, null when bad", () => {
+  const d = defaultAvailability("Australia/Sydney");
+  assert.equal("closed" in cleanAvailability(d)!, false);
+  assert.equal("closed" in cleanAvailability({ ...d, closed: [] })!, false);
+  const c = cleanAvailability({ ...d, closed: [{ date: "2026-12-10", at: "09:00" }, { date: "2026-12-09", at: "16:00" }, { date: "2026-12-10", at: "09:00" }] })!;
+  assert.deepEqual(c.closed, [{ date: "2026-12-09", at: "16:00" }, { date: "2026-12-10", at: "09:00" }]);
+  assert.equal(cleanAvailability({ ...d, closed: [{ date: "2026-12-09", at: "25:00" }] }), null);
+  assert.equal(cleanAvailability({ ...d, closed: "16:00" }), null);
+  assert.equal(cleanAvailability({ ...d, closed: Array.from({ length: LIMITS.closed + 1 }, (_, i) => ({ date: "2026-12-09", at: `${String(i % 24).padStart(2, "0")}:00` })) }), null);
+});

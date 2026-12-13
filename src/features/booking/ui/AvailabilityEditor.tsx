@@ -103,6 +103,40 @@ function CopyDay({ from, onCopy, onClose }: { from: Weekday; onCopy: (days: Week
   );
 }
 
+export type HoursMode = "hand" | "ai";
+
+/** Any hours at all, weekly or on a date: a teacher with none is asked how they want to set them. */
+export const hasHours = (av: Availability): boolean => av.extra.length > 0 || WEEKDAYS.some((d) => av.weekly[d].length > 0);
+
+/** The two ways to set hours as cards to choose from (`big`, on a first visit with no hours), else as a switch of two buttons. */
+function HowToSet({ mode, onMode, big }: { mode: HoursMode | null; onMode: (m: HoursMode) => void; big: boolean }) {
+  const ways = [
+    { m: "hand" as const, icon: "pencil" as const, label: W.byHand, helpText: W.byHandHelp },
+    { m: "ai" as const, icon: "sparkles" as const, label: W.withAi, helpText: W.withAiHelp },
+  ];
+  if (big)
+    return (
+      <section className={panel}>
+        <Heading>{W.howHeading}</Heading>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {ways.map((w) => (
+            <button key={w.m} type="button" onClick={() => onMode(w.m)} className="flex flex-col items-start gap-1 rounded-xl border border-slate-700 bg-slate-950/40 p-4 text-left transition-colors hover:border-sky-500">
+              <span className="flex items-center gap-2 text-sm font-semibold text-slate-100"><Icon name={w.icon} size={14} />{w.label}</span>
+              <span className={help}>{w.helpText}</span>
+            </button>
+          ))}
+        </div>
+      </section>
+    );
+  return (
+    <div role="group" aria-label={W.howLabel} className="flex flex-wrap gap-2">
+      {ways.map((w) => (
+        <Button key={w.m} aria-pressed={mode === w.m} className={mode === w.m ? primary : ""} onClick={() => onMode(w.m)}><Icon name={w.icon} size={12} />{w.label}</Button>
+      ))}
+    </div>
+  );
+}
+
 function Labelled({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label className="flex flex-col gap-1 text-xs text-slate-400">
@@ -192,11 +226,13 @@ function Dates({ draft, onChange, today }: { draft: Availability; onChange: (av:
 }
 
 /**
- * The Availability tab as drawn from its state: the AI box, the zone, a row per weekday, Dates, the booking rules, the
- * calendar of free times from the draft (where a day's date-only hours and day off are changed too), the line about booked lessons outside the saved hours, and a Save bar while the draft
- * differs from the saved hours. `lengths` are the lesson lengths the calendar can show (the offers').
+ * The Availability tab as drawn from its state: the line about booked lessons outside the saved hours, then the two
+ * ways to set hours (cards on a first visit, a switch after). Set hours yourself has the zone, a row per weekday, Dates
+ * and the booking rules; Set hours with AI has the AI box. Both have the calendar of free times from the draft, where
+ * a time or a whole day is taken off and a day's date-only hours changed, and a Save bar while the draft differs from
+ * the saved hours. `lengths` are the lesson lengths the calendar can show (the offers').
  */
-export function AvailabilityEditorView({ draft, saved, outside, onChange, onSave, onDiscard, busy, error, deviceZone, lengths, now, aiPanel }: {
+export function AvailabilityEditorView({ draft, saved, outside, onChange, onSave, onDiscard, busy, error, deviceZone, lengths, now, aiPanel, startMode }: {
   draft: Availability;
   saved: Availability;
   outside: number;
@@ -209,9 +245,12 @@ export function AvailabilityEditorView({ draft, saved, outside, onChange, onSave
   deviceZone: string | null;
   lengths: number[];
   now: Date;
-  /** The AI box (`AiPrompt`), drawn first. */
+  /** The AI box (`AiPrompt`), the whole of Set hours with AI above the calendar. */
   aiPanel?: ReactNode;
+  /** The way shown first: null asks with two cards until the teacher chooses. */
+  startMode?: HoursMode | null;
 }) {
+  const [mode, setMode] = useState<HoursMode | null>(startMode === undefined ? "hand" : startMode);
   const [changingZone, setChangingZone] = useState(false);
   const [copyFrom, setCopyFrom] = useState<Weekday | null>(null);
   const [minutes, setMinutes] = useState<number | null>(null);
@@ -236,68 +275,73 @@ export function AvailabilityEditorView({ draft, saved, outside, onChange, onSave
   return (
     <div className="flex flex-col gap-4">
       {outside > 0 && <Notice tone="warn" icon={<Icon name="alert-triangle" size={14} />}>{W.outside(outside)}</Notice>}
-      {aiPanel}
+      <HowToSet mode={mode} onMode={setMode} big={mode === null} />
+      {mode === "ai" && aiPanel}
+      {mode === "hand" && (
+        <>
 
-      <section className={panel}>
-        <div className="flex flex-col gap-2">
-          <p className="text-sm text-slate-200">{W.zoneLine(draft.zone)}</p>
-          {deviceZone && deviceZone !== draft.zone && (
-            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
-              <span>{W.deviceZone(deviceZone)}</span>
-              <Button size="sm" onClick={() => onChange({ ...draft, zone: deviceZone })}>{W.deviceZoneButton(deviceZone)}</Button>
-            </div>
-          )}
-          {changingZone ? (
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs text-slate-400">{W.zoneLabel}</span>
-              <Select aria-label={W.zoneLabel} value={draft.zone} groups={zones} onChange={(zone) => onChange({ ...draft, zone })} className="max-w-full min-w-0 flex-1 sm:flex-none sm:w-72" />
-            </div>
-          ) : (
-            <Button size="sm" className="self-start" onClick={() => setChangingZone(true)}><Icon name="pencil" size={12} />{W.changeZone}</Button>
-          )}
-        </div>
-      </section>
-
-      <section className={panel}>
-        <Heading helpText={W.weeklyHelp}>{W.weeklyHeading}</Heading>
-        <ul>
-          {WEEKDAYS.map((d) => <DayRow key={d} day={d} ranges={draft.weekly[d]} onRanges={(r) => setDay(d, r)} onToggle={(on) => toggleDay(d, on)} onCopy={() => setCopyFrom(d)} />)}
-        </ul>
-      </section>
-
-      <Dates draft={draft} onChange={onChange} today={today} />
-
-      <section className={panel}>
-        <Heading>{W.rulesHeading}</Heading>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="flex flex-col gap-1 text-xs text-slate-400">
-            <span>{W.stepLabel}</span>
-            <Select aria-label={W.stepLabel} value={draft.step} options={STEPS.map((s) => ({ value: s, label: W.minutes(s) }))} onChange={(step) => onChange({ ...draft, step })} className="w-40" />
+        <section className={panel}>
+          <div className="flex flex-col gap-2">
+            <p className="text-sm text-slate-200">{W.zoneLine(draft.zone)}</p>
+            {deviceZone && deviceZone !== draft.zone && (
+              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+                <span>{W.deviceZone(deviceZone)}</span>
+                <Button size="sm" onClick={() => onChange({ ...draft, zone: deviceZone })}>{W.deviceZoneButton(deviceZone)}</Button>
+              </div>
+            )}
+            {changingZone ? (
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs text-slate-400">{W.zoneLabel}</span>
+                <Select aria-label={W.zoneLabel} value={draft.zone} groups={zones} onChange={(zone) => onChange({ ...draft, zone })} className="max-w-full min-w-0 flex-1 sm:flex-none sm:w-72" />
+              </div>
+            ) : (
+              <Button size="sm" className="self-start" onClick={() => setChangingZone(true)}><Icon name="pencil" size={12} />{W.changeZone}</Button>
+            )}
           </div>
-          <div className="flex flex-col gap-1 text-xs text-slate-400">
-            <span>{W.gapLabel}</span>
-            <Select aria-label={W.gapLabel} value={draft.gap} options={GAPS.map((g) => ({ value: g, label: g === 0 ? W.noGap : W.minutes(g) }))} onChange={(gap) => onChange({ ...draft, gap })} className="w-40" />
-          </div>
-          <label className="flex flex-col gap-1 text-xs text-slate-400">
-            {W.noticeLabel}
-            <NumberField aria-label={W.noticeLabel} value={draft.notice} min={0} max={LIMITS.noticeMax} onCommit={(notice) => onChange({ ...draft, notice })} className={`${input} w-24`} />
-            <span className="text-slate-500">{W.noticeHelp}</span>
-          </label>
-          <label className="flex flex-col gap-1 text-xs text-slate-400">
-            {W.horizonLabel}
-            <NumberField aria-label={W.horizonLabel} value={draft.horizon} min={1} max={LIMITS.horizonMax} onCommit={(horizon) => onChange({ ...draft, horizon })} className={`${input} w-24`} />
-          </label>
-        </div>
-      </section>
+        </section>
 
-      <section className={panel}>
+        <section className={panel}>
+          <Heading helpText={W.weeklyHelp}>{W.weeklyHeading}</Heading>
+          <ul>
+            {WEEKDAYS.map((d) => <DayRow key={d} day={d} ranges={draft.weekly[d]} onRanges={(r) => setDay(d, r)} onToggle={(on) => toggleDay(d, on)} onCopy={() => setCopyFrom(d)} />)}
+          </ul>
+        </section>
+
+        <Dates draft={draft} onChange={onChange} today={today} />
+
+        <section className={panel}>
+          <Heading>{W.rulesHeading}</Heading>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="flex flex-col gap-1 text-xs text-slate-400">
+              <span>{W.stepLabel}</span>
+              <Select aria-label={W.stepLabel} value={draft.step} options={STEPS.map((s) => ({ value: s, label: W.minutes(s) }))} onChange={(step) => onChange({ ...draft, step })} className="w-40" />
+            </div>
+            <div className="flex flex-col gap-1 text-xs text-slate-400">
+              <span>{W.gapLabel}</span>
+              <Select aria-label={W.gapLabel} value={draft.gap} options={GAPS.map((g) => ({ value: g, label: g === 0 ? W.noGap : W.minutes(g) }))} onChange={(gap) => onChange({ ...draft, gap })} className="w-40" />
+            </div>
+            <label className="flex flex-col gap-1 text-xs text-slate-400">
+              {W.noticeLabel}
+              <NumberField aria-label={W.noticeLabel} value={draft.notice} min={0} max={LIMITS.noticeMax} onCommit={(notice) => onChange({ ...draft, notice })} className={`${input} w-24`} />
+              <span className="text-slate-500">{W.noticeHelp}</span>
+            </label>
+            <label className="flex flex-col gap-1 text-xs text-slate-400">
+              {W.horizonLabel}
+              <NumberField aria-label={W.horizonLabel} value={draft.horizon} min={1} max={LIMITS.horizonMax} onCommit={(horizon) => onChange({ ...draft, horizon })} className={`${input} w-24`} />
+            </label>
+          </div>
+        </section>
+        </>
+      )}
+
+      {mode !== null && <section className={panel}>
         <Heading helpText={W.calendarHelp}>{W.calendarHeading}</Heading>
         <div className="mb-3 flex items-center gap-2 text-xs text-slate-400">
           <span>{W.previewLength}</span>
           <Select aria-label={W.previewLength} value={previewMinutes} options={lengthOptions.map((m) => ({ value: m, label: W.minutes(m) }))} onChange={setMinutes} size="sm" />
         </div>
         {invalid ? <p className="text-sm text-amber-300">{W.previewBroken}</p> : <AvailabilityCalendar av={draft} minutes={previewMinutes} now={now} onChange={onChange} />}
-      </section>
+      </section>}
 
       {dirty && <SaveBar line={W.unsaved} onSave={onSave} onDiscard={onDiscard} busy={busy} error={error} canSave={!invalid} />}
       {copyFrom && (
