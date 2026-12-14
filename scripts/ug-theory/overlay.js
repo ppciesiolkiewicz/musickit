@@ -18,8 +18,10 @@
   const DEFAULT_SIZE = 18;
   prefs.size ??= DEFAULT_SIZE;
   prefs.speed ??= 3;
+  prefs.theme ??= "auto"; // "auto" follows the system; "light" or "dark" holds it
 
   const SIZES = [14, 16, 18, 20, 22, 25, 28, 32];
+  const LEARN = "https://attunr.app/learn/";
   const SPEEDS = [6, 9, 13, 18, 25, 34, 46, 62, 84]; // px a second
   const mod12 = (n) => ((n % 12) + 12) % 12;
   const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -72,9 +74,19 @@
   root.innerHTML = `
   <style>
     :host { all: initial; }
+    /* Colours for the panel, the Playing box and the reader. Theme (prefs.theme) sets data-theme on the host:
+       none follows the system, "light" or "dark" holds it. */
+    :host { --bg: #fbfaf7; --ink: #1d2126; --head: #11151a; --soft: #6b7480; --line: #e4e1da; --row: #ecebe6; --chord: #0b5f8a;
+      --hi: #0b5f8a; --rn: #0b7a55; --out: #c2410c; --link: #0b5f8a; --tool: #fff; --notes: #3a424c; }
+    @media (prefers-color-scheme: dark) {
+      :host(:not([data-theme="light"])) { --bg: #12161b; --ink: #e8ebef; --head: #fff; --soft: #8e99a8; --line: #2a323d; --row: #232a34;
+        --chord: #7fc4e8; --hi: #ffcd4d; --rn: #6fd3a5; --out: #ff9b85; --link: #7fc4e8; --tool: #151a21; --notes: #b6c0cc; }
+    }
+    :host([data-theme="dark"]) { --bg: #12161b; --ink: #e8ebef; --head: #fff; --soft: #8e99a8; --line: #2a323d; --row: #232a34;
+      --chord: #7fc4e8; --hi: #ffcd4d; --rn: #6fd3a5; --out: #ff9b85; --link: #7fc4e8; --tool: #151a21; --notes: #b6c0cc; }
     * { box-sizing: border-box; }
     .wrap { position: fixed; z-index: 2147483000; right: 16px; bottom: 16px; left: 16px; pointer-events: none;
-      font: 13px/1.45 system-ui, -apple-system, sans-serif; color: #e6eaef; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+      font: 13px/1.45 system-ui, -apple-system, sans-serif; color: var(--ink); display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
     .wrap > * { pointer-events: auto; }
     .bar { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
     .group { display: flex; align-items: center; gap: 2px; background: #0b5f8a; border-radius: 999px; box-shadow: 0 4px 16px rgb(0 0 0 / .3); }
@@ -85,47 +97,49 @@
     .step { box-shadow: none; padding: 8px 10px; font-size: 15px; }
     .speed { color: #fff; font: 600 12px/1 system-ui, sans-serif; padding: 0 2px; font-variant-numeric: tabular-nums; }
     [hidden] { display: none !important; }
-    .now { display: flex; align-items: baseline; gap: 10px; background: #151a21; border: 1px solid #2a323d; border-radius: 12px;
+    .now { display: flex; align-items: baseline; gap: 10px; background: var(--tool); border: 1px solid var(--line); border-radius: 12px;
       padding: 8px 14px; box-shadow: 0 4px 16px rgb(0 0 0 / .3); }
-    .now .lbl { color: #8e99a8; font: 600 11px/1 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; }
-    .now output { color: #ffcd4d; font: 700 24px/1.1 ui-monospace, Menlo, monospace; white-space: pre; min-width: 2ch; }
+    .now .lbl { color: var(--soft); font: 600 11px/1 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; }
+    .now output { color: var(--hi); font: 700 24px/1.1 ui-monospace, Menlo, monospace; white-space: pre; min-width: 2ch; }
     .now.rest output { opacity: .4; }
     .marks { position: absolute; z-index: 2147481000; pointer-events: none; overflow: hidden; }
     .mark { position: absolute; transform: translate(-50%, calc(-100% - 3px)); padding: 1px 3px; border-radius: 4px;
       background: rgb(255 255 255 / .9); color: #0b5f8a; font: 700 11px/1.15 system-ui, -apple-system, sans-serif;
       text-align: center; white-space: pre; box-shadow: 0 0 0 1px rgb(11 95 138 / .25); }
     button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid #ffcd4d; outline-offset: 2px; }
-    .panel { width: min(380px, calc(100vw - 32px)); max-height: min(70vh, 640px); overflow: auto; background: #151a21; border: 1px solid #2a323d;
+    .panel { width: min(380px, calc(100vw - 32px)); max-height: min(70vh, 640px); overflow: auto; background: var(--tool); border: 1px solid var(--line);
       border-radius: 12px; padding: 14px 16px; box-shadow: 0 10px 40px rgb(0 0 0 / .4); }
-    h2 { font: 650 15px/1.3 system-ui, sans-serif; margin: 0 0 2px; color: #fff; }
-    h3 { font: 600 11px/1.3 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: #8e99a8; margin: 14px 0 6px; }
+    h2 { font: 650 15px/1.3 system-ui, sans-serif; margin: 0 0 2px; color: var(--head); }
+    h3 { font: 600 11px/1.3 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--soft); margin: 14px 0 6px; }
     p { margin: 0 0 6px; }
-    .muted { color: #8e99a8; }
-    .key { font-size: 15px; color: #fff; }
-    .key b { color: #ffcd4d; }
+    .muted { color: var(--soft); }
+    .key { font-size: 15px; color: var(--head); }
+    .key b { color: var(--hi); }
     table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-    td { padding: 5px 6px 5px 0; border-top: 1px solid #232a34; vertical-align: top; }
-    td.sym { font: 700 13px ui-monospace, Menlo, monospace; color: #ffcd4d; white-space: nowrap; }
+    td { padding: 5px 6px 5px 0; border-top: 1px solid var(--row); vertical-align: top; }
+    td.sym { font: 700 13px ui-monospace, Menlo, monospace; color: var(--hi); white-space: nowrap; }
     td.rn { font-weight: 650; white-space: nowrap; }
-    td.notes { color: #b6c0cc; }
-    td.notes i { font-style: normal; color: #8e99a8; font-size: 11px; }
-    tr.out td.rn { color: #ff9b85; }
-    .out-note { color: #ff9b85; font-size: 12px; }
+    td.notes { color: var(--notes); }
+    td.notes i { font-style: normal; color: var(--soft); font-size: 11px; }
+    tr.out td.rn { color: var(--out); }
+    .out-note { color: var(--out); font-size: 12px; }
     ul { margin: 0; padding: 0 0 0 16px; }
     li { margin: 2px 0; }
-    .panel a { color: #7fc4e8; }
+    .panel a { color: var(--link); }
     label { display: flex; gap: 8px; align-items: center; cursor: pointer; }
     .panel label { margin-top: 12px; }
     .row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-    .x { border: 0; background: none; color: #8e99a8; font-size: 18px; line-height: 1; cursor: pointer; padding: 2px 4px; }
+    .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+    span.seg button { border: 0; border-left: 1px solid var(--line); border-radius: 0; background: var(--bg); color: var(--ink); height: 28px;
+      min-width: 0; padding: 0 10px; font: 600 12px/1 system-ui, sans-serif; cursor: pointer; }
+    span.seg button:first-child { border-left: 0; }
+    span.seg button[aria-pressed="true"] { background: var(--chord); color: var(--bg); }
+    .panel .theme { margin-top: 12px; display: flex; align-items: center; gap: 8px; }
+    .x { border: 0; background: none; color: var(--soft); font-size: 18px; line-height: 1; cursor: pointer; padding: 2px 4px; }
 
     /* Reader view: the tab drawn again from UG's data, big and calm. */
-    .reader { --bg: #fbfaf7; --ink: #1d2126; --soft: #6b7480; --line: #e4e1da; --chord: #0b5f8a; --rn: #0b7a55; --out: #c2410c; --tool: #fff;
-      position: fixed; inset: 0; z-index: 2147482000; overflow: auto; background: var(--bg); color: var(--ink);
+    .reader { position: fixed; inset: 0; z-index: 2147482000; overflow: auto; background: var(--bg); color: var(--ink);
       font: 15px/1.5 system-ui, -apple-system, sans-serif; overscroll-behavior: contain; }
-    @media (prefers-color-scheme: dark) {
-      .reader { --bg: #12161b; --ink: #e8ebef; --soft: #8e99a8; --line: #262d36; --chord: #7fc4e8; --rn: #6fd3a5; --out: #ff9b85; --tool: #1a2028; }
-    }
     .tools { position: sticky; top: 0; z-index: 1; background: var(--tool); border-bottom: 1px solid var(--line); padding: 10px 16px; }
     .tools-in { max-width: 980px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
     .title { flex: 1 1 260px; min-width: 0; }
@@ -237,13 +251,17 @@
       ${a.tuningShift === null ? `<p class="muted">This tuning isn't standard, so the chord names may be the shapes you play or the notes that sound. The key and the numbers can be off.</p>` : ""}
       <h3>Chords</h3>
       <table>${rows}</table>
+      <p class="muted" style="margin-top:6px">New to these numbers? Read about <a href="${LEARN}chords-in-a-key" target="_blank" rel="noopener">chord numbers</a>
+        and <a href="${LEARN}intervals-and-solfege" target="_blank" rel="noopener">note numbers</a>.</p>
       ${a.unread.length ? `<p class="muted">Not read: ${esc(a.unread.join(", "))}</p>` : ""}
       <h3>Scales</h3>
       ${scales}
       ${solo}
-      <label><input type="checkbox" id="badges" ${prefs.badges ? "checked" : ""}> Show chord numbers in the tab</label>`;
+      <label><input type="checkbox" id="badges" ${prefs.badges ? "checked" : ""}> Show chord numbers in the tab</label>
+      <div class="theme">Theme ${themeHtml()}</div>`;
     $("x").onclick = toggle;
     $("badges").onchange = (e) => setBadges(e.target.checked);
+    bindTheme($("panel"));
     return a;
   }
 
@@ -278,6 +296,21 @@
       if (n.inKey) delete s.dataset.mkOut;
       else s.dataset.mkOut = "";
     }
+  }
+
+  // ---------------------------------------------------------------- theme
+
+  const THEMES = [["auto", "Auto", "Match your system"], ["light", "Light", "Light"], ["dark", "Dark", "Dark"]];
+  const themeHtml = () => `<span class="seg" role="group" aria-label="Theme">${THEMES.map(([v, label, aria]) =>
+    `<button type="button" data-theme="${v}" aria-label="${aria}" aria-pressed="${prefs.theme === v}">${label}</button>`).join("")}</span>`;
+  const bindTheme = (el) => { for (const b of el.querySelectorAll(".seg button")) b.onclick = () => setTheme(b.dataset.theme); };
+
+  function setTheme(v) {
+    prefs.theme = v;
+    savePrefs();
+    if (v === "auto") delete host.dataset.theme;
+    else host.dataset.theme = v;
+    for (const b of root.querySelectorAll(".seg button")) b.setAttribute("aria-pressed", String(b.dataset.theme === v));
   }
 
   function toggle() {
@@ -347,6 +380,7 @@
           <button type="button" id="aUp" aria-label="Larger text">A+</button>
           <button type="button" id="aReset" aria-label="Reset text size">Reset</button></div>
         ${analysis?.shapes ? `<label class="ctl"><input type="checkbox" id="rNums" ${prefs.badges ? "checked" : ""}> Chord numbers</label>` : ""}
+        <div class="ctl">Theme ${themeHtml()}</div>
         <button type="button" class="close" id="rClose" aria-label="Close reader view">Close</button>
       </div></div>
       <div class="sheet${prefs.badges ? " nums" : ""}" style="font-size:${prefs.size}px">${sheetHtml()}</div>`;
@@ -357,6 +391,7 @@
     $("aReset").onclick = () => textSize(0, DEFAULT_SIZE);
     $("rClose").onclick = () => setReader(false);
     if ($("rNums")) $("rNums").onchange = (e) => setBadges(e.target.checked);
+    bindTheme(r);
   }
 
   function transpose(d) {
@@ -614,6 +649,7 @@
     if (!readSong()) return; // not a tab page
     document.head.append(badgeCss);
     document.body.append(host);
+    setTheme(prefs.theme);
     document.documentElement.classList.toggle("mk-badges", prefs.badges);
     $("pill").onclick = toggle;
     $("readerBtn").onclick = () => setReader($("reader").hidden);
