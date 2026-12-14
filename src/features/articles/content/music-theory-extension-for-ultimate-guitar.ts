@@ -4,20 +4,21 @@ export const ultimateGuitarChordNumbers: Article = {
   slug: "music-theory-extension-for-ultimate-guitar",
   title: "Learn the theory behind any song on Ultimate Guitar",
   metaTitle: "Ultimate Guitar Chord Numbers and Key: A Free Chrome Extension · attunr",
-  description: "A free Chrome extension that shows a song's key on Ultimate Guitar, each chord's number in that key, and the scales that fit. Download it and try it.",
-  intro: "I made a small, free Chrome extension for Ultimate Guitar. It shows the key of the song you have open and puts each chord's number next to it.",
+  description: "Learn Ultimate Guitar songs faster and solo over them. A free Chrome extension shows the key, chord numbers and scales that fit, linked to the Scale explorer.",
+  intro: "I made a small, free Chrome extension for Ultimate Guitar to help you learn songs faster and solo over them. It shows the key of the song you have open, puts each chord's number next to it and names the scales that fit.",
   updated: "2026-12-14",
   sings: false,
   topics: ["guitar", "theory"],
   preview: {
     src: "/images/learn/attunr-ug-reader-view.png",
-    tag: "Free Chrome extension",
+    tag: "Free Chrome extension: learn songs faster, solo over them",
   },
   blocks: [
     { type: "jump", to: "Install it", label: "Install the extension" },
     { type: "p", text: "Every chord in a song has a number: where it sits in the key. Let It Be in C major goes C, G, Am and F, the 1st, 5th, 6th and 4th chords. Move it to G major and the names change to G, D, Em and C, but the numbers stay the same." },
     { type: "p", text: "Learn a song by its numbers and you'll start to hear the same few in lots of other songs, in any key." },
     { type: "p", text: "I wanted to see those numbers while I learn a song, right on the page I'm reading anyway. So I built this." },
+    { type: "p", text: "It helps with soloing too. The panel names the scales that fit the song's chords, and one press opens a scale in the Scale explorer, so you can see where its notes sit on the neck and play over the song with them." },
     { type: "guide", slug: "chords-in-a-key", text: "New to chord numbers? This guide shows where they come from." },
 
     { type: "figure", src: "/images/learn/attunr-ug-reader-view.png", width: 2360, height: 1520,
@@ -26,7 +27,8 @@ export const ultimateGuitarChordNumbers: Article = {
 
     { type: "h2", text: "What it adds" },
     { type: "list", items: [
-      "**Theory**: the key, the capo and the tuning, each chord with its number and its notes, and the scales that fit every chord, linked to the scale pages on attunr.",
+      "**Theory**: the key, the capo and the tuning, each chord with its number and its notes, and the scales that fit every chord.",
+      "**Scale explorer links**: press a scale in the Theory panel to open it in the [Scale explorer](/theory/scales), in the song's key, with its notes, its chords and its positions on the neck.",
       "**Chord numbers** next to each chord in the tab. Turn them off with Show chord numbers in the tab, in the Theory panel.",
       "**Reader view**: the song again in bigger text, with the numbers above the chords, Transpose and Text size.",
       "**Autoscroll**, with a speed you set.",
