@@ -23,23 +23,43 @@
   const mod12 = (n) => ((n % 12) + 12) % 12;
   const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+  // UG's chord sheet: `.js-tab-text pre` on a chords page, a bare `code pre` on an official tab's Chords view.
+  const SHEET = ".js-tab-text pre, code pre";
+
+  // An official tab has no text in UG's store: its notation comes from a Guitar Pro file, and its chord sheet is
+  // drawn in full only once its Chords view is open. Read that sheet back into UG's [ch] markup.
+  function readSheet() {
+    const pre = document.querySelector(SHEET);
+    if (!pre?.querySelector("span[data-name]")) return null;
+    let text = "";
+    for (const n of pre.childNodes) {
+      if (n.nodeType === Node.TEXT_NODE) text += n.textContent;
+      else if (n.dataset?.name !== undefined) text += `[ch]${n.dataset.name}[/ch]`;
+      else if (n.tagName === "SPAN") text += n.textContent; // the lyrics, a word to a span
+    }
+    return text;
+  }
+
   function readSong() {
     const d = window.UGAPP?.store?.page?.data;
-    const content = d?.tab_view?.wiki_tab?.content;
-    if (!d?.tab || typeof content !== "string") return null;
-    const meta = d.tab_view.meta || {};
+    if (!d?.tab) return null;
+    const official = d.tab.type === "Official";
+    const content = d.tab_view?.wiki_tab?.content ?? (official ? readSheet() : null);
+    if (typeof content !== "string" && !official) return null;
+    const meta = d.tab_view?.meta || {};
     return {
       title: `${d.tab.artist_name || ""} – ${d.tab.song_name || ""}`,
       tonality: meta.tonality || d.tab.tonality_name || "",
       capo: Number(meta.capo) || 0,
       tuning: meta.tuning || null,
-      content,
-      chords: [...content.matchAll(/\[ch\](.*?)\[\/ch\]/g)].map((m) => m[1].trim()).filter(Boolean),
+      content: content || "",
+      needsChordsView: typeof content !== "string",
+      chords: [...(content || "").matchAll(/\[ch\](.*?)\[\/ch\]/g)].map((m) => m[1].trim()).filter(Boolean),
     };
   }
 
   // The chords UG has drawn: only the lines near the screen, transposed if its Transpose was used.
-  const shownSpans = () => [...document.querySelectorAll(".js-tab-text pre span[data-name]")];
+  const shownSpans = () => [...document.querySelectorAll(SHEET.split(", ").map((s) => s + " span[data-name]").join(", "))];
 
   // ---------------------------------------------------------------- the page parts
 
@@ -140,11 +160,11 @@
   // are left alone. (UG works out which lines to draw from its own line sizes, so its text can't be made bigger.)
   const badgeCss = document.createElement("style");
   badgeCss.textContent = `
-    .js-tab-text pre span[data-mk-rn] { position: relative; }
-    .mk-badges .js-tab-text pre span[data-mk-rn]::before { all: initial; content: attr(data-mk-rn); position: absolute;
+    :is(.js-tab-text, code) pre span[data-mk-rn] { position: relative; }
+    .mk-badges :is(.js-tab-text, code) pre span[data-mk-rn]::before { all: initial; content: attr(data-mk-rn); position: absolute;
       left: calc(100% - 7px); top: -2px; font: 700 10px/1 system-ui, -apple-system, sans-serif; color: #0b5f8a;
       pointer-events: none; white-space: nowrap; opacity: 1; z-index: 1; }
-    .mk-badges .js-tab-text pre span[data-mk-out]::before { color: #c2410c; }`;
+    .mk-badges :is(.js-tab-text, code) pre span[data-mk-out]::before { color: #c2410c; }`;
 
   let song = null;
   let shift = 0; // semitones UG's Transpose has moved the chords
@@ -158,6 +178,12 @@
   // ---------------------------------------------------------------- the theory panel
 
   function render() {
+    if (song.needsChordsView) {
+      $("panel").innerHTML = `<div class="row"><h2>${esc(song.title)}</h2><button class="x" id="x" aria-label="Close">×</button></div>
+        <p class="muted">This is an official tab. Press the Chords button above the tab to see the key and the chord numbers.</p>`;
+      $("x").onclick = toggle;
+      return {};
+    }
     const a = T.analyse({ tonality: song.tonality, capo: song.capo, tuning: song.tuning?.value, chords: song.chords });
     if (!a.shapes) {
       $("panel").innerHTML = `<div class="row"><h2>${esc(song.title)}</h2><button class="x" id="x" aria-label="Close">×</button></div>
@@ -409,13 +435,14 @@
   function refresh() {
     const s = readSong();
     if (!s) return;
-    if (location.href !== lastUrl || !song) {
+    if (location.href !== lastUrl || !song || (song.needsChordsView && !s.needsChordsView)) {
       lastUrl = location.href;
       song = s;
       shift = 0;
     }
     shift = currentShift();
     analysis = render();
+    $("readerBtn").hidden = !song.content;
     $("pill").textContent = analysis.shapes
       ? `Theory · ${analysis.sounding ? analysis.sounding.name : analysis.shapes.name}`
       : "Theory";
@@ -423,7 +450,7 @@
   }
 
   function start() {
-    if (!readSong()) return; // not a chords page with UG's data (Pro tabs, official tabs)
+    if (!readSong()) return; // not a page with chords UG lets us read (Pro tabs)
     document.head.append(badgeCss);
     document.body.append(host);
     document.documentElement.classList.toggle("mk-badges", prefs.badges);
@@ -437,7 +464,7 @@
     });
     if (prefs.open) toggle();
     refresh();
-    if (prefs.reader) setReader(true);
+    if (prefs.reader && song?.content) setReader(true);
     // UG draws the chords of the lines near the screen as you scroll, redraws the tab when you transpose or
     // simplify, and changes page without a reload.
     let t = 0;
@@ -449,7 +476,7 @@
           if (!$("reader").hidden) setReader(false);
         }
         const before = shift;
-        if (!song || currentShift() !== before) refresh();
+        if (!song || song.needsChordsView || currentShift() !== before) refresh();
         else badge(analysis);
       }, 250);
     }).observe(document.body, { childList: true, subtree: true });
