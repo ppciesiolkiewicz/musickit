@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { analyse, findShift, transposeChord, tuningShift } from "./entry";
+import { analyse, findShift, noteName, parseKey, transposeChord, tuningShift } from "./entry";
 
 const written = ["D", "Dm", "C", "C", "Cmaj7", "C7", "F", "Fm", "C", "Am", "Dm", "G7"];
 
@@ -49,4 +49,12 @@ test("analyse: a tab a half step down counts from the shapes key", () => {
   assert.equal(a.sounding?.pc, 8);
   assert.equal(a.tuningShift, -1);
   assert.deepEqual(a.chords.slice(0, 3).map((c) => c.roman), ["I5", "♭VI5", "IV5"]);
+});
+
+test("noteName spells for the key", () => {
+  assert.equal(noteName(47, parseKey("Bm")), "B");
+  assert.equal(noteName(66, parseKey("Bm")), "F#");
+  assert.equal(noteName(70, parseKey("F")), "Bb");
+  assert.equal(noteName(70, parseKey("Gm")), "Bb");
+  assert.equal(noteName(61, null), "C#");
 });

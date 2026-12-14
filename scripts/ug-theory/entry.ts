@@ -91,6 +91,12 @@ export function transposeChord(sym: string, semis: number, key: Key | null): str
   return move(m[1]) + m[2] + (m[3] ? "/" + move(m[3]) : "");
 }
 
+/** A MIDI note's name, spelled for the key the way UG writes chords: noteName(70, F major) → "Bb", noteName(66, B minor) → "F#". */
+export function noteName(midi: number, key: Key | null): string {
+  const flats = key ? FLAT_MAJORS.has(mod12(key.pc + (key.minor ? 3 : 0))) : false;
+  return (flats ? FLAT_NAMES : SHARP_NAMES)[mod12(midi)];
+}
+
 /** UG's tonality: "F#m", "Bb", "C# minor". */
 export function parseKey(s: string | null | undefined): Key | null {
   const m = ascii(String(s ?? "").trim()).match(/^([a-g][#b]?)\s*(m|min|minor|maj|major)?$/i);

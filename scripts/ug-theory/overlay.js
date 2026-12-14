@@ -1,5 +1,5 @@
 // attunr on a UG tab page: the key, capo and tuning, each chord's number in the key, the scales that fit, a reader
-// view built from the tab's own data, and autoscroll.
+// view built from the tab's own data, autoscroll, and the names of the notes as UG's player plays an official or Pro tab.
 // Runs in the page (MAIN world) so it can read UG's data store, after theory.js (built from musickit) has set
 // window.MusickitTheory. Everything stays in this page: nothing is sent anywhere.
 //
@@ -15,7 +15,8 @@
   const prefs = (() => { try { return JSON.parse(localStorage.getItem(PREF)) || {}; } catch { return {}; } })();
   const savePrefs = () => { try { localStorage.setItem(PREF, JSON.stringify(prefs)); } catch {} };
   prefs.badges ??= true;
-  prefs.size ??= 18;
+  const DEFAULT_SIZE = 18;
+  prefs.size ??= DEFAULT_SIZE;
   prefs.speed ??= 3;
 
   const SIZES = [14, 16, 18, 20, 22, 25, 28, 32];
@@ -44,8 +45,9 @@
     const d = window.UGAPP?.store?.page?.data;
     if (!d?.tab) return null;
     const official = d.tab.type === "Official";
+    const player = official || d.tab.type === "Pro"; // drawn by UG's player, which reports the notes as it plays them
     const content = d.tab_view?.wiki_tab?.content ?? (official ? readSheet() : null);
-    if (typeof content !== "string" && !official) return null;
+    if (typeof content !== "string" && !player) return null;
     const meta = d.tab_view?.meta || {};
     return {
       title: `${d.tab.artist_name || ""} – ${d.tab.song_name || ""}`,
@@ -53,7 +55,8 @@
       capo: Number(meta.capo) || 0,
       tuning: meta.tuning || null,
       content: content || "",
-      needsChordsView: typeof content !== "string",
+      player,
+      needsChordsView: official && typeof content !== "string",
       chords: [...(content || "").matchAll(/\[ch\](.*?)\[\/ch\]/g)].map((m) => m[1].trim()).filter(Boolean),
     };
   }
@@ -82,6 +85,11 @@
     .step { box-shadow: none; padding: 8px 10px; font-size: 15px; }
     .speed { color: #fff; font: 600 12px/1 system-ui, sans-serif; padding: 0 2px; font-variant-numeric: tabular-nums; }
     [hidden] { display: none !important; }
+    .now { display: flex; align-items: baseline; gap: 10px; background: #151a21; border: 1px solid #2a323d; border-radius: 12px;
+      padding: 8px 14px; box-shadow: 0 4px 16px rgb(0 0 0 / .3); }
+    .now .lbl { color: #8e99a8; font: 600 11px/1 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; }
+    .now output { color: #ffcd4d; font: 700 24px/1.1 ui-monospace, Menlo, monospace; white-space: pre; min-width: 2ch; }
+    .now.rest output { opacity: .4; }
     button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid #ffcd4d; outline-offset: 2px; }
     .panel { width: min(380px, calc(100vw - 32px)); max-height: min(70vh, 640px); overflow: auto; background: #151a21; border: 1px solid #2a323d;
       border-radius: 12px; padding: 14px 16px; box-shadow: 0 10px 40px rgb(0 0 0 / .4); }
@@ -141,6 +149,7 @@
   <div class="reader" id="reader" hidden></div>
   <div class="wrap">
     <div class="panel" id="panel" hidden></div>
+    <div class="now" id="now" hidden><span class="lbl">Playing</span><output id="nowNotes"></output></div>
     <div class="bar">
       <button class="pill" id="readerBtn" type="button" aria-pressed="false">Reader view</button>
       <div class="group">
@@ -330,7 +339,8 @@
           <button type="button" id="tUp" aria-label="Transpose up a semitone">+</button></div>
         <div class="ctl">Text size
           <button type="button" id="aDown" aria-label="Smaller text">A−</button>
-          <button type="button" id="aUp" aria-label="Larger text">A+</button></div>
+          <button type="button" id="aUp" aria-label="Larger text">A+</button>
+          <button type="button" id="aReset" aria-label="Reset text size">Reset</button></div>
         ${analysis?.shapes ? `<label class="ctl"><input type="checkbox" id="rNums" ${prefs.badges ? "checked" : ""}> Chord numbers</label>` : ""}
         <button type="button" class="close" id="rClose" aria-label="Close reader view">Close</button>
       </div></div>
@@ -339,6 +349,7 @@
     $("tUp").onclick = () => transpose(1);
     $("aDown").onclick = () => textSize(-1);
     $("aUp").onclick = () => textSize(1);
+    $("aReset").onclick = () => textSize(0, DEFAULT_SIZE);
     $("rClose").onclick = () => setReader(false);
     if ($("rNums")) $("rNums").onchange = (e) => setBadges(e.target.checked);
   }
@@ -350,11 +361,12 @@
     $("reader").scrollTop = top;
   }
 
-  function textSize(d) {
+  // A step through SIZES, or straight to `to` (the Reset button).
+  function textSize(d, to) {
     const i = Math.max(0, Math.min(SIZES.length - 1, SIZES.indexOf(prefs.size) + d));
     const r = $("reader");
     const frac = r.scrollTop / Math.max(1, r.scrollHeight - r.clientHeight);
-    prefs.size = SIZES[i] ?? 18;
+    prefs.size = to ?? SIZES[i] ?? DEFAULT_SIZE;
     savePrefs();
     r.querySelector(".sheet").style.fontSize = prefs.size + "px";
     r.scrollTop = frac * (r.scrollHeight - r.clientHeight); // stay at the same place in the song
@@ -429,6 +441,57 @@
     savePrefs();
   }
 
+  // ---------------------------------------------------------------- notes as they play
+
+  // UG draws an official or Pro tab with its own player (an engine in WebAssembly, on a canvas), so the notes can't be
+  // read from the page. For its Fretboard, the player reports at each beat the notes of the bar and which are sounding:
+  // name those, low to high, spelled for the song's key. The player is found by a line in its own module, so a UG
+  // update can only make the box not show, never break the page.
+  let webpackRequire = null;
+  let playerModuleId = null;
+  let hookedPlayer = null;
+
+  function findPlayer() {
+    const chunks = window.webpackChunkug_react_i18n_es6;
+    if (!webpackRequire && chunks?.push) chunks.push([[Symbol("mk-overlay")], {}, (r) => { webpackRequire = r; }]);
+    if (!webpackRequire) return null;
+    playerModuleId ??= Object.keys(webpackRequire.m).find((id) =>
+      String(webpackRequire.m[id]).includes("XTZ API service is already initialized")) ?? null;
+    if (playerModuleId === null) return null;
+    const service = Object.values(webpackRequire(playerModuleId) || {}).find((v) => v && typeof v === "object" && "api" in v);
+    return service?.api?._xtzMainWasmModule || null;
+  }
+
+  function hookPlayer() {
+    try {
+      const m = findPlayer();
+      if (!m || m === hookedPlayer || typeof m.onPlayingNotesInfo !== "function") return;
+      hookedPlayer = m;
+      const onNotes = m.onPlayingNotesInfo;
+      const onStatus = m.onPlaybackStatusChanged;
+      m.onPlayingNotesInfo = function (json) {
+        try { showNotes(json); } catch {}
+        return onNotes.apply(this, arguments);
+      };
+      m.onPlaybackStatusChanged = function (status) {
+        if (status !== 0) $("now").hidden = true; // 0 is playing; paused and stopped hide the box
+        return onStatus?.apply(this, arguments);
+      };
+    } catch {}
+  }
+
+  function showNotes(json) {
+    const playing = (JSON.parse(json).fretboardInformation || []).filter((n) => n.active);
+    // The notation and the tab staffs report the same notes: one name a pitch.
+    const pitches = [...new Set(playing.map((n) => n.pitch))].sort((a, b) => a - b);
+    const box = $("now");
+    box.hidden = false;
+    box.classList.toggle("rest", !pitches.length); // a rest: the last notes stay, faded
+    if (!pitches.length) return;
+    const key = T.parseKey(song?.tonality);
+    $("nowNotes").textContent = pitches.map((p) => T.noteName(p, key)).join("  ");
+  }
+
   // ---------------------------------------------------------------- start
 
   let lastUrl = "";
@@ -450,7 +513,7 @@
   }
 
   function start() {
-    if (!readSong()) return; // not a page with chords UG lets us read (Pro tabs)
+    if (!readSong()) return; // not a tab page
     document.head.append(badgeCss);
     document.body.append(host);
     document.documentElement.classList.toggle("mk-badges", prefs.badges);
@@ -464,6 +527,8 @@
     });
     if (prefs.open) toggle();
     refresh();
+    // UG starts its player after the page loads, and starts it again on another tab page: look for it every 2 s.
+    setInterval(() => { if (song?.player) hookPlayer(); }, 2000);
     if (prefs.reader && song?.content) setReader(true);
     // UG draws the chords of the lines near the screen as you scroll, redraws the tab when you transpose or
     // simplify, and changes page without a reload.
@@ -473,6 +538,7 @@
       t = setTimeout(() => {
         if (location.href !== lastUrl) {
           song = null;
+          $("now").hidden = true;
           if (!$("reader").hidden) setReader(false);
         }
         const before = shift;
