@@ -15,7 +15,7 @@ export const setupHref = (next: string): string => `${SETUP_PATH}?${new URLSearc
  * Where "Become a founding partner" goes: /account on its Teachers side. A visitor who isn't signed in logs in (or makes
  * an account) first, and a new account chooses its plan on setup, on the Teachers side too.
  */
-export const TEACHER_SIGNUP = "/account?for=teachers";
+export const TEACHER_SIGNUP = "/account/subscription?for=teachers";
 
 /** Does this address (a path with its query, or a page's `?for=`) ask for the Teachers side of the plans? */
 export function asksForTeachers(path: string | null | undefined): boolean {

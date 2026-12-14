@@ -130,8 +130,8 @@ const SECTIONS: LegalSection[] = [
     title: "Your choices",
     body: (
       <>
-        <p>You can see and change your name, your plan and your news emails on <A href="/account">Your profile</A>. Your plans and notes are on their own pages.</p>
-        <p>You can ask us to delete your account on <A href="/account">Your profile</A>: press Delete account at the bottom of the page and send the message there.</p>
+        <p>You can see and change your name, your plan and your news emails on <A href="/account">Your account</A>. Your plans and notes are on their own pages.</p>
+        <p>You can ask us to delete your account on <A href="/account">Your account</A>: press Delete account at the bottom of the page and send the message there.</p>
         <p>For a copy of everything we hold about you, in a file you can take elsewhere, send us a message <Contact />. Send one too if you want something corrected, or want us to stop using some of your data. We answer within 30 days, and it costs nothing.</p>
         <p>If you think we handled your data wrongly, tell us first and we will put it right. If you are not happy with our answer, you can complain to the <Out href="https://www.oaic.gov.au/privacy/privacy-complaints">Office of the Australian Information Commissioner</Out>, or to the data protection authority of the country you live in.</p>
       </>

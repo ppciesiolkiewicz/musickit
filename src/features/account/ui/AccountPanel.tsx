@@ -7,20 +7,18 @@ import { useAccount, useAccountStore } from "../useAccount";
 import EmailUpdates from "./EmailUpdates";
 import ContactForm from "@/components/landing/ContactForm";
 import { FEEDBACK_HREF } from "@/features/messages/ui/FeedbackPage";
-import PlanPicker from "./PlanPicker";
-import type { Audience } from "./planPitch";
 import { Card, ErrorLine, FIELD, LABEL, LINK, PRIMARY, SECONDARY, errorOf, send } from "./parts";
 
 /** After anything that changes who is signed in, every page reads its data again. */
 const go = (path: string) => window.location.assign(path);
 
 /**
- * /account: the open-beta line, who is logged in, their name, the emails about what we fix and add, and offers, their plan, feedback and, under
+ * /account (Profile in the account menu): the open-beta line, who is logged in, their name, the emails about what we fix and add, and offers, and, under
  * everything, Log out and Delete account (/terms and /privacy promise it on this page): a message to us through the contact form
  * (source `delete-account`), not a button that deletes (user, 2026-11-28). We delete the account on /admin/admin/users, after
  * cancelling any subscription in Stripe, which deleting doesn't do. Logged out, it points to Log in.
  */
-export default function AccountPanel({ start, payments = false }: { /** the plans' side asked for in the address (`?for=teachers`) */ start?: Audience | null; /** payments are on (`STRIPE_ENABLED`): no open-beta line */ payments?: boolean }) {
+export default function AccountPanel({ payments = false }: { /** payments are on (`STRIPE_ENABLED`): no open-beta line */ payments?: boolean }) {
   const { account, loaded } = useAccount();
   const store = useAccountStore();
   const [name, setName] = useState<string | null>(null);
@@ -34,16 +32,7 @@ export default function AccountPanel({ start, payments = false }: { /** the plan
     if (window.location.hash === "#feedback") window.location.replace(FEEDBACK_HREF);
   }, []);
 
-  if (!loaded) return <Card><p className="text-sm text-slate-500">Loading…</p></Card>;
-
-  if (!account) {
-    return (
-      <Card>
-        <p className="text-sm text-slate-300">You are not logged in. Every tool works without an account, and what you do is kept in this browser.</p>
-        <Link href="/login" className={PRIMARY}>Log in</Link>
-      </Card>
-    );
-  }
+  if (!loaded || !account) return <SignedOut loaded={loaded} />;
 
   const shown = name ?? account.name;
 
@@ -65,8 +54,7 @@ export default function AccountPanel({ start, payments = false }: { /** the plan
         <a href={FEEDBACK_HREF} className={LINK}>Send feedback</a>
       </p>}
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
-        <div className="flex flex-col gap-5">
+      <div className="max-w-xl">
           <Card fill>
             <section aria-labelledby="profile-heading" className="flex flex-col gap-4">
               <h2 id="profile-heading" className="text-sm font-semibold text-slate-200">Profile</h2>
@@ -93,12 +81,6 @@ export default function AccountPanel({ start, payments = false }: { /** the plan
 
             </section>
           </Card>
-
-        </div>
-
-        <Card fill>
-          <PlanPicker account={account} start={start} />
-        </Card>
       </div>
 
       <div className="flex flex-col items-start gap-3 border-t border-slate-800 pt-5">
@@ -107,7 +89,7 @@ export default function AccountPanel({ start, payments = false }: { /** the plan
         {asking ? (
           <div className="flex w-full max-w-xl flex-col gap-3 rounded-xl border border-slate-700 bg-slate-900/40 p-4">
             <p className="text-sm text-slate-200">To delete the account for {account.email}, send us the message below. We remove your account, plans, notes and videos, and email you when it is done. It can&apos;t be undone.</p>
-            {account.subscribed && <p className="text-sm text-slate-200">Deleting your account doesn&apos;t cancel your plan. To cancel it first, press Manage billing above: it opens Stripe, where you manage your subscription.</p>}
+            {account.subscribed && <p className="text-sm text-slate-200">Deleting your account doesn&apos;t cancel your plan. To cancel it first, press Manage billing on the <Link href="/account/subscription" className={LINK}>Subscription</Link> page: it opens Stripe, where you manage your subscription.</p>}
             <ContactForm source="delete-account" initialEmail={account.email} initialMessage={`Please delete my account (${account.email}).`} done="We'll email you when your account is deleted." />
             <button type="button" className={`${SECONDARY} !w-auto self-start`} onClick={() => setAsking(false)}>Keep account</button>
           </div>
@@ -116,5 +98,16 @@ export default function AccountPanel({ start, payments = false }: { /** the plan
         )}
       </div>
     </div>
+  );
+}
+
+/** What an account page shows before the account is known, or to someone not logged in. */
+export function SignedOut({ loaded }: { loaded: boolean }) {
+  if (!loaded) return <Card><p className="text-sm text-slate-500">Loading…</p></Card>;
+  return (
+    <Card>
+      <p className="text-sm text-slate-300">You are not logged in. Every tool works without an account, and what you do is kept in this browser.</p>
+      <Link href="/login" className={PRIMARY}>Log in</Link>
+    </Card>
   );
 }

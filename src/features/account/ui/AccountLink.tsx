@@ -13,11 +13,11 @@ const ITEM = "block w-full rounded-lg px-3 py-2 text-left text-sm text-slate-200
 
 /**
  * The account corner of the top nav: "Log in" for a visitor; for a logged-in person, their name, which opens a menu
- * (Your profile, Booking for a teacher, My bookings, Send feedback, Log out) on hover, or on a tap or Enter where there is no hover.
+ * (Your account, Send feedback, Log out) on hover, or on a tap or Enter where there is no hover.
  * Nothing at all on a site without accounts, and nothing until we know who is here, so the bar never shows the wrong one.
  */
 export default function AccountLink({ className = "" }: { className?: string }) {
-  const { account, loaded, can } = useAccount();
+  const { account, loaded } = useAccount();
   const store = useAccountStore();
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -74,12 +74,8 @@ export default function AccountLink({ className = "" }: { className?: string }) 
         // pt-1 instead of a margin, so the pointer crosses no gap on the way down
         <div className="absolute right-0 top-full z-50 pt-1">
           <div role="menu" className="w-44 rounded-xl border border-slate-700 bg-slate-900/95 p-1 shadow-xl backdrop-blur">
-            <Link role="menuitem" href="/account" className={ITEM} onClick={() => setOpen(false)}>Your profile</Link>
-            {/* a teacher's own booking page, as the nav's Booking link (on a phone the nav shows only its icon) */}
-            {/* a teacher doesn't book lessons, so only a student gets My bookings */}
-            {can("students")
-              ? <Link role="menuitem" href="/booking" className={ITEM} onClick={() => setOpen(false)}>Booking</Link>
-              : <Link role="menuitem" href="/bookings" className={ITEM} onClick={() => setOpen(false)}>My bookings</Link>}
+            <Link role="menuitem" href="/account" className={ITEM} onClick={() => setOpen(false)}>Your account</Link>
+            {/* Booking is in the account pages' side menu (AccountNav), and a teacher's top nav */}
             <Link role="menuitem" href={FEEDBACK_HREF} className={ITEM} onClick={() => setOpen(false)}>Send feedback</Link>
             <button role="menuitem" type="button" className={ITEM} onClick={() => void store.signOut().then(() => window.location.assign("/"))}>Log out</button>
           </div>

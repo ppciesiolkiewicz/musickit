@@ -107,7 +107,7 @@ export function StudentsView({ access, list, added, links, onRetry, onAdd, onSen
     return (
       <div className="flex flex-col items-start gap-3 text-sm text-slate-300">
         <p>Only a teacher&apos;s account can have students. To add students, choose a Teacher plan on your account page.</p>
-        <Link href="/account" className={btn}>Change your plan</Link>
+        <Link href="/account/subscription" className={btn}>Change your plan</Link>
       </div>
     );
   }

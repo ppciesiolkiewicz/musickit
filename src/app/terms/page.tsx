@@ -58,7 +58,7 @@ const SECTIONS: LegalSection[] = [
         <p>You log in with your email or a Google account. There is no password: we email you a link and a code. Anyone with access to your email can log in as you, so keep that email safe. Tell us at once if you think someone else is using your account.</p>
         <p>One account is for one person. A teacher can add students; each of them gets their own account.</p>
         <p>You must be 16 or older to make your own account. A younger student uses attunr through a teacher or a school, or with a parent or guardian who accepts these terms for them.</p>
-        <p>You can ask us to delete your account at any time: press Delete account on <A href="/account">Your profile</A> and send the message there. We then remove your account, your plans, your notes and your videos within 30 days, and email you when it is done. Deleting an account does not refund a subscription, except as the money-back guarantee below says.</p>
+        <p>You can ask us to delete your account at any time: press Delete account on <A href="/account">Your account</A> and send the message there. We then remove your account, your plans, your notes and your videos within 30 days, and email you when it is done. Deleting an account does not refund a subscription, except as the money-back guarantee below says.</p>
       </>
     ),
   },
@@ -79,7 +79,7 @@ const SECTIONS: LegalSection[] = [
         </ul>
         <p>A new subscription can start with a free trial. Its length is shown when you choose your plan. Cancel during the trial and you pay nothing.</p>
         <p>A plan given by a code or an invite is free. If it runs for a set time, that time is shown when you join, and the plan ends then. Your account stays open after it, as it does when a subscription ends.</p>
-        <p>A subscription renews by itself, each month or each year, at the price you are paying, until you cancel. You can cancel at any time on <A href="/account">Your profile</A>: Manage billing there opens Stripe, our payment provider, where you manage your subscription. The subscription then runs to the end of the month or year you paid for. We email you before a yearly subscription renews.</p>
+        <p>A subscription renews by itself, each month or each year, at the price you are paying, until you cancel. You can cancel at any time on <A href="/account/subscription">Subscription</A> in Your account: Manage billing there opens Stripe, our payment provider, where you manage your subscription. The subscription then runs to the end of the month or year you paid for. We email you before a yearly subscription renews.</p>
         <p>When your subscription ends, your account stays open. You keep every plan and note you made, and you keep unlimited use of every tool and lesson. Only new practice plans need a subscription.</p>
         <p>Our prices may change. A month or a year you have paid for is never repriced, and we email you at least 30 days before a new price applies to your next renewal.</p>
       </>
@@ -166,7 +166,7 @@ const SECTIONS: LegalSection[] = [
         <p>The <A href="/privacy">privacy policy</A> says what we keep about you, why, which companies handle it and how long we keep it. It is part of these terms.</p>
         <p>In short: we store what the app needs, such as your email, your name, and the plans, notes, ratings and videos you make. The tuner and the singing drills listen in your browser to find the pitch; the sound is never sent to us.</p>
         <p>We don&apos;t sell your data and we don&apos;t run advertising. We email you about your account and about changes to attunr; emails with news and offers are only ever opt-in.</p>
-        <p>You can see your data, and ask us to delete your account, on <A href="/account">Your profile</A>. For a copy of everything we hold about you, send us a message <Contact />.</p>
+        <p>You can see your data, and ask us to delete your account, on <A href="/account">Your account</A>. For a copy of everything we hold about you, send us a message <Contact />.</p>
       </>
     ),
   },
@@ -199,7 +199,7 @@ const SECTIONS: LegalSection[] = [
     title: "Ending",
     body: (
       <>
-        <p>You can stop using attunr at any time, and ask us to delete your account on <A href="/account">Your profile</A>. We can close an account that breaks these terms, after telling you why, unless the breach is serious enough that we must act at once.</p>
+        <p>You can stop using attunr at any time, and ask us to delete your account on <A href="/account">Your account</A>. We can close an account that breaks these terms, after telling you why, unless the breach is serious enough that we must act at once.</p>
         <p>These terms are governed by the law of Victoria, Australia. If something in them turns out not to be enforceable, the rest still applies.</p>
       </>
     ),

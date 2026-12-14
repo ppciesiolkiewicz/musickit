@@ -59,7 +59,7 @@ export function BookingView({ access, state, tab, onTab, onRetry, panel }: { acc
     return (
       <div className="flex flex-col items-start gap-3 text-sm text-slate-300">
         <p>{W.notTeacher}</p>
-        <Link href="/account" className={btn}>{W.changePlan}</Link>
+        <Link href="/account/subscription" className={btn}>{W.changePlan}</Link>
       </div>
     );
   }

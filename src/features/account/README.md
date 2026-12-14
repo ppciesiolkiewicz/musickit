@@ -85,9 +85,9 @@ name (Google's is filled in) and choose a plan, with no payment; the three main 
   places are taken, `earlyTaken()` (`server/earlyTaken.ts`, typed in by hand), is /kickstarter's alone: its countdown,
   through the page and `GET /api/early-price` (`{ schools, students: { taken, places }, open }`), and it drops its half
   price when the 20 have joined. The home Pricing section, the FAQ and the intro video read neither.
-- `?for=teachers` (`TEACHER_SIGNUP` in `loginGuard.ts`, `/account?for=teachers`): where every "Become a founding
+- `?for=teachers` (`TEACHER_SIGNUP` in `loginGuard.ts`, `/account/subscription?for=teachers`; an old `/account?for=` link is sent there): where every "Become a founding
   partner" on /kickstarter goes. Signed out, the login page says "Create your teacher account"; a new account's setup
-  and `/account` open their plans on the Teachers side (`startAudience`'s `wanted`).
+  and `/account/subscription` open their plans on the Teachers side (`startAudience`'s `wanted`).
 - `ui/EmailUpdates.tsx`: the marketing consent, "Email me news and offers". Unticked until the person ticks
   it: on setup (sent as `emailUpdates` with the rest) and in the Profile card on /account (saved as it changes, `PATCH
   /api/account` with `{ emailUpdates }`). Kept as `users.email_updates_at` (migration `0022_email_updates`), the time of
@@ -153,9 +153,11 @@ name (Google's is filled in) and choose a plan, with no payment; the three main 
 - `serverAccountStore.ts`: the real store, over `/api/auth`. `accountsOpen()` says whether the site has accounts at all. The session is read once per page (`sessionReader`), shared by every `useAccount()`; with the hint cookie, only a 200 answers it (`{ account: null }` is signed out), and a network error or any other answer is asked again after 2, 5, 15, 30 s (`readSession`), the page waiting meanwhile. `pageAccountId()` is the id the page loaded for; `accountHeaders(extra)` adds it as `X-Account-Id` to every request that changes the account or its data (the data clients take it through `userData/client/accountHeader.ts`, since this folder imports no feature), and `isAccountChanged(status, body)` / `ACCOUNT_CHANGED_WORDS` read the server's 409 `account-changed` ("Another account is logged in now. Reload the page, then try again.").
 - `useAccount.tsx`: `useAccount()` gives `{ account, loaded, can }`. It asks the real session (the page's one shared read), and nothing at all when
   there is no session cookie.
-- `ui/`: the screens. `LinkForm` (`/login`), `ConfirmLink` (`/login/confirm`), `AccountPanel`
-  (`/account`: the open-beta line with a Send feedback link (to `/feedback`) across the top; under it, on a wide screen, a narrow column with the Profile card (email, role, name), beside a wide Plan card whose plans sit side by side; under everything Log out and Delete account (it opens a contact form, source `delete-account`, with the email and the message filled in, and for a subscriber a line pointing to Manage billing; there is no `DELETE /api/account` since 2026-11-28 (user): we delete the account on /admin/admin/users, after cancelling any subscription in Stripe; /terms and /privacy promise it here)), `AccountLink` (the corner of the top nav: Log in, or the name with a
-  menu of Your profile, Booking (`/booking`, for a teacher: `can("students")`) or My bookings (`/bookings`, for everyone else), Send feedback and Log out, opened on hover or a tap).
+- `ui/`: the screens. `LinkForm` (`/login`), `ConfirmLink` (`/login/confirm`), `AccountNav` (the side menu of
+  the account pages, all titled Your account: Profile `/account`, Subscription `/account/subscription`, and Booking, a
+  teacher's `/booking` or everyone else's `/bookings`; tabs over the page on a narrow screen), `AccountPanel`
+  (`/account`, Profile: the open-beta line with a Send feedback link (to `/feedback`) across the top; under it the Profile card (email, role, name, news emails); under everything Log out and Delete account (it opens a contact form, source `delete-account`, with the email and the message filled in, and for a subscriber a line pointing to Manage billing on Subscription; there is no `DELETE /api/account` since 2026-11-28 (user): we delete the account on /admin/admin/users, after cancelling any subscription in Stripe; /terms and /privacy promise it here)), `SubscriptionPanel` (`/account/subscription`: the Plan card, `PlanPicker`, plans side by side, with Manage billing), `AccountLink` (the corner of the top nav: Log in, or the name with a
+  menu of Your account, Send feedback and Log out, opened on hover or a tap).
 - The Send feedback page is `/feedback` in `src/features/messages` (`FEEDBACK_HREF`): each send starts a new thread with us, answered in the chat bubble. `/account#feedback` sends people there.
 - `server/`: sign-in itself, server only.
   - `auth.ts`: the rules, with no HTTP and no SQL in them: `requestEmailLink`, `openEmailLink`, `openEmailCode`, `googleSignIn`,
