@@ -6,6 +6,7 @@ import { GROUP_LABEL, sectionFor } from "@/features/theory/sections";
 import type { ReactNode } from "react";
 import PreloadPiano from "@/features/sound/keyboard/PreloadPiano";
 import AgentExerciseTools from "@/features/plan/ui/AgentExerciseTools";
+import { ChatWithAi, CurrentViewTools } from "@/features/aiChat";
 import PageHelp, { TOUR_LABEL, TourIcon } from "@/features/guide/PageHelp";
 import { Notice } from "@/components/ui";
 import Icon from "@/components/Icon";
@@ -69,6 +70,7 @@ export default function PageShell({ title, eyebrow, intro, active, wide = false,
         {decor}
         <PreloadPiano />
         <AgentExerciseTools />
+        <CurrentViewTools />
         <div className="metal-rule border-b border-slate-800/70 py-1.5 sm:py-2.5">
           <SiteNav active={active} devices={devices} />
         </div>
@@ -89,7 +91,7 @@ export default function PageShell({ title, eyebrow, intro, active, wide = false,
           {header ?? (
             <>
               {pageId || action ? (
-                <PageHeadingRow heading={heading} corner={<>{action}{pageId && <PageHelp pageId={pageId} tour={tour} />}</>} />
+                <PageHeadingRow heading={heading} corner={<>{action}<ChatWithAi />{pageId && <PageHelp pageId={pageId} tour={tour} />}</>} />
               ) : (
                 heading
               )}

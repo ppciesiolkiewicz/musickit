@@ -16,6 +16,7 @@ import { useLabelSystem } from "@/features/theory/useLabelSystem";
 import { DEFAULT_KEY_PC } from "@/features/theory/theory";
 import { Chip, Info } from "@/components/ui";
 import { Tier, useLevelAtLeast } from "@/features/guide/Tier";
+import { useTriadsAddress } from "@/features/aiChat";
 
 /** the ring on the note the microphone hears (`HeardNote`), as on ChordDiagram */
 const HEARD = "#38bdf8";
@@ -313,11 +314,19 @@ function GroupHeading({ g }: { g: StringGroup }) {
   );
 }
 
-/** `side` puts the settings in a column on the right on wide screens (the triads page); embedded, they float over the top. */
-export default function TriadsExplorer({ initialTonic = DEFAULT_KEY_PC, initialQuality = "maj", side = false }: { initialTonic?: number; initialQuality?: TriadQuality; side?: boolean } = {}) {
+/**
+ * `side` puts the settings in a column on the right on wide screens (the triads page); embedded, they float over the top.
+ * `address` (the triads page only) keeps the view in the address bar and tells "Chat with AI" what the page shows.
+ */
+export default function TriadsExplorer({ initialTonic = DEFAULT_KEY_PC, initialQuality = "maj", side = false, address = false }: { initialTonic?: number; initialQuality?: TriadQuality; side?: boolean; address?: boolean } = {}) {
   const [tonicPc, setTonicPc] = useState(initialTonic);
   const [quality, setQuality] = useState<TriadQuality>(initialQuality);
   const [groupIds, setGroupIds] = useState<string[]>(STRING_GROUPS.map((g) => g.id));
+  useTriadsAddress(address, { root: tonicPc, quality, strings: groupIds }, (v) => {
+    setTonicPc(v.root);
+    setQuality(v.quality);
+    setGroupIds(v.strings);
+  });
   const [playing, setPlaying] = useState<string | null>(null);
   // the note under the mouse in an essential-triads card, lit in all three of its boxes
   const [hover, setHover] = useState<{ card: string; pc: number } | null>(null);

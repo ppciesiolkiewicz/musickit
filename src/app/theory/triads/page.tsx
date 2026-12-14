@@ -24,7 +24,7 @@ export default function TriadsPage() {
     >
       <Lesson course="5/triads" guide="chords-in-a-key" why="Triads are three-note chords on neighbouring strings: small, clear and playable anywhere on the neck, ideal for a second guitar or a busy band." />
       <TriadsBefore />
-      <TriadsExplorer side />
+      <TriadsExplorer side address />
     </PageShell>
   );
 }
