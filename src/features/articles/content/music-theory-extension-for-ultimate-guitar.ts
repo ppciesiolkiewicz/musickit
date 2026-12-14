@@ -1,7 +1,7 @@
 import type { Article } from "../model";
 
 export const ultimateGuitarChordNumbers: Article = {
-  slug: "ultimate-guitar-chord-numbers-extension",
+  slug: "music-theory-extension-for-ultimate-guitar",
   title: "Learn the theory behind any song on Ultimate Guitar",
   metaTitle: "Ultimate Guitar Chord Numbers and Key: A Free Chrome Extension · attunr",
   description: "A free Chrome extension that shows a song's key on Ultimate Guitar, each chord's number in that key, and the scales that fit. Download it and try it.",
@@ -14,8 +14,9 @@ export const ultimateGuitarChordNumbers: Article = {
     tag: "Free Chrome extension",
   },
   blocks: [
-    { type: "jump", to: "Install it", label: "Skip to Install it" },
-    { type: "p", text: "The name of a chord changes with the key, but its number stays the same. Once you see that a song uses the 1st, 5th, 6th and 4th chords of its key, you know the chords of many other songs that use the same numbers in another key." },
+    { type: "jump", to: "Install it", label: "Install the extension" },
+    { type: "p", text: "Every chord in a song has a number: where it sits in the key. Let It Be in C major goes C, G, Am and F, the 1st, 5th, 6th and 4th chords. Move it to G major and the names change to G, D, Em and C, but the numbers stay the same." },
+    { type: "p", text: "Learn a song by its numbers and you'll start to hear the same few in lots of other songs, in any key." },
     { type: "p", text: "I wanted to see those numbers while I learn a song, right on the page I'm reading anyway. So I built this." },
     { type: "guide", slug: "chords-in-a-key", text: "New to chord numbers? This guide shows where they come from." },
 
@@ -31,12 +32,11 @@ export const ultimateGuitarChordNumbers: Article = {
       "**Autoscroll**, with a speed you set.",
     ] },
     { type: "p", text: "It runs only on Ultimate Guitar's tab pages. It asks for no permissions, keeps nothing but its own settings, and sends nothing anywhere." },
+    { type: "guide", slug: "intervals-and-solfege", text: "The panel numbers each note too, by where it sits in the key: in C major, the Am chord is 6, 1 and 3. Each number has [its own feeling](/learn/scale-degree-feelings), the same in any key. This guide names them all." },
 
     { type: "h2", text: "Install it" },
     { type: "p", text: "It isn't in the Chrome Web Store, so you add it by hand. It takes a minute, in Chrome or another Chromium browser such as Edge or Brave. Please read the disclaimer first." },
-
-    { type: "h2", text: "Disclaimer" },
-    { type: "p", text: "The extension is free, MIT licensed and provided \"as is\", without warranty. You install it at your own risk, and to the fullest extent the law allows, attunr isn't liable for any loss from using it. This doesn't remove your rights under the Australian Consumer Law. The code is plain JavaScript, open on [GitHub](https://github.com/attunr/music-theory-for-ultimate-guitar), so you can read it first. Only download it from the link below, which is the extension's GitHub release." },
+    { type: "p", text: "**Disclaimer**: the extension is free, MIT licensed and provided \"as is\", without warranty. You install it at your own risk, and to the fullest extent the law allows, attunr isn't liable for any loss from using it. This doesn't remove your rights under the Australian Consumer Law. The code is plain JavaScript, open on [GitHub](https://github.com/attunr/music-theory-for-ultimate-guitar), so you can read it first. Only download it from the link below, which is the extension's GitHub release." },
     { type: "p", text: "The key and numbers are worked out from each tab, so they can be wrong. attunr isn't connected with Ultimate Guitar, a trademark of its owner." },
     { type: "download", href: "https://github.com/attunr/music-theory-for-ultimate-guitar/releases/latest/download/music-theory-for-ultimate-guitar.zip", label: "Download the extension", accept: "I've read the disclaimer above and accept it." },
 

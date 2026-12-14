@@ -99,7 +99,7 @@ function Block({ block, lines, root }: { block: ArticleBlock; /** the block's li
     case "guide": {
       const guide = ARTICLES.find((a) => a.slug === block.slug);
       return (
-        <div className="flex flex-col gap-2">
+        <div className="my-2 flex flex-col gap-3">
           <p className="text-slate-300"><Inline runs={lines[0]} root={root} /></p>
           {guide && <ArticleCard article={guide} heading="h3" />}
         </div>
@@ -108,14 +108,14 @@ function Block({ block, lines, root }: { block: ArticleBlock; /** the block's li
     case "chord-finder":
       return <ChordFinder />;
     case "download":
-      return <DownloadGate href={block.href} label={block.label} accept={block.accept} />;
+      return <div className="my-2"><DownloadGate href={block.href} label={block.label} accept={block.accept} /></div>;
     case "key-chart":
       return <KeyChart tonic={block.tonic} minor={block.minor} />;
     case "chord-chain":
       return <ChordChain chords={block.chords} />;
     case "figure":
       return (
-        <figure className="flex flex-col gap-2">
+        <figure className="my-4 flex flex-col gap-2">
           <Image src={block.src} width={block.width} height={block.height} alt={block.alt} sizes="(min-width: 768px) 672px, 100vw" className={`h-auto w-full rounded-2xl border border-slate-800 ${block.credit ? "max-h-80 object-cover" : ""}`} />
           <figcaption className="text-sm text-slate-400">
             {block.caption}

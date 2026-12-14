@@ -10,7 +10,7 @@ import { microphoneAndAudioInterface } from "./content/microphone-and-audio-inte
 import { pitchMatchingExercises } from "./content/pitch-matching-exercises";
 import { scaleDegreesGuitarAnyKey } from "./content/scale-degrees-guitar-any-key";
 import { scaleDegreeFeelings } from "./content/scale-degree-feelings";
-import { ultimateGuitarChordNumbers } from "./content/ultimate-guitar-chord-numbers-extension";
+import { ultimateGuitarChordNumbers } from "./content/music-theory-extension-for-ultimate-guitar";
 import { vocalWarmUps } from "./content/vocal-warm-ups";
 
 export type { Article, ArticleBlock, ArticleSeed } from "./model";

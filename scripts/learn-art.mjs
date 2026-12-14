@@ -300,7 +300,7 @@ const ART = {
   "caged-system-guitar": caged,
   "major-and-minor-chords": majorMinor,
   "chords-in-a-key": keyChords,
-  "ultimate-guitar-chord-numbers-extension": ugNumbers,
+  "music-theory-extension-for-ultimate-guitar": ugNumbers,
 };
 for (const [suffix, pal] of [["", DARK], ["-light", LIGHT]]) {
   ({ C, P } = pal);
