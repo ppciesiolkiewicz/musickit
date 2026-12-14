@@ -200,6 +200,8 @@ export interface SongInput {
   /** UG's tonality_name: the key the song sounds in, with the capo on. Often empty. */
   tonality?: string | null;
   capo?: number;
+  /** UG's tuning value, low string first ("Db Ab Db Gb Bb Eb"); absent or empty: standard */
+  tuning?: string | null;
   /** every chord in the tab, in order, repeats included */
   chords: string[];
 }
@@ -207,8 +209,13 @@ export interface SongInput {
 export interface Analysis {
   /** the key the chord shapes are in: what the numbers count from */
   shapes: { name: string; pc: number; minor: boolean } | null;
-  /** the key it sounds in with the capo on; null without a capo */
+  /** the key it sounds in with the capo and the tuning; null when the shapes sound as named */
   sounding: { name: string; pc: number; minor: boolean } | null;
+  /**
+   * semitones the tuning moves every chord from its shape (-1: a half step down); 0 for standard and a drop tuning;
+   * null for an open or unusual tuning, where the chord names may be shapes or sounds
+   */
+  tuningShift: number | null;
   /** "ug": UG gave the key. "ug-shapes": UG's key fits the shapes, not the sound. "guess": from the chords. */
   keyFrom: "ug" | "ug-shapes" | "guess" | "none";
   chords: ChordInKey[];
@@ -220,8 +227,29 @@ export interface Analysis {
   pentatonic: ScaleFit | null;
 }
 
+const STANDARD = [4, 9, 2, 7, 11, 4]; // E A D G B E
+
+/**
+ * How far a tuning moves every chord from the shape played: the same move on the top five strings of six, so a drop
+ * tuning (only the lowest string lower) counts as the strings above it. 0 for standard or none given; null when the
+ * strings move by different amounts (open G, DADGAD) or there aren't six.
+ */
+export function tuningShift(tuning: string | null | undefined): number | null {
+  const notes = String(tuning ?? "").trim().split(/\s+/).filter(Boolean);
+  if (!notes.length) return 0;
+  if (notes.length !== 6) return null;
+  const pcs = notes.map(rootPc);
+  if (pcs.some((p) => p === null)) return null;
+  const moves = new Set(pcs.slice(1).map((p, i) => mod12(p! - STANDARD[i + 1])));
+  if (moves.size !== 1) return null;
+  const m = [...moves][0];
+  return m > 6 ? m - 12 : m; // the nearer way: E♭ standard is -1, not +11
+}
+
 export function analyse(input: SongInput): Analysis {
   const capo = Math.max(0, Math.round(input.capo ?? 0));
+  const tune = tuningShift(input.tuning);
+  const move = capo + (tune ?? 0); // semitones from the shapes to the sound
   const parsed = input.chords.map((s) => ({ s, c: parseChord(s) }));
   const chords = parsed.flatMap((p) => (p.c ? [p.c] : []));
   const unread = [...new Set(parsed.filter((p) => !p.c).map((p) => p.s))];
@@ -230,10 +258,10 @@ export function analyse(input: SongInput): Analysis {
   let shapes: Key | null = null;
   let keyFrom: Analysis["keyFrom"] = "none";
   if (ug) {
-    // UG's key is the sounding key. When the chords sit better in it than in the shapes key under the capo,
-    // whoever typed it gave the shapes key instead.
-    const under = { pc: mod12(ug.pc - capo), minor: ug.minor };
-    if (capo && chords.length && keyScore(ug, chords) > keyScore(under, chords)) [shapes, keyFrom] = [ug, "ug-shapes"];
+    // UG's key is the sounding key. When the chords sit better in it than in the shapes key under the capo and
+    // the tuning, whoever typed it gave the shapes key instead.
+    const under = { pc: mod12(ug.pc - move), minor: ug.minor };
+    if (mod12(move) && chords.length && keyScore(ug, chords) > keyScore(under, chords)) [shapes, keyFrom] = [ug, "ug-shapes"];
     else [shapes, keyFrom] = [under, "ug"];
   } else {
     shapes = guessKey(chords);
@@ -241,7 +269,7 @@ export function analyse(input: SongInput): Analysis {
   }
 
   const named = (k: Key) => ({ name: keyLabel(k), pc: k.pc, minor: k.minor });
-  if (!shapes) return { shapes: null, sounding: null, keyFrom, chords: [], unread, fits: [], closest: [], pentatonic: null };
+  if (!shapes) return { shapes: null, sounding: null, tuningShift: tune, keyFrom, chords: [], unread, fits: [], closest: [], pentatonic: null };
 
   const ctx = ctxOf(shapes);
   const counts = new Map<string, number>();
@@ -253,7 +281,8 @@ export function analyse(input: SongInput): Analysis {
 
   return {
     shapes: named(shapes),
-    sounding: capo ? named({ pc: mod12(shapes.pc + capo), minor: shapes.minor }) : null,
+    sounding: mod12(move) ? named({ pc: mod12(shapes.pc + move), minor: shapes.minor }) : null,
+    tuningShift: tune,
     keyFrom,
     chords: firsts.map((c) => ({ sym: c.sym, count: counts.get(c.sym) ?? 0, ...chordInKey(c, shapes!, ctx) })),
     unread,

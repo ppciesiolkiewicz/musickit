@@ -261,6 +261,32 @@ function keyChords() {
   return base([[300, 200, 200, "sky", 0.22], [860, 240, 220, "amber", 0.26], [1060, 420, 160, "rose", 0.16]], `${sats}${tiles}`);
 }
 
+// 13. Ultimate Guitar chord numbers: a tab sheet, its chord chips each with a small coloured number badge, and a panel
+// on the right listing the chords in rows.
+function ugNumbers() {
+  const hues = ["amber", "sky", "violet", "teal"];
+  let sheet = `<rect x="110" y="70" width="560" height="350" rx="22" fill="${P.panel}" fill-opacity=".75" stroke="${P.line}" stroke-width="2"/>`;
+  [[140, [[0, 0], [150, 1], [300, 2], [430, 3]]], [250, [[60, 2], [210, 3], [370, 0]]], [360, [[0, 0], [130, 1], [280, 3], [420, 0]]]].forEach(([y, chips]) => {
+    for (const [dx, h] of chips) {
+      const x = 150 + dx;
+      sheet += `<rect x="${x}" y="${y - 26}" width="64" height="34" rx="8" fill="${P.inlay}" stroke="${P.dim}" stroke-width="2"/>`;
+      sheet += `<rect x="${x + 12}" y="${y - 14}" width="30" height="9" rx="4.5" fill="${P.muted}"/>`;
+      sheet += `<circle cx="${x + 66}" cy="${y - 30}" r="11" fill="${C[hues[h]]}" filter="url(#glow)"/>`;
+    }
+    sheet += `<rect x="150" y="${y + 26}" width="${y === 250 ? 380 : 450}" height="8" rx="4" fill="${P.line}"/>`;
+  });
+  let panel = `<rect x="740" y="90" width="360" height="310" rx="24" fill="${P.deep}" stroke="${C.sky}" stroke-opacity=".6" stroke-width="3" filter="url(#glow)"/>`;
+  panel += `<rect x="776" y="124" width="150" height="16" rx="8" fill="${C.amber}" fill-opacity=".9"/>`;
+  hues.forEach((c, i) => {
+    const y = 180 + i * 52;
+    panel += `<line x1="776" y1="${y - 18}" x2="1064" y2="${y - 18}" stroke="${P.line}" stroke-width="1.5"/>`;
+    panel += `<rect x="776" y="${y - 6}" width="44" height="14" rx="7" fill="${C.amber}" fill-opacity=".75"/>`;
+    panel += `<circle cx="866" cy="${y + 1}" r="9" fill="${C[c]}"/>`;
+    panel += [0, 1, 2].map((k) => `<rect x="${920 + k * 46}" y="${y - 4}" width="30" height="10" rx="5" fill="${P.muted}" fill-opacity=".6"/>`).join("");
+  });
+  return base([[300, 200, 220, "sky", 0.22], [920, 260, 220, "amber", 0.22], [600, 420, 160, "violet", 0.14]], `${sheet}${panel}`);
+}
+
 const ART = {
   "pitch-matching-exercises": pitch,
   "vocal-warm-ups": warmUps,
@@ -274,6 +300,7 @@ const ART = {
   "caged-system-guitar": caged,
   "major-and-minor-chords": majorMinor,
   "chords-in-a-key": keyChords,
+  "ultimate-guitar-chord-numbers": ugNumbers,
 };
 for (const [suffix, pal] of [["", DARK], ["-light", LIGHT]]) {
   ({ C, P } = pal);

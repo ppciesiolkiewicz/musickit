@@ -105,13 +105,18 @@ function Block({ block, lines, root }: { block: ArticleBlock; /** the block's li
     case "figure":
       return (
         <figure className="flex flex-col gap-2">
-          <Image src={block.src} width={block.width} height={block.height} alt={block.alt} sizes="(min-width: 768px) 672px, 100vw" className="h-auto max-h-80 w-full rounded-2xl border border-slate-800 object-cover" />
+          <Image src={block.src} width={block.width} height={block.height} alt={block.alt} sizes="(min-width: 768px) 672px, 100vw" className={`h-auto w-full rounded-2xl border border-slate-800 ${block.credit ? "max-h-80 object-cover" : ""}`} />
           <figcaption className="text-sm text-slate-400">
-            {block.caption}{" "}
-            <span className="text-xs text-slate-500">
-              Photo: <a href={block.credit.source} target="_blank" rel="noopener" className="underline-offset-2 hover:underline">{block.credit.by}</a>,{" "}
-              <a href={block.credit.licenseUrl} target="_blank" rel="noopener license" className="underline-offset-2 hover:underline">{block.credit.license}</a>
-            </span>
+            {block.caption}
+            {block.credit && (
+              <>
+                {" "}
+                <span className="text-xs text-slate-500">
+                  Photo: <a href={block.credit.source} target="_blank" rel="noopener" className="underline-offset-2 hover:underline">{block.credit.by}</a>,{" "}
+                  <a href={block.credit.licenseUrl} target="_blank" rel="noopener license" className="underline-offset-2 hover:underline">{block.credit.license}</a>
+                </span>
+              </>
+            )}
           </figcaption>
         </figure>
       );

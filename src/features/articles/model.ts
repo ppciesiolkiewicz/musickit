@@ -16,8 +16,11 @@ export type ArticleBlock =
   | { type: "care"; text: string }
   /** the sing-along player's controls (view, sounds, loop, full screen, Accuracy), each drawn inline: said once, by `ui/PlayerControls.tsx` */
   | { type: "player" }
-  /** a photo from `public/images/learn`, its caption and the credit its licence asks for (author, licence, the source page) */
-  | { type: "figure"; src: string; width: number; height: number; alt: string; caption: string; credit: { by: string; license: string; licenseUrl: string; source: string } }
+  /**
+   * a picture from `public/images/learn` and its caption: a photo with the credit its licence asks for (author, licence, the
+   * source page), drawn no taller than 320px; or, with no `credit`, attunr's own screenshot, drawn whole
+   */
+  | { type: "figure"; src: string; width: number; height: number; alt: string; caption: string; credit?: { by: string; license: string; licenseUrl: string; source: string } }
   /**
    * something to sing on the page: a heading, its lines (one paragraph each) and the tool, written as a seed exercise writes it
    * (`parseTool` reads it). `beside`: a second tool drawn under it, for two scales compared on the same neck, with `between`, lines

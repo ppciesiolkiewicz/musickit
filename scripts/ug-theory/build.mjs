@@ -3,8 +3,11 @@
 // The extensions live next to this repo: ../attunr-ug (public: theory, reader view, autoscroll) and
 // ../ug-saved-tabs-export (private: saving tabs, plus the same overlay). Pass other folders as arguments.
 //   npm run ug-theory [-- ../attunr-ug ../ug-saved-tabs-export]
+// The public one (attunr-ug) is then zipped into public/downloads/attunr-ug.zip, the file the /learn article
+// on it offers for download. The private one is never zipped.
 import { build } from "esbuild";
-import { copyFileSync, existsSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { copyFileSync, existsSync, mkdirSync, rmSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -39,4 +42,14 @@ for (const dir of found) {
   });
   copyFileSync(path.join(here, "overlay.js"), path.join(dir, "overlay.js"));
   console.log(`wrote ${dir}/theory.js and overlay.js`);
+}
+
+const pub = found.find((d) => path.basename(d) === "attunr-ug");
+if (pub) {
+  const out = path.join(here, "../../public/downloads/attunr-ug.zip");
+  mkdirSync(path.dirname(out), { recursive: true });
+  rmSync(out, { force: true });
+  // From the folder's parent, so the zip unpacks to one attunr-ug folder, the one Chrome's Load unpacked asks for.
+  execFileSync("zip", ["-rqX", out, "attunr-ug", "-x", "*/.DS_Store", "*/.*"], { cwd: path.dirname(pub) });
+  console.log(`wrote ${path.relative(process.cwd(), out)}`);
 }

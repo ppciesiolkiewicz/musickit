@@ -158,7 +158,7 @@
   // ---------------------------------------------------------------- the theory panel
 
   function render() {
-    const a = T.analyse({ tonality: song.tonality, capo: song.capo, chords: song.chords });
+    const a = T.analyse({ tonality: song.tonality, capo: song.capo, tuning: song.tuning?.value, chords: song.chords });
     if (!a.shapes) {
       $("panel").innerHTML = `<div class="row"><h2>${esc(song.title)}</h2><button class="x" id="x" aria-label="Close">×</button></div>
         <p class="muted">No chords found in this tab, so there is no key to show.</p>`;
@@ -172,7 +172,7 @@
     }[a.keyFrom] || "";
     const keyLine = a.sounding
       ? `<p class="key">Sounds in <b>${esc(a.sounding.name)}</b></p>
-         <p>With the capo on fret ${song.capo}, you play shapes in <b>${esc(a.shapes.name)}</b>. The numbers count from ${esc(a.shapes.name.split(" ")[0])}.</p>`
+         <p>With ${moveWords(a)}, you play shapes in <b>${esc(a.shapes.name)}</b>. The numbers count from ${esc(a.shapes.name.split(" ")[0])}.</p>`
       : `<p class="key">Key <b>${esc(a.shapes.name)}</b></p>`;
     const tuning = song.tuning?.value ? `${song.tuning.name ? song.tuning.name + ": " : ""}${song.tuning.value}` : "not given";
     const rows = a.chords
@@ -194,6 +194,7 @@
       ${keyLine}
       <p class="muted">${esc(from)}${shift ? ` The page is transposed by ${shift > 6 ? shift - 12 : shift}; the table shows the tab as written.` : ""}</p>
       <p>Tuning: ${esc(tuning)}</p>
+      ${a.tuningShift === null ? `<p class="muted">This tuning isn't standard, so the chord names may be the shapes you play or the notes that sound. The key and the numbers can be off.</p>` : ""}
       <h3>Chords</h3>
       <table>${rows}</table>
       ${a.unread.length ? `<p class="muted">Not read: ${esc(a.unread.join(", "))}</p>` : ""}
@@ -204,6 +205,13 @@
     $("x").onclick = toggle;
     $("badges").onchange = (e) => setBadges(e.target.checked);
     return a;
+  }
+
+  // "the capo on fret 2", "the guitar tuned a half step down", or both: what moves the shapes to the sound.
+  function moveWords(a) {
+    const t = a.tuningShift || 0;
+    const steps = { 1: "a half step", 2: "a whole step" }[Math.abs(t)] || `${Math.abs(t)} semitones`;
+    return [song.capo && `the capo on fret ${song.capo}`, t && `the guitar tuned ${steps} ${t < 0 ? "down" : "up"}`].filter(Boolean).join(" and ");
   }
 
   function setBadges(on) {
@@ -277,8 +285,10 @@
     if (!analysis?.shapes) return "";
     const label = (pc) => esc(T.keyLabelOf({ pc: mod12(pc), minor: analysis.shapes.minor }));
     const k = analysis.shapes.pc + readerShift;
-    return song.capo
-      ? `Shapes in <b>${label(k)}</b> · Capo on fret ${song.capo}, so it sounds in <b>${label(k + song.capo)}</b>`
+    const move = song.capo + (analysis.tuningShift || 0);
+    const how = moveWords(analysis);
+    return mod12(move) && how
+      ? `Shapes in <b>${label(k)}</b> · With ${how}, it sounds in <b>${label(k + move)}</b>`
       : `Key <b>${label(k)}</b>`;
   }
 

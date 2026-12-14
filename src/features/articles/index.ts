@@ -10,11 +10,12 @@ import { microphoneAndAudioInterface } from "./content/microphone-and-audio-inte
 import { pitchMatchingExercises } from "./content/pitch-matching-exercises";
 import { scaleDegreesGuitarAnyKey } from "./content/scale-degrees-guitar-any-key";
 import { scaleDegreeFeelings } from "./content/scale-degree-feelings";
+import { ultimateGuitarChordNumbers } from "./content/ultimate-guitar-chord-numbers";
 import { vocalWarmUps } from "./content/vocal-warm-ups";
 
 export type { Article, ArticleBlock, ArticleSeed } from "./model";
 
 /** Every public article, in the order /learn lists them. A new one is a file in content/, its seed in seeds/, and an entry here. */
-export const ARTICLES: Article[] = [pitchMatchingExercises, vocalWarmUps, scaleDegreeFeelings, intervalsAndSolfege, majorAndMinorChords, chordsInAKey, majorAndMinorScalesGuitar, scaleDegreesGuitarAnyKey, cagedSystemGuitar, barreChordAlternatives, movableChordShapes, microphoneAndAudioInterface];
+export const ARTICLES: Article[] = [pitchMatchingExercises, vocalWarmUps, scaleDegreeFeelings, intervalsAndSolfege, majorAndMinorChords, chordsInAKey, majorAndMinorScalesGuitar, scaleDegreesGuitarAnyKey, cagedSystemGuitar, barreChordAlternatives, movableChordShapes, ultimateGuitarChordNumbers, microphoneAndAudioInterface];
 
 export const articleOf = (slug: string): Article | undefined => ARTICLES.find((a) => a.slug === slug);

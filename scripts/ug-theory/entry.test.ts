@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { findShift, transposeChord } from "./entry";
+import { analyse, findShift, transposeChord, tuningShift } from "./entry";
 
 const written = ["D", "Dm", "C", "C", "Cmaj7", "C7", "F", "Fm", "C", "Am", "Dm", "G7"];
 
@@ -30,4 +30,23 @@ test("transposeChord spells for the key", () => {
   assert.equal(transposeChord("Em", 1, { pc: 0, minor: true }), "Fm");
   assert.equal(transposeChord("N.C.", 2, null), "N.C.");
   assert.equal(transposeChord("G", 12, null), "G");
+});
+
+test("tuningShift: standard, drop, a half step down, open", () => {
+  assert.equal(tuningShift(""), 0);
+  assert.equal(tuningShift("E A D G B E"), 0);
+  assert.equal(tuningShift("D A D G B E"), 0);
+  assert.equal(tuningShift("Eb Ab Db Gb Bb Eb"), -1);
+  assert.equal(tuningShift("Db Ab Db Gb Bb Eb"), -1);
+  assert.equal(tuningShift("D G C F A D"), -2);
+  assert.equal(tuningShift("D G D G B D"), null);
+});
+
+test("analyse: a tab a half step down counts from the shapes key", () => {
+  // Heart-Shaped Box on UG: Drop D♭, key G♯m (the sound), chords named as shapes.
+  const a = analyse({ tonality: "G#m", tuning: "Db Ab Db Gb Bb Eb", chords: ["A5", "F5", "D5", "A5", "F5", "D7", "A", "F", "D", "Am"] });
+  assert.equal(a.shapes?.name, "A minor");
+  assert.equal(a.sounding?.pc, 8);
+  assert.equal(a.tuningShift, -1);
+  assert.deepEqual(a.chords.slice(0, 3).map((c) => c.roman), ["I5", "♭VI5", "IV5"]);
 });
