@@ -16,6 +16,7 @@ const ROOT = resolve(HERE, "../..");
 const BRAND = join(ROOT, "brand");
 const APP = join(ROOT, "src/app");
 const FONTS = join(APP, "_og");
+const EXTENSION_ICONS = resolve(ROOT, "../music-theory-for-ultimate-guitar/extension/icons");
 
 const DARK = "#0b0b0b";
 const LIGHT = "#ffffff";
@@ -72,6 +73,8 @@ const PICTURES = [
   { out: join(ROOT, "public/icons/icon-192.png"), ...tile("mark", 192) },
   { out: join(ROOT, "public/icons/icon-512.png"), ...tile("mark", 512) },
   { out: join(ROOT, "public/icons/icon-maskable-512.png"), ...tile("mark", 512, DARK, false) },
+  // the Ultimate Guitar extension's icons (manifest.json there), the letter alone, when its repo sits next to this one
+  ...(existsSync(EXTENSION_ICONS) ? [16, 48, 128].map((size) => ({ out: join(EXTENSION_ICONS, `icon-${size}.png`), ...tile("letter", size) })) : []),
 ];
 
 /** The SVGs: the same drawings as vectors, the word as text with Outfit embedded. */
