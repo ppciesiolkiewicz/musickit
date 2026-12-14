@@ -19,6 +19,8 @@
   prefs.size ??= DEFAULT_SIZE;
   prefs.speed ??= 3;
   prefs.theme ??= "auto"; // "auto" follows the system; "light" or "dark" holds it
+  prefs.cols ??= 1; // Reader view columns, 1 to 3
+  prefs.inline ??= false; // Reader view: each chord line folded into the lyric line under it
 
   const SIZES = [14, 16, 18, 20, 22, 25, 28, 32];
   const LEARN = "https://attunr.app/learn/";
@@ -163,6 +165,16 @@
     .sec { font: 650 .75em/1 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--soft);
       margin: 1.4em 0 .5em; }
     .sec:first-child { margin-top: 0; }
+    /* Chords in the lyrics: a chord sits in the lyric line where it's played. */
+    .il .c { color: var(--chord); font-weight: 700; margin-right: .3em; }
+    .nums .il { padding-top: .8em; }
+    /* Columns: --w is the longest line, so every line fits its column; a chord line stays with its lyric line. */
+    .sheet.cols { max-width: none; width: calc(var(--n) * var(--w) * 1ch + (var(--n) - 1) * 4ch + 32px); column-count: var(--n);
+      column-gap: 4ch; column-rule: 1px solid var(--line); overflow: visible; }
+    .reader:has(.sheet.cols) { overflow-x: auto; }
+    .pair, .ln { break-inside: avoid; }
+    .sec { break-after: avoid; }
+    .cols .sec:first-child, .cols .pair:first-child { margin-top: 0; }
   </style>
   <div class="marks" id="marks"></div>
   <div class="reader" id="reader" hidden></div>
@@ -303,14 +315,14 @@
   const THEMES = [["auto", "Auto", "Match your system"], ["light", "Light", "Light"], ["dark", "Dark", "Dark"]];
   const themeHtml = () => `<span class="seg" role="group" aria-label="Theme">${THEMES.map(([v, label, aria]) =>
     `<button type="button" data-theme="${v}" aria-label="${aria}" aria-pressed="${prefs.theme === v}">${label}</button>`).join("")}</span>`;
-  const bindTheme = (el) => { for (const b of el.querySelectorAll(".seg button")) b.onclick = () => setTheme(b.dataset.theme); };
+  const bindTheme = (el) => { for (const b of el.querySelectorAll(".seg button[data-theme]")) b.onclick = () => setTheme(b.dataset.theme); };
 
   function setTheme(v) {
     prefs.theme = v;
     savePrefs();
     if (v === "auto") delete host.dataset.theme;
     else host.dataset.theme = v;
-    for (const b of root.querySelectorAll(".seg button")) b.setAttribute("aria-pressed", String(b.dataset.theme === v));
+    for (const b of root.querySelectorAll(".seg button[data-theme]")) b.setAttribute("aria-pressed", String(b.dataset.theme === v));
   }
 
   function toggle() {
@@ -335,23 +347,89 @@
         ? `<span class="c${n.inKey ? "" : " out"}" data-rn="${esc(n.roman)}">${esc(shown)}</span>`
         : `<span class="c">${esc(shown)}</span>`;
     };
+    const rows = sheetRows();
+    let longest = 0;
+    const out = [];
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      if (r.sec) { out.push(`<div class="sec">${esc(r.sec)}</div>`); continue; }
+      if (r.mixed) {
+        let html = "";
+        let at = 0;
+        for (const m of r.mixed.matchAll(/\[ch\](.*?)\[\/ch\]/g)) {
+          html += esc(r.mixed.slice(at, m.index)) + chord(m[1].trim());
+          at = m.index + m[0].length;
+        }
+        longest = Math.max(longest, r.text.length);
+        out.push(`<div class="ln cl">${html}${esc(r.mixed.slice(at).replace(/\s+$/, ""))}</div>`);
+        continue;
+      }
+      if (!r.chords) { longest = Math.max(longest, r.text.length); out.push(`<div class="ln">${esc(r.text)}</div>`); continue; }
+      const next = rows[i + 1];
+      const lyric = next && !next.sec && !next.chords && !next.mixed && next.text.trim() && !/\|-|-\|/.test(next.text) ? next : null;
+      if (prefs.inline && lyric) {
+        // Fold the two lines into one: each chord goes in front of the word it sat above (a chord over the middle
+        // of a word moves to the word's start, so the word stays whole; one over a space, to the next word).
+        const t = lyric.text;
+        let html = "";
+        let at = 0;
+        let len = 0;
+        for (const c of r.chords) {
+          let to = Math.min(c.at, t.length);
+          while (to > at && /\S/.test(t[to] ?? " ") && /\S/.test(t[to - 1])) to--;
+          while (to < t.length && /\s/.test(t[to])) to++; // over a space: the word after it
+          html += esc(lyric.text.slice(at, to)) + chord(c.sym);
+          len += to - at + c.sym.length + 1;
+          at = to;
+        }
+        html += esc(lyric.text.slice(at));
+        len += lyric.text.length - at;
+        longest = Math.max(longest, len);
+        out.push(`<div class="ln il">${html}</div>`);
+        i++;
+        continue;
+      }
+      let html = "";
+      let at = 0;
+      for (const c of r.chords) {
+        html += esc(" ".repeat(Math.max(0, c.at - at))) + chord(c.sym);
+        at = Math.max(at, c.at) + c.sym.length;
+      }
+      longest = Math.max(longest, at);
+      const line = `<div class="ln cl">${html}</div>`;
+      if (lyric) {
+        longest = Math.max(longest, lyric.text.length);
+        out.push(`<div class="pair">${line}<div class="ln">${esc(lyric.text)}</div></div>`);
+        i++;
+      } else out.push(line);
+    }
+    sheetWidth = Math.max(20, longest);
+    return out.join("");
+  }
+
+  // The tab as rows: a section heading ({ sec }), a chord line ({ chords: [{ at, sym }], text }) with each chord's
+  // column in the plain text, or a plain line ({ text }).
+  let sheetWidth = 60; // the longest line in characters, set by sheetHtml for the columns
+  function sheetRows() {
     return song.content
       .replace(/\[\/?tab\]/g, "")
       .split(/\r?\n/)
       .map((line) => {
-        const plain = line.replace(/\[\/?ch\]/g, "");
+        const plain = line.replace(/\[\/?ch\]/g, "").replace(/\s+$/, "");
         const head = plain.match(/^\s*\[([^\]]+)\]\s*$/);
-        if (head) return `<div class="sec">${esc(head[1])}</div>`;
-        if (!line.includes("[ch]")) return `<div class="ln">${esc(plain.replace(/\s+$/, ""))}</div>`;
-        let html = "";
-        let at = 0;
+        if (head) return { sec: head[1] };
+        if (!line.includes("[ch]")) return { text: plain };
+        const chords = [];
+        let removed = 0;
         for (const m of line.matchAll(/\[ch\](.*?)\[\/ch\]/g)) {
-          html += esc(line.slice(at, m.index)) + chord(m[1].trim());
-          at = m.index + m[0].length;
+          const lead = m[1].length - m[1].trimStart().length;
+          chords.push({ at: m.index - removed + lead, sym: m[1].trim() });
+          removed += 9; // "[ch]" and "[/ch]"
         }
-        return `<div class="ln cl">${html}${esc(line.slice(at).replace(/\s+$/, ""))}</div>`;
-      })
-      .join("");
+        // Text between chords (a "x2", a "|") stays a plain line: only a line of chords alone folds or pairs.
+        const rest = line.replace(/\[ch\].*?\[\/ch\]/g, "").trim();
+        return rest ? { text: plain, mixed: line } : { chords, text: plain };
+      });
   }
 
   function readerKeyLine() {
@@ -380,10 +458,14 @@
           <button type="button" id="aUp" aria-label="Larger text">A+</button>
           <button type="button" id="aReset" aria-label="Reset text size">Reset</button></div>
         ${analysis?.shapes ? `<label class="ctl"><input type="checkbox" id="rNums" ${prefs.badges ? "checked" : ""}> Chord numbers</label>` : ""}
+        <label class="ctl"><input type="checkbox" id="rInline" ${prefs.inline ? "checked" : ""}> Chords in the lyrics</label>
+        <div class="ctl">Columns <span class="seg cols-seg" role="group" aria-label="Columns">${[1, 2, 3].map((n) =>
+          `<button type="button" data-cols="${n}" aria-label="${n === 1 ? "One column" : n + " columns"}" aria-pressed="${prefs.cols === n}">${n}</button>`).join("")}</span></div>
         <div class="ctl">Theme ${themeHtml()}</div>
         <button type="button" class="close" id="rClose" aria-label="Close reader view">Close</button>
       </div></div>
-      <div class="sheet${prefs.badges ? " nums" : ""}" style="font-size:${prefs.size}px">${sheetHtml()}</div>`;
+      <div class="sheet" id="sheet"></div>`;
+    drawSheet();
     $("tDown").onclick = () => transpose(-1);
     $("tUp").onclick = () => transpose(1);
     $("aDown").onclick = () => textSize(-1);
@@ -391,7 +473,41 @@
     $("aReset").onclick = () => textSize(0, DEFAULT_SIZE);
     $("rClose").onclick = () => setReader(false);
     if ($("rNums")) $("rNums").onchange = (e) => setBadges(e.target.checked);
+    $("rInline").onchange = (e) => setLayout({ inline: e.target.checked });
+    for (const b of r.querySelectorAll(".cols-seg button")) b.onclick = () => setLayout({ cols: Number(b.dataset.cols) });
     bindTheme(r);
+  }
+
+  // The song itself: its lines, then the columns sized to the longest of them.
+  function drawSheet() {
+    const s = $("sheet");
+    s.innerHTML = sheetHtml();
+    const n = Math.max(1, Math.min(3, prefs.cols));
+    s.className = `sheet${prefs.badges ? " nums" : ""}${n > 1 ? " cols" : ""}`;
+    s.style.cssText = `--n:${n};--w:${sheetWidth}`;
+    fitSheet();
+  }
+
+  // Text size is the most it gets: columns wider than the window get smaller text, so no line runs off the screen.
+  function fitSheet() {
+    const s = $("sheet");
+    if (!s) return;
+    s.style.fontSize = prefs.size + "px";
+    const room = $("reader").clientWidth;
+    if (s.classList.contains("cols") && room && s.offsetWidth > room) {
+      s.style.fontSize = Math.max(10, Math.floor((prefs.size * room) / s.offsetWidth)) + "px";
+    }
+  }
+  addEventListener("resize", fitSheet);
+
+  function setLayout(change) {
+    Object.assign(prefs, change);
+    savePrefs();
+    const r = $("reader");
+    const frac = r.scrollTop / Math.max(1, r.scrollHeight - r.clientHeight);
+    drawSheet();
+    for (const b of r.querySelectorAll(".cols-seg button")) b.setAttribute("aria-pressed", String(prefs.cols === Number(b.dataset.cols)));
+    r.scrollTop = frac * (r.scrollHeight - r.clientHeight); // stay at the same place in the song
   }
 
   function transpose(d) {
@@ -408,7 +524,7 @@
     const frac = r.scrollTop / Math.max(1, r.scrollHeight - r.clientHeight);
     prefs.size = to ?? SIZES[i] ?? DEFAULT_SIZE;
     savePrefs();
-    r.querySelector(".sheet").style.fontSize = prefs.size + "px";
+    fitSheet();
     r.scrollTop = frac * (r.scrollHeight - r.clientHeight); // stay at the same place in the song
   }
 
@@ -418,8 +534,8 @@
     if (on === !r.hidden) return;
     if (on) {
       readerShift = shift;
+      r.hidden = false; // shown first, so the columns can measure the window
       drawReader();
-      r.hidden = false;
       pageOverflow = document.documentElement.style.overflow;
       document.documentElement.style.overflow = "hidden";
       r.focus?.();
