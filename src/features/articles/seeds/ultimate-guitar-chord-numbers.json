@@ -35,7 +35,7 @@
   ],
   "open": [
     "Not in the Chrome Web Store: installed by Load unpacked. Change the Install section if it is published there.",
-    "The download, public/downloads/attunr-ug.zip, is rebuilt by npm run ug-theory: run it after any change to the extension.",
+    "The download is the latest GitHub release of ppciesiolkiewicz/music-theory-for-ultimate-guitar, built and attested by its Release workflow from a version tag. After npm run ug-theory, commit there, raise the manifest version and push a tag.",
     "The disclaimer was written without a lawyer. Have one read it (and the extension README's copy) before relying on it.",
     "The screenshot shows Let It Be's title and chord names; the lyrics are blurred. Retake it if asked."
   ]
