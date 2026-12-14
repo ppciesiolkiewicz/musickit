@@ -90,6 +90,10 @@
     .now .lbl { color: #8e99a8; font: 600 11px/1 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; }
     .now output { color: #ffcd4d; font: 700 24px/1.1 ui-monospace, Menlo, monospace; white-space: pre; min-width: 2ch; }
     .now.rest output { opacity: .4; }
+    .marks { position: absolute; z-index: 2147481000; pointer-events: none; overflow: hidden; }
+    .mark { position: absolute; transform: translate(-50%, calc(-100% - 3px)); padding: 1px 3px; border-radius: 4px;
+      background: rgb(255 255 255 / .9); color: #0b5f8a; font: 700 11px/1.15 system-ui, -apple-system, sans-serif;
+      text-align: center; white-space: pre; box-shadow: 0 0 0 1px rgb(11 95 138 / .25); }
     button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid #ffcd4d; outline-offset: 2px; }
     .panel { width: min(380px, calc(100vw - 32px)); max-height: min(70vh, 640px); overflow: auto; background: #151a21; border: 1px solid #2a323d;
       border-radius: 12px; padding: 14px 16px; box-shadow: 0 10px 40px rgb(0 0 0 / .4); }
@@ -146,6 +150,7 @@
       margin: 1.4em 0 .5em; }
     .sec:first-child { margin-top: 0; }
   </style>
+  <div class="marks" id="marks"></div>
   <div class="reader" id="reader" hidden></div>
   <div class="wrap">
     <div class="panel" id="panel" hidden></div>
@@ -443,13 +448,18 @@
 
   // ---------------------------------------------------------------- notes as they play
 
-  // UG draws an official or Pro tab with its own player (an engine in WebAssembly, on a canvas), so the notes can't be
-  // read from the page. For its Fretboard, the player reports at each beat the notes of the bar and which are sounding:
-  // name those, low to high, spelled for the song's key. The player is found by a line in its own module, so a UG
-  // update can only make the box not show, never break the page.
+  // UG draws an official or Pro tab with its own player (an engine in WebAssembly, on a WebGL canvas), so the notes
+  // can't be read from the page. For its Fretboard, the player reports at each beat the notes of the bar and which are
+  // sounding, then where the beat is across the canvas. The overlay names the sounding notes (low to high, spelled for
+  // the song's key) above the red playback line and leaves them there, so the score fills with names as it plays.
+  // The line's height is read from the canvas pixels, which early.js keeps readable. When it can't be found (no
+  // early.js, or UG draws it differently), the names show in the Playing box above the bar instead.
+  // The player is found by a line in its own module, so a UG update can only stop the names, never break the page.
   let webpackRequire = null;
   let playerModuleId = null;
   let hookedPlayer = null;
+  let isPlaying = false;
+  let beatNotes = []; // the names sounding at the last beat
 
   function findPlayer() {
     const chunks = window.webpackChunkug_react_i18n_es6;
@@ -462,34 +472,122 @@
     return service?.api?._xtzMainWasmModule || null;
   }
 
+  // Call the player's own handler, then ours, which never throws into UG's code.
+  function wrap(m, name, after) {
+    const own = m[name];
+    m[name] = function () {
+      const out = own?.apply(this, arguments);
+      try { after(...arguments); } catch {}
+      return out;
+    };
+  }
+
   function hookPlayer() {
     try {
       const m = findPlayer();
       if (!m || m === hookedPlayer || typeof m.onPlayingNotesInfo !== "function") return;
       hookedPlayer = m;
-      const onNotes = m.onPlayingNotesInfo;
-      const onStatus = m.onPlaybackStatusChanged;
-      m.onPlayingNotesInfo = function (json) {
-        try { showNotes(json); } catch {}
-        return onNotes.apply(this, arguments);
-      };
-      m.onPlaybackStatusChanged = function (status) {
-        if (status !== 0) $("now").hidden = true; // 0 is playing; paused and stopped hide the box
-        return onStatus?.apply(this, arguments);
-      };
+      wrap(m, "onPlaybackStatusChanged", (status) => {
+        isPlaying = status === 0; // 0 is playing; paused and stopped are other numbers
+        if (!isPlaying) $("now").hidden = true;
+      });
+      wrap(m, "onPlayingNotesInfo", (json) => {
+        const sounding = (JSON.parse(json).fretboardInformation || []).filter((n) => n.active);
+        // The notation and the tab staffs report the same notes: one name a pitch.
+        const pitches = [...new Set(sounding.map((n) => n.pitch))].sort((a, b) => a - b);
+        const key = T.parseKey(song?.tonality);
+        beatNotes = pitches.map((p) => T.noteName(p, key));
+      });
+      // (seconds, x on the canvas, page, bar, beat, staff): mark once UG has drawn the line there.
+      wrap(m, "onPlaybackPositionChanged", (_t, x, page, bar, beat) => {
+        if (!isPlaying) return;
+        const names = beatNotes;
+        requestAnimationFrame(() => mark(x, `${page}.${bar}.${beat}`, names));
+      });
+      // A new layout (size, zoom, notation, part, another song) moves every note: start again.
+      for (const name of ["onCanvasSizeChanged", "onScoreLoaded", "onPlayablePartsChanged", "onScoreLoadingStarted"])
+        if (typeof m[name] === "function") wrap(m, name, clearMarks);
     } catch {}
   }
 
-  function showNotes(json) {
-    const playing = (JSON.parse(json).fretboardInformation || []).filter((n) => n.active);
-    // The notation and the tab staffs report the same notes: one name a pitch.
-    const pitches = [...new Set(playing.map((n) => n.pitch))].sort((a, b) => a - b);
+  // UG's notation canvas: the biggest one on the page.
+  const playerCanvas = () => [...document.querySelectorAll("canvas")].sort((a, b) => b.width - a.width)[0] || null;
+
+  // The red playback line near x: its x and its top on the canvas, in CSS pixels. Only a strip around x is read.
+  const strip = document.createElement("canvas");
+  function findLine(cv, x) {
+    const k = cv.width / cv.getBoundingClientRect().width;
+    const sx = Math.max(0, Math.round((x - 40) * k));
+    const w = Math.min(Math.round(80 * k), cv.width - sx);
+    const h = cv.height;
+    if (w <= 0) return null;
+    strip.width = w;
+    strip.height = h;
+    const c = strip.getContext("2d", { willReadFrequently: true });
+    c.drawImage(cv, sx, 0, w, h, 0, 0, w, h);
+    const d = c.getImageData(0, 0, w, h).data;
+    let best = null;
+    for (let px = 0; px < w; px++) {
+      let top = -1;
+      let bottom = -1;
+      for (let y = 0; y < h; y++) {
+        const i = (y * w + px) * 4;
+        if (d[i + 3] > 200 && d[i] > 150 && d[i] - d[i + 1] > 80 && d[i] - d[i + 2] > 80) {
+          if (top < 0) top = y;
+          bottom = y;
+        }
+      }
+      if (top >= 0 && bottom - top > 20 * k && (!best || bottom - top > best.h)) best = { x: (sx + px) / k, top: top / k, h: bottom - top };
+    }
+    return best;
+  }
+
+  // The marks live in the score's own box (the tall element the canvas sticks inside), so they scroll with the notes.
+  const marks = new Map(); // "page.bar.beat" → the mark
+  function scoreBox(cv) {
+    let el = cv.parentElement;
+    while (el && el.getBoundingClientRect().height <= cv.getBoundingClientRect().height + 1) el = el.parentElement;
+    return el;
+  }
+  function placeLayer() {
+    const cv = playerCanvas();
+    const box = cv && scoreBox(cv);
+    if (!box) return;
+    const r = box.getBoundingClientRect();
+    Object.assign($("marks").style, { left: `${r.left + scrollX}px`, top: `${r.top + scrollY}px`, width: `${r.width}px`, height: `${r.height}px` });
+  }
+  function clearMarks() {
+    marks.clear();
+    $("marks").replaceChildren();
+  }
+
+  function mark(x, id, names) {
+    const cv = playerCanvas();
+    const line = cv && findLine(cv, x);
+    const box = line && scoreBox(cv);
+    if (!box) return showBox(names);
+    $("now").hidden = true;
+    if (!names.length) return; // a rest
+    placeLayer();
+    const c = cv.getBoundingClientRect();
+    const b = box.getBoundingClientRect();
+    let el = marks.get(id);
+    if (!el) {
+      el = document.createElement("div");
+      el.className = "mark";
+      marks.set(id, el);
+      $("marks").append(el);
+    }
+    el.style.left = `${c.left - b.left + line.x}px`;
+    el.style.top = `${c.top - b.top + line.top}px`;
+    el.textContent = names.slice().reverse().join("\n"); // high notes on top, as on the staff
+  }
+
+  function showBox(names) {
     const box = $("now");
     box.hidden = false;
-    box.classList.toggle("rest", !pitches.length); // a rest: the last notes stay, faded
-    if (!pitches.length) return;
-    const key = T.parseKey(song?.tonality);
-    $("nowNotes").textContent = pitches.map((p) => T.noteName(p, key)).join("  ");
+    box.classList.toggle("rest", !names.length); // a rest: the last notes stay, faded
+    if (names.length) $("nowNotes").textContent = names.join("  ");
   }
 
   // ---------------------------------------------------------------- start
@@ -529,6 +627,10 @@
     refresh();
     // UG starts its player after the page loads, and starts it again on another tab page: look for it every 2 s.
     setInterval(() => { if (song?.player) hookPlayer(); }, 2000);
+    let placing = 0;
+    const follow = () => { if (marks.size && !placing) placing = requestAnimationFrame(() => { placing = 0; placeLayer(); }); };
+    addEventListener("scroll", follow, { capture: true, passive: true });
+    addEventListener("resize", follow);
     if (prefs.reader && song?.content) setReader(true);
     // UG draws the chords of the lines near the screen as you scroll, redraws the tab when you transpose or
     // simplify, and changes page without a reload.
@@ -539,6 +641,7 @@
         if (location.href !== lastUrl) {
           song = null;
           $("now").hidden = true;
+          clearMarks();
           if (!$("reader").hidden) setReader(false);
         }
         const before = shift;
