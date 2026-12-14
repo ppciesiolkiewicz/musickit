@@ -146,8 +146,11 @@
     .reader { position: fixed; inset: 0; z-index: 2147482000; overflow: auto; background: var(--bg); color: var(--ink);
       font: 15px/1.5 system-ui, -apple-system, sans-serif; overscroll-behavior: contain; }
     .tools { position: sticky; top: 0; z-index: 1; background: var(--tool); border-bottom: 1px solid var(--line); padding: 10px 16px; }
-    .tools-in { max-width: 980px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
-    .title { flex: 1 1 260px; min-width: 0; }
+    /* The toolbar: the song and its key on the left, Theme and close in the corner, the song's controls in a row under them. */
+    .tools-in { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px 16px; }
+    .title { min-width: 0; }
+    .corner { display: flex; align-items: center; gap: 10px; }
+    .ctls { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; }
     .title h1 { font: 650 17px/1.3 system-ui, sans-serif; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .title p { margin: 0; color: var(--soft); font-size: 13px; }
     .title b { color: var(--ink); font-weight: 600; }
@@ -155,7 +158,8 @@
     .ctl button, .close { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 8px; min-width: 32px; height: 32px;
       padding: 0 8px; font: 600 14px/1 system-ui, sans-serif; cursor: pointer; }
     .ctl output { min-width: 26px; text-align: center; color: var(--ink); font-variant-numeric: tabular-nums; }
-    .close { padding: 0 12px; }
+    .close { width: 32px; padding: 0; font-size: 22px; font-weight: 400; color: var(--soft); }
+    .close:hover { color: var(--ink); }
     .sheet { max-width: 980px; margin: 0 auto; padding: 20px 16px 50vh; overflow-x: auto;
       font-family: ui-monospace, "Roboto Mono", "SF Mono", Menlo, monospace; white-space: pre; line-height: 1.5; }
     .ln { min-height: 1.5em; }
@@ -168,7 +172,7 @@
     .sec { font: 650 .75em/1 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--soft);
       margin: 1.4em 0 .5em; }
     .sec:first-child { margin-top: 0; }
-    /* Chords in the lyrics: a chord sits in the lyric line where it's played. */
+    /* Two rows per line: a chord sits in the lyric line where it's played. */
     .il .c { color: var(--chord); font-weight: 700; margin-right: .3em; }
     .nums .il { padding-top: .8em; }
     .sheet .c { cursor: default; }
@@ -448,6 +452,9 @@
     r.innerHTML = `
       <div class="tools"><div class="tools-in">
         <div class="title"><h1>${esc(song.title)}</h1><p id="rKey">${readerKeyLine()}</p></div>
+        <div class="corner">${themeHtml()}
+          <button type="button" class="close" id="rClose" aria-label="Close reader view" title="Close (Esc)">×</button></div>
+        <div class="ctls">
         <div class="ctl">Transpose
           <button type="button" id="tDown" aria-label="Transpose down a semitone">−</button>
           <output id="tVal">${t > 0 ? "+" + t : t}</output>
@@ -456,16 +463,15 @@
           <button type="button" id="aDown" aria-label="Smaller text">A−</button>
           <button type="button" id="aUp" aria-label="Larger text">A+</button>
           <button type="button" id="aReset" aria-label="Reset text size">Reset</button></div>
-        ${analysis?.shapes ? `<label class="ctl"><input type="checkbox" id="rNums" ${prefs.badges ? "checked" : ""}> Chord numbers</label>` : ""}
-        <label class="ctl"><input type="checkbox" id="rInline" ${prefs.inline ? "checked" : ""}> Chords in the lyrics</label>
         <div class="ctl">Metronome
           <button type="button" id="metro" aria-pressed="${metroOn}">${metroOn ? "Stop" : "Start"}</button>
           <button type="button" id="bpmDown" aria-label="Metronome slower">−</button>
           <output id="bpm"></output>
           <button type="button" id="bpmUp" aria-label="Metronome faster">+</button>
           <span class="dots" id="dots" aria-hidden="true">${"<i></i>".repeat(song.beats)}</span></div>
-        <div class="ctl">Theme ${themeHtml()}</div>
-        <button type="button" class="close" id="rClose" aria-label="Close reader view">Close</button>
+        ${analysis?.shapes ? `<label class="ctl"><input type="checkbox" id="rNums" ${prefs.badges ? "checked" : ""}> Chord numbers</label>` : ""}
+        <label class="ctl"><input type="checkbox" id="rInline" ${prefs.inline ? "checked" : ""}> Two rows per line</label>
+        </div>
       </div></div>
       <div class="sheet" id="sheet"></div>`;
     drawSheet();
