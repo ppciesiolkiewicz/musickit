@@ -19,9 +19,8 @@
   prefs.size ??= DEFAULT_SIZE;
   prefs.speed ??= 3;
   prefs.theme ??= "auto"; // "auto" follows the system; "light" or "dark" holds it
-  prefs.cols ??= 1; // Reader view columns, 1 to 3
   prefs.inline ??= false; // Reader view: each chord line folded into the lyric line under it
-  prefs.bpm ??= 90;
+  prefs.bpm ??= 90; // the Metronome's tempo when the tab gives none
 
   const SIZES = [14, 16, 18, 20, 22, 25, 28, 32];
   const LEARN = "https://attunr.app/learn/";
@@ -60,6 +59,7 @@
       tonality: meta.tonality || d.tab.tonality_name || "",
       capo: Number(meta.capo) || 0,
       tuning: meta.tuning || null,
+      bpm: (d.tab_view?.strummings || []).map((s) => Number(s?.bpm)).find((b) => b > 0) || 0, // the tempo of its strumming patterns
       content: content || "",
       player,
       needsChordsView: official && typeof content !== "string",
@@ -169,13 +169,6 @@
     /* Chords in the lyrics: a chord sits in the lyric line where it's played. */
     .il .c { color: var(--chord); font-weight: 700; margin-right: .3em; }
     .nums .il { padding-top: .8em; }
-    /* Columns: --w is the longest line, so every line fits its column; a chord line stays with its lyric line. */
-    .sheet.cols { max-width: none; width: calc(var(--n) * var(--w) * 1ch + (var(--n) - 1) * 4ch + 32px); column-count: var(--n);
-      column-gap: 4ch; column-rule: 1px solid var(--line); overflow: visible; }
-    .reader:has(.sheet.cols) { overflow-x: auto; }
-    .pair, .ln { break-inside: avoid; }
-    .sec { break-after: avoid; }
-    .cols .sec:first-child, .cols .pair:first-child { margin-top: 0; }
     .sheet .c { cursor: default; }
     /* The chord popover: a chord's number in the key and its notes with theirs, on hover or tap in the reader. */
     .pop { position: fixed; z-index: 2147482500; max-width: min(320px, calc(100vw - 16px)); background: var(--tool); color: var(--ink);
@@ -200,14 +193,6 @@
           <button class="step" id="slower" type="button" aria-label="Scroll slower">−</button>
           <span class="speed" id="speed"></span>
           <button class="step" id="faster" type="button" aria-label="Scroll faster">+</button>
-        </span>
-      </div>
-      <div class="group">
-        <button class="pill" id="metro" type="button" aria-pressed="false">Metronome</button>
-        <span id="bpmCtl" hidden style="display:flex;align-items:center">
-          <button class="step" id="bpmDown" type="button" aria-label="Metronome slower">−</button>
-          <span class="speed" id="bpm"></span>
-          <button class="step" id="bpmUp" type="button" aria-label="Metronome faster">+</button>
         </span>
       </div>
       <button class="pill" id="pill" type="button" aria-expanded="false">Theory</button>
@@ -365,7 +350,6 @@
         : `<span class="c">${esc(shown)}</span>`;
     };
     const rows = sheetRows();
-    let longest = 0;
     const out = [];
     for (let i = 0; i < rows.length; i++) {
       const r = rows[i];
@@ -377,11 +361,10 @@
           html += esc(r.mixed.slice(at, m.index)) + chord(m[1].trim());
           at = m.index + m[0].length;
         }
-        longest = Math.max(longest, r.text.length);
         out.push(`<div class="ln cl">${html}${esc(r.mixed.slice(at).replace(/\s+$/, ""))}</div>`);
         continue;
       }
-      if (!r.chords) { longest = Math.max(longest, r.text.length); out.push(`<div class="ln">${esc(r.text)}</div>`); continue; }
+      if (!r.chords) { out.push(`<div class="ln">${esc(r.text)}</div>`); continue; }
       const next = rows[i + 1];
       const lyric = next && !next.sec && !next.chords && !next.mixed && next.text.trim() && !/\|-|-\|/.test(next.text) ? next : null;
       if (prefs.inline && lyric) {
@@ -390,18 +373,14 @@
         const t = lyric.text;
         let html = "";
         let at = 0;
-        let len = 0;
         for (const c of r.chords) {
           let to = Math.min(c.at, t.length);
           while (to > at && /\S/.test(t[to] ?? " ") && /\S/.test(t[to - 1])) to--;
           while (to < t.length && /\s/.test(t[to])) to++; // over a space: the word after it
           html += esc(lyric.text.slice(at, to)) + chord(c.sym);
-          len += to - at + c.sym.length + 1;
           at = to;
         }
         html += esc(lyric.text.slice(at));
-        len += lyric.text.length - at;
-        longest = Math.max(longest, len);
         out.push(`<div class="ln il">${html}</div>`);
         i++;
         continue;
@@ -412,21 +391,17 @@
         html += esc(" ".repeat(Math.max(0, c.at - at))) + chord(c.sym);
         at = Math.max(at, c.at) + c.sym.length;
       }
-      longest = Math.max(longest, at);
       const line = `<div class="ln cl">${html}</div>`;
       if (lyric) {
-        longest = Math.max(longest, lyric.text.length);
         out.push(`<div class="pair">${line}<div class="ln">${esc(lyric.text)}</div></div>`);
         i++;
       } else out.push(line);
     }
-    sheetWidth = Math.max(20, longest);
     return out.join("");
   }
 
   // The tab as rows: a section heading ({ sec }), a chord line ({ chords: [{ at, sym }], text }) with each chord's
   // column in the plain text, or a plain line ({ text }).
-  let sheetWidth = 60; // the longest line in characters, set by sheetHtml for the columns
   function sheetRows() {
     return song.content
       .replace(/\[\/?tab\]/g, "")
@@ -476,8 +451,11 @@
           <button type="button" id="aReset" aria-label="Reset text size">Reset</button></div>
         ${analysis?.shapes ? `<label class="ctl"><input type="checkbox" id="rNums" ${prefs.badges ? "checked" : ""}> Chord numbers</label>` : ""}
         <label class="ctl"><input type="checkbox" id="rInline" ${prefs.inline ? "checked" : ""}> Chords in the lyrics</label>
-        <div class="ctl">Columns <span class="seg cols-seg" role="group" aria-label="Columns">${[1, 2, 3].map((n) =>
-          `<button type="button" data-cols="${n}" aria-label="${n === 1 ? "One column" : n + " columns"}" aria-pressed="${prefs.cols === n}">${n}</button>`).join("")}</span></div>
+        <div class="ctl">Metronome
+          <button type="button" id="metro" aria-pressed="${metroOn}">${metroOn ? "Stop" : "Start"}</button>
+          <button type="button" id="bpmDown" aria-label="Metronome slower">−</button>
+          <output id="bpm"></output>
+          <button type="button" id="bpmUp" aria-label="Metronome faster">+</button></div>
         <div class="ctl">Theme ${themeHtml()}</div>
         <button type="button" class="close" id="rClose" aria-label="Close reader view">Close</button>
       </div></div>
@@ -491,8 +469,11 @@
     $("rClose").onclick = () => setReader(false);
     if ($("rNums")) $("rNums").onchange = (e) => setBadges(e.target.checked);
     $("rInline").onchange = (e) => setLayout({ inline: e.target.checked });
-    for (const b of r.querySelectorAll(".cols-seg button")) b.onclick = () => setLayout({ cols: Number(b.dataset.cols) });
     bindTheme(r);
+    $("metro").onclick = () => setMetronome(!metroOn);
+    $("bpmDown").onclick = () => setBpm(-1);
+    $("bpmUp").onclick = () => setBpm(1);
+    drawBpm();
     const sheet = $("sheet");
     sheet.onpointerover = (e) => { const c = e.target.closest?.(".c"); if (c) showPop(c); };
     sheet.onpointerout = (e) => { if (e.target.closest?.(".c")) hidePop(); };
@@ -521,28 +502,13 @@
   }
   const hidePop = () => { $("pop").hidden = true; };
 
-  // The song itself: its lines, then the columns sized to the longest of them.
   function drawSheet() {
     const s = $("sheet");
     s.innerHTML = sheetHtml();
     hidePop();
-    const n = Math.max(1, Math.min(3, prefs.cols));
-    s.className = `sheet${prefs.badges ? " nums" : ""}${n > 1 ? " cols" : ""}`;
-    s.style.cssText = `--n:${n};--w:${sheetWidth}`;
-    fitSheet();
-  }
-
-  // Text size is the most it gets: columns wider than the window get smaller text, so no line runs off the screen.
-  function fitSheet() {
-    const s = $("sheet");
-    if (!s) return;
+    s.className = `sheet${prefs.badges ? " nums" : ""}`;
     s.style.fontSize = prefs.size + "px";
-    const room = $("reader").clientWidth;
-    if (s.classList.contains("cols") && room && s.offsetWidth > room) {
-      s.style.fontSize = Math.max(10, Math.floor((prefs.size * room) / s.offsetWidth)) + "px";
-    }
   }
-  addEventListener("resize", fitSheet);
 
   function setLayout(change) {
     Object.assign(prefs, change);
@@ -550,7 +516,6 @@
     const r = $("reader");
     const frac = r.scrollTop / Math.max(1, r.scrollHeight - r.clientHeight);
     drawSheet();
-    for (const b of r.querySelectorAll(".cols-seg button")) b.setAttribute("aria-pressed", String(prefs.cols === Number(b.dataset.cols)));
     r.scrollTop = frac * (r.scrollHeight - r.clientHeight); // stay at the same place in the song
   }
 
@@ -568,7 +533,7 @@
     const frac = r.scrollTop / Math.max(1, r.scrollHeight - r.clientHeight);
     prefs.size = to ?? SIZES[i] ?? DEFAULT_SIZE;
     savePrefs();
-    fitSheet();
+    $("sheet").style.fontSize = prefs.size + "px";
     r.scrollTop = frac * (r.scrollHeight - r.clientHeight); // stay at the same place in the song
   }
 
@@ -578,13 +543,15 @@
     if (on === !r.hidden) return;
     if (on) {
       readerShift = shift;
-      r.hidden = false; // shown first, so the columns can measure the window
+      bpm = song.bpm || prefs.bpm;
+      r.hidden = false;
       drawReader();
       pageOverflow = document.documentElement.style.overflow;
       document.documentElement.style.overflow = "hidden";
       r.focus?.();
     } else {
       r.hidden = true;
+      setMetronome(false);
       r.innerHTML = "";
       hidePop();
       document.documentElement.style.overflow = pageOverflow;
@@ -644,7 +611,9 @@
 
   // ---------------------------------------------------------------- metronome
 
-  // A click on every beat from Web Audio, scheduled a little ahead so the beat stays even when the page is busy.
+  // In the Reader view: a click on every beat from Web Audio, scheduled a little ahead so the beat stays even when
+  // the page is busy. It starts at the tab's own tempo; a tab with none starts at the last tempo set.
+  let bpm = 90;
   let audio = null;
   let metroOn = false;
   let nextBeat = 0;
@@ -665,25 +634,26 @@
   function scheduleBeats() {
     while (nextBeat < audio.currentTime + 0.12) {
       clickAt(nextBeat);
-      nextBeat += 60 / prefs.bpm;
+      nextBeat += 60 / bpm;
     }
   }
 
   function drawBpm() {
-    prefs.bpm = Math.max(BPM_MIN, Math.min(BPM_MAX, Math.round(prefs.bpm / BPM_STEP) * BPM_STEP));
-    $("bpm").textContent = `${prefs.bpm} bpm`;
-    $("bpmDown").disabled = prefs.bpm === BPM_MIN;
-    $("bpmUp").disabled = prefs.bpm === BPM_MAX;
+    bpm = Math.max(BPM_MIN, Math.min(BPM_MAX, bpm));
+    $("bpm").textContent = `${bpm} bpm`;
+    $("bpmDown").disabled = bpm === BPM_MIN;
+    $("bpmUp").disabled = bpm === BPM_MAX;
   }
 
   function setMetronome(on) {
     metroOn = on;
     clearInterval(metroTimer);
-    $("metro").textContent = on ? "Stop" : "Metronome";
-    $("metro").setAttribute("aria-pressed", String(on));
-    $("bpmCtl").hidden = !on;
+    const b = $("metro");
+    if (b) {
+      b.textContent = on ? "Stop" : "Start";
+      b.setAttribute("aria-pressed", String(on));
+    }
     if (!on) return;
-    drawBpm();
     audio ??= new AudioContext();
     audio.resume();
     nextBeat = audio.currentTime + 0.05;
@@ -691,10 +661,14 @@
     metroTimer = setInterval(scheduleBeats, 25);
   }
 
+  // A step of BPM_STEP, landing on a multiple of it, so 76 goes to 80 or 75.
   function setBpm(d) {
-    prefs.bpm += d * BPM_STEP;
+    bpm = d > 0 ? Math.floor(bpm / BPM_STEP) * BPM_STEP + BPM_STEP : Math.ceil(bpm / BPM_STEP) * BPM_STEP - BPM_STEP;
     drawBpm();
-    savePrefs();
+    if (!song?.bpm) {
+      prefs.bpm = bpm;
+      savePrefs();
+    }
   }
 
   // ---------------------------------------------------------------- notes as they play
@@ -872,9 +846,6 @@
     $("scroll").onclick = () => setScrolling(!scrolling);
     $("slower").onclick = () => setSpeed(-1);
     $("faster").onclick = () => setSpeed(1);
-    $("metro").onclick = () => setMetronome(!metroOn);
-    $("bpmDown").onclick = () => setBpm(-1);
-    $("bpmUp").onclick = () => setBpm(1);
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && !$("reader").hidden) setReader(false);
     });
