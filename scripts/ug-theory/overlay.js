@@ -21,10 +21,12 @@
   prefs.theme ??= "auto"; // "auto" follows the system; "light" or "dark" holds it
   prefs.cols ??= 1; // Reader view columns, 1 to 3
   prefs.inline ??= false; // Reader view: each chord line folded into the lyric line under it
+  prefs.bpm ??= 90;
 
   const SIZES = [14, 16, 18, 20, 22, 25, 28, 32];
   const LEARN = "https://attunr.app/learn/";
   const SPEEDS = [6, 9, 13, 18, 25, 34, 46, 62, 84]; // px a second
+  const BPM_MIN = 40, BPM_MAX = 220, BPM_STEP = 5;
   const mod12 = (n) => ((n % 12) + 12) % 12;
   const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -136,7 +138,6 @@
       min-width: 0; padding: 0 10px; font: 600 12px/1 system-ui, sans-serif; cursor: pointer; }
     span.seg button:first-child { border-left: 0; }
     span.seg button[aria-pressed="true"] { background: var(--chord); color: var(--bg); }
-    .panel .theme { margin-top: 12px; display: flex; align-items: center; gap: 8px; }
     .x { border: 0; background: none; color: var(--soft); font-size: 18px; line-height: 1; cursor: pointer; padding: 2px 4px; }
 
     /* Reader view: the tab drawn again from UG's data, big and calm. */
@@ -175,9 +176,19 @@
     .pair, .ln { break-inside: avoid; }
     .sec { break-after: avoid; }
     .cols .sec:first-child, .cols .pair:first-child { margin-top: 0; }
+    .sheet .c { cursor: default; }
+    /* The chord popover: a chord's number in the key and its notes with theirs, on hover or tap in the reader. */
+    .pop { position: fixed; z-index: 2147482500; max-width: min(320px, calc(100vw - 16px)); background: var(--tool); color: var(--ink);
+      border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; box-shadow: 0 6px 24px rgb(0 0 0 / .3);
+      font: 13px/1.45 system-ui, -apple-system, sans-serif; pointer-events: none; }
+    .pop .sym { font: 700 15px ui-monospace, Menlo, monospace; color: var(--chord); margin-right: 6px; }
+    .pop .rn { font-weight: 650; color: var(--rn); }
+    .pop.out .rn { color: var(--out); }
+    .pop i { font-style: normal; color: var(--soft); font-size: 11px; }
   </style>
   <div class="marks" id="marks"></div>
   <div class="reader" id="reader" hidden></div>
+  <div class="pop" id="pop" role="tooltip" hidden></div>
   <div class="wrap">
     <div class="panel" id="panel" hidden></div>
     <div class="now" id="now" hidden><span class="lbl">Playing</span><output id="nowNotes"></output></div>
@@ -189,6 +200,14 @@
           <button class="step" id="slower" type="button" aria-label="Scroll slower">−</button>
           <span class="speed" id="speed"></span>
           <button class="step" id="faster" type="button" aria-label="Scroll faster">+</button>
+        </span>
+      </div>
+      <div class="group">
+        <button class="pill" id="metro" type="button" aria-pressed="false">Metronome</button>
+        <span id="bpmCtl" hidden style="display:flex;align-items:center">
+          <button class="step" id="bpmDown" type="button" aria-label="Metronome slower">−</button>
+          <span class="speed" id="bpm"></span>
+          <button class="step" id="bpmUp" type="button" aria-label="Metronome faster">+</button>
         </span>
       </div>
       <button class="pill" id="pill" type="button" aria-expanded="false">Theory</button>
@@ -269,11 +288,9 @@
       <h3>Scales</h3>
       ${scales}
       ${solo}
-      <label><input type="checkbox" id="badges" ${prefs.badges ? "checked" : ""}> Show chord numbers in the tab</label>
-      <div class="theme">Theme ${themeHtml()}</div>`;
+      <label><input type="checkbox" id="badges" ${prefs.badges ? "checked" : ""}> Show chord numbers in the tab</label>`;
     $("x").onclick = toggle;
     $("badges").onchange = (e) => setBadges(e.target.checked);
-    bindTheme($("panel"));
     return a;
   }
 
@@ -476,12 +493,39 @@
     $("rInline").onchange = (e) => setLayout({ inline: e.target.checked });
     for (const b of r.querySelectorAll(".cols-seg button")) b.onclick = () => setLayout({ cols: Number(b.dataset.cols) });
     bindTheme(r);
+    const sheet = $("sheet");
+    sheet.onpointerover = (e) => { const c = e.target.closest?.(".c"); if (c) showPop(c); };
+    sheet.onpointerout = (e) => { if (e.target.closest?.(".c")) hidePop(); };
+    sheet.onclick = (e) => { const c = e.target.closest?.(".c"); if (c) showPop(c); else hidePop(); };
+    r.onscroll = hidePop;
   }
+
+  // The chord popover: the chord as shown (after the reader's Transpose), its number in the key, and each of its
+  // notes with its number in the key, worked out in the transposed key so the names match the sheet.
+  function showPop(el) {
+    const pop = $("pop");
+    if (!analysis?.shapes) return;
+    const key = { pc: mod12(analysis.shapes.pc + readerShift), minor: analysis.shapes.minor };
+    const sym = el.textContent;
+    const n = T.numberChords([sym], key)[sym];
+    if (!n) return hidePop();
+    pop.className = `pop${n.inKey ? "" : " out"}`;
+    pop.innerHTML = `<div><span class="sym">${esc(sym)}</span><span class="rn">${esc(n.roman)}</span> in ${esc(T.keyLabelOf(key))}</div>
+      <div>${n.notes.map((x) => `${esc(x.name)} <i>${esc(x.degree)}</i>`).join("&nbsp; ")}</div>
+      ${n.outside.length ? `<div class="out-note">${esc(n.outside.join(", "))} ${n.outside.length > 1 ? "are" : "is"} outside the key</div>` : ""}`;
+    pop.hidden = false;
+    const b = el.getBoundingClientRect();
+    const w = pop.offsetWidth, h = pop.offsetHeight;
+    pop.style.left = Math.max(8, Math.min(innerWidth - w - 8, b.left)) + "px";
+    pop.style.top = (b.bottom + h + 8 > innerHeight ? b.top - h - 6 : b.bottom + 6) + "px";
+  }
+  const hidePop = () => { $("pop").hidden = true; };
 
   // The song itself: its lines, then the columns sized to the longest of them.
   function drawSheet() {
     const s = $("sheet");
     s.innerHTML = sheetHtml();
+    hidePop();
     const n = Math.max(1, Math.min(3, prefs.cols));
     s.className = `sheet${prefs.badges ? " nums" : ""}${n > 1 ? " cols" : ""}`;
     s.style.cssText = `--n:${n};--w:${sheetWidth}`;
@@ -542,6 +586,7 @@
     } else {
       r.hidden = true;
       r.innerHTML = "";
+      hidePop();
       document.documentElement.style.overflow = pageOverflow;
     }
     $("readerBtn").setAttribute("aria-pressed", String(on));
@@ -594,6 +639,61 @@
   function setSpeed(d) {
     prefs.speed += d;
     drawSpeed();
+    savePrefs();
+  }
+
+  // ---------------------------------------------------------------- metronome
+
+  // A click on every beat from Web Audio, scheduled a little ahead so the beat stays even when the page is busy.
+  let audio = null;
+  let metroOn = false;
+  let nextBeat = 0;
+  let metroTimer = 0;
+
+  function clickAt(t) {
+    const o = audio.createOscillator();
+    const g = audio.createGain();
+    o.frequency.value = 1600;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.6, t + 0.002);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+    o.connect(g).connect(audio.destination);
+    o.start(t);
+    o.stop(t + 0.06);
+  }
+
+  function scheduleBeats() {
+    while (nextBeat < audio.currentTime + 0.12) {
+      clickAt(nextBeat);
+      nextBeat += 60 / prefs.bpm;
+    }
+  }
+
+  function drawBpm() {
+    prefs.bpm = Math.max(BPM_MIN, Math.min(BPM_MAX, Math.round(prefs.bpm / BPM_STEP) * BPM_STEP));
+    $("bpm").textContent = `${prefs.bpm} bpm`;
+    $("bpmDown").disabled = prefs.bpm === BPM_MIN;
+    $("bpmUp").disabled = prefs.bpm === BPM_MAX;
+  }
+
+  function setMetronome(on) {
+    metroOn = on;
+    clearInterval(metroTimer);
+    $("metro").textContent = on ? "Stop" : "Metronome";
+    $("metro").setAttribute("aria-pressed", String(on));
+    $("bpmCtl").hidden = !on;
+    if (!on) return;
+    drawBpm();
+    audio ??= new AudioContext();
+    audio.resume();
+    nextBeat = audio.currentTime + 0.05;
+    scheduleBeats();
+    metroTimer = setInterval(scheduleBeats, 25);
+  }
+
+  function setBpm(d) {
+    prefs.bpm += d * BPM_STEP;
+    drawBpm();
     savePrefs();
   }
 
@@ -772,6 +872,9 @@
     $("scroll").onclick = () => setScrolling(!scrolling);
     $("slower").onclick = () => setSpeed(-1);
     $("faster").onclick = () => setSpeed(1);
+    $("metro").onclick = () => setMetronome(!metroOn);
+    $("bpmDown").onclick = () => setBpm(-1);
+    $("bpmUp").onclick = () => setBpm(1);
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && !$("reader").hidden) setReader(false);
     });

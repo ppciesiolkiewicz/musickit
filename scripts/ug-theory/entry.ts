@@ -158,15 +158,23 @@ function chordInKey(c: ParsedChord, k: Key, ctx: KeyContext): Omit<ChordInKey, "
   return { roman, notes, outside: c.names.filter((_, i) => !scale.has(c.pcs[i])) };
 }
 
+export interface ChordNumber {
+  roman: string;
+  inKey: boolean;
+  /** chord notes with their number in the key, for the reader's chord popover */
+  notes: { name: string; degree: string }[];
+  outside: string[];
+}
+
 /** Number every chord symbol in a key: for the badges in the tab, which may have been transposed on the page. */
-export function numberChords(syms: string[], key: Key): Record<string, { roman: string; inKey: boolean }> {
+export function numberChords(syms: string[], key: Key): Record<string, ChordNumber> {
   const ctx = ctxOf(key);
-  const out: Record<string, { roman: string; inKey: boolean }> = {};
+  const out: Record<string, ChordNumber> = {};
   for (const sym of new Set(syms)) {
     const c = parseChord(sym);
     if (!c) continue;
     const r = chordInKey(c, key, ctx);
-    out[sym] = { roman: r.roman, inKey: r.outside.length === 0 };
+    out[sym] = { roman: r.roman, inKey: r.outside.length === 0, notes: r.notes, outside: r.outside };
   }
   return out;
 }
