@@ -100,7 +100,7 @@ describe("articles", () => {
       const ids = marked.flat(3).flatMap((r) => (r.kind === "link" || r.kind === "control" ? [] : r.pieces.flatMap((p) => (typeof p === "string" || p.term.every ? [] : [p.term.each ? `${p.term.id}:${p.text.toLowerCase()}` : p.term.id]))));
       assert.equal(new Set(ids).size, ids.length, a.slug);
       a.blocks.forEach((b, i) => {
-        const lines = b.type === "p" || b.type === "care" ? [b.text] : b.type === "list" ? b.items : b.type === "exercise" ? [...b.lines, ...(b.between ?? []), ...(b.after ?? []), ...(b.parts ?? []).flatMap((p) => p.lines)] : [];
+        const lines = b.type === "p" || b.type === "care" || b.type === "notice" ? [b.text] : b.type === "list" ? b.items : b.type === "exercise" ? [...b.lines, ...(b.between ?? []), ...(b.after ?? []), ...(b.parts ?? []).flatMap((p) => p.lines)] : [];
         lines.forEach((t, j) => assert.deepEqual(marked[i][j].map((r) => (r.kind === "link" || r.kind === "control" ? r.text : r.pieces.map((p) => (typeof p === "string" ? p : p.text)).join(""))), runsOf(t).map((r) => r.text)));
       });
     }

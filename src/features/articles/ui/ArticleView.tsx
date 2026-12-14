@@ -90,6 +90,8 @@ function Block({ block, lines, root }: { block: ArticleBlock; /** the block's li
       );
     case "list":
       return <ul className="flex list-disc flex-col gap-1.5 pl-5 text-slate-300">{block.items.map((t, i) => <li key={t}><Inline runs={lines[i]} root={root} /></li>)}</ul>;
+    case "notice":
+      return <p className="rounded-xl border border-amber-400/70 bg-amber-400/5 px-4 py-3 text-slate-300"><Inline runs={lines[0]} root={root} /></p>;
     case "care":
       return <p><CareLine><Inline runs={lines[0]} root={root} /></CareLine></p>;
     case "player":

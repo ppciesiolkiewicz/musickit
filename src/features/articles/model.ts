@@ -14,6 +14,8 @@ export type ArticleBlock =
   | { type: "h2"; text: string }
   | { type: "list"; items: string[] }
   | { type: "care"; text: string }
+  /** a paragraph in a yellow frame, for what a reader must read before acting (a disclaimer) */
+  | { type: "notice"; text: string }
   /** the sing-along player's controls (view, sounds, loop, full screen, Accuracy), each drawn inline: said once, by `ui/PlayerControls.tsx` */
   | { type: "player" }
   /**

@@ -73,7 +73,7 @@ const toolsOf = (b: ArticleBlock): Record<string, unknown>[] =>
   b.type === "exercise" ? [...(b.tool ? [b.tool] : []), ...(b.beside ? [b.beside] : []), ...(b.parts ?? []).flatMap((p) => (p.tool ? [p.tool] : []))] : b.type === "row" ? b.tools : [];
 /** Every line of text in an article-style section's block. */
 const textsOf = (b: ArticleBlock): string[] =>
-  b.type === "p" || b.type === "care" || b.type === "guide" || b.type === "h2" ? [b.text] : b.type === "list" ? b.items
+  b.type === "p" || b.type === "care" || b.type === "notice" || b.type === "guide" || b.type === "h2" ? [b.text] : b.type === "list" ? b.items
   : b.type === "exercise" ? [b.title, ...b.lines, ...(b.between ?? []), ...(b.after ?? []), ...(b.parts ?? []).flatMap((p) => [p.title, ...p.lines])] : [];
 const articleSections = () => ALL_SECTIONS.flatMap((r) => (r.section.article ? [{ ...r, article: r.section.article }] : []));
 
