@@ -60,6 +60,8 @@
       capo: Number(meta.capo) || 0,
       tuning: meta.tuning || null,
       bpm: (d.tab_view?.strummings || []).map((s) => Number(s?.bpm)).find((b) => b > 0) || 0, // the tempo of its strumming patterns
+      // beats in a bar, from a strumming pattern's time signature ("3/4"); 4 when none gives one
+      beats: (d.tab_view?.strummings || []).map((s) => parseInt(String(s?.time_signature ?? ""), 10)).find((n) => n >= 2 && n <= 12) || 4,
       content: content || "",
       player,
       needsChordsView: official && typeof content !== "string",
@@ -177,6 +179,11 @@
     .pop .sym { font: 700 15px ui-monospace, Menlo, monospace; color: var(--chord); margin-right: 6px; }
     .pop .rn { font-weight: 650; color: var(--rn); }
     .pop.out .rn { color: var(--out); }
+    /* The Metronome's dots: one for each beat of the bar, lit as it clicks; the first is the bar's first beat. */
+    .dots { display: inline-flex; gap: 5px; margin-left: 6px; }
+    .dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+    .dots i.on { background: var(--chord); }
+    .dots i:first-child.on { background: var(--out); }
     .pop i { font-style: normal; color: var(--soft); font-size: 11px; }
   </style>
   <div class="marks" id="marks"></div>
@@ -455,7 +462,8 @@
           <button type="button" id="metro" aria-pressed="${metroOn}">${metroOn ? "Stop" : "Start"}</button>
           <button type="button" id="bpmDown" aria-label="Metronome slower">−</button>
           <output id="bpm"></output>
-          <button type="button" id="bpmUp" aria-label="Metronome faster">+</button></div>
+          <button type="button" id="bpmUp" aria-label="Metronome faster">+</button>
+          <span class="dots" id="dots" aria-hidden="true">${"<i></i>".repeat(song.beats)}</span></div>
         <div class="ctl">Theme ${themeHtml()}</div>
         <button type="button" class="close" id="rClose" aria-label="Close reader view">Close</button>
       </div></div>
@@ -617,12 +625,14 @@
   let audio = null;
   let metroOn = false;
   let nextBeat = 0;
+  let beatNo = 0; // the next beat's place in the bar, from 0
+  let lit = []; // the beats scheduled but not yet lit: { t, n }
   let metroTimer = 0;
 
-  function clickAt(t) {
+  function clickAt(t, first) {
     const o = audio.createOscillator();
     const g = audio.createGain();
-    o.frequency.value = 1600;
+    o.frequency.value = first ? 2000 : 1600;
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(0.6, t + 0.002);
     g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
@@ -633,9 +643,20 @@
 
   function scheduleBeats() {
     while (nextBeat < audio.currentTime + 0.12) {
-      clickAt(nextBeat);
+      clickAt(nextBeat, beatNo === 0);
+      lit.push({ t: nextBeat, n: beatNo });
+      beatNo = (beatNo + 1) % song.beats;
       nextBeat += 60 / bpm;
     }
+  }
+
+  // Light each dot when its click sounds: the clicks are scheduled ahead, so this waits for the audio clock.
+  function drawDots() {
+    if (!metroOn) return;
+    let n = -1;
+    while (lit.length && lit[0].t <= audio.currentTime) n = lit.shift().n;
+    if (n >= 0) $("dots")?.querySelectorAll("i").forEach((d, i) => d.classList.toggle("on", i === n));
+    requestAnimationFrame(drawDots);
   }
 
   function drawBpm() {
@@ -653,12 +674,16 @@
       b.textContent = on ? "Stop" : "Start";
       b.setAttribute("aria-pressed", String(on));
     }
+    lit = [];
+    $("dots")?.querySelectorAll("i").forEach((d) => d.classList.remove("on"));
     if (!on) return;
     audio ??= new AudioContext();
     audio.resume();
+    beatNo = 0;
     nextBeat = audio.currentTime + 0.05;
     scheduleBeats();
     metroTimer = setInterval(scheduleBeats, 25);
+    requestAnimationFrame(drawDots);
   }
 
   // A step of BPM_STEP, landing on a multiple of it, so 76 goes to 80 or 75.
