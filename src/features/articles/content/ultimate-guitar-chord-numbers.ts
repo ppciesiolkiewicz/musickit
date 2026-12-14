@@ -14,9 +14,9 @@ export const ultimateGuitarChordNumbers: Article = {
     { type: "p", text: "I wanted to see those numbers while I learn a song, right on the page I'm reading anyway. So I built this." },
     { type: "guide", slug: "chords-in-a-key", text: "New to chord numbers? This guide shows where they come from." },
 
-    { type: "figure", src: "/images/learn/attunr-ug-let-it-be.png", width: 1876, height: 1520,
-      alt: "The chords of Let It Be on an Ultimate Guitar page, each with a small number beside it, and a dark panel listing the key, C major, and each chord with its number and notes",
-      caption: "Let It Be with the extension on: each chord has its number in C major, and the Theory panel lists them. I left the lyrics out of the picture." },
+    { type: "figure", src: "/images/learn/attunr-ug-reader-view.png", width: 2360, height: 1520,
+      alt: "Let It Be in the extension's Reader view: big chord names with their numbers in C major above them, blurred lyric lines, and a dark Theory panel listing each chord with its number and notes",
+      caption: "Let It Be in the extension's Reader view, with the Theory panel open. Each chord has its number in C major above it. I've blurred the lyrics." },
 
     { type: "h2", text: "What it adds" },
     { type: "list", items: [
@@ -28,20 +28,21 @@ export const ultimateGuitarChordNumbers: Article = {
     { type: "p", text: "It runs only on Ultimate Guitar's tab pages. It asks for no permissions, keeps nothing but its own settings, and sends nothing anywhere." },
 
     { type: "h2", text: "Install it" },
-    { type: "p", text: "It isn't in the Chrome Web Store, so you add it by hand. It takes a minute, in Chrome or another Chromium browser such as Edge or Brave." },
+    { type: "p", text: "It isn't in the Chrome Web Store, so you add it by hand. It takes a minute, in Chrome or another Chromium browser such as Edge or Brave. Please read the disclaimer first." },
+
+    { type: "h2", text: "Disclaimer" },
+    { type: "p", text: "The extension is free and provided \"as is\" and \"as available\", without any warranty, express or implied, including any warranty that it works, is accurate, is secure, is fit for a particular purpose or infringes no one's rights." },
+    { type: "p", text: "To the fullest extent the law allows, attunr and its author are not liable for any loss or damage that comes from downloading, installing or using the extension, or from being unable to use it. That includes lost data, harm to your computer, browser or accounts, security problems, and changes made to the extension or to this download by anyone else, for example through a hacked account, tool or server." },
+    { type: "p", text: "You install it at your own risk. The download is the extension's full source code in plain JavaScript, so you, or someone you trust, can read it before you install it. Only download it from this page." },
+    { type: "p", text: "The key and the numbers are worked out from each tab, so they can be wrong. Nothing here takes away a right that the Australian Consumer Law or any other law gives you and doesn't let anyone exclude." },
+    { type: "p", text: "attunr isn't made by, endorsed by or connected with Ultimate Guitar, a trademark of its owner. The tabs and lyrics belong to their owners, and your use of Ultimate Guitar is under its own terms. The extension only reads the page you have open and saves none of it. It's MIT licensed, and the licence is in the download." },
+    { type: "download", href: "/downloads/attunr-ug.zip", label: "Download the extension", accept: "I've read the disclaimer above and accept it." },
+
     { type: "list", items: [
-      "[Download the extension](/downloads/attunr-ug.zip) and unzip it.",
+      "Unzip the download.",
       "Go to chrome://extensions and turn on [Developer mode](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked), top right.",
       "Press **Load unpacked** and pick the attunr-ug folder.",
       "Open a chords page on Ultimate Guitar. The **Theory** button is at the bottom right.",
-    ] },
-
-    { type: "exercise", title: "Play the numbers in C major", lines: [
-      "You play the four chords from the Let It Be picture over a backing track: C, G, Am and F.",
-      "In C major, the C chord is the 1st chord, built on the C note. The G chord is the 5th, the Am chord the 6th and the F chord the 4th.",
-      "Press the Play button below to start the backing track. Strum each chord once on beat 1, and say its number as it comes: 1, 5, 6, 4.",
-    ], tool: { type: "backing-track", progression: "pop", key: "c", style: "pop", bpm: 60 }, after: [
-      "In another key the chord names change, but you still say 1, 5, 6, 4.",
     ] },
 
     { type: "h2", text: "When the numbers look wrong" },
@@ -56,12 +57,9 @@ export const ultimateGuitarChordNumbers: Article = {
     { type: "list", items: [
       "Open a song you know and read its numbers before you play it.",
       "Find two songs in different keys with the same numbers.",
-      "Open the Theory panel on Let It Be and play one of the scales it lists over the backing track above.",
+      "Open the Theory panel, pick one of the scales it lists, and play it along with the recording.",
     ] },
     { type: "p", text: "After a few songs, you'll start to hear the 4th and 5th chords coming before you read their names." },
 
-    { type: "h2", text: "No warranty" },
-    { type: "p", text: "The extension is free and comes as is, with no warranty of any kind: use it at your own risk. The key and the numbers are worked out from the tab, so they can be wrong. It's MIT licensed, and the licence is in the download." },
-    { type: "p", text: "attunr isn't made by, endorsed by or connected with Ultimate Guitar. The tabs and lyrics belong to their owners. The extension only reads the page you have open and saves none of it." },
   ],
 };

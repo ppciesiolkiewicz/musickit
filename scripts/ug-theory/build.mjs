@@ -36,7 +36,7 @@ for (const dir of found) {
     globalName: "MusickitTheory",
     platform: "browser",
     target: "chrome120",
-    minify: true,
+    minify: false, // readable: the article and the README tell people to read the code before installing it
     legalComments: "none",
     banner: { js: "// Built from musickit scripts/ug-theory/entry.ts by `npm run ug-theory`. Don't edit: rebuild." },
   });

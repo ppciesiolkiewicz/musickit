@@ -50,7 +50,9 @@ export type ArticleBlock =
    * chord boxes in a row with an arrow between each, for one chord moving up the neck through its shapes (`ui/ChordChain.tsx`):
    * each with its exact frets, as `chord-shapes` writes them, and a caption under it ("A shape")
    */
-  | { type: "chord-chain"; chords: { chord: string; frets: string; caption: string }[] };
+  | { type: "chord-chain"; chords: { chord: string; frets: string; caption: string }[] }
+  /** a file to download behind a checkbox (`ui/DownloadGate.tsx`): `accept` is what the reader agrees to (the disclaimer above it), `label` the button */
+  | { type: "download"; href: string; label: string; accept: string };
 
 /**
  * A smaller step at the end of an exercise, under its own subheading: the same shape moved to another chord ("Move it: B7 to

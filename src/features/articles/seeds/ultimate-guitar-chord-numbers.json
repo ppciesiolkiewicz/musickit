@@ -14,20 +14,29 @@
     "Add a little article around it\n- screenshot\n\nsome content \nDownloadable",
     "COuld we limit operations of this extension to only ultimate guitar page?",
     "Add some disclaimer that comes with no warranty as is etc etc.",
-    "I also noticed  that for this -> https://tabs.ultimate-guitar.com/tab/nirvana/heart-shaped-box-chords-53240 Extension is confused becasue of the mismatch on tuning (can add discalimer)"
+    "I also noticed  that for this -> https://tabs.ultimate-guitar.com/tab/nirvana/heart-shaped-box-chords-53240 Extension is confused becasue of the mismatch on tuning (can add discalimer)",
+    "Screenshot should use our view style - which is higher contrast and different color",
+    "Can we also show fake obfuscated lyrics so it. look like there're lyrics or maybe some song that's without copyrigths",
+    "SOmething more popular",
+    "Remove this 'Play the numbers in C major\"",
+    "NO warranty right under download\n\nMore like a  disclaimer",
+    "Maybe even neeeds to be checked",
+    "Discalimer should be more legal in case Claude Code was hacked or something",
+    "2026-12-14: no exercise on this page, at the author's word (the articles' rule is to end in something to play)."
   ],
   "blocks": [],
   "calculator": [
-    "npm run -s theory -- scale C major (I C, ii Dm, iii Em, IV F, V G, vi Am, vii° Bdim)"
+    "npm run -s theory -- scale C major (I C, ii Dm, iii Em, IV F, V G, vi Am, vii° Bdim): the numbers in the screenshot"
   ],
   "sources": [
     "https://www.ultimate-guitar.com/about/tos.htm (read 2026-12-14: personal, non-commercial use; no scraping or offline readers. The extension reads only the open page and saves nothing.)",
-    "https://tabs.ultimate-guitar.com/tab/the-beatles/let-it-be-chords-17427 (the screenshot: lyric lines removed, UG's banner, toolbar and ads hidden)",
+    "https://tabs.ultimate-guitar.com/tab/the-beatles/let-it-be-chords-17427 (the screenshot: the extension's Reader view with the Theory panel open, lyric lines blurred 7px)",
     "https://tabs.ultimate-guitar.com/tab/nirvana/heart-shaped-box-chords-53240 (Drop D♭: chords named as shapes, key given as the sound; the tuning fix)"
   ],
   "open": [
     "Not in the Chrome Web Store: installed by Load unpacked. Change the Install section if it is published there.",
     "The download, public/downloads/attunr-ug.zip, is rebuilt by npm run ug-theory: run it after any change to the extension.",
-    "The screenshot shows Ultimate Guitar's page with its chord names (no lyrics, no logo). Retake it if UG asks."
+    "The disclaimer was written without a lawyer. Have one read it (and the extension README's copy) before relying on it.",
+    "The screenshot shows Let It Be's title and chord names; the lyrics are blurred. Retake it if asked."
   ]
 }
