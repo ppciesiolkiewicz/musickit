@@ -328,3 +328,10 @@ export function findShift(written: string[], shown: string[], prefer = 0): numbe
   for (const k of [...new Set([mod12(prefer), 0, ...Array.from({ length: 12 }, (_, i) => i)])]) if (fits(k)) return k;
   return null;
 }
+
+// ---------------------------------------------------------------- drums
+
+// The Reader view's Metronome can play the app's drum machine and its grooves (one 4/4 bar each): the same sounds,
+// built from oscillators and noise, so nothing is downloaded.
+export { DRUMS } from "../../src/features/instruments/sequencer/sequencer";
+export { GROOVES, DRUM_LANE_IDS } from "../../src/features/instruments/sequencer/grooves";

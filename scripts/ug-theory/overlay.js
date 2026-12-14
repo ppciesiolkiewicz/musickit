@@ -21,6 +21,8 @@
   prefs.theme ??= "auto"; // "auto" follows the system; "light" or "dark" holds it
   prefs.inline ??= false; // Reader view: each chord line folded into the lyric line under it
   prefs.bpm ??= 90; // the Metronome's tempo when the tab gives none
+  prefs.sound ??= "click"; // the Metronome plays a "click" or "drums"
+  prefs.groove ??= "pop"; // the drums' groove, an id from T.GROOVES
 
   const SIZES = [14, 16, 18, 20, 22, 25, 28, 32];
   const LEARN = "https://attunr.app/learn/";
@@ -188,6 +190,15 @@
     .dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
     .dots i.on { background: var(--chord); }
     .dots i:first-child.on { background: var(--out); }
+    .cfg-wrap { position: relative; display: inline-flex; }
+    .ctl button.cog { display: inline-grid; place-items: center; padding: 0; color: var(--soft); }
+    .ctl button.cog[aria-expanded="true"], .ctl button.cog:hover { color: var(--ink); }
+    .mcfg { position: absolute; top: calc(100% + 6px); left: 0; z-index: 2; min-width: 220px; display: grid; gap: 10px;
+      background: var(--tool); border: 1px solid var(--line); border-radius: 10px; padding: 12px; box-shadow: 0 8px 28px rgb(0 0 0 / .25); }
+    .mrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--soft); font-size: 13px; }
+    .mrow select { height: 30px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink);
+      font: 600 13px/1 system-ui, sans-serif; padding: 0 6px; }
+    .mrow select:disabled { opacity: .5; }
     .pop i { font-style: normal; color: var(--soft); font-size: 11px; }
   </style>
   <div class="marks" id="marks"></div>
@@ -468,7 +479,16 @@
           <button type="button" id="bpmDown" aria-label="Metronome slower">−</button>
           <output id="bpm"></output>
           <button type="button" id="bpmUp" aria-label="Metronome faster">+</button>
-          <span class="dots" id="dots" aria-hidden="true">${"<i></i>".repeat(song.beats)}</span></div>
+          <span class="dots" id="dots" aria-hidden="true">${"<i></i>".repeat(barBeats())}</span>
+          <span class="cfg-wrap">
+            <button type="button" id="metroCfg" class="cog" aria-label="Metronome settings" aria-expanded="false" aria-controls="mcfg">${COG}</button>
+            <div class="mcfg" id="mcfg" hidden>
+              <div class="mrow">Sound <span class="seg" role="group" aria-label="Sound">${[["click", "Click"], ["drums", "Drums"]].map(([v, label]) =>
+                `<button type="button" data-sound="${v}" aria-pressed="${prefs.sound === v}">${label}</button>`).join("")}</span></div>
+              <label class="mrow">Groove <select id="groove" ${prefs.sound === "drums" ? "" : "disabled"}>${T.GROOVES.map((g) =>
+                `<option value="${g.id}" ${prefs.groove === g.id ? "selected" : ""}>${esc(g.name)}</option>`).join("")}</select></label>
+            </div>
+          </span></div>
         ${analysis?.shapes ? `<label class="ctl"><input type="checkbox" id="rNums" ${prefs.badges ? "checked" : ""}> Chord numbers</label>` : ""}
         <label class="ctl"><input type="checkbox" id="rInline" ${prefs.inline ? "checked" : ""}> Two rows per line</label>
         </div>
@@ -487,6 +507,10 @@
     $("metro").onclick = () => setMetronome(!metroOn);
     $("bpmDown").onclick = () => setBpm(-1);
     $("bpmUp").onclick = () => setBpm(1);
+    $("metroCfg").onclick = () => showCfg($("mcfg").hidden);
+    r.onpointerdown = (e) => { if (!e.target.closest?.(".cfg-wrap")) showCfg(false); }; // a press anywhere else closes the settings
+    for (const b of r.querySelectorAll("[data-sound]")) b.onclick = () => setSound({ sound: b.dataset.sound });
+    $("groove").onchange = (e) => setSound({ groove: e.target.value });
     drawBpm();
     const sheet = $("sheet");
     sheet.onpointerover = (e) => { const c = e.target.closest?.(".c"); if (c) showPop(c); };
@@ -625,15 +649,24 @@
 
   // ---------------------------------------------------------------- metronome
 
-  // In the Reader view: a click on every beat from Web Audio, scheduled a little ahead so the beat stays even when
-  // the page is busy. It starts at the tab's own tempo; a tab with none starts at the last tempo set.
+  // In the Reader view: a click on every beat, or the app's drum machine playing a groove, from Web Audio, scheduled
+  // a little ahead on a grid of 16th notes so the beat stays even when the page is busy. It starts at the tab's own
+  // tempo; a tab with none starts at the last tempo set. A groove is one bar of 4/4, so the drums count 4 to the bar.
   let bpm = 90;
   let audio = null;
+  let out = null; // what every sound goes through
+  let noise = null; // a second of white noise for the drums
   let metroOn = false;
-  let nextBeat = 0;
+  let nextStep = 0; // when the next 16th sounds, before swing
+  let stepNo = 0; // the next 16th's place in its beat, 0 to 3
   let beatNo = 0; // the next beat's place in the bar, from 0
   let lit = []; // the beats scheduled but not yet lit: { t, n }
   let metroTimer = 0;
+
+  const COG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`;
+  const groove = () => (prefs.sound === "drums" ? T.GROOVES.find((g) => g.id === prefs.groove) || T.GROOVES[0] : null);
+  const barBeats = () => (groove() ? 4 : song.beats);
+  const HIT = { X: 1, x: 0.6, o: 0.3 }; // a groove's accent, normal hit and ghost note
 
   function clickAt(t, first) {
     const o = audio.createOscillator();
@@ -642,18 +675,52 @@
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(0.6, t + 0.002);
     g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
-    o.connect(g).connect(audio.destination);
+    o.connect(g).connect(out);
     o.start(t);
     o.stop(t + 0.06);
   }
 
   function scheduleBeats() {
-    while (nextBeat < audio.currentTime + 0.12) {
-      clickAt(nextBeat, beatNo === 0);
-      lit.push({ t: nextBeat, n: beatNo });
-      beatNo = (beatNo + 1) % song.beats;
-      nextBeat += 60 / bpm;
+    const g = groove();
+    const beatS = 60 / bpm;
+    while (nextStep < audio.currentTime + 0.12) {
+      const t = nextStep + (g && stepNo === 2 ? (g.swing / 6) * beatS : 0); // swing: the off-beat eighth sounds late
+      if (g) {
+        const at = (beatNo * 4 + stepNo) % 16;
+        T.DRUM_LANE_IDS.forEach((lane, i) => {
+          const v = HIT[g.drums[lane]?.[at]];
+          if (v) T.DRUMS.trigger(audio, out, i, t, v, noise, 0);
+        });
+      }
+      if (stepNo === 0) {
+        if (!g) clickAt(t, beatNo === 0);
+        lit.push({ t, n: beatNo });
+      }
+      nextStep += beatS / 4;
+      if (++stepNo === 4) {
+        stepNo = 0;
+        beatNo = (beatNo + 1) % barBeats();
+      }
     }
+  }
+
+  function showCfg(open) {
+    $("mcfg").hidden = !open;
+    $("metroCfg").setAttribute("aria-expanded", String(open));
+  }
+
+  // A new sound or groove: saved, and heard from the next beat, starting a new bar.
+  function setSound(change) {
+    Object.assign(prefs, change);
+    savePrefs();
+    for (const b of $("reader").querySelectorAll("[data-sound]")) b.setAttribute("aria-pressed", String(prefs.sound === b.dataset.sound));
+    $("groove").disabled = prefs.sound !== "drums";
+    $("dots").innerHTML = "<i></i>".repeat(barBeats());
+    if (!metroOn) return;
+    lit = [];
+    beatNo = 0;
+    nextStep += ((4 - stepNo) % 4) * (60 / bpm / 4);
+    stepNo = 0;
   }
 
   // Light each dot when its click sounds: the clicks are scheduled ahead, so this waits for the audio clock.
@@ -683,10 +750,19 @@
     lit = [];
     $("dots")?.querySelectorAll("i").forEach((d) => d.classList.remove("on"));
     if (!on) return;
-    audio ??= new AudioContext();
+    if (!audio) {
+      audio = new AudioContext();
+      out = audio.createGain();
+      out.gain.value = 0.8;
+      out.connect(audio.destination);
+      noise = audio.createBuffer(1, audio.sampleRate, audio.sampleRate);
+      const d = noise.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
     audio.resume();
     beatNo = 0;
-    nextBeat = audio.currentTime + 0.05;
+    stepNo = 0;
+    nextStep = audio.currentTime + 0.05;
     scheduleBeats();
     metroTimer = setInterval(scheduleBeats, 25);
     requestAnimationFrame(drawDots);
@@ -878,7 +954,9 @@
     $("slower").onclick = () => setSpeed(-1);
     $("faster").onclick = () => setSpeed(1);
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && !$("reader").hidden) setReader(false);
+      if (e.key !== "Escape" || $("reader").hidden) return;
+      if ($("mcfg") && !$("mcfg").hidden) showCfg(false);
+      else setReader(false);
     });
     if (prefs.open) toggle();
     refresh();
