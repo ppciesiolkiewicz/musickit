@@ -1,7 +1,7 @@
 import type { Article } from "../model";
 
 export const ultimateGuitarChordNumbers: Article = {
-  slug: "ultimate-guitar-chord-numbers",
+  slug: "ultimate-guitar-chord-numbers-extension",
   title: "Learn the theory behind any song on Ultimate Guitar",
   metaTitle: "Ultimate Guitar Chord Numbers and Key: A Free Chrome Extension · attunr",
   description: "A free Chrome extension that shows a song's key on Ultimate Guitar, each chord's number in that key, and the scales that fit. Download it and try it.",
@@ -9,6 +9,10 @@ export const ultimateGuitarChordNumbers: Article = {
   updated: "2026-12-14",
   sings: false,
   topics: ["guitar", "theory"],
+  preview: {
+    src: "/images/learn/attunr-ug-reader-view.png",
+    tag: "Free Chrome extension",
+  },
   blocks: [
     { type: "p", text: "The name of a chord changes with the key, but its number stays the same. Once you see that a song uses the 1st, 5th, 6th and 4th chords of its key, you know the chords of many other songs that use the same numbers in another key." },
     { type: "p", text: "I wanted to see those numbers while I learn a song, right on the page I'm reading anyway. So I built this." },

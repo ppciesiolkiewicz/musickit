@@ -26,13 +26,24 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const a = articleOf((await params).slug);
   const [outfit, geist, geistBold] = await Promise.all([font("outfit-wordmark.ttf"), font("geist-400.ttf"), font("geist-600.ttf")]);
   const title = a?.title ?? "Learn";
-  const art = a ? `data:image/svg+xml;base64,${(await readFile(join(process.cwd(), "public", articleArt(a.slug)))).toString("base64")}` : null;
+  /* an article with a `preview` (a screenshot of what it is about) shows that, from its top edge, instead of its picture */
+  const shot = a?.preview;
+  const art = a
+    ? shot
+      ? `data:image/png;base64,${(await readFile(join(process.cwd(), "public", shot.src))).toString("base64")}`
+      : `data:image/svg+xml;base64,${(await readFile(join(process.cwd(), "public", articleArt(a.slug)))).toString("base64")}`
+    : null;
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: BG, color: INK, fontFamily: "Geist" }}>
-        {art && <img src={art} width={1200} height={480} alt="" />}
+        {art && (shot ? (
+          <div style={{ display: "flex", width: 1200, height: 440, overflow: "hidden" }}>
+            <img src={art} width={1200} height={773} alt="" />
+          </div>
+        ) : <img src={art} width={1200} height={480} alt="" />)}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexGrow: 1, padding: "0 56px" }}>
-          <div style={{ display: "flex", flexDirection: "column", maxWidth: 860 }}>
+          <div style={{ display: "flex", flexDirection: "column", maxWidth: shot ? 900 : 860 }}>
+            {shot && <div style={{ fontSize: 22, marginBottom: 6, color: GOLD, fontWeight: 600 }}>{shot.tag}</div>}
             <div style={{ fontSize: title.length > 44 ? 36 : 42, lineHeight: 1.12, fontWeight: 600, letterSpacing: -0.8 }}>{title}</div>
             {a?.sings && <div style={{ fontSize: 22, marginTop: 8, color: GOLD }}>Sing along on the page, your pitch drawn live</div>}
           </div>

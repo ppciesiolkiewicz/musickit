@@ -94,6 +94,12 @@ export interface Article {
   labels?: LabelSystem;
   /** every guitar neck on the page ends by this fret; absent: the tools' own */
   frets?: number;
+  /**
+   * a screenshot for the link preview instead of the article's picture, for an article about something on the screen (the
+   * Ultimate Guitar extension): `src` in `public`, drawn over the top of the preview from its top edge, `tag` a short line over
+   * the title ("Free Chrome extension")
+   */
+  preview?: { src: string; tag: string };
   blocks: ArticleBlock[];
 }
 
