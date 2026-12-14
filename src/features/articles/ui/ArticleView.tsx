@@ -15,7 +15,7 @@ import { splitChords } from "../chordNames";
 import { ARTICLES } from "../index";
 import { AUTHOR } from "../author";
 import { blockRoots, markArticle, markTitle, type Mark } from "../marks";
-import { articleLabels, type Article, type ArticleBlock } from "../model";
+import { articleLabels, headingId, type Article, type ArticleBlock } from "../model";
 import ArticleCard from "./ArticleCard";
 import ChordChain, { CagedChain } from "./ChordChain";
 import ChordFinder from "./ChordFinder";
@@ -79,7 +79,15 @@ function Block({ block, lines, root }: { block: ArticleBlock; /** the block's li
     case "p":
       return <p className="text-slate-300"><Inline runs={lines[0]} root={root} /></p>;
     case "h2":
-      return <h2 className="mt-6 border-t border-slate-800 pt-8 text-xl font-semibold text-slate-50">{block.text}</h2>;
+      return <h2 id={headingId(block.text)} className="mt-6 scroll-mt-20 border-t border-slate-800 pt-8 text-xl font-semibold text-slate-50">{block.text}</h2>;
+    case "jump":
+      return (
+        <p>
+          <a href={`#${headingId(block.to)}`} className="inline-flex items-center gap-1.5 rounded-full border border-sky-400/60 px-4 py-1.5 font-semibold text-sky-300 transition hover:bg-sky-400/10">
+            {block.label}<Icon name="chevron-down" size={15} />
+          </a>
+        </p>
+      );
     case "list":
       return <ul className="flex list-disc flex-col gap-1.5 pl-5 text-slate-300">{block.items.map((t, i) => <li key={t}><Inline runs={lines[i]} root={root} /></li>)}</ul>;
     case "care":

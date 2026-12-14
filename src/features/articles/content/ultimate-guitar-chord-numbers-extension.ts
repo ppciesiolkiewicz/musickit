@@ -14,13 +14,14 @@ export const ultimateGuitarChordNumbers: Article = {
     tag: "Free Chrome extension",
   },
   blocks: [
+    { type: "jump", to: "Install it", label: "Skip to Install it" },
     { type: "p", text: "The name of a chord changes with the key, but its number stays the same. Once you see that a song uses the 1st, 5th, 6th and 4th chords of its key, you know the chords of many other songs that use the same numbers in another key." },
     { type: "p", text: "I wanted to see those numbers while I learn a song, right on the page I'm reading anyway. So I built this." },
     { type: "guide", slug: "chords-in-a-key", text: "New to chord numbers? This guide shows where they come from." },
 
     { type: "figure", src: "/images/learn/attunr-ug-reader-view.png", width: 2360, height: 1520,
       alt: "Let It Be in the extension's Reader view: big chord names with their numbers in C major above them, blurred lyric lines, and the Theory panel listing each chord with its number and notes",
-      caption: "Let It Be in the extension's Reader view, with the Theory panel open. Each chord has its number in C major above it. I've blurred the lyrics." },
+      caption: "Let It Be in the extension's Reader view, with the Theory panel open. Each chord has its number in C major above it. I've blurred most of the lyrics." },
 
     { type: "h2", text: "What it adds" },
     { type: "list", items: [

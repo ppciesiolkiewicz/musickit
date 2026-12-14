@@ -52,7 +52,12 @@ export type ArticleBlock =
    */
   | { type: "chord-chain"; chords: { chord: string; frets: string; caption: string }[] }
   /** a file to download behind a checkbox (`ui/DownloadGate.tsx`): `accept` is what the reader agrees to (the disclaimer above it), `label` the button */
-  | { type: "download"; href: string; label: string; accept: string };
+  | { type: "download"; href: string; label: string; accept: string }
+  /** a button to a heading further down the page (`to`, the heading's text exactly, `headingId`), for a reader who came for that part: "Skip to Install it" */
+  | { type: "jump"; to: string; label: string };
+
+/** the id a heading gets on the page, so a link can point at it: "Install it" is `install-it` */
+export const headingId = (text: string): string => text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 /**
  * A smaller step at the end of an exercise, under its own subheading: the same shape moved to another chord ("Move it: B7 to
