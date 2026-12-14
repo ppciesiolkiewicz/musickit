@@ -15,7 +15,7 @@ export const ultimateGuitarChordNumbers: Article = {
     { type: "guide", slug: "chords-in-a-key", text: "New to chord numbers? This guide shows where they come from." },
 
     { type: "figure", src: "/images/learn/attunr-ug-reader-view.png", width: 2360, height: 1520,
-      alt: "Let It Be in the extension's Reader view: big chord names with their numbers in C major above them, blurred lyric lines, and a dark Theory panel listing each chord with its number and notes",
+      alt: "Let It Be in the extension's Reader view: big chord names with their numbers in C major above them, blurred lyric lines, and the Theory panel listing each chord with its number and notes",
       caption: "Let It Be in the extension's Reader view, with the Theory panel open. Each chord has its number in C major above it. I've blurred the lyrics." },
 
     { type: "h2", text: "What it adds" },
