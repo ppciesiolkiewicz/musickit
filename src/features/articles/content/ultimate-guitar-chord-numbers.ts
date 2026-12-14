@@ -52,14 +52,5 @@ export const ultimateGuitarChordNumbers: Article = {
       "**A lowered tuning**, such as a half step down: the same. The tab names the shapes, so the numbers follow them.",
       "**An open or unusual tuning**: the panel says the numbers can be off, since the chord names may be shapes or sounds.",
     ] },
-
-    { type: "h2", text: "Make it your own" },
-    { type: "list", items: [
-      "Open a song you know and read its numbers before you play it.",
-      "Find two songs in different keys with the same numbers.",
-      "Open the Theory panel, pick one of the scales it lists, and play it along with the recording.",
-    ] },
-    { type: "p", text: "After a few songs, you'll start to hear the 4th and 5th chords coming before you read their names." },
-
   ],
 };
