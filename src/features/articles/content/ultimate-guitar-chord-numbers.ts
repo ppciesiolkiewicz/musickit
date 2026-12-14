@@ -31,11 +31,8 @@ export const ultimateGuitarChordNumbers: Article = {
     { type: "p", text: "It isn't in the Chrome Web Store, so you add it by hand. It takes a minute, in Chrome or another Chromium browser such as Edge or Brave. Please read the disclaimer first." },
 
     { type: "h2", text: "Disclaimer" },
-    { type: "p", text: "The extension is free and provided \"as is\" and \"as available\", without any warranty, express or implied, including any warranty that it works, is accurate, is secure, is fit for a particular purpose or infringes no one's rights." },
-    { type: "p", text: "To the fullest extent the law allows, attunr and its author are not liable for any loss or damage that comes from downloading, installing or using the extension, or from being unable to use it. That includes lost data, harm to your computer, browser or accounts, security problems, and changes made to the extension or to this download by anyone else, for example through a hacked account, tool or server." },
-    { type: "p", text: "You install it at your own risk. The download is the extension's full source code in plain JavaScript, so you, or someone you trust, can read it before you install it. Only download it from this page." },
-    { type: "p", text: "The key and the numbers are worked out from each tab, so they can be wrong. Nothing here takes away a right that the Australian Consumer Law or any other law gives you and doesn't let anyone exclude." },
-    { type: "p", text: "attunr isn't made by, endorsed by or connected with Ultimate Guitar, a trademark of its owner. The tabs and lyrics belong to their owners, and your use of Ultimate Guitar is under its own terms. The extension only reads the page you have open and saves none of it. It's MIT licensed, and the licence is in the download." },
+    { type: "p", text: "The extension is free, MIT licensed and provided \"as is\", without warranty. You install it at your own risk, and to the fullest extent the law allows, attunr isn't liable for any loss from using it. This doesn't remove your rights under the Australian Consumer Law. The download is the full source in plain JavaScript, so you can read it first. Only download it from this page." },
+    { type: "p", text: "The key and numbers are worked out from each tab, so they can be wrong. attunr isn't connected with Ultimate Guitar, a trademark of its owner." },
     { type: "download", href: "/downloads/attunr-ug.zip", label: "Download the extension", accept: "I've read the disclaimer above and accept it." },
 
     { type: "list", items: [
