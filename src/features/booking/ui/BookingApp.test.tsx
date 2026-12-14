@@ -69,7 +69,7 @@ test("loading, failed with Try again, and the panel once the set-up is in", () =
 test("an account that can't have a booking page gets a line and Change your plan, not a blank page", () => {
   const html = shell({ kind: "loading" }, "not-teacher");
   assert.match(html, /Only a teacher's account can have a booking page/);
-  assert.match(html, /href="\/account"[^>]*>Change your plan</);
+  assert.match(html, /href="\/account\/subscription"[^>]*>Change your plan</);
   assert.match(shell({ kind: "loading" }, "logged-out"), /Log in to set up your booking page/);
 });
 

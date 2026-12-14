@@ -310,6 +310,8 @@ export const PAGE_WORDS = {
   saving: "Saving…",
   discard: "Discard changes",
   pageSaved: "Booking page saved.",
+  /** the toast after Save under About you on Profile in Your account */
+  profileSaved: "Profile saved.",
   hoursSaved: "Hours saved.",
   leaveTitle: "Leave without saving?",
   leaveBody: "Some of your changes on this page aren't saved. If you leave now, they're lost.",

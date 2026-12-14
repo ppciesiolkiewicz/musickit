@@ -66,10 +66,10 @@ test("a failed list load shows the error and Try again", () => {
   assert.equal(addButton(html), undefined, "no Add while the list is unknown");
 });
 
-test("an account without students gets a line and a link to /account, not a blank page; no accounts gets its line", () => {
+test("an account without students gets a line and a link to /account/subscription, not a blank page; no accounts gets its line", () => {
   const html = view({ kind: "loading" }, { access: "not-teacher" });
   assert.match(html, /Only a teacher&#x27;s account can have students/);
-  assert.match(html, /href="\/account"[^>]*>Change your plan</);
+  assert.match(html, /href="\/account\/subscription"[^>]*>Change your plan</);
   assert.match(view({ kind: "loading" }, { access: "no-accounts" }), /needs a teacher&#x27;s account/);
 });
 

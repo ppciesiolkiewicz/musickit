@@ -68,7 +68,7 @@ function ChipList({ label, helpText, value, suggestions, placeholder, onChange }
  * levels and tags, and the Save bar while these fields differ from the saved page (always on a first visit). Its Save
  * sends only these fields over the saved page, so an unsaved address on Booking page settings stays unsaved.
  */
-export function ProfileView({ page, draft, onChange, onSave, onDiscard, busy, error, photo, onPhoto, onRemovePhoto }: {
+export function ProfileView({ page, draft, onChange, onSave, onDiscard, busy, error, photo, onPhoto, onRemovePhoto, bare = false, changed }: {
   page: PageSettings | null;
   draft: PageDraft;
   onChange: (d: PageDraft) => void;
@@ -79,15 +79,19 @@ export function ProfileView({ page, draft, onChange, onSave, onDiscard, busy, er
   photo: { busy: boolean; error: string | null };
   onPhoto: (file: File) => void;
   onRemovePhoto: () => void;
+  /** no panel and no heading: the fields alone, for a page that draws its own section (Profile in Your account) */
+  bare?: boolean;
+  /** whether the Save bar shows, where the caller knows better (a first visit with nothing typed yet) */
+  changed?: boolean;
 }) {
   const fileRef = useRef<HTMLInputElement>(null);
-  const dirty = !page || partDiffers("profile", draft, draftOf(page));
+  const dirty = changed ?? (!page || partDiffers("profile", draft, draftOf(page)));
   const set = <K extends keyof PageDraft>(k: K, v: PageDraft[K]) => onChange({ ...draft, [k]: v });
 
   return (
     <div className="flex flex-col gap-4">
-      <section className={panel}>
-        <Heading helpText={W.aboutHelp}>{W.aboutHeading}</Heading>
+      <section className={bare ? "" : panel}>
+        {!bare && <Heading helpText={W.aboutHelp}>{W.aboutHeading}</Heading>}
         <div className="flex flex-col gap-4">
           <Row>
             <span className="text-sm text-slate-300">{W.photoLabel}</span>

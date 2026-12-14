@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import PageShell from "@/components/PageShell";
 import AccountNav from "@/features/account/ui/AccountNav";
 import AccountPanel from "@/features/account/ui/AccountPanel";
+import AboutEditor from "@/features/booking/ui/AboutEditor";
 import { paymentsEnabled } from "@/features/account/server/paymentsEnabled";
 
 export const metadata: Metadata = { title: "Your account · attunr", robots: { index: false } };
@@ -14,7 +15,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
   return (
     <PageShell title="Your account" active="/account">
       <AccountNav current="profile">
-        <AccountPanel payments={paymentsEnabled()} />
+        <AccountPanel payments={paymentsEnabled()} about={<AboutEditor />} />
       </AccountNav>
     </PageShell>
   );
