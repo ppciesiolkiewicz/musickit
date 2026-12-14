@@ -2,8 +2,8 @@ import type { Article } from "../model";
 
 export const ultimateGuitarChordNumbers: Article = {
   slug: "ultimate-guitar-chord-numbers",
-  title: "See the key and chord numbers on Ultimate Guitar",
-  metaTitle: "See the Key and Chord Numbers on Ultimate Guitar: a Free Chrome Extension · attunr",
+  title: "Learn the theory behind any song on Ultimate Guitar",
+  metaTitle: "Ultimate Guitar Chord Numbers and Key: A Free Chrome Extension · attunr",
   description: "A free Chrome extension that shows a song's key on Ultimate Guitar, each chord's number in that key, and the scales that fit. Download it and try it.",
   intro: "I made a small, free Chrome extension for Ultimate Guitar. It shows the key of the song you have open and puts each chord's number next to it.",
   updated: "2026-12-14",
