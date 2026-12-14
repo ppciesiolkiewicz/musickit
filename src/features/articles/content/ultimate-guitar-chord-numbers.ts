@@ -31,9 +31,9 @@ export const ultimateGuitarChordNumbers: Article = {
     { type: "p", text: "It isn't in the Chrome Web Store, so you add it by hand. It takes a minute, in Chrome or another Chromium browser such as Edge or Brave. Please read the disclaimer first." },
 
     { type: "h2", text: "Disclaimer" },
-    { type: "p", text: "The extension is free, MIT licensed and provided \"as is\", without warranty. You install it at your own risk, and to the fullest extent the law allows, attunr isn't liable for any loss from using it. This doesn't remove your rights under the Australian Consumer Law. The code is plain JavaScript, open on [GitHub](https://github.com/ppciesiolkiewicz/music-theory-for-ultimate-guitar), so you can read it first. Only download it from the link below, which is the extension's GitHub release." },
+    { type: "p", text: "The extension is free, MIT licensed and provided \"as is\", without warranty. You install it at your own risk, and to the fullest extent the law allows, attunr isn't liable for any loss from using it. This doesn't remove your rights under the Australian Consumer Law. The code is plain JavaScript, open on [GitHub](https://github.com/attunr/music-theory-for-ultimate-guitar), so you can read it first. Only download it from the link below, which is the extension's GitHub release." },
     { type: "p", text: "The key and numbers are worked out from each tab, so they can be wrong. attunr isn't connected with Ultimate Guitar, a trademark of its owner." },
-    { type: "download", href: "https://github.com/ppciesiolkiewicz/music-theory-for-ultimate-guitar/releases/latest/download/music-theory-for-ultimate-guitar.zip", label: "Download the extension", accept: "I've read the disclaimer above and accept it." },
+    { type: "download", href: "https://github.com/attunr/music-theory-for-ultimate-guitar/releases/latest/download/music-theory-for-ultimate-guitar.zip", label: "Download the extension", accept: "I've read the disclaimer above and accept it." },
 
     { type: "list", items: [
       "Unzip the download.",
