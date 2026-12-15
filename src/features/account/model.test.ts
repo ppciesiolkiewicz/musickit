@@ -71,3 +71,11 @@ test("cleanAccounts gives an account without permissions an empty list", () => {
   assert.deepEqual(cleanAccounts([old])[0].permissions, []);
   assert.equal(cleanAccounts([{ ...old, role: "admin" }]).length, 0);
 });
+
+test("can(paidTools): off only for an account on Free, and never for nobody or an admin", () => {
+  assert.equal(can(null, "paidTools"), true);
+  assert.equal(can(acc(), "paidTools"), true, "an account stored before has no field");
+  assert.equal(can(acc({ paidTools: true }), "paidTools"), true);
+  assert.equal(can(acc({ paidTools: false }), "paidTools"), false);
+  assert.equal(can(acc({ paidTools: false, permissions: ["admin"] }), "paidTools"), true);
+});

@@ -4,7 +4,7 @@ import { isLive, mustPay, onPlanNow, paidThroughCheckout } from "../billing";
 import { earlyPriceOn, paymentsEnabled } from "./paymentsEnabled";
 import { isJoinPath, setupHref } from "../loginGuard";
 import { NEW_ACCOUNT_ROLE, cleanEmail, cleanName, emailName, isEmail, type Account } from "../model";
-import { canChoose, choosablePlans, pricedWithYou, roleOnPlan, TAUGHT_PLAN_ID, type Billing, type Plan } from "../plans";
+import { canChoose, choosablePlans, FREE_PLAN_ID, pricedWithYou, roleOnPlan, TAUGHT_PLAN_ID, type Billing, type Plan } from "../plans";
 import { termsVersion } from "../terms";
 import type { AuthRepo, TokenRow, UserRow } from "./repo";
 
@@ -57,8 +57,11 @@ export const toAccount = (row: UserRow, paymentsOn = paymentsEnabled(), now = ne
   const needsPayment = mustPay(u, paymentsOn);
   return {
     id: u.id, name: u.name, email: u.email, role: u.role, permissions: u.permissions, createdAt: u.createdAt.toISOString(),
-    // a teacher's student comes on the teacher's plan, and sets the rest up once: their name and the terms
-    needsSetup: u.planId === null || needsPayment || (u.planId === TAUGHT_PLAN_ID && u.termsAcceptedAt === null),
+    // a teacher's student comes on the teacher's plan, and sets the rest up once: their name and the terms.
+    // A paid plan with no live subscription holds no one on setup: they are on Free until they pay.
+    needsSetup: u.planId === null || (u.planId === TAUGHT_PLAN_ID && u.termsAcceptedAt === null),
+    // Free, and a payer with no live subscription, have none of the paid tools; works with payments off too
+    paidTools: u.planId !== FREE_PLAN_ID && !needsPayment,
     // only with payments on: off, the account is as it was before payments
     ...(paymentsOn ? { needsPayment, subscribed: u.stripeSubscriptionId !== null && isLive(u.subscriptionStatus), paymentExempt: u.paymentExempt } : {}),
     emailUpdates: u.emailUpdatesAt !== null, taught: u.planId === TAUGHT_PLAN_ID,
@@ -238,7 +241,7 @@ export async function setEmailUpdates(deps: AuthDeps, userId: string, on: unknow
 }
 
 /** The plans a person can see and the one they are on (see `choosablePlans`). Null when there is no such user. */
-/** `current` is null for an account that hasn't chosen one yet; `billing` is how they pay for it. */
+/** `current` is null for an account that hasn't chosen one yet, `FREE_PLAN_ID` for Free (also after a code plan ended); `billing` is how they pay for it. */
 export async function accountPlans(deps: AuthDeps, userId: string): Promise<AccountPlans | null> {
   const had = await deps.repo.userById(userId);
   if (!had) return null;

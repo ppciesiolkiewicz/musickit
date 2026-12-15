@@ -33,10 +33,15 @@ export interface Account {
   /** No plan chosen yet: a new account, held on /account/setup until it chooses one. */
   needsSetup: boolean;
   /**
-   * Payments are on and their paid plan has no live subscription (`mustPay` in billing.ts). `needsSetup` is true too, so
-   * the same gate holds them on /account/setup, which sends them to Checkout. Accounts stored before this have no field.
+   * Payments are on and their paid plan has no live subscription (`mustPay` in billing.ts). They are on Free until they pay
+   * (`paidTools` is false), and `needsSetup` is false: nothing holds them. Accounts stored before this have no field.
    */
   needsPayment?: boolean;
+  /**
+   * Has the tools that need a paid plan: false on Free, and for a payer with no live subscription; true on every other plan.
+   * Missing (older stored data, a local account) counts as true.
+   */
+  paidTools?: boolean;
   /** Has a Stripe subscription they can manage (Manage billing on /account). */
   subscribed?: boolean;
   /** Keeps their plan with no payment (had one before payments came); may still pay from /account. */
@@ -60,6 +65,8 @@ export const FEATURES = {
   sharePlan: ["teacher", "owner"],
   /** Having students: making their accounts and reading and writing their plans. */
   students: ["teacher", "owner"],
+  /** The tools and pages that need a paid plan. Decided by `Account.paidTools`, not by role: every role may have it (`can`). */
+  paidTools: ["student", "teacher", "owner"],
 } as const satisfies Record<string, readonly Role[]>;
 export type Feature = keyof typeof FEATURES;
 
@@ -77,10 +84,12 @@ export function cleanPermissions(raw: unknown): Permission[] | null {
 
 /**
  * May this person use the feature? `null` is nobody signed in: the one local person of this browser, who can use
- * everything. The admin permission opens every feature, whatever the role.
+ * everything. The admin permission opens every feature, whatever the role. `paidTools` is the one feature that reads a
+ * plan-derived field of the account (`Account.paidTools`) and not its role.
  */
 export function can(account: Account | null, feature: Feature): boolean {
   if (!account) return true;
+  if (feature === "paidTools") return account.paidTools !== false || hasPermission(account, "admin");
   return (FEATURES[feature] as readonly Role[]).includes(account.role) || hasPermission(account, "admin");
 }
 

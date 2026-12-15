@@ -21,11 +21,11 @@ async function userOn(planId: string, exempt: boolean) {
   return { store, deps, id: u.id };
 }
 
-test("payments on: an unpaid account is held on setup; an exempt one isn't; a live subscription lets it in", async () => {
+test("payments on: an unpaid account is on Free, not held on setup; an exempt one isn't; a live subscription lets it in", async () => {
   const { store, id } = await userOn("student", false);
   const row = () => store.users.find((x) => x.id === id)!;
   assert.equal(toAccount(row(), false).needsSetup, false, "payments off: as before");
-  assert.deepEqual([toAccount(row(), true).needsSetup, toAccount(row(), true).needsPayment], [true, true]);
+  assert.deepEqual([toAccount(row(), true).needsSetup, toAccount(row(), true).needsPayment, toAccount(row(), true).paidTools], [false, true, false]);
   await store.repo.setSubscription(id, "sub_1", "trialing", true, new Date());
   assert.deepEqual([toAccount(row(), true).needsSetup, toAccount(row(), true).subscribed], [false, true]);
   row().paymentExempt = true;

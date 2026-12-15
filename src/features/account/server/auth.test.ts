@@ -30,6 +30,7 @@ import {
   type GoogleProfile,
 } from "./auth";
 import { memoryRepo } from "./repo.memory";
+import type { UserRow } from "./repo";
 
 const START = Date.UTC(2026, 10, 11, 12, 0, 0);
 
@@ -565,3 +566,33 @@ test("a teacher's student who logs in the normal way, by the email link or Googl
   assert.equal((await repo.studentLink(teacher.id, byGoogle.id))?.claimedAt?.getTime(), deps.now().getTime());
 });
 
+
+const paidRow = (over: Partial<UserRow>): UserRow => ({
+  id: "u1", email: "a@example.com", name: "A", role: "student", permissions: [], planId: null, billing: "year", paymentExempt: false,
+  planEndsAt: null, stripeCustomerId: null, stripeSubscriptionId: null, subscriptionStatus: null, emailUpdatesAt: null,
+  termsAcceptedAt: null, termsVersion: null, createdAt: new Date(START), ...over,
+});
+const paidNow = new Date(START);
+
+test("Free account: set up, no paid tools", () => {
+  const a = toAccount(paidRow({ planId: "free" }), true, paidNow);
+  assert.equal(a.needsSetup, false);
+  assert.equal(a.paidTools, false);
+  assert.equal(toAccount(paidRow({ planId: "free" }), false, paidNow).paidTools, false, "payments off: still Free");
+});
+
+test("paid plan with no live subscription drops to Free", () => {
+  const a = toAccount(paidRow({ planId: "student", subscriptionStatus: "canceled" }), true, paidNow);
+  assert.deepEqual([a.needsSetup, a.needsPayment, a.paidTools], [false, true, false]);
+});
+
+test("taught and comped plans keep paid tools", () => {
+  for (const planId of ["taught", "personal-demo", "indieappcircle-student", "teacher-unlimited", "student"])
+    assert.equal(toAccount(paidRow({ planId, termsAcceptedAt: paidNow, paymentExempt: planId === "student" }), true, paidNow).paidTools, true, planId);
+  assert.equal(toAccount(paidRow({ planId: "student" }), false, paidNow).paidTools, true, "payments off");
+});
+
+test("an ended code plan reads as Free with no paid tools", () => {
+  const a = toAccount(paidRow({ planId: "indieappcircle-student", planEndsAt: new Date(START - 1) }), true, paidNow);
+  assert.deepEqual([a.needsSetup, a.paidTools], [false, false]);
+});
