@@ -1,9 +1,8 @@
-// Builds the attunr overlay for Ultimate Guitar tab pages into the browser extensions that carry it:
+// Builds the attunr overlay for Ultimate Guitar tab pages into the browser extension that carries it:
 // scripts/ug-theory/entry.ts becomes theory.js (window.MusickitTheory); overlay.js and early.js are copied as they are.
-// The extensions live next to this repo: ../music-theory-for-ultimate-guitar/extension (public, on GitHub:
-// theory, reader view, autoscroll) and ../ug-saved-tabs-export (private: saving tabs, plus the same overlay).
-// Pass other folders as arguments.
-//   npm run ug-theory [-- ../music-theory-for-ultimate-guitar/extension ../ug-saved-tabs-export]
+// The extension lives next to this repo: ../music-theory-for-ultimate-guitar/extension (public, on GitHub: theory,
+// reader view, autoscroll). Pass other folders as arguments.
+//   npm run ug-theory [-- ../music-theory-for-ultimate-guitar/extension]
 // Nothing is zipped here: the public repo's Release workflow builds, attests and publishes its zip from a version tag,
 // and the /learn article links to that release.
 import { build } from "esbuild";
@@ -13,7 +12,7 @@ import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const given = process.argv.slice(2);
-const dirs = (given.length ? given : ["../../../music-theory-for-ultimate-guitar/extension", "../../../ug-saved-tabs-export"].map((d) => path.join(here, d))).map((d) =>
+const dirs = (given.length ? given : ["../../../music-theory-for-ultimate-guitar/extension"].map((d) => path.join(here, d))).map((d) =>
   path.resolve(d),
 );
 

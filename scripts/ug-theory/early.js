@@ -2,7 +2,7 @@
 // each frame away once it's on the screen. Keep it, so the overlay can find the red playback line in the canvas and
 // put the names of the notes above it. Nothing else changes.
 //
-// Source: musickit scripts/ug-theory/early.js. `npm run ug-theory` copies it into every extension that carries the overlay.
+// Source: musickit scripts/ug-theory/early.js. `npm run ug-theory` copies it into the attunr extension.
 (() => {
   const getContext = HTMLCanvasElement.prototype.getContext;
   HTMLCanvasElement.prototype.getContext = function (type, options) {

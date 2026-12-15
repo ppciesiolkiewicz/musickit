@@ -1,6 +1,6 @@
 /**
- * Music theory for the UG browser extensions (../music-theory-for-ultimate-guitar/extension, public on GitHub, and ../ug-saved-tabs-export, not in this repo).
- * Built by `npm run ug-theory` into each extension's theory.js as `window.MusickitTheory`, so the overlay on an
+ * Music theory for the UG browser extension (../music-theory-for-ultimate-guitar/extension, public on GitHub).
+ * Built by `npm run ug-theory` into the extension's theory.js as `window.MusickitTheory`, so the overlay on an
  * Ultimate Guitar page names keys, chord numbers and scales with the same code the app draws with.
  * The extension is plain JavaScript: rebuild after changing this file or the theory code it uses.
  */

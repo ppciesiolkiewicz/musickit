@@ -3,9 +3,8 @@
 // Runs in the page (MAIN world) so it can read UG's data store, after theory.js (built from musickit) has set
 // window.MusickitTheory. Everything stays in this page: nothing is sent anywhere.
 //
-// Source: musickit scripts/ug-theory/overlay.js. `npm run ug-theory` copies it into every extension that carries it
-// (the public attunr one and the private saved-tabs one). Two of them can be installed at once: both run in the page's
-// MAIN world, so the first one to run sets window.__mkOverlay and the second one stops.
+// Source: musickit scripts/ug-theory/overlay.js. `npm run ug-theory` copies it into the attunr extension. It runs once
+// a page: the first run sets window.__mkOverlay and any second copy stops.
 (() => {
   const T = window.MusickitTheory;
   if (!T || window.__mkOverlay) return;
