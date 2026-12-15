@@ -14,7 +14,7 @@ export const errorLine = "text-xs text-rose-300";
 export const help = "text-xs text-slate-400";
 /**
  * The bar under a tab's edits: what isn't saved, the error of a failed save, Discard changes and Save. While it shows it
- * sets `--corner-stack` (as the day timer does), so the chat bubble and the Rec tab sit above it on a phone, not over its buttons.
+ * sets `--corner-stack` (as the day timer does), so the Rec tab sits above it on a phone, not over its buttons.
  */
 export function SaveBar({ line, onSave, onDiscard, busy, error, canSave = true }: { line: string; onSave: () => void; onDiscard?: () => void; busy: boolean; error: string | null; canSave?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);

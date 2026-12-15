@@ -57,7 +57,7 @@ export async function postMessage(repo: MessagesRepo, mailer: Mailer, account: {
   return { ok: true, threadId: thread.id };
 }
 
-/** The user's threads for the bubble, newest first, and how many have a reply they haven't read. */
+/** The user's threads, newest first, and how many have a reply they haven't read. */
 export async function userThreads(repo: MessagesRepo, userId: string) {
   const rows = await repo.threadsOf(userId);
   const threads = await Promise.all(
@@ -69,7 +69,7 @@ export async function userThreads(repo: MessagesRepo, userId: string) {
   return { threads, unread: threads.filter((t) => t.unread).length };
 }
 
-/** How many of the user's threads have a reply they haven't read: the bubble's dot, without the previews. */
+/** How many of the user's threads have a reply they haven't read: the nav chat icon's dot, without the previews. */
 export async function unreadCount(repo: MessagesRepo, userId: string): Promise<number> {
   return (await repo.threadsOf(userId)).filter((t) => isUnread(t.lastAdminAt, t.userReadAt)).length;
 }

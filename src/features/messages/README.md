@@ -6,15 +6,14 @@ section that is wrong. So each message carries where it was sent from. Design:
 
 ## The three ways in
 
-- **The chat bubble** (`ui/Bubble.tsx`, mounted in `src/app/layout.tsx`). Signed-in users only, at the bottom left, away
-  from the Rec tab, the day timer and the dev Notes button; on a phone lifted over the day timer by `--corner-stack`. Hidden
-  where it would cover a tool (`model/placement.ts`). It opens a panel on the user's newest thread, with a list of
-  their threads and New message. A message goes into the thread open in the panel.
+- **The chat icon in the nav** (`ui/MessagesLink.tsx`, in `SiteNav` before the account name). Signed-in users only.
+  Opens `/feedback?tab=messages`. An amber dot marks an unread reply (`/api/me/messages?count=1`, on load and every
+  minute while the tab is visible).
 - **The Feedback page** (`/feedback`, `ui/FeedbackPage.tsx`, `FEEDBACK_HREF`), in two tabs. Send feedback: each send
   starts a new thread. Messages: the user's threads, each with our replies and a box to answer. `?thread=<id>` opens
-  Messages on that thread (our reply email links there), `?tab=messages` on the newest. Linked from the profile menu
+  Messages on that thread (our reply email links there), `?tab=messages` on the newest. Linked from the nav's chat icon, the profile menu
   and the beta line on `/account`; `/account#feedback` sends people here.
-- **Bold in our replies** (`ui/MessageText.tsx`): the bubble, the Messages tab and the admin inbox show **text** in our
+- **Bold in our replies** (`ui/MessageText.tsx`): the Messages tab and the admin inbox show **text** in our
   replies as bold, like the reply email. What a player wrote is shown as typed.
 - **The contact form** (`/api/contact`, `src/features/contact`). Anyone can use it. Each message is also saved here as a
   new thread: the sender's when they are signed in, else one with only the email they typed.
@@ -22,9 +21,6 @@ section that is wrong. So each message carries where it was sent from. Design:
 ## Where each part lives
 
 - `model/message.ts`: the checks (body, context and their limits), the preview line, unread, the 10-minute email gap.
-- `model/placement.ts`: where the bubble hides; the course section a message is about (`refOf`).
-- `ui/pageContext.ts`: reads the page when the bubble opens: path, title, the headings above the selected text (or
-  the middle of the screen), the selected text.
 - `server/repo.ts` (+ `repo.memory.ts`, `repo.drizzle.ts`, `store.ts`): the `message_threads` and `messages` tables.
 - `server/messages.ts`: what the routes do (post, read, reply, close, contact messages). Tested over the memory repo.
 - `server/mail.ts`: the two emails. `messageEmail`, the one we get about a new message, links to

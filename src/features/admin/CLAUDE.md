@@ -20,5 +20,4 @@
 - **A new page** is one entry in `registry.ts` and one page under `src/app/admin/admin`; the index and the tabs
   (`AdminNav.tsx`) both read the registry. The tabs' links to the content and dev tools show only when the viewer may
   open them (`AdminShell` passes `openPermissions()`).
-- `/admin` is not in the sitemap and robots.txt disallows it. The chat bubble is hidden there
-  (`src/features/messages/model/placement.ts`).
+- `/admin` is not in the sitemap and robots.txt disallows it.

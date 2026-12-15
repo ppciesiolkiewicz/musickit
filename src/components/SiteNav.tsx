@@ -4,6 +4,7 @@ import AccountLink from "@/features/account/ui/AccountLink";
 import { TunerButton } from "@/features/tuner";
 import ThemeSwitcher from "./ThemeSwitcher";
 import Icon, { type IconName } from "./Icon";
+import MessagesLink from "@/features/messages/ui/MessagesLink";
 import Wordmark from "./Wordmark";
 import { SpotlightButton } from "@/features/search/Spotlight";
 import { NAV_PLACES, isUnder } from "@/lib/appPlaces";
@@ -63,7 +64,7 @@ function DemoLink({ current }: { current: boolean }) {
  * (`isMarketingPath`: the home pages, FAQ, demos, logging in) adds Demos and has the wordmark go home (the switch
  * between the two home pages is at the top of each, and in the footer); on the app's pages the wordmark goes to the
  * plan, and search joins the bar. A visitor who isn't signed in also gets Explore, the tools that open without an account. The tuner button sits left of the style on every page but the tuner page, home pages included;
- * `devices` adds the audio devices button after the style. A teacher's account (`can("students")`) gets two more links,
+ * `devices` adds the audio devices button after the style. A signed-in person gets the chat icon (Messages) before their name. A teacher's account (`can("students")`) gets two more links,
  * Students and Booking, after the three (on a phone their icons only; under 380 px Interactive notes is its icon too, so the five fit; under 340 px it is for everyone).
  */
 export default function SiteNav({ active, devices = false, themeIntro = false }: { active: string; devices?: boolean; /** the style picker opens by itself on a first visit (the solo musicians home page) */ themeIntro?: boolean }) {
@@ -100,6 +101,7 @@ export default function SiteNav({ active, devices = false, themeIntro = false }:
       {active !== "/tuner" && <TunerButton className="hidden sm:mr-1.5 sm:block" />}
       <ThemeSwitcher autoOpen={themeIntro} />
       {devices && <AudioDevicesButton className="sm:ml-1.5" />}
+      <MessagesLink className="sm:ml-1.5" />
       <AccountLink className="sm:ml-1.5" />
     </nav>
   );

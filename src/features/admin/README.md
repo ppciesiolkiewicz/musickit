@@ -144,7 +144,7 @@ whole.
 ## Messages (`/admin/admin/messages`)
 
 Our inbox for `src/features/messages` (`messages/MessagesInbox.tsx`, over `GET/POST/PATCH /api/admin/messages`):
-threads from signed-in users (the chat bubble and the Send feedback page) and contact form messages, newest first,
+threads from signed-in users (the Send feedback page and its Messages tab) and contact form messages, newest first,
 filtered Open / Closed / All. Opening one shows every message with where it was sent from (path, headings, the text
 they had selected) and marks it read on our side; reply, or Close / Reopen. A contact message from a visitor (tagged
 "contact") has no reply box, only an email link. `?thread=<id>` opens one; the email we get about a message links there.
