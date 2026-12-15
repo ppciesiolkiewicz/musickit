@@ -4,13 +4,13 @@ import type { Plan } from "../plans";
 import { authDeps, choosePlan, toAccount } from "./auth";
 import { memoryRepo } from "./repo.memory";
 import type Stripe from "stripe";
-import { recordInvoice } from "./stripe";
+import { recordInvoice, syncSubscription } from "./stripe";
 
 const plan = (id: string, role: Plan["role"] = "student"): Plan => ({
   id, name: id, role, monthCents: 599, yearCents: 3600, trialDays: 30, students: role === "teacher" ? 15 : 0, extraStudents: 0,
   autoplansPerMonth: 0, batch: false, enabled: true, sort: 0,
 });
-const PLANS = [plan("student"), plan("teacher-basic", "teacher")];
+const PLANS = [{ ...plan("free"), monthCents: 0, yearCents: 0, trialDays: 0 }, plan("student"), plan("teacher-basic", "teacher")];
 
 async function userOn(planId: string, exempt: boolean) {
   const store = memoryRepo(PLANS);
@@ -57,4 +57,55 @@ test("a paid invoice is kept once as an order, with the plan its price names", a
   assert.equal(rows.length, 1);
   assert.deepEqual([rows[0].planId, rows[0].billing, rows[0].amountCents, rows[0].stripeSubscriptionId], ["teacher-basic", "month", 299, "sub_1"]);
   assert.equal(rows[0].paidAt.getTime(), 1_790_000_000_000);
+});
+
+const sub = (id: string, status: string) => ({ id, status, customer: "cus_1", metadata: {}, items: { data: [] } }) as unknown as Stripe.Subscription;
+
+async function subscriber(exempt = false, role: "student" | "owner" = "student") {
+  const made = await userOn("student", exempt);
+  await made.store.repo.setStripeCustomer(made.id, "cus_1", new Date());
+  await made.store.repo.setSubscription(made.id, "sub_1", "active", false, new Date());
+  const row = made.store.users.find((x) => x.id === made.id)!;
+  row.role = role;
+  return { ...made, row };
+}
+
+test("an ended subscription moves the account to Free, an owner staying owner", async () => {
+  for (const status of ["canceled", "unpaid", "incomplete_expired"]) {
+    const { deps, row } = await subscriber();
+    await syncSubscription(deps, sub("sub_1", status));
+    assert.deepEqual([row.planId, row.billing, row.role], ["free", "month", "student"], status);
+  }
+  const { deps, row } = await subscriber(false, "owner");
+  await syncSubscription(deps, sub("sub_1", "canceled"));
+  assert.deepEqual([row.planId, row.role], ["free", "owner"]);
+});
+
+test("a past_due subscription keeps the plan", async () => {
+  const { deps, row } = await subscriber();
+  await syncSubscription(deps, sub("sub_1", "past_due"));
+  assert.equal(row.planId, "student");
+});
+
+test("an older cancelled subscription leaves a live newer one alone", async () => {
+  const { deps, row } = await subscriber();
+  await syncSubscription(deps, sub("sub_0", "canceled"));
+  assert.deepEqual([row.planId, row.stripeSubscriptionId], ["student", "sub_1"]);
+});
+
+test("an exempt account stays on its plan when a subscription ends", async () => {
+  const { deps, row } = await subscriber(true);
+  row.paymentExempt = true;
+  await syncSubscription(deps, sub("sub_1", "canceled"));
+  assert.equal(row.planId, "student");
+});
+
+test("with no Free row the plan stays", async () => {
+  const store = memoryRepo([plan("student")]);
+  const deps = authDeps(store.repo);
+  const u = (await store.repo.createUser({ email: "b@example.com", name: "B", role: "student" }, new Date()))!;
+  await store.repo.setUserPlan(u.id, "student", "year", "student", new Date());
+  await store.repo.setStripeCustomer(u.id, "cus_1", new Date());
+  await syncSubscription(deps, sub("sub_1", "canceled"));
+  assert.equal(store.users[0].planId, "student");
 });

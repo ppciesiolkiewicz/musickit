@@ -1,6 +1,6 @@
 import Stripe from "stripe";
 import { isLive, paidThroughCheckout } from "../billing";
-import { CURRENCY, canChoose, isBilling, priceCents, roleOnPlan, type Billing, type Plan } from "../plans";
+import { CURRENCY, FREE_PLAN_ID, canChoose, isBilling, priceCents, roleOnPlan, type Billing, type Plan } from "../plans";
 import type { AuthDeps } from "./auth";
 
 /**
@@ -142,10 +142,14 @@ export async function openPortal(deps: AuthDeps, userId: string, base: string): 
   return session.url;
 }
 
+const ENDED = new Set(["canceled", "unpaid", "incomplete_expired"]);
+
 /**
  * Brings the user in line with a subscription from Stripe: its status, and the plan and billing its price names
  * (a change in the portal moves the plan, with the plan's role). A live subscription ends `paymentExempt`. An older
- * subscription than the user's newest one is ignored, so a cancelled old one can't undo a new one.
+ * subscription than the user's newest one is ignored, so a cancelled old one can't undo a new one. A subscription
+ * that has ended (canceled, unpaid, incomplete_expired) moves a payer to Free, an owner staying owner; an exempt
+ * account keeps its plan. With no Free row the plan stays.
  */
 export async function syncSubscription(deps: AuthDeps, sub: Stripe.Subscription): Promise<void> {
   const customerId = typeof sub.customer === "string" ? sub.customer : sub.customer.id;
@@ -160,6 +164,14 @@ export async function syncSubscription(deps: AuthDeps, sub: Stripe.Subscription)
   if (live && plan && isBilling(meta.billing) && (plan.id !== user.planId || meta.billing !== user.billing)) {
     const role = plan.id === user.planId ? user.role : roleOnPlan(user.role, plan);
     await deps.repo.setUserPlan(user.id, plan.id, meta.billing, role, deps.now());
+  }
+  if (ENDED.has(sub.status) && !user.paymentExempt && user.planId !== FREE_PLAN_ID) {
+    const free = (await deps.repo.listPlans()).find((p) => p.id === FREE_PLAN_ID);
+    if (!free) {
+      console.error("syncSubscription: no Free plan row; left the plan as it is", user.id);
+      return;
+    }
+    await deps.repo.setUserPlan(user.id, FREE_PLAN_ID, "month", roleOnPlan(user.role, free), deps.now());
   }
 }
 
