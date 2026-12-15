@@ -1,7 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { MessageContext } from "@/features/messages/model/message";
+import { hasBrowserAgentApi, registerAgentTools } from "@/lib/webmcp";
+import { REPLY_GUIDE, replyGuideText } from "./replyGuide";
 
 type Listed = {
   id: string;
@@ -108,6 +110,49 @@ export default function MessagesInbox({ initialThread }: { initialThread: string
 
   const current = threads?.find((t) => t.id === selected) ?? null;
 
+  // what the browser's AI reads; a ref so the tools, registered once, see the thread on screen now
+  const onScreen = useRef({ current, messages });
+  useEffect(() => {
+    onScreen.current = { current, messages };
+  });
+
+  // WebMCP (Claude in Chrome and the like): read the guide and the open message, put a draft in the Reply box. Never sends.
+  useEffect(() => {
+    if (!hasBrowserAgentApi()) return;
+    return registerAgentTools([
+      {
+        name: "get_reply_guide",
+        description: "How attunr answers a player's message: voice, what the email adds, facts, layout. Read it before drafting a reply.",
+        inputSchema: { type: "object", properties: {} },
+        annotations: { readOnlyHint: true },
+        execute: () => replyGuideText(),
+      },
+      {
+        name: "get_open_message",
+        description: "The conversation open in the inbox: who wrote, each message (them or us), and the page each was sent from.",
+        inputSchema: { type: "object", properties: {} },
+        annotations: { readOnlyHint: true },
+        execute: () => {
+          const { current: t, messages: ms } = onScreen.current;
+          if (!t || !ms) return "No conversation is open. Ask Pio to pick one on the left.";
+          return JSON.stringify({ name: t.userName, contactForm: !t.userId, status: t.status, messages: ms.map((m) => ({ from: m.fromAdmin ? "us" : "them", at: m.at, body: m.body, page: m.context })) }, null, 2);
+        },
+      },
+      {
+        name: "draft_reply",
+        description: "Put a draft reply in the Reply box of the open conversation, replacing what is there. It does not send: Pio reads it and presses Send reply. Follow get_reply_guide.",
+        inputSchema: { type: "object", properties: { text: { type: "string", description: "The reply only: no greeting, thanks or sign-off (the email adds them)." } }, required: ["text"] },
+        execute: (input) => {
+          if (!onScreen.current.current) return "No conversation is open, so there is no Reply box.";
+          if (typeof input.text !== "string" || !input.text.trim()) return "text is empty.";
+          setReply(input.text.trim().slice(0, 4000));
+          setSent(null);
+          return "The draft is in the Reply box. Pio checks it and sends it.";
+        },
+      },
+    ]);
+  }, []);
+
   const send = async () => {
     if (!selected || !reply.trim()) return;
     setBusy(true);
@@ -191,9 +236,22 @@ export default function MessagesInbox({ initialThread }: { initialThread: string
                 <a className={`${BTN} self-start`} href={`mailto:${current.email ?? ""}?subject=${encodeURIComponent("Re: your message to attunr")}`}>Answer by email</a>
               ) : (
                 <form className="flex flex-col gap-2" onSubmit={(e) => { e.preventDefault(); void send(); }}>
-                  <textarea className="rounded-lg border border-slate-700 bg-slate-900 p-2 text-sm text-slate-100" rows={3} maxLength={4000} value={reply} onChange={(e) => setReply(e.target.value)} placeholder="Reply" />
+                  <textarea className="rounded-lg border border-slate-700 bg-slate-900 p-2 text-sm text-slate-100" rows={6} maxLength={4000} value={reply} onChange={(e) => setReply(e.target.value)} placeholder="Reply" aria-label="Reply" />
                   <button type="submit" className={`${PRIMARY} self-start`} disabled={busy || !reply.trim()}>{busy ? "Sending…" : "Send reply"}</button>
                   {sent && <p role="status" className="text-xs text-slate-400">{sent}</p>}
+                  <details className="text-xs text-slate-400">
+                    <summary className="cursor-pointer select-none text-slate-300">How to write a reply</summary>
+                    <div className="mt-2 flex flex-col gap-3" aria-label="Reply guide">
+                      {REPLY_GUIDE.map((s) => (
+                        <section key={s.title}>
+                          <h3 className="font-semibold text-slate-300">{s.title}</h3>
+                          <ul className="ml-4 list-disc">
+                            {s.rules.map((r) => <li key={r}>{r}</li>)}
+                          </ul>
+                        </section>
+                      ))}
+                    </div>
+                  </details>
                 </form>
               )}
             </>

@@ -30,6 +30,9 @@ export const threadUrl = (threadId: string) => `${SITE_URL}/feedback?thread=${en
 /** The address our replies are sent from: a no-reply address, since the user answers in the app. */
 export const replyFrom = (env: Env) => env.REPLY_FROM_EMAIL?.trim() || "attunr <noreply@attunr.app>";
 
+/** A short reference to a conversation for the reply subject, so the player's mail program groups each conversation. */
+export const threadRef = (threadId: string) => threadId.replace(/-/g, "").slice(0, 5);
+
 /** Who signs our replies. */
 export const SIGNED = "Pio";
 
@@ -46,7 +49,7 @@ export function replyEmail(user: { email: string; name: string }, reply: string,
   const thanks = "Thanks for writing to us.";
   const ask = "Any questions? Answer in this conversation on attunr";
   const footer = "Replies to this email don't reach us. Use Open the conversation to answer.";
-  const subject = `${SIGNED} from attunr answered your message`;
+  const subject = `${SIGNED} from attunr answered your message (ref: ${threadRef(threadId)})`;
   const quoted = theirs ? `\n\nYour message:\n${theirs.split("\n").map((l) => `> ${l}`).join("\n")}` : "";
 
   const html = emailPage({
@@ -74,6 +77,8 @@ export function replyEmail(user: { email: string; name: string }, reply: string,
     to: [user.email],
     bcc: [contactTo(env)],
     subject,
+    // one made-up parent per conversation: mail programs that thread by headers keep each conversation together
+    headers: { References: `<thread-${threadId}@attunr.app>` },
     text: `${hi}\n\n${thanks}\n\n${reply.trim()}\n\n${ask}:\n${url}\n\n${SIGNED}\nattunr${quoted}\n\nReplies to this email don't reach us. Use the link above to answer.\n`,
     html,
   };

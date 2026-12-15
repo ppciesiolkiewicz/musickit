@@ -150,6 +150,11 @@ they had selected) and marks it read on our side; reply, or Close / Reopen. A co
 "contact") has no reply box, only an email link. `?thread=<id>` opens one; the email we get about a message links there.
 In production an admin answers them on the live site; in development, against whichever database the dev server reads.
 
+Drafting with an AI in the browser (Claude in Chrome): under the reply box, "How to write a reply" shows the reply guide
+(`messages/replyGuide.ts`: voice, what the email adds, facts, layout), so an AI reading the page writes in our voice.
+Where the browser has WebMCP (`@/lib/webmcp`) the page also offers `get_reply_guide`, `get_open_message` and
+`draft_reply`, which fills the Reply box and never sends: we read the draft and press Send reply.
+
 `/admin/messages` and `/dev/messages`, where the inbox used to be, redirect here and keep `?thread=`.
 
 ## Invites (`/admin/admin/invites`)

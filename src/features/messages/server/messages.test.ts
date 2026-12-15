@@ -162,7 +162,8 @@ test("our reply emails the user from no-reply, bcc our inbox, with a link to the
   assert.equal(mail.from, "attunr <noreply@attunr.app>");
   assert.deepEqual(mail.bcc, ["attunrapp@gmail.com"]);
   assert.equal(mail.reply_to, undefined);
-  assert.equal(mail.subject, "Pio from attunr answered your message");
+  assert.equal(mail.subject, `Pio from attunr answered your message (ref: ${a.threadId.replace(/-/g, "").slice(0, 5)})`);
+  assert.deepEqual(mail.headers, { References: `<thread-${a.threadId}@attunr.app>` });
   assert.match(mail.text, /^Hi Jo,\n\nThanks for writing to us\.\n\nEither one works\./);
   const url = `${SITE_URL}/feedback?thread=${a.threadId}`;
   assert.ok(mail.text.includes(`Any questions? Answer in this conversation on attunr:\n${url}\n\nPio\nattunr`));
