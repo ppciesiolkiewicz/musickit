@@ -59,6 +59,8 @@ export default function MessagesInbox({ initialThread }: { initialThread: string
   const [reply, setReply] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // after a reply: whether the user was emailed it
+  const [sent, setSent] = useState<string | null>(null);
 
   const loadList = useCallback(async () => {
     const r = await call(`/api/admin/messages?status=${filter}`);
@@ -96,6 +98,7 @@ export default function MessagesInbox({ initialThread }: { initialThread: string
   const open = async (id: string) => {
     setSelected(id);
     setMessages(null);
+    setSent(null);
     const url = new URL(window.location.href);
     url.searchParams.set("thread", id);
     window.history.replaceState(null, "", url);
@@ -109,10 +112,12 @@ export default function MessagesInbox({ initialThread }: { initialThread: string
     if (!selected || !reply.trim()) return;
     setBusy(true);
     setError(null);
+    setSent(null);
     const r = await call("/api/admin/messages", { method: "POST", body: JSON.stringify({ threadId: selected, body: reply }) });
     setBusy(false);
     if (!r.ok) return setError(errorIn(r));
     setReply("");
+    setSent(r.body.emailed ? "Reply sent. They were emailed it, with a link to answer." : "Reply saved, but the email to them didn't send. They see it in the app. Email them yourself if it can't wait.");
     await loadThread(selected);
     await loadList();
   };
@@ -188,6 +193,7 @@ export default function MessagesInbox({ initialThread }: { initialThread: string
                 <form className="flex flex-col gap-2" onSubmit={(e) => { e.preventDefault(); void send(); }}>
                   <textarea className="rounded-lg border border-slate-700 bg-slate-900 p-2 text-sm text-slate-100" rows={3} maxLength={4000} value={reply} onChange={(e) => setReply(e.target.value)} placeholder="Reply" />
                   <button type="submit" className={`${PRIMARY} self-start`} disabled={busy || !reply.trim()}>{busy ? "Sending…" : "Send reply"}</button>
+                  {sent && <p role="status" className="text-xs text-slate-400">{sent}</p>}
                 </form>
               )}
             </>

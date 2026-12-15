@@ -5,10 +5,10 @@
 
 import type { ContactMessage } from "@/features/contact/contact";
 import { EMAIL_WINDOW_MS, isUnread, parseBody, parseContext, preview, shouldEmail } from "../model/message";
-import { messageEmail } from "./mail";
+import { messageEmail, replyEmail } from "./mail";
 import type { MessagesRepo, ThreadRow } from "./repo";
 
-export type Mail = { from: string; to: string[]; subject: string; text: string; reply_to?: string; html?: string };
+export type Mail = { from: string; to: string[]; cc?: string[]; subject: string; text: string; reply_to?: string; html?: string };
 export type Mailer = (mail: Mail) => Promise<unknown>;
 type Env = Record<string, string | undefined>;
 type Failed = { ok: false; status: 400 | 404; error: string };
@@ -89,16 +89,28 @@ export async function markRead(repo: MessagesRepo, userId: string, threadId: unk
   return true;
 }
 
-/** Our reply, from /admin/admin/messages. A contact message from a visitor has no user to read it: we answer those by email. */
-export async function adminReply(repo: MessagesRepo, threadId: unknown, rawBody: unknown, now: Date): Promise<{ ok: true } | Failed> {
+/**
+ * Our reply, from /admin/admin/messages, and an email to the user with it and a link to the thread (`replyEmail`).
+ * A failed email is logged and `emailed` is false: the reply is kept and shows in the app. A contact message from a
+ * visitor has no user to read it: we answer those by email.
+ */
+export async function adminReply(repo: MessagesRepo, mailer: Mailer, threadId: unknown, rawBody: unknown, now: Date, env: Env): Promise<{ ok: true; emailed: boolean } | Failed> {
   const t = typeof threadId === "string" ? await repo.thread(threadId).catch(() => null) : null;
   if (!t) return NOT_FOUND;
   if (!t.userId) return { ok: false, status: 400, error: "This came from the contact form. Answer it by email." };
   const body = parseBody(rawBody);
   if (!body.ok) return { ok: false, status: 400, error: body.error };
+  const theirs = [...(await repo.messagesOf(t.id))].reverse().find((m) => !m.fromAdmin)?.body ?? null;
   await repo.addMessage({ threadId: t.id, fromAdmin: true, body: body.body, context: null, at: now });
   await repo.updateThread(t.id, { adminReadAt: now });
-  return { ok: true };
+  let emailed = false;
+  try {
+    const user = await repo.userOf(t.userId);
+    if (user) emailed = (await mailer(replyEmail(user, body.body, theirs, t.id, env))) !== "off";
+  } catch (e) {
+    console.error("reply email failed", e);
+  }
+  return { ok: true, emailed };
 }
 
 export async function setStatus(repo: MessagesRepo, threadId: unknown, status: unknown): Promise<boolean> {

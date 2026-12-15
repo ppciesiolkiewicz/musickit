@@ -1,3 +1,4 @@
+import { sendMail } from "@/features/account/server/mail";
 import { permissionGate } from "@/features/devtools/server/access";
 import { isUnread } from "@/features/messages/model/message";
 import { adminReply, setStatus } from "@/features/messages/server/messages";
@@ -32,14 +33,14 @@ export async function GET(req: Request) {
   return json({ threads: threads.map((t) => ({ ...t, unread: isUnread(t.lastUserAt, t.adminReadAt) })) });
 }
 
-/** Our reply: JSON `{ threadId, body }`. */
+/** Our reply: JSON `{ threadId, body }` → `{ ok, emailed }`; the user is emailed the reply with a link to the thread. */
 export async function POST(req: Request) {
   const gate = await permissionGate(req, "admin");
   if (gate) return gate;
   const store = messagesStore();
   if (!store) return json({ error: NO_DB }, 503);
   const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
-  const r = await adminReply(store.repo, body?.threadId, body?.body, new Date());
+  const r = await adminReply(store.repo, (m) => sendMail(m, process.env), body?.threadId, body?.body, new Date(), process.env);
   return r.ok ? json(r) : json({ error: r.error }, r.status);
 }
 

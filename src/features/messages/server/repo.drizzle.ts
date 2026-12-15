@@ -67,6 +67,10 @@ export function drizzleMessagesRepo(db: Db): MessagesRepo {
         .where(and(eq(messageThreads.userId, userId), eq(messages.fromAdmin, false), gte(messages.at, since)));
       return row?.n ?? 0;
     },
+    async userOf(userId) {
+      const [row] = await db.select({ email: users.email, name: users.name }).from(users).where(eq(users.id, userId)).limit(1);
+      return row ?? null;
+    },
     async updateThread(id, patch) {
       if (!Object.keys(patch).length) return;
       await db.update(messageThreads).set(patch).where(eq(messageThreads.id, id));

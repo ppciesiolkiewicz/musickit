@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { SITE_URL } from "@/lib/site";
 import { memoryMessagesRepo } from "./repo.memory";
 import { addContactMessage, adminReply, markRead, postMessage, setStatus, userThread, userThreads, type Mail, type Mailer } from "./messages";
 
@@ -75,8 +76,8 @@ test("our replies don't count toward the user's 3", async () => {
   const { repo, sent, mailer } = setup();
   const a = await postMessage(repo, mailer, jo, { body: "1" }, t(0), {});
   assert.ok(a.ok);
-  await adminReply(repo, a.threadId, "r1", t(1));
-  await adminReply(repo, a.threadId, "r2", t(1));
+  await adminReply(repo, mailer, a.threadId, "r1", t(1), {});
+  await adminReply(repo, mailer, a.threadId, "r2", t(1), {});
   await postMessage(repo, mailer, jo, { body: "2" }, t(2), {});
   await postMessage(repo, mailer, jo, { body: "3" }, t(3), {});
   assert.equal(sent.length, 3);
@@ -100,7 +101,7 @@ test("our reply is unread for the user until they read it", async () => {
   const { repo, mailer } = setup();
   const a = await postMessage(repo, mailer, jo, { body: "hi" }, t(0), {});
   assert.ok(a.ok);
-  assert.deepEqual(await adminReply(repo, a.threadId, "Fixed, thanks.", t(1)), { ok: true });
+  assert.deepEqual(await adminReply(repo, mailer, a.threadId, "Fixed, thanks.", t(1), {}), { ok: true, emailed: false });
   let u = await userThreads(repo, jo.id);
   assert.equal(u.unread, 1);
   assert.equal(u.threads[0].unread, true);
@@ -113,14 +114,14 @@ test("our reply is unread for the user until they read it", async () => {
 });
 
 test("a contact message is its own thread, with no extra email; we can't reply to a visitor in the app", async () => {
-  const { repo, sent } = setup();
+  const { repo, sent, mailer } = setup();
   const id = await addContactMessage(repo, { email: "x@example.com", message: "Hello", source: "schools", at: t(0).getTime() }, null);
   const th = await repo.thread(id);
   assert.equal(th?.userId, null);
   assert.equal(th?.email, "x@example.com");
   assert.deepEqual((await repo.messagesOf(id))[0].context, { source: "schools", email: "x@example.com" });
   assert.equal(sent.length, 0);
-  const r = await adminReply(repo, id, "hi", t(1));
+  const r = await adminReply(repo, mailer, id, "hi", t(1), {});
   assert.equal(r.ok, false);
   assert.equal(!r.ok && r.status, 400);
 });
@@ -146,4 +147,31 @@ test("new threads don't get round the limit: it counts across the user's threads
   assert.equal(sent.length, 3);
   await postMessage(repo, mailer, al, { body: "other user" }, t(5), {});
   assert.equal(sent.length, 4);
+});
+
+test("our reply emails the user from hello@, cc our inbox, with a link to the thread and what they wrote", async () => {
+  const repo = memoryMessagesRepo(new Map([[jo.id, { email: jo.email, name: jo.name }]]));
+  const sent: Mail[] = [];
+  const mailer: Mailer = async (m) => void sent.push(m);
+  const a = await postMessage(repo, mailer, jo, { body: "Which mic do I use?" }, t(0), {});
+  assert.ok(a.ok);
+  assert.deepEqual(await adminReply(repo, mailer, a.threadId, "Either one works.", t(1), {}), { ok: true, emailed: true });
+  const mail = sent[1];
+  assert.deepEqual(mail.to, ["jo@example.com"]);
+  assert.equal(mail.from, "attunr <hello@attunr.app>");
+  assert.deepEqual(mail.cc, ["attunrapp@gmail.com"]);
+  assert.equal(mail.reply_to, "attunrapp@gmail.com");
+  assert.match(mail.text, /^Hi Jo,\n\nEither one works\./);
+  assert.ok(mail.text.includes(`Answer here: ${SITE_URL}/feedback?thread=${a.threadId}`));
+  assert.match(mail.text, /> Which mic do I use\?/);
+});
+
+test("a failed reply email keeps the reply and says so", async () => {
+  const repo = memoryMessagesRepo(new Map([[jo.id, { email: jo.email, name: jo.name }]]));
+  const a = await postMessage(repo, async () => "sent", jo, { body: "hi" }, t(0), {});
+  assert.ok(a.ok);
+  const r = await adminReply(repo, async () => { throw new Error("resend 500"); }, a.threadId, "Fixed.", t(1), {});
+  assert.deepEqual(r, { ok: true, emailed: false });
+  assert.equal((await repo.messagesOf(a.threadId)).length, 2);
+  assert.deepEqual(await adminReply(repo, async () => "off", a.threadId, "Again.", t(2), {}), { ok: true, emailed: false });
 });

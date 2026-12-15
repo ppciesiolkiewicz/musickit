@@ -10,8 +10,10 @@ section that is wrong. So each message carries where it was sent from. Design:
   from the Rec tab, the day timer and the dev Notes button; on a phone lifted over the day timer by `--corner-stack`. Hidden
   where it would cover a tool (`model/placement.ts`). It opens a panel on the user's newest thread, with a list of
   their threads and New message. A message goes into the thread open in the panel.
-- **The Send feedback page** (`/feedback`, `ui/FeedbackPage.tsx`, `FEEDBACK_HREF`). Linked from the profile menu
-  and the beta line on `/account`; `/account#feedback` sends people here. Each send starts a new thread.
+- **The Feedback page** (`/feedback`, `ui/FeedbackPage.tsx`, `FEEDBACK_HREF`), in two tabs. Send feedback: each send
+  starts a new thread. Messages: the user's threads, each with our replies and a box to answer. `?thread=<id>` opens
+  Messages on that thread (our reply email links there), `?tab=messages` on the newest. Linked from the profile menu
+  and the beta line on `/account`; `/account#feedback` sends people here.
 - **The contact form** (`/api/contact`, `src/features/contact`). Anyone can use it. Each message is also saved here as a
   new thread: the sender's when they are signed in, else one with only the email they typed.
 
@@ -23,7 +25,9 @@ section that is wrong. So each message carries where it was sent from. Design:
   the middle of the screen), the selected text.
 - `server/repo.ts` (+ `repo.memory.ts`, `repo.drizzle.ts`, `store.ts`): the `message_threads` and `messages` tables.
 - `server/messages.ts`: what the routes do (post, read, reply, close, contact messages). Tested over the memory repo.
-- `server/mail.ts`: the email we get about a new message, with a link to `/admin/admin/messages?thread=<id>`.
+- `server/mail.ts`: the two emails. `messageEmail`, the one we get about a new message, links to
+  `/admin/admin/messages?thread=<id>`. `replyEmail`, the one the user gets when we reply, is sent from hello@attunr.app
+  (`REPLY_FROM_EMAIL`) with a cc and Reply-To to our inbox (`CONTACT_TO_EMAIL`), and links to `/feedback?thread=<id>`.
 - Routes: `src/app/api/me/messages` (the user), `src/app/api/admin/messages` (us, the `admin` permission; open to anyone in development).
 - Our inbox: `/admin/admin/messages` (`src/features/admin/messages/MessagesInbox.tsx`, see `src/features/admin`).
 
@@ -31,4 +35,3 @@ section that is wrong. So each message carries where it was sent from. Design:
 
 - Teacher and student threads (`kind` is `support` only).
 - The plan day or exercise id in `ref`: those pages don't name it in the URL, so their messages carry the headings.
-- Emailing the user when we reply. The bubble's dot is how they find out.

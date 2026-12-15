@@ -12,6 +12,9 @@
   `EMAIL_WINDOW_MS`), so a quick follow-up still reaches us but a flood doesn't eat the Resend quota log-in shares. A
   failed email never fails the send.
   Contact form messages send no email from here: the contact route sends its own.
+- Every reply of ours emails the user (`replyEmail`): from hello@attunr.app, cc and Reply-To our inbox, with "Answer
+  here:" and the link to the thread on `/feedback`. Not rate-limited: only we send them. A failed email never fails the
+  reply; the inbox says it didn't send (`emailed: false`).
 - Our side is the `admin` permission: `/admin/admin/messages` and `/api/admin/messages` open in production only to an account with the `admin`
   permission, and 404 for everyone else. In development they are open.
 - Every fetch in the bubble and the feedback page goes through `send()` in `features/account/ui/parts.tsx` (timeout,

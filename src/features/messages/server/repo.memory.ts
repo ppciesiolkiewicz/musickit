@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { preview } from "../model/message";
 import type { MessageRow, MessagesRepo, ThreadRow } from "./repo";
 
-/** The repo in memory, for tests. `users` stands in for the users table, for the names /admin/admin/messages shows. */
+/** The repo in memory, for tests. `users` stands in for the users table, for the names /admin/admin/messages shows and the address our reply is emailed to. */
 export function memoryMessagesRepo(users: Map<string, { email: string; name: string }> = new Map()): MessagesRepo {
   const threads = new Map<string, ThreadRow>();
   const msgs: MessageRow[] = [];
@@ -52,6 +52,10 @@ export function memoryMessagesRepo(users: Map<string, { email: string; name: str
     },
     async userMessagesSince(userId, since) {
       return msgs.filter((m) => !m.fromAdmin && m.at >= since && threads.get(m.threadId)?.userId === userId).length;
+    },
+    async userOf(userId) {
+      const u = users.get(userId);
+      return u ? { ...u } : null;
     },
     async updateThread(id, patch) {
       const t = threads.get(id);
