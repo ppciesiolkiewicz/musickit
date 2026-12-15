@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isMarketingPath, isOpenCoursePath, isOpenToolPath, isPublicPath, loginHref } from "./publicPaths";
+import { isMarketingPath, isOpenCoursePath, isFreeAccountPath, isOpenToolPath, isPublicPath, loginHref } from "./publicPaths";
 
 const PUBLIC = [
   "/", "/schools", "/faq", "/terms", "/privacy", "/demo", "/demo/guitar-beginner", "/login", "/login/confirm", "/claim",
@@ -82,4 +82,9 @@ test("a plan invite needs a login: it shows nothing of the plan before", () => {
 test("the course is open, but not one of the tools", () => {
   for (const p of ["/course", "/course/start-here"]) assert.equal(isOpenCoursePath(p), true, p);
   for (const p of ["/coursex", "/looper", "/"]) assert.equal(isOpenCoursePath(p), false, p);
+});
+
+test("a free account: the open tools, the course, its own pages and the hub are free; the paid tools are not", () => {
+  for (const p of ["/theory/scales/dorian/d", "/tuner", "/course/1/x", "/account/subscription", "/feedback", "/plan/invite/abc", "/bookings", "/practice", "/notes/shared/x", "/join/x", "/", "/learn/x", "/faq"]) assert.equal(isFreeAccountPath(p), true, p);
+  for (const p of ["/plan", "/plan/today", "/theory/ears", "/teachers/studio", "/note/x", "/creator", "/cheatsheet", "/theory/scalesx", "/planx"]) assert.equal(isFreeAccountPath(p), false, p);
 });

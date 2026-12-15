@@ -10,6 +10,7 @@ import Bubble from "@/features/messages/ui/Bubble";
 import QuickRecord from "@/features/recorder/QuickRecord";
 import Spotlight from "@/features/search/Spotlight";
 import LoginGuard from "@/features/account/ui/LoginGuard";
+import { PaidGuard } from "@/features/explore";
 import UserDataProvider from "@/features/userData/client/UserDataProvider";
 import SaveNotice from "@/features/userData/client/SaveNotice";
 import { THEME_BOOT } from "@/components/ThemeSwitcher";
@@ -172,6 +173,7 @@ export default function RootLayout({
         <SaveNotice />
         <Toasts />
         <LoginGuard />
+        <PaidGuard />
         {/* the Notes button: in development, and in production for accounts with notes, dev or content (it checks) */}
         <CopyNotes />
         {/* counting is held to the visitor's answer (lib/analyticsChoice.ts); in the EU they are asked first */}

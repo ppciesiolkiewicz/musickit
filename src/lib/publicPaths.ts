@@ -57,5 +57,15 @@ export const isOpenCoursePath = (path: string): boolean => OPEN_COURSE.some((b) 
 
 export const isPublicPath = (path: string): boolean => isMarketingPath(path) || isOpenToolPath(path) || OPEN_COURSE.some((b) => under(path, b)) || SHARED.some((b) => under(path, b)) || OTHER.some((b) => under(path, b)) || isFile(path);
 
+/** The pages of an account's own, and the ones a free account keeps beside the open tools: its account, feedback, a teacher's invite, the booker's list and the Practice hub. */
+const FREE_ACCOUNT = ["/account", "/feedback", "/plan/invite", "/bookings", "/practice"];
+
+/**
+ * A page a free account may use: everything a visitor may open (the open tools, the course, the shared pages, marketing),
+ * plus its own account pages, feedback, a teacher's invite, bookings and the Practice hub. Everything else (the practice
+ * plan, the other theory tools, notes, the creator, the cheatsheet) is a paid page. Client-side only (features/explore/PaidGuard).
+ */
+export const isFreeAccountPath = (path: string): boolean => isPublicPath(path) || FREE_ACCOUNT.some((b) => under(path, b));
+
 /** The login page, coming back to `pathAndQuery` afterwards. */
 export const loginHref = (pathAndQuery: string): string => `/login?next=${encodeURIComponent(pathAndQuery)}`;
