@@ -4,6 +4,12 @@ Who is using the app, and what their role and permissions let them use: students
 6-digit code we email them, or with Google. There are no passwords and no separate register form: `/login` is the one way in, and a
 person with no account yet gets one straight away, with no plan, and is held on `/account/setup` until they give their
 name (Google's is filled in) and choose a plan, with no payment; the three main sections send them there until then. Both are changed later on `/account`.
+One plan is $0: **Free** (`FREE_PLAN_ID`), the open tools in full and the course, and nothing else (`Account.paidTools`
+false). It is a card on setup beside Student, and a visitor who makes an account from a free-account cover on an open
+tool is put on it at once and sent straight back to the tool (below). An account whose paid plan stops (a subscription
+that ends, a Checkout left unfinished, a code plan past its days) falls back to Free instead of being held on setup. On a
+paid page a free account sees the upgrade panel of `features/explore/PaidGuard` (pages split by `isFreeAccountPath` in
+`src/lib/publicPaths.ts`); visitors see the covers of `features/explore/FreeCover`.
 
 ## Parts
 
@@ -67,7 +73,7 @@ name (Google's is filled in) and choose a plan, with no payment; the three main 
   them, and Continue needs it. Sent as `acceptTerms: true`; `setUpAccount` refuses anything else (`error: "terms"`) before
   it saves anything, and keeps `users.terms_accepted_at` and `users.terms_version` (migration `0029_terms_accepted`;
   a number since `0047_terms_version_number`): the version shown on `/terms` then (`TERMS_VERSIONS` in `terms.ts`,
-  numbered, never edited: 1 the beta terms, 2 the paid terms, 3 and 4 the same with no early-price section (user, 2026-11-27: it is an offer, not a term), 5 and 6 the same with no price written in them (user, 2026-11-28: the pricing page and the checkout show it) a refund of the months left worked out from what was paid, a line on a free plan given by a code or an invite, and an account deleted by asking us, 7 and 8 the same with the looper's code open source under MIT and the amp models credited to TONE3000 (user, 2026-12-04); `termsVersion` picks by `STRIPE_ENABLED`, and the
+  numbered, never edited: 1 the beta terms, 2 the paid terms, 3 and 4 the same with no early-price section (user, 2026-11-27: it is an offer, not a term), 5 and 6 the same with no price written in them (user, 2026-11-28: the pricing page and the checkout show it) a refund of the months left worked out from what was paid, a line on a free plan given by a code or an invite, and an account deleted by asking us, 7 and 8 the same with the looper's code open source under MIT and the amp models credited to TONE3000 (user, 2026-12-04), 9 and 10 the same with a section on the free account anyone can make, and an ended subscription or code plan becoming a free account where it used to keep every tool (2026-12-15); `termsVersion` picks by `STRIPE_ENABLED`, and the
   terms page shows the number and its date). An invite's setup (`joinWithInvite`) saves it the same way.
 - The early price (`EARLY_OFFER` in `pricing.ts`): 50% off the monthly price of every plan, locked in while the person
   stays subscribed, for the first 20 schools and the first 500 students to sign up. It is for paying monthly only (user,
@@ -142,13 +148,15 @@ name (Google's is filled in) and choose a plan, with no payment; the three main 
   The first IndieAppCircle row (id `indieappcircle`, 0049) is now IndieAppCircle-Teacher (`INDIEAPPCIRCLE_TEACHER_PLAN_ID`:
   teacher, 15 students, free): 0057 kept the teachers on it and moved everyone else to the new row. It is the code's
   `earlierPlanIds`, so a teacher on it still reads the code as theirs.
-- A free sign-up from a cover (`FREE_SIGNUP_PARAM` `account=free` in `next`; `freeSignupHref`, `asksForFree`, `withoutFreeMark` in `loginGuard.ts`): `next` carries the mark through the mailed link or code and Google's state, nothing new in transport. `startSession` puts only a NEWLY created account on the Free plan (month, plan's role, terms agreed with `termsVersion`, email updates off), returns `next` without the mark and `SignedIn.free` true, so `pathAfterSignIn` goes straight back (no setup). An existing account is left as it is (its plan, or setup with no plan). `/login` shows the terms line under the form when `asksForFree(next)`. The code and link routes answer `free: true`, and the client fires `free_account_created` (`tool`: the path, no query) in `signupEvents.ts`; `free_cover_clicked` is the cover's own event (Task 4). Google's callback redirects server-side, so a Google sign-up does not fire `free_account_created` yet.
+- A free sign-up from a cover (`FREE_SIGNUP_PARAM` `account=free` in `next`; `freeSignupHref`, `asksForFree`, `withoutFreeMark` in `loginGuard.ts`): `next` carries the mark through the mailed link or code and Google's state, nothing new in transport. `startSession` puts only a NEWLY created account on the Free plan (month, plan's role, terms agreed with `termsVersion`, email updates off), returns `next` without the mark and `SignedIn.free` true, so `pathAfterSignIn` goes straight back (no setup). An existing account is left as it is (its plan, or setup with no plan). `/login` shows the terms line under the form when `asksForFree(next)`. The code and link routes answer `free: true`, and the client fires `free_account_created` (`tool`: the path, no query) in `signupEvents.ts`; `free_cover_clicked` is the cover's own event (`features/explore/FreeCover`). Google's callback redirects server-side, so a Google sign-up does not fire `free_account_created` yet.
 - `loginGuard.ts` also has `loginWords(next)`: the login page's heading and line, "Create your account or log in to view" when `next` is a plan invite (`/plan/invite/…`), else the usual.
 - `loginGuard.ts` + `ui/LoginGuard.tsx`: the client half of the login wall (mounted in the root layout), which also keeps an account with no plan out of the three main sections until `/account/setup`. The server half
   is `src/proxy.ts`, which only checks that the session cookie is there (and, for a shared note's page load, asks the share's
   public API through `src/lib/sharedNoteGone.ts`, so a stopped link is answered with 404 before the page streams: a clear 404
   only, 2 s at most, failing open); both read the public paths from
-  `src/lib/publicPaths.ts` (public: the marketing pages, the demos, `/explore` and the open tools (`OPEN_TOOLS`: scales, chords, CAGED, tuner, metronome; see `features/explore`), the course (`/course`), logging in, and a shared note at `/notes/shared/<id>`).
+  `src/lib/publicPaths.ts` (public: the marketing pages, the demos, `/explore` and the open tools (`OPEN_TOOLS`: scales, chords, CAGED, tuner, metronome, looper; see `features/explore`), the course (`/course`), logging in, and a shared note at `/notes/shared/<id>`).
+  A free account is not held by this guard: which pages it may use is `isFreeAccountPath` in the same file, read by
+  `features/explore/PaidGuard` (also in the root layout), which lays the upgrade panel over a paid page.
   The guard catches a stale cookie, and keeps a gated page's URL hash (which the server never sees, such as
   `/admin/content/stories#<story>`) across logging in.
 - `AccountStore.ts`: `current()` and `signOut()`, all a page needs.

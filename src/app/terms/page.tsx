@@ -14,7 +14,7 @@ import { LOOPER_REPO_URL, LOOPER_URL } from "@/lib/site";
  * checkout show it; only the guarantee's days come from features/account/pricing.ts. What happens to a player's data is on /privacy; the Privacy section here is its short form.
  */
 
-const DESCRIPTION = "The terms for using attunr: your account, the subscriptions, how plans are made, the 30-day money-back guarantee, your plans and videos, and what happens if attunr closes.";
+const DESCRIPTION = "The terms for using attunr: your account, the free account, the subscriptions, how plans are made, the 30-day money-back guarantee, your plans and videos, and what happens if attunr closes.";
 
 export const metadata: Metadata = {
   title: "Terms of use · attunr",
@@ -69,6 +69,15 @@ const SECTIONS: LegalSection[] = [
     ),
   }]),
   {
+    title: "The free account",
+    body: (
+      <>
+        <p>A free account costs nothing and has no end date. It gives you the tuner, the looper, the scales, chords, CAGED, and metronome and drone tools in full, and the course. The Practice plan and the other tools need a subscription.</p>
+        <p>You can move from a free account to a subscription at any time on <A href="/account/subscription">Subscription</A> in Your account.</p>
+      </>
+    ),
+  },
+  {
     title: "The player subscription",
     body: (
       <>
@@ -78,9 +87,9 @@ const SECTIONS: LegalSection[] = [
           <li>Unlimited use of every tool and lesson: Practice, the course, the tuner, the metronome and drone, backing tracks, the looper, the singing and ear drills.</li>
         </ul>
         <p>A new subscription can start with a free trial. Its length is shown when you choose your plan. Cancel during the trial and you pay nothing.</p>
-        <p>A plan given by a code or an invite is free. If it runs for a set time, that time is shown when you join, and the plan ends then. Your account stays open after it, as it does when a subscription ends.</p>
+        <p>A plan given by a code or an invite is free. If it runs for a set time, that time is shown when you join, and the plan ends then. Your account then becomes a free account, as it does when a subscription ends.</p>
         <p>A subscription renews by itself, each month or each year, at the price you are paying, until you cancel. You can cancel at any time on <A href="/account/subscription">Subscription</A> in Your account: Manage billing there opens Stripe, our payment provider, where you manage your subscription. The subscription then runs to the end of the month or year you paid for. We email you before a yearly subscription renews.</p>
-        <p>When your subscription ends, your account stays open. You keep every plan and note you made, and you keep unlimited use of every tool and lesson. Only new practice plans need a subscription.</p>
+        <p>When your subscription ends, your account becomes a free account. We keep every plan and note you made, and they open again when you subscribe. Until then you have what a free account has.</p>
         <p>Our prices may change. A month or a year you have paid for is never repriced, and we email you at least 30 days before a new price applies to your next renewal.</p>
       </>
     ),

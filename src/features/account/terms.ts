@@ -21,12 +21,16 @@ export const TERMS_VERSIONS = {
   7: { updated: "4 December 2026" },
   /** the paid terms with the same changes */
   8: { updated: "4 December 2026" },
+  /** the beta terms with a free account anyone can make (the open tools and the course, no end date), and an ended subscription or code plan becoming a free account instead of keeping every tool */
+  9: { updated: "15 December 2026" },
+  /** the paid terms with the same changes */
+  10: { updated: "15 December 2026" },
 } as const;
 
 export type TermsVersion = keyof typeof TERMS_VERSIONS;
 
 /** The version of the terms shown and agreed to now: the paid terms with payments on, else the beta terms. */
-export const termsVersion = (paymentsOn: boolean): TermsVersion => (paymentsOn ? 8 : 7);
+export const termsVersion = (paymentsOn: boolean): TermsVersion => (paymentsOn ? 10 : 9);
 
 /** The date the privacy policy (/privacy) last changed, shown on that page. Raise it when the policy changes: what we keep, why, or which company handles it. */
 export const PRIVACY_UPDATED = "28 November 2026";

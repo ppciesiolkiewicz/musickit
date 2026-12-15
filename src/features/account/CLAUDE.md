@@ -2,7 +2,10 @@
 
 - **Ask through `useAccount()`.** A screen that splits by role calls `can("<feature>")`; it never compares roles
   itself, never reads the account keys in localStorage and never reads the cookies. A new split is one entry in
-  `FEATURES` (`model.ts`).
+  `FEATURES` (`model.ts`). One feature reads the plan, not the role: `can("paidTools")` reads `Account.paidTools`,
+  worked out on the server by `toAccount` (false on Free and for a payer with no live subscription; true on every other
+  plan, comped ones too, with accounts off, and for the admin permission). Nothing on a screen compares plan ids, and
+  no API refuses a free account: the gate is client-side (`features/explore/PaidGuard`, `FreeCover`).
 - **The app needs a login; every role gets nearly all of it.** Which pages a visitor may open is one list,
   `src/lib/publicPaths.ts`, read by the proxy (`src/proxy.ts`), `ui/LoginGuard` and the nav. Nothing is gated when
   accounts are off. A teacher gets the same app as a student, plus sharing a plan as an invite (`sharePlan`: teachers and owners). With no
