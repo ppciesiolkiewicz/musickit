@@ -149,7 +149,7 @@ test("new threads don't get round the limit: it counts across the user's threads
   assert.equal(sent.length, 4);
 });
 
-test("our reply emails the user from hello@, cc our inbox, with a link to the thread and what they wrote", async () => {
+test("our reply emails the user from no-reply, bcc our inbox, with a link to the thread and what they wrote", async () => {
   const repo = memoryMessagesRepo(new Map([[jo.id, { email: jo.email, name: jo.name }]]));
   const sent: Mail[] = [];
   const mailer: Mailer = async (m) => void sent.push(m);
@@ -158,11 +158,11 @@ test("our reply emails the user from hello@, cc our inbox, with a link to the th
   assert.deepEqual(await adminReply(repo, mailer, a.threadId, "Either one works.", t(1), {}), { ok: true, emailed: true });
   const mail = sent[1];
   assert.deepEqual(mail.to, ["jo@example.com"]);
-  assert.equal(mail.from, "attunr <hello@attunr.app>");
-  assert.deepEqual(mail.cc, ["attunrapp@gmail.com"]);
-  assert.equal(mail.reply_to, "attunrapp@gmail.com");
+  assert.equal(mail.from, "attunr <noreply@attunr.app>");
+  assert.deepEqual(mail.bcc, ["attunrapp@gmail.com"]);
+  assert.equal(mail.reply_to, undefined);
   assert.match(mail.text, /^Hi Jo,\n\nEither one works\./);
-  assert.ok(mail.text.includes(`Answer here: ${SITE_URL}/feedback?thread=${a.threadId}`));
+  assert.ok(mail.text.includes(`Answer here: ${SITE_URL}/feedback?thread=${a.threadId}\nReplies to this email aren't read. Answer through the link.`));
   assert.match(mail.text, /> Which mic do I use\?/);
 });
 

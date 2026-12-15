@@ -8,7 +8,7 @@ import { EMAIL_WINDOW_MS, isUnread, parseBody, parseContext, preview, shouldEmai
 import { messageEmail, replyEmail } from "./mail";
 import type { MessagesRepo, ThreadRow } from "./repo";
 
-export type Mail = { from: string; to: string[]; cc?: string[]; subject: string; text: string; reply_to?: string; html?: string };
+export type Mail = { from: string; to: string[]; bcc?: string[]; subject: string; text: string; reply_to?: string; html?: string };
 export type Mailer = (mail: Mail) => Promise<unknown>;
 type Env = Record<string, string | undefined>;
 type Failed = { ok: false; status: 400 | 404; error: string };

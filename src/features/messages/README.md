@@ -26,8 +26,9 @@ section that is wrong. So each message carries where it was sent from. Design:
 - `server/repo.ts` (+ `repo.memory.ts`, `repo.drizzle.ts`, `store.ts`): the `message_threads` and `messages` tables.
 - `server/messages.ts`: what the routes do (post, read, reply, close, contact messages). Tested over the memory repo.
 - `server/mail.ts`: the two emails. `messageEmail`, the one we get about a new message, links to
-  `/admin/admin/messages?thread=<id>`. `replyEmail`, the one the user gets when we reply, is sent from hello@attunr.app
-  (`REPLY_FROM_EMAIL`) with a cc and Reply-To to our inbox (`CONTACT_TO_EMAIL`), and links to `/feedback?thread=<id>`.
+  `/admin/admin/messages?thread=<id>`. `replyEmail`, the one the user gets when we reply, is sent from noreply@attunr.app
+  (`REPLY_FROM_EMAIL`) with a bcc to our inbox (`CONTACT_TO_EMAIL`) and no Reply-To, and links to `/feedback?thread=<id>`:
+  the user answers there, never by email.
 - Routes: `src/app/api/me/messages` (the user), `src/app/api/admin/messages` (us, the `admin` permission; open to anyone in development).
 - Our inbox: `/admin/admin/messages` (`src/features/admin/messages/MessagesInbox.tsx`, see `src/features/admin`).
 
