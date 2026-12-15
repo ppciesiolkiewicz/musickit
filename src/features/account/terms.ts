@@ -21,7 +21,7 @@ export const TERMS_VERSIONS = {
   7: { updated: "4 December 2026" },
   /** the paid terms with the same changes */
   8: { updated: "4 December 2026" },
-  /** the beta terms with a free account anyone can make (the open tools and the course, no end date), and an ended subscription or code plan becoming a free account instead of keeping every tool */
+  /** the beta terms with a free account anyone can make (some tools, which can change, and no end date), and an ended subscription or code plan becoming a free account instead of keeping every tool */
   9: { updated: "15 December 2026" },
   /** the paid terms with the same changes */
   10: { updated: "15 December 2026" },
