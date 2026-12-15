@@ -41,6 +41,12 @@ export interface Plan {
 export const DEFAULT_PLAN_ID = "student";
 
 /**
+ * Free: a player's own plan at $0 that anyone may choose, sorted first. It opens the open tools and the course; the rest
+ * waits for a paid plan. An account whose code plan has ended reads as on it (`onPlanNow`). The row is written by migration 0062.
+ */
+export const FREE_PLAN_ID = "free";
+
+/**
  * The plan of a student a teacher made an account for: it costs the student nothing and is never offered
  * (`enabled` false), so only a teacher's student is on it. The row is written by migration 0028.
  */

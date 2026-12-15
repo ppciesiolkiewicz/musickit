@@ -1,12 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { INDIEAPPCIRCLE_PLAN_ID, INDIEAPPCIRCLE_TEACHER_PLAN_ID, PERSONAL_DEMO_PLAN_ID, TAUGHT_PLAN_ID, TEACHER_DEMO_PLAN_ID, type Plan } from "../plans";
+import { FREE_PLAN_ID, INDIEAPPCIRCLE_PLAN_ID, INDIEAPPCIRCLE_TEACHER_PLAN_ID, PERSONAL_DEMO_PLAN_ID, TAUGHT_PLAN_ID, TEACHER_DEMO_PLAN_ID, type Plan } from "../plans";
 import { accountPlans, choosePlan, hashToken, pathAfterSignIn, setUpAccount, toAccount, type AuthDeps } from "./auth";
 import { joinWithInvite, listInvites, makeInvite, viewInvite } from "./invites";
 import { memoryRepo } from "./repo.memory";
 
 const BASE = { monthCents: 0, yearCents: 0, trialDays: 0, extraStudents: 0, autoplansPerMonth: 8, batch: false, sort: 0 } as const;
 const PLANS: Plan[] = [
+  { ...BASE, id: FREE_PLAN_ID, name: "Free", role: "student", students: 0, enabled: true, sort: -1 },
   { ...BASE, id: "student", name: "Student", role: "student", students: 0, enabled: true },
   { ...BASE, id: TEACHER_DEMO_PLAN_ID, name: "Teacher Demo", role: "teacher", students: 2, enabled: false },
   { ...BASE, id: PERSONAL_DEMO_PLAN_ID, name: "Personal Demo", role: "student", students: 0, enabled: false },
@@ -206,7 +207,7 @@ test("a teacher who joined while the code gave IndieAppCircle-Teacher keeps it, 
   assert.equal((await viewInvite(later(deps, 60), tom, "INDIEAPPCIRCLE")).state, "ended");
 });
 
-test("after 60 days the plan has ended: held on setup, can't join again, chooses a plan there", async () => {
+test("after 60 days the plan has ended: reads as Free, not held on setup, can't join again, chooses a plan", async () => {
   const { deps, person } = setup();
   const ann = await person("ann@school.com");
   await joinWithInvite(deps, ann, "INDIEAPPCIRCLE", { name: "Ann", acceptTerms: true });
@@ -215,13 +216,13 @@ test("after 60 days the plan has ended: held on setup, can't join again, chooses
 
   const day60 = later(deps, 60);
   const user = (await deps.repo.userById(ann.id))!;
-  assert.equal(toAccount(user, false, day60.now()).needsSetup, true);
-  assert.equal(toAccount(user, true, day60.now()).needsPayment, false, "no plan, so nothing to pay for yet");
+  assert.equal(toAccount(user, false, day60.now()).needsSetup, false, "Free is a plan: no setup");
+  assert.equal(toAccount(user, true, day60.now()).needsPayment, false, "Free takes no payment");
   assert.equal((await viewInvite(day60, ann, "INDIEAPPCIRCLE")).state, "ended");
   assert.deepEqual(await joinWithInvite(day60, ann, "INDIEAPPCIRCLE", {}), { ok: false, error: "ended" });
 
   const plans = (await accountPlans(day60, ann.id))!;
-  assert.equal(plans.current, null);
+  assert.equal(plans.current, FREE_PLAN_ID);
   assert.ok(!plans.plans.some((p) => p.id === INDIEAPPCIRCLE_PLAN_ID), "the ended plan isn't offered");
   assert.equal(await choosePlan(day60, ann, INDIEAPPCIRCLE_PLAN_ID, "month"), null, "nor kept by paying the other way");
   assert.deepEqual(await setUpAccount(day60, ann, { name: "Ann", planId: INDIEAPPCIRCLE_PLAN_ID, billing: "year", acceptTerms: true }), { ok: false, error: "plan" });

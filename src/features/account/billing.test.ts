@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isFreePlanId, isLive, mustPay, paidThroughCheckout } from "./billing";
-import type { Plan } from "./plans";
+import { isFreePlanId, isLive, mustPay, onPlanNow, paidThroughCheckout } from "./billing";
+import { FREE_PLAN_ID, INDIEAPPCIRCLE_PLAN_ID, type Plan } from "./plans";
 
 const plan = (id: string, over: Partial<Plan> = {}): Plan => ({
   id, name: id, role: "student", monthCents: 599, yearCents: 3600, trialDays: 30, students: 0, extraStudents: 0,
@@ -30,4 +30,15 @@ test("which plans go through Checkout", () => {
   assert.equal(paidThroughCheckout(plan("x", { monthCents: 0 }), "month"), false);
   assert.ok(isFreePlanId("teacher-demo"));
   assert.ok(!isLive(null) && isLive("active") && !isLive("incomplete"));
+});
+
+test("free plan never goes through Checkout", () => {
+  assert.equal(isFreePlanId(FREE_PLAN_ID), true);
+  assert.equal(mustPay({ planId: FREE_PLAN_ID, paymentExempt: false, subscriptionStatus: null }, true), false);
+});
+
+test("an ended code plan reads as Free", () => {
+  const u = { planId: INDIEAPPCIRCLE_PLAN_ID, planEndsAt: new Date("2026-01-01") };
+  assert.equal(onPlanNow(u, new Date("2026-02-01")).planId, FREE_PLAN_ID);
+  assert.equal(onPlanNow(u, new Date("2025-12-01")).planId, INDIEAPPCIRCLE_PLAN_ID);
 });
