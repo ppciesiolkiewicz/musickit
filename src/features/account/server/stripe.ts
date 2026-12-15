@@ -1,5 +1,5 @@
 import Stripe from "stripe";
-import { isLive, paidThroughCheckout } from "../billing";
+import { isFreePlanId, isLive, paidThroughCheckout } from "../billing";
 import { CURRENCY, FREE_PLAN_ID, canChoose, isBilling, priceCents, roleOnPlan, type Billing, type Plan } from "../plans";
 import type { AuthDeps } from "./auth";
 
@@ -146,16 +146,18 @@ const ENDED = new Set(["canceled", "unpaid", "incomplete_expired"]);
 
 /**
  * Brings the user in line with a subscription from Stripe: its status, and the plan and billing its price names
- * (a change in the portal moves the plan, with the plan's role). A live subscription ends `paymentExempt`. An older
- * subscription than the user's newest one is ignored, so a cancelled old one can't undo a new one. A subscription
- * that has ended (canceled, unpaid, incomplete_expired) moves a payer to Free, an owner staying owner; an exempt
- * account keeps its plan. With no Free row the plan stays.
+ * (a change in the portal moves the plan, with the plan's role). A live subscription ends `paymentExempt`. A
+ * subscription that isn't live and isn't the user's own (an older one ending late) is ignored, so it can't undo a newer
+ * one. When the user's own subscription ends (canceled, unpaid, incomplete_expired), a payer on a plan Checkout sells
+ * moves to Free, an owner staying owner; an exempt account, and one that has since moved to a plan that never takes
+ * payment (a code, an invite, a demo), keeps its plan and role. With no Free row the plan stays.
  */
 export async function syncSubscription(deps: AuthDeps, sub: Stripe.Subscription): Promise<void> {
   const customerId = typeof sub.customer === "string" ? sub.customer : sub.customer.id;
   const user = (await deps.repo.userByStripeCustomer(customerId)) ?? (sub.metadata.userId ? await deps.repo.userById(sub.metadata.userId) : null);
   if (!user) return;
-  if (user.stripeSubscriptionId && user.stripeSubscriptionId !== sub.id && isLive(user.subscriptionStatus) && !isLive(sub.status)) return;
+  // A subscription that isn't live and isn't the account's own (an older one ending late) changes nothing
+  if (user.stripeSubscriptionId && user.stripeSubscriptionId !== sub.id && !isLive(sub.status)) return;
   if (!user.stripeCustomerId) await deps.repo.setStripeCustomer(user.id, customerId, deps.now());
   const live = isLive(sub.status);
   await deps.repo.setSubscription(user.id, sub.id, sub.status, live, deps.now());
@@ -165,7 +167,7 @@ export async function syncSubscription(deps: AuthDeps, sub: Stripe.Subscription)
     const role = plan.id === user.planId ? user.role : roleOnPlan(user.role, plan);
     await deps.repo.setUserPlan(user.id, plan.id, meta.billing, role, deps.now());
   }
-  if (ENDED.has(sub.status) && !user.paymentExempt && user.planId !== FREE_PLAN_ID) {
+  if (ENDED.has(sub.status) && !user.paymentExempt && user.planId !== null && !isFreePlanId(user.planId)) {
     const free = (await deps.repo.listPlans()).find((p) => p.id === FREE_PLAN_ID);
     if (!free) {
       console.error("syncSubscription: no Free plan row; left the plan as it is", user.id);

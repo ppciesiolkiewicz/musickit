@@ -109,3 +109,23 @@ test("with no Free row the plan stays", async () => {
   await syncSubscription(deps, sub("sub_1", "canceled"));
   assert.equal(store.users[0].planId, "student");
 });
+
+test("a subscriber who moved to a plan that never takes payment keeps it, and its role, when the subscription ends", async () => {
+  const { deps, row } = await subscriber();
+  row.planId = "teacher-demo";
+  row.role = "teacher";
+  await syncSubscription(deps, sub("sub_1", "canceled"));
+  assert.deepEqual([row.planId, row.role], ["teacher-demo", "teacher"]);
+  const code = await subscriber();
+  code.row.planId = "indieappcircle-student";
+  await syncSubscription(code.deps, sub("sub_1", "canceled"));
+  assert.equal(code.row.planId, "indieappcircle-student");
+});
+
+test("a late cancel of an older subscription, while the current one is incomplete, leaves the plan and the current subscription", async () => {
+  const { deps, row, store, id } = await subscriber();
+  await store.repo.setSubscription(id, "sub_2", "incomplete", false, new Date());
+  await syncSubscription(deps, sub("sub_1", "canceled"));
+  await syncSubscription(deps, sub("sub_1", "canceled"));
+  assert.deepEqual([row.planId, row.stripeSubscriptionId, row.subscriptionStatus], ["student", "sub_2", "incomplete"]);
+});
