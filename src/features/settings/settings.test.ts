@@ -79,9 +79,14 @@ function resolve(spec: string): string | null {
   return null;
 }
 
-/** The page's own source, the files it imports by `@/`, and what those index files re-export, one level down. */
+/**
+ * The page's own source, the files it imports by `@/`, and what those index files re-export, one level down. A tool behind
+ * its free-account cover (`features/explore/CoveredTools`) counts as imported by the page itself, so its file is read too.
+ */
 function reach(file: string): string {
-  const code = readFileSync(file, "utf8");
+  const read = readFileSync(file, "utf8");
+  const covered = /from "@\/features\/explore\/CoveredTools"/.test(read) ? readFileSync(join(process.cwd(), "src/features/explore/CoveredTools.tsx"), "utf8") : "";
+  const code = read + covered;
   let all = code;
   for (const m of code.matchAll(/from "(@\/[^"]+)"/g)) {
     const f = resolve(m[1]);
@@ -133,7 +138,7 @@ test("the lip roll draws Tone and Speed once, from LipRollSettings, also in the 
 });
 
 test("the chords page's lesson sits inside the panel layout", () => {
-  assert.match(src("app/theory/chords/page.tsx"), /<ChordKit[^>]*\blead=/);
+  assert.match(src("app/theory/chords/page.tsx"), /<(Covered)?ChordKit[^>]*\blead=/);
 });
 
 test("index exports every shared section", () => {

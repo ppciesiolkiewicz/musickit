@@ -78,77 +78,77 @@
  },
  {
   "file": "src/components/chordKit/CagedExplorer.tsx",
-  "line": 54,
+  "line": 57,
   "min": "standard",
   "what": "Arpeggio row",
   "force": "arpKind !== \"triad\""
  },
  {
   "file": "src/components/chordKit/CagedExplorer.tsx",
-  "line": 63,
+  "line": 66,
   "min": "standard",
   "what": "Click, drone, drums and bass",
   "force": "!!pocket && (pocket.playing.length > 0 || pocket.heard)"
  },
  {
   "file": "src/components/chordKit/CagedExplorer.tsx",
-  "line": 73,
+  "line": 76,
   "min": "standard",
   "what": "Labels row",
   "force": null
  },
  {
   "file": "src/components/chordKit/CagedExplorer.tsx",
-  "line": 73,
+  "line": 76,
   "min": "advanced",
   "what": "Interval badges",
   "force": null
  },
  {
   "file": "src/components/chordKit/CagedExplorer.tsx",
-  "line": 278,
+  "line": 281,
   "min": "standard",
   "what": "Labels selector",
   "force": null
  },
  {
   "file": "src/components/chordKit/CagedExplorer.tsx",
-  "line": 370,
+  "line": 373,
   "min": "standard",
   "what": "Select button",
   "force": "selected"
  },
  {
   "file": "src/components/chordKit/CagedExplorer.tsx",
-  "line": 381,
+  "line": 384,
   "min": "standard",
   "what": "Chords inside this box section",
   "force": null
  },
  {
   "file": "src/components/chordKit/CagedExplorer.tsx",
-  "line": 396,
+  "line": 399,
   "min": "advanced",
   "what": "Other chords inside this box section",
   "force": null
  },
  {
   "file": "src/components/chordKit/CagedExplorer.tsx",
-  "line": 446,
+  "line": 451,
   "min": "standard",
   "what": "Sample melody button",
   "force": null
  },
  {
   "file": "src/components/chordKit/ChordKit.tsx",
-  "line": 60,
+  "line": 61,
   "min": "standard",
   "what": "Labels row",
   "force": null
  },
  {
   "file": "src/components/chordKit/ChordKit.tsx",
-  "line": 60,
+  "line": 61,
   "min": "advanced",
   "what": "Count from selector",
   "force": null
@@ -211,14 +211,14 @@
  },
  {
   "file": "src/components/chordKit/NeighboursView.tsx",
-  "line": 46,
+  "line": 47,
   "min": "standard",
   "what": "Make this I button",
   "force": null
  },
  {
   "file": "src/components/chordKit/NeighboursView.tsx",
-  "line": 102,
+  "line": 103,
   "min": "advanced",
   "what": "Triads of the chord in this region",
   "force": "triads"
@@ -232,21 +232,21 @@
  },
  {
   "file": "src/components/chordKit/PentatonicPage.tsx",
-  "line": 117,
+  "line": 118,
   "min": "standard",
   "what": "Click, drone, drums and bass",
   "force": "!!pocket && (pocket.playing.length > 0 || pocket.heard)"
  },
  {
   "file": "src/components/chordKit/PentatonicPage.tsx",
-  "line": 121,
+  "line": 122,
   "min": "standard",
   "what": "Labels row",
   "force": null
  },
  {
   "file": "src/components/chordKit/PentatonicPage.tsx",
-  "line": 149,
+  "line": 150,
   "min": "standard",
   "what": "Sample melody button",
   "force": null
@@ -316,28 +316,28 @@
  },
  {
   "file": "src/components/chordKit/ScalePage.tsx",
-  "line": 79,
+  "line": 83,
   "min": "standard",
   "what": "Click, drone, drums and bass",
   "force": "!!pocket && (pocket.playing.length > 0 || pocket.heard)"
  },
  {
   "file": "src/components/chordKit/ScalePage.tsx",
-  "line": 83,
+  "line": 87,
   "min": "standard",
   "what": "Labels row",
   "force": null
  },
  {
   "file": "src/components/chordKit/ScalePage.tsx",
-  "line": 112,
+  "line": 116,
   "min": "standard",
   "what": "Sample melody button",
   "force": null
  },
  {
   "file": "src/components/chordKit/ScalePage.tsx",
-  "line": 165,
+  "line": 170,
   "min": "advanced",
   "what": "Sus and extension chords section",
   "force": null
@@ -442,28 +442,28 @@
  },
  {
   "file": "src/components/chordKit/TriadsExplorer.tsx",
-  "line": 373,
+  "line": 386,
   "min": "standard",
   "what": "Click, drone, drums and bass",
   "force": "!!pocket && (pocket.playing.length > 0 || pocket.heard)"
  },
  {
   "file": "src/components/chordKit/TriadsExplorer.tsx",
-  "line": 379,
+  "line": 392,
   "min": "standard",
   "what": "Strings row",
   "force": "groupIds.length < STRING_GROUPS.length"
  },
  {
   "file": "src/components/chordKit/TriadsExplorer.tsx",
-  "line": 389,
+  "line": 402,
   "min": "standard",
   "what": "Labels row",
   "force": null
  },
  {
   "file": "src/components/chordKit/TriadsExplorer.tsx",
-  "line": 399,
+  "line": 412,
   "min": "standard",
   "what": "Essential triads",
   "force": null
@@ -918,7 +918,7 @@
  },
  {
   "file": "src/features/instruments/band/views/FullView.tsx",
-  "line": 28,
+  "line": 32,
   "min": "standard",
   "what": "Pattern bar and step grid",
   "force": null
@@ -981,7 +981,7 @@
  },
  {
   "file": "src/features/instruments/jam/JamPage.tsx",
-  "line": 46,
+  "line": 49,
   "min": "standard",
   "what": "Loops",
   "force": "inUse"
