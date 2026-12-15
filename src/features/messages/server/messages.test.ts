@@ -161,9 +161,15 @@ test("our reply emails the user from no-reply, bcc our inbox, with a link to the
   assert.equal(mail.from, "attunr <noreply@attunr.app>");
   assert.deepEqual(mail.bcc, ["attunrapp@gmail.com"]);
   assert.equal(mail.reply_to, undefined);
-  assert.match(mail.text, /^Hi Jo,\n\nEither one works\./);
-  assert.ok(mail.text.includes(`Answer here: ${SITE_URL}/feedback?thread=${a.threadId}\nReplies to this email aren't read. Answer through the link.`));
+  assert.equal(mail.subject, "Pio from attunr answered your message");
+  assert.match(mail.text, /^Hi Jo,\n\nThanks for writing to us\.\n\nEither one works\./);
+  const url = `${SITE_URL}/feedback?thread=${a.threadId}`;
+  assert.ok(mail.text.includes(`Any questions? Answer in this conversation on attunr:\n${url}\n\nPio\nattunr`));
   assert.match(mail.text, /> Which mic do I use\?/);
+  assert.match(mail.text, /Replies to this email don't reach us\. Use the link above to answer\.\n$/);
+  const html = mail.html ?? "";
+  assert.ok(html.includes(`href="${url}"`) && html.includes("Open the conversation"));
+  assert.ok(html.includes("Which mic do I use?") && html.includes("Pio<br>attunr"));
 });
 
 test("a failed reply email keeps the reply and says so", async () => {

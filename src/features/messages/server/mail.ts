@@ -1,4 +1,5 @@
 import { contactTo } from "@/features/contact/contact";
+import { emailPage, row } from "@/features/account/emailHtml";
 import { SITE_URL } from "@/lib/site";
 import type { MessageContext } from "../model/message";
 
@@ -29,18 +30,48 @@ export const threadUrl = (threadId: string) => `${SITE_URL}/feedback?thread=${en
 /** The address our replies are sent from: a no-reply address, since the user answers in the app. */
 export const replyFrom = (env: Env) => env.REPLY_FROM_EMAIL?.trim() || "attunr <noreply@attunr.app>";
 
+/** Who signs our replies. */
+export const SIGNED = "Pio";
+
 /**
- * The email the user gets when we reply: our reply, a link to the thread in the app, and what they wrote. Sent from
- * `replyFrom` with no Reply-To: the user answers through the link, never by email. Our inbox (`contactTo`) gets a
- * blind copy, so we keep what we sent without showing its address.
+ * The email the user gets when we reply: our reply signed by `SIGNED`, a link to the thread in the app, and what they
+ * wrote, as plain text and as HTML in the look every attunr email shares (`emailPage`). Sent from `replyFrom` with no Reply-To:
+ * the user answers through the link, never by email. Our inbox (`contactTo`) gets a blind copy, so we keep what we
+ * sent without showing its address.
  */
 export function replyEmail(user: { email: string; name: string }, reply: string, theirs: string | null, threadId: string, env: Env) {
+  const name = user.name.trim();
+  const hi = name ? `Hi ${name},` : "Hi,";
+  const url = threadUrl(threadId);
+  const thanks = "Thanks for writing to us.";
+  const ask = "Any questions? Answer in this conversation on attunr";
+  const footer = "Replies to this email don't reach us. Use Open the conversation to answer.";
+  const subject = `${SIGNED} from attunr answered your message`;
   const quoted = theirs ? `\n\nYour message:\n${theirs.split("\n").map((l) => `> ${l}`).join("\n")}` : "";
+
+  const html = emailPage({
+    title: subject,
+    preheader: reply.trim().split("\n")[0].slice(0, 120),
+    origin: SITE_URL,
+    rows: [
+      row.heading(hi),
+      row.text(thanks, 16),
+      ...reply.trim().split(/\n\s*\n/).map((p) => row.text(p, 16)),
+      row.text(`${ask}.`, 16),
+      row.button("Open the conversation", url),
+      row.text(`${SIGNED}\nattunr`),
+      ...(theirs ? [row.quote("Your message", theirs)] : []),
+      row.link("If Open the conversation doesn't work, copy this link into your browser:", url),
+    ],
+    footer,
+  });
+
   return {
     from: replyFrom(env),
     to: [user.email],
     bcc: [contactTo(env)],
-    subject: "Reply from attunr",
-    text: `${user.name.trim() ? `Hi ${user.name.trim()},` : "Hi,"}\n\n${reply}\n\nAnswer here: ${threadUrl(threadId)}\nReplies to this email aren't read. Answer through the link.${quoted}\n`,
+    subject,
+    text: `${hi}\n\n${thanks}\n\n${reply.trim()}\n\n${ask}:\n${url}\n\n${SIGNED}\nattunr${quoted}\n\nReplies to this email don't reach us. Use the link above to answer.\n`,
+    html,
   };
 }
