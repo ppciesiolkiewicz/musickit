@@ -129,3 +129,13 @@ test("a late cancel of an older subscription, while the current one is incomplet
   await syncSubscription(deps, sub("sub_1", "canceled"));
   assert.deepEqual([row.planId, row.stripeSubscriptionId, row.subscriptionStatus], ["student", "sub_2", "incomplete"]);
 });
+
+test("payments on: a live subscriber can't choose Free; they cancel in Stripe instead", async () => {
+  const { deps, store, row } = await subscriber();
+  row.stripeSubscriptionId = "sub_1";
+  row.subscriptionStatus = "active";
+  assert.equal(await choosePlan(deps, toAccount(store.users[0], true), "free", "month", true), null);
+  assert.equal(row.planId, "student");
+  row.subscriptionStatus = "canceled";
+  assert.ok(await choosePlan(deps, toAccount(store.users[0], true), "free", "month", true), "once it has ended, Free is a choice");
+});

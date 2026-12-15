@@ -95,12 +95,12 @@ export async function startSession(deps: AuthDeps, user: UserRow, next: string |
   let free = false;
   if (created && asksForFree(next)) {
     const plan = (await deps.repo.listPlans()).find((p) => p.id === FREE_PLAN_ID);
-    if (plan) {
-      const moved = await movePlan(deps, user.id, plan, "month", roleOnPlan(user.role, plan));
-      if (moved) {
-        user = (await deps.repo.acceptTerms(user.id, termsVersion(paymentsEnabled()), now)) ?? moved;
-        free = true;
-      }
+    // the terms first: if they aren't recorded the account stays planless, and setup asks for them
+    const agreed = plan && (await deps.repo.acceptTerms(user.id, termsVersion(paymentsEnabled()), now));
+    if (plan && agreed) {
+      const moved = await movePlan(deps, user.id, plan, "month", roleOnPlan(agreed.role, plan));
+      user = moved ?? agreed;
+      free = moved !== null;
     }
   }
   const sessionToken = deps.token();
@@ -295,7 +295,8 @@ async function movePlan(deps: AuthDeps, userId: string, plan: Plan, billing: Bil
  * Moves the person to an enabled plan, paid monthly or yearly, with no payment (the beta). The plan's role comes with
  * it, so a Teacher plan makes a student a teacher; an owner stays an owner. Their own plan can move to the other
  * billing. Null when the plan can't be chosen: unknown, turned off, the one they are on paid the same way, or no billing.
- * With payments on, null for a subscriber moving to a paid plan (they do it in Stripe's billing portal), and an
+ * With payments on, null for a subscriber moving to a paid plan (they do it in Stripe's billing portal) or to Free
+ * (they cancel there, and the webhook moves them when it ends), and an
  * exempt account moving to another paid plan stops being exempt, so the gate sends it to Checkout.
  */
 export async function choosePlan(deps: AuthDeps, account: Account, planId: unknown, billing: unknown, paymentsOn = paymentsEnabled()): Promise<Account | null> {
@@ -303,6 +304,8 @@ export async function choosePlan(deps: AuthDeps, account: Account, planId: unkno
   const user = found && onPlanNow(found, deps.now());
   const plan = user && canChoose(await deps.repo.listPlans(), user, planId, billing);
   if (!plan) return null;
+  // a subscriber reaches Free only by cancelling in Stripe, so Stripe doesn't go on billing
+  if (paymentsOn && plan.id === FREE_PLAN_ID && isLive(user.subscriptionStatus)) return null;
   if (paymentsOn && paidThroughCheckout(plan, billing as Billing)) {
     // a subscriber changes a paid plan in Stripe's billing portal, so the price follows
     if (isLive(user.subscriptionStatus)) return null;

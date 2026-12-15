@@ -665,3 +665,17 @@ test("a new account without the mark still has no plan", async () => {
   assert.equal(r.free, false);
   assert.equal(r.account.needsSetup, true);
 });
+
+test("a cover sign-up whose terms aren't recorded is left with no plan, so setup asks for the terms", async () => {
+  for (const fail of ["null", "throw"] as const) {
+    const { deps, repo } = freeSetup();
+    const failing = { ...repo, acceptTerms: async () => { if (fail === "throw") throw new Error("db down"); return null; } } as typeof repo;
+    const r = await openEmailLink({ ...deps, repo: failing }, await link(deps, { email: "new@example.com", next: FREE_NEXT }), null).catch(() => null);
+    const row = (await repo.userByEmail("new@example.com"))!;
+    assert.deepEqual([row.planId, row.termsAcceptedAt], [null, null], fail);
+    if (r) {
+      assert.equal(r.free, false);
+      assert.equal(pathAfterSignIn(r), setupHref("/theory/caged"));
+    }
+  }
+});
