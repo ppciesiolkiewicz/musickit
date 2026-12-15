@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isFreePlanId, isLive, mustPay, onPlanNow, paidThroughCheckout } from "./billing";
+import { isFreePlanId, isLive, mustPay, offersCheckout, onPlanNow, paidThroughCheckout } from "./billing";
 import { FREE_PLAN_ID, INDIEAPPCIRCLE_PLAN_ID, type Plan } from "./plans";
 
 const plan = (id: string, over: Partial<Plan> = {}): Plan => ({
@@ -41,4 +41,13 @@ test("an ended code plan reads as Free", () => {
   const u = { planId: INDIEAPPCIRCLE_PLAN_ID, planEndsAt: new Date("2026-01-01") };
   assert.equal(onPlanNow(u, new Date("2026-02-01")).planId, FREE_PLAN_ID);
   assert.equal(onPlanNow(u, new Date("2025-12-01")).planId, INDIEAPPCIRCLE_PLAN_ID);
+});
+
+test("Pay for … shows for a move, an exempt account or a lapsed payer, and never for a free pick", () => {
+  const base = { pays: true, changes: false };
+  assert.equal(offersCheckout(base), false, "same plan, nothing special");
+  assert.equal(offersCheckout({ ...base, changes: true }), true);
+  assert.equal(offersCheckout({ ...base, paymentExempt: true }), true);
+  assert.equal(offersCheckout({ ...base, needsPayment: true }), true, "lapsed: the way back to paying");
+  assert.equal(offersCheckout({ pays: false, changes: true, needsPayment: true }), false, "a plan with nothing to pay");
 });

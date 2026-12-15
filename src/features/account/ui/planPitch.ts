@@ -29,6 +29,14 @@ export type Pitch = {
 };
 
 export const PLAN_PITCH: Record<string, Pitch> = {
+  // COPY: placeholder, Task 8 writes the final words
+  free: {
+    forWho: "PLACEHOLDER: For trying the app.",
+    points: [
+      "PLACEHOLDER: The tuner and the open tools",
+      "PLACEHOLDER: The course",
+    ],
+  },
   student: {
     forWho: "For you, if you're learning guitar or voice on your own.",
     points: [

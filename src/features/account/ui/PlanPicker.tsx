@@ -3,9 +3,9 @@
 import { useEffect, useState } from "react";
 import { DiscountBadge, HUE_TONES, type Hue } from "@/components/ui";
 import { can, type Account } from "../model";
-import { ACTIVE_STUDENTS_LINE, bestSavingLabel, priceCents, pricedWithYou, roleOnPlan, savingLabel, studentsLabel, trialLabel, dollars, type Billing, type Plan } from "../plans";
+import { ACTIVE_STUDENTS_LINE, FREE_PLAN_ID, bestSavingLabel, priceCents, pricedWithYou, roleOnPlan, savingLabel, studentsLabel, trialLabel, dollars, type Billing, type Plan } from "../plans";
 import { EARLY_OFFER, earlyApplies, earlyCents, type EarlyOpen } from "../pricing";
-import { paidThroughCheckout } from "../billing";
+import { offersCheckout, paidThroughCheckout } from "../billing";
 import { ErrorLine, PRIMARY, errorOf, send } from "./parts";
 import { AUDIENCES, AUDIENCE_LEAD, audienceOf, pitchOf, type Audience } from "./planPitch";
 
@@ -32,7 +32,7 @@ export function PlanLines({ plan, trial: showTrial = true }: { plan: Plan; /** o
       <ul className="flex flex-col gap-0.5 text-xs leading-relaxed text-slate-400">
         {students && <li>{students}</li>}
         {plan.role === "teacher" && plan.students !== null && plan.students > 0 && <li>{ACTIVE_STUDENTS_LINE}</li>}
-        <li>{plan.role === "teacher" ? "Weekly practice plans, as many as you make" : "Daily practice plans, as many as you like"}</li>
+        {plan.id !== FREE_PLAN_ID && <li>{plan.role === "teacher" ? "Weekly practice plans, as many as you make" : "Daily practice plans, as many as you like"}</li>}
         {plan.role === "teacher" && !pitch && <li>Share plans with your students</li>}
         {pricedWithYou(plan) && <li>We&apos;ll email you to agree on a price</li>}
         {trial && <li>{trial}</li>}
@@ -143,16 +143,17 @@ export const planHue = (i: number): Hue => PLAN_HUES[i % PLAN_HUES.length];
  * One plan to pick, as a radio card in its own colour: its name, its price paid this way under it, what it gives. The same
  * card in setup's row of plans and in /account's column.
  */
-export function PlanOption({ plan, billing, checked, mine, trial = true, early = true, hue = "sky", onPick }: { plan: Plan; billing: Billing; checked: boolean; /** "Your plan" note */ mine?: string | null; trial?: boolean; /** the early price is open on this plan's side */ early?: boolean; hue?: Hue; onPick: () => void }) {
+export function PlanOption({ plan, billing, checked, mine, note, disabled = false, trial = true, early = true, hue = "sky", onPick }: { plan: Plan; /** can't be picked, with `note` saying why */ disabled?: boolean; /** a line under the card's lines */ note?: string | null; billing: Billing; checked: boolean; /** "Your plan" note */ mine?: string | null; trial?: boolean; /** the early price is open on this plan's side */ early?: boolean; hue?: Hue; onPick: () => void }) {
   const custom = pricedWithYou(plan);
   // a free plan (IndieAppCircle, the demos) has nothing to cut: no "$0 instead of $0", no badge
   const cut = earlyApplies(billing, early) && (custom || priceCents(plan, billing) > 0);
-  const saving = billing === "year" && !custom ? savingLabel(plan) : null;
+  const free = plan.id === FREE_PLAN_ID;
+  const saving = billing === "year" && !custom && !free ? savingLabel(plan) : null;
   const tone = HUE_TONES[hue];
   return (
-    <label className={`relative flex h-full cursor-pointer gap-3 overflow-hidden rounded-xl border p-4 pt-5 transition ${checked ? tone.on : tone.off}`}>
+    <label className={`relative flex h-full ${disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer"} gap-3 overflow-hidden rounded-xl border p-4 pt-5 transition ${checked ? tone.on : tone.off}`}>
       <span aria-hidden className={`absolute inset-x-0 top-0 h-1 ${tone.fill} ${checked ? "" : "opacity-70"}`} />
-      <input type="radio" name="plan" value={plan.id} checked={checked} onChange={onPick} className={`mt-[3px] size-4 shrink-0 self-start accent-current ${tone.ink}`} />
+      <input type="radio" name="plan" value={plan.id} checked={checked} disabled={disabled} onChange={onPick} className={`mt-[3px] size-4 shrink-0 self-start accent-current ${tone.ink}`} />
       <span className="flex flex-1 flex-col gap-2">
         <span className="flex flex-col gap-0.5">
           <span className={`text-base font-semibold ${checked ? "text-slate-50" : tone.ink}`}>{plan.name}</span>
@@ -165,7 +166,7 @@ export function PlanOption({ plan, billing, checked, mine, trial = true, early =
           ) : !cut ? (
             <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
               <span className="text-lg font-semibold text-slate-50">{dollars(priceCents(plan, billing))}</span>
-              <span className="text-xs text-slate-400">a {billing}</span>
+              {!free && <span className="text-xs text-slate-400">a {billing}</span>}
             </span>
           ) : (
             <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
@@ -178,6 +179,7 @@ export function PlanOption({ plan, billing, checked, mine, trial = true, early =
         </span>
         {saving && <span className="self-start rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-medium text-emerald-300">{saving}</span>}
         <PlanLines plan={plan} trial={trial} />
+        {note && <span className="text-xs text-slate-400">{note}</span>}
         {mine && <span className={`text-xs font-medium ${tone.ink}`}>{mine}</span>}
       </span>
     </label>
@@ -234,7 +236,8 @@ export default function PlanPicker({ account, start }: { account: Account; /** t
   // payments on, not paying yet, and a paid plan picked: Checkout instead of a free move
   const pays = payments && !subscribed && !!chosen && paidThroughCheckout(chosen, shownBilling);
   // an account kept free from before payments may pay for the plan it has too
-  const offerPay = pays && (changes || !!account.paymentExempt);
+  // a lapsed payer (`needsPayment`) pays for the plan it has again here: setup no longer holds it
+  const offerPay = offersCheckout({ pays, changes, paymentExempt: account.paymentExempt, needsPayment: account.needsPayment });
 
   const toStripe = async (url: string, data: unknown) => {
     setBusy(true);
@@ -262,6 +265,8 @@ export default function PlanPicker({ account, start }: { account: Account; /** t
         <h2 id="plan-heading" className="text-sm font-semibold text-slate-200">Plan</h2>
         {!payments && <p className="text-xs text-slate-500">{BETA_PLAN_LINE}</p>}
         {payments && subscribed && <p className="text-xs text-slate-400">You pay for your plan through Stripe. Press Manage billing to change your plan or card, or to cancel.</p>}
+        {/* COPY: placeholder, Task 8 writes the final words */}
+        {payments && account.needsPayment && <p role="status" className="text-xs text-slate-300">PLACEHOLDER: Your subscription ended and you are on Free. Pay for your plan below to get it back.</p>}
         {payments && !subscribed && account.paymentExempt && <p className="text-xs text-slate-400">Your plan stays free, since you joined before payments started. You can still pay for it, or for another plan.</p>}
       </div>
       {!loaded && !error && <p className="text-sm text-slate-500">Loading plans…</p>}
@@ -282,7 +287,10 @@ export default function PlanPicker({ account, start }: { account: Account; /** t
                 hue={planHue(loaded.plans.indexOf(p))}
                 billing={shownBilling}
                 checked={p.id === chosenId}
-                mine={p.id === loaded.current ? `Your plan, paid ${loaded.billing === "month" ? "monthly" : "yearly"}` : null}
+                mine={p.id === loaded.current ? (p.id === FREE_PLAN_ID ? "Your plan" : `Your plan, paid ${loaded.billing === "month" ? "monthly" : "yearly"}`) : null}
+                // COPY: placeholder, Task 8 writes the final words
+                disabled={subscribed && p.id === FREE_PLAN_ID}
+                note={subscribed && p.id === FREE_PLAN_ID ? "PLACEHOLDER: Cancel in Manage billing. Your account moves to Free when your subscription ends." : null}
                 trial={loaded.current === null}
                 early={early}
                 onPick={() => { setPicked(p.id); setError(null); }}

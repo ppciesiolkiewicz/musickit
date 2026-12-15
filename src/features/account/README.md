@@ -105,7 +105,8 @@ name (Google's is filled in) and choose a plan, with no payment; the three main 
   and plan cards as setup; picking another plan, or the other billing, shows `PaymentBox` (no trial line: the trial is for a
   new account) and a Move to … (or Pay monthly / Pay yearly) button, which `POST`s `{ planId, billing }` and moves the person
   at once, with no payment during the beta (`choosePlan` in `server/auth.ts`); the page reloads. Leaving a Teacher plan
-  for Student says above the button that sharing plans goes. Paying for the same plan the other way never changes the role.
+  for Student says above the button that sharing plans goes.
+  The Free card (`PLAN_PITCH.free`, placeholder words until Task 8) shows $0 with no "a year", no struck price, no trial and no daily-plans line; Continue on setup says Continue (Free is never `paidThroughCheckout`). For a live subscriber (`subscribed`) the Free card is disabled with a line: cancel in Manage billing, and the account moves to Free when the subscription ends. A lapsed payer (`needsPayment`) sees a line over the plans saying so, and Pay for … on its own plan (`offersCheckout` in `billing.ts`; `POST /api/account/checkout`), its way back since setup no longer holds it. Paying for the same plan the other way never changes the role.
 - Teacher invites (`server/invites.ts`, table `teacher_invites`, migration `0032_teacher_invites`): a link we make on
   `/admin/admin/invites` and send a teacher, `/join/<token>` (`JOIN_PATH`, `joinHref` in `loginGuard.ts`). It puts the
   account that opens it on the Teacher Demo plan (`TEACHER_DEMO_PLAN_ID`: teacher, 2 students, 8 autoplans a month,

@@ -25,6 +25,14 @@ export const isFreePlanId = (planId: string): boolean => FREE_PLAN_IDS.has(planI
 export const paidThroughCheckout = (plan: Plan, billing: Billing): boolean =>
   !isFreePlanId(plan.id) && !pricedWithYou(plan) && priceCents(plan, billing) > 0;
 
+/**
+ * Whether /account/subscription shows the Pay for … button: the chosen plan is paid through Checkout, and the person is
+ * moving to it, or is kept free from before payments (`paymentExempt`), or is a lapsed payer (`needsPayment`: their
+ * subscription ended, so this is their way back to paying for the plan they have).
+ */
+export const offersCheckout = (a: { pays: boolean; changes: boolean; paymentExempt?: boolean; needsPayment?: boolean }): boolean =>
+  a.pays && (a.changes || !!a.paymentExempt || !!a.needsPayment);
+
 /** Stripe statuses that give access: paying, in the trial, or a failed payment Stripe is still retrying. */
 const LIVE = new Set(["trialing", "active", "past_due"]);
 export const isLive = (status: string | null): boolean => status !== null && LIVE.has(status);
