@@ -10,6 +10,8 @@ import { LoopDeck } from "../loops/deck";
 import useLoopDeck from "../loops/useLoopDeck";
 import { loadJamPage, saveJamPage } from "./page";
 import useJamRig from "./useJamRig";
+import type { Cover } from "@/components/cover";
+import type { JamPart } from "./rig";
 
 const KEY = "musickit.jam";
 /** where the drone page kept its drone before the jam: read when there is no jam save, so a saved sound is not lost */
@@ -29,8 +31,9 @@ function read(key: string): unknown {
  * The metronome-drone page's band: the `full` PracticeBand on a rig with a following click, and under it the loops (a `LoopDeck`
  * following the same rig). One save, `musickit.jam`: the rig's and the loops' settings beside it (`jam/page.ts`).
  * The loops card is a Standard control; below that it is in view only while a loop holds sound or records (Play all plays them).
+ * `cover` and `locked` go to the band (`FullView`): the open page's free-account cover over the drums and bass.
  */
-export default function JamPage() {
+export default function JamPage({ cover, locked }: { cover?: Cover; locked?: readonly JamPart[] } = {}) {
   // made before the rig, so the rig's restore and save can reach it
   const [deck] = useState(() => new LoopDeck());
   const band = useJamRig({ storageKey: KEY, followClick: true, restore: (rig) => loadJamPage(rig, deck, read(KEY), read(OLD_DRONE_KEY)), save: (rig) => saveJamPage(rig, deck) });
@@ -47,7 +50,7 @@ export default function JamPage() {
 
   return (
     <div className="flex min-w-0 flex-col gap-5 sm:gap-8">
-      <PracticeBand view="full" rig={band} ready={ready} storageKey={KEY} config={CONFIG} />
+      <PracticeBand view="full" rig={band} ready={ready} storageKey={KEY} config={CONFIG} cover={cover} locked={locked} />
       {showLoops && <div className="px-1 sm:px-2 lg:px-4">
         <PartCard tone={PART_TONE.loops} label="Loops" tour="jam-loops">
           <Loops deck={deck} ready={ready} />

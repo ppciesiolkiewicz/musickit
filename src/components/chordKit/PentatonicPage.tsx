@@ -20,6 +20,7 @@ import { generateMelody, melodyTiming } from "@/lib/chordKit/melody";
 import { scaleHref } from "@/features/theory/keySlug";
 import { Info } from "@/components/ui";
 import { Tier, useLevelAtLeast } from "@/features/guide/Tier";
+import { noCover, type Cover } from "@/components/cover";
 
 /** The pentatonic one octave up from the root nearest middle C and back, one MIDI note per step. */
 export function pentatonicLineMidi(p: PentatonicContext): number[] {
@@ -83,7 +84,7 @@ export const leftOut = (p: PentatonicContext) =>
 const BASIC_PENTATONICS = PENTATONICS.filter((s) => s.basic).map(pentatonicChoice);
 
 /** Dedicated page for one pentatonic in a key: its notes, where it comes from, the scales with the same notes, and the guitar. */
-export default function PentatonicPage({ slug, initialKey, syncUrl = true }: { slug: string; initialKey: number; syncUrl?: boolean }) {
+export default function PentatonicPage({ slug, initialKey, syncUrl = true, cover = noCover }: { slug: string; initialKey: number; syncUrl?: boolean; /** lays something over a part ("positions": the scale on the neck): the open tool's free-account cover */ cover?: Cover }) {
   const [tonicPc, setTonicPc] = useState(initialKey);
   useEffect(() => {
     if (!syncUrl) return;
@@ -188,11 +189,11 @@ export default function PentatonicPage({ slug, initialKey, syncUrl = true }: { s
         />
       </div>
 
-      <ScaleOnGuitar
+      {cover("positions", <ScaleOnGuitar
         ctx={host}
         player={player}
         only={{ pent: { name: p.title, degrees: p.degrees, formula: p.formula }, positions: guitar.positions, boxes: guitar.boxes, title: p.title, names: p.names, extra }}
-      />
+      />)}
     </SettingsPanel>
     </HeardNoteProvider>
   );

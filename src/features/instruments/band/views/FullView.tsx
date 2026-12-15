@@ -14,6 +14,8 @@ import BeatDots from "../../jam/BeatDots";
 import GrooveSelect from "./GrooveSelect";
 import { PART_TONE, PartCard, PlayButton, Title } from "./PartCard";
 import type { ViewProps } from "./types";
+import { noCover, type Cover } from "@/components/cover";
+import type { JamPart } from "../../jam/rig";
 
 /**
  * The whole band as a page (`/theory/metronome-drone`): a Play all / Stop all, then a card per part, the metronome first with the one
@@ -21,13 +23,15 @@ import type { ViewProps } from "./types";
  * (the page's loops), and Space toggles it outside text fields. The bass plays in the drone's key. Nothing sounds until a person presses
  * play (the browser needs that). `ready` is the host's (the rig's and its loops' audio); without it, the rig's.
  * At the Simple view a drums or bass card is its play button, the groove and its level; the pattern bar and the step grid are Standard.
+ * `cover` lies over the drums and bass cards together ("band": the open page's free-account cover), and the `locked` parts stay out
+ * of Play all and Space, so a covered part never sounds.
  */
-export default function FullView({ band, config, show, ready: hostReady }: ViewProps & { ready?: () => Promise<void> }) {
+export default function FullView({ band, config, show, ready: hostReady, cover = noCover, locked = [] }: ViewProps & { ready?: () => Promise<void>; cover?: Cover; locked?: readonly JamPart[] }) {
   const { rig, snap, start, toggle } = band;
   const ready = hostReady ?? band.ready;
   const patterns = useLevelAtLeast("standard", "Pattern bar and step grid") && show.patterns;
   const has = (p: (typeof config.parts)[number]) => config.parts.includes(p);
-  const parts = JAM_PARTS.filter(has);
+  const parts = JAM_PARTS.filter((p) => has(p) && !locked.includes(p));
   /** the metronome's own play: pressed to hear it, so it unmutes too */
   const toggleClick = async () => {
     if (snap.click.on) return rig.setClick(false);
@@ -123,7 +127,7 @@ export default function FullView({ band, config, show, ready: hostReady }: ViewP
         </PartCard>
       )}
 
-      {(["drums", "bass"] as const).filter(has).map((p) => {
+      {cover("band", <>{(["drums", "bass"] as const).filter(has).map((p) => {
         const v = snap.parts[p];
         const inst = rig.instrument(p);
         const leading = (
@@ -146,7 +150,7 @@ export default function FullView({ band, config, show, ready: hostReady }: ViewP
             )}
           </PartCard>
         );
-      })}
+      })}</>, { contentClassName: "flex flex-col gap-5 sm:gap-8" })}
     </div>
   );
 }

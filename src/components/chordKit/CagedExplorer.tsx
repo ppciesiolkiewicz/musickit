@@ -25,14 +25,17 @@ import { SettingsPanel, SettingsRow, SettingsSection, UNDER_PANEL } from "@/comp
 import { KeyRow, LabelsRow, PocketSection, ScaleFacts, keyAndScaleName, usePocketStatus } from "@/features/settings";
 import { DegreeLegend } from "@/components/theory/DegreeLegend";
 import { Tier, useLevelAtLeast } from "@/features/guide/Tier";
+import { noCover, type Cover } from "@/components/cover";
 
 // by box order up the neck: the first box (from the nut) blue, then red, purple, yellow, green
 const LANE_COLOURS = ["#3b82f6", "#ff2d55", "#b44dff", "#ffd400", "#22e36b"];
 const play = "rounded-full border border-emerald-500/70 bg-emerald-500/10 px-2.5 py-1 text-xs text-emerald-100 hover:bg-emerald-500/25";
 
 /** CAGED system: five chord forms, the neck box each one marks out, and the arpeggio, scale and pentatonic inside it. */
-export default function CagedExplorer({ initialRoot = DEFAULT_KEY_PC, initialQuality = "major", side = false, children }: {
+export default function CagedExplorer({ initialRoot = DEFAULT_KEY_PC, initialQuality = "major", side = false, cover = noCover, children }: {
   initialRoot?: number; initialQuality?: CagedQuality;
+  /** lays something over each box's arpeggio, pentatonic and scale ("boxes"; the chord shape beside them stays): the open tool's free-account cover */
+  cover?: Cover;
   /** the settings as a column on the right (the CAGED page); off when embedded, where they float over the top */
   side?: boolean;
   /** more of the page, under the boxes and beside the settings */
@@ -87,7 +90,7 @@ export default function CagedExplorer({ initialRoot = DEFAULT_KEY_PC, initialQua
 
       <div className="flex flex-col gap-4">
         {boxes.map((box, i) => (
-          <BoxCard key={box.letter} box={box} index={i} rootPc={rootPc} quality={quality} arpKind={arpKind} labelSystem={labelSystem} badges={badges} notes={notes} selected={selected === i} onSelect={() => setSelected((v) => (v === i ? null : i))} />
+          <BoxCard key={box.letter} box={box} index={i} rootPc={rootPc} quality={quality} arpKind={arpKind} labelSystem={labelSystem} badges={badges} notes={notes} selected={selected === i} onSelect={() => setSelected((v) => (v === i ? null : i))} cover={cover} />
         ))}
       </div>
       {children}
@@ -353,8 +356,8 @@ function Overview({ boxes, keyName, quality, rootPc, arpKind, labelSystem, selec
   );
 }
 
-function BoxCard({ box, index, rootPc, quality, arpKind, labelSystem, badges, notes, selected, onSelect }: {
-  box: CagedBox; index: number; rootPc: number; quality: CagedQuality; arpKind: ArpKind; labelSystem: LabelSystem; badges: boolean; notes: ReturnType<typeof layerNotes>; selected: boolean; onSelect: () => void;
+function BoxCard({ box, index, rootPc, quality, arpKind, labelSystem, badges, notes, selected, onSelect, cover }: {
+  box: CagedBox; index: number; rootPc: number; quality: CagedQuality; arpKind: ArpKind; labelSystem: LabelSystem; badges: boolean; notes: ReturnType<typeof layerNotes>; selected: boolean; onSelect: () => void; cover: Cover;
 }) {
   const ctx = useMemo(() => cagedContext(rootPc, quality), [rootPc, quality]);
   const related = useMemo(() => boxChords(rootPc, quality, box).filter((c) => c.shape.suf !== box.shape.suf || c.rootFret !== box.rootFret).slice(0, 8), [rootPc, quality, box]);
@@ -377,7 +380,7 @@ function BoxCard({ box, index, rootPc, quality, arpKind, labelSystem, badges, no
         meta={fretText}
         accent={LANE_COLOURS[index % 5]}
       >
-        <BoxPanels box={box} rootPc={rootPc} quality={quality} arpKind={arpKind} labelSystem={labelSystem} badges={badges} notes={notes} />
+        <BoxPanels box={box} rootPc={rootPc} quality={quality} arpKind={arpKind} labelSystem={labelSystem} badges={badges} notes={notes} cover={cover} />
         {scaleChords.length > 0 && <Tier min="standard" what="Chords inside this box section">
           <div className="mt-3">
             <Section level={2}
@@ -416,8 +419,10 @@ function BoxCard({ box, index, rootPc, quality, arpKind, labelSystem, badges, no
 export type PanelName = "chord" | "arpeggio" | "pentatonic" | "scale";
 const PANEL_KEY: Record<PanelName, string> = { chord: "chord", arpeggio: "arp", pentatonic: "pent", scale: "scale" };
 
-function BoxPanels({ box, rootPc, quality, arpKind, labelSystem, badges, notes, only: wanted, className = "grid gap-3 sm:grid-cols-2 xl:grid-cols-4" }: {
+function BoxPanels({ box, rootPc, quality, arpKind, labelSystem, badges, notes, only: wanted, className = "grid gap-3 sm:grid-cols-2 xl:grid-cols-4", cover }: {
   box: CagedBox; rootPc: number; quality: CagedQuality; arpKind: ArpKind; labelSystem: LabelSystem; badges: boolean; notes: ReturnType<typeof layerNotes>; /** the diagrams to draw, in this order; absent: all four */ only?: PanelName[]; className?: string;
+  /** over the arpeggio, pentatonic and scale ("boxes"), the chord left open; a cover takes the row under the chord on a narrow screen and the three columns beside it on a wide one */
+  cover?: Cover;
 }) {
   const th = CAGED_THEORY[quality];
   const ctx = useMemo(() => cagedContext(rootPc, quality), [rootPc, quality]);
@@ -436,19 +441,23 @@ function BoxPanels({ box, rootPc, quality, arpKind, labelSystem, badges, notes, 
     { key: "scale", title: th.scaleName, layers: only("scale"), notes: notes.scale.join(" "), onPlay: () => strum(ladderMidi(rootPc, th.scale), { gapMs: 200, holdMs: 500 }), onTune: (id: string) => playTune(th.scale, id) },
   ];
   const shown = wanted?.length ? wanted.flatMap((w) => panels.filter((p) => p.key === PANEL_KEY[w])) : panels;
+  const panel = (p: (typeof panels)[number]) => (
+    <div key={p.key} className="flex min-w-0 flex-col gap-1.5 rounded-xl border border-slate-800 bg-slate-950/70 p-2">
+      <div className="flex items-center gap-2">
+        <h3 className="text-sm font-medium text-slate-100">{p.title}</h3>
+        <button type="button" className={`cursor-pointer ${play} ml-auto`} onClick={p.onPlay} aria-label={`Play the ${p.title}`}>▶ Play</button>
+        {"onTune" in p && p.onTune && <Tier min="standard" what="Sample melody button"><TuneButton className={play} onPlay={p.onTune} title={`A short tune made from the ${p.title}, new every time`} /></Tier>}
+      </div>
+      <BoxNeck cells={cells} box={box} layers={p.layers} labelSystem={labelSystem} badges={badges} onNote={onNote} />
+      <p className="text-xs text-slate-400">{p.notes}</p>
+    </div>
+  );
+  if (!cover) return <div className={className}>{shown.map(panel)}</div>;
+  const chord = shown.filter((p) => p.key === "chord"), rest = shown.filter((p) => p.key !== "chord");
   return (
     <div className={className}>
-      {shown.map((p) => (
-        <div key={p.key} className="flex min-w-0 flex-col gap-1.5 rounded-xl border border-slate-800 bg-slate-950/70 p-2">
-          <div className="flex items-center gap-2">
-            <h3 className="text-sm font-medium text-slate-100">{p.title}</h3>
-            <button type="button" className={`cursor-pointer ${play} ml-auto`} onClick={p.onPlay} aria-label={`Play the ${p.title}`}>▶ Play</button>
-            {"onTune" in p && p.onTune && <Tier min="standard" what="Sample melody button"><TuneButton className={play} onPlay={p.onTune} title={`A short tune made from the ${p.title}, new every time`} /></Tier>}
-          </div>
-          <BoxNeck cells={cells} box={box} layers={p.layers} labelSystem={labelSystem} badges={badges} onNote={onNote} />
-          <p className="text-xs text-slate-400">{p.notes}</p>
-        </div>
-      ))}
+      {chord.map(panel)}
+      {rest.length > 0 && cover("boxes", <>{rest.map(panel)}</>, { className: "col-span-full xl:col-span-3", contentClassName: "grid gap-3 sm:grid-cols-2 xl:grid-cols-3" })}
     </div>
   );
 }

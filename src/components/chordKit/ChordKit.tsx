@@ -8,6 +8,7 @@ import { SettingsPanel, SettingsSection } from "@/components/ui";
 import { LabelsRow, VolumeRow } from "@/features/settings";
 import { RootSelect } from "@/features/theory/useLabelSystem";
 import { Tier } from "@/features/guide/Tier";
+import { noCover, type Cover } from "@/components/cover";
 
 const COUNT_FROM_INFO = "How notes are labelled: note names, intervals from the root (R, b3, p5), scale degrees, or each note's job in the chord. One setting for the whole app. Count from picks what R means in a key: the scale's root, or each chord's own root; intervals, degrees and dot colours all follow it, so R is always white.";
 import ProgressionsTab from "./ProgressionsTab";
@@ -25,7 +26,7 @@ type TabId = (typeof TABS)[number]["id"];
  * builder opens it on its key). On its page (`syncUrl`) the labels, the volume and, on In a key, the key and mode sit in
  * the settings panel; embedded (the creator) the key and mode stay on the tab and there is no panel.
  */
-export default function ChordKit({ initialTab = "shapes", initialKey, syncUrl = true, lead }: { initialTab?: TabId; initialKey?: { tonicPc: number; family: number; mode: number }; syncUrl?: boolean; /** the page's text before the explorer, inside the panel layout */ lead?: ReactNode } = {}) {
+export default function ChordKit({ initialTab = "shapes", initialKey, syncUrl = true, lead, cover = noCover }: { initialTab?: TabId; initialKey?: { tonicPc: number; family: number; mode: number }; syncUrl?: boolean; /** the page's text before the explorer, inside the panel layout */ lead?: ReactNode; /** lays something over a tab's part ("key": In a key, "progressions": Progressions): the open tool's free-account cover; Shapes is never covered */ cover?: Cover } = {}) {
   const [tab, setTab] = useState<TabId>(initialTab);
   const [chordKey, setChordKey] = useState<ChordKey>(initialKey ? { tonicPc: initialKey.tonicPc, family: initialKey.family, mode: initialKey.mode } : DEFAULT_CHORD_KEY);
   const current = TABS.find((t) => t.id === tab)!;
@@ -46,8 +47,8 @@ export default function ChordKit({ initialTab = "shapes", initialKey, syncUrl = 
       </div>
       <p className="text-xs text-slate-500">{current.hint}</p>
       {tab === "shapes" && <ShapesTab syncUrl={syncUrl} labels={!syncUrl} />}
-      {tab === "key" && <KeyTab key={`${chordKey.family}:${chordKey.mode}`} chordKey={chordKey} onKey={setChordKey} pickers={!syncUrl} />}
-      {tab === "prog" && <ProgressionsTab labels={!syncUrl} />}
+      {tab === "key" && cover("key", <KeyTab key={`${chordKey.family}:${chordKey.mode}`} chordKey={chordKey} onKey={setChordKey} pickers={!syncUrl} />)}
+      {tab === "prog" && cover("progressions", <ProgressionsTab labels={!syncUrl} />)}
     </div>
   );
   if (!syncUrl) return <>{lead}{body}</>;

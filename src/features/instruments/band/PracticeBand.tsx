@@ -10,6 +10,8 @@ import FullView from "./views/FullView";
 import InlineView from "./views/InlineView";
 import PocketView, { type PocketProps } from "./views/PocketView";
 import type { Band } from "./views/types";
+import type { Cover } from "@/components/cover";
+import type { JamPart } from "../jam/rig";
 
 export interface PracticeBandProps {
   view: BandView;
@@ -19,6 +21,9 @@ export interface PracticeBandProps {
   rig?: Band;
   /** full: the host's audio for Play all (the rig's and its followers'); the rig's own `ready` when not given */
   ready?: () => Promise<void>;
+  /** full: lies over the drums and bass ("band"), with `locked` kept out of Play all: the open page's free-account cover */
+  cover?: Cover;
+  locked?: readonly JamPart[];
   /** inline: played by the host */
   on?: boolean;
   onToggle?: () => void;
@@ -39,13 +44,13 @@ export default function PracticeBand(props: PracticeBandProps): ReactNode {
   return props.rig ? <Views {...props} band={props.rig} /> : <OwnBand {...props} />;
 }
 
-function Views({ band, view, config, on, onToggle, onStop, group, ready, pocket }: PracticeBandProps & { band: Band }) {
+function Views({ band, view, config, on, onToggle, onStop, group, ready, pocket, cover, locked }: PracticeBandProps & { band: Band }) {
   const show = resolveShow(view, config.show);
   switch (view) {
     case "inline":
       return <InlineView band={band} config={config} show={show} on={on ?? false} onToggle={onToggle} onStop={onStop ?? noop} group={group} />;
     case "full":
-      return <FullView band={band} config={config} show={show} ready={ready} />;
+      return <FullView band={band} config={config} show={show} ready={ready} cover={cover} locked={locked} />;
     case "pocket":
       return <PocketView band={band} config={config} show={show} pocket={pocket} />;
     case "bar":

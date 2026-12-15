@@ -4,7 +4,7 @@ import { SignUpCorner, SignUpEnd } from "@/features/explore";
 import { SettingsPanel, SettingsSection } from "@/components/ui";
 import { VolumeRow } from "@/features/settings";
 import Lesson from "@/components/theory/Lesson";
-import { JamPage } from "@/features/instruments";
+import { CoveredJamPage } from "@/features/explore/CoveredTools";
 import WireNam from "@/components/WireNam";
 import { METRONOME_DRONE_TOUR } from "@/features/guide/tours/metronome-drone";
 
@@ -30,7 +30,7 @@ export default function MetronomeDronePage() {
       <SettingsPanel settings={<SettingsSection first><VolumeRow /></SettingsSection>}>
       <Lesson course="9/modes-over-drone" guide="scale-degree-feelings" why="A drone fixes the root so you can hear how every other note relates to it; it is the quickest way to feel the colour of a mode." tryThis="Start the drone on D and play D Dorian slowly. Stop on the 6th (B) and listen to how it brightens the minor sound." />
       <WireNam />
-      <JamPage />
+      <CoveredJamPage />
       </SettingsPanel>
     </PageShell>
   );

@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import PageShell from "@/components/PageShell";
 import { SignUpCorner, SignUpEnd } from "@/features/explore";
-import ScalePage from "@/components/chordKit/ScalePage";
-import PentatonicPage from "@/components/chordKit/PentatonicPage";
+import { CoveredPentatonicPage, CoveredScalePage } from "@/features/explore/CoveredTools";
 import ScaleHeading from "@/components/chordKit/ScaleHeading";
 import GuideLink from "@/features/articles/ui/GuideLink";
 import { MODE_PAGES, findModePage } from "@/features/theory/scales";
@@ -62,7 +61,7 @@ export default async function Page({ params }: { params: Promise<Params> }) {
   return (
     <PageShell action={<SignUpCorner />} end={<SignUpEnd />} active="/theory/scales" title={<ScaleHeading slug={slug} initialKey={pc} />} full devices>
       {GUIDES[slug] && <p className="mb-3 text-sm"><GuideLink slug={GUIDES[slug]} className="text-sky-300 hover:underline" /></p>}
-      {page ? <ScalePage familyIndex={page.familyIndex} modeIndex={page.modeIndex} initialKey={pc} /> : <PentatonicPage slug={slug} initialKey={pc} />}
+      {page ? <CoveredScalePage familyIndex={page.familyIndex} modeIndex={page.modeIndex} initialKey={pc} /> : <CoveredPentatonicPage slug={slug} initialKey={pc} />}
     </PageShell>
   );
 }
