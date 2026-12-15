@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import PageShell from "@/components/PageShell";
 import { SignUpCorner, SignUpEnd } from "@/features/explore";
-import { CoveredPentatonicPage, CoveredScalePage } from "@/features/explore/CoveredTools";
+import { CoveredPentatonicPage, CoveredScalePage } from "@/features/explore/CoveredScales";
 import ScaleHeading from "@/components/chordKit/ScaleHeading";
 import GuideLink from "@/features/articles/ui/GuideLink";
 import { MODE_PAGES, findModePage } from "@/features/theory/scales";

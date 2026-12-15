@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import PageShell from "@/components/PageShell";
 import { SignUpCorner, SignUpEnd } from "@/features/explore";
 import Lesson from "@/components/theory/Lesson";
-import { CoveredChordKit } from "@/features/explore/CoveredTools";
+import { CoveredChordKit } from "@/features/explore/CoveredChords";
 import { CHORDS_TOUR } from "@/features/guide/tours/chords";
 
 export const metadata: Metadata = {

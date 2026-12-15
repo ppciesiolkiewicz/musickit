@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import PageShell from "@/components/PageShell";
 import { SignUpCorner, SignUpEnd } from "@/features/explore";
 import Lesson from "@/components/theory/Lesson";
-import { CoveredCaged } from "@/features/explore/CoveredTools";
+import { CoveredCaged } from "@/features/explore/CoveredCaged";
 import { CAGED_TOUR } from "@/features/guide/tours/caged";
 
 export const metadata: Metadata = {

@@ -4,7 +4,7 @@ import { SignUpCorner, SignUpEnd } from "@/features/explore";
 import { SettingsPanel, SettingsSection } from "@/components/ui";
 import { VolumeRow } from "@/features/settings";
 import Lesson from "@/components/theory/Lesson";
-import { CoveredJamPage } from "@/features/explore/CoveredTools";
+import { CoveredJamPage } from "@/features/explore/CoveredJam";
 import WireNam from "@/components/WireNam";
 import { METRONOME_DRONE_TOUR } from "@/features/guide/tours/metronome-drone";
 

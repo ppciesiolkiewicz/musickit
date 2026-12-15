@@ -81,11 +81,13 @@ function resolve(spec: string): string | null {
 
 /**
  * The page's own source, the files it imports by `@/`, and what those index files re-export, one level down. A tool behind
- * its free-account cover (`features/explore/CoveredTools`) counts as imported by the page itself, so its file is read too.
+ * its free-account cover (`features/explore/Covered*`, one module per tool) counts as imported by the page itself, so its
+ * file is read too.
  */
 function reach(file: string): string {
   const read = readFileSync(file, "utf8");
-  const covered = /from "@\/features\/explore\/CoveredTools"/.test(read) ? readFileSync(join(process.cwd(), "src/features/explore/CoveredTools.tsx"), "utf8") : "";
+  let covered = "";
+  for (const m of read.matchAll(/from "@\/features\/explore\/(Covered\w+)"/g)) covered += readFileSync(join(process.cwd(), "src/features/explore", `${m[1]}.tsx`), "utf8");
   const code = read + covered;
   let all = code;
   for (const m of code.matchAll(/from "(@\/[^"]+)"/g)) {
