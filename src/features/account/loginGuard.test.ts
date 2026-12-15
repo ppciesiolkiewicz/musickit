@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { TEACHER_SIGNUP, asksForTeachers, loginWords, sendToLogin, stashHash, takeHash } from "./loginGuard";
+import { TEACHER_SIGNUP, asksForFree, asksForTeachers, freeSignupHref, loginWords, withoutFreeMark, sendToLogin, stashHash, takeHash } from "./loginGuard";
 
 /** A Storage in memory. */
 function memory(): Storage {
@@ -68,3 +68,15 @@ test("Become a founding partner asks for the Teachers side, through login and se
   assert.equal(asksForTeachers(null), false);
   assert.equal(loginWords(TEACHER_SIGNUP).title, "Create your teacher account");
 });
+
+test("free mark kept with other query and hash", () => {
+  assert.equal(withoutFreeMark("/theory/scales?key=d&account=free"), "/theory/scales?key=d");
+  assert.equal(withoutFreeMark("/theory/caged?account=free#top"), "/theory/caged#top");
+  assert.equal(withoutFreeMark("/tuner"), "/tuner");
+  assert.equal(asksForFree(freeSignupHref("/theory/scales?key=d")), true);
+  assert.equal(freeSignupHref("/theory/scales#a"), "/theory/scales?account=free#a");
+  assert.equal(asksForFree("/theory/scales?account=paid"), false);
+  assert.equal(asksForFree(null), false);
+});
+
+test("login words for a free sign-up", () => assert.match(loginWords("/tuner?account=free").title, /free account/i));

@@ -29,6 +29,7 @@ import {
   type AuthDeps,
   type GoogleProfile,
 } from "./auth";
+import { setupHref } from "../loginGuard";
 import { memoryRepo } from "./repo.memory";
 import type { UserRow } from "./repo";
 
@@ -595,4 +596,72 @@ test("taught and comped plans keep paid tools", () => {
 test("an ended code plan reads as Free with no paid tools", () => {
   const a = toAccount(paidRow({ planId: "indieappcircle-student", planEndsAt: new Date(START - 1) }), true, paidNow);
   assert.deepEqual([a.needsSetup, a.paidTools], [false, false]);
+});
+
+// A cover's sign-up: `?account=free` in `next` puts a NEW account on Free and sends it straight back.
+const FREE_ROW: Plan = { ...PLAN, id: "free", name: "Free", role: "student", monthCents: 0, yearCents: 0, trialDays: 0, students: 0, autoplansPerMonth: 0, enabled: true, sort: -1 };
+const FREE_NEXT = "/theory/caged?account=free";
+
+function freeSetup() {
+  const store = memoryRepo([FREE_ROW, ...PLANS]);
+  const base = setup();
+  return { ...store, wait: base.wait, deps: { ...base.deps, repo: store.repo } as AuthDeps };
+}
+
+test("new account from a cover: Free, terms agreed, straight back", async () => {
+  const { deps, repo } = freeSetup();
+  const sent = await requestEmailLink(deps, { email: "new@example.com", next: FREE_NEXT });
+  assert.ok(sent.ok);
+  const r = await openEmailCode(deps, { email: "new@example.com", code: sent.code }, null);
+  assert.ok(r);
+  assert.equal(r.created, true);
+  assert.equal(r.free, true);
+  assert.equal(r.account.paidTools, false);
+  assert.equal(r.account.needsSetup, false);
+  assert.equal(r.account.emailUpdates, false);
+  assert.equal(r.next, "/theory/caged");
+  assert.equal(pathAfterSignIn(r), "/theory/caged");
+  assert.ok((await repo.userByEmail("new@example.com"))!.termsAcceptedAt);
+  assert.equal((await repo.userByEmail("new@example.com"))!.planId, "free");
+});
+
+test("existing account from a cover keeps its plan", async () => {
+  const { deps, repo, wait } = freeSetup();
+  const { account } = await signUp(deps, "ann@school.com", "Ann");
+  await repo.setUserPlan(account.id, "student", "year", "student", new Date(START));
+  wait(RESEND_WAIT);
+  const r = await openEmailLink(deps, await link(deps, { email: "ann@school.com", next: FREE_NEXT }), null);
+  assert.ok(r);
+  assert.equal(r.created, false);
+  assert.equal(r.free, false);
+  assert.equal((await repo.userByEmail("ann@school.com"))!.planId, "student");
+  assert.equal(pathAfterSignIn(r), "/theory/caged");
+});
+
+test("existing account with no plan from a cover goes to setup", async () => {
+  const { deps, wait } = freeSetup();
+  await signUp(deps, "ann@school.com", "Ann");
+  wait(RESEND_WAIT);
+  const r = await openEmailLink(deps, await link(deps, { email: "ann@school.com", next: FREE_NEXT }), null);
+  assert.ok(r);
+  assert.equal(r.account.needsSetup, true);
+  assert.equal(pathAfterSignIn(r), setupHref("/theory/caged"));
+});
+
+test("Google new account from a cover is on Free", async () => {
+  const { deps, repo } = freeSetup();
+  const r = await googleSignIn(deps, ann, { next: FREE_NEXT, userAgent: null });
+  assert.ok(r);
+  assert.equal(r.account.paidTools, false);
+  assert.equal(r.account.needsSetup, false);
+  assert.equal(pathAfterSignIn(r), "/theory/caged");
+  assert.equal((await repo.userByEmail("ann@school.com"))!.planId, "free");
+});
+
+test("a new account without the mark still has no plan", async () => {
+  const { deps } = freeSetup();
+  const r = await openEmailLink(deps, await link(deps, { email: "b@example.com", next: "/theory/caged" }), null);
+  assert.ok(r);
+  assert.equal(r.free, false);
+  assert.equal(r.account.needsSetup, true);
 });

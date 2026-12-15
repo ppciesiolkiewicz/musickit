@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import Link from "next/link";
 import { cleanEmail } from "../model";
+import { asksForFree } from "../loginGuard";
 import { Card, ErrorLine, FIELD, GoogleButton, LABEL, LINK, OrLine, PRIMARY, errorOf, send } from "./parts";
-import { signupStep } from "./signupEvents";
+import { freeAccountCreated, signupStep } from "./signupEvents";
 
 /** Why Google sent the person back to /login without signing in (`?error=`, set by the callback route). */
 const GOOGLE_ERRORS: Record<string, string> = {
@@ -126,6 +128,14 @@ export default function LinkForm({ google, next, error, bare = false }: {
           {state.kind === "sending" ? "Sending…" : "Email me a log-in link"}
         </button>
         <p className="text-xs text-slate-500">No password. We email you a link and a code, and either one logs you in.</p>
+        {asksForFree(next) && (
+          // placeholder words: Task 8 rewrites them
+          <p className="text-xs leading-relaxed text-slate-500">
+            By creating an account you agree to the{" "}
+            <Link href="/terms" target="_blank" className={LINK}>terms of use</Link>. The{" "}
+            <Link href="/privacy" target="_blank" className={LINK}>privacy policy</Link> says what we keep about you.
+          </p>
+        )}
       </form>
       {google && (
         <>
@@ -155,6 +165,7 @@ function CodeForm({ email }: { email: string }) {
     const r = await send("/api/auth/email-code", "POST", { email, code });
     if (r.ok && typeof r.body.redirect === "string") {
       signupStep("login_code_used", null, true);
+      if (r.body.free === true) freeAccountCreated(r.body.redirect);
       return window.location.assign(r.body.redirect);
     }
     signupStep("login_code_failed", { reason: typeof r.body.field === "string" ? r.body.field : "error" });

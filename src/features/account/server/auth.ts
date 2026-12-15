@@ -2,7 +2,7 @@ import { createHash, randomBytes, randomInt } from "node:crypto";
 import type { EarlyOpen } from "../pricing";
 import { isLive, mustPay, onPlanNow, paidThroughCheckout } from "../billing";
 import { earlyPriceOn, paymentsEnabled } from "./paymentsEnabled";
-import { isJoinPath, setupHref } from "../loginGuard";
+import { asksForFree, isJoinPath, setupHref, withoutFreeMark } from "../loginGuard";
 import { NEW_ACCOUNT_ROLE, cleanEmail, cleanName, emailName, isEmail, type Account } from "../model";
 import { canChoose, choosablePlans, FREE_PLAN_ID, pricedWithYou, roleOnPlan, TAUGHT_PLAN_ID, type Billing, type Plan } from "../plans";
 import { termsVersion } from "../terms";
@@ -79,7 +79,10 @@ export function safeNext(next: unknown): string | null {
 
 const later = (now: Date, ms: number) => new Date(now.getTime() + ms);
 
-export type SignedIn = { kind: "session"; sessionToken: string; expiresAt: Date; account: Account; next: string; created: boolean };
+export type SignedIn = { kind: "session"; sessionToken: string; expiresAt: Date; account: Account; next: string; created: boolean;
+  /** a new account made from a cover (`?account=free` in `next`) and put on the Free plan */
+  free: boolean;
+};
 
 /**
  * A new session for the user. A teacher's student (on the taught plan) signing in by any route counts as having opened
@@ -88,6 +91,18 @@ export type SignedIn = { kind: "session"; sessionToken: string; expiresAt: Date;
  */
 export async function startSession(deps: AuthDeps, user: UserRow, next: string | null, userAgent: string | null, created: boolean): Promise<SignedIn> {
   const now = deps.now();
+  // a NEW account from a cover goes on Free with the terms agreed, and straight back; an existing account is left as it is
+  let free = false;
+  if (created && asksForFree(next)) {
+    const plan = (await deps.repo.listPlans()).find((p) => p.id === FREE_PLAN_ID);
+    if (plan) {
+      const moved = await movePlan(deps, user.id, plan, "month", roleOnPlan(user.role, plan));
+      if (moved) {
+        user = (await deps.repo.acceptTerms(user.id, termsVersion(paymentsEnabled()), now)) ?? moved;
+        free = true;
+      }
+    }
+  }
   const sessionToken = deps.token();
   const expiresAt = later(now, SESSION_TTL);
   await deps.repo.createSession({ tokenHash: hashToken(sessionToken), userId: user.id, userAgent: userAgent?.slice(0, 300) ?? null, expiresAt }, now);
@@ -98,7 +113,7 @@ export async function startSession(deps: AuthDeps, user: UserRow, next: string |
       console.error(`[auth] the claim of student ${user.id} was not recorded`, error);
     }
   }
-  return { kind: "session", sessionToken, expiresAt, account: toAccount(user, undefined, now), next: next ?? AFTER_LOGIN, created };
+  return { kind: "session", sessionToken, expiresAt, account: toAccount(user, undefined, now), next: (next && withoutFreeMark(next)) ?? AFTER_LOGIN, created, free };
 }
 
 /**

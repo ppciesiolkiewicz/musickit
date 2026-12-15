@@ -17,5 +17,5 @@ export async function POST(req: Request) {
   if (!body) return json({ error: "Bad request." }, 400);
   const result = await openEmailCode(deps, { email: body.email, code: body.code }, req.headers.get("user-agent"));
   if (!result) return json({ error: "That code didn't work. Check the code in the newest email, or send a new one.", field: "code" }, 400);
-  return json({ ok: true, redirect: resultPath(result) }, 200, resultCookies(result));
+  return json({ ok: true, redirect: resultPath(result), ...(result.free ? { free: true } : {}) }, 200, resultCookies(result));
 }

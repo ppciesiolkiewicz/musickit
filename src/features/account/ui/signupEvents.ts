@@ -14,6 +14,8 @@ export type SignupEvent =
   | "login_link_used"
   | "login_link_failed"
   | "login_google_clicked"
+  | "free_cover_clicked"
+  | "free_account_created"
   | "account_setup_stopped"
   | "account_setup_failed"
   | "account_setup_completed";
@@ -21,4 +23,9 @@ export type SignupEvent =
 /** Counts one step. `leaving`: the page is about to go elsewhere, so the event goes now rather than in the next batch. */
 export function signupStep(event: SignupEvent, properties: Record<string, string | boolean | null> | null = null, leaving = false) {
   posthog.capture(event, properties ?? undefined,leaving ? { send_instantly: true } : undefined);
+}
+
+/** A new free account was made from a cover: counts it with the tool's path (no query, no hash) and no one's details. */
+export function freeAccountCreated(redirect: string) {
+  signupStep("free_account_created", { tool: redirect.split(/[?#]/)[0] }, true);
 }

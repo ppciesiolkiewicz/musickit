@@ -15,5 +15,5 @@ export async function POST(req: Request) {
   const body = await readJson(req);
   const result = await openEmailLink(deps, body?.token, req.headers.get("user-agent"));
   if (!result) return json({ error: "This link is too old or was already used. Ask for a new one." }, 400);
-  return json({ ok: true, redirect: resultPath(result) }, 200, resultCookies(result));
+  return json({ ok: true, redirect: resultPath(result), ...(result.free ? { free: true } : {}) }, 200, resultCookies(result));
 }

@@ -24,6 +24,41 @@ export function asksForTeachers(path: string | null | undefined): boolean {
   return new URLSearchParams(q).get("for") === "teachers";
 }
 
+/** A cover's sign-up link carries `?account=free`: a new account made from it goes on the Free plan and straight back. */
+export const FREE_SIGNUP_PARAM = "account";
+export const FREE_SIGNUP = "free";
+
+const splitAddress = (address: string) => {
+  const h = address.indexOf("#");
+  const rest = h < 0 ? address : address.slice(0, h);
+  const q = rest.indexOf("?");
+  return { path: q < 0 ? rest : rest.slice(0, q), query: q < 0 ? "" : rest.slice(q + 1), hash: h < 0 ? "" : address.slice(h) };
+};
+
+/** `pathAndQuery` (a hash allowed) with the free sign-up mark added to its query, the hash kept after it. */
+export function freeSignupHref(pathAndQuery: string): string {
+  const { path, query, hash } = splitAddress(pathAndQuery);
+  const params = new URLSearchParams(query);
+  params.set(FREE_SIGNUP_PARAM, FREE_SIGNUP);
+  return `${path}?${params.toString()}${hash}`;
+}
+
+/** Does this address (a login's `next`) carry the free sign-up mark? */
+export function asksForFree(next: string | null | undefined): boolean {
+  if (!next) return false;
+  return new URLSearchParams(splitAddress(next).query).get(FREE_SIGNUP_PARAM) === FREE_SIGNUP;
+}
+
+/** `next` without the free sign-up mark, its other query and hash kept. */
+export function withoutFreeMark(next: string): string {
+  if (!asksForFree(next)) return next;
+  const { path, query, hash } = splitAddress(next);
+  const params = new URLSearchParams(query);
+  params.delete(FREE_SIGNUP_PARAM);
+  const rest = params.toString();
+  return `${path}${rest ? `?${rest}` : ""}${hash}`;
+}
+
 /** A login that takes longer than this is a new visit; the old hash is dropped. */
 const LIFE = 60 * 60_000;
 
@@ -73,6 +108,10 @@ export function loginWords(next: string | null, goingTo = "your practice plan"):
   }
   if (isJoinPath(next)) {
     return { title: "Create your teacher account", intro: "You were invited to try attunr as a teacher. Log in with your email or with Google. If you're new, this also creates your account." };
+  }
+  if (asksForFree(next)) {
+    // placeholder words: Task 8 rewrites them
+    return { title: "Create your free account", intro: "Log in with your email or with Google. If you're new, this also creates your free account, and you come straight back here." };
   }
   if (asksForTeachers(next)) {
     return { title: "Create your teacher account", intro: "Log in with your email or with Google. If you're new, this also creates your account. Then choose a teacher plan." };
