@@ -55,12 +55,12 @@ export function replyEmail(user: { email: string; name: string }, reply: string,
     origin: SITE_URL,
     rows: [
       row.heading(hi),
-      row.text(thanks, 16),
+      row.text(thanks, 24),
       ...reply.trim().split(/\n\s*\n/).map((p) => {
         const items = p.split("\n");
-        return items.every((l) => /^[-*•] /.test(l)) ? row.list(items.map((l) => l.slice(2)), 16) : row.text(p, 16);
+        return items.every((l) => /^[-*•] /.test(l)) ? row.list(items.map((l) => l.slice(2)), 24) : row.text(p, 24);
       }),
-      row.text(`${ask}.`, 16),
+      row.text(`${ask}.`, 24),
       row.button("Open the conversation", url),
       row.text(`${SIGNED}\nattunr`),
       ...(theirs ? [row.quote("Your message", theirs)] : []),

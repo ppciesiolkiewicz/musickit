@@ -36,9 +36,9 @@ export const row = {
           <a href="${esc(href)}" style="color:${C.accent};word-break:break-all;">${esc(href)}</a>
         </td></tr>`,
   list: (items: string[], bottom = 28) => `<tr><td style="padding:0 32px ${bottom}px;">
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${items.map((t) => `<tr>
-            <td width="20" valign="top" style="padding:0 0 6px;font:400 15px/1.6 ${FONT};color:${C.accent};">&bull;</td>
-            <td style="padding:0 0 6px;font:400 15px/1.6 ${FONT};color:${C.body};">${lines(t)}</td>
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${items.map((t, i) => `<tr>
+            <td width="22" valign="top" style="padding:0 0 ${i < items.length - 1 ? 14 : 0}px;font:400 15px/1.6 ${FONT};color:${C.accent};">&bull;</td>
+            <td style="padding:0 0 ${i < items.length - 1 ? 14 : 0}px;font:400 15px/1.6 ${FONT};color:${C.body};">${lines(t)}</td>
           </tr>`).join("")}</table>
         </td></tr>`,
   quote: (label: string, t: string) => `<tr><td style="padding:0 32px 28px;">
