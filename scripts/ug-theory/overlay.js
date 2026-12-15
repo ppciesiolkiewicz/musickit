@@ -13,7 +13,7 @@
   const PREF = "mk-overlay";
   const prefs = (() => { try { return JSON.parse(localStorage.getItem(PREF)) || {}; } catch { return {}; } })();
   const savePrefs = () => { try { localStorage.setItem(PREF, JSON.stringify(prefs)); } catch {} };
-  prefs.badges ??= true;
+  delete prefs.badges; // chord numbers are always shown; this was their on/off setting
   const DEFAULT_SIZE = 18;
   prefs.size ??= DEFAULT_SIZE;
   prefs.speed ??= 3;
@@ -79,7 +79,6 @@
   // Icons from Lucide (https://lucide.dev, ISC licence), the set the app draws with (musickit src/components/Icon.tsx).
   const ICONS = {
     "book-open": '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
-    hash: '<line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/>',
     "chevrons-down": '<path d="m7 6 5 5 5-5"/><path d="m7 13 5 5 5-5"/>',
     pause: '<rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/>',
     play: '<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>',
@@ -133,7 +132,8 @@
       box-shadow: inset 0 1px 0 color-mix(in oklab, var(--chrome-hi) 16%, transparent), inset 0 -1px 0 color-mix(in oklab, var(--chrome-lo) 30%, transparent), 0 1px 2px rgb(0 0 0 / .18); }
     .ic { flex: none; display: block; }
     * { box-sizing: border-box; }
-    .wrap { position: fixed; z-index: 2147483000; right: 16px; bottom: 16px; left: 16px; pointer-events: none;
+    /* bottom: clear of the strip UG's player draws along the foot of the page (its sections and the time) */
+    .wrap { position: fixed; z-index: 2147483000; right: 16px; bottom: 44px; left: 16px; pointer-events: none;
       font: 13px/1.45 system-ui, -apple-system, sans-serif; color: var(--ink); display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
     .wrap > * { pointer-events: auto; }
     .bar { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
@@ -224,11 +224,11 @@
       font-family: ui-monospace, "Roboto Mono", "SF Mono", Menlo, monospace; white-space: pre; line-height: 1.5; }
     .ln { min-height: 1.5em; }
     .cl { color: var(--chord); font-weight: 700; }
-    .nums .cl { padding-top: .8em; }
+    .cl { padding-top: .8em; }
     .c { position: relative; }
-    .nums .c::before { content: attr(data-rn); position: absolute; left: 0; bottom: 100%; margin-bottom: -.1em;
+    .c::before { content: attr(data-rn); position: absolute; left: 0; bottom: 100%; margin-bottom: -.1em;
       font: 650 .68em/1 system-ui, -apple-system, sans-serif; color: var(--rn); white-space: nowrap; }
-    .nums .c.out::before { color: var(--out); }
+    .c.out::before { color: var(--out); }
     .sec { font: 650 .75em/1 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--soft);
       margin: 1.4em 0 .5em; }
     .sec:first-child { margin-top: 0; }
@@ -280,7 +280,6 @@
     <div class="now" id="now" hidden><span class="lbl">Playing</span><output id="nowNotes"></output></div>
     <div class="bar">
       <button class="pill chrome" id="readerBtn" type="button" aria-pressed="false">${icon("book-open")}<span>Reader view</span></button>
-      <button class="pill chrome" id="numsBtn" type="button" aria-pressed="false" hidden>${icon("hash")}<span>Chord numbers</span></button>
       <div class="group">
         <button class="pill" id="scroll" type="button" aria-pressed="false">${icon("chevrons-down")}<span>Autoscroll</span></button>
         <span id="speedCtl" hidden style="display:flex;align-items:center">
@@ -299,10 +298,10 @@
   const badgeCss = document.createElement("style");
   badgeCss.textContent = `
     :is(.js-tab-text, code) pre span[data-mk-rn] { position: relative; }
-    .mk-badges :is(.js-tab-text, code) pre span[data-mk-rn]::before { all: initial; content: attr(data-mk-rn); position: absolute;
+    :is(.js-tab-text, code) pre span[data-mk-rn]::before { all: initial; content: attr(data-mk-rn); position: absolute;
       left: calc(100% - 7px); top: -2px; font: 700 10px/1 system-ui, -apple-system, sans-serif; color: #0b5f8a;
       pointer-events: none; white-space: nowrap; opacity: 1; z-index: 1; }
-    .mk-badges :is(.js-tab-text, code) pre span[data-mk-out]::before { color: #c2410c; }`;
+    :is(.js-tab-text, code) pre span[data-mk-out]::before { color: #c2410c; }`;
 
   let song = null;
   let shift = 0; // semitones UG's Transpose has moved the chords
@@ -376,16 +375,6 @@
     const t = a.tuningShift || 0;
     const steps = { 1: "a half step", 2: "a whole step" }[Math.abs(t)] || `${Math.abs(t)} semitones`;
     return [song.capo && `the capo on fret ${song.capo}`, t && `the guitar tuned ${steps} ${t < 0 ? "down" : "up"}`].filter(Boolean).join(" and ");
-  }
-
-  function setBadges(on) {
-    prefs.badges = on;
-    savePrefs();
-    document.documentElement.classList.toggle("mk-badges", on);
-    $("reader").querySelector(".sheet")?.classList.toggle("nums", on);
-    $("numsBtn").setAttribute("aria-pressed", String(on));
-    const box = root.getElementById("rNums");
-    if (box) box.checked = on;
   }
 
   // Number the chords as shown, in the key moved by the same amount as the page's Transpose.
@@ -552,7 +541,6 @@
                 `<option value="${g.id}" ${prefs.groove === g.id ? "selected" : ""}>${esc(g.name)}</option>`).join("")}</select></label>
             </div>
           </span></div>
-        ${analysis?.shapes ? `<label class="ctl"><input type="checkbox" id="rNums" ${prefs.badges ? "checked" : ""}> Chord numbers</label>` : ""}
         <label class="ctl"><input type="checkbox" id="rTwoRows" ${prefs.twoRows ? "checked" : ""}> Two rows per line</label>
         </div>
       </div></div>
@@ -564,7 +552,6 @@
     $("aUp").onclick = () => textSize(1);
     $("aReset").onclick = () => textSize(0, DEFAULT_SIZE);
     $("rClose").onclick = () => setReader(false);
-    if ($("rNums")) $("rNums").onchange = (e) => setBadges(e.target.checked);
     $("rTwoRows").onchange = (e) => setLayout({ twoRows: e.target.checked });
     bindTheme(r);
     $("metro").onclick = () => setMetronome(!metroOn);
@@ -662,7 +649,7 @@
     const s = $("sheet");
     s.innerHTML = sheetHtml();
     hidePop();
-    s.className = `sheet${prefs.badges ? " nums" : ""}${prefs.twoRows ? " two" : ""}`;
+    s.className = `sheet${prefs.twoRows ? " two" : ""}`;
     s.style.fontSize = prefs.size + "px";
   }
 
@@ -1054,7 +1041,6 @@
     shift = currentShift();
     analysis = render();
     $("readerBtn").hidden = !song.content;
-    $("numsBtn").hidden = !analysis.shapes;
     $("pill").innerHTML = `${icon("music")}<span>${esc(analysis.shapes
       ? `Theory · ${analysis.sounding ? analysis.sounding.name : analysis.shapes.name}`
       : "Theory")}</span>`;
@@ -1066,11 +1052,8 @@
     document.head.append(badgeCss);
     document.body.append(host);
     setTheme(prefs.theme);
-    document.documentElement.classList.toggle("mk-badges", prefs.badges);
     $("pill").onclick = toggle;
     $("readerBtn").onclick = () => setReader($("reader").hidden);
-    $("numsBtn").setAttribute("aria-pressed", String(prefs.badges));
-    $("numsBtn").onclick = () => setBadges(!prefs.badges);
     $("scroll").onclick = () => setScrolling(!scrolling);
     $("slower").onclick = () => setSpeed(-1);
     $("faster").onclick = () => setSpeed(1);
