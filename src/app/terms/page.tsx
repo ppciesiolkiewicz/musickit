@@ -72,8 +72,10 @@ const SECTIONS: LegalSection[] = [
     title: "The free account",
     body: (
       <>
-        <p>A free account costs nothing and has no end date. It gives you the tuner, the looper, the scales, chords, CAGED, and metronome and drone tools in full, and the course. The Practice plan and the other tools need a subscription.</p>
-        <p>You can move from a free account to a subscription at any time on <A href="/account/subscription">Subscription</A> in Your account.</p>
+        <p>A free account costs nothing and has no end date. It gives you the tuner, the looper, the scales, chords, CAGED, and metronome and drone tools in full, and the course. {PAYMENTS
+          ? "The Practice plan and the other tools come with a subscription."
+          : "The Practice plan and the other tools come with a plan you choose, and during the beta every plan is free to choose."}</p>
+        <p>{PAYMENTS ? "You can move from a free account to a subscription" : "You can choose another plan"} at any time on <A href="/account/subscription">Subscription</A> in Your account.</p>
       </>
     ),
   },
