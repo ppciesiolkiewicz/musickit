@@ -41,4 +41,8 @@
 - **This folder imports no feature.** Plan, progress, dev tools and the site nav import it.
 - The words on these screens follow "Words about the app" in `teaching-voice`: Log in, Log out, Create account, the
   same on every screen. One exception (user, 2026-11-19): the teacher invite (`ui/JoinForm.tsx`) is warmer and
-  excited, with confetti (`@/components/confetti`) and "You're in!", since it's the moment a teacher says yes.
+  excited, with confetti (`@/components/confetti`) and "You're in!", since it's the moment a teacher says yes. A second
+  (user, 2026-12-15): the sign-up panels (the free-account covers, `SignUpCorner` and `SignUpEnd` in `features/explore`,
+  the Free plan card, the upgrade panel `PaidGuard`) are marketing copy: warmer and more persuasive, but still plain and
+  short, with no exclamation marks, no fake urgency and no invented numbers. A cover always says "This tool is available
+  with a free account", and its button is Create free account.

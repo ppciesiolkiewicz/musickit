@@ -110,8 +110,7 @@ export function loginWords(next: string | null, goingTo = "your practice plan"):
     return { title: "Create your teacher account", intro: "You were invited to try attunr as a teacher. Log in with your email or with Google. If you're new, this also creates your account." };
   }
   if (asksForFree(next)) {
-    // placeholder words: Task 8 rewrites them
-    return { title: "Create your free account", intro: "Log in with your email or with Google. If you're new, this also creates your free account, and you come straight back here." };
+    return { title: "Create your free account", intro: "Log in with your email or with Google. When you're new here, this creates your free account and brings you straight back to the page you were on." };
   }
   if (asksForTeachers(next)) {
     return { title: "Create your teacher account", intro: "Log in with your email or with Google. If you're new, this also creates your account. Then choose a teacher plan." };

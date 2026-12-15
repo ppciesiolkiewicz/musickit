@@ -172,7 +172,7 @@ export default function ScalePage({ familyIndex, modeIndex, initialKey, syncUrl 
         <h2 className="mb-1 text-sm font-medium text-slate-100">Sus and extension chords from each chord</h2>
         <p className="mb-3 text-xs text-slate-400">From {ctx.chords[0].triadName} you can go through the 2nd of the scale to sus2 and 9 chords, through the 4th to sus4 and 11, and so on. All seven chords of {ctx.names[0]} {ctx.modeName}.</p>
         <ChordBubbles ctx={ctx} />
-      </section>)}
+      </section>, { compact: true })}
       </Tier>
 
     </SettingsPanel>

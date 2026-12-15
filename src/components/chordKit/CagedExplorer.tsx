@@ -380,7 +380,7 @@ function BoxCard({ box, index, rootPc, quality, arpKind, labelSystem, badges, no
         meta={fretText}
         accent={LANE_COLOURS[index % 5]}
       >
-        <BoxPanels box={box} rootPc={rootPc} quality={quality} arpKind={arpKind} labelSystem={labelSystem} badges={badges} notes={notes} cover={cover} />
+        <BoxPanels box={box} rootPc={rootPc} quality={quality} arpKind={arpKind} labelSystem={labelSystem} badges={badges} notes={notes} cover={cover} compactCover={index > 0} />
         {scaleChords.length > 0 && <Tier min="standard" what="Chords inside this box section">
           <div className="mt-3">
             <Section level={2}
@@ -419,10 +419,12 @@ function BoxCard({ box, index, rootPc, quality, arpKind, labelSystem, badges, no
 export type PanelName = "chord" | "arpeggio" | "pentatonic" | "scale";
 const PANEL_KEY: Record<PanelName, string> = { chord: "chord", arpeggio: "arp", pentatonic: "pent", scale: "scale" };
 
-function BoxPanels({ box, rootPc, quality, arpKind, labelSystem, badges, notes, only: wanted, className = "grid gap-3 sm:grid-cols-2 xl:grid-cols-4", cover }: {
+function BoxPanels({ box, rootPc, quality, arpKind, labelSystem, badges, notes, only: wanted, className = "grid gap-3 sm:grid-cols-2 xl:grid-cols-4", cover, compactCover = false }: {
   box: CagedBox; rootPc: number; quality: CagedQuality; arpKind: ArpKind; labelSystem: LabelSystem; badges: boolean; notes: ReturnType<typeof layerNotes>; /** the diagrams to draw, in this order; absent: all four */ only?: PanelName[]; className?: string;
   /** over the arpeggio, pentatonic and scale ("boxes"), the chord left open; a cover takes the row under the chord on a narrow screen and the three columns beside it on a wide one */
   cover?: Cover;
+  /** the cover is a repeat (every shape after the first): a short panel */
+  compactCover?: boolean;
 }) {
   const th = CAGED_THEORY[quality];
   const ctx = useMemo(() => cagedContext(rootPc, quality), [rootPc, quality]);
@@ -457,7 +459,7 @@ function BoxPanels({ box, rootPc, quality, arpKind, labelSystem, badges, notes, 
   return (
     <div className={className}>
       {chord.map(panel)}
-      {rest.length > 0 && cover("boxes", <>{rest.map(panel)}</>, { className: "col-span-full xl:col-span-3", contentClassName: "grid gap-3 sm:grid-cols-2 xl:grid-cols-3" })}
+      {rest.length > 0 && cover("boxes", <>{rest.map(panel)}</>, { className: "col-span-full xl:col-span-3", contentClassName: "grid gap-3 sm:grid-cols-2 xl:grid-cols-3", compact: compactCover })}
     </div>
   );
 }

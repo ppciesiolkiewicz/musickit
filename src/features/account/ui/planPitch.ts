@@ -29,12 +29,13 @@ export type Pitch = {
 };
 
 export const PLAN_PITCH: Record<string, Pitch> = {
-  // COPY: placeholder, Task 8 writes the final words
+  // what a free account really opens: the open tools in full and the course, never the practice plan
   free: {
-    forWho: "PLACEHOLDER: For trying the app.",
+    forWho: "For getting started, with nothing to pay.",
     points: [
-      "PLACEHOLDER: The tuner and the open tools",
-      "PLACEHOLDER: The course",
+      "Scales, Chords and CAGED in full",
+      "The Tuner, and Metronome & drone with drums and bass",
+      "The course, at your own pace",
     ],
   },
   student: {

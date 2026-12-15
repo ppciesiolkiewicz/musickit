@@ -265,8 +265,7 @@ export default function PlanPicker({ account, start }: { account: Account; /** t
         <h2 id="plan-heading" className="text-sm font-semibold text-slate-200">Plan</h2>
         {!payments && <p className="text-xs text-slate-500">{BETA_PLAN_LINE}</p>}
         {payments && subscribed && <p className="text-xs text-slate-400">You pay for your plan through Stripe. Press Manage billing to change your plan or card, or to cancel.</p>}
-        {/* COPY: placeholder, Task 8 writes the final words */}
-        {payments && account.needsPayment && <p role="status" className="text-xs text-slate-300">PLACEHOLDER: Your subscription ended and you are on Free. Pay for your plan below to get it back.</p>}
+        {payments && account.needsPayment && <p role="status" className="text-xs text-slate-300">Your subscription has ended, so your account is on Free now. Pay for your plan below to get the daily practice plan and every tool back.</p>}
         {payments && !subscribed && account.paymentExempt && <p className="text-xs text-slate-400">Your plan stays free, since you joined before payments started. You can still pay for it, or for another plan.</p>}
       </div>
       {!loaded && !error && <p className="text-sm text-slate-500">Loading plans…</p>}
@@ -288,9 +287,8 @@ export default function PlanPicker({ account, start }: { account: Account; /** t
                 billing={shownBilling}
                 checked={p.id === chosenId}
                 mine={p.id === loaded.current ? (p.id === FREE_PLAN_ID ? "Your plan" : `Your plan, paid ${loaded.billing === "month" ? "monthly" : "yearly"}`) : null}
-                // COPY: placeholder, Task 8 writes the final words
                 disabled={subscribed && p.id === FREE_PLAN_ID}
-                note={subscribed && p.id === FREE_PLAN_ID ? "PLACEHOLDER: Cancel in Manage billing. Your account moves to Free when your subscription ends." : null}
+                note={subscribed && p.id === FREE_PLAN_ID ? "To move to Free, press Manage billing and cancel. Your account moves to Free when your subscription ends." : null}
                 trial={loaded.current === null}
                 early={early}
                 onPick={() => { setPicked(p.id); setError(null); }}

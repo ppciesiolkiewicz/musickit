@@ -64,10 +64,8 @@ export default function PaidGuard() {
     >
       <div className="metal-panel w-full max-w-lg rounded-2xl border border-sky-500/30 bg-slate-900/95 p-6 shadow-xl shadow-black/40 sm:p-8">
         <Icon name="lock" size={22} className="text-sky-300" />
-        {/* COPY: placeholder, Task 8 writes the words */}
-        <h2 id="paid-guard-title" className="mt-3 text-xl font-semibold text-slate-50">This tool is on a paid plan</h2>
-        {/* COPY: placeholder */}
-        <p className="mt-2 text-slate-300">Your free account keeps the open tools, the course and the Practice page. Choose a plan to use this one.</p>
+        <h2 id="paid-guard-title" className="mt-3 text-xl font-semibold text-slate-50">This comes with a paid plan</h2>
+        <p className="mt-2 text-slate-300">A paid plan adds a daily practice plan made for your level and your time, and every tool, lesson and drill in attunr. Your free account keeps the open tools, the course and the Practice page.</p>
         <Link href="/account/subscription" className={`${UPGRADE} mt-5`}>See the plans</Link>
       </div>
     </div>

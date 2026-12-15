@@ -15,16 +15,13 @@ import { useVisitor } from "./VisitorSignUp";
  * What each covers is the split agreed with the user (docs/superpowers/specs/2026-12-15-free-account-design.md).
  */
 
-// COPY: placeholder headlines, Task 8 writes the words
-const SCALES = freeCover("scales", { positions: "This scale on the neck", chords: "The chords of this scale" });
-// COPY: placeholder headlines
-const CHORDS = freeCover("chords", { key: "The chords of every key and mode", progressions: "Chord progressions with shapes to play" });
-// COPY: placeholder headlines
-const CAGED = freeCover("caged", { boxes: "The arpeggio, pentatonic and scale in this shape" });
-// COPY: placeholder headlines
-const JAM = freeCover("metronome-drone", { band: "Drums and bass" });
-// COPY: placeholder headline
-const NEIGHBOURS_TITLE = "Shape neighbours";
+// Each headline names what is under its cover. A repeated cover (CAGED's shapes after the first, the neighbours, the scale's
+// sus and extension chords) is compact, so its headline is read only by a screen reader.
+const SCALES = freeCover("scales", { positions: "Play this scale on the neck, position by position", chords: "The chords of this scale, and progressions to play with them" });
+const CHORDS = freeCover("chords", { key: "The chords of any key or mode, with the shapes to play them", progressions: "Chord progressions, with the shapes to play them" });
+const CAGED = freeCover("caged", { boxes: "The arpeggio, pentatonic and scale around each shape" });
+const JAM = freeCover("metronome-drone", { band: "Play along with drums and bass" });
+const NEIGHBOURS_TITLE = "Shape neighbours: a key without moving your hand";
 
 /** Scales: the notes and degrees open; the scale on the neck and its chords covered. */
 export function CoveredScalePage(props: Omit<ComponentProps<typeof ScalePage>, "cover">) {
@@ -45,7 +42,7 @@ export function CoveredChordKit(props: Omit<NonNullable<ComponentProps<typeof Ch
 export function CoveredCaged() {
   return (
     <CagedExplorer side cover={CAGED}>
-      <FreeCover tool="caged" part="neighbours" title={NEIGHBOURS_TITLE}>
+      <FreeCover tool="caged" part="neighbours" title={NEIGHBOURS_TITLE} compact>
         <NeighboursView />
       </FreeCover>
     </CagedExplorer>

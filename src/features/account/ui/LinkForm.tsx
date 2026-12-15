@@ -129,9 +129,8 @@ export default function LinkForm({ google, next, error, bare = false }: {
         </button>
         <p className="text-xs text-slate-500">No password. We email you a link and a code, and either one logs you in.</p>
         {asksForFree(next) && (
-          // placeholder words: Task 8 rewrites them
           <p className="text-xs leading-relaxed text-slate-500">
-            By creating an account you agree to the{" "}
+            When you log in with your email or with Google, you agree to the{" "}
             <Link href="/terms" target="_blank" className={LINK}>terms of use</Link>. The{" "}
             <Link href="/privacy" target="_blank" className={LINK}>privacy policy</Link> says what we keep about you.
           </p>
