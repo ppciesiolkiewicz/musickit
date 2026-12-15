@@ -173,6 +173,10 @@ test("our reply emails the user from no-reply, bcc our inbox, with a link to the
   assert.ok(html.includes(`href="${url}"`) && html.includes("Open the conversation"));
   assert.ok(html.includes("Which mic do I use?") && html.includes("Pio<br>attunr"));
   const listed = replyEmail({ email: "jo@example.com", name: "Jo" }, "Two ways:\n\n- Wired: its mic.\n- Bluetooth: the phone's.", null, "t1", {}).html;
+  const lined = replyEmail({ email: "jo@example.com", name: "Jo" }, "Hi Jo,\n\nTwo ways:\nWired: its mic.\nBluetooth: the phone's.", null, "t1", {});
+  assert.match(lined.text, /^Hi Jo,\n\nThanks for writing to us\.\n\nTwo ways:/);
+  assert.ok(lined.html.includes(">Wired: its mic.</td>") && lined.html.includes(">Bluetooth: the phone's.</td>"));
+  assert.ok(!lined.html.includes(">Hi Jo,<br>") && lined.html.split("Hi Jo,").length === 2);
   assert.ok(listed.includes("&bull;") && listed.includes(">Wired: its mic.<") && !listed.includes("- Wired"));
 });
 

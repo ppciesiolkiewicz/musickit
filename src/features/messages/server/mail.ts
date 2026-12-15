@@ -33,6 +33,9 @@ export const replyFrom = (env: Env) => env.REPLY_FROM_EMAIL?.trim() || "attunr <
 /** A short reference to a conversation for the reply subject, so the player's mail program groups each conversation. */
 export const threadRef = (threadId: string) => threadId.replace(/-/g, "").slice(0, 5);
 
+/** The reply without a greeting line of its own ("Hi Rayshard,"): the email starts with one already. */
+export const withoutGreeting = (reply: string) => reply.trim().replace(/^(hi|hello|hey|dear)\b[^\n]{0,40}[,.]?[ \t]*\n+/i, "").trim();
+
 /** Who signs our replies. */
 export const SIGNED = "Pio";
 
@@ -52,16 +55,19 @@ export function replyEmail(user: { email: string; name: string }, reply: string,
   const subject = `${SIGNED} from attunr answered your message (ref: ${threadRef(threadId)})`;
   const quoted = theirs ? `\n\nYour message:\n${theirs.split("\n").map((l) => `> ${l}`).join("\n")}` : "";
 
+  const body = withoutGreeting(reply);
   const html = emailPage({
     title: subject,
-    preheader: reply.trim().split("\n")[0].slice(0, 120),
+    preheader: body.split("\n")[0].slice(0, 120),
     origin: SITE_URL,
     rows: [
       row.heading(hi),
       row.text(thanks, 24),
-      ...reply.trim().split(/\n\s*\n/).map((p) => {
-        const items = p.split("\n");
-        return items.every((l) => /^[-*•] /.test(l)) ? row.list(items.map((l) => l.slice(2)), 24) : row.text(p, 24);
+      ...body.split(/\n\s*\n/).flatMap((p) => {
+        const lines = p.split("\n").map((l) => l.trim()).filter(Boolean);
+        if (lines.every((l) => /^[-*•] /.test(l))) return [row.list(lines.map((l) => l.slice(2)), 24)];
+        // a line on its own is a paragraph too (a list typed without dashes): a small gap, then the blank line's
+        return lines.map((l, i) => row.text(l, i < lines.length - 1 ? 12 : 24));
       }),
       row.text(`${ask}.`, 24),
       row.button("Open the conversation", url),
@@ -79,7 +85,7 @@ export function replyEmail(user: { email: string; name: string }, reply: string,
     subject,
     // one made-up parent per conversation: mail programs that thread by headers keep each conversation together
     headers: { References: `<thread-${threadId}@attunr.app>` },
-    text: `${hi}\n\n${thanks}\n\n${reply.trim()}\n\n${ask}:\n${url}\n\n${SIGNED}\nattunr${quoted}\n\nReplies to this email don't reach us. Use the link above to answer.\n`,
+    text: `${hi}\n\n${thanks}\n\n${body}\n\n${ask}:\n${url}\n\n${SIGNED}\nattunr${quoted}\n\nReplies to this email don't reach us. Use the link above to answer.\n`,
     html,
   };
 }

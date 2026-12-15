@@ -30,7 +30,9 @@ section that is wrong. So each message carries where it was sent from. Design:
   (`REPLY_FROM_EMAIL`) with a bcc to our inbox (`CONTACT_TO_EMAIL`) and no Reply-To, and links to `/feedback?thread=<id>`:
   the user answers there, never by email. It is signed by Pio (`SIGNED`) and has an HTML part in the shared email look
   (`emailPage` in `src/features/account/emailHtml.ts`), with an Open the conversation button. Its subject ends "(ref: <first 5 of the thread id>)" and it carries a
-  `References: <thread-<id>@attunr.app>` header, so the player's mail program keeps each conversation together.
+  `References: <thread-<id>@attunr.app>` header, so the player's mail program keeps each conversation together. In the HTML each line of the reply is its own paragraph,
+  lines that all start with "- " are a bulleted list, and a greeting line of its own ("Hi Jo,") is dropped, since the
+  email starts with one (`withoutGreeting`).
 - Routes: `src/app/api/me/messages` (the user), `src/app/api/admin/messages` (us, the `admin` permission; open to anyone in development).
 - Our inbox: `/admin/admin/messages` (`src/features/admin/messages/MessagesInbox.tsx`, see `src/features/admin`).
 
