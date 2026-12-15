@@ -36,6 +36,37 @@ export const threadRef = (threadId: string) => threadId.replace(/-/g, "").slice(
 /** The reply without a greeting line of its own ("Hi Rayshard,"): the email starts with one already. */
 export const withoutGreeting = (reply: string) => reply.trim().replace(/^(hi|hello|hey|dear)\b[^\n]{0,40}[,.]?[ \t]*\n+/i, "").trim();
 
+const MARK = /^([-*•]|\d+[.)])\s+/;
+
+/**
+ * The reply as the HTML shows it: paragraphs (a line on its own is one, with a small gap after it inside a block and a
+ * big one at a blank line) and bulleted lists. A list is lines that all start with "- ", "* ", "•" or "1.", or the
+ * lines after a line ending in a colon ("Here's what I'd suggest:"), in the same block or the next.
+ */
+export function replyBlocks(body: string): ({ kind: "text"; text: string; gap: number } | { kind: "list"; items: string[] })[] {
+  const out: ({ kind: "text"; text: string; gap: number } | { kind: "list"; items: string[] })[] = [];
+  let colon = false;
+  for (const block of body.split(/\n\s*\n/)) {
+    const lines = block.split("\n").map((l) => l.trim()).filter(Boolean);
+    if (!lines.length) continue;
+    if (lines.every((l) => MARK.test(l)) || (colon && lines.length > 1)) {
+      out.push({ kind: "list", items: lines.map((l) => l.replace(MARK, "")) });
+      colon = false;
+      continue;
+    }
+    const lead = lines.findIndex((l) => l.endsWith(":"));
+    if (lead >= 0 && lead < lines.length - 2) {
+      lines.slice(0, lead + 1).forEach((l) => out.push({ kind: "text", text: l, gap: 12 }));
+      out.push({ kind: "list", items: lines.slice(lead + 1).map((l) => l.replace(MARK, "")) });
+      colon = false;
+      continue;
+    }
+    lines.forEach((l, i) => out.push({ kind: "text", text: l, gap: i < lines.length - 1 ? 12 : 24 }));
+    colon = lines[lines.length - 1].endsWith(":");
+  }
+  return out;
+}
+
 /** Who signs our replies. */
 export const SIGNED = "Pio";
 
@@ -63,12 +94,9 @@ export function replyEmail(user: { email: string; name: string }, reply: string,
     rows: [
       row.heading(hi),
       row.text(thanks, 24),
-      ...body.split(/\n\s*\n/).flatMap((p) => {
-        const lines = p.split("\n").map((l) => l.trim()).filter(Boolean);
-        if (lines.every((l) => /^[-*•] /.test(l))) return [row.list(lines.map((l) => l.slice(2)), 24)];
-        // a line on its own is a paragraph too (a list typed without dashes): a small gap, then the blank line's
-        return lines.map((l, i) => row.text(l, i < lines.length - 1 ? 12 : 24));
-      }),
+      ...replyBlocks(body).map((b) =>
+        b.kind === "list" ? row.list(b.items, 24) : row.text(b.text, b.gap),
+      ),
       row.text(`${ask}.`, 24),
       row.button("Open the conversation", url),
       row.text(`${SIGNED}\nattunr`),
