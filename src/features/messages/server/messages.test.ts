@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { replyEmail } from "./mail";
 import { SITE_URL } from "@/lib/site";
 import { memoryMessagesRepo } from "./repo.memory";
 import { addContactMessage, adminReply, markRead, postMessage, setStatus, userThread, userThreads, type Mail, type Mailer } from "./messages";
@@ -170,6 +171,8 @@ test("our reply emails the user from no-reply, bcc our inbox, with a link to the
   const html = mail.html ?? "";
   assert.ok(html.includes(`href="${url}"`) && html.includes("Open the conversation"));
   assert.ok(html.includes("Which mic do I use?") && html.includes("Pio<br>attunr"));
+  const listed = replyEmail({ email: "jo@example.com", name: "Jo" }, "Two ways:\n\n- Wired: its mic.\n- Bluetooth: the phone's.", null, "t1", {}).html;
+  assert.ok(listed.includes("&bull;") && listed.includes(">Wired: its mic.<") && !listed.includes("- Wired"));
 });
 
 test("a failed reply email keeps the reply and says so", async () => {

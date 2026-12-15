@@ -16,8 +16,8 @@ export const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;")
 const lines = (t: string) => esc(t).replace(/\n/g, "<br>");
 
 /**
- * One row of the card: a heading, a paragraph, a button, a big code, a small line, the link written out, or a quote
- * (what someone wrote to us). Text is escaped here, and a newline in a paragraph or a quote is a line break.
+ * One row of the card: a heading, a paragraph, a button, a big code, a small line, the link written out, a bulleted list, or a
+ * quote (what someone wrote to us). Text is escaped here, and a newline in a paragraph or a quote is a line break.
  */
 export const row = {
   heading: (t: string) => `<tr><td style="padding:32px 32px 8px;font:600 22px/1.3 ${FONT};color:${C.ink};">${esc(t)}</td></tr>`,
@@ -34,6 +34,12 @@ export const row = {
   link: (lead: string, href: string) => `<tr><td style="padding:20px 32px 28px;border-top:1px solid ${C.line};font:400 12px/1.6 ${FONT};color:${C.muted};">
           ${esc(lead)}<br>
           <a href="${esc(href)}" style="color:${C.accent};word-break:break-all;">${esc(href)}</a>
+        </td></tr>`,
+  list: (items: string[], bottom = 28) => `<tr><td style="padding:0 32px ${bottom}px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${items.map((t) => `<tr>
+            <td width="20" valign="top" style="padding:0 0 6px;font:400 15px/1.6 ${FONT};color:${C.accent};">&bull;</td>
+            <td style="padding:0 0 6px;font:400 15px/1.6 ${FONT};color:${C.body};">${lines(t)}</td>
+          </tr>`).join("")}</table>
         </td></tr>`,
   quote: (label: string, t: string) => `<tr><td style="padding:0 32px 28px;">
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
