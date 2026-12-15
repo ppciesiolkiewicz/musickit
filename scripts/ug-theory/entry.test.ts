@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { analyse, findShift, noteName, parseKey, transposeChord, tuningShift } from "./entry";
+import { analyse, chordBox, explainChord, findShift, noteName, parseKey, transposeChord, tuningShift } from "./entry";
 
 const written = ["D", "Dm", "C", "C", "Cmaj7", "C7", "F", "Fm", "C", "Am", "Dm", "G7"];
 
@@ -57,4 +57,43 @@ test("noteName spells for the key", () => {
   assert.equal(noteName(70, parseKey("F")), "Bb");
   assert.equal(noteName(70, parseKey("Gm")), "Bb");
   assert.equal(noteName(61, null), "C#");
+});
+
+const E_MINOR = { pc: 4, minor: true };
+const C_MAJOR = { pc: 0, minor: false };
+
+test("explainChord: a chord of the key, its number and why the case", () => {
+  const em = explainChord("Em", E_MINOR)!;
+  assert.equal(em.roman, "i");
+  assert.deepEqual(em.lines, [
+    "The 1st chord of the key, built on E, the 1st note of E minor.",
+    "A minor chord, so its number is lower case.",
+    "It is the home chord, so songs in this key often end on it.",
+  ]);
+  const g7 = explainChord("G7", C_MAJOR)!;
+  assert.equal(g7.roman, "V7");
+  assert.ok(g7.lines.includes("The 7 adds the ♭7 note."));
+  assert.ok(g7.lines.includes("It pulls back to the 1st chord, C."));
+});
+
+test("explainChord: a ♭ numeral says what the ♭ means", () => {
+  const g = explainChord("G", E_MINOR)!;
+  assert.equal(g.roman, "♭III");
+  assert.equal(g.lines[0], "Built on G, a half step below the 3rd note of E major. The numbers count from the major scale, so its number has a ♭.");
+});
+
+test("explainChord: a sus chord is neither major nor minor", () => {
+  const a = explainChord("A7sus4", E_MINOR)!;
+  assert.equal(a.roman, "IV7sus4");
+  assert.ok(!a.lines.some((l) => l.includes("major chord")));
+  assert.ok(a.lines.includes("The 7sus4 swaps the 3rd for the 4th note and adds the ♭7."));
+});
+
+test("chordBox: an open chord when one fits, else a movable shape", () => {
+  assert.deepEqual(chordBox("Em")?.frets, [0, 2, 2, 0, 0, 0]);
+  assert.deepEqual(chordBox("C")?.frets, [null, 3, 2, 0, 1, 0]);
+  const fsm = chordBox("F#m")!;
+  assert.ok(fsm.frets.every((f) => f === null || f >= 1));
+  assert.equal(chordBox("C/G"), null); // no shape in the library has G at the bottom
+  assert.equal(chordBox("N.C."), null);
 });

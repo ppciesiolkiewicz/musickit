@@ -29,8 +29,8 @@ export const ultimateGuitarChordNumbers: Article = {
     { type: "list", items: [
       "**Theory**: the key, the capo and the tuning, each chord with its number and its notes, and the scales that fit every chord.",
       "**Scale explorer links**: press a scale in the Theory panel to open it in the [Scale explorer](/theory/scales), in the song's key, with its notes, its chords and its positions on the neck.",
-      "**Chord numbers** next to each chord in the tab. Turn them off with Show chord numbers in the tab, in the Theory panel.",
-      "**Reader view**: the song again in bigger text, with the numbers above the chords, Transpose and Text size.",
+      "**Chord numbers** next to each chord in the tab. The Chord numbers button at the bottom of the page turns them on and off.",
+      "**Reader view**: the song again in bigger text, with the numbers above the chords, Transpose and Text size. Point at a chord to see its chord box, its number in the key and what that number tells you.",
       "**Autoscroll**, with a speed you set.",
     ] },
     { type: "p", text: "It runs only on Ultimate Guitar's tab pages. It asks for no permissions, keeps nothing but its own settings, and sends nothing anywhere." },

@@ -19,7 +19,8 @@
   prefs.size ??= DEFAULT_SIZE;
   prefs.speed ??= 3;
   prefs.theme ??= "auto"; // "auto" follows the system; "light" or "dark" holds it
-  prefs.inline ??= false; // Reader view: each chord line folded into the lyric line under it
+  prefs.twoRows ??= false; // Reader view: lyric lines two to a row
+  delete prefs.inline; // the old setting, which folded chords into the lyrics
   prefs.bpm ??= 90; // the Metronome's tempo when the tab gives none
   prefs.sound ??= "click"; // the Metronome plays a "click" or "drums"
   prefs.groove ??= "pop"; // the drums' groove, an id from T.GROOVES
@@ -76,6 +77,30 @@
 
   // ---------------------------------------------------------------- the page parts
 
+  // Icons from Lucide (https://lucide.dev, ISC licence), the set the app draws with (musickit src/components/Icon.tsx).
+  const ICONS = {
+    "book-open": '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+    hash: '<line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/>',
+    "chevrons-down": '<path d="m7 6 5 5 5-5"/><path d="m7 13 5 5 5-5"/>',
+    pause: '<rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/>',
+    play: '<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>',
+    square: '<rect width="18" height="18" x="3" y="3" rx="2"/>',
+    music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+    x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+    minus: '<path d="M5 12h14"/>',
+    plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+    monitor: '<rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+    moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+    "a-arrow-down": '<path d="M3.5 13h6"/><path d="m2 16 4.5-9 4.5 9"/><path d="M18 7v9"/><path d="m14 12 4 4 4-4"/>',
+    "a-arrow-up": '<path d="M3.5 13h6"/><path d="m2 16 4.5-9 4.5 9"/><path d="M18 16V7"/><path d="m14 11 4-4 4 4"/>',
+    "rotate-ccw": '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+    metronome: '<path d="M12 11.4V9.1"/><path d="m12 17 6.59-6.59"/><path d="m15.05 5.7-.218-.691a3 3 0 0 0-5.663 0L4.418 19.695A1 1 0 0 0 5.37 21h13.253a1 1 0 0 0 .951-1.31L18.45 16.2"/><circle cx="20" cy="9" r="2"/>',
+    settings: '<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/>',
+  };
+  const icon = (name, size = 16) =>
+    `<svg class="ic" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
+
   const host = document.createElement("div");
   host.id = "mk-overlay";
   const root = host.attachShadow({ mode: "open" });
@@ -84,26 +109,53 @@
     :host { all: initial; }
     /* Colours for the panel, the Playing box and the reader. Theme (prefs.theme) sets data-theme on the host:
        none follows the system, "light" or "dark" holds it. */
-    :host { --bg: #fbfaf7; --ink: #1d2126; --head: #11151a; --soft: #6b7480; --line: #e4e1da; --row: #ecebe6; --chord: #0b5f8a;
-      --hi: #0b5f8a; --rn: #0b7a55; --out: #c2410c; --link: #0b5f8a; --tool: #fff; --notes: #3a424c; }
+    /* The app's theme tokens (musickit src/app/themes.css, the default style): slate is the neutral, sky the accent,
+       emerald a chord in the key and rose one with a note outside it. Light is the same scales read the other way. */
+    :host { --bg: oklch(98.4% 0.003 247.858); --ink: oklch(27.9% 0.041 260.031); --head: oklch(20.8% 0.042 265.755);
+      --soft: oklch(55.4% 0.046 257.417); --line: oklch(92.9% 0.013 255.508); --row: oklch(96.8% 0.007 247.896);
+      --chord: oklch(50% 0.134 242.749); --hi: oklch(50% 0.134 242.749); --rn: oklch(50.8% 0.118 165.612); --out: oklch(58.6% 0.253 17.585);
+      --link: oklch(50% 0.134 242.749); --tool: #fff; --notes: oklch(44.6% 0.043 257.281);
+      --btn: #fff; --btn-line: oklch(86.9% 0.022 252.894); --btn-hover: oklch(96.8% 0.007 247.896); --on: oklch(50% 0.134 242.749); }
     @media (prefers-color-scheme: dark) {
-      :host(:not([data-theme="light"])) { --bg: #12161b; --ink: #e8ebef; --head: #fff; --soft: #8e99a8; --line: #2a323d; --row: #232a34;
-        --chord: #7fc4e8; --hi: #ffcd4d; --rn: #6fd3a5; --out: #ff9b85; --link: #7fc4e8; --tool: #151a21; --notes: #b6c0cc; }
+      :host(:not([data-theme="light"])) { --bg: oklch(12.9% 0.042 264.695); --ink: oklch(92.9% 0.013 255.508); --head: oklch(98.4% 0.003 247.858);
+        --soft: oklch(75.4% 0.04 256.788); --line: oklch(31.4% 0.041 260.031); --row: oklch(27.9% 0.041 260.031);
+        --chord: oklch(82.8% 0.111 230.318); --hi: oklch(82.8% 0.111 230.318); --rn: oklch(84.5% 0.143 164.978); --out: oklch(81% 0.117 11.638);
+        --link: oklch(74.6% 0.16 232.661); --tool: oklch(20.8% 0.042 265.755); --notes: oklch(86.9% 0.022 252.894);
+        --btn: oklch(20.8% 0.042 265.755); --btn-line: oklch(43.2% 0.044 257.287 / .8); --btn-hover: oklch(27.9% 0.041 260.031); --on: oklch(95.1% 0.026 236.824); }
     }
-    :host([data-theme="dark"]) { --bg: #12161b; --ink: #e8ebef; --head: #fff; --soft: #8e99a8; --line: #2a323d; --row: #232a34;
-      --chord: #7fc4e8; --hi: #ffcd4d; --rn: #6fd3a5; --out: #ff9b85; --link: #7fc4e8; --tool: #151a21; --notes: #b6c0cc; }
+    :host([data-theme="dark"]) { --bg: oklch(12.9% 0.042 264.695); --ink: oklch(92.9% 0.013 255.508); --head: oklch(98.4% 0.003 247.858);
+      --soft: oklch(75.4% 0.04 256.788); --line: oklch(31.4% 0.041 260.031); --row: oklch(27.9% 0.041 260.031);
+      --chord: oklch(82.8% 0.111 230.318); --hi: oklch(82.8% 0.111 230.318); --rn: oklch(84.5% 0.143 164.978); --out: oklch(81% 0.117 11.638);
+      --link: oklch(74.6% 0.16 232.661); --tool: oklch(20.8% 0.042 265.755); --notes: oklch(86.9% 0.022 252.894);
+      --btn: oklch(20.8% 0.042 265.755); --btn-line: oklch(43.2% 0.044 257.287 / .8); --btn-hover: oklch(27.9% 0.041 260.031); --on: oklch(95.1% 0.026 236.824); }
+    /* The app's chrome on a control (src/app/decor.css .metal-btn): a light top edge and a faint sheen down its face. */
+    :host { --chrome-hi: color-mix(in oklab, white 80%, oklch(90.1% 0.058 230.902)); --chrome-lo: color-mix(in oklab, oklch(12.9% 0.042 264.695) 70%, oklch(39.1% 0.09 240.876)); }
+    .chrome { background-image: linear-gradient(180deg, color-mix(in oklab, var(--chrome-hi) 10%, transparent), transparent 55%, color-mix(in oklab, var(--chrome-lo) 18%, transparent));
+      box-shadow: inset 0 1px 0 color-mix(in oklab, var(--chrome-hi) 16%, transparent), inset 0 -1px 0 color-mix(in oklab, var(--chrome-lo) 30%, transparent), 0 1px 2px rgb(0 0 0 / .18); }
+    .ic { flex: none; display: block; }
     * { box-sizing: border-box; }
     .wrap { position: fixed; z-index: 2147483000; right: 16px; bottom: 16px; left: 16px; pointer-events: none;
       font: 13px/1.45 system-ui, -apple-system, sans-serif; color: var(--ink); display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
     .wrap > * { pointer-events: auto; }
     .bar { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
-    .group { display: flex; align-items: center; gap: 2px; background: #0b5f8a; border-radius: 999px; box-shadow: 0 4px 16px rgb(0 0 0 / .3); }
-    .pill, .step { border: 0; border-radius: 999px; padding: 8px 14px; background: #0b5f8a; color: #fff; font: 600 13px/1 system-ui, sans-serif;
-      cursor: pointer; box-shadow: 0 4px 16px rgb(0 0 0 / .3); }
-    .group .pill { box-shadow: none; }
-    .pill[aria-pressed="true"] { background: #ffcd4d; color: #151a21; }
-    .step { box-shadow: none; padding: 8px 10px; font-size: 15px; }
-    .speed { color: #fff; font: 600 12px/1 system-ui, sans-serif; padding: 0 2px; font-variant-numeric: tabular-nums; }
+    /* The bar is the app's own button (src/components/ui Button): slate-900 with a slate-700 edge and the chrome, sky when on. */
+    .bar { --b-bg: oklch(20.8% 0.042 265.755); --b-hover: oklch(27.9% 0.041 260.031); --b-line: oklch(43.2% 0.044 257.287 / .8);
+      --b-ink: oklch(92.9% 0.013 255.508); --b-soft: oklch(75.4% 0.04 256.788); }
+    .group { display: flex; align-items: center; gap: 2px; padding-right: 2px; background: var(--b-bg); border: 1px solid var(--b-line); border-radius: 10px;
+      box-shadow: 0 4px 16px rgb(0 0 0 / .3); }
+    .pill, .step { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--b-line); border-radius: 10px; padding: 0 12px; height: 34px;
+      background-color: var(--b-bg); color: var(--b-ink); font: 600 13px/1 system-ui, -apple-system, sans-serif; cursor: pointer;
+      transition: background-color .15s, border-color .15s, color .15s, transform .15s; }
+    .pill { box-shadow: 0 4px 16px rgb(0 0 0 / .3); }
+    .pill:hover, .step:hover { background-color: var(--b-hover); color: #fff; }
+    .pill:active, .step:active { transform: scale(.96); }
+    .group .pill { border: 0; box-shadow: none; }
+    .pill[aria-pressed="true"] { background-color: color-mix(in oklab, oklch(68.5% 0.169 237.323) 22%, var(--b-bg));
+      border-color: oklch(68.5% 0.169 237.323 / .6); color: oklch(95.1% 0.026 236.824); }
+    .pill .ic { color: var(--b-soft); }
+    .pill[aria-pressed="true"] .ic { color: oklch(82.8% 0.111 230.318); }
+    .step { border: 0; padding: 0; width: 28px; height: 28px; justify-content: center; }
+    .speed { color: var(--b-soft); font: 600 12px/1 system-ui, sans-serif; padding: 0 2px; font-variant-numeric: tabular-nums; }
     [hidden] { display: none !important; }
     .now { display: flex; align-items: baseline; gap: 10px; background: var(--tool); border: 1px solid var(--line); border-radius: 12px;
       padding: 8px 14px; box-shadow: 0 4px 16px rgb(0 0 0 / .3); }
@@ -114,7 +166,7 @@
     .mark { position: absolute; transform: translate(-50%, calc(-100% - 3px)); padding: 1px 3px; border-radius: 4px;
       background: rgb(255 255 255 / .9); color: #0b5f8a; font: 700 11px/1.15 system-ui, -apple-system, sans-serif;
       text-align: center; white-space: pre; box-shadow: 0 0 0 1px rgb(11 95 138 / .25); }
-    button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid #ffcd4d; outline-offset: 2px; }
+    button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid oklch(74.6% 0.16 232.661); outline-offset: 2px; }
     .panel { width: min(380px, calc(100vw - 32px)); max-height: min(70vh, 640px); overflow: auto; background: var(--tool); border: 1px solid var(--line);
       border-radius: 12px; padding: 14px 16px; box-shadow: 0 10px 40px rgb(0 0 0 / .4); }
     h2 { font: 650 15px/1.3 system-ui, sans-serif; margin: 0 0 2px; color: var(--head); }
@@ -138,11 +190,13 @@
     .panel label { margin-top: 12px; }
     .row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
     .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-    span.seg button { border: 0; border-left: 1px solid var(--line); border-radius: 0; background: var(--bg); color: var(--ink); height: 28px;
-      min-width: 0; padding: 0 10px; font: 600 12px/1 system-ui, sans-serif; cursor: pointer; }
+    span.seg button { display: inline-grid; place-items: center; border: 0; border-left: 1px solid var(--line); border-radius: 0; background: var(--btn);
+      color: var(--soft); height: 30px; min-width: 0; padding: 0 9px; cursor: pointer; }
+    span.seg button:hover { color: var(--ink); }
     span.seg button:first-child { border-left: 0; }
-    span.seg button[aria-pressed="true"] { background: var(--chord); color: var(--bg); }
-    .x { border: 0; background: none; color: var(--soft); font-size: 18px; line-height: 1; cursor: pointer; padding: 2px 4px; }
+    span.seg button[aria-pressed="true"] { background: color-mix(in oklab, oklch(68.5% 0.169 237.323) 18%, var(--btn)); color: var(--on); }
+    .x { border: 0; background: none; color: var(--soft); cursor: pointer; padding: 2px; border-radius: 6px; }
+    .x:hover { color: var(--ink); background: var(--row); }
 
     /* Reader view: the tab drawn again from UG's data, big and calm. */
     .reader { position: fixed; inset: 0; z-index: 2147482000; overflow: auto; background: var(--bg); color: var(--ink);
@@ -157,10 +211,15 @@
     .title p { margin: 0; color: var(--soft); font-size: 13px; }
     .title b { color: var(--ink); font-weight: 600; }
     .ctl { display: flex; align-items: center; gap: 4px; color: var(--soft); font-size: 13px; }
-    .ctl button, .close { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 8px; min-width: 32px; height: 32px;
-      padding: 0 8px; font: 600 14px/1 system-ui, sans-serif; cursor: pointer; }
+    .ctl button, .close { display: inline-grid; grid-auto-flow: column; place-items: center; gap: 5px; border: 1px solid var(--btn-line);
+      background-color: var(--btn); color: var(--ink); border-radius: 8px; min-width: 32px; height: 32px; padding: 0 8px;
+      font: 600 13px/1 system-ui, sans-serif; cursor: pointer; transition: background-color .15s, transform .15s; }
+    .ctl button:hover, .close:hover { background-color: var(--btn-hover); }
+    .ctl button:active, .close:active { transform: scale(.96); }
+    .ctl button[aria-pressed="true"] { border-color: oklch(68.5% 0.169 237.323 / .6); background-color: color-mix(in oklab, oklch(68.5% 0.169 237.323) 15%, var(--btn)); color: var(--on); }
+    .ctl .lbl { display: inline-flex; align-items: center; gap: 5px; }
     .ctl output { min-width: 26px; text-align: center; color: var(--ink); font-variant-numeric: tabular-nums; }
-    .close { width: 32px; padding: 0; font-size: 22px; font-weight: 400; color: var(--soft); }
+    .close { width: 32px; padding: 0; color: var(--soft); }
     .close:hover { color: var(--ink); }
     .sheet { max-width: 980px; margin: 0 auto; padding: 20px 16px 50vh; overflow-x: auto;
       font-family: ui-monospace, "Roboto Mono", "SF Mono", Menlo, monospace; white-space: pre; line-height: 1.5; }
@@ -174,17 +233,24 @@
     .sec { font: 650 .75em/1 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--soft);
       margin: 1.4em 0 .5em; }
     .sec:first-child { margin-top: 0; }
-    /* Two rows per line: a chord sits in the lyric line where it's played. */
-    .il .c { color: var(--chord); font-weight: 700; margin-right: .3em; }
-    .nums .il { padding-top: .8em; }
+    /* Two rows per line: lyric lines (each with its chord line) two to a row, the second column lined up. */
+    .sheet.two { max-width: 100%; width: fit-content; }
+    .duo { display: grid; grid-template-columns: max-content max-content; column-gap: 3em; }
     .sheet .c { cursor: default; }
     /* The chord popover: a chord's number in the key and its notes with theirs, on hover or tap in the reader. */
-    .pop { position: fixed; z-index: 2147482500; max-width: min(320px, calc(100vw - 16px)); background: var(--tool); color: var(--ink);
-      border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; box-shadow: 0 6px 24px rgb(0 0 0 / .3);
+    .pop { position: fixed; z-index: 2147482500; width: max-content; max-width: min(360px, calc(100vw - 16px)); background: var(--tool); color: var(--ink);
+      border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; box-shadow: 0 10px 30px -8px rgb(0 0 0 / .45);
       font: 13px/1.45 system-ui, -apple-system, sans-serif; pointer-events: none; }
-    .pop .sym { font: 700 15px ui-monospace, Menlo, monospace; color: var(--chord); margin-right: 6px; }
-    .pop .rn { font-weight: 650; color: var(--rn); }
+    .pop .head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+    .pop .sym { font: 700 16px ui-monospace, Menlo, monospace; color: var(--chord); }
+    .pop .rn { font: 700 16px/1 system-ui, sans-serif; color: var(--rn); }
     .pop.out .rn { color: var(--out); }
+    .pop .in { color: var(--soft); }
+    .pop .body { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; align-items: start; }
+    .pop .body.nobox { grid-template-columns: minmax(0, 1fr); }
+    .pop .box { color: var(--ink); }
+    .pop p { margin: 0 0 4px; }
+    .pop .notes { margin-top: 6px; color: var(--notes); }
     /* The Metronome's dots: one for each beat of the bar, lit as it clicks; the first is the bar's first beat. */
     .dots { display: inline-flex; gap: 5px; margin-left: 6px; }
     .dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
@@ -200,6 +266,12 @@
       font: 600 13px/1 system-ui, sans-serif; padding: 0 6px; }
     .mrow select:disabled { opacity: .5; }
     .pop i { font-style: normal; color: var(--soft); font-size: 11px; }
+    .box .dot { fill: var(--chord); }
+    .box .fn { fill: var(--tool); font: 700 8px system-ui, sans-serif; }
+    .box .mk { fill: none; stroke: var(--soft); stroke-width: 1.2; }
+    .box .fr { fill: var(--soft); font: 600 9px system-ui, sans-serif; }
+    .box .ln2 { stroke: var(--soft); stroke-width: 1; }
+    .box .nut { stroke: var(--ink); stroke-width: 3; }
   </style>
   <div class="marks" id="marks"></div>
   <div class="reader" id="reader" hidden></div>
@@ -208,16 +280,17 @@
     <div class="panel" id="panel" hidden></div>
     <div class="now" id="now" hidden><span class="lbl">Playing</span><output id="nowNotes"></output></div>
     <div class="bar">
-      <button class="pill" id="readerBtn" type="button" aria-pressed="false">Reader view</button>
+      <button class="pill chrome" id="readerBtn" type="button" aria-pressed="false">${icon("book-open")}<span>Reader view</span></button>
+      <button class="pill chrome" id="numsBtn" type="button" aria-pressed="false" hidden>${icon("hash")}<span>Chord numbers</span></button>
       <div class="group">
-        <button class="pill" id="scroll" type="button" aria-pressed="false">Autoscroll</button>
+        <button class="pill" id="scroll" type="button" aria-pressed="false">${icon("chevrons-down")}<span>Autoscroll</span></button>
         <span id="speedCtl" hidden style="display:flex;align-items:center">
-          <button class="step" id="slower" type="button" aria-label="Scroll slower">−</button>
+          <button class="step" id="slower" type="button" aria-label="Scroll slower">${icon("minus", 14)}</button>
           <span class="speed" id="speed"></span>
-          <button class="step" id="faster" type="button" aria-label="Scroll faster">+</button>
+          <button class="step" id="faster" type="button" aria-label="Scroll faster">${icon("plus", 14)}</button>
         </span>
       </div>
-      <button class="pill" id="pill" type="button" aria-expanded="false">Theory</button>
+      <button class="pill chrome" id="pill" type="button" aria-expanded="false">${icon("music")}<span>Theory</span></button>
     </div>
   </div>`;
   const $ = (id) => root.getElementById(id);
@@ -245,14 +318,14 @@
 
   function render() {
     if (song.needsChordsView) {
-      $("panel").innerHTML = `<div class="row"><h2>${esc(song.title)}</h2><button class="x" id="x" aria-label="Close">×</button></div>
+      $("panel").innerHTML = `<div class="row"><h2>${esc(song.title)}</h2><button class="x" id="x" aria-label="Close">${icon("x")}</button></div>
         <p class="muted">This is an official tab. Press the Chords button above the tab to see the key and the chord numbers.</p>`;
       $("x").onclick = toggle;
       return {};
     }
     const a = T.analyse({ tonality: song.tonality, capo: song.capo, tuning: song.tuning?.value, chords: song.chords });
     if (!a.shapes) {
-      $("panel").innerHTML = `<div class="row"><h2>${esc(song.title)}</h2><button class="x" id="x" aria-label="Close">×</button></div>
+      $("panel").innerHTML = `<div class="row"><h2>${esc(song.title)}</h2><button class="x" id="x" aria-label="Close">${icon("x")}</button></div>
         <p class="muted">No chords found in this tab, so there is no key to show.</p>`;
       $("x").onclick = toggle;
       return a;
@@ -282,7 +355,7 @@
       ? `<p style="margin-top:8px">For a solo, start with the <a href="${esc(a.pentatonic.href)}" target="_blank" rel="noopener">${esc(a.pentatonic.name)}</a> scale${a.sounding ? `, played as if in ${esc(tonic)} above the capo` : ""}.</p>`
       : "";
     $("panel").innerHTML = `
-      <div class="row"><h2>${esc(song.title)}</h2><button class="x" id="x" aria-label="Close">×</button></div>
+      <div class="row"><h2>${esc(song.title)}</h2><button class="x" id="x" aria-label="Close">${icon("x")}</button></div>
       ${keyLine}
       <p class="muted">${esc(from)}${shift ? ` The page is transposed by ${shift > 6 ? shift - 12 : shift}; the table shows the tab as written.` : ""}</p>
       <p>Tuning: ${esc(tuning)}</p>
@@ -294,10 +367,8 @@
       ${a.unread.length ? `<p class="muted">Not read: ${esc(a.unread.join(", "))}</p>` : ""}
       <h3>Scales</h3>
       ${scales}
-      ${solo}
-      <label><input type="checkbox" id="badges" ${prefs.badges ? "checked" : ""}> Show chord numbers in the tab</label>`;
+      ${solo}`;
     $("x").onclick = toggle;
-    $("badges").onchange = (e) => setBadges(e.target.checked);
     return a;
   }
 
@@ -313,10 +384,9 @@
     savePrefs();
     document.documentElement.classList.toggle("mk-badges", on);
     $("reader").querySelector(".sheet")?.classList.toggle("nums", on);
-    for (const id of ["badges", "rNums"]) {
-      const box = root.getElementById(id);
-      if (box) box.checked = on;
-    }
+    $("numsBtn").setAttribute("aria-pressed", String(on));
+    const box = root.getElementById("rNums");
+    if (box) box.checked = on;
   }
 
   // Number the chords as shown, in the key moved by the same amount as the page's Transpose.
@@ -336,9 +406,9 @@
 
   // ---------------------------------------------------------------- theme
 
-  const THEMES = [["auto", "Auto", "Match your system"], ["light", "Light", "Light"], ["dark", "Dark", "Dark"]];
-  const themeHtml = () => `<span class="seg" role="group" aria-label="Theme">${THEMES.map(([v, label, aria]) =>
-    `<button type="button" data-theme="${v}" aria-label="${aria}" aria-pressed="${prefs.theme === v}">${label}</button>`).join("")}</span>`;
+  const THEMES = [["auto", "monitor", "Auto: match your system"], ["light", "sun", "Light"], ["dark", "moon", "Dark"]];
+  const themeHtml = () => `<span class="seg" role="group" aria-label="Theme">${THEMES.map(([v, ic, label]) =>
+    `<button type="button" data-theme="${v}" aria-label="${label}" title="${label}" aria-pressed="${prefs.theme === v}">${icon(ic, 15)}</button>`).join("")}</span>`;
   const bindTheme = (el) => { for (const b of el.querySelectorAll(".seg button[data-theme]")) b.onclick = () => setTheme(b.dataset.theme); };
 
   function setTheme(v) {
@@ -372,10 +442,13 @@
         : `<span class="c">${esc(shown)}</span>`;
     };
     const rows = sheetRows();
+    // Each piece of the sheet, and whether it's a lyric line (with its chord line above it, if it has one): with
+    // Two rows per line on, lyric lines that follow each other sit two to a row.
     const out = [];
+    const put = (html, lyricLine = false) => out.push({ html, lyricLine });
     for (let i = 0; i < rows.length; i++) {
       const r = rows[i];
-      if (r.sec) { out.push(`<div class="sec">${esc(r.sec)}</div>`); continue; }
+      if (r.sec) { put(`<div class="sec">${esc(r.sec)}</div>`); continue; }
       if (r.mixed) {
         let html = "";
         let at = 0;
@@ -383,30 +456,12 @@
           html += esc(r.mixed.slice(at, m.index)) + chord(m[1].trim());
           at = m.index + m[0].length;
         }
-        out.push(`<div class="ln cl">${html}${esc(r.mixed.slice(at).replace(/\s+$/, ""))}</div>`);
+        put(`<div class="ln cl">${html}${esc(r.mixed.slice(at).replace(/\s+$/, ""))}</div>`);
         continue;
       }
-      if (!r.chords) { out.push(`<div class="ln">${esc(r.text)}</div>`); continue; }
-      const next = rows[i + 1];
-      const lyric = next && !next.sec && !next.chords && !next.mixed && next.text.trim() && !/\|-|-\|/.test(next.text) ? next : null;
-      if (prefs.inline && lyric) {
-        // Fold the two lines into one: each chord goes in front of the word it sat above (a chord over the middle
-        // of a word moves to the word's start, so the word stays whole; one over a space, to the next word).
-        const t = lyric.text;
-        let html = "";
-        let at = 0;
-        for (const c of r.chords) {
-          let to = Math.min(c.at, t.length);
-          while (to > at && /\S/.test(t[to] ?? " ") && /\S/.test(t[to - 1])) to--;
-          while (to < t.length && /\s/.test(t[to])) to++; // over a space: the word after it
-          html += esc(lyric.text.slice(at, to)) + chord(c.sym);
-          at = to;
-        }
-        html += esc(lyric.text.slice(at));
-        out.push(`<div class="ln il">${html}</div>`);
-        i++;
-        continue;
-      }
+      const isLyric = (x) => x && !x.sec && !x.chords && !x.mixed && x.text.trim() && !/\|-|-\|/.test(x.text);
+      if (!r.chords) { put(`<div class="ln">${esc(r.text)}</div>`, !!isLyric(r)); continue; }
+      const lyric = isLyric(rows[i + 1]) ? rows[i + 1] : null;
       let html = "";
       let at = 0;
       for (const c of r.chords) {
@@ -415,11 +470,20 @@
       }
       const line = `<div class="ln cl">${html}</div>`;
       if (lyric) {
-        out.push(`<div class="pair">${line}<div class="ln">${esc(lyric.text)}</div></div>`);
+        put(`<div class="pair">${line}<div class="ln">${esc(lyric.text)}</div></div>`, true);
         i++;
-      } else out.push(line);
+      } else put(line);
     }
-    return out.join("");
+    if (!prefs.twoRows) return out.map((p) => p.html).join("");
+    // A run of lyric lines goes in a two-column grid, so the second line of each row starts in the same column.
+    let html = "";
+    for (let i = 0; i < out.length; ) {
+      if (!out[i].lyricLine) { html += out[i++].html; continue; }
+      let run = "";
+      while (i < out.length && out[i].lyricLine) run += out[i++].html;
+      html += `<div class="duo">${run}</div>`;
+    }
+    return html;
   }
 
   // The tab as rows: a section heading ({ sec }), a chord line ({ chords: [{ at, sym }], text }) with each chord's
@@ -464,24 +528,24 @@
       <div class="tools"><div class="tools-in">
         <div class="title"><h1>${esc(song.title)}</h1><p id="rKey">${readerKeyLine()}</p></div>
         <div class="corner">${themeHtml()}
-          <button type="button" class="close" id="rClose" aria-label="Close reader view" title="Close (Esc)">×</button></div>
+          <button type="button" class="close" id="rClose" aria-label="Close reader view" title="Close (Esc)">${icon("x", 18)}</button></div>
         <div class="ctls">
         <div class="ctl">Transpose
-          <button type="button" id="tDown" aria-label="Transpose down a semitone">−</button>
+          <button type="button" id="tDown" aria-label="Transpose down a semitone">${icon("minus", 14)}</button>
           <output id="tVal">${t > 0 ? "+" + t : t}</output>
-          <button type="button" id="tUp" aria-label="Transpose up a semitone">+</button></div>
+          <button type="button" id="tUp" aria-label="Transpose up a semitone">${icon("plus", 14)}</button></div>
         <div class="ctl">Text size
-          <button type="button" id="aDown" aria-label="Smaller text">A−</button>
-          <button type="button" id="aUp" aria-label="Larger text">A+</button>
-          <button type="button" id="aReset" aria-label="Reset text size">Reset</button></div>
-        <div class="ctl">Metronome
-          <button type="button" id="metro" aria-pressed="${metroOn}">${metroOn ? "Stop" : "Start"}</button>
-          <button type="button" id="bpmDown" aria-label="Metronome slower">−</button>
+          <button type="button" id="aDown" aria-label="Smaller text" title="Smaller text">${icon("a-arrow-down")}</button>
+          <button type="button" id="aUp" aria-label="Larger text" title="Larger text">${icon("a-arrow-up")}</button>
+          <button type="button" id="aReset" aria-label="Reset text size" title="Reset text size">${icon("rotate-ccw", 14)}</button></div>
+        <div class="ctl"><span class="lbl">${icon("metronome", 15)}Metronome</span>
+          <button type="button" id="metro" aria-pressed="${metroOn}">${metroLabel(metroOn)}</button>
+          <button type="button" id="bpmDown" aria-label="Metronome slower">${icon("minus", 14)}</button>
           <output id="bpm"></output>
-          <button type="button" id="bpmUp" aria-label="Metronome faster">+</button>
+          <button type="button" id="bpmUp" aria-label="Metronome faster">${icon("plus", 14)}</button>
           <span class="dots" id="dots" aria-hidden="true">${"<i></i>".repeat(barBeats())}</span>
           <span class="cfg-wrap">
-            <button type="button" id="metroCfg" class="cog" aria-label="Metronome settings" aria-expanded="false" aria-controls="mcfg">${COG}</button>
+            <button type="button" id="metroCfg" class="cog" aria-label="Metronome settings" aria-expanded="false" aria-controls="mcfg">${icon("settings")}</button>
             <div class="mcfg" id="mcfg" hidden>
               <div class="mrow">Sound <span class="seg" role="group" aria-label="Sound">${[["click", "Click"], ["drums", "Drums"]].map(([v, label]) =>
                 `<button type="button" data-sound="${v}" aria-pressed="${prefs.sound === v}">${label}</button>`).join("")}</span></div>
@@ -490,7 +554,7 @@
             </div>
           </span></div>
         ${analysis?.shapes ? `<label class="ctl"><input type="checkbox" id="rNums" ${prefs.badges ? "checked" : ""}> Chord numbers</label>` : ""}
-        <label class="ctl"><input type="checkbox" id="rInline" ${prefs.inline ? "checked" : ""}> Two rows per line</label>
+        <label class="ctl"><input type="checkbox" id="rTwoRows" ${prefs.twoRows ? "checked" : ""}> Two rows per line</label>
         </div>
       </div></div>
       <div class="sheet" id="sheet"></div>`;
@@ -502,7 +566,7 @@
     $("aReset").onclick = () => textSize(0, DEFAULT_SIZE);
     $("rClose").onclick = () => setReader(false);
     if ($("rNums")) $("rNums").onchange = (e) => setBadges(e.target.checked);
-    $("rInline").onchange = (e) => setLayout({ inline: e.target.checked });
+    $("rTwoRows").onchange = (e) => setLayout({ twoRows: e.target.checked });
     bindTheme(r);
     $("metro").onclick = () => setMetronome(!metroOn);
     $("bpmDown").onclick = () => setBpm(-1);
@@ -519,24 +583,79 @@
     r.onscroll = hidePop;
   }
 
-  // The chord popover: the chord as shown (after the reader's Transpose), its number in the key, and each of its
-  // notes with its number in the key, worked out in the transposed key so the names match the sheet.
+  // The chord popover: the chord as shown (after the reader's Transpose), its box, its number in the key and what the
+  // number says, and each of its notes with its number in the key, all in the transposed key so the names match the sheet.
   function showPop(el) {
     const pop = $("pop");
     if (!analysis?.shapes) return;
     const key = { pc: mod12(analysis.shapes.pc + readerShift), minor: analysis.shapes.minor };
     const sym = el.textContent;
-    const n = T.numberChords([sym], key)[sym];
+    const n = T.explainChord(sym, key);
     if (!n) return hidePop();
+    const box = boxSvg(chordBoxFor(sym));
     pop.className = `pop${n.inKey ? "" : " out"}`;
-    pop.innerHTML = `<div><span class="sym">${esc(sym)}</span><span class="rn">${esc(n.roman)}</span> in ${esc(T.keyLabelOf(key))}</div>
-      <div>${n.notes.map((x) => `${esc(x.name)} <i>${esc(x.degree)}</i>`).join("&nbsp; ")}</div>
-      ${n.outside.length ? `<div class="out-note">${esc(n.outside.join(", "))} ${n.outside.length > 1 ? "are" : "is"} outside the key</div>` : ""}`;
+    pop.innerHTML = `<div class="head"><span class="sym">${esc(sym)}</span><span class="rn">${esc(n.roman)}</span>
+        <span class="in">in ${esc(T.keyLabelOf(key))}</span></div>
+      <div class="body${box ? "" : " nobox"}">${box}<div>
+        ${n.lines.map((l) => `<p>${esc(l)}</p>`).join("")}
+        <div class="notes">${n.notes.map((x) => `${esc(x.name)} <i>${esc(x.degree)}</i>`).join("&nbsp; ")}</div>
+        ${n.outside.length ? `<div class="out-note">${esc(n.outside.join(", "))} ${n.outside.length > 1 ? "are" : "is"} outside the key</div>` : ""}
+      </div></div>`;
     pop.hidden = false;
     const b = el.getBoundingClientRect();
     const w = pop.offsetWidth, h = pop.offsetHeight;
     pop.style.left = Math.max(8, Math.min(innerWidth - w - 8, b.left)) + "px";
     pop.style.top = (b.bottom + h + 8 > innerHeight ? b.top - h - 6 : b.bottom + 6) + "px";
+  }
+
+  // A chord's box: UG's own first shape for that chord name when the page has one (UG's applicature, high e first,
+  // -1 for a string not played, its barres in listCapos), else the app's shape for it (MusickitTheory.chordBox).
+  function chordBoxFor(sym) {
+    const ug = window.UGAPP?.store?.page?.data?.tab_view?.applicature?.[sym]?.[0];
+    if (Array.isArray(ug?.frets) && ug.frets.length === 6) {
+      const frets = ug.frets.map((f) => (f < 0 ? null : f)).reverse();
+      const fingers = Array.isArray(ug.fingers) ? ug.fingers.map((g, i) => (ug.frets[i] < 0 ? null : g)).reverse() : null;
+      const barres = (ug.listCapos || []).map((c) => ({ fret: c.fret, from: 5 - c.lastString, to: 5 - c.startString, finger: c.finger }));
+      return { frets, fingers, barres };
+    }
+    const box = T.chordBox(sym);
+    if (!box) return null;
+    // the app's shapes have no barre list: a finger on two or more strings at one fret is one
+    const barres = [];
+    if (box.fingers)
+      for (const g of new Set(box.fingers.filter((x) => x > 0))) {
+        const at = box.frets.map((f, i) => (box.fingers[i] === g ? i : -1)).filter((i) => i >= 0);
+        if (at.length > 1 && at.every((i) => box.frets[i] === box.frets[at[0]])) barres.push({ fret: box.frets[at[0]], from: at[0], to: at[at.length - 1], finger: g });
+      }
+    return { ...box, barres };
+  }
+
+  // The box drawn as the app draws one: six strings, low E on the left, five frets, the nut when it starts at fret 1,
+  // a dot for each fretted note with its finger, a bar for a barre, × over a string not played and ○ over an open one.
+  function boxSvg(box) {
+    if (!box) return "";
+    const X0 = 14, DX = 13, Y0 = 18, DY = 16, ROWS = 5;
+    const fretted = box.frets.filter((f) => f > 0);
+    const top = fretted.length && Math.max(...fretted) > ROWS ? Math.min(...fretted) : 1;
+    const x = (i) => X0 + i * DX, y = (f) => Y0 + (f - top + 0.5) * DY;
+    let g = "";
+    for (let i = 0; i < 6; i++) g += `<line class="ln2" x1="${x(i)}" y1="${Y0}" x2="${x(i)}" y2="${Y0 + ROWS * DY}"/>`;
+    for (let r = 0; r <= ROWS; r++) g += `<line class="${r === 0 && top === 1 ? "nut" : "ln2"}" x1="${x(0)}" y1="${Y0 + r * DY}" x2="${x(5)}" y2="${Y0 + r * DY}"/>`;
+    if (top > 1) g += `<text class="fr" x="${x(5) + 6}" y="${Y0 + DY * 0.5 + 3}">${top}fr</text>`;
+    for (const b of box.barres || []) {
+      if (b.fret < top || b.fret >= top + ROWS) continue;
+      g += `<rect class="dot" x="${x(b.from) - 5.5}" y="${y(b.fret) - 5.5}" width="${x(b.to) - x(b.from) + 11}" height="11" rx="5.5"/>`;
+    }
+    box.frets.forEach((f, i) => {
+      if (f === null) g += `<path class="mk" d="M${x(i) - 3} ${Y0 - 10}l6 6m0 -6l-6 6"/>`;
+      else if (f === 0) g += `<circle class="mk" cx="${x(i)}" cy="${Y0 - 7}" r="3.2"/>`;
+      else if (f >= top && f < top + ROWS) {
+        g += `<circle class="dot" cx="${x(i)}" cy="${y(f)}" r="5.5"/>`;
+        const fg = box.fingers?.[i];
+        if (fg > 0) g += `<text class="fn" x="${x(i)}" y="${y(f) + 3}" text-anchor="middle">${fg}</text>`;
+      }
+    });
+    return `<svg class="box" width="${x(5) + 24}" height="${Y0 + ROWS * DY + 4}" viewBox="0 0 ${x(5) + 24} ${Y0 + ROWS * DY + 4}" aria-hidden="true">${g}</svg>`;
   }
   const hidePop = () => { $("pop").hidden = true; };
 
@@ -544,7 +663,7 @@
     const s = $("sheet");
     s.innerHTML = sheetHtml();
     hidePop();
-    s.className = `sheet${prefs.badges ? " nums" : ""}`;
+    s.className = `sheet${prefs.badges ? " nums" : ""}${prefs.twoRows ? " two" : ""}`;
     s.style.fontSize = prefs.size + "px";
   }
 
@@ -632,7 +751,7 @@
     scrolling = on;
     last = 0;
     carry = 0;
-    $("scroll").textContent = on ? "Pause" : "Autoscroll";
+    $("scroll").innerHTML = `${icon(on ? "pause" : "chevrons-down")}<span>${on ? "Pause" : "Autoscroll"}</span>`;
     $("scroll").setAttribute("aria-pressed", String(on));
     $("speedCtl").hidden = !on;
     if (on) {
@@ -663,7 +782,7 @@
   let lit = []; // the beats scheduled but not yet lit: { t, n }
   let metroTimer = 0;
 
-  const COG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`;
+  const metroLabel = (on) => `${icon(on ? "square" : "play", 13)}<span>${on ? "Stop" : "Start"}</span>`;
   const groove = () => (prefs.sound === "drums" ? T.GROOVES.find((g) => g.id === prefs.groove) || T.GROOVES[0] : null);
   const barBeats = () => (groove() ? 4 : song.beats);
   const HIT = { X: 1, x: 0.6, o: 0.3 }; // a groove's accent, normal hit and ghost note
@@ -744,7 +863,7 @@
     clearInterval(metroTimer);
     const b = $("metro");
     if (b) {
-      b.textContent = on ? "Stop" : "Start";
+      b.innerHTML = metroLabel(on);
       b.setAttribute("aria-pressed", String(on));
     }
     lit = [];
@@ -936,9 +1055,10 @@
     shift = currentShift();
     analysis = render();
     $("readerBtn").hidden = !song.content;
-    $("pill").textContent = analysis.shapes
+    $("numsBtn").hidden = !analysis.shapes;
+    $("pill").innerHTML = `${icon("music")}<span>${esc(analysis.shapes
       ? `Theory · ${analysis.sounding ? analysis.sounding.name : analysis.shapes.name}`
-      : "Theory";
+      : "Theory")}</span>`;
     badge(analysis);
   }
 
@@ -950,6 +1070,8 @@
     document.documentElement.classList.toggle("mk-badges", prefs.badges);
     $("pill").onclick = toggle;
     $("readerBtn").onclick = () => setReader($("reader").hidden);
+    $("numsBtn").setAttribute("aria-pressed", String(prefs.badges));
+    $("numsBtn").onclick = () => setBadges(!prefs.badges);
     $("scroll").onclick = () => setScrolling(!scrolling);
     $("slower").onclick = () => setSpeed(-1);
     $("faster").onclick = () => setSpeed(1);

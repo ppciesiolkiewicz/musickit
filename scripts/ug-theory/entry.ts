@@ -8,6 +8,7 @@ import { Chord } from "@tonaljs/tonal";
 import { FAMILIES, degreeLabel, makeKeyContext, shortModeName, type KeyContext } from "../../src/features/theory/theory";
 import { MODE_PAGES } from "../../src/features/theory/scales";
 import { keyName, scaleHref } from "../../src/features/theory/keySlug";
+import { ALL_SHAPES, OPEN_NOTE, fitsRoot, rootFretFor, shapeDifficulty, shapeFingers, shapeSemitones } from "../../src/lib/chordKit/shapeTools";
 
 const SITE = "https://attunr.app";
 const LETTER_PC: Record<string, number> = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 };
@@ -177,6 +178,120 @@ export function numberChords(syms: string[], key: Key): Record<string, ChordNumb
     out[sym] = { roman: r.roman, inKey: r.outside.length === 0, notes: r.notes, outside: r.outside };
   }
   return out;
+}
+
+// ---------------------------------------------------------------- what a chord's number says
+
+const ORDINALS = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th"];
+/** The major scale's steps, which the numerals count from. */
+const MAJOR_STEPS = [0, 2, 4, 5, 7, 9, 11];
+
+/** What the part of a symbol after the root adds, for the chord popover. Keys are the suffix as parseChord gives it. */
+const SUFFIX_LINES: Record<string, string> = {
+  "7": "The 7 adds the ♭7 note.",
+  maj7: "The maj7 adds the 7 note, a half step below the root.",
+  "6": "The 6 adds the 6th note.",
+  "9": "The 9 adds the ♭7 and the 9th, the 2nd note an octave up.",
+  add9: "The add9 adds the 9th, the 2nd note an octave up.",
+  add2: "The add2 adds the 2nd note.",
+  sus4: "The sus4 swaps the 3rd for the 4th note, so the chord is neither major nor minor.",
+  sus2: "The sus2 swaps the 3rd for the 2nd note, so the chord is neither major nor minor.",
+  sus: "The sus swaps the 3rd for the 4th note, so the chord is neither major nor minor.",
+  "7sus4": "The 7sus4 swaps the 3rd for the 4th note and adds the ♭7.",
+  "5": "A power chord: only the root and the 5th, with no 3rd, so it is neither major nor minor.",
+  "°7": "The 7 on a diminished chord adds a note a half step below the ♭7, so all four notes are the same distance apart.",
+  "ø7": "Half-diminished: a diminished chord with the ♭7 added.",
+};
+
+export interface ChordStory {
+  /** "♭VII", "iv7" */
+  roman: string;
+  inKey: boolean;
+  /** what the number says, a sentence a line: where the chord is built, major or minor, what its suffix adds */
+  lines: string[];
+  notes: { name: string; degree: string }[];
+  outside: string[];
+}
+
+/**
+ * A chord's number in a key, said in words for the reader's chord popover: which note of the key it is built on, why
+ * the numeral is upper or lower case, what a ♭ or ♯ in front means and what the suffix adds.
+ */
+export function explainChord(sym: string, key: Key): ChordStory | null {
+  const c = parseChord(sym);
+  if (!c) return null;
+  const r = chordInKey(c, key, ctxOf(key));
+  const tonic = keyName(key.pc);
+  const step = mod12(c.root - key.pc);
+  const rootName = c.names[0];
+  const lines: string[] = [];
+  const deg = MAJOR_STEPS.indexOf(step);
+  const scale = ctxOf(key).steps.map((st) => mod12(st));
+  const inScale = scale.includes(step);
+  if (deg >= 0 && inScale) lines.push(`The ${ORDINALS[deg]} chord of the key, built on ${rootName}, the ${ORDINALS[deg]} note of ${keyLabel(key)}.`);
+  else {
+    // the numerals count from the major scale on the key's home note: a note a half step off it gets a ♭ or ♯
+    const below = MAJOR_STEPS.indexOf(mod12(step + 1));
+    const above = MAJOR_STEPS.indexOf(mod12(step - 1));
+    const flat = r.roman.startsWith("♭");
+    const d = flat ? below : above;
+    if (d >= 0)
+      lines.push(
+        `Built on ${rootName}, a half step ${flat ? "below" : "above"} the ${ORDINALS[d]} note of ${tonic} major. The numbers count from the major scale, so its number has a ${flat ? "♭" : "♯"}.`,
+      );
+    else if (deg >= 0) lines.push(`Built on ${rootName}, the ${ORDINALS[deg]} note of ${tonic} major.`);
+  }
+  const sus = /^(7?sus|5$)/.test(c.suffix);
+  if (c.dim) lines.push("A diminished chord, so its number is lower case with a °.");
+  else if (c.suffix === "ø7") lines.push("Its 3rd is minor, so its number is lower case.");
+  else if (!sus) lines.push(c.minor ? "A minor chord, so its number is lower case." : "A major chord, so its number is upper case.");
+  const extra = SUFFIX_LINES[c.dim && c.suffix === "7" ? "°7" : c.suffix];
+  if (extra) lines.push(extra);
+  const bass = sym.split("/")[1];
+  if (bass) lines.push(`/${pretty(bass)} puts ${pretty(bass)} at the bottom of the chord.`);
+  if (step === 0 && c.minor === key.minor && !sus) lines.push("It is the home chord, so songs in this key often end on it.");
+  if (step === 7 && !c.minor && !c.dim && !sus) lines.push(`It pulls back to the 1st chord, ${tonic}${key.minor ? "m" : ""}.`);
+  return { roman: r.roman, inKey: r.outside.length === 0, lines, notes: r.notes, outside: r.outside };
+}
+
+// ---------------------------------------------------------------- chord boxes
+
+export interface ChordBox {
+  /** fret on each string, low E first: 0 open, null not played */
+  frets: (number | null)[];
+  /** finger on each string, low E first: 1 index ... 4 pinky, 0 open or none, null not played */
+  fingers: (number | null)[] | null;
+}
+
+/**
+ * A playable shape for a chord symbol from the app's shape library, for the reader's popover when UG has no box for
+ * the chord (the reader transposed it): an open chord when one fits, else the easiest movable shape over the most strings, lowest on the neck.
+ * Null when no shape plays exactly the chord's notes, or the bass of a slash chord.
+ */
+export function chordBox(sym: string): ChordBox | null {
+  const c = parseChord(sym.split("/")[0]);
+  if (!c) return null;
+  const bass = sym.includes("/") ? notePc(ascii(sym.split("/")[1])) : null;
+  const want = new Set(c.pcs.map((p) => mod12(p - c.root)));
+  const rank = { easy: 0, medium: 1, hard: 2 };
+  let best: { box: ChordBox; score: number } | null = null;
+  for (const sh of ALL_SHAPES) {
+    if (!fitsRoot(sh, c.root)) continue;
+    const semis = shapeSemitones(sh);
+    const have = new Set(semis.filter((v): v is number => v !== null));
+    if (have.size !== want.size || [...have].some((v) => !want.has(v))) continue;
+    const rf = rootFretFor(sh, c.root);
+    const frets = sh.f.map((v) => (v === null ? null : rf + v));
+    if (bass !== null) {
+      const low = frets.findIndex((f) => f !== null);
+      if (mod12(OPEN_NOTE[low] + frets[low]!) !== bass) continue;
+    }
+    // a full chord over a few strings of it, and a shape with its fingering over one without
+    const unplayed = frets.filter((f) => f === null).length;
+    const score = (sh.at !== undefined ? 0 : 100) + rank[shapeDifficulty(sh)] * 10 + rf * 2 + unplayed * 6 + (sh.fg ? 0 : 30);
+    if (!best || score < best.score) best = { box: { frets, fingers: shapeFingers(sh, rf) }, score };
+  }
+  return best?.box ?? null;
 }
 
 // ---------------------------------------------------------------- scales
