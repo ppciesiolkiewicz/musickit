@@ -69,7 +69,7 @@ test("a link for a new email makes a student account, named from the email, and 
   assert.ok(done?.kind === "session");
   assert.equal(done.created, true);
   assert.equal(done.next, "/plan");
-  assert.deepEqual({ ...done.account, id: "" }, { id: "", name: "ann", email: "ann@school.com", role: "student", permissions: [], createdAt: new Date(START).toISOString(), needsSetup: true, emailUpdates: false, taught: false });
+  assert.deepEqual({ ...done.account, id: "" }, { id: "", name: "ann", email: "ann@school.com", role: "student", permissions: [], createdAt: new Date(START).toISOString(), needsSetup: true, paidTools: true, emailUpdates: false, taught: false });
   assert.equal((await sessionAccount(deps, done.sessionToken))?.account.email, "ann@school.com");
   assert.equal(users.length, 1);
 });
