@@ -26,7 +26,7 @@ test("the email goes to attunrapp@gmail.com unless overridden, replying to the s
   const mail = contactEmail(r.contact, {});
   assert.deepEqual(mail.to, ["attunrapp@gmail.com"]);
   assert.equal(mail.reply_to, "jo@example.com");
-  assert.equal(mail.from, "attunr <hello@attunr.app>");
+  assert.equal(mail.from, "attunr <noreply@attunr.app>");
   assert.match(mail.text, /Hello/);
   assert.equal(contactTo({ CONTACT_TO_EMAIL: "me@x.io" }), "me@x.io");
   assert.match(contactPath(r.contact, "abc123"), /^contact\/2026-11-08T12-00-00-000Z-abc123\.json$/);

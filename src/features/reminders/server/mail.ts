@@ -8,7 +8,7 @@ export function reminderEmail(to: string, body: string, base: string, token: str
   const plan = `${base}/plan`;
   const off = offPageUrl(base, token);
   return {
-    from: env.AUTH_FROM_EMAIL?.trim() || env.CONTACT_FROM_EMAIL?.trim() || "attunr <hello@attunr.app>",
+    from: env.AUTH_FROM_EMAIL?.trim() || env.CONTACT_FROM_EMAIL?.trim() || "attunr <noreply@attunr.app>",
     to: [to],
     subject: "Time to practice",
     text: `${body}\n\nOpen today's plan: ${plan}\n\nYou get this email because Email me at is ticked on the Practice plan page. Change the time or untick it there.\nStop reminder emails: ${off}\n`,

@@ -36,7 +36,7 @@ export const contactTo = (env: Record<string, string | undefined>) => env.CONTAC
 /** The Resend request body for a message. Reply-To is the sender, so answering the email answers them. */
 export function contactEmail(c: ContactMessage, env: Record<string, string | undefined>) {
   return {
-    from: env.CONTACT_FROM_EMAIL?.trim() || "attunr <hello@attunr.app>",
+    from: env.CONTACT_FROM_EMAIL?.trim() || "attunr <noreply@attunr.app>",
     to: [contactTo(env)],
     reply_to: c.email,
     subject: `attunr contact${c.source ? ` (${c.source})` : ""}: ${c.email}`,

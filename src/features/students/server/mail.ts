@@ -20,7 +20,7 @@ export function claimEmail(to: string, studentName: string, teacherName: string,
   const what = "Open this link to log in the first time:";
   const rest = `The link works for ${LIFE}, and only once. After that you log in with this email address.\nIf you don't know ${teacherName}, ignore this email. Nobody can log in without the link.`;
   return {
-    from: env.AUTH_FROM_EMAIL?.trim() || env.CONTACT_FROM_EMAIL?.trim() || "attunr <hello@attunr.app>",
+    from: env.AUTH_FROM_EMAIL?.trim() || env.CONTACT_FROM_EMAIL?.trim() || "attunr <noreply@attunr.app>",
     to: [to],
     subject: `${teacherName} made you an attunr account`,
     text: `Hi ${studentName},\n\n${intro}\n\n${what}\n\n${link}\n\n${rest}\n`,

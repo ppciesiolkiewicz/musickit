@@ -19,7 +19,7 @@ export function linkEmail(to: string, link: string, code: string, env: Env) {
   const lead = "Open this link to log in to attunr. If you don't have an account yet, you'll set one up next:";
   const rest = `The link and the code work for ${LINK_LIFE}, and only once.\nIf you didn't ask for them, ignore this email. Nobody can log in without them.`;
   return {
-    from: env.AUTH_FROM_EMAIL?.trim() || env.CONTACT_FROM_EMAIL?.trim() || "attunr <hello@attunr.app>",
+    from: env.AUTH_FROM_EMAIL?.trim() || env.CONTACT_FROM_EMAIL?.trim() || "attunr <noreply@attunr.app>",
     to: [to],
     subject: `Your attunr log-in code: ${code}`,
     text: `${lead}\n\n${link}\n\nOr type this code on the log-in page: ${code}\n\n${rest}\n`,

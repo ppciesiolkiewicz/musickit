@@ -16,7 +16,7 @@ export function messageEmail(account: { email: string; name: string }, body: str
     context?.source && `From: ${context.source}`,
   ].filter(Boolean);
   return {
-    from: env.CONTACT_FROM_EMAIL?.trim() || "attunr <hello@attunr.app>",
+    from: env.CONTACT_FROM_EMAIL?.trim() || "attunr <noreply@attunr.app>",
     to: [contactTo(env)],
     reply_to: account.email,
     subject: `Message from ${account.name || account.email}`,

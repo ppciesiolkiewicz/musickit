@@ -11,7 +11,7 @@ test("claimUrl puts the token in the query, encoded", () => {
 test("the email names the teacher, what attunr is, what the link does and how long it works", () => {
   const m = claimEmail("ben@home.com", "Ben", "Tess <Lee>", link, {});
   assert.deepEqual(m.to, ["ben@home.com"]);
-  assert.equal(m.from, "attunr <hello@attunr.app>");
+  assert.equal(m.from, "attunr <noreply@attunr.app>");
   assert.ok(m.subject.includes("Tess <Lee>"));
   for (const part of [m.text, m.html]) {
     assert.ok(part.includes("Ben"));

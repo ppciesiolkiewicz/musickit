@@ -68,7 +68,7 @@ export async function sendClassInvites(ids: unknown, input: unknown, env: Env = 
   if (!words.ok) return { ok: false, status: 400, error: words.error };
   if (want.length > MAX_SEND) return { ok: false, status: 400, error: `Choose ${MAX_SEND} accounts or fewer at a time.` };
   const people = await db.select({ id: users.id, name: users.name, email: users.email, subscriptionStatus: users.subscriptionStatus }).from(users).where(inArray(users.id, want));
-  const from = env.CONTACT_FROM_EMAIL?.trim() || env.AUTH_FROM_EMAIL?.trim() || "attunr <hello@attunr.app>";
+  const from = env.CONTACT_FROM_EMAIL?.trim() || env.AUTH_FROM_EMAIL?.trim() || "attunr <noreply@attunr.app>";
   const results: SendOutcome[] = [];
   for (const p of people) {
     const mail = classInviteEmail(p, words.text, booking, SITE_URL);

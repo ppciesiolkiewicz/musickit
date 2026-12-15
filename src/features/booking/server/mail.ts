@@ -13,7 +13,7 @@ import { BOOKING_LINK_TTL } from "./book";
 type Env = Record<string, string | undefined>;
 export type MailBody = { from: string; to: string[]; subject: string; text: string; html: string; reply_to?: string };
 
-const from = (env: Env) => env.AUTH_FROM_EMAIL?.trim() || env.CONTACT_FROM_EMAIL?.trim() || "attunr <hello@attunr.app>";
+const from = (env: Env) => env.AUTH_FROM_EMAIL?.trim() || env.CONTACT_FROM_EMAIL?.trim() || "attunr <noreply@attunr.app>";
 
 /** Where money and cancel emails go: BOOKING_ADMIN_EMAIL, else the contact form's address. */
 export const adminAddress = (env: Env): string => env.BOOKING_ADMIN_EMAIL?.trim() || contactTo(env);

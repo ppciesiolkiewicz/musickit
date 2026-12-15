@@ -60,8 +60,8 @@ Beta7: Email sends in production. Every email goes through Resend (sendMail in
     Until then mail sends only from onboarding@resend.dev, and only to the Resend account's own address.
   - DNS: a DMARC record for attunr.app (start with p=none), so Gmail and Yahoo accept bulk mail.
   - Vercel env (Production): RESEND_API_KEY. Optional: CONTACT_TO_EMAIL (default attunrapp@gmail.com),
-    CONTACT_FROM_EMAIL and AUTH_FROM_EMAIL (default "attunr <hello@attunr.app>"), NEXT_PUBLIC_SITE_URL for the links.
-  - hello@attunr.app receives mail: replies to a log-in email land there.
+    CONTACT_FROM_EMAIL and AUTH_FROM_EMAIL (default "attunr <noreply@attunr.app>"; never hello@attunr.app
+    or hello@getattunr.app), NEXT_PUBLIC_SITE_URL for the links.
   - Check on the deploy: log in by email from a Gmail and an Outlook address (inbox, not spam; link opens the deploy's
     own address), send the contact form, send an in-app message, add a student with an email.
   - Resend's free plan is 100 emails a day and 3,000 a month; log-in mail shares it. Look at the count after a week.
@@ -77,7 +77,7 @@ Beta8: Practice reminder emails are not built (TaskSeries Reminders in tasks.txt
 
 
 ======================== First news or offers email ========================
-Email1: Every news email has a working unsubscribe link and says who sent it (attunr, the ABN, hello@attunr.app).
+Email1: Every news email has a working unsubscribe link and says who sent it (attunr, the ABN, the contact form link).
   Spam Act 2003: the link must work for 30 days and be honoured within 5 working days. Nothing in the mail code does
   this yet (src/features/account/server/mail.ts sends log-in mail only).
 

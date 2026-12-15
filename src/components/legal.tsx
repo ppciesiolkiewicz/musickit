@@ -15,15 +15,15 @@ export const A = ({ href, children }: { href: string; children: ReactNode }) => 
 export const Out = ({ href, children }: { href: string; children: ReactNode }) => <a href={href} className={LINK}>{children}</a>;
 
 /**
- * The address on the legal pages. None yet: hello@attunr.app doesn't receive mail. Set it once it does, and every
- * `Contact` names it beside the form.
+ * The address on the legal pages. None: hello@attunr.app and hello@getattunr.app are never used, and the ops inbox
+ * stays private. If a public address is ever set, every `Contact` names it beside the form.
  */
 const CONTACT_EMAIL: string | null = null;
 
 /**
  * How to reach us, with its preposition, to follow a verb: "You can reach us <Contact />.", "send us a message
  * <Contact />". "through the contact form" (a link to the form at the end of the page), or with `CONTACT_EMAIL` set
- * "at hello@… or through the contact form". Write the sentence so it reads both ways.
+ * "at <address> or through the contact form". Write the sentence so it reads both ways.
  */
 export const Contact = () => {
   const form = <a href="#contact" className={LINK}>the contact form</a>;

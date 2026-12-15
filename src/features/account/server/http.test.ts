@@ -54,7 +54,7 @@ test("the mailed link and its email", () => {
   assert.equal(link, "https://attunr.app/login/confirm?token=a%2Fb%2Bc");
   const mail = linkEmail("ann@school.com", link, "042917", {});
   assert.deepEqual(mail.to, ["ann@school.com"]);
-  assert.equal(mail.from, "attunr <hello@attunr.app>");
+  assert.equal(mail.from, "attunr <noreply@attunr.app>");
   assert.match(mail.text, /log in to attunr\. If you don't have an account yet, you'll set one up next:\n\nhttps:\/\/attunr\.app\/login\/confirm\?token=/);
   assert.equal(mail.subject, "Your attunr log-in code: 042917");
   assert.match(mail.text, /Or type this code on the log-in page: 042917\n/);
