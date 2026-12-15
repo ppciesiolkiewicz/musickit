@@ -14,14 +14,17 @@ export const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;")
 
 /** Escaped text with its line breaks kept. */
 const lines = (t: string) => esc(t).replace(/\n/g, "<br>");
+/** `lines`, and **text** between double stars in bold. For what we write; what a player wrote (a quote) stays as typed. */
+const rich = (t: string) => lines(t).replace(/\*\*(\S(?:[^*]*?\S)?)\*\*/g, `<strong style="font-weight:600;color:${C.ink};">$1</strong>`);
 
 /**
  * One row of the card: a heading, a paragraph, a button, a big code, a small line, the link written out, a bulleted list, or a
- * quote (what someone wrote to us). Text is escaped here, and a newline in a paragraph or a quote is a line break.
+ * quote (what someone wrote to us). Text is escaped here, a newline in a paragraph or a quote is a line break, and **text** in a
+ * paragraph or a list item is bold.
  */
 export const row = {
   heading: (t: string) => `<tr><td style="padding:32px 32px 8px;font:600 22px/1.3 ${FONT};color:${C.ink};">${esc(t)}</td></tr>`,
-  text: (t: string, bottom = 28) => `<tr><td style="padding:0 32px ${bottom}px;font:400 15px/1.6 ${FONT};color:${C.body};">${lines(t)}</td></tr>`,
+  text: (t: string, bottom = 28) => `<tr><td style="padding:0 32px ${bottom}px;font:400 15px/1.6 ${FONT};color:${C.body};">${rich(t)}</td></tr>`,
   button: (label: string, href: string) => `<tr><td style="padding:0 32px 28px;">
           <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
             <td style="background:${C.accent};border-radius:10px;">
@@ -38,7 +41,7 @@ export const row = {
   list: (items: string[], bottom = 28) => `<tr><td style="padding:0 32px ${bottom}px;">
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${items.map((t, i) => `<tr>
             <td width="22" valign="top" style="padding:0 0 ${i < items.length - 1 ? 14 : 0}px;font:400 15px/1.6 ${FONT};color:${C.accent};">&bull;</td>
-            <td style="padding:0 0 ${i < items.length - 1 ? 14 : 0}px;font:400 15px/1.6 ${FONT};color:${C.body};">${lines(t)}</td>
+            <td style="padding:0 0 ${i < items.length - 1 ? 14 : 0}px;font:400 15px/1.6 ${FONT};color:${C.body};">${rich(t)}</td>
           </tr>`).join("")}</table>
         </td></tr>`,
   quote: (label: string, t: string) => `<tr><td style="padding:0 32px 28px;">

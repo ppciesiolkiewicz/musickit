@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import Icon, { type IconName } from "@/components/Icon";
 import { useAccount } from "@/features/account/useAccount";
 import { ErrorLine, FIELD, LABEL, PRIMARY, SECONDARY, errorOf, send } from "@/features/account/ui/parts";
+import MessageText from "./MessageText";
 
 /** The Feedback page: the profile menu's Send feedback and the beta line on /account link here. */
 export const FEEDBACK_HREF = "/feedback";
@@ -258,7 +259,7 @@ function Conversations({ initialThread, onRead }: { initialThread: string | null
             {messages === null && !error && <p className="text-sm text-slate-400">Loading…</p>}
             {messages?.map((m, i) => (
               <div key={i} className={`max-w-[85%] rounded-xl px-3 py-2 text-sm ${m.fromAdmin ? "self-start bg-slate-800 text-slate-100" : "self-end bg-sky-500/20 text-sky-50"}`}>
-                <p className="whitespace-pre-wrap">{m.body}</p>
+                <MessageText body={m.body} bold={m.fromAdmin} />
                 <p className="mt-1 text-[11px] text-slate-500">{m.fromAdmin ? "attunr" : "You"} · {when(m.at)}</p>
               </div>
             ))}

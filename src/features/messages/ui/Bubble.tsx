@@ -8,6 +8,7 @@ import { errorOf, send } from "@/features/account/ui/parts";
 import { bubblePlacement } from "../model/placement";
 import type { MessageContext } from "../model/message";
 import { PANEL_ATTR, aboutLine, pageContext, readSelection } from "./pageContext";
+import MessageText from "./MessageText";
 
 type ThreadItem = { id: string; lastAt: string; preview: string; unread: boolean };
 type Msg = { fromAdmin: boolean; body: string; at: string };
@@ -219,7 +220,7 @@ function Panel({ context, onClose, onRead }: { context: MessageContext; onClose:
             )}
             {messages?.map((m, i) => (
               <div key={i} className={`max-w-[85%] rounded-xl px-3 py-2 text-sm ${m.fromAdmin ? "self-start bg-slate-800 text-slate-100" : "self-end bg-sky-500/20 text-sky-50"}`}>
-                <p className="whitespace-pre-wrap">{m.body}</p>
+                <MessageText body={m.body} bold={m.fromAdmin} />
                 <p className="mt-1 text-[11px] text-slate-500">{m.fromAdmin ? "attunr" : "You"} · {when(m.at)}</p>
               </div>
             ))}

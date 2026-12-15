@@ -14,6 +14,8 @@ section that is wrong. So each message carries where it was sent from. Design:
   starts a new thread. Messages: the user's threads, each with our replies and a box to answer. `?thread=<id>` opens
   Messages on that thread (our reply email links there), `?tab=messages` on the newest. Linked from the profile menu
   and the beta line on `/account`; `/account#feedback` sends people here.
+- **Bold in our replies** (`ui/MessageText.tsx`): the bubble, the Messages tab and the admin inbox show **text** in our
+  replies as bold, like the reply email. What a player wrote is shown as typed.
 - **The contact form** (`/api/contact`, `src/features/contact`). Anyone can use it. Each message is also saved here as a
   new thread: the sender's when they are signed in, else one with only the email they typed.
 
@@ -31,7 +33,7 @@ section that is wrong. So each message carries where it was sent from. Design:
   the user answers there, never by email. It is signed by Pio (`SIGNED`) and has an HTML part in the shared email look
   (`emailPage` in `src/features/account/emailHtml.ts`), with an Open the conversation button. Its subject ends "(ref: <first 5 of the thread id>)" and it carries a
   `References: <thread-<id>@attunr.app>` header, so the player's mail program keeps each conversation together. In the HTML each line of the reply is its own paragraph,
-  lines that all start with "- " (or "1.") or follow a line ending in a colon are a bulleted list (`replyBlocks`), and a greeting line of its own ("Hi Jo,") is dropped, since the
+  lines that all start with "- " (or "1.") or follow a line ending in a colon are a bulleted list (`replyBlocks`), **text** between double stars is bold, and a greeting line of its own ("Hi Jo,") is dropped, since the
   email starts with one (`withoutGreeting`).
 - Routes: `src/app/api/me/messages` (the user), `src/app/api/admin/messages` (us, the `admin` permission; open to anyone in development).
 - Our inbox: `/admin/admin/messages` (`src/features/admin/messages/MessagesInbox.tsx`, see `src/features/admin`).

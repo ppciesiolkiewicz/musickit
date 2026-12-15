@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { MessageContext } from "@/features/messages/model/message";
 import { hasBrowserAgentApi, registerAgentTools } from "@/lib/webmcp";
 import { REPLY_GUIDE, replyGuideText } from "./replyGuide";
+import MessageText from "@/features/messages/ui/MessageText";
 
 type Listed = {
   id: string;
@@ -227,7 +228,7 @@ export default function MessagesInbox({ initialThread }: { initialThread: string
                 {messages?.map((m) => (
                   <li key={m.id} className={`rounded-lg p-2 text-sm ${m.fromAdmin ? "ml-8 bg-sky-500/10 text-sky-100" : "mr-8 bg-slate-800/70 text-slate-100"}`}>
                     <div className="mb-1 text-xs text-slate-500">{m.fromAdmin ? "Us" : "Them"} · {when(m.at)}</div>
-                    <p className="whitespace-pre-wrap">{m.body}</p>
+                    <MessageText body={m.body} bold={m.fromAdmin} />
                     {m.context && <Context c={m.context} />}
                   </li>
                 ))}

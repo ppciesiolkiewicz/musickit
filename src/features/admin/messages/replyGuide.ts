@@ -44,6 +44,7 @@ export const REPLY_GUIDE: { title: string; rules: string[] }[] = [
     rules: [
       "A blank line between paragraphs. Don't break lines inside a paragraph.",
       'For two or more options, put each on its own line starting with "- ": the email shows them as a bulleted list. Lines after a line ending in a colon are a list too.',
+      "**Bold** (between double stars) for the few words they must not miss, such as the start of each list item. Not whole sentences.",
       "Links: a full attunr.app address, only when it saves them a search.",
     ],
   },

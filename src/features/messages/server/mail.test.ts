@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { SITE_URL } from "@/lib/site";
-import { messageEmail, replyBlocks } from "./mail";
+import { messageEmail, replyBlocks, replyEmail } from "./mail";
 
 test("the answer link points at the site, not localhost", () => {
   const mail = messageEmail({ email: "jo@example.com", name: "Jo" }, "Hi", null, "t1", {});
@@ -19,4 +19,11 @@ test("a reply's lines after a colon, or with dashes or numbers, are a list; othe
   assert.deepEqual(replyBlocks("Two ways:\nWired.\nBluetooth."), [{ kind: "text", text: "Two ways:", gap: 12 }, { kind: "list", items: ["Wired.", "Bluetooth."] }]);
   assert.deepEqual(replyBlocks("1. One\n2) Two"), [{ kind: "list", items: ["One", "Two"] }]);
   assert.deepEqual(replyBlocks("First line.\nSecond line."), [{ kind: "text", text: "First line.", gap: 12 }, { kind: "text", text: "Second line.", gap: 24 }]);
+});
+
+test("**text** in our reply is bold in the HTML; the player's quoted message stays as typed", () => {
+  const { html } = replyEmail({ email: "jo@example.com", name: "Jo" }, "Use **headphones** first.\n\n- **Wired:** its mic.", "my **own** stars", "t1", {});
+  assert.match(html, /Use <strong[^>]*>headphones<\/strong> first\./);
+  assert.match(html, /<strong[^>]*>Wired:<\/strong> its mic\./);
+  assert.ok(html.includes("my **own** stars"));
 });
