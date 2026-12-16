@@ -23,6 +23,7 @@
   prefs.bpm ??= 90; // the Metronome's tempo when the tab gives none
   prefs.sound ??= "click"; // the Metronome plays a "click" or "drums"
   prefs.groove ??= "pop"; // the drums' groove, an id from T.GROOVES
+  prefs.muted ??= false; // the Metronome keeps the beat on its dots but makes no sound
 
   const SIZES = [14, 16, 18, 20, 22, 25, 28, 32];
   const LEARN = "https://attunr.app/learn/";
@@ -82,6 +83,8 @@
     "chevrons-down": '<path d="m7 6 5 5 5-5"/><path d="m7 13 5 5 5-5"/>',
     pause: '<rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/>',
     play: '<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>',
+    "volume-2": '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/>',
+    "volume-x": '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/>',
     square: '<rect width="18" height="18" x="3" y="3" rx="2"/>',
     music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
     x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
@@ -531,6 +534,7 @@
           <button type="button" id="bpmDown" aria-label="Metronome slower">${icon("minus", 14)}</button>
           <output id="bpm"></output>
           <button type="button" id="bpmUp" aria-label="Metronome faster">${icon("plus", 14)}</button>
+          <button type="button" id="mute" aria-pressed="${prefs.muted}">${muteLabel()}</button>
           <span class="dots" id="dots" aria-hidden="true">${"<i></i>".repeat(barBeats())}</span>
           <span class="cfg-wrap">
             <button type="button" id="metroCfg" class="cog" aria-label="Metronome settings" aria-expanded="false" aria-controls="mcfg">${icon("settings")}</button>
@@ -557,6 +561,7 @@
     $("metro").onclick = () => setMetronome(!metroOn);
     $("bpmDown").onclick = () => setBpm(-1);
     $("bpmUp").onclick = () => setBpm(1);
+    $("mute").onclick = () => setMuted(!prefs.muted);
     $("metroCfg").onclick = () => showCfg($("mcfg").hidden);
     r.onpointerdown = (e) => { if (!e.target.closest?.(".cfg-wrap")) showCfg(false); }; // a press anywhere else closes the settings
     for (const b of r.querySelectorAll("[data-sound]")) b.onclick = () => setSound({ sound: b.dataset.sound });
@@ -691,6 +696,7 @@
       drawReader();
       pageOverflow = document.documentElement.style.overflow;
       document.documentElement.style.overflow = "hidden";
+      pausePlayer();
       r.focus?.();
     } else {
       r.hidden = true;
@@ -769,6 +775,7 @@
   let metroTimer = 0;
 
   const metroLabel = (on) => `${icon(on ? "square" : "play", 13)}<span>${on ? "Stop" : "Start"}</span>`;
+  const muteLabel = () => `${icon(prefs.muted ? "volume-x" : "volume-2", 14)}<span>Mute</span>`;
   const groove = () => (prefs.sound === "drums" ? T.GROOVES.find((g) => g.id === prefs.groove) || T.GROOVES[0] : null);
   const barBeats = () => (groove() ? 4 : song.beats);
   const HIT = { X: 1, x: 0.6, o: 0.3 }; // a groove's accent, normal hit and ghost note
@@ -858,7 +865,7 @@
     if (!audio) {
       audio = new AudioContext();
       out = audio.createGain();
-      out.gain.value = 0.8;
+      out.gain.value = prefs.muted ? 0 : 0.8;
       out.connect(audio.destination);
       noise = audio.createBuffer(1, audio.sampleRate, audio.sampleRate);
       const d = noise.getChannelData(0);
@@ -871,6 +878,15 @@
     scheduleBeats();
     metroTimer = setInterval(scheduleBeats, 25);
     requestAnimationFrame(drawDots);
+  }
+
+  // Mute: no sound, but the beat goes on, on the dots.
+  function setMuted(on) {
+    prefs.muted = on;
+    savePrefs();
+    if (out) out.gain.setValueAtTime(on ? 0 : 0.8, audio.currentTime);
+    $("mute").innerHTML = muteLabel();
+    $("mute").setAttribute("aria-pressed", String(on));
   }
 
   // A step of BPM_STEP, landing on a multiple of it, so 76 goes to 80 or 75.
@@ -927,6 +943,7 @@
       wrap(m, "onPlaybackStatusChanged", (status) => {
         isPlaying = status === 0; // 0 is playing; paused and stopped are other numbers
         if (!isPlaying) $("now").hidden = true;
+        else if (!$("reader").hidden) setTimeout(pausePlayer); // Reader view only scrolls: nothing plays behind it
       });
       wrap(m, "onPlayingNotesInfo", (json) => {
         const sounding = (JSON.parse(json).fretboardInformation || []).filter((n) => n.active);
@@ -944,6 +961,14 @@
       // A new layout (size, zoom, notation, part, another song) moves every note: start again.
       for (const name of ["onCanvasSizeChanged", "onScoreLoaded", "onPlayablePartsChanged", "onScoreLoadingStarted"])
         if (typeof m[name] === "function") wrap(m, name, clearMarks);
+    } catch {}
+  }
+
+  // Pause UG's player (its own Pause, so its buttons follow). Reader view only scrolls.
+  function pausePlayer() {
+    try {
+      if (song?.player) hookPlayer();
+      if (isPlaying) hookedPlayer?._Pause?.();
     } catch {}
   }
 
@@ -1062,6 +1087,20 @@
       if ($("mcfg") && !$("mcfg").hidden) showCfg(false);
       else setReader(false);
     });
+    // In Reader view, Space plays: it starts Autoscroll and the Metronome together, and stops both. It's caught before
+    // UG's page sees it, where it would start UG's player on an official or Pro tab. Typing in a field is left alone.
+    const space = (e) => {
+      if ($("reader").hidden || (e.key !== " " && e.code !== "Space") || e.ctrlKey || e.metaKey || e.altKey) return;
+      const el = e.composedPath()[0];
+      if (el?.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el?.tagName)) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (e.type !== "keydown" || e.repeat) return;
+      const on = !(scrolling || metroOn);
+      setScrolling(on);
+      setMetronome(on);
+    };
+    for (const type of ["keydown", "keypress", "keyup"]) addEventListener(type, space, { capture: true });
     if (prefs.open) toggle();
     refresh();
     // UG starts its player after the page loads, and starts it again on another tab page: look for it every 2 s.
