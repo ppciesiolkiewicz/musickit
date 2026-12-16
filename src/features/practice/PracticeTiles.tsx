@@ -23,9 +23,8 @@ const TILE: Record<Tone, string> = {
   red: "bg-red-700",
 };
 
-/** The corner pills: Free on a tool open to everyone, a lock on one that needs a paid plan. Shown only while some tiles are locked. */
+/** The corner pill on a tool open to everyone. Shown only to a visitor or a free account, where some tools need a paid plan. */
 const FREE_PILL = "inline-flex items-center rounded-full bg-slate-950/85 px-2 py-1 text-[10px] font-bold uppercase leading-none tracking-wide text-emerald-300 ring-1 ring-emerald-300/60 shadow";
-const PAID_PILL = "inline-flex items-center rounded-full bg-slate-950/85 p-1 text-amber-300 ring-1 ring-amber-300/50 shadow";
 
 const KBD = "rounded border border-slate-600 bg-slate-800/80 px-1.5 py-0.5 font-sans text-[0.7rem] leading-none text-slate-300";
 
@@ -48,10 +47,10 @@ export default function PracticeTiles() {
   const router = useRouter();
   const { account, loaded, can } = useAccount();
   /**
-   * A visitor and an account on Free see a lock on the tools that need a paid plan. They still open: a visitor gets the
-   * login page (src/proxy.ts), a free account the upgrade panel (PaidGuard).
+   * A visitor and an account on Free see a Free pill on the open tools. The others still open: a visitor gets the login
+   * page (src/proxy.ts), a free account the upgrade panel (PaidGuard).
    */
-  const locks = loaded && accountsOpen() && (!account || !can("paidTools"));
+  const showFree = loaded && accountsOpen() && (!account || !can("paidTools"));
   const [query, setQuery] = useState("");
   const field = useRef<HTMLInputElement>(null);
   const groups = useMemo(() => filterTiles(practiceTiles(), query), [query]);
@@ -127,7 +126,7 @@ export default function PracticeTiles() {
               <ul className="grid grid-flow-dense grid-cols-3 gap-1.5 md:grid-cols-6 lg:grid-cols-4">
                 {g.tiles.map((t) => (
                   <li key={t.href} className={t.wide ? "col-span-3 md:col-span-2" : ""}>
-                    <PracticeTile t={t} access={!locks ? undefined : isFreeAccountPath(t.href.split(/[?#]/)[0]) ? "free" : "locked"} />
+                    <PracticeTile t={t} free={showFree && isFreeAccountPath(t.href.split(/[?#]/)[0])} />
                   </li>
                 ))}
               </ul>
@@ -141,21 +140,18 @@ export default function PracticeTiles() {
 
 /**
  * One page as a tile: its colour, its icon at the top, its name at the bottom left; a wide tile also shows its description.
- * `access`, while some tiles are locked: "free" adds a Free pill; "locked" mutes the tile a little (its full colour comes back
- * on hover) with a lock in the corner. Undefined (a paid account, or accounts off): no pill.
+ * `free`: a Free pill in the corner, for a tool open to everyone (shown only while some tools need a paid plan).
  */
-function PracticeTile({ t, access }: { t: TheorySection; access?: "free" | "locked" }) {
-  const locked = access === "locked";
+function PracticeTile({ t, free = false }: { t: TheorySection; free?: boolean }) {
   return (
     <Link
       href={t.href}
-      className={`group relative flex h-full flex-col justify-end p-2.5 metal-tile focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 sm:p-3 ${t.wide ? "aspect-[5/2] md:aspect-[2/1]" : "aspect-square"} ${TILE[t.tone]} ${locked ? "text-white saturate-[0.55] brightness-[0.85]" : "text-white"}`}
+      className={`group relative flex h-full flex-col justify-end p-2.5 metal-tile focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 sm:p-3 ${t.wide ? "aspect-[5/2] md:aspect-[2/1]" : "aspect-square"} text-white ${TILE[t.tone]}`}
     >
-      {(locked || access === "free" || t.isNew) && (
+      {(free || t.isNew) && (
         <span className="absolute right-1.5 top-1.5 flex gap-1">
-          {t.isNew && !locked && <span className="rounded-full bg-white px-1.5 py-0.5 text-[10px] font-bold uppercase leading-none tracking-wide text-slate-900 shadow">New</span>}
-          {access === "free" && <span className={FREE_PILL}>Free</span>}
-          {locked && <span className={PAID_PILL}><Icon name="lock" size={12} label="Needs a paid plan" /></span>}
+          {t.isNew && <span className="rounded-full bg-white px-1.5 py-0.5 text-[10px] font-bold uppercase leading-none tracking-wide text-slate-900 shadow">New</span>}
+          {free && <span className={FREE_PILL}>Free</span>}
         </span>
       )}
       <Icon name={t.icon} size={t.wide ? 28 : 24} className="mb-auto opacity-95 drop-shadow-[0_1px_1px_rgb(0_0_0/0.3)]" />
