@@ -13,11 +13,12 @@ import { RICH_SHAPES, STRING_NAMES, STRING_ORDER, STRING_SHORT, rootFretFor } fr
 import { strumShape, silence } from "@/lib/chordKit/playback";
 import { NumberField, Slider, Chip, ChipRow, Info } from "@/components/ui";
 import { Tier, useLevelAtLeast } from "@/features/guide/Tier";
+import { noCover, type Cover } from "@/components/cover";
 
 const DIFF_ORDER = { easy: 0, medium: 1, hard: 2 } as const;
 
 /** Progressions in modes, as an accordion. Open one to see the form, shapes to use and neck positions. */
-export default function ProgressionsTab({ initialSel = 0, labels = true }: { initialSel?: number; /** false: the page holds the labels in its settings panel */ labels?: boolean } = {}) {
+export default function ProgressionsTab({ initialSel = 0, labels = true, cover = noCover }: { initialSel?: number; /** false: the page holds the labels in its settings panel */ labels?: boolean; /** lays something over the groups after the first ("progressions"): the open tool's free-account cover */ cover?: Cover } = {}) {
   const resolved = useMemo(() => PROG_LIST.map(resolveProgression), []);
   const [sel, setSel] = useState(initialSel);
   const groups: { heading: string; sub: string; idx: number[] }[] = [];
@@ -27,44 +28,47 @@ export default function ProgressionsTab({ initialSel = 0, labels = true }: { ini
     else groups.push({ heading: D.modeName, sub: D.sub, idx: [i] });
   });
 
+  const group = (g: (typeof groups)[number]) => (
+    <div key={g.heading + g.idx[0]} className="flex flex-col gap-2">
+      <h3 className="text-sm font-medium text-slate-200">{g.heading} <span className="font-normal text-slate-500">· {g.sub}</span></h3>
+      {g.idx.map((i) => {
+        const D = resolved[i];
+        const on = sel === i;
+        return (
+          <div key={i}>
+            <button
+              type="button"
+              aria-expanded={on}
+              onClick={() => setSel(on ? -1 : i)}
+              className={`w-full rounded-xl border px-3 py-2.5 text-left transition ${on ? "border-sky-500/60 bg-slate-900" : "border-slate-800 bg-slate-900/40 hover:border-slate-600"}`}
+            >
+              <div className="flex items-center gap-2 text-sm text-slate-100">
+                <span>{D.prog.title}</span>
+                <span className={`ml-auto transition-transform ${on ? "rotate-90" : ""}`} aria-hidden>▸</span>
+              </div>
+              <div className="mt-1 flex flex-wrap items-center gap-x-1 gap-y-0.5 text-xs text-slate-400">
+                {D.sections.map((sc, si) => (
+                  <span key={si} className="inline-flex flex-wrap items-center gap-x-1">
+                    {si > 0 && <span className="px-1 text-slate-600">|</span>}
+                    {sc.chords.map((c, ci) => (
+                      <span key={ci}>{ci > 0 && <span className="px-0.5 text-slate-600">→</span>}{c.name}{c.x > 1 && <small className="text-slate-500">×{c.x}</small>}</span>
+                    ))}
+                  </span>
+                ))}
+              </div>
+            </button>
+            {on && <Detail D={D} />}
+          </div>
+        );
+      })}
+    </div>
+  );
+
   return (
     <div className="flex flex-col gap-5">
       {labels && <Tier min="standard" what="Labels row"><div className="metal-panel rounded-2xl border border-slate-800 bg-slate-900/40 p-2.5"><LabelsRow /></div></Tier>}
-      {groups.map((g) => (
-        <div key={g.heading + g.idx[0]} className="flex flex-col gap-2">
-          <h3 className="text-sm font-medium text-slate-200">{g.heading} <span className="font-normal text-slate-500">· {g.sub}</span></h3>
-          {g.idx.map((i) => {
-            const D = resolved[i];
-            const on = sel === i;
-            return (
-              <div key={i}>
-                <button
-                  type="button"
-                  aria-expanded={on}
-                  onClick={() => setSel(on ? -1 : i)}
-                  className={`w-full rounded-xl border px-3 py-2.5 text-left transition ${on ? "border-sky-500/60 bg-slate-900" : "border-slate-800 bg-slate-900/40 hover:border-slate-600"}`}
-                >
-                  <div className="flex items-center gap-2 text-sm text-slate-100">
-                    <span>{D.prog.title}</span>
-                    <span className={`ml-auto transition-transform ${on ? "rotate-90" : ""}`} aria-hidden>▸</span>
-                  </div>
-                  <div className="mt-1 flex flex-wrap items-center gap-x-1 gap-y-0.5 text-xs text-slate-400">
-                    {D.sections.map((sc, si) => (
-                      <span key={si} className="inline-flex flex-wrap items-center gap-x-1">
-                        {si > 0 && <span className="px-1 text-slate-600">|</span>}
-                        {sc.chords.map((c, ci) => (
-                          <span key={ci}>{ci > 0 && <span className="px-0.5 text-slate-600">→</span>}{c.name}{c.x > 1 && <small className="text-slate-500">×{c.x}</small>}</span>
-                        ))}
-                      </span>
-                    ))}
-                  </div>
-                </button>
-                {on && <Detail D={D} />}
-              </div>
-            );
-          })}
-        </div>
-      ))}
+      {groups.slice(0, 1).map(group)}
+      {groups.length > 1 && cover("progressions", <>{groups.slice(1).map(group)}</>, { contentClassName: "flex flex-col gap-5" })}
     </div>
   );
 }

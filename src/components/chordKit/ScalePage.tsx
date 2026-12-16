@@ -40,8 +40,8 @@ function Swaps({ swaps }: { swaps: NoteSwap[] }) {
 }
 
 
-/** The parts of a scale's page a `cover` can lie over: the scale on the neck, and its chords (with the progressions and the sus and extension chords). */
-export type ScaleCoverPart = "positions" | "chords";
+/** The parts of a scale's page a `cover` can lie over: the positions on the neck after the first two, the progressions, and the sus and extension chords. */
+export type ScaleCoverPart = "positions" | "progressions" | "sus";
 
 /** Dedicated page for one mode: key picker, relatives, and every chord with its notes coloured by scale degree. */
 export default function ScalePage({ familyIndex, modeIndex, initialKey, syncUrl = true, cover = noCover }: { familyIndex: number; modeIndex: number; initialKey: number; /** write the key to the address bar (off when embedded in another page) */ syncUrl?: boolean; /** lays something over a part (`ScaleCoverPart`): the open tool's free-account cover */ cover?: Cover }) {
@@ -156,19 +156,17 @@ export default function ScalePage({ familyIndex, modeIndex, initialKey, syncUrl 
         />
       </div>
 
-      {cover("positions", <ScaleOnGuitar ctx={ctx} player={player} />)}
+      <ScaleOnGuitar ctx={ctx} player={player} cover={cover} />
 
       <ScaleRelatives ctx={ctx} familyIndex={familyIndex} className={UNDER_PANEL} />
 
-      {cover("chords", <>
-        <ScaleChords ctx={ctx} className={UNDER_PANEL} />
-        <ScaleProgressions ctx={ctx} className={UNDER_PANEL} />
-      </>, { contentClassName: "flex flex-col gap-5" })}
+      <ScaleChords ctx={ctx} className={UNDER_PANEL} />
+      {cover("progressions", <ScaleProgressions ctx={ctx} className={UNDER_PANEL} />)}
 
       <ScaleSongs ctx={ctx} className={UNDER_PANEL} />
 
       <Tier min="advanced" what="Sus and extension chords section">
-      {cover("chords", <section id="sus" className={`metal-panel rounded-2xl border border-slate-800 bg-slate-900/40 p-2.5 ${UNDER_PANEL}`}>
+      {cover("sus", <section id="sus" className={`metal-panel rounded-2xl border border-slate-800 bg-slate-900/40 p-2.5 ${UNDER_PANEL}`}>
         <h2 className="mb-1 text-sm font-medium text-slate-100">Sus and extension chords from each chord</h2>
         <p className="mb-3 text-xs text-slate-400">From {ctx.chords[0].triadName} you can go through the 2nd of the scale to sus2 and 9 chords, through the 4th to sus4 and 11, and so on. All seven chords of {ctx.names[0]} {ctx.modeName}.</p>
         <ChordBubbles ctx={ctx} />

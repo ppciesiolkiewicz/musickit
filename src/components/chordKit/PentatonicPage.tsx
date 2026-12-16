@@ -84,7 +84,7 @@ export const leftOut = (p: PentatonicContext) =>
 const BASIC_PENTATONICS = PENTATONICS.filter((s) => s.basic).map(pentatonicChoice);
 
 /** Dedicated page for one pentatonic in a key: its notes, where it comes from, the scales with the same notes, and the guitar. */
-export default function PentatonicPage({ slug, initialKey, syncUrl = true, cover = noCover }: { slug: string; initialKey: number; syncUrl?: boolean; /** lays something over a part ("positions": the scale on the neck): the open tool's free-account cover */ cover?: Cover }) {
+export default function PentatonicPage({ slug, initialKey, syncUrl = true, cover = noCover }: { slug: string; initialKey: number; syncUrl?: boolean; /** lays something over a part ("positions": the positions on the neck after the first two): the open tool's free-account cover */ cover?: Cover }) {
   const [tonicPc, setTonicPc] = useState(initialKey);
   useEffect(() => {
     if (!syncUrl) return;
@@ -189,11 +189,12 @@ export default function PentatonicPage({ slug, initialKey, syncUrl = true, cover
         />
       </div>
 
-      {cover("positions", <ScaleOnGuitar
+      <ScaleOnGuitar
+        cover={cover}
         ctx={host}
         player={player}
         only={{ pent: { name: p.title, degrees: p.degrees, formula: p.formula }, positions: guitar.positions, boxes: guitar.boxes, title: p.title, names: p.names, extra }}
-      />)}
+      />
     </SettingsPanel>
     </HeardNoteProvider>
   );

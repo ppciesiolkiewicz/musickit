@@ -12,6 +12,7 @@ import { generateMelody, melodyTiming } from "@/lib/chordKit/melody";
 import { Checkbox, Chip, ChipRow, Info } from "@/components/ui";
 import { DegreeLegend } from "@/components/theory/DegreeLegend";
 import { useLevelAtLeast } from "@/features/guide/Tier";
+import { noCover, type Cover } from "@/components/cover";
 
 const DEGREE_ORD = ["root", "2nd", "3rd", "4th", "5th", "6th", "7th"];
 const playBtn = "rounded-full border border-emerald-500/70 bg-emerald-500/10 px-2.5 py-1 text-xs text-emerald-100 hover:bg-emerald-500/25";
@@ -36,12 +37,19 @@ export interface GuitarView {
   boxes?: number[];
 }
 
+/** The positions a `cover` leaves open, from the nut up. */
+const OPEN_POSITIONS = 2;
+
 /**
  * A mode on the guitar: the whole neck, then the five positions to learn it in (the pentatonic boxes, or the full scale in those boxes).
  * Tap a note to hear it, play a position up and down, or pick a position to light it up on the neck.
  * With `only`, a pentatonic cut from `ctx` and nothing else. With `view`, only the parts it names (the studio's Scale widget).
  */
-export default function ScaleOnGuitar({ ctx, player, only, view }: { ctx: KeyContext; player: NotePlayer; only?: PentatonicOnly; view?: GuitarView }) {
+export default function ScaleOnGuitar({ ctx, player, only, view, cover = noCover }: {
+  ctx: KeyContext; player: NotePlayer; only?: PentatonicOnly; view?: GuitarView;
+  /** lays something over the positions after the first `OPEN_POSITIONS` ("positions"): the open tool's free-account cover */
+  cover?: Cover;
+}) {
   const [system] = useLabelSystem();
   const [kind, setKind] = useState<PositionKind>(view ? "scale" : "pentatonic");
   const [rings, setRings] = useState(true);
@@ -101,6 +109,50 @@ export default function ScaleOnGuitar({ ctx, player, only, view }: { ctx: KeyCon
   const playTune = (p: ScalePosition, tuneId: string) => {
     keep(p.number);
     playTimed(melodyTiming(generateMelody(positionLine(p), ctx.steps)).map((n) => ({ key: cellKey(n.note), midi: n.note.midi, ms: n.ms, velocity: n.velocity })), tuneId);
+  };
+
+  const position = (p: ScalePosition) => {
+      const on = focus.includes(p.number);
+      const box = shown(p);
+      return (
+        <div key={p.number} className={`flex min-w-0 flex-col gap-1.5 rounded-xl border p-2 transition ${on ? "border-sky-500/70 bg-sky-500/5" : "border-slate-800 bg-slate-950/50"}`}>
+          <div className="flex flex-col items-start gap-2">
+            <button type="button" onClick={() => pick(p.number)} aria-pressed={on} className="-m-1 w-[calc(100%+0.5rem)] cursor-pointer rounded-lg px-2 py-2 text-left text-sm font-medium text-slate-100 hover:bg-sky-500/10 hover:text-sky-300" title={showNeck ? "Light it up on the neck" : undefined}>
+              Position {p.number}
+              <span className="block text-xs font-normal text-slate-300">
+                {byStart ? <>starts on {ctx.names[p.startDegree]} <span className="text-slate-500">({DEGREE_ORD[p.startDegree]})</span></> : <>root on {rootStrings(p).map((s) => STRING_NAMES[s]).join(", ")}</>}
+              </span>
+              <span className="block text-xs font-normal text-slate-500">frets {box.from}–{box.to}</span>
+              {showNeck && <span className="block text-xs font-normal text-slate-500">{on ? "Tap to clear" : "Tap to show on the neck"}</span>}
+            </button>
+            {p.alt && (showVariants || box === p.alt) && (
+              <div className="flex gap-1" role="group" aria-label={`Position ${p.number} variant`}>
+                {([false, true] as const).map((alt) => (
+                  <button
+                    key={String(alt)}
+                    type="button"
+                    onClick={() => toggleV2(p, alt)}
+                    aria-pressed={box === (alt ? p.alt : p)}
+                    title={alt ? "v2: the notes that fit on two strings played on the other one" : "v1: every note at the spot closest to the box"}
+                    className={`rounded-full border px-2 py-0.5 text-[11px] ${box === (alt ? p.alt : p) ? "border-sky-400 bg-sky-500/15 text-sky-100" : "border-slate-700 text-slate-400 hover:border-sky-400"}`}
+                  >
+                    {alt ? "v2" : "v1"}
+                  </button>
+                ))}
+              </div>
+            )}
+            <div className="flex flex-wrap gap-1.5">
+              <button type="button" onClick={() => (running === runId(box) ? stop() : playPosition(box))} aria-pressed={running === runId(box)} className={`cursor-pointer ${playBtn}`}>{running === runId(box) ? "■ Stop" : "▶ Play"}</button>
+              {showTunes && <TuneButton onPlay={(id) => playTune(box, id)} title="A short tune using only this position's notes, new every time" className={playBtn} />}
+            </div>
+          </div>
+          <PositionBox position={box} cells={cells} rings={rings} active={active} labelSystem={system} onNote={onNote} />
+        </div>
+      );
+    };
+  const grid = {
+    className: view ? "mt-2 grid gap-3" : `mt-2 grid gap-3 sm:grid-cols-2 ${!only && kind === "3nps" ? "lg:grid-cols-4 2xl:grid-cols-7" : "lg:grid-cols-3 xl:grid-cols-5"}`,
+    style: view ? { gridTemplateColumns: `repeat(${Math.min(Math.max(positions.length, 1), 5)}, minmax(0, 1fr))` } : undefined,
   };
 
   return (
@@ -166,49 +218,9 @@ export default function ScaleOnGuitar({ ctx, player, only, view }: { ctx: KeyCon
         )}
       </div>}
 
-      <div
-        className={view ? "mt-2 grid gap-3" : `mt-2 grid gap-3 sm:grid-cols-2 ${!only && kind === "3nps" ? "lg:grid-cols-4 2xl:grid-cols-7" : "lg:grid-cols-3 xl:grid-cols-5"}`}
-        style={view ? { gridTemplateColumns: `repeat(${Math.min(Math.max(positions.length, 1), 5)}, minmax(0, 1fr))` } : undefined}
-      >
-        {positions.map((p) => {
-          const on = focus.includes(p.number);
-          const box = shown(p);
-          return (
-            <div key={p.number} className={`flex min-w-0 flex-col gap-1.5 rounded-xl border p-2 transition ${on ? "border-sky-500/70 bg-sky-500/5" : "border-slate-800 bg-slate-950/50"}`}>
-              <div className="flex flex-col items-start gap-2">
-                <button type="button" onClick={() => pick(p.number)} aria-pressed={on} className="-m-1 w-[calc(100%+0.5rem)] cursor-pointer rounded-lg px-2 py-2 text-left text-sm font-medium text-slate-100 hover:bg-sky-500/10 hover:text-sky-300" title={showNeck ? "Light it up on the neck" : undefined}>
-                  Position {p.number}
-                  <span className="block text-xs font-normal text-slate-300">
-                    {byStart ? <>starts on {ctx.names[p.startDegree]} <span className="text-slate-500">({DEGREE_ORD[p.startDegree]})</span></> : <>root on {rootStrings(p).map((s) => STRING_NAMES[s]).join(", ")}</>}
-                  </span>
-                  <span className="block text-xs font-normal text-slate-500">frets {box.from}–{box.to}</span>
-                  {showNeck && <span className="block text-xs font-normal text-slate-500">{on ? "Tap to clear" : "Tap to show on the neck"}</span>}
-                </button>
-                {p.alt && (showVariants || box === p.alt) && (
-                  <div className="flex gap-1" role="group" aria-label={`Position ${p.number} variant`}>
-                    {([false, true] as const).map((alt) => (
-                      <button
-                        key={String(alt)}
-                        type="button"
-                        onClick={() => toggleV2(p, alt)}
-                        aria-pressed={box === (alt ? p.alt : p)}
-                        title={alt ? "v2: the notes that fit on two strings played on the other one" : "v1: every note at the spot closest to the box"}
-                        className={`rounded-full border px-2 py-0.5 text-[11px] ${box === (alt ? p.alt : p) ? "border-sky-400 bg-sky-500/15 text-sky-100" : "border-slate-700 text-slate-400 hover:border-sky-400"}`}
-                      >
-                        {alt ? "v2" : "v1"}
-                      </button>
-                    ))}
-                  </div>
-                )}
-                <div className="flex flex-wrap gap-1.5">
-                  <button type="button" onClick={() => (running === runId(box) ? stop() : playPosition(box))} aria-pressed={running === runId(box)} className={`cursor-pointer ${playBtn}`}>{running === runId(box) ? "■ Stop" : "▶ Play"}</button>
-                  {showTunes && <TuneButton onPlay={(id) => playTune(box, id)} title="A short tune using only this position's notes, new every time" className={playBtn} />}
-                </div>
-              </div>
-              <PositionBox position={box} cells={cells} rings={rings} active={active} labelSystem={system} onNote={onNote} />
-            </div>
-          );
-        })}
+      <div className={grid.className} style={grid.style}>
+        {positions.slice(0, OPEN_POSITIONS).map(position)}
+        {cover("positions", <>{positions.slice(OPEN_POSITIONS).map(position)}</>, { className: "col-span-full", contentClassName: grid.className.replace("mt-2 ", "") })}
       </div>
       </>
       )}

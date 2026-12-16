@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { Fragment, useEffect, useRef } from "react";
 import Icon from "@/components/Icon";
 import { NumberField } from "@/components/ui";
 import { useLevelAtLeast } from "@/features/guide/Tier";
@@ -23,7 +23,7 @@ import type { JamPart } from "../../jam/rig";
  * (the page's loops), and Space toggles it outside text fields. The bass plays in the drone's key. Nothing sounds until a person presses
  * play (the browser needs that). `ready` is the host's (the rig's and its loops' audio); without it, the rig's.
  * At the Simple view a drums or bass card is its play button, the groove and its level; the pattern bar and the step grid are Standard.
- * `cover` lies over the drums and bass cards together ("band": the open page's free-account cover), and the `locked` parts stay out
+ * `cover` lies over the bass card ("band": the open page's free-account cover; the drums stay open), and the `locked` parts stay out
  * of Play all and Space, so a covered part never sounds.
  */
 export default function FullView({ band, config, show, ready: hostReady, cover = noCover, locked = [] }: ViewProps & { ready?: () => Promise<void>; cover?: Cover; locked?: readonly JamPart[] }) {
@@ -71,6 +71,32 @@ export default function FullView({ band, config, show, ready: hostReady, cover =
       {show.levels && <MuteButton name="drone" muted={drone.muted} onMute={(muted) => rig.setLevel("drone", { muted })} />}
     </>
   );
+
+  /** A band part's card: the drums open to everyone, the bass under `cover`. */
+  const partCard = (p: "drums" | "bass") => {
+    const v = snap.parts[p];
+    const inst = rig.instrument(p);
+    const leading = (
+      <>
+        <PlayButton tone={PART_TONE[p]} on={v.state.playing} name={inst.name.toLowerCase()} onClick={() => toggle(p)} />
+        <Title tone={PART_TONE[p]} view={v}>{p === "bass" ? `${inst.name} · ${key} minor pentatonic` : inst.name}</Title>
+        {p === "drums" && show.groove && <GrooveSelect rig={rig} value={snap.groove} />}
+      </>
+    );
+    const trailing = show.levels ? <PartLevel name={inst.name.toLowerCase()} volume={v.volume} muted={v.muted} onVolume={(volume) => rig.setLevel(p, { volume })} onMute={(muted) => rig.setLevel(p, { muted })} /> : null;
+    return (
+      <PartCard key={p} tone={PART_TONE[p]} label={inst.name} tour={p === "drums" ? "jam-band" : undefined}>
+        {patterns ? (
+          <>
+            <PatternBar instrument={inst} cells={v.state.cells} bars={v.state.bars} onPreset={(id) => rig.loadPreset(p, id)} onBars={(b) => rig.setBars(p, b)} onClear={() => rig.clear(p)} leading={leading} trailing={trailing} />
+            <StepGrid instrument={inst} cells={v.state.cells} steps={v.steps} beatsPerBar={BEATS_PER_BAR} musicKey={p === "bass" ? drone.state.drone.root : undefined} position={() => rig.position(p)} onStep={(l, s, val) => rig.setStep(p, l, s, val)} fit />
+          </>
+        ) : (
+          <div className="flex flex-wrap items-center gap-1.5">{leading}{trailing}</div>
+        )}
+      </PartCard>
+    );
+  };
 
   return (
     <div className="flex min-w-0 flex-col gap-5 px-1 sm:gap-8 sm:px-2 lg:px-4">
@@ -127,30 +153,10 @@ export default function FullView({ band, config, show, ready: hostReady, cover =
         </PartCard>
       )}
 
-      {cover("band", <>{(["drums", "bass"] as const).filter(has).map((p) => {
-        const v = snap.parts[p];
-        const inst = rig.instrument(p);
-        const leading = (
-          <>
-            <PlayButton tone={PART_TONE[p]} on={v.state.playing} name={inst.name.toLowerCase()} onClick={() => toggle(p)} />
-            <Title tone={PART_TONE[p]} view={v}>{p === "bass" ? `${inst.name} · ${key} minor pentatonic` : inst.name}</Title>
-            {p === "drums" && show.groove && <GrooveSelect rig={rig} value={snap.groove} />}
-          </>
-        );
-        const trailing = show.levels ? <PartLevel name={inst.name.toLowerCase()} volume={v.volume} muted={v.muted} onVolume={(volume) => rig.setLevel(p, { volume })} onMute={(muted) => rig.setLevel(p, { muted })} /> : null;
-        return (
-          <PartCard key={p} tone={PART_TONE[p]} label={inst.name} tour={p === "drums" ? "jam-band" : undefined}>
-            {patterns ? (
-              <>
-                <PatternBar instrument={inst} cells={v.state.cells} bars={v.state.bars} onPreset={(id) => rig.loadPreset(p, id)} onBars={(b) => rig.setBars(p, b)} onClear={() => rig.clear(p)} leading={leading} trailing={trailing} />
-                <StepGrid instrument={inst} cells={v.state.cells} steps={v.steps} beatsPerBar={BEATS_PER_BAR} musicKey={p === "bass" ? drone.state.drone.root : undefined} position={() => rig.position(p)} onStep={(l, s, val) => rig.setStep(p, l, s, val)} fit />
-              </>
-            ) : (
-              <div className="flex flex-wrap items-center gap-1.5">{leading}{trailing}</div>
-            )}
-          </PartCard>
-        );
-      })}</>, { contentClassName: "flex flex-col gap-5 sm:gap-8" })}
+      {(["drums", "bass"] as const).filter(has).map((p) => {
+        const card = partCard(p);
+        return p === "bass" ? <Fragment key={p}>{cover("band", card)}</Fragment> : card;
+      })}
     </div>
   );
 }

@@ -10,6 +10,7 @@ import {
 import { MODE_LIST, type KeyContext } from "@/features/theory/theory";
 import { Chip, ChipRow, Section } from "@/components/ui";
 import { Tier } from "@/features/guide/Tier";
+import { noCover, type Cover } from "@/components/cover";
 
 interface Props {
   entries: Entry[];
@@ -21,6 +22,8 @@ interface Props {
   forcedTags?: string[];
   /** false: the page holds the labels in its settings panel */
   labels?: boolean;
+  /** lays something over the root-string sections after the first ("shapes"): the open tool's free-account cover */
+  cover?: Cover;
 }
 
 const ROW_HELP: Record<string, string> = {
@@ -32,7 +35,7 @@ const ROW_HELP: Record<string, string> = {
 };
 
 /** Tag filters + root-string / chord-type sections + one card per shape. Shared by the Shapes and In key tabs. */
-export default function ShapeBrowser({ entries, ctx, header, emptyHint, forcedTags = [], labels = true }: Props) {
+export default function ShapeBrowser({ entries, ctx, header, emptyHint, forcedTags = [], labels = true, cover = noCover }: Props) {
   const [selected, setSelected] = useState<string[]>(["x:easy", "x:medium"]);
   const [closed, setClosed] = useState<Set<string>>(new Set());
   const active = useMemo(() => [...selected, ...forcedTags.filter((t) => !selected.includes(t))], [selected, forcedTags]);
@@ -91,6 +94,30 @@ export default function ShapeBrowser({ entries, ctx, header, emptyHint, forcedTa
   const collapseAll = () => setClosed(new Set(allIds));
   const expandAll = () => setClosed(new Set());
 
+  const rootSections = STRING_ORDER.map((rs) => {
+    const list = groups.filter((g) => g.shape.rs === rs && g.shape.at === undefined);
+    if (!list.length) return null;
+    const id1 = `s${rs}`;
+    return (
+      <Section key={rs} title={`Root on the ${STRING_NAMES[rs]}`} meta={`${list.length} shape${list.length === 1 ? "" : "s"}`} open={!closed.has(id1)} onToggle={() => flip(id1)}>
+        <div className="flex flex-col gap-3">
+          {FAMILY_ORDER.map((fam) => {
+            const sub = list.filter((g) => g.shape.fam === fam).sort((a, b) => a.firstDegree - b.firstDegree || a.shape.id - b.shape.id);
+            if (!sub.length) return null;
+            const id2 = `s${rs}${fam}`;
+            return (
+              <Section key={fam} level={2} title={FAMILY_LABEL[fam]} meta={String(sub.length)} open={!closed.has(id2)} onToggle={() => flip(id2)}>
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {sub.map(card)}
+                </div>
+              </Section>
+            );
+          })}
+        </div>
+      </Section>
+    );
+  }).filter(Boolean);
+
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-2.5 metal-panel rounded-2xl border border-slate-800 bg-slate-900/40 p-4">
@@ -122,29 +149,8 @@ export default function ShapeBrowser({ entries, ctx, header, emptyHint, forcedTa
         </Section>
       )}
 
-      {STRING_ORDER.map((rs) => {
-        const list = groups.filter((g) => g.shape.rs === rs && g.shape.at === undefined);
-        if (!list.length) return null;
-        const id1 = `s${rs}`;
-        return (
-          <Section key={rs} title={`Root on the ${STRING_NAMES[rs]}`} meta={`${list.length} shape${list.length === 1 ? "" : "s"}`} open={!closed.has(id1)} onToggle={() => flip(id1)}>
-            <div className="flex flex-col gap-3">
-              {FAMILY_ORDER.map((fam) => {
-                const sub = list.filter((g) => g.shape.fam === fam).sort((a, b) => a.firstDegree - b.firstDegree || a.shape.id - b.shape.id);
-                if (!sub.length) return null;
-                const id2 = `s${rs}${fam}`;
-                return (
-                  <Section key={fam} level={2} title={FAMILY_LABEL[fam]} meta={String(sub.length)} open={!closed.has(id2)} onToggle={() => flip(id2)}>
-                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                      {sub.map(card)}
-                    </div>
-                  </Section>
-                );
-              })}
-            </div>
-          </Section>
-        );
-      })}
+      {rootSections[0]}
+      {rootSections.length > 1 && cover("shapes", <>{rootSections.slice(1)}</>, { contentClassName: "flex flex-col gap-4" })}
     </div>
   );
 }

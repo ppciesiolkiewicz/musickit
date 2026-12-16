@@ -31,10 +31,13 @@ import { noCover, type Cover } from "@/components/cover";
 const LANE_COLOURS = ["#3b82f6", "#ff2d55", "#b44dff", "#ffd400", "#22e36b"];
 const play = "rounded-full border border-emerald-500/70 bg-emerald-500/10 px-2.5 py-1 text-xs text-emerald-100 hover:bg-emerald-500/25";
 
+/** The shape cards a `cover` leaves open, from the nut up. */
+const OPEN_SHAPES = 2;
+
 /** CAGED system: five chord forms, the neck box each one marks out, and the arpeggio, scale and pentatonic inside it. */
 export default function CagedExplorer({ initialRoot = DEFAULT_KEY_PC, initialQuality = "major", side = false, cover = noCover, children }: {
   initialRoot?: number; initialQuality?: CagedQuality;
-  /** lays one cover over the five shape cards and `children` ("shapes"; the key's chords and the neck map above stay): the open tool's free-account cover */
+  /** lays one cover over the shape cards after the first `OPEN_SHAPES` and `children` ("shapes"): the open tool's free-account cover */
   cover?: Cover;
   /** the settings as a column on the right (the CAGED page); off when embedded, where they float over the top */
   side?: boolean;
@@ -71,6 +74,10 @@ export default function CagedExplorer({ initialRoot = DEFAULT_KEY_PC, initialQua
   // interval badges on the note-name dots are a labelling choice, so they stay with the labels
   const badgeChip = <Chip on={badges && labelSystem === "note"} onClick={() => setBadges((v) => !v)} title="With note names as labels, a badge on each dot gives its interval from the root">Interval badges</Chip>;
 
+  const card = (box: CagedBox, i: number) => (
+    <BoxCard key={box.letter} box={box} index={i} rootPc={rootPc} quality={quality} arpKind={arpKind} labelSystem={labelSystem} badges={badges} notes={notes} selected={selected === i} onSelect={() => setSelected((v) => (v === i ? null : i))} />
+  );
+
   return (
     <SettingsPanel side={side} criteria={criteria} name={keyAndScaleName(rootPc, undefined, quality === "major" ? "major" : "minor")} summary={<ScaleFacts pocket={showPocket ? pocket : null} />}
       settings={<SettingsSection title="Settings" first><KeyRow tonicPc={rootPc} onTonic={setRootPc} scale={{ picker: qualityPicker }} /><Tier min="standard" what="Labels row"><LabelsRow extra={<Tier min="advanced" what="Interval badges">{badgeChip}</Tier>} /></Tier></SettingsSection>}
@@ -88,12 +95,9 @@ export default function CagedExplorer({ initialRoot = DEFAULT_KEY_PC, initialQua
 
       <Overview boxes={boxes} keyName={keyName} quality={quality} rootPc={rootPc} arpKind={arpKind} labelSystem={labelSystem} selected={selected} />
 
+      {boxes.slice(0, OPEN_SHAPES).map(card)}
       {cover("shapes", <>
-        <div className="flex flex-col gap-4">
-          {boxes.map((box, i) => (
-            <BoxCard key={box.letter} box={box} index={i} rootPc={rootPc} quality={quality} arpKind={arpKind} labelSystem={labelSystem} badges={badges} notes={notes} selected={selected === i} onSelect={() => setSelected((v) => (v === i ? null : i))} />
-          ))}
-        </div>
+        {boxes.slice(OPEN_SHAPES).map(card)}
         {children}
       </>, { contentClassName: "flex flex-col gap-4" })}
     </SettingsPanel>

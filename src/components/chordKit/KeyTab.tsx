@@ -13,6 +13,7 @@ import { DEFAULT_KEY_PC } from "@/features/theory/theory";
 import { scaleHref } from "@/features/theory/keySlug";
 import { Chip, Info, Section } from "@/components/ui";
 import { Tier } from "@/features/guide/Tier";
+import type { Cover } from "@/components/cover";
 
 /** A key and mode: the tonic, the scale family and the mode in it. */
 export type ChordKey = { tonicPc: number; family: number; mode: number };
@@ -23,7 +24,7 @@ export const DEFAULT_CHORD_KEY: ChordKey = { tonicPc: DEFAULT_KEY_PC, family: 0,
  * `pickers` the key and mode pickers and the labels sit on the tab, without them the host puts them in its settings panel. A new
  * family or mode clears the chord picked in the strip (the host remounts the tab with a key on them).
  */
-export default function KeyTab({ chordKey, onKey, pickers = true }: { chordKey: ChordKey; onKey: (k: ChordKey) => void; pickers?: boolean }) {
+export default function KeyTab({ chordKey, onKey, pickers = true, cover }: { chordKey: ChordKey; onKey: (k: ChordKey) => void; pickers?: boolean; /** over the shapes after the first root string: the open tool's free-account cover */ cover?: Cover }) {
   const { tonicPc, family: fam, mode } = chordKey;
   const [degree, setDegree] = useState<string | null>(null);
 
@@ -37,6 +38,7 @@ export default function KeyTab({ chordKey, onKey, pickers = true }: { chordKey: 
   return (
     <ShapeBrowser
       labels={pickers}
+      cover={cover}
       entries={entries}
       ctx={ctx}
       forcedTags={degree ? ["d:" + degree] : []}

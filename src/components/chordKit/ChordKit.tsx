@@ -26,7 +26,7 @@ type TabId = (typeof TABS)[number]["id"];
  * builder opens it on its key). On its page (`syncUrl`) the labels, the volume and, on In a key, the key and mode sit in
  * the settings panel; embedded (the creator) the key and mode stay on the tab and there is no panel.
  */
-export default function ChordKit({ initialTab = "shapes", initialKey, syncUrl = true, lead, cover = noCover }: { initialTab?: TabId; initialKey?: { tonicPc: number; family: number; mode: number }; syncUrl?: boolean; /** the page's text before the explorer, inside the panel layout */ lead?: ReactNode; /** lays something over a tab's part ("key": In a key, "progressions": Progressions): the open tool's free-account cover; Shapes is never covered */ cover?: Cover } = {}) {
+export default function ChordKit({ initialTab = "shapes", initialKey, syncUrl = true, lead, cover = noCover }: { initialTab?: TabId; initialKey?: { tonicPc: number; family: number; mode: number }; syncUrl?: boolean; /** the page's text before the explorer, inside the panel layout */ lead?: ReactNode; /** lays something over a tab's later part ("key": In a key's shapes after the first root string, "progressions": the progressions after the first group): the open tool's free-account cover; Shapes is never covered */ cover?: Cover } = {}) {
   const [tab, setTab] = useState<TabId>(initialTab);
   const [chordKey, setChordKey] = useState<ChordKey>(initialKey ? { tonicPc: initialKey.tonicPc, family: initialKey.family, mode: initialKey.mode } : DEFAULT_CHORD_KEY);
   const current = TABS.find((t) => t.id === tab)!;
@@ -47,8 +47,8 @@ export default function ChordKit({ initialTab = "shapes", initialKey, syncUrl = 
       </div>
       <p className="text-xs text-slate-500">{current.hint}</p>
       {tab === "shapes" && <ShapesTab syncUrl={syncUrl} labels={!syncUrl} />}
-      {tab === "key" && cover("key", <KeyTab key={`${chordKey.family}:${chordKey.mode}`} chordKey={chordKey} onKey={setChordKey} pickers={!syncUrl} />)}
-      {tab === "prog" && cover("progressions", <ProgressionsTab labels={!syncUrl} />)}
+      {tab === "key" && <KeyTab key={`${chordKey.family}:${chordKey.mode}`} chordKey={chordKey} onKey={setChordKey} pickers={!syncUrl} cover={(_part, node, layout) => cover("key", node, layout)} />}
+      {tab === "prog" && <ProgressionsTab labels={!syncUrl} cover={cover} />}
     </div>
   );
   if (!syncUrl) return <>{lead}{body}</>;

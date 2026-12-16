@@ -10,14 +10,14 @@ import { freeCover } from "./FreeCover";
  * so a page loads only its own tool. What each covers is the split agreed with the user
  * (docs/superpowers/specs/2026-12-15-free-account-design.md). Each headline names what is under its cover.
  */
-const SCALES = freeCover("scales", { positions: "Play this scale on the neck, position by position", chords: "The chords of this scale, and progressions to play with them" });
+const SCALES = freeCover("scales", { positions: "The other positions on the neck", progressions: "Progressions to play with these chords", sus: "Sus and extension chords from each chord" });
 
-/** Scales: the notes and degrees open; the scale on the neck and its chords covered. */
+/** Scales: the notes, the neck, the first two positions and the chords open; the other positions, the progressions and the sus and extension chords covered. */
 export function CoveredScalePage(props: Omit<ComponentProps<typeof ScalePage>, "cover">) {
   return <ScalePage {...props} cover={SCALES} />;
 }
 
-/** A pentatonic's page: the notes open; its positions on the neck covered. */
+/** A pentatonic's page: the notes, the neck and the first two positions open; the other positions covered. */
 export function CoveredPentatonicPage(props: Omit<ComponentProps<typeof PentatonicPage>, "cover">) {
   return <PentatonicPage {...props} cover={SCALES} />;
 }
