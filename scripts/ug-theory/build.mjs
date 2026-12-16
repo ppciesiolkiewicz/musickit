@@ -1,5 +1,5 @@
 // Builds the attunr overlay for Ultimate Guitar tab pages into the browser extension that carries it:
-// scripts/ug-theory/entry.ts becomes theory.js (window.MusickitTheory); overlay.js and early.js are copied as they are.
+// scripts/ug-theory/entry.ts becomes theory.js (window.MusickitTheory); overlay.js, early.js and store.js are copied as they are.
 // The extension lives next to this repo: ../music-theory-for-ultimate-guitar/extension (public, on GitHub: theory,
 // reader view, autoscroll). Pass other folders as arguments.
 //   npm run ug-theory [-- ../music-theory-for-ultimate-guitar/extension]
@@ -39,7 +39,7 @@ for (const dir of found) {
     legalComments: "none",
     banner: { js: "// Built from musickit scripts/ug-theory/entry.ts by `npm run ug-theory`. Don't edit: rebuild." },
   });
-  for (const f of ["overlay.js", "early.js"]) copyFileSync(path.join(here, f), path.join(dir, f));
-  console.log(`wrote ${dir}/theory.js, overlay.js and early.js`);
+  for (const f of ["overlay.js", "early.js", "store.js"]) copyFileSync(path.join(here, f), path.join(dir, f));
+  console.log(`wrote ${dir}/theory.js, overlay.js, early.js and store.js`);
 }
 

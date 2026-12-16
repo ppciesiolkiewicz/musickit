@@ -57,7 +57,12 @@
     const content = d.tab_view?.wiki_tab?.content ?? (official ? readSheet() : null);
     if (typeof content !== "string" && !player) return null;
     const meta = d.tab_view?.meta || {};
+    const wiki = d.tab_view?.wiki_tab;
     return {
+      id: String(d.tab.id),
+      // UG's "Last update": the text's revision and its date (seconds). An official tab has no text of its own: the tab's.
+      rev: String(wiki?.revision_id ?? d.tab.date_update ?? ""),
+      updated: Number(wiki?.date || d.tab.date_update) || 0,
       title: `${d.tab.artist_name || ""} – ${d.tab.song_name || ""}`,
       tonality: meta.tonality || d.tab.tonality_name || "",
       capo: Number(meta.capo) || 0,
@@ -85,6 +90,8 @@
     play: '<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>',
     "volume-2": '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/>',
     "volume-x": '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/>',
+    pencil: '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
+    "sticky-note": '<path d="M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8Z"/><path d="M15 3v4a2 2 0 0 0 2 2h4"/>',
     square: '<rect width="18" height="18" x="3" y="3" rx="2"/>',
     music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
     x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
@@ -139,6 +146,10 @@
     .wrap { position: fixed; z-index: 2147483000; right: 16px; bottom: 44px; left: 16px; pointer-events: none;
       font: 13px/1.45 system-ui, -apple-system, sans-serif; color: var(--ink); display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
     .wrap > * { pointer-events: auto; }
+    kbd { margin-left: 2px; padding: 1px 5px; border: 1px solid currentColor; border-radius: 5px; opacity: .6;
+      font: 600 10px/1.3 system-ui, sans-serif; }
+    .scrolling .nb { display: none; }
+    .scrolling .lnote { cursor: default; }
     .bar { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
     /* The bar is the app's own button (src/components/ui Button): slate-900 with a slate-700 edge and the chrome, sky when on. */
     .bar { --b-bg: oklch(20.8% 0.042 265.755); --b-hover: oklch(27.9% 0.041 260.031); --b-line: oklch(43.2% 0.044 257.287 / .8);
@@ -208,7 +219,7 @@
     .tools-in { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px 16px; }
     .title { min-width: 0; }
     .corner { display: flex; align-items: center; gap: 10px; }
-    .ctls { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; }
+    .ctls { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px 10px; }
     .title h1 { font: 650 17px/1.3 system-ui, sans-serif; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .title p { margin: 0; color: var(--soft); font-size: 13px; }
     .title b { color: var(--ink); font-weight: 600; }
@@ -220,6 +231,11 @@
     .ctl button:active, .close:active { transform: scale(.96); }
     .ctl button[aria-pressed="true"] { border-color: oklch(68.5% 0.169 237.323 / .6); background-color: color-mix(in oklab, oklch(68.5% 0.169 237.323) 15%, var(--btn)); color: var(--on); }
     .ctl .lbl { display: inline-flex; align-items: center; gap: 5px; }
+    /* The toolbar's sections: each a rounded box with its name first. */
+    .grp { flex-wrap: wrap; gap: 6px; border: 1px solid var(--line); border-radius: 12px; padding: 5px 8px 5px 10px; }
+    .glbl { display: inline-flex; align-items: center; gap: 5px; margin-right: 4px; color: var(--soft); font-weight: 600; font-size: 12px; }
+    .grp .chk { display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; cursor: pointer; }
+    .grp .hint { flex-basis: 100%; font-size: 12px; color: var(--soft); }
     .ctl output { min-width: 26px; text-align: center; color: var(--ink); font-variant-numeric: tabular-nums; }
     .close { width: 32px; padding: 0; color: var(--soft); }
     .close:hover { color: var(--ink); }
@@ -239,6 +255,30 @@
     .sheet.two { max-width: 100%; width: fit-content; }
     .duo { display: grid; grid-template-columns: max-content max-content; column-gap: 3em; }
     .sheet .c { cursor: default; }
+    /* Notes: the song's note above the sheet, a line's note under its line, and a pencil in the margin to add one. */
+    .sheet { padding-left: 44px; }
+    .ln, .pair, .sec { position: relative; }
+    .nb { position: absolute; left: -34px; top: 0; display: grid; place-items: center; width: 26px; height: 26px; padding: 0;
+      border: 0; border-radius: 6px; background: none; color: var(--soft); cursor: pointer; opacity: 0; transition: opacity .15s; }
+    .cl > .nb { top: .8em; }
+    [data-row]:hover > .nb, .nb:focus-visible { opacity: 1; }
+    .nb:hover { color: var(--ink); background: var(--row); }
+    @media (hover: none) { .nb { opacity: .4; } }
+    .lnote { display: block; width: fit-content; max-width: min(60ch, 100%); margin: .15em 0 .5em; padding: 2px 8px;
+      border-left: 3px solid var(--chord); border-radius: 0 6px 6px 0; background: var(--row); color: var(--ink);
+      font: 400 .8em/1.4 system-ui, -apple-system, sans-serif; white-space: pre-wrap; text-transform: none; letter-spacing: 0; cursor: text; }
+    .lnote-ed, .snote textarea { display: block; field-sizing: content; box-sizing: border-box; border: 1px solid var(--btn-line);
+      border-radius: 8px; background: var(--bg); color: var(--ink); font: 400 14px/1.45 system-ui, -apple-system, sans-serif; padding: 6px 8px; resize: none; }
+    .lnote-ed { width: min(60ch, 100%); min-height: 2.4em; margin: .15em 0 .5em; font-size: .8em; text-transform: none; letter-spacing: 0; }
+    .snote { max-width: 980px; margin: 16px auto 0; padding: 0 16px 0 44px; box-sizing: border-box; display: grid; gap: 8px; }
+    .snote textarea { width: 100%; min-height: 4.5em; }
+    .snote .stale, .snote .lost { margin: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; color: var(--soft); font-size: 13px; }
+    .snote .stale { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+    .snote .lost ul { margin: 4px 0 0; padding-left: 18px; }
+    .snote .lost q { color: var(--ink); font-family: ui-monospace, Menlo, monospace; }
+    .snote button { border: 1px solid var(--btn-line); background: var(--btn); color: var(--ink); border-radius: 8px; height: 28px; padding: 0 10px;
+      font: 600 12px/1 system-ui, sans-serif; cursor: pointer; }
+    .nerr { grid-column: 1 / -1; margin: 0; color: var(--out); font-size: 13px; }
     /* The chord popover: a chord's number in the key and its notes with theirs, on hover or tap in the reader. */
     .pop { position: fixed; z-index: 2147482500; width: max-content; max-width: min(360px, calc(100vw - 16px)); background: var(--tool); color: var(--ink);
       border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; box-shadow: 0 10px 30px -8px rgb(0 0 0 / .45);
@@ -286,9 +326,9 @@
       <div class="group">
         <button class="pill" id="scroll" type="button" aria-pressed="false">${icon("chevrons-down")}<span>Autoscroll</span></button>
         <span id="speedCtl" hidden style="display:flex;align-items:center">
-          <button class="step" id="slower" type="button" aria-label="Scroll slower">${icon("minus", 14)}</button>
+          <button class="step" id="slower" type="button" aria-label="Scroll slower" title="Scroll slower (−)">${icon("minus", 14)}</button>
           <span class="speed" id="speed"></span>
-          <button class="step" id="faster" type="button" aria-label="Scroll faster">${icon("plus", 14)}</button>
+          <button class="step" id="faster" type="button" aria-label="Scroll faster" title="Scroll faster (+)">${icon("plus", 14)}</button>
         </span>
       </div>
       <button class="pill chrome" id="pill" type="button" aria-expanded="false">${icon("music")}<span>Theory</span></button>
@@ -433,13 +473,22 @@
         : `<span class="c">${esc(shown)}</span>`;
     };
     const rows = sheetRows();
+    const placed = placeNotes(rows);
+    lostNotes = placed.lost;
+    // A piece of the sheet as the row it starts on: its note under it, and the pencil to add one.
+    const row = (cls, inner, i) => {
+      const n = placed.at.get(i);
+      const note = n ? `<span class="lnote" title="Edit the note">${esc(n.note)}</span>` : "";
+      const pen = notes && !n ? `<button type="button" class="nb" aria-label="Add a note to this line" title="Add a note">${icon("pencil", 14)}</button>` : "";
+      return `<div class="${cls}" data-row="${i}">${inner}${note}${pen}</div>`;
+    };
     // Each piece of the sheet, and whether it's a lyric line (with its chord line above it, if it has one): with
     // Two rows per line on, lyric lines that follow each other sit two to a row.
     const out = [];
     const put = (html, lyricLine = false) => out.push({ html, lyricLine });
     for (let i = 0; i < rows.length; i++) {
       const r = rows[i];
-      if (r.sec) { put(`<div class="sec">${esc(r.sec)}</div>`); continue; }
+      if (r.sec) { put(row("sec", esc(r.sec), i)); continue; }
       if (r.mixed) {
         let html = "";
         let at = 0;
@@ -447,11 +496,11 @@
           html += esc(r.mixed.slice(at, m.index)) + chord(m[1].trim());
           at = m.index + m[0].length;
         }
-        put(`<div class="ln cl">${html}${esc(r.mixed.slice(at).replace(/\s+$/, ""))}</div>`);
+        put(row("ln cl", html + esc(r.mixed.slice(at).replace(/\s+$/, "")), i));
         continue;
       }
       const isLyric = (x) => x && !x.sec && !x.chords && !x.mixed && x.text.trim() && !/\|-|-\|/.test(x.text);
-      if (!r.chords) { put(`<div class="ln">${esc(r.text)}</div>`, !!isLyric(r)); continue; }
+      if (!r.chords) { put(row("ln", esc(r.text), i), !!isLyric(r)); continue; }
       const lyric = isLyric(rows[i + 1]) ? rows[i + 1] : null;
       let html = "";
       let at = 0;
@@ -459,11 +508,10 @@
         html += esc(" ".repeat(Math.max(0, c.at - at))) + chord(c.sym);
         at = Math.max(at, c.at) + c.sym.length;
       }
-      const line = `<div class="ln cl">${html}</div>`;
       if (lyric) {
-        put(`<div class="pair">${line}<div class="ln">${esc(lyric.text)}</div></div>`, true);
+        put(row("pair", `<div class="ln cl">${html}</div><div class="ln">${esc(lyric.text)}</div>`, i), true);
         i++;
-      } else put(line);
+      } else put(row("ln cl", html, i));
     }
     if (!prefs.twoRows) return out.map((p) => p.html).join("");
     // A run of lyric lines goes in a two-column grid, so the second line of each row starts in the same column.
@@ -521,15 +569,18 @@
         <div class="corner">${themeHtml()}
           <button type="button" class="close" id="rClose" aria-label="Close reader view" title="Close (Esc)">${icon("x", 18)}</button></div>
         <div class="ctls">
-        <div class="ctl">Transpose
+        <div class="ctl grp" role="group" aria-label="Transpose"><span class="glbl">Transpose</span>
           <button type="button" id="tDown" aria-label="Transpose down a semitone">${icon("minus", 14)}</button>
           <output id="tVal">${t > 0 ? "+" + t : t}</output>
           <button type="button" id="tUp" aria-label="Transpose up a semitone">${icon("plus", 14)}</button></div>
-        <div class="ctl">Text size
+        <div class="ctl grp" role="group" aria-label="Text"><span class="glbl">Text</span>
           <button type="button" id="aDown" aria-label="Smaller text" title="Smaller text">${icon("a-arrow-down")}</button>
           <button type="button" id="aUp" aria-label="Larger text" title="Larger text">${icon("a-arrow-up")}</button>
-          <button type="button" id="aReset" aria-label="Reset text size" title="Reset text size">${icon("rotate-ccw", 14)}</button></div>
-        <div class="ctl"><span class="lbl">${icon("metronome", 15)}Metronome</span>
+          <button type="button" id="aReset" aria-label="Reset text size" title="Reset text size">${icon("rotate-ccw", 14)}</button>
+          <label class="chk"><input type="checkbox" id="rTwoRows" ${prefs.twoRows ? "checked" : ""}> Two rows per line</label></div>
+        <div class="ctl grp" role="group" aria-label="Notes"><span class="glbl">Notes</span>
+          <button type="button" id="snoteBtn" aria-pressed="false" aria-controls="snote">${icon("sticky-note", 14)}<span>Song note</span></button></div>
+        <div class="ctl grp" role="group" aria-label="Metronome/drums"><span class="glbl">${icon("metronome", 15)}Metronome/drums</span>
           <button type="button" id="metro" aria-pressed="${metroOn}">${metroLabel(metroOn)}</button>
           <button type="button" id="bpmDown" aria-label="Metronome slower">${icon("minus", 14)}</button>
           <output id="bpm"></output>
@@ -544,12 +595,17 @@
               <label class="mrow">Groove <select id="groove" ${prefs.sound === "drums" ? "" : "disabled"}>${T.GROOVES.map((g) =>
                 `<option value="${g.id}" ${prefs.groove === g.id ? "selected" : ""}>${esc(g.name)}</option>`).join("")}</select></label>
             </div>
-          </span></div>
-        <label class="ctl"><input type="checkbox" id="rTwoRows" ${prefs.twoRows ? "checked" : ""}> Two rows per line</label>
+          </span>
+          ${song.bpm ? "" : `<span class="hint">This tab doesn't give a tempo, so set your own.</span>`}</div>
         </div>
+        <p class="nerr" id="nErr" role="alert" hidden></p>
       </div></div>
+      <div class="snote" id="snote" hidden></div>
       <div class="sheet" id="sheet"></div>`;
     drawSheet();
+    drawSongNote();
+    r.classList.toggle("scrolling", scrolling);
+    $("snoteBtn").onclick = () => showSongNote($("snote").hidden, true);
     $("tDown").onclick = () => transpose(-1);
     $("tUp").onclick = () => transpose(1);
     $("aDown").onclick = () => textSize(-1);
@@ -570,7 +626,13 @@
     const sheet = $("sheet");
     sheet.onpointerover = (e) => { const c = e.target.closest?.(".c"); if (c) showPop(c); };
     sheet.onpointerout = (e) => { if (e.target.closest?.(".c")) hidePop(); };
-    sheet.onclick = (e) => { const c = e.target.closest?.(".c"); if (c) showPop(c); else hidePop(); };
+    sheet.onclick = (e) => {
+      const n = e.target.closest?.(".nb, .lnote");
+      if (n) { hidePop(); editLine(Number(n.closest("[data-row]").dataset.row)); return; }
+      const c = e.target.closest?.(".c");
+      if (c) showPop(c);
+      else hidePop();
+    };
     r.onscroll = hidePop;
   }
 
@@ -697,8 +759,10 @@
       pageOverflow = document.documentElement.style.overflow;
       document.documentElement.style.overflow = "hidden";
       pausePlayer();
+      loadNotes();
       r.focus?.();
     } else {
+      if (notesDirty) saveNotes();
       r.hidden = true;
       setMetronome(false);
       r.innerHTML = "";
@@ -706,8 +770,206 @@
       document.documentElement.style.overflow = pageOverflow;
     }
     $("readerBtn").setAttribute("aria-pressed", String(on));
+    drawScrollBtn();
     prefs.reader = on;
     savePrefs();
+  }
+
+  // ---------------------------------------------------------------- notes
+
+  // Notes in Reader view: one for the whole song, and one on any line. The extension keeps them in Chrome's sync
+  // storage (store.js answers this page's messages), under the tab's id, so they follow you to Chrome on your other
+  // computers when Chrome sync is on. A line note keeps its line's text: if UG's tab changes, the note finds its line
+  // again by that text, and one whose line is gone shows under the song note. Notes keep the revision of the tab they
+  // were written on, so when UG updates the tab later, Reader view says so until you've checked them.
+  const NOTE_MAX = 2000, LINE_NOTE_MAX = 300;
+  let notes = null; // { song, lines: [{ row, text, note }], rev } for the open song; null until loaded, or if it failed
+  let notesFor = null; // the tab id they belong to
+  let lostNotes = []; // line notes whose line is gone
+  let notesDirty = false;
+  let notesTimer = 0;
+  let asked = 0;
+  const waiting = new Map();
+
+  addEventListener("message", (e) => {
+    if (e.source !== window || e.data?.mk !== "mk-notes-reply") return;
+    const w = waiting.get(e.data.id);
+    if (!w) return;
+    waiting.delete(e.data.id);
+    clearTimeout(w.timer);
+    if (e.data.ok) w.ok(e.data.value);
+    else w.no(new Error(e.data.error || "no answer"));
+  });
+
+  function store(op, key, value) {
+    return new Promise((ok, no) => {
+      const id = ++asked;
+      const timer = setTimeout(() => { waiting.delete(id); no(new Error("timeout")); }, 4000);
+      waiting.set(id, { ok, no, timer });
+      postMessage({ mk: "mk-notes", id, op, key, value }, location.origin);
+    });
+  }
+
+  function noteError(text) {
+    const p = $("nErr");
+    if (!p) return;
+    p.textContent = text;
+    p.hidden = !text;
+  }
+
+  const rowText = (r) => (!r ? "" : r.sec ? `[${r.sec}]` : r.text);
+  // A line note's anchor: its line and the next, so a chord line that comes back in every verse is told apart.
+  const anchorText = (rows, i) => `${rowText(rows[i])}\n${rowText(rows[i + 1])}`;
+  const anchorLabel = (text) => text.split("\n").find((l) => l.trim())?.trim() || "an empty line";
+
+  // Where each line note goes: its own row if the text there is still its line's, else the nearest row with that text.
+  function placeNotes(rows) {
+    const at = new Map();
+    const lost = [];
+    for (const n of notes?.lines || []) {
+      let i = anchorText(rows, n.row) === n.text && !at.has(n.row) ? n.row : -1;
+      if (i < 0)
+        rows.forEach((_, j) => {
+          if (anchorText(rows, j) === n.text && !at.has(j) && (i < 0 || Math.abs(j - n.row) < Math.abs(i - n.row))) i = j;
+        });
+      if (i < 0) lost.push(n);
+      else at.set(i, n);
+    }
+    return { at, lost };
+  }
+
+  async function loadNotes() {
+    const id = song.id;
+    notesFor = id;
+    notes = null;
+    notesDirty = false;
+    try {
+      const v = await store("get", `note:${id}`);
+      if (notesFor !== id) return;
+      notes = {
+        song: typeof v?.song === "string" ? v.song : "",
+        lines: Array.isArray(v?.lines) ? v.lines.filter((n) => n && typeof n.note === "string" && typeof n.text === "string") : [],
+        rev: typeof v?.rev === "string" ? v.rev : song.rev,
+      };
+      noteError("");
+    } catch {
+      if (notesFor !== id) return;
+      noteError("Notes didn't load, so they can't be changed now. Reload the page to try again.");
+    }
+    if ($("reader").hidden) return;
+    redrawSheet();
+    drawSongNote();
+  }
+
+  function saveSoon() {
+    notesDirty = true;
+    clearTimeout(notesTimer);
+    notesTimer = setTimeout(saveNotes, 1000);
+  }
+
+  async function saveNotes() {
+    clearTimeout(notesTimer);
+    notesDirty = false;
+    const id = notesFor;
+    const v = notes;
+    if (!v) return;
+    const empty = !v.song.trim() && !v.lines.length;
+    if (empty) v.rev = song.rev; // the next note is written on the tab as it is now
+    try {
+      if (empty) await store("remove", `note:${id}`);
+      else await store("set", `note:${id}`, { song: v.song, lines: v.lines, rev: v.rev, title: song?.title || "" });
+      noteError("");
+    } catch (err) {
+      noteError(/quota/i.test(err.message)
+        ? "Your last change isn't saved: Chrome has no room left for notes. Shorten this song's notes, or delete notes on other songs."
+        : "Your last change isn't saved. Reload the page and try again.");
+    }
+  }
+
+  function redrawSheet() {
+    const r = $("reader");
+    const top = r.scrollTop;
+    drawSheet();
+    r.scrollTop = top;
+  }
+
+  const dateOf = (secs) => new Date(secs * 1000).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+
+  // The song note, the notice when UG updated the tab after the notes, and the line notes whose line is gone.
+  function drawSongNote() {
+    const box = $("snote");
+    if (!box) return;
+    const stale = notes && notes.rev !== song.rev && (notes.song.trim() || notes.lines.length);
+    box.innerHTML = `
+      ${stale ? `<p class="stale" role="status"><span>UG updated this tab${song.updated ? ` on ${esc(dateOf(song.updated))}` : ""}, after your notes. Check that each line note is still on its line.</span>
+        <button type="button" id="staleOk">Done</button></p>` : ""}
+      <textarea id="snoteText" maxlength="${NOTE_MAX}" aria-label="Song note" placeholder="A note for this song: the strumming, a hard change, what to try next" ${notes ? "" : "disabled"}>${esc(notes?.song || "")}</textarea>
+      ${lostNotes.length ? `<div class="lost">Notes on lines that aren't in the tab any more:<ul>${lostNotes.map((n, k) =>
+        `<li><q>${esc(anchorLabel(n.text))}</q>: ${esc(n.note)} <button type="button" data-lost="${k}">Delete</button></li>`).join("")}</ul></div>` : ""}`;
+    const t = $("snoteText");
+    t.readOnly = scrolling;
+    t.oninput = () => { if (notes) { notes.song = t.value; saveSoon(); } };
+    t.onblur = () => { if (notesDirty) saveNotes(); };
+    t.onkeydown = (e) => { if (e.key === "Escape") { e.stopPropagation(); t.blur(); } }; // Escape leaves the note, not Reader view
+    // Done: each line note takes the row it was found on in the updated tab, and the notes count as checked.
+    if ($("staleOk")) $("staleOk").onclick = () => {
+      for (const [i, n] of placeNotes(sheetRows()).at) n.row = i;
+      notes.rev = song.rev;
+      saveNotes();
+      drawSongNote();
+    };
+    for (const b of box.querySelectorAll("[data-lost]"))
+      b.onclick = () => {
+        const n = lostNotes[Number(b.dataset.lost)];
+        notes.lines = notes.lines.filter((x) => x !== n);
+        saveNotes();
+        redrawSheet();
+        drawSongNote();
+      };
+    showSongNote(!!(notes?.song.trim() || stale || lostNotes.length) || !box.hidden && !!notes);
+  }
+
+  function showSongNote(open, focus = false) {
+    $("snote").hidden = !open;
+    $("snoteBtn").setAttribute("aria-pressed", String(open));
+    if (open && focus) $("snoteText").focus();
+  }
+
+  // Write or change a line's note in place: Enter keeps it, Shift+Enter starts a new line in it, Escape leaves it
+  // as it was. An empty note is deleted.
+  function editLine(i) {
+    if (!notes || scrolling) return;
+    const el = $("sheet").querySelector(`[data-row="${i}"]`);
+    if (!el) return;
+    const rows = sheetRows();
+    const n = placeNotes(rows).at.get(i);
+    el.querySelector(".lnote, .nb")?.remove();
+    const ed = document.createElement("textarea");
+    ed.className = "lnote-ed";
+    ed.maxLength = LINE_NOTE_MAX;
+    ed.setAttribute("aria-label", "Note for this line");
+    ed.placeholder = "A note for this line";
+    ed.value = n?.note || "";
+    el.append(ed);
+    ed.focus();
+    let done = false;
+    const finish = (keep) => {
+      if (done) return;
+      done = true;
+      const text = ed.value.trim();
+      if (keep && text !== (n?.note || "")) {
+        notes.lines = notes.lines.filter((x) => x !== n);
+        if (text) notes.lines.push({ row: i, text: anchorText(rows, i), note: text });
+        saveNotes();
+      }
+      redrawSheet();
+    };
+    ed.onkeydown = (e) => {
+      e.stopPropagation();
+      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); finish(true); }
+      else if (e.key === "Escape") { e.preventDefault(); finish(false); }
+    };
+    ed.onblur = () => finish(true);
   }
 
   // ---------------------------------------------------------------- autoscroll
@@ -739,11 +1001,19 @@
     requestAnimationFrame(tick);
   }
 
+  // In Reader view the button shows its key, Space.
+  function drawScrollBtn() {
+    const key = $("reader").hidden ? "" : `<kbd>Space</kbd>`;
+    $("scroll").innerHTML = `${icon(scrolling ? "pause" : "chevrons-down")}<span>${scrolling ? "Pause" : "Autoscroll"}</span>${key}`;
+  }
+
   function setScrolling(on) {
     scrolling = on;
     last = 0;
     carry = 0;
-    $("scroll").innerHTML = `${icon(on ? "pause" : "chevrons-down")}<span>${on ? "Pause" : "Autoscroll"}</span>`;
+    drawScrollBtn();
+    $("reader").classList.toggle("scrolling", on); // no notes are added or changed while it scrolls
+    if ($("snoteText")) $("snoteText").readOnly = on;
     $("scroll").setAttribute("aria-pressed", String(on));
     $("speedCtl").hidden = !on;
     if (on) {
@@ -1089,18 +1359,30 @@
     });
     // In Reader view, Space plays: it starts Autoscroll and the Metronome together, and stops both. It's caught before
     // UG's page sees it, where it would start UG's player on an official or Pro tab. Typing in a field is left alone.
+    // + and - set Autoscroll's speed.
     const space = (e) => {
-      if ($("reader").hidden || (e.key !== " " && e.code !== "Space") || e.ctrlKey || e.metaKey || e.altKey) return;
+      const play = e.key === " " || e.code === "Space";
+      const step = { "+": 1, "=": 1, "-": -1, "_": -1 }[e.key] || 0;
+      if ($("reader").hidden || !(play || step) || e.ctrlKey || e.metaKey || e.altKey) return;
       const el = e.composedPath()[0];
       if (el?.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el?.tagName)) return;
       e.preventDefault();
       e.stopImmediatePropagation();
-      if (e.type !== "keydown" || e.repeat) return;
+      if (e.type !== "keydown") return;
+      if (step) return setSpeed(step);
+      if (e.repeat) return;
       const on = !(scrolling || metroOn);
       setScrolling(on);
       setMetronome(on);
     };
-    for (const type of ["keydown", "keypress", "keyup"]) addEventListener(type, space, { capture: true });
+    for (const type of ["keydown", "keypress", "keyup"]) {
+      addEventListener(type, space, { capture: true });
+      // Typing in a note: the keys stay in the overlay, so UG's page doesn't take them (its Space would block the space).
+      host.addEventListener(type, (e) => {
+        const el = e.composedPath()[0];
+        if (el?.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el?.tagName)) e.stopPropagation();
+      });
+    }
     if (prefs.open) toggle();
     refresh();
     // UG starts its player after the page loads, and starts it again on another tab page: look for it every 2 s.

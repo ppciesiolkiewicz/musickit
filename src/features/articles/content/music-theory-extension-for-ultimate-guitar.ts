@@ -31,9 +31,10 @@ export const ultimateGuitarChordNumbers: Article = {
       "**Scale explorer links**: press a scale in the Theory panel to open it in the [Scale explorer](/theory/scales), in the song's key, with its notes, its chords and its positions on the neck.",
       "**Chord numbers** next to each chord in the tab.",
       "**Reader view**: the song again in bigger text, with the numbers above the chords, Transpose and Text size. Point at a chord to see its chord box, its number in the key and what that number tells you.",
-      "**Autoscroll**, with a speed you set. In Reader view, press Space to start it with the Metronome, and again to stop both.",
+      "**Autoscroll**, with a speed you set. In Reader view, press Space to start it with the Metronome, and again to stop both. Press + or − to change its speed.",
+      "**Notes** in Reader view: one for the whole song, and one on any line you like, such as \"slow change here\". If Ultimate Guitar updates the tab later, Reader view tells you, so you can check each note is still on its line.",
     ] },
-    { type: "p", text: "It runs only on Ultimate Guitar's tab pages. It asks for no permissions, keeps nothing but its own settings, and sends nothing anywhere." },
+    { type: "p", text: "It runs only on Ultimate Guitar's tab pages. It asks for one permission, to keep your notes, and keeps nothing else but its own settings. Chrome keeps your notes, and if Chrome sync is on, it carries them to Chrome on your other computers. The extension itself sends nothing anywhere." },
     { type: "guide", slug: "intervals-and-solfege", text: "The panel numbers each note too, by where it sits in the key: in C major, the Am chord is 6, 1 and 3. Each number has [its own feeling](/learn/scale-degree-feelings), the same in any key. This guide names them all." },
 
     { type: "h2", text: "Install it" },
