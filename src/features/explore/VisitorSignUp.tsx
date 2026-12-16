@@ -51,7 +51,7 @@ export function SignUpEnd({ tools = true }: { /** off where the page already sho
     <section aria-labelledby="signup-end" className="metal-panel mb-6 rounded-2xl border border-sky-500/30 bg-slate-900/70 p-5 sm:p-7">
       <h2 id="signup-end" className="text-xl font-semibold text-slate-50 sm:text-2xl">{OFFER}</h2>
       <p className="mt-2 max-w-2xl text-slate-300">
-        A free account opens Scales, Chords, CAGED, the Tuner and Metronome &amp; drone in full, plus the course. When you want more, a paid plan adds a daily practice plan made for your level and your time, and every tool, lesson and drill in attunr.
+        A free account opens Scales, Chords, CAGED, Triads, Double stops, the Tuner and Metronome &amp; drone in full, plus the course. When you want more, a paid plan adds a daily practice plan made for your level and your time, and every tool, lesson and drill in attunr.
       </p>
       {tools && (
       <ul className="mt-4 flex flex-wrap gap-2" aria-label="Some of the tools with a paid plan">

@@ -4,8 +4,8 @@ import PracticeTiles from "@/features/practice/PracticeTiles";
 import { SignUpCorner, SignUpEnd } from "@/features/explore";
 
 export const metadata: Metadata = {
-  title: "Free Guitar Tools: Scales, Chords, CAGED, Tuner, Metronome, Looper · attunr",
-  description: "Guitar scales and modes in every key, chord shapes, the CAGED system, a tuner, a metronome with a drone, a looper and a guitar course. Free to use, no account needed.",
+  title: "Free Guitar Tools: Scales, Chords, CAGED, Triads, Tuner, Metronome · attunr",
+  description: "Guitar scales and modes in every key, chord shapes, the CAGED system, triads and double stops, a tuner, a metronome with a drone, a looper and a guitar course. Free to use, no account needed.",
   alternates: { canonical: "/practice" },
 };
 

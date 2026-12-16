@@ -34,7 +34,7 @@ test("marketing paths are the public pages a visitor reads, not files or APIs", 
 });
 
 test("the open tools and the pages under them are public, with the app's bar", () => {
-  for (const p of ["/theory/scales", "/theory/scales/dorian/d", "/theory/chords", "/theory/caged", "/tuner", "/theory/metronome-drone", "/looper"]) {
+  for (const p of ["/theory/scales", "/theory/scales/dorian/d", "/theory/chords", "/theory/caged", "/theory/triads", "/theory/double-stops", "/tuner", "/theory/metronome-drone", "/looper"]) {
     assert.equal(isPublicPath(p), true, p);
     assert.equal(isOpenToolPath(p), true, p);
     assert.equal(isMarketingPath(p), false, p);

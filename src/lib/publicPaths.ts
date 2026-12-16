@@ -12,10 +12,10 @@ const MARKETING = ["/", "/schools", "/faq", "/terms", "/privacy", "/voice-care",
 
 /**
  * The app's tools a visitor may use without logging in, so a search can land on them: the scale pages (every mode in every
- * key), the chords, CAGED, the tuner, the metronome and the looper. They show the app's bar, with a sign-up corner for a
+ * key), the chords, CAGED, triads, double stops, the tuner, the metronome and the looper. They show the app's bar, with a sign-up corner for a
  * visitor (`features/explore`); the Practice page lists them. The sitemap lists them too (src/app/sitemap.ts).
  */
-export const OPEN_TOOLS = ["/theory/scales", "/theory/chords", "/theory/caged", "/tuner", "/theory/metronome-drone", "/looper"];
+export const OPEN_TOOLS = ["/theory/scales", "/theory/chords", "/theory/caged", "/theory/triads", "/theory/double-stops", "/tuner", "/theory/metronome-drone", "/looper"];
 
 /**
  * The course (`/course`, every stage and section), open so a search can land on a section. It shows the app's bar and a

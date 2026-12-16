@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import PageShell from "@/components/PageShell";
+import { SignUpCorner, SignUpEnd } from "@/features/explore";
 import Lesson from "@/components/theory/Lesson";
 import DoubleStopsExplorer from "@/components/chordKit/DoubleStopsExplorer";
 import { DOUBLE_STOPS_TOUR } from "@/features/guide/tours/double-stops";
@@ -13,6 +14,8 @@ export const metadata: Metadata = {
 export default function DoubleStopsPage() {
   return (
     <PageShell
+      action={<SignUpCorner />}
+      end={<SignUpEnd />}
       active="/theory/double-stops"
       pageId="double-stops"
       tour={DOUBLE_STOPS_TOUR}

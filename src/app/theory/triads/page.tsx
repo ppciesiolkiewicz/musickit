@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import PageShell from "@/components/PageShell";
+import { SignUpCorner, SignUpEnd } from "@/features/explore";
 import Lesson from "@/components/theory/Lesson";
 import TriadsExplorer from "@/components/chordKit/TriadsExplorer";
 import TriadsBefore from "@/components/chordKit/TriadsBefore";
@@ -14,6 +15,8 @@ export const metadata: Metadata = {
 export default function TriadsPage() {
   return (
     <PageShell
+      action={<SignUpCorner />}
+      end={<SignUpEnd />}
       active="/theory/triads"
       pageId="triads"
       tour={TRIADS_TOUR}
