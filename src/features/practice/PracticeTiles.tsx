@@ -23,6 +23,10 @@ const TILE: Record<Tone, string> = {
   red: "bg-red-700",
 };
 
+/** The corner pills: Free on a tool open to everyone, a lock and Paid on one that needs a paid plan. Shown only while some tiles are locked. */
+const FREE_PILL = "inline-flex items-center rounded-full bg-emerald-400 px-1.5 py-0.5 text-[10px] font-bold uppercase leading-none tracking-wide text-emerald-950 shadow";
+const PAID_PILL = "inline-flex items-center gap-1 rounded-full bg-slate-950/85 px-1.5 py-0.5 text-[10px] font-bold uppercase leading-none tracking-wide text-amber-300 ring-1 ring-amber-300/50 shadow";
+
 const KBD = "rounded border border-slate-600 bg-slate-800/80 px-1.5 py-0.5 font-sans text-[0.7rem] leading-none text-slate-300";
 
 /** True when the key press is going into a text field, where "/" is just a character. */
@@ -116,6 +120,13 @@ export default function PracticeTiles() {
           </div>
         </div>
       ) : (
+        <>
+        {locks && (
+          <p className="-mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-slate-300">
+            <span className="flex items-center gap-1.5"><span className={FREE_PILL}>Free</span> open now</span>
+            <span className="flex items-center gap-1.5"><span className={PAID_PILL}><Icon name="lock" size={11} />Paid</span> needs a paid plan</span>
+          </p>
+        )}
         <div className="grid items-start gap-x-8 gap-y-8 lg:grid-cols-2">
           {groups.map((g) => (
             <section key={g.label} aria-labelledby={`tiles-${g.label}`}>
@@ -123,28 +134,37 @@ export default function PracticeTiles() {
               <ul className="grid grid-flow-dense grid-cols-3 gap-1.5 md:grid-cols-6 lg:grid-cols-4">
                 {g.tiles.map((t) => (
                   <li key={t.href} className={t.wide ? "col-span-3 md:col-span-2" : ""}>
-                    <PracticeTile t={t} locked={locks && !isFreeAccountPath(t.href.split(/[?#]/)[0])} />
+                    <PracticeTile t={t} access={!locks ? undefined : isFreeAccountPath(t.href.split(/[?#]/)[0]) ? "free" : "locked"} />
                   </li>
                 ))}
               </ul>
             </section>
           ))}
         </div>
+        </>
       )}
     </div>
   );
 }
 
-/** One page as a tile: its colour, its icon at the top, its name at the bottom left; a wide tile also shows its description. `locked`: a lock in the corner, for a page that needs a paid plan. */
-function PracticeTile({ t, locked = false }: { t: TheorySection; locked?: boolean }) {
+/**
+ * One page as a tile: its colour, its icon at the top, its name at the bottom left; a wide tile also shows its description.
+ * `access`, while some tiles are locked: "free" adds a Free pill; "locked" turns the tile grey and dim (its colour comes back
+ * on hover) with a lock and Paid in the corner. Undefined (a paid account, or accounts off): no pill.
+ */
+function PracticeTile({ t, access }: { t: TheorySection; access?: "free" | "locked" }) {
+  const locked = access === "locked";
   return (
     <Link
       href={t.href}
-      className={`group relative flex h-full flex-col justify-end p-2.5 text-white metal-tile focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 sm:p-3 ${t.wide ? "aspect-[5/2] md:aspect-[2/1]" : "aspect-square"} ${TILE[t.tone]}`}
+      className={`group relative flex h-full flex-col justify-end p-2.5 metal-tile focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 sm:p-3 ${t.wide ? "aspect-[5/2] md:aspect-[2/1]" : "aspect-square"} ${TILE[t.tone]} ${locked ? "text-white/85 grayscale brightness-[0.7]" : "text-white"}`}
     >
-      {locked && <Icon name="lock" size={14} label="Needs a paid plan" className="absolute right-2 top-2 opacity-80" />}
-      {t.isNew && !locked && (
-        <span className="absolute right-1.5 top-1.5 rounded-full bg-white px-1.5 py-0.5 text-[10px] font-bold uppercase leading-none tracking-wide text-slate-900 shadow">New</span>
+      {(locked || access === "free" || t.isNew) && (
+        <span className="absolute right-1.5 top-1.5 flex gap-1">
+          {t.isNew && !locked && <span className="rounded-full bg-white px-1.5 py-0.5 text-[10px] font-bold uppercase leading-none tracking-wide text-slate-900 shadow">New</span>}
+          {access === "free" && <span className={FREE_PILL}>Free</span>}
+          {locked && <span className={PAID_PILL}><Icon name="lock" size={11} />Paid</span>}
+        </span>
       )}
       <Icon name={t.icon} size={t.wide ? 28 : 24} className="mb-auto opacity-95 drop-shadow-[0_1px_1px_rgb(0_0_0/0.3)]" />
       <span className="text-sm font-semibold leading-tight sm:text-[15px]">{t.label}</span>
