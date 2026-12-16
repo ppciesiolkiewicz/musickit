@@ -5,15 +5,15 @@
  */
 
 /**
- * The pages a visitor reads: the two home pages, the FAQ, the terms, the privacy policy, the voice-care notes, the articles (`/learn`) and their author's page (`/about`), the demo plans, the looper's product page (`/online-looper`), the open tools' list (`/explore`), logging in (and a teacher's student's
+ * The pages a visitor reads: the two home pages, the FAQ, the terms, the privacy policy, the voice-care notes, the articles (`/learn`) and their author's page (`/about`), the demo plans, the looper's product page (`/online-looper`), logging in (and a teacher's student's
  * claim link, `/claim`, opened before their first log-in), and pages left as they were.
  */
-const MARKETING = ["/", "/schools", "/faq", "/terms", "/privacy", "/voice-care", "/learn", "/about", "/demo", "/explore", "/login", "/claim", "/kickstarter", "/landing-1", "/intro", "/reminders/off", "/online-looper"];
+const MARKETING = ["/", "/schools", "/faq", "/terms", "/privacy", "/voice-care", "/learn", "/about", "/demo", "/login", "/claim", "/kickstarter", "/landing-1", "/intro", "/reminders/off", "/online-looper"];
 
 /**
  * The app's tools a visitor may use without logging in, so a search can land on them: the scale pages (every mode in every
- * key), the chords, CAGED, the tuner, the metronome and the looper. They show the app's bar, with Explore and a sign-up corner for a
- * visitor (`features/explore`); `/explore` lists them. The sitemap lists them too (src/app/sitemap.ts).
+ * key), the chords, CAGED, the tuner, the metronome and the looper. They show the app's bar, with a sign-up corner for a
+ * visitor (`features/explore`); the Practice page lists them. The sitemap lists them too (src/app/sitemap.ts).
  */
 export const OPEN_TOOLS = ["/theory/scales", "/theory/chords", "/theory/caged", "/tuner", "/theory/metronome-drone", "/looper"];
 
@@ -22,6 +22,12 @@ export const OPEN_TOOLS = ["/theory/scales", "/theory/chords", "/theory/caged", 
  * sign-up offer at the end (`CourseShell`); the sitemap lists its written sections (src/app/sitemap.ts).
  */
 const OPEN_COURSE = ["/course"];
+
+/**
+ * The Practice page (`/practice`), every tool as a tile, open so a visitor sees what is inside: the open tools' tiles
+ * open, the rest carry a lock and lead to the login page. `/explore`, its old visitor's copy, redirects here (next.config.ts).
+ */
+const OPEN_HUB = ["/practice"];
 
 /**
  * The app's pages anyone may open by their link: a shared note (`/notes/shared/<id>`), a teacher invite (`/join/<token>`),
@@ -55,14 +61,14 @@ export const isOpenToolPath = (path: string): boolean => OPEN_TOOLS.some((b) => 
 /** The course or a page in it: open, but not one of the tools. */
 export const isOpenCoursePath = (path: string): boolean => OPEN_COURSE.some((b) => under(path, b));
 
-export const isPublicPath = (path: string): boolean => isMarketingPath(path) || isOpenToolPath(path) || OPEN_COURSE.some((b) => under(path, b)) || SHARED.some((b) => under(path, b)) || OTHER.some((b) => under(path, b)) || isFile(path);
+export const isPublicPath = (path: string): boolean => isMarketingPath(path) || isOpenToolPath(path) || OPEN_COURSE.some((b) => under(path, b)) || OPEN_HUB.some((b) => under(path, b)) || SHARED.some((b) => under(path, b)) || OTHER.some((b) => under(path, b)) || isFile(path);
 
-/** The pages of an account's own, and the ones a free account keeps beside the open tools: its account, feedback, a teacher's invite, the booker's list and the Practice hub. */
-const FREE_ACCOUNT = ["/account", "/feedback", "/plan/invite", "/bookings", "/practice"];
+/** The pages of an account's own, and the ones a free account keeps beside the open tools: its account, feedback, a teacher's invite and the booker's list. */
+const FREE_ACCOUNT = ["/account", "/feedback", "/plan/invite", "/bookings"];
 
 /**
  * A page a free account may use: everything a visitor may open (the open tools, the course, the shared pages, marketing),
- * plus its own account pages, feedback, a teacher's invite, bookings and the Practice hub. Everything else (the practice
+ * plus its own account pages, feedback, a teacher's invite and bookings (the Practice page is public). Everything else (the practice
  * plan, the other theory tools, notes, the creator, the cheatsheet) is a paid page. Client-side only (features/explore/PaidGuard).
  */
 export const isFreeAccountPath = (path: string): boolean => isPublicPath(path) || FREE_ACCOUNT.some((b) => under(path, b));

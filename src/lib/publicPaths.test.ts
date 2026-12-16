@@ -9,7 +9,7 @@ const PUBLIC = [
   "/sitemap.xml", "/instruments/piano/a.mp3", "/images/teacher.webp", "/admin/dev", "/admin/content/stories", "/admin", "/admin/messages",
 ];
 const GATED = [
-  "/plan", "/practice", "/theory/notes", "/theory/scalesx", "/tunerx", "/looperx", "/coursex", "/note/x", "/account", "/teachers/studio",
+  "/plan", "/theory/notes", "/theory/scalesx", "/tunerx", "/looperx", "/coursex", "/note/x", "/account", "/teachers/studio",
   "/schools-x", "/demox", "/dev", "/devx", "/adminx", "/cheatsheet", "/welcome", "/claimx",
 ];
 
@@ -40,7 +40,13 @@ test("the open tools and the pages under them are public, with the app's bar", (
     assert.equal(isMarketingPath(p), false, p);
   }
   for (const p of ["/theory/arpeggios", "/theory/singing", "/course", "/theory"]) assert.equal(isOpenToolPath(p), false, p);
-  assert.equal(isMarketingPath("/explore"), true);
+});
+
+test("the Practice page is public, with the app's bar", () => {
+  assert.equal(isPublicPath("/practice"), true);
+  assert.equal(isMarketingPath("/practice"), false);
+  assert.equal(isOpenToolPath("/practice"), false);
+  assert.equal(isPublicPath("/practicex"), false);
 });
 
 test("the login link carries where to come back to", () => {

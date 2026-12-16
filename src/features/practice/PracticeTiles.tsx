@@ -43,8 +43,11 @@ const typing = (t: EventTarget | null) => t instanceof HTMLElement && (t.isConte
 export default function PracticeTiles() {
   const router = useRouter();
   const { account, loaded, can } = useAccount();
-  /** An account on Free sees a lock on the tools that need a paid plan; they still open (PaidGuard answers there). */
-  const onFree = loaded && !!account && accountsOpen() && !can("paidTools");
+  /**
+   * A visitor and an account on Free see a lock on the tools that need a paid plan. They still open: a visitor gets the
+   * login page (src/proxy.ts), a free account the upgrade panel (PaidGuard).
+   */
+  const locks = loaded && accountsOpen() && (!account || !can("paidTools"));
   const [query, setQuery] = useState("");
   const field = useRef<HTMLInputElement>(null);
   const groups = useMemo(() => filterTiles(practiceTiles(), query), [query]);
@@ -120,7 +123,7 @@ export default function PracticeTiles() {
               <ul className="grid grid-flow-dense grid-cols-3 gap-1.5 md:grid-cols-6 lg:grid-cols-4">
                 {g.tiles.map((t) => (
                   <li key={t.href} className={t.wide ? "col-span-3 md:col-span-2" : ""}>
-                    <PracticeTile t={t} locked={onFree && !isFreeAccountPath(t.href)} lockLabel="Needs a paid plan" />
+                    <PracticeTile t={t} locked={locks && !isFreeAccountPath(t.href.split(/[?#]/)[0])} />
                   </li>
                 ))}
               </ul>
@@ -132,14 +135,14 @@ export default function PracticeTiles() {
   );
 }
 
-/** One page as a tile: its colour, its icon at the top, its name at the bottom left; a wide tile also shows its description. `locked`: a lock in the corner, for a page that needs an account (/explore) or, with `lockLabel`, a paid plan (the Practice page, for a free account). */
-export function PracticeTile({ t, locked = false, lockLabel = "Needs an account" }: { t: TheorySection; locked?: boolean; /** what the lock says to a screen reader */ lockLabel?: string }) {
+/** One page as a tile: its colour, its icon at the top, its name at the bottom left; a wide tile also shows its description. `locked`: a lock in the corner, for a page that needs a paid plan. */
+function PracticeTile({ t, locked = false }: { t: TheorySection; locked?: boolean }) {
   return (
     <Link
       href={t.href}
       className={`group relative flex h-full flex-col justify-end p-2.5 text-white metal-tile focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 sm:p-3 ${t.wide ? "aspect-[5/2] md:aspect-[2/1]" : "aspect-square"} ${TILE[t.tone]}`}
     >
-      {locked && <Icon name="lock" size={14} label={lockLabel} className="absolute right-2 top-2 opacity-80" />}
+      {locked && <Icon name="lock" size={14} label="Needs a paid plan" className="absolute right-2 top-2 opacity-80" />}
       {t.isNew && !locked && (
         <span className="absolute right-1.5 top-1.5 rounded-full bg-white px-1.5 py-0.5 text-[10px] font-bold uppercase leading-none tracking-wide text-slate-900 shadow">New</span>
       )}

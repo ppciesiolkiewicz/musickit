@@ -61,6 +61,8 @@ const nextConfig: NextConfig = {
         { source: from, destination: to, permanent: false },
         { source: `${from}/:path*`, destination: `${to}/:path*`, permanent: false },
       ]),
+      // a visitor's list of the open tools was folded into the Practice page, now open to visitors
+      { source: "/explore", destination: "/practice", permanent: true },
       // the old "Start here" hub was folded into the course
       { source: "/theory", destination: "/course", permanent: true },
     ];

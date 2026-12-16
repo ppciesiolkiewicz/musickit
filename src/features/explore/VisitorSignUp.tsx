@@ -1,6 +1,5 @@
 "use client";
 
-import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Icon from "@/components/Icon";
@@ -46,7 +45,7 @@ export function SignUpCorner() {
 }
 
 /** The larger offer at the end of an open tool (PageShell's `end`): what a free account gives now, what a paid plan adds, some of the paid tools, Create free account. */
-export function SignUpEnd({ tools = true }: { /** off where the page already shows the locked tools (/explore) */ tools?: boolean }) {
+export function SignUpEnd({ tools = true }: { /** off where the page already shows the locked tools (the Practice page) */ tools?: boolean }) {
   if (!useVisitor()) return null;
   return (
     <section aria-labelledby="signup-end" className="metal-panel mb-6 rounded-2xl border border-sky-500/30 bg-slate-900/70 p-5 sm:p-7">
@@ -69,9 +68,4 @@ export function SignUpEnd({ tools = true }: { /** off where the page already sho
       <CreateAccount className="mt-5" />
     </section>
   );
-}
-
-/** Its children only for a visitor (the nav's Explore link), nothing for a signed-in player. */
-export function VisitorOnly({ children }: { children: ReactNode }) {
-  return useVisitor() ? <>{children}</> : null;
 }

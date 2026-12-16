@@ -154,7 +154,7 @@ paid page a free account sees the upgrade panel of `features/explore/PaidGuard` 
   is `src/proxy.ts`, which only checks that the session cookie is there (and, for a shared note's page load, asks the share's
   public API through `src/lib/sharedNoteGone.ts`, so a stopped link is answered with 404 before the page streams: a clear 404
   only, 2 s at most, failing open); both read the public paths from
-  `src/lib/publicPaths.ts` (public: the marketing pages, the demos, `/explore` and the open tools (`OPEN_TOOLS`: scales, chords, CAGED, tuner, metronome, looper; see `features/explore`), the course (`/course`), logging in, and a shared note at `/notes/shared/<id>`).
+  `src/lib/publicPaths.ts` (public: the marketing pages, the demos, the Practice page (`/practice`) and the open tools (`OPEN_TOOLS`: scales, chords, CAGED, tuner, metronome, looper; see `features/explore`), the course (`/course`), logging in, and a shared note at `/notes/shared/<id>`).
   A free account is not held by this guard: which pages it may use is `isFreeAccountPath` in the same file, read by
   `features/explore/PaidGuard` (also in the root layout), which lays the upgrade panel over a paid page.
   The guard catches a stale cookie, and keeps a gated page's URL hash (which the server never sees, such as

@@ -9,7 +9,6 @@ import Wordmark from "./Wordmark";
 import { SpotlightButton } from "@/features/search/Spotlight";
 import { NAV_PLACES, isUnder } from "@/lib/appPlaces";
 import { isMarketingPath } from "@/lib/publicPaths";
-import { VisitorOnly } from "@/features/explore";
 import TeacherOnly from "@/features/students/ui/TeacherOnly";
 
 /**
@@ -60,10 +59,10 @@ function DemoLink({ current }: { current: boolean }) {
 /**
  * The attunr top navigation, shared by every page. Every page shows the app's three places (Practice plan, Interactive
  * notes, Practice; on a phone the wordmark and buttons take the first row and the three links the second), so a visitor
- * sees what is inside; without a login they lead to the login page (src/proxy.ts). A page a visitor may read
+ * sees what is inside; without a login the plan and the notes lead to the login page (src/proxy.ts). A page a visitor may read
  * (`isMarketingPath`: the home pages, FAQ, demos, logging in) adds Demos and has the wordmark go home (the switch
  * between the two home pages is at the top of each, and in the footer); on the app's pages the wordmark goes to the
- * plan, and search joins the bar. A visitor who isn't signed in also gets Explore, the tools that open without an account. The tuner button sits left of the style on every page but the tuner page, home pages included;
+ * plan, and search joins the bar. Practice tools opens for a visitor too: its tiles show which tools need an account. The tuner button sits left of the style on every page but the tuner page, home pages included;
  * `devices` adds the audio devices button after the style. A signed-in person gets the chat icon (Messages) before their name. A teacher's account (`can("students")`) gets two more links,
  * Students and Booking, after the three (on a phone their icons only; under 380 px Interactive notes is its icon too, so the five fit; under 340 px it is for everyone).
  */
@@ -83,10 +82,6 @@ export default function SiteNav({ active, devices = false, themeIntro = false }:
         {NAV_PLACES.map((l) => (
           <NavLink key={l.href} href={l.href} label={l.label} current={isUnder(active, l.under)} foldIcon={l.href === NOTES_HREF ? "file-text" : undefined} tightIcon={l.href === PRACTICE_HREF ? "guitar" : undefined} />
         ))}
-        {/* a visitor's way to the tools that open without an account (src/lib/publicPaths.ts, OPEN_TOOLS) */}
-        <VisitorOnly>
-          <NavLink href="/explore" label="Explore" current={isUnder(active, ["/explore"])} />
-        </VisitorOnly>
         {/* a teacher's fourth and fifth places, once the account is known to have students */}
         {!visitor && (
           <TeacherOnly>

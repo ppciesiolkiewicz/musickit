@@ -23,7 +23,7 @@ const CHANGED = {
   "/about": "2026-11-26",
   "/kickstarter": "2026-11-27",
   "/online-looper": "2026-11-28",
-  "/explore": "2026-11-28",
+  "/practice": "2026-12-16",
   "/theory/scales": "2026-11-27",
   "/theory/chords": "2026-11-27",
   "/theory/caged": "2026-11-27",
@@ -35,8 +35,8 @@ const CHANGED = {
   scale: "2026-11-27",
 } as const;
 
-/** An open tool's date: its own in CHANGED, or /explore's for a tool added to OPEN_TOOLS without one. */
-const toolDay = (t: string) => (CHANGED as Record<string, string>)[t] ?? CHANGED["/explore"];
+/** An open tool's date: its own in CHANGED, or the Practice page's for a tool added to OPEN_TOOLS without one. */
+const toolDay = (t: string) => (CHANGED as Record<string, string>)[t] ?? CHANGED["/practice"];
 
 const day = (d: string) => new Date(`${d}T00:00:00Z`);
 
@@ -61,7 +61,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...ARTICLES.map((a) => ({ url: `${SITE_URL}/learn/${a.slug}`, lastModified: day(a.updated), changeFrequency: "monthly" as const, priority: 0.7 })),
     { url: `${SITE_URL}/course`, lastModified: day(sections.map((s) => s.day).sort().at(-1) ?? CHANGED.course), changeFrequency: "weekly", priority: 0.8 },
     ...sections.map((s) => ({ url: `${SITE_URL}${s.href}`, lastModified: day(s.day), changeFrequency: "monthly" as const, priority: 0.7 })),
-    { url: `${SITE_URL}/explore`, lastModified: day(CHANGED["/explore"]), changeFrequency: "monthly", priority: 0.7 },
+    { url: `${SITE_URL}/practice`, lastModified: day(CHANGED["/practice"]), changeFrequency: "monthly", priority: 0.7 },
     // /looper only redirects to the looper's own site now
     ...OPEN_TOOLS.filter((t) => t !== "/looper").map((t) => ({ url: `${SITE_URL}${t}`, lastModified: day(toolDay(t)), changeFrequency: "monthly" as const, priority: 0.8 })),
     ...[...MODE_PAGES, ...PENTATONICS].flatMap((m) =>
