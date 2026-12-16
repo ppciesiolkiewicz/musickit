@@ -255,7 +255,10 @@
     /* Two rows per line: lyric lines (each with its chord line) two to a row, the second column lined up. */
     .sheet.two { max-width: 100%; width: fit-content; }
     .duo { display: grid; grid-template-columns: max-content max-content; column-gap: 3em; }
-    .sheet .c { cursor: default; }
+    /* a chord is a letter or two wide: a bigger target around it, which moves nothing */
+    .sheet .c { cursor: pointer; padding: .35em .3em; margin: -.35em -.3em; border-radius: 4px; }
+    .sheet .c::before { left: .3em; bottom: calc(100% - .35em); }
+    .sheet .c.on { background: color-mix(in oklab, var(--chord) 14%, transparent); }
     /* Notes: the song's note above the sheet, a line's note under its line, and a pencil in the margin to add one. */
     .sheet { padding-left: 44px; }
     .ln, .pair, .sec { position: relative; }
@@ -283,8 +286,12 @@
     /* The chord popover: a chord's number in the key and its notes with theirs, on hover or tap in the reader. */
     .pop { position: fixed; z-index: 2147482500; width: max-content; max-width: min(360px, calc(100vw - 16px)); background: var(--tool); color: var(--ink);
       border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; box-shadow: 0 10px 30px -8px rgb(0 0 0 / .45);
-      font: 13px/1.45 system-ui, -apple-system, sans-serif; pointer-events: none; }
-    .pop .head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+      font: 13px/1.45 system-ui, -apple-system, sans-serif; }
+    .pop .head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .pop .strum { display: inline-grid; grid-auto-flow: column; place-items: center; gap: 5px; height: 28px; padding: 0 10px;
+      border: 1px solid var(--btn-line); border-radius: 8px; background-color: var(--btn); color: var(--ink); font: 600 12px/1 system-ui, sans-serif; cursor: pointer; }
+    .pop .strum:hover { background-color: var(--btn-hover); }
+    .pop .strum:active { transform: scale(.96); }
     .pop .sym { font: 700 16px ui-monospace, Menlo, monospace; color: var(--chord); }
     .pop .rn { font: 700 16px/1 system-ui, sans-serif; color: var(--rn); }
     .pop.out .rn { color: var(--out); }
@@ -318,7 +325,7 @@
   </style>
   <div class="marks" id="marks"></div>
   <div class="reader" id="reader" hidden></div>
-  <div class="pop" id="pop" role="tooltip" hidden></div>
+  <div class="pop" id="pop" role="group" aria-label="Chord" hidden></div>
   <div class="wrap">
     <div class="panel" id="panel" hidden></div>
     <div class="now" id="now" hidden><span class="lbl">Playing</span><output id="nowNotes"></output></div>
@@ -624,8 +631,19 @@
     $("groove").onchange = (e) => setSound({ groove: e.target.value });
     drawBpm();
     const sheet = $("sheet");
-    sheet.onpointerover = (e) => { const c = e.target.closest?.(".c"); if (c) showPop(c); };
-    sheet.onpointerout = (e) => { if (e.target.closest?.(".c")) hidePop(); };
+    // With a popover open, another chord waits a moment: the pointer may only be crossing it on the way into the popover.
+    sheet.onpointerover = (e) => {
+      const c = e.target.closest?.(".c");
+      if (!c) return;
+      clearTimeout(popSwitchT);
+      if ($("pop").hidden || c === popEl) showPop(c);
+      else popSwitchT = setTimeout(() => showPop(c), 150);
+    };
+    sheet.onpointerout = (e) => {
+      if (!e.target.closest?.(".c") || e.pointerType === "touch") return;
+      clearTimeout(popSwitchT);
+      hidePopSoon();
+    };
     sheet.onclick = (e) => {
       const n = e.target.closest?.(".nb, .lnote");
       if (n) { hidePop(); editLine(Number(n.closest("[data-row]").dataset.row)); return; }
@@ -633,7 +651,38 @@
       if (c) showPop(c);
       else hidePop();
     };
-    r.onscroll = hidePop;
+    r.onscroll = followPop;
+    r.onpointermove = (e) => { pointerAt = { x: e.clientX, y: e.clientY }; };
+  }
+
+  // The popover follows its chord while the reader scrolls (Autoscroll moves the sheet under a still pointer), takes
+  // the chord that comes under the pointer, and goes when its chord leaves the screen.
+  let popEl = null, pointerAt = null, popHideT = 0, popSwitchT = 0;
+  function followPop() {
+    const pop = $("pop");
+    if (pointerAt) {
+      const under = root.elementFromPoint(pointerAt.x, pointerAt.y);
+      if (under && pop.contains(under)) return placePop();
+      const c = under?.closest?.(".c");
+      if (c && c !== popEl) return showPop(c);
+    }
+    if (pop.hidden || !popEl) return;
+    const b = popEl.getBoundingClientRect(), top = $("reader").querySelector(".tools")?.getBoundingClientRect().bottom || 0;
+    if (!popEl.isConnected || b.bottom < top || b.top > innerHeight) return hidePop();
+    placePop();
+  }
+  function placePop() {
+    const pop = $("pop");
+    if (!popEl || pop.hidden) return;
+    const b = popEl.getBoundingClientRect();
+    const w = pop.offsetWidth, h = pop.offsetHeight;
+    pop.style.left = Math.max(8, Math.min(innerWidth - w - 8, b.left)) + "px";
+    pop.style.top = (b.bottom + h + 8 > innerHeight ? b.top - h - 4 : b.bottom + 4) + "px";
+  }
+  // Leaving a chord waits a moment, so the pointer can cross into the popover (and press Play) without losing it.
+  function hidePopSoon() {
+    clearTimeout(popHideT);
+    popHideT = setTimeout(hidePop, 500);
   }
 
   // The chord popover: the chord as shown (after the reader's Transpose), its box, its number in the key and what the
@@ -645,9 +694,16 @@
     const sym = el.textContent;
     const n = T.explainChord(sym, key);
     if (!n) return hidePop();
-    const box = boxSvg(chordBoxFor(sym));
+    clearTimeout(popHideT);
+    if (popEl === el && !pop.hidden) return placePop();
+    popEl?.classList.remove("on");
+    popEl = el;
+    el.classList.add("on");
+    const shape = chordBoxFor(sym);
+    const box = boxSvg(shape);
     pop.className = `pop${n.inKey ? "" : " out"}`;
-    pop.innerHTML = `<div class="head"><span class="sym">${esc(sym)}</span><span class="rn">${esc(n.roman)}</span>
+    pop.innerHTML = `<div class="head">${shape ? `<button type="button" class="strum" title="Play this chord">${icon("play", 12)}<span>Play</span></button>` : ""}
+        <span class="sym">${esc(sym)}</span><span class="rn">${esc(n.roman)}</span>
         <span class="in">in ${esc(T.keyLabelOf(key))}</span></div>
       <div class="body${box ? "" : " nobox"}">${box}<div>
         ${n.lines.map((l) => `<p>${esc(l)}</p>`).join("")}
@@ -655,10 +711,46 @@
         ${n.outside.length ? `<div class="out-note">${esc(n.outside.join(", "))} ${n.outside.length > 1 ? "are" : "is"} outside the key</div>` : ""}
       </div></div>`;
     pop.hidden = false;
-    const b = el.getBoundingClientRect();
-    const w = pop.offsetWidth, h = pop.offsetHeight;
-    pop.style.left = Math.max(8, Math.min(innerWidth - w - 8, b.left)) + "px";
-    pop.style.top = (b.bottom + h + 8 > innerHeight ? b.top - h - 6 : b.bottom + 6) + "px";
+    pop.onpointerenter = () => { clearTimeout(popHideT); clearTimeout(popSwitchT); };
+    pop.onpointerleave = (e) => { if (e.pointerType !== "touch") hidePopSoon(); };
+    const play = pop.querySelector(".strum");
+    if (play) play.onclick = () => strum(shape);
+    placePop();
+  }
+
+  // Play: the shape strummed low string to high, at the pitch it sounds with the capo and the tuning. Its own path to
+  // the speakers, so the Metronome's Mute doesn't silence it.
+  const OPEN = [40, 45, 50, 55, 59, 64]; // standard tuning, low E first, as MIDI notes
+  let strumOut = null;
+  function strum(shape) {
+    if (!audio) startAudio();
+    audio.resume();
+    if (!strumOut) { strumOut = audio.createGain(); strumOut.gain.value = 0.5; strumOut.connect(audio.destination); }
+    const move = song.capo + (analysis?.tuningShift || 0);
+    const t0 = audio.currentTime + 0.03;
+    shape.frets.forEach((f, i) => {
+      if (f == null || f < 0) return;
+      const t = t0 + i * 0.035;
+      const hz = 440 * 2 ** ((OPEN[i] + f + move - 69) / 12);
+      const g = audio.createGain();
+      const lp = audio.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.setValueAtTime(hz * 6, t);
+      lp.frequency.exponentialRampToValueAtTime(hz * 1.5, t + 1.2);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.22, t + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 2.2);
+      for (const [type, det] of [["sawtooth", 0], ["triangle", 3]]) {
+        const o = audio.createOscillator();
+        o.type = type;
+        o.frequency.value = hz;
+        o.detune.value = det;
+        o.connect(lp);
+        o.start(t);
+        o.stop(t + 2.3);
+      }
+      lp.connect(g).connect(strumOut);
+    });
   }
 
   // A chord's box: UG's own first shape for that chord name when the page has one (UG's applicature, high e first,
@@ -710,7 +802,13 @@
     });
     return `<svg class="box" width="${x(5) + 24}" height="${Y0 + ROWS * DY + 4}" viewBox="0 0 ${x(5) + 24} ${Y0 + ROWS * DY + 4}" aria-hidden="true">${g}</svg>`;
   }
-  const hidePop = () => { $("pop").hidden = true; };
+  const hidePop = () => {
+    clearTimeout(popHideT);
+    clearTimeout(popSwitchT);
+    $("pop").hidden = true;
+    popEl?.classList.remove("on");
+    popEl = null;
+  };
 
   function drawSheet() {
     const s = $("sheet");
@@ -1050,6 +1148,16 @@
   const barBeats = () => (groove() ? 4 : song.beats);
   const HIT = { X: 1, x: 0.6, o: 0.3 }; // a groove's accent, normal hit and ghost note
 
+  function startAudio() {
+    audio = new AudioContext();
+    out = audio.createGain();
+    out.gain.value = prefs.muted ? 0 : 0.8;
+    out.connect(audio.destination);
+    noise = audio.createBuffer(1, audio.sampleRate, audio.sampleRate);
+    const d = noise.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+
   function clickAt(t, first) {
     const o = audio.createOscillator();
     const g = audio.createGain();
@@ -1132,15 +1240,7 @@
     lit = [];
     $("dots")?.querySelectorAll("i").forEach((d) => d.classList.remove("on"));
     if (!on) return;
-    if (!audio) {
-      audio = new AudioContext();
-      out = audio.createGain();
-      out.gain.value = prefs.muted ? 0 : 0.8;
-      out.connect(audio.destination);
-      noise = audio.createBuffer(1, audio.sampleRate, audio.sampleRate);
-      const d = noise.getChannelData(0);
-      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    }
+    if (!audio) startAudio();
     audio.resume();
     beatNo = 0;
     stepNo = 0;

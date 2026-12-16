@@ -30,7 +30,7 @@ export const ultimateGuitarChordNumbers: Article = {
       "**Theory**: the key, the capo and the tuning, each chord with its number and its notes, and the scales that fit every chord.",
       "**Scale explorer links**: press a scale in the Theory panel to open it in the [Scale explorer](/theory/scales), in the song's key, with its notes, its chords and its positions on the neck.",
       "**Chord numbers** next to each chord in the tab.",
-      "**Reader view**: the song again in bigger text, with the numbers above the chords, Transpose and Text size. Point at a chord to see its chord box, its number in the key and what that number tells you.",
+      "**Reader view**: the song again in bigger text, with the numbers above the chords, Transpose and Text size. Point at a chord to see its chord box, its number in the key and what that number tells you. Press Play to hear it.",
       "**Autoscroll**, with a speed you set. In Reader view, press Space to start it with the Metronome, and again to stop both. Press + or − to change its speed.",
       "**Notes** in Reader view: one for the whole song, and one on any line you like, such as \"slow change here\". If Ultimate Guitar updates the tab later, Reader view tells you, so you can check each note is still on its line.",
     ] },
