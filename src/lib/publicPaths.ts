@@ -18,6 +18,12 @@ const MARKETING = ["/", "/schools", "/faq", "/terms", "/privacy", "/voice-care",
 export const OPEN_TOOLS = ["/theory/scales", "/theory/chords", "/theory/caged", "/theory/triads", "/theory/double-stops", "/tuner", "/theory/metronome-drone", "/looper"];
 
 /**
+ * The paid tools (every other page under `/theory`), open to a visitor as a preview: the top of the page as it is, the
+ * rest under a paid-plan panel (features/explore/PaidGuard). Not in the sitemap. The user's call, 2026-12-16.
+ */
+const PREVIEW_TOOLS = ["/theory"];
+
+/**
  * The course (`/course`, every stage and section), open so a search can land on a section. It shows the app's bar and a
  * sign-up offer at the end (`CourseShell`); the sitemap lists its written sections (src/app/sitemap.ts).
  */
@@ -58,20 +64,23 @@ export const isMarketingPath = (path: string): boolean => MARKETING.some((b) => 
 /** One of the open tools, or a page under one ("/theory/scales/dorian/d"). */
 export const isOpenToolPath = (path: string): boolean => OPEN_TOOLS.some((b) => under(path, b));
 
+/** A paid tool a visitor and a free account may preview: under `/theory`, and not an open tool. */
+export const isPreviewToolPath = (path: string): boolean => PREVIEW_TOOLS.some((b) => under(path, b)) && !isOpenToolPath(path) && !isFile(path);
+
 /** The course or a page in it: open, but not one of the tools. */
 export const isOpenCoursePath = (path: string): boolean => OPEN_COURSE.some((b) => under(path, b));
 
-export const isPublicPath = (path: string): boolean => isMarketingPath(path) || isOpenToolPath(path) || OPEN_COURSE.some((b) => under(path, b)) || OPEN_HUB.some((b) => under(path, b)) || SHARED.some((b) => under(path, b)) || OTHER.some((b) => under(path, b)) || isFile(path);
+export const isPublicPath = (path: string): boolean => isMarketingPath(path) || isOpenToolPath(path) || isPreviewToolPath(path) || OPEN_COURSE.some((b) => under(path, b)) || OPEN_HUB.some((b) => under(path, b)) || SHARED.some((b) => under(path, b)) || OTHER.some((b) => under(path, b)) || isFile(path);
 
 /** The pages of an account's own, and the ones a free account keeps beside the open tools: its account, feedback, a teacher's invite and the booker's list. */
 const FREE_ACCOUNT = ["/account", "/feedback", "/plan/invite", "/bookings"];
 
 /**
- * A page a free account may use: everything a visitor may open (the open tools, the course, the shared pages, marketing),
- * plus its own account pages, feedback, a teacher's invite and bookings (the Practice page is public). Everything else (the practice
+ * A page a free account may use: everything a visitor may open (the open tools, the course, the shared pages, marketing)
+ * but the paid tools' previews, plus its own account pages, feedback, a teacher's invite and bookings (the Practice page is public). Everything else (the practice
  * plan, the other theory tools, notes, the creator, the cheatsheet) is a paid page. Client-side only (features/explore/PaidGuard).
  */
-export const isFreeAccountPath = (path: string): boolean => isPublicPath(path) || FREE_ACCOUNT.some((b) => under(path, b));
+export const isFreeAccountPath = (path: string): boolean => (isPublicPath(path) && !isPreviewToolPath(path)) || FREE_ACCOUNT.some((b) => under(path, b));
 
 /** The login page, coming back to `pathAndQuery` afterwards. */
 export const loginHref = (pathAndQuery: string): string => `/login?next=${encodeURIComponent(pathAndQuery)}`;

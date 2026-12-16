@@ -9,7 +9,8 @@ false). It is a card on setup beside Student, and a visitor who makes an account
 tool is put on it at once and sent straight back to the tool (below). An account whose paid plan stops (a subscription
 that ends, a Checkout left unfinished, a code plan past its days) falls back to Free instead of being held on setup. On a
 paid page a free account sees the upgrade panel of `features/explore/PaidGuard` (pages split by `isFreeAccountPath` in
-`src/lib/publicPaths.ts`); visitors see the covers of `features/explore/FreeCover`.
+`src/lib/publicPaths.ts`), and on a paid tool under `/theory` a visitor and a free account get its preview (the top of the
+page open); visitors see the covers of `features/explore/FreeCover`.
 
 ## Parts
 

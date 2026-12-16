@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isMarketingPath, isOpenCoursePath, isFreeAccountPath, isOpenToolPath, isPublicPath, loginHref } from "./publicPaths";
+import { isMarketingPath, isOpenCoursePath, isFreeAccountPath, isOpenToolPath, isPreviewToolPath, isPublicPath, loginHref } from "./publicPaths";
 
 const PUBLIC = [
   "/", "/schools", "/faq", "/terms", "/privacy", "/demo", "/demo/guitar-beginner", "/login", "/login/confirm", "/claim",
@@ -9,7 +9,7 @@ const PUBLIC = [
   "/sitemap.xml", "/instruments/piano/a.mp3", "/images/teacher.webp", "/admin/dev", "/admin/content/stories", "/admin", "/admin/messages",
 ];
 const GATED = [
-  "/plan", "/theory/notes", "/theory/scalesx", "/tunerx", "/looperx", "/coursex", "/note/x", "/account", "/teachers/studio",
+  "/plan", "/theoryx", "/theory-notes", "/tunerx", "/looperx", "/coursex", "/note/x", "/account", "/teachers/studio",
   "/schools-x", "/demox", "/dev", "/devx", "/adminx", "/cheatsheet", "/welcome", "/claimx",
 ];
 
@@ -40,6 +40,16 @@ test("the open tools and the pages under them are public, with the app's bar", (
     assert.equal(isMarketingPath(p), false, p);
   }
   for (const p of ["/theory/arpeggios", "/theory/singing", "/course", "/theory"]) assert.equal(isOpenToolPath(p), false, p);
+});
+
+test("the paid tools under /theory are a public preview, not free-account pages", () => {
+  for (const p of ["/theory/notes", "/theory/arpeggios", "/theory/singing/runs", "/theory/scalesx", "/theory/cheatsheet"]) {
+    assert.equal(isPublicPath(p), true, p);
+    assert.equal(isPreviewToolPath(p), true, p);
+    assert.equal(isFreeAccountPath(p), false, p);
+    assert.equal(isOpenToolPath(p), false, p);
+  }
+  for (const p of ["/theory/scales", "/theory/scales/dorian/d", "/theory/caged", "/tuner", "/plan", "/theoryx", "/theory/scales/opengraph-image"]) assert.equal(isPreviewToolPath(p), false, p);
 });
 
 test("the Practice page is public, with the app's bar", () => {

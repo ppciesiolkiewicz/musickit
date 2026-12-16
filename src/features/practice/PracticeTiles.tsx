@@ -47,8 +47,8 @@ export default function PracticeTiles() {
   const router = useRouter();
   const { account, loaded, can } = useAccount();
   /**
-   * A visitor and an account on Free see a Free pill on the open tools. The others still open: a visitor gets the login
-   * page (src/proxy.ts), a free account the upgrade panel (PaidGuard).
+   * A visitor and an account on Free see a Free pill on the open tools. The others still open: a paid tool to its preview,
+   * the top of the page open and the rest under the paid-plan panel (PaidGuard).
    */
   const showFree = loaded && accountsOpen() && (!account || !can("paidTools"));
   const [query, setQuery] = useState("");
