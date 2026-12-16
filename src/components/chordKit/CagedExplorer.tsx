@@ -34,7 +34,7 @@ const play = "rounded-full border border-emerald-500/70 bg-emerald-500/10 px-2.5
 /** CAGED system: five chord forms, the neck box each one marks out, and the arpeggio, scale and pentatonic inside it. */
 export default function CagedExplorer({ initialRoot = DEFAULT_KEY_PC, initialQuality = "major", side = false, cover = noCover, children }: {
   initialRoot?: number; initialQuality?: CagedQuality;
-  /** lays something over each box's arpeggio, pentatonic and scale ("boxes"; the chord shape beside them stays): the open tool's free-account cover */
+  /** lays one cover over the five shape cards and `children` ("shapes"; the key's chords and the neck map above stay): the open tool's free-account cover */
   cover?: Cover;
   /** the settings as a column on the right (the CAGED page); off when embedded, where they float over the top */
   side?: boolean;
@@ -88,12 +88,14 @@ export default function CagedExplorer({ initialRoot = DEFAULT_KEY_PC, initialQua
 
       <Overview boxes={boxes} keyName={keyName} quality={quality} rootPc={rootPc} arpKind={arpKind} labelSystem={labelSystem} selected={selected} />
 
-      <div className="flex flex-col gap-4">
-        {boxes.map((box, i) => (
-          <BoxCard key={box.letter} box={box} index={i} rootPc={rootPc} quality={quality} arpKind={arpKind} labelSystem={labelSystem} badges={badges} notes={notes} selected={selected === i} onSelect={() => setSelected((v) => (v === i ? null : i))} cover={cover} />
-        ))}
-      </div>
-      {children}
+      {cover("shapes", <>
+        <div className="flex flex-col gap-4">
+          {boxes.map((box, i) => (
+            <BoxCard key={box.letter} box={box} index={i} rootPc={rootPc} quality={quality} arpKind={arpKind} labelSystem={labelSystem} badges={badges} notes={notes} selected={selected === i} onSelect={() => setSelected((v) => (v === i ? null : i))} />
+          ))}
+        </div>
+        {children}
+      </>, { contentClassName: "flex flex-col gap-4" })}
     </SettingsPanel>
   );
 }
@@ -356,8 +358,8 @@ function Overview({ boxes, keyName, quality, rootPc, arpKind, labelSystem, selec
   );
 }
 
-function BoxCard({ box, index, rootPc, quality, arpKind, labelSystem, badges, notes, selected, onSelect, cover }: {
-  box: CagedBox; index: number; rootPc: number; quality: CagedQuality; arpKind: ArpKind; labelSystem: LabelSystem; badges: boolean; notes: ReturnType<typeof layerNotes>; selected: boolean; onSelect: () => void; cover: Cover;
+function BoxCard({ box, index, rootPc, quality, arpKind, labelSystem, badges, notes, selected, onSelect }: {
+  box: CagedBox; index: number; rootPc: number; quality: CagedQuality; arpKind: ArpKind; labelSystem: LabelSystem; badges: boolean; notes: ReturnType<typeof layerNotes>; selected: boolean; onSelect: () => void;
 }) {
   const ctx = useMemo(() => cagedContext(rootPc, quality), [rootPc, quality]);
   const related = useMemo(() => boxChords(rootPc, quality, box).filter((c) => c.shape.suf !== box.shape.suf || c.rootFret !== box.rootFret).slice(0, 8), [rootPc, quality, box]);
@@ -380,7 +382,7 @@ function BoxCard({ box, index, rootPc, quality, arpKind, labelSystem, badges, no
         meta={fretText}
         accent={LANE_COLOURS[index % 5]}
       >
-        <BoxPanels box={box} rootPc={rootPc} quality={quality} arpKind={arpKind} labelSystem={labelSystem} badges={badges} notes={notes} cover={cover} compactCover={index > 0} />
+        <BoxPanels box={box} rootPc={rootPc} quality={quality} arpKind={arpKind} labelSystem={labelSystem} badges={badges} notes={notes} />
         {scaleChords.length > 0 && <Tier min="standard" what="Chords inside this box section">
           <div className="mt-3">
             <Section level={2}
@@ -419,12 +421,8 @@ function BoxCard({ box, index, rootPc, quality, arpKind, labelSystem, badges, no
 export type PanelName = "chord" | "arpeggio" | "pentatonic" | "scale";
 const PANEL_KEY: Record<PanelName, string> = { chord: "chord", arpeggio: "arp", pentatonic: "pent", scale: "scale" };
 
-function BoxPanels({ box, rootPc, quality, arpKind, labelSystem, badges, notes, only: wanted, className = "grid gap-3 sm:grid-cols-2 xl:grid-cols-4", cover, compactCover = false }: {
+function BoxPanels({ box, rootPc, quality, arpKind, labelSystem, badges, notes, only: wanted, className = "grid gap-3 sm:grid-cols-2 xl:grid-cols-4" }: {
   box: CagedBox; rootPc: number; quality: CagedQuality; arpKind: ArpKind; labelSystem: LabelSystem; badges: boolean; notes: ReturnType<typeof layerNotes>; /** the diagrams to draw, in this order; absent: all four */ only?: PanelName[]; className?: string;
-  /** over the arpeggio, pentatonic and scale ("boxes"), the chord left open; a cover takes the row under the chord on a narrow screen and the three columns beside it on a wide one */
-  cover?: Cover;
-  /** the cover is a repeat (every shape after the first): a short panel */
-  compactCover?: boolean;
 }) {
   const th = CAGED_THEORY[quality];
   const ctx = useMemo(() => cagedContext(rootPc, quality), [rootPc, quality]);
@@ -454,12 +452,5 @@ function BoxPanels({ box, rootPc, quality, arpKind, labelSystem, badges, notes, 
       <p className="text-xs text-slate-400">{p.notes}</p>
     </div>
   );
-  if (!cover) return <div className={className}>{shown.map(panel)}</div>;
-  const chord = shown.filter((p) => p.key === "chord"), rest = shown.filter((p) => p.key !== "chord");
-  return (
-    <div className={className}>
-      {chord.map(panel)}
-      {rest.length > 0 && cover("boxes", <>{rest.map(panel)}</>, { className: "col-span-full xl:col-span-3", contentClassName: "grid gap-3 sm:grid-cols-2 xl:grid-cols-3", compact: compactCover })}
-    </div>
-  );
+  return <div className={className}>{shown.map(panel)}</div>;
 }
