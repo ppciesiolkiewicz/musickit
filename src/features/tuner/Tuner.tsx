@@ -12,7 +12,6 @@ import TunerMeter from "./TunerMeter";
 import { useTunerChoice } from "./useTunerChoice";
 import { playReference } from "./reference";
 import TunerSettings, { label } from "./TunerSettings";
-import { SettingsPanel, SettingsSection } from "@/components/ui";
 import { migrateOldInput, openTunerInput, type TunerInput } from "./listen";
 
 const STORE = "musickit.tuner";
@@ -36,7 +35,7 @@ export interface ExternalInput {
  */
 export default function Tuner({ external, guide = false }: {
   external?: ExternalInput;
-  /** on the tuner page: the setup is the page's settings panel, and the reference pitch is an Advanced control there (in view below that only while it is not 440 Hz, so it can be put back) */
+  /** on the tuner page: the setup is a card under the meter, and the reference pitch is an Advanced control there (in view below that only while it is not 440 Hz, so it can be put back) */
   guide?: boolean;
 } = {}) {
   const [status, setStatus] = useState<MicStatus>("off");
@@ -108,7 +107,7 @@ export default function Tuner({ external, guide = false }: {
   const signed = (c: number) => `${Math.round(c) > 0 ? "+" : ""}${Math.round(c) || 0}`;
 
   const meter = (
-      <section aria-label="Meter" data-tour="tuner-meter" className="flex flex-col items-center gap-5 metal-panel rounded-2xl border border-slate-800 bg-slate-900/40 px-4 py-6 sm:px-8 sm:py-8 lg:order-2">
+      <section aria-label="Meter" data-tour="tuner-meter" className={`flex flex-col items-center gap-5 metal-panel rounded-2xl border border-slate-800 bg-slate-900/40 px-4 py-6 sm:px-8 sm:py-8 ${guide ? "" : "lg:order-2"}`}>
         <TunerMeter hz={hz} read={read} idle={(
           <>
             <span className="text-2xl font-light text-slate-300">{running ? "Play a string" : "Ready to tune"}</span>
@@ -147,8 +146,13 @@ export default function Tuner({ external, guide = false }: {
     </div>}
   </>;
 
-  // on the tuner page the setup is the page's settings panel, folded on a phone so the meter comes first
-  if (guide) return <SettingsPanel foldOnPhone settings={<SettingsSection first><div className="flex flex-col gap-4">{setup}</div></SettingsSection>}>{meter}</SettingsPanel>;
+  // on the tuner page the setup sits under the meter, not in a side panel
+  if (guide) return (
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
+      {meter}
+      <section aria-label="Setup" className="flex flex-col gap-4 metal-panel rounded-2xl border border-slate-800 bg-slate-900/40 p-4 sm:p-5">{setup}</section>
+    </div>
+  );
   return (
     <div className="grid items-start gap-4 lg:grid-cols-[minmax(18rem,22rem)_1fr]">
       {/* the meter first on a phone, beside the setup on a wide screen */}
