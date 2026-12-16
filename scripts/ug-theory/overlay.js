@@ -219,7 +219,7 @@
     .tools-in { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px 16px; }
     .title { min-width: 0; }
     .corner { display: flex; align-items: center; gap: 10px; }
-    .ctls { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px 10px; }
+    .ctls { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: stretch; gap: 14px 8px; padding-top: 4px; }
     .title h1 { font: 650 17px/1.3 system-ui, sans-serif; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .title p { margin: 0; color: var(--soft); font-size: 13px; }
     .title b { color: var(--ink); font-weight: 600; }
@@ -231,12 +231,13 @@
     .ctl button:active, .close:active { transform: scale(.96); }
     .ctl button[aria-pressed="true"] { border-color: oklch(68.5% 0.169 237.323 / .6); background-color: color-mix(in oklab, oklch(68.5% 0.169 237.323) 15%, var(--btn)); color: var(--on); }
     .ctl .lbl { display: inline-flex; align-items: center; gap: 5px; }
-    /* The toolbar's sections: each a rounded box with its name first. */
-    .grp { flex-wrap: wrap; gap: 6px; border: 1px solid var(--line); border-radius: 12px; padding: 5px 8px 5px 10px; }
-    .glbl { display: inline-flex; align-items: center; gap: 5px; margin-right: 4px; color: var(--soft); font-weight: 600; font-size: 12px; }
-    .grp .chk { display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; cursor: pointer; }
-    .grp .hint { flex-basis: 100%; font-size: 12px; color: var(--soft); }
-    .ctl output { min-width: 26px; text-align: center; color: var(--ink); font-variant-numeric: tabular-nums; }
+    /* The toolbar's sections: each a rounded box with its name set in the top border, so the name takes no room in the row. */
+    .grp { position: relative; gap: 6px; border: 1px solid var(--line); border-radius: 12px; padding: 7px 8px 5px; }
+    .glbl { position: absolute; top: 0; left: 9px; transform: translateY(-50%); display: inline-flex; align-items: center; gap: 4px;
+      padding: 0 5px; background: var(--tool); color: var(--soft); font-weight: 600; font-size: 11px; line-height: 1; white-space: nowrap; }
+    .grp .chk { display: inline-flex; align-items: center; gap: 6px; margin: 0 4px 0 6px; cursor: pointer; }
+    .glbl .hint { font-weight: 400; }
+    .ctl output { min-width: 26px; white-space: nowrap; text-align: center; color: var(--ink); font-variant-numeric: tabular-nums; }
     .close { width: 32px; padding: 0; color: var(--soft); }
     .close:hover { color: var(--ink); }
     .sheet { max-width: 980px; margin: 0 auto; padding: 20px 16px 50vh; overflow-x: auto;
@@ -573,14 +574,14 @@
           <button type="button" id="tDown" aria-label="Transpose down a semitone">${icon("minus", 14)}</button>
           <output id="tVal">${t > 0 ? "+" + t : t}</output>
           <button type="button" id="tUp" aria-label="Transpose up a semitone">${icon("plus", 14)}</button></div>
+        <div class="ctl grp" role="group" aria-label="Notes"><span class="glbl">Notes</span>
+          <button type="button" id="snoteBtn" aria-pressed="false" aria-controls="snote">${icon("sticky-note", 14)}<span>Song note</span></button></div>
         <div class="ctl grp" role="group" aria-label="Text"><span class="glbl">Text</span>
           <button type="button" id="aDown" aria-label="Smaller text" title="Smaller text">${icon("a-arrow-down")}</button>
           <button type="button" id="aUp" aria-label="Larger text" title="Larger text">${icon("a-arrow-up")}</button>
           <button type="button" id="aReset" aria-label="Reset text size" title="Reset text size">${icon("rotate-ccw", 14)}</button>
           <label class="chk"><input type="checkbox" id="rTwoRows" ${prefs.twoRows ? "checked" : ""}> Two rows per line</label></div>
-        <div class="ctl grp" role="group" aria-label="Notes"><span class="glbl">Notes</span>
-          <button type="button" id="snoteBtn" aria-pressed="false" aria-controls="snote">${icon("sticky-note", 14)}<span>Song note</span></button></div>
-        <div class="ctl grp" role="group" aria-label="Metronome/drums"><span class="glbl">${icon("metronome", 15)}Metronome/drums</span>
+        <div class="ctl grp" role="group" aria-label="Metronome/drums"><span class="glbl">${icon("metronome", 12)}Metronome/drums${song.bpm ? "" : `<span class="hint" title="This tab doesn't give a tempo, so set your own.">· No tempo in this tab</span>`}</span>
           <button type="button" id="metro" aria-pressed="${metroOn}">${metroLabel(metroOn)}</button>
           <button type="button" id="bpmDown" aria-label="Metronome slower">${icon("minus", 14)}</button>
           <output id="bpm"></output>
@@ -595,8 +596,7 @@
               <label class="mrow">Groove <select id="groove" ${prefs.sound === "drums" ? "" : "disabled"}>${T.GROOVES.map((g) =>
                 `<option value="${g.id}" ${prefs.groove === g.id ? "selected" : ""}>${esc(g.name)}</option>`).join("")}</select></label>
             </div>
-          </span>
-          ${song.bpm ? "" : `<span class="hint">This tab doesn't give a tempo, so set your own.</span>`}</div>
+          </span></div>
         </div>
         <p class="nerr" id="nErr" role="alert" hidden></p>
       </div></div>
