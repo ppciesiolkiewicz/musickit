@@ -18,6 +18,7 @@ import instagramProfilePng from "../../../../brand/instagram/profile.png";
 import instagramHighlightPng from "../../../../brand/instagram/highlight.png";
 import instagramPostPng from "../../../../brand/instagram/post.png";
 import instagramStoryPng from "../../../../brand/instagram/story.png";
+import instagramReelCoverPng from "../../../../brand/instagram/reel-cover.png";
 import youtubeProfilePng from "../../../../brand/youtube/profile.png";
 import youtubeBannerPng from "../../../../brand/youtube/banner.png";
 import youtubeWatermarkPng from "../../../../brand/youtube/watermark.png";
@@ -25,6 +26,8 @@ import youtubeThumbnailPng from "../../../../brand/youtube/thumbnail.png";
 import tiktokProfilePng from "../../../../brand/tiktok/profile.png";
 import tiktokCoverPng from "../../../../brand/tiktok/cover.png";
 import { BRAND_GROUPS, downloadName, type BrandPath } from "../model/brandPictures";
+import { BRAND_TEXT } from "../model/brandText";
+import CopyText from "./CopyText";
 
 /** Each picture's file, imported so the build serves it (brand/ is outside public/). The type asks for every listed path. */
 const FILES: Record<BrandPath, StaticImageData> = {
@@ -47,6 +50,7 @@ const FILES: Record<BrandPath, StaticImageData> = {
   "instagram/highlight.png": instagramHighlightPng,
   "instagram/post.png": instagramPostPng,
   "instagram/story.png": instagramStoryPng,
+  "instagram/reel-cover.png": instagramReelCoverPng,
   "youtube/profile.png": youtubeProfilePng,
   "youtube/banner.png": youtubeBannerPng,
   "youtube/watermark.png": youtubeWatermarkPng,
@@ -55,7 +59,10 @@ const FILES: Record<BrandPath, StaticImageData> = {
   "tiktok/cover.png": tiktokCoverPng,
 };
 
-/** /admin/content/brand: the pictures `npm run brand` writes into brand/, by place, each with its size and a Download link. */
+/**
+ * /admin/content/brand: the words for each profile (name, bio, link, hashtags), each with a Copy button, then the pictures
+ * `npm run brand` writes into brand/, by place, each with its size and a Download link.
+ */
 export default function BrandPage() {
   return (
     <div className="space-y-8">
@@ -63,6 +70,24 @@ export default function BrandPage() {
         The pictures <code>npm run brand</code> draws from <code>scripts/brand/brand.html</code>. To change one, change the template and run the
         command again.
       </p>
+      <section>
+        <h2 className="text-lg font-semibold text-slate-100">Profile text</h2>
+        <p className="mb-3 text-sm text-slate-400">
+          The name, bio and link for each profile, and words for a first post. They say what the home page says, so change them
+          with it (<code>src/features/devtools/model/brandText.ts</code>).
+        </p>
+        <div className="space-y-5">
+          {BRAND_TEXT.map((group) => (
+            <div key={group.title}>
+              <h3 className="mb-2 font-semibold text-slate-300">{group.title}</h3>
+              <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {group.texts.map((t) => <CopyText key={t.label} item={t} />)}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+      <h2 className="text-xl font-semibold text-slate-100">Pictures</h2>
       {BRAND_GROUPS.map((group) => (
         <section key={group.title}>
           <h2 className="mb-3 text-lg font-semibold text-slate-100">{group.title}</h2>

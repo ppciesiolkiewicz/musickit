@@ -19,4 +19,5 @@ test("downloads are named for the brand and the place", () => {
   assert.equal(downloadName("instagram/profile.png"), "attunr-instagram-profile.png");
   assert.equal(downloadName("logo/logo-dark.svg"), "attunr-logo-dark.svg");
   assert.equal(downloadName("mark/favicon.ico"), "attunr-mark-favicon.ico");
+  assert.equal(downloadName("mark/mark.svg"), "attunr-mark.svg");
 });

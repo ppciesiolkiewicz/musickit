@@ -27,6 +27,7 @@ The square tile.
 - `profile.png`: 1080×1080. Instagram cuts it to a circle; the word and dots sit well inside it.
 - `highlight.png`: 1080×1080, the "a" tile, for story highlight covers.
 - `post.png`: 1080×1080, and `story.png`: 1080×1920. The wordmark with the site's line and address, for a post or a story that has no picture of its own. The words are the link preview's (`src/app/opengraph-image.tsx`); change them in both.
+- `reel-cover.png`: 1080×1920, a Reels cover. The profile grid shows only its middle 1080×1440, so the words sit there, and the tagline keeps clear of the buttons on the right, as on the TikTok cover.
 
 ## youtube/
 

@@ -47,6 +47,7 @@ export const BRAND_GROUPS = [
       { path: "instagram/highlight.png", desc: "The \"a\" tile, for story highlight covers." },
       { path: "instagram/post.png", desc: "The wordmark with the site's line and address, for a post with no picture of its own." },
       { path: "instagram/story.png", desc: "The same for a story." },
+      { path: "instagram/reel-cover.png", desc: "A Reels cover in 9:16. The profile grid shows only the middle 3:4, and the words sit there." },
     ],
   },
   {
@@ -73,5 +74,5 @@ export type BrandPath = (typeof BRAND_GROUPS)[number]["pictures"][number]["path"
 /** The name a download is saved under: "attunr-instagram-profile.png", "attunr-logo-dark.svg". */
 export function downloadName(path: string): string {
   const [folder, file] = path.split("/");
-  return file.startsWith(`${folder}-`) ? `attunr-${file}` : `attunr-${folder}-${file}`;
+  return file.startsWith(`${folder}-`) || file.startsWith(`${folder}.`) ? `attunr-${file}` : `attunr-${folder}-${file}`;
 }

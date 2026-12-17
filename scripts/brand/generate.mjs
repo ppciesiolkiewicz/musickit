@@ -58,6 +58,9 @@ const PICTURES = [
   { out: "instagram/highlight.png", ...tile("letter", 1080, DARK, false) },
   { out: "instagram/post.png", ...card(1080, 1080) },
   { out: "instagram/story.png", ...card(1080, 1920) },
+  // a Reels cover: 9:16, and the profile grid shows only its middle 3:4 (1080×1440), where the centred words sit;
+  // the tagline kept clear of the buttons on the right, as on the TikTok cover
+  { out: "instagram/reel-cover.png", ...card(1080, 1920), textWidth: 680 },
   // youtube: the channel picture is cut to a circle; the watermark sits in a corner of every video
   { out: "youtube/profile.png", ...tile("mark", 800, DARK, false) },
   { out: "youtube/banner.png", ...banner() },
