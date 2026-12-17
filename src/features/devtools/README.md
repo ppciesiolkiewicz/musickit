@@ -3,7 +3,7 @@
 Pages for working on the app: under `/admin/dev` the autoplan prompt (studio), player data, the code; under `/admin/content`
 the tools for writing and recording lessons (the library, the learning path, the tools videos (its page is
 `src/features/contentVideos`'s, `ui/ToolVideos.tsx`), the stories, the views (its page is `src/features/guide`'s, `ViewsTable.tsx`), the riff maker, the video
-studio, the copy notes, the brand pictures (`brand/BrandPage.tsx`: every file in the repo's `brand/`, imported so the build serves it, listed in `model/brandPictures.ts`; a test fails when the folder and the list differ; above them the profile text, `model/brandText.ts`, each with its length against the platform's limit, which a test holds)). Spec: `docs/superpowers/specs/2026-10-31-prompt-devtools-design.md`.
+studio, the copy notes, the brand pictures (`brand/BrandPage.tsx`: every file in the repo's `brand/`, imported so the build serves it, listed in `model/brandPictures.ts`; a test fails when the folder and the list differ; with each platform's pictures, by section (its profile, its posts), its words to copy, `model/brandText.ts`, each with its length against the platform's limit, which a test holds; the logo and the app icon come last)). Spec: `docs/superpowers/specs/2026-10-31-prompt-devtools-design.md`.
 
 ## Rules
 

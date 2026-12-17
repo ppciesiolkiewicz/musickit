@@ -59,66 +59,67 @@ const FILES: Record<BrandPath, StaticImageData> = {
   "tiktok/cover.png": tiktokCoverPng,
 };
 
+type Picture = (typeof BRAND_GROUPS)[number]["pictures"][number];
+
+/** One picture: its preview, file, size, what it is for and a Download link. */
+function PictureCard({ p }: { p: Picture }) {
+  const file = FILES[p.path];
+  const light = "light" in p && p.light;
+  return (
+    <li className="flex flex-col rounded-xl border border-slate-700 bg-slate-900/60 p-3">
+      <div className={`flex h-40 items-center justify-center rounded-lg p-2 ${light ? "bg-white" : "bg-[#0b0b0b]"}`}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- the file as it is, an SVG or an .ico among them, not a resized copy */}
+        <img src={file.src} alt="" className="max-h-full max-w-full object-contain" />
+      </div>
+      <div className="mt-2 flex items-baseline justify-between gap-2">
+        <span className="font-mono text-xs text-slate-300">{p.path}</span>
+        {file.width > 0 && <span className="shrink-0 text-xs text-slate-500">{file.width}×{file.height}</span>}
+      </div>
+      <p className="mt-1 flex-1 text-sm text-slate-400">{p.desc}</p>
+      <a
+        href={file.src}
+        download={downloadName(p.path)}
+        className="mt-3 self-start rounded-lg border border-emerald-500/40 px-3 py-1 text-sm text-emerald-200 hover:border-emerald-400/80 hover:bg-emerald-500/10"
+      >
+        Download
+      </a>
+    </li>
+  );
+}
+
 /**
- * /admin/content/brand: the words for each profile (name, bio, link, hashtags), each with a Copy button, then the pictures
- * `npm run brand` writes into brand/, by place, each with its size and a Download link.
+ * /admin/content/brand: a part for each platform (Instagram, TikTok, YouTube), then the logo and the app icon. In each,
+ * by section (a profile, its posts), the words to copy (`brandText.ts`) and then the pictures `npm run brand` writes into
+ * brand/ to download.
  */
 export default function BrandPage() {
   return (
-    <div className="space-y-8">
+    <div className="space-y-10">
       <p className="text-sm text-slate-400">
-        The pictures <code>npm run brand</code> draws from <code>scripts/brand/brand.html</code>. To change one, change the template and run the
-        command again.
+        The words and pictures for each profile. The pictures come from <code>scripts/brand/brand.html</code>: to change one, change the
+        template and run <code>npm run brand</code>. The words say what the home page says, so change them with it
+        (<code>src/features/devtools/model/brandText.ts</code>).
       </p>
-      <section>
-        <h2 className="text-lg font-semibold text-slate-100">Profile text</h2>
-        <p className="mb-3 text-sm text-slate-400">
-          The name, bio and link for each profile, and words for a first post. They say what the home page says, so change them
-          with it (<code>src/features/devtools/model/brandText.ts</code>).
-        </p>
-        <div className="space-y-5">
-          {BRAND_TEXT.map((group) => (
-            <div key={group.title}>
-              <h3 className="mb-2 font-semibold text-slate-300">{group.title}</h3>
-              <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {group.texts.map((t) => <CopyText key={t.label} item={t} />)}
-              </ul>
+      {BRAND_GROUPS.map((group) => {
+        const texts = BRAND_TEXT.find((t) => t.title === group.title)?.texts ?? [];
+        const sections = [...new Set<string>([...texts.map((t) => t.section), ...group.pictures.map((p) => p.section)])];
+        return (
+          <section key={group.title}>
+            <h2 className="mb-3 border-b border-slate-800 pb-2 text-xl font-semibold text-slate-100">{group.title}</h2>
+            <div className="space-y-5">
+              {sections.map((section) => (
+                <div key={section}>
+                  <h3 className="mb-2 font-semibold text-slate-300">{section}</h3>
+                  <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    {texts.filter((t) => t.section === section).map((t) => <CopyText key={t.label} item={t} />)}
+                    {group.pictures.filter((p) => p.section === section).map((p) => <PictureCard key={p.path} p={p} />)}
+                  </ul>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-      </section>
-      <h2 className="text-xl font-semibold text-slate-100">Pictures</h2>
-      {BRAND_GROUPS.map((group) => (
-        <section key={group.title}>
-          <h2 className="mb-3 text-lg font-semibold text-slate-100">{group.title}</h2>
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {group.pictures.map((p) => {
-              const file = FILES[p.path];
-              const light = "light" in p && p.light;
-              return (
-                <li key={p.path} className="flex flex-col rounded-xl border border-slate-700 bg-slate-900/60 p-3">
-                  <div className={`flex h-40 items-center justify-center rounded-lg p-2 ${light ? "bg-white" : "bg-[#0b0b0b]"}`}>
-                    {/* eslint-disable-next-line @next/next/no-img-element -- the file as it is, an SVG or an .ico among them, not a resized copy */}
-                    <img src={file.src} alt="" className="max-h-full max-w-full object-contain" />
-                  </div>
-                  <div className="mt-2 flex items-baseline justify-between gap-2">
-                    <span className="font-mono text-xs text-slate-300">{p.path}</span>
-                    {file.width > 0 && <span className="shrink-0 text-xs text-slate-500">{file.width}×{file.height}</span>}
-                  </div>
-                  <p className="mt-1 flex-1 text-sm text-slate-400">{p.desc}</p>
-                  <a
-                    href={file.src}
-                    download={downloadName(p.path)}
-                    className="mt-3 self-start rounded-lg border border-emerald-500/40 px-3 py-1 text-sm text-emerald-200 hover:border-emerald-400/80 hover:bg-emerald-500/10"
-                  >
-                    Download
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      ))}
+          </section>
+        );
+      })}
     </div>
   );
 }

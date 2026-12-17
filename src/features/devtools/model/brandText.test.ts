@@ -17,3 +17,17 @@ test("length counts characters, not UTF-16 units", () => {
   assert.equal(textLength("in beta ↓"), 9);
   assert.equal(textLength("🎸"), 1);
 });
+
+test("each platform's text sits with its pictures", async () => {
+  const { BRAND_GROUPS } = await import("./brandPictures");
+  for (const g of BRAND_TEXT) {
+    const pictures = BRAND_GROUPS.find((p) => p.title === g.title);
+    assert.ok(pictures, g.title);
+    const sections = new Set<string>(pictures.pictures.map((p) => p.section));
+    for (const t of g.texts) assert.ok(sections.has(t.section), `${g.title} ${t.label}: no "${t.section}" pictures`);
+  }
+});
+
+test("no text says attunr is free or in beta", () => {
+  for (const g of BRAND_TEXT) for (const t of g.texts) assert.doesNotMatch(t.text, /\bfree\b|\bbeta\b/i, `${g.title} ${t.label}`);
+});
