@@ -222,35 +222,55 @@ export function explainChord(sym: string, key: Key): ChordStory | null {
   if (!c) return null;
   const r = chordInKey(c, key, ctxOf(key));
   const tonic = keyName(key.pc);
+  const home = `${tonic}${key.minor ? "m" : ""}`;
+  const label = keyLabel(key);
   const step = mod12(c.root - key.pc);
   const rootName = c.names[0];
-  const lines: string[] = [];
-  const deg = MAJOR_STEPS.indexOf(step);
-  const scale = ctxOf(key).steps.map((st) => mod12(st));
-  const inScale = scale.includes(step);
-  if (deg >= 0 && inScale) lines.push(`The ${ORDINALS[deg]} chord of the key, built on ${rootName}, the ${ORDINALS[deg]} note of ${keyLabel(key)}.`);
-  else {
-    // the numerals count from the major scale on the key's home note: a note a half step off it gets a ♭ or ♯
-    const below = MAJOR_STEPS.indexOf(mod12(step + 1));
-    const above = MAJOR_STEPS.indexOf(mod12(step - 1));
-    const flat = r.roman.startsWith("♭");
-    const d = flat ? below : above;
-    if (d >= 0)
-      lines.push(
-        `Built on ${rootName}, a half step ${flat ? "below" : "above"} the ${ORDINALS[d]} note of ${tonic} major. The numbers count from the major scale, so its number has a ${flat ? "♭" : "♯"}.`,
-      );
-    else if (deg >= 0) lines.push(`Built on ${rootName}, the ${ORDINALS[deg]} note of ${tonic} major.`);
-  }
+  const name = pretty(sym.split("/")[0]);
   const sus = /^(7?sus|5$)/.test(c.suffix);
-  if (c.dim) lines.push("A diminished chord, so its number is lower case with a °.");
+  const has = (semis: number) => c.pcs.some((p) => mod12(p - c.root) === semis);
+  const aug = !c.minor && !c.dim && has(8) && !has(7);
+  const lines: string[] = [];
+  const scale = ctxOf(key).steps.map((st) => mod12(st));
+  const at = scale.indexOf(step);
+  const acc = r.roman.startsWith("♭") ? "♭" : r.roman.startsWith("♯") ? "♯" : "";
+  const deg = MAJOR_STEPS.indexOf(step);
+  if (at >= 0) {
+    lines.push(`The ${name} chord is the ${ORDINALS[at]} chord of ${label}, built on the ${rootName} note.`);
+    // the numerals count from the major scale on the key's home note, so a minor key's 3rd, 6th and 7th get a ♭
+    if (acc) lines.push(`The numbers count from ${tonic} major, where the ${ORDINALS[at]} note is a half step higher, so this number has a ♭.`);
+  } else {
+    const d = MAJOR_STEPS.indexOf(mod12(step + (acc === "♭" ? 1 : -1)));
+    lines.push(`The ${name} chord is built on the ${rootName} note, which is not in ${label}.`);
+    if (acc && d >= 0)
+      lines.push(`The numbers count from ${tonic} major, where ${rootName} is a half step ${acc === "♭" ? "below" : "above"} the ${ORDINALS[d]} note, so this number has a ${acc}.`);
+    else if (deg >= 0) lines.push(`The numbers count from ${tonic} major, where ${rootName} is the ${ORDINALS[deg]} note.`);
+  }
+  if (c.dim) lines.push("It's diminished, so its number is lower case with a °.");
   else if (c.suffix === "ø7") lines.push("Its 3rd is minor, so its number is lower case.");
-  else if (!sus) lines.push(c.minor ? "A minor chord, so its number is lower case." : "A major chord, so its number is upper case.");
+  else if (aug) lines.push("It's augmented, which means its 5th is a half step higher than in the major chord.");
+  else if (!sus) lines.push(c.minor ? "It's minor, so its number is lower case." : "It's major, so its number is upper case.");
+  // what the chord on this note is with only the key's notes, when the song plays it another way
+  let usual = "";
+  if (at >= 0 && !sus) {
+    const third = mod12(scale[(at + 2) % 7] - step);
+    const fifth = mod12(scale[(at + 4) % 7] - step);
+    const want = third === 4 ? "" : fifth === 6 ? "dim" : "m";
+    const have = c.dim || c.suffix === "ø7" ? "dim" : c.minor ? "m" : "";
+    if (!aug && want !== have) usual = `${rootName}${want}`;
+  }
+  const pulls = step === 7 && !c.minor && !c.dim && !sus && !aug;
+  if (usual && pulls && key.minor)
+    lines.push(`In ${label} it's normally ${usual}. Songs make it major so it pulls harder back to the 1st chord, ${home}.`);
+  else {
+    if (usual) lines.push(`In ${label} it's normally ${usual}.`);
+    if (pulls) lines.push(`It pulls back to the 1st chord, ${home}.`);
+  }
   const extra = SUFFIX_LINES[c.dim && c.suffix === "7" ? "°7" : c.suffix];
   if (extra) lines.push(extra);
   const bass = sym.split("/")[1];
   if (bass) lines.push(`/${pretty(bass)} puts ${pretty(bass)} at the bottom of the chord.`);
-  if (step === 0 && c.minor === key.minor && !sus) lines.push("It is the home chord, so songs in this key often end on it.");
-  if (step === 7 && !c.minor && !c.dim && !sus) lines.push(`It pulls back to the 1st chord, ${tonic}${key.minor ? "m" : ""}.`);
+  if (step === 0 && c.minor === key.minor && !c.dim && !sus && !aug) lines.push("It's the home chord, so songs in this key often end on it.");
   return { roman: r.roman, inKey: r.outside.length === 0, lines, notes: r.notes, outside: r.outside };
 }
 

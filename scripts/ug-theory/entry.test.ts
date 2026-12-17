@@ -66,9 +66,9 @@ test("explainChord: a chord of the key, its number and why the case", () => {
   const em = explainChord("Em", E_MINOR)!;
   assert.equal(em.roman, "i");
   assert.deepEqual(em.lines, [
-    "The 1st chord of the key, built on E, the 1st note of E minor.",
-    "A minor chord, so its number is lower case.",
-    "It is the home chord, so songs in this key often end on it.",
+    "The Em chord is the 1st chord of E minor, built on the E note.",
+    "It's minor, so its number is lower case.",
+    "It's the home chord, so songs in this key often end on it.",
   ]);
   const g7 = explainChord("G7", C_MAJOR)!;
   assert.equal(g7.roman, "V7");
@@ -79,7 +79,27 @@ test("explainChord: a chord of the key, its number and why the case", () => {
 test("explainChord: a ♭ numeral says what the ♭ means", () => {
   const g = explainChord("G", E_MINOR)!;
   assert.equal(g.roman, "♭III");
-  assert.equal(g.lines[0], "Built on G, a half step below the 3rd note of E major. The numbers count from the major scale, so its number has a ♭.");
+  assert.equal(g.lines[0], "The G chord is the 3rd chord of E minor, built on the G note.");
+  assert.equal(g.lines[1], "The numbers count from E major, where the 3rd note is a half step higher, so this number has a ♭.");
+  const bb = explainChord("Bb", C_MAJOR)!;
+  assert.equal(bb.roman, "♭VII");
+  assert.deepEqual(bb.lines.slice(0, 2), [
+    "The B♭ chord is built on the B♭ note, which is not in C major.",
+    "The numbers count from C major, where B♭ is a half step below the 7th note, so this number has a ♭.",
+  ]);
+});
+
+test("explainChord: a chord played another way than the key's own says what it normally is", () => {
+  const fs = explainChord("F#", { pc: 11, minor: true })!;
+  assert.equal(fs.roman, "V");
+  assert.deepEqual(fs.lines, [
+    "The F♯ chord is the 5th chord of B minor, built on the F♯ note.",
+    "It's major, so its number is upper case.",
+    "In B minor it's normally F♯m. Songs make it major so it pulls harder back to the 1st chord, Bm.",
+  ]);
+  assert.ok(explainChord("D", C_MAJOR)!.lines.includes("In C major it's normally Dm."));
+  assert.ok(!explainChord("Dm", C_MAJOR)!.lines.some((l) => l.includes("normally")));
+  assert.ok(!explainChord("A7sus4", E_MINOR)!.lines.some((l) => l.includes("normally")));
 });
 
 test("explainChord: a sus chord is neither major nor minor", () => {
