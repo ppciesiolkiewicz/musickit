@@ -4,6 +4,7 @@ import Icon from "@/components/Icon";
 import type { Article } from "../model";
 import { articleStats } from "../stats";
 import { TOPIC_STYLE, tagOf } from "./topicTags";
+import { articlePath } from "../model";
 
 /**
  * One article as a card linking to /learn/<slug>: its title, its intro, and what is on the page (how many exercises, or how
@@ -13,7 +14,7 @@ export default function ArticleCard({ article, heading: H = "h2" }: { article: A
   const { exercises, minutes } = articleStats(article);
   return (
     <Link
-      href={`/learn/${article.slug}`}
+      href={articlePath(article)}
       className="metal-panel group flex h-full flex-col gap-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-4 sm:p-5 transition hover:border-sky-500/50 hover:bg-slate-900/80 focus-visible:border-sky-400 focus-visible:outline-none"
     >
       <div className="grid grid-cols-1 items-start sm:grid-cols-[1fr_auto] gap-x-4 gap-y-3 sm:gap-x-6">

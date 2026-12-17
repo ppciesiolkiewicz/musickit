@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { ARTICLES } from "@/features/articles";
+import { articlePath } from "@/features/articles/model";
 import { TOPIC_SLUGS, topicUpdated } from "@/features/articles/topics";
 import { SITE_URL } from "@/lib/site";
 import { OPEN_TOOLS } from "@/lib/publicPaths";
@@ -58,7 +59,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/kickstarter`, lastModified: day(CHANGED["/kickstarter"]), changeFrequency: "monthly", priority: 0.5 },
     { url: `${SITE_URL}/online-looper`, lastModified: day(CHANGED["/online-looper"]), changeFrequency: "monthly", priority: 0.7 },
     ...TOPIC_SLUGS.map((t) => ({ url: `${SITE_URL}/learn/${t}`, lastModified: day(topicUpdated(t)), changeFrequency: "weekly" as const, priority: 0.7 })),
-    ...ARTICLES.map((a) => ({ url: `${SITE_URL}/learn/${a.slug}`, lastModified: day(a.updated), changeFrequency: "monthly" as const, priority: 0.7 })),
+    ...ARTICLES.map((a) => ({ url: `${SITE_URL}${articlePath(a)}`, lastModified: day(a.updated), changeFrequency: "monthly" as const, priority: 0.7 })),
     { url: `${SITE_URL}/course`, lastModified: day(sections.map((s) => s.day).sort().at(-1) ?? CHANGED.course), changeFrequency: "weekly", priority: 0.8 },
     ...sections.map((s) => ({ url: `${SITE_URL}${s.href}`, lastModified: day(s.day), changeFrequency: "monthly" as const, priority: 0.7 })),
     { url: `${SITE_URL}/practice`, lastModified: day(CHANGED["/practice"]), changeFrequency: "monthly", priority: 0.7 },

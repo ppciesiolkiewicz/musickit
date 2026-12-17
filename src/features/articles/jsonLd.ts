@@ -1,5 +1,5 @@
 import { authorJsonLd } from "./author";
-import type { Article } from "./model";
+import { articlePath, type Article } from "./model";
 
 /**
  * The structured data for an article at /learn/<slug>: an Article (written by Pio, a Person whose page is /about, published by the site's Organization, from the root
@@ -7,7 +7,7 @@ import type { Article } from "./model";
  * `site` is the site's address with no trailing slash (`SITE_URL`).
  */
 export function articleJsonLd(a: Article, site: string) {
-  const url = `${site}/learn/${a.slug}`;
+  const url = `${site}${articlePath(a)}`;
   const org = { "@id": `${site}/#organization` };
   return {
     "@context": "https://schema.org",
@@ -29,8 +29,9 @@ export function articleJsonLd(a: Article, site: string) {
         "@type": "BreadcrumbList",
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Home", item: `${site}/` },
-          { "@type": "ListItem", position: 2, name: "Learn", item: `${site}/learn` },
-          { "@type": "ListItem", position: 3, name: a.title, item: url },
+          // a page of its own sits under Home, not under Learn
+          ...(a.path ? [] : [{ "@type": "ListItem", position: 2, name: "Learn", item: `${site}/learn` }]),
+          { "@type": "ListItem", position: a.path ? 2 : 3, name: a.title, item: url },
         ],
       },
     ],
@@ -41,7 +42,7 @@ export function articleJsonLd(a: Article, site: string) {
  * The structured data for a topic's page at /learn/<topic>: a CollectionPage listing its articles, published by the site's
  * Organization, and its breadcrumb, Home › Learn › the topic.
  */
-export function topicJsonLd(t: { topic: string; title: string; description: string }, articles: Pick<Article, "slug" | "title">[], site: string) {
+export function topicJsonLd(t: { topic: string; title: string; description: string }, articles: Pick<Article, "slug" | "title" | "path">[], site: string) {
   const url = `${site}/learn/${t.topic}`;
   return {
     "@context": "https://schema.org",
@@ -56,7 +57,7 @@ export function topicJsonLd(t: { topic: string; title: string; description: stri
         publisher: { "@id": `${site}/#organization` },
         mainEntity: {
           "@type": "ItemList",
-          itemListElement: articles.map((a, i) => ({ "@type": "ListItem", position: i + 1, url: `${site}/learn/${a.slug}`, name: a.title })),
+          itemListElement: articles.map((a, i) => ({ "@type": "ListItem", position: i + 1, url: `${site}${articlePath(a)}`, name: a.title })),
         },
       },
       {

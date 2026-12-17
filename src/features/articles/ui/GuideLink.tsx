@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { articleOf } from "../index";
+import { articlePath } from "../model";
 
 /**
  * A link to a public article from a tool page, its title as the link text ("Free guide: The CAGED system on guitar: one chord,
@@ -8,5 +9,5 @@ import { articleOf } from "../index";
 export default function GuideLink({ slug, className }: { slug: string; className?: string }) {
   const a = articleOf(slug);
   if (!a) return null;
-  return <Link href={`/learn/${a.slug}`} className={className}>Free guide: {a.title} →</Link>;
+  return <Link href={articlePath(a)} className={className}>Free guide: {a.title} →</Link>;
 }

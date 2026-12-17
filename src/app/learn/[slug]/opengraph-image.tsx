@@ -12,7 +12,7 @@ import { articleArt } from "@/features/articles/art";
 export const alt = "A guide from attunr: short practice with exercises on the page";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const generateStaticParams = () => ARTICLES.map((a) => ({ slug: a.slug }));
+export const generateStaticParams = () => ARTICLES.filter((a) => !a.path).map((a) => ({ slug: a.slug }));
 
 const BG = "#0f1115";
 const INK = "#f3f1ec";

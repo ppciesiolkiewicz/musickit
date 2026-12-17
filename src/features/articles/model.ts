@@ -77,8 +77,13 @@ export const NAMES_ARTICLE = "intervals-and-solfege";
 export const TOPICS = { singing: "Singing", guitar: "Guitar", theory: "Theory" } as const;
 export type Topic = keyof typeof TOPICS;
 
-/** A public article at /learn/<slug>, written for one search (NEW21). */
+/** Where an article lives: its own `path` when it has one, else /learn/<slug>. */
+export const articlePath = (a: { slug: string; path?: string }): string => a.path ?? `/learn/${a.slug}`;
+
+/** A public article at /learn/<slug> (or at its own `path`), written for one search (NEW21). */
 export interface Article {
+  /** The page's address when it is not under /learn: a page of its own in src/app, a redirect from /learn/<slug> in next.config.ts, and its path in MARKETING (lib/publicPaths). */
+  path?: string;
   slug: string;
   /** the page's heading */
   title: string;

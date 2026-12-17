@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import { DOC_VERSIONS } from "@/features/library/seed/versions";
 import { parseTool } from "@/features/plan/model/tools";
 import { ARTICLES } from "./index";
+import { articlePath } from "./model";
 import { articleJsonLd } from "./jsonLd";
 import { blockRoots, markArticle, markTitle, runsOf } from "./marks";
 import { GLOSSARY } from "@/features/course/glossary";
@@ -78,9 +79,9 @@ describe("articles", () => {
       const [article, crumbs] = articleJsonLd(a, "https://x.test")["@graph"];
       assert.equal(article.headline, a.title);
       assert.equal(article.dateModified, a.updated);
-      assert.equal(article.image, `https://x.test/learn/${a.slug}/opengraph-image`);
+      assert.equal(article.image, `https://x.test${articlePath(a)}/opengraph-image`);
       assert.deepEqual(article.publisher, { "@id": "https://x.test/#organization" });
-      assert.deepEqual(crumbs.itemListElement?.map((c) => c.item), ["https://x.test/", "https://x.test/learn", `https://x.test/learn/${a.slug}`]);
+      assert.deepEqual(crumbs.itemListElement?.map((c) => c.item), ["https://x.test/", ...(a.path ? [] : ["https://x.test/learn"]), `https://x.test${articlePath(a)}`]);
     }
   });
 

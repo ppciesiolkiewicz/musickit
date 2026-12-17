@@ -2,6 +2,7 @@ import type { Article } from "../model";
 
 export const ultimateGuitarChordNumbers: Article = {
   slug: "music-theory-extension-for-ultimate-guitar",
+  path: "/music-theory-extension-for-ultimate-guitar",
   title: "Learn the theory behind any song on Ultimate Guitar",
   metaTitle: "Ultimate Guitar Chord Numbers and Key: A Free Chrome Extension · attunr",
   description: "Learn Ultimate Guitar songs faster and solo over them. A free Chrome extension shows the key, chord numbers and scales that fit, linked to the Scale explorer.",

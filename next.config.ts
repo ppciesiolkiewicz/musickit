@@ -45,6 +45,8 @@ const nextConfig: NextConfig = {
         { source: `/${s}`, destination: `/theory/${s}`, permanent: true },
         { source: `/${s}/:path*`, destination: `/theory/${s}/:path*`, permanent: true },
       ]),
+      // the Ultimate Guitar extension's article moved out of /learn to a page of its own
+      { source: "/learn/music-theory-extension-for-ultimate-guitar", destination: "/music-theory-extension-for-ultimate-guitar", permanent: true },
       // the drone page became the metronome & drone page
       { source: "/theory/drone", destination: "/theory/metronome-drone", permanent: true },
       // the four-stage outline was folded into the course

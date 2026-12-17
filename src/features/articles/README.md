@@ -1,6 +1,6 @@
 # Articles
 
-Public articles at `/learn/<slug>`, each written for one search a persona makes (task NEW21 in `tasks.txt`; who ranks for
+Public articles at `/learn/<slug>` (one with a `path` of its own, today the Ultimate Guitar extension's at `/music-theory-extension-for-ultimate-guitar`, lives there instead: its page in `src/app`, a redirect from `/learn/<slug>`, and its path in `MARKETING`; `/learn` still lists it), each written for one search a persona makes (task NEW21 in `tasks.txt`; who ranks for
 what is on `/admin/dev/search`). Anyone can read them without logging in (`/learn` is in `MARKETING`, `src/lib/publicPaths.ts`),
 and they are in the sitemap (`src/app/sitemap.ts`, dated by each article's `updated`). They are linked as **Learn** in the site
 footer, as cards in the home page's **Try it now** section (`PlayersEnding`), from the FAQ ("Can I try attunr before I sign up?")
