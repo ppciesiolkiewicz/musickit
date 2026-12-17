@@ -40,3 +40,12 @@ The square tile.
 
 - `profile.png`: 1080×1080, the profile picture. TikTok cuts it to a circle.
 - `cover.png`: 1080×1920, the story picture, for a video's cover. Everything sits in the middle, clear of the buttons on the right and the caption at the bottom.
+
+## extension/
+
+The Ultimate Guitar Chrome extension's icons (its repo, `music-theory-for-ultimate-guitar`, sits next to this one; the run also writes the letter tiles into its `extension/icons/`).
+
+- `icon-16.png`, `icon-48.png`, `icon-128.png`: the "a" tile at the sizes the extension's manifest asks for. 128 is the Web Store icon.
+- `store-128.png`, `store-name-128.png`: the icon to upload to the Chrome Web Store, with the "a" or the full name. Google asks for 96×96 artwork in a 128×128 PNG with 16 px of transparent space on each side, and a faint light glow on a mostly dark icon so it shows on dark pages (developer.chrome.com/webstore/images#icons).
+- `promo-small-440x280.png`, `promo-marquee-1400x560.png`: the Web Store's promo tiles, with no alpha channel. The small one is required.
+- `name-128.png`, `name-512.png`: the word over its dots, rounded, for the store listing and anywhere the icon shows large. Below 128 the word is too small to read.

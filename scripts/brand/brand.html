@@ -7,7 +7,7 @@
   /* The fonts (Outfit for the word, Geist for the rest) are injected by generate.mjs as data: URIs, from src/app/_og. */
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { background: transparent; }
-  body { display: inline-block; font-family: Geist, sans-serif; -webkit-font-smoothing: antialiased; }
+  body { display: inline-block; vertical-align: top; font-family: Geist, sans-serif; -webkit-font-smoothing: antialiased; }
   #frame { display: flex; align-items: center; justify-content: center; overflow: hidden; }
   .word { font-family: Outfit, sans-serif; font-weight: 600; line-height: 1; white-space: nowrap; }
   .dots { display: flex; }
@@ -102,6 +102,15 @@ function banner(spec, ink) {
   return col;
 }
 
+/* A Web Store promo tile: the wordmark over one line saying what the extension does, sized from the tile's height. */
+function promo(spec, ink) {
+  const h = spec.height;
+  const col = el("div", "col");
+  col.appendChild(wordmark(0.3 * h, ink));
+  col.appendChild(el("div", null, { fontSize: px(0.085 * h), marginTop: px(0.11 * h), color: MUTED }, spec.tagline));
+  return col;
+}
+
 /* Draws one picture into #frame. A spec without a width is drawn at the size of its content plus `pad`. */
 window.render = async (spec) => {
   const frame = document.getElementById("frame");
@@ -114,14 +123,27 @@ window.render = async (spec) => {
     background: spec.bg ?? "transparent",
     borderRadius: px(spec.radius ?? 0),
   });
+  /* `inset`: the tile drawn smaller, inside a transparent margin (the Web Store's 96 in 128), with an optional `glow` */
+  const inset = spec.inset ?? 0;
+  const size = spec.width ? spec.width - 2 * inset : 0;
   const body =
     spec.kind === "card" ? card(spec, ink)
     : spec.kind === "banner" ? banner(spec, ink)
-    : spec.kind === "mark" ? mark(spec.width, ink)
-    : spec.kind === "letter" ? letter(spec.width, ink)
+    : spec.kind === "promo" ? promo(spec, ink)
+    : spec.kind === "mark" ? mark(size, ink)
+    : spec.kind === "letter" ? letter(size, ink)
     : spec.kind === "side" ? wordmarkSide(spec.fontSize, ink)
     : wordmark(spec.fontSize, ink);
-  frame.appendChild(body);
+  if (inset) {
+    frame.style.background = "transparent";
+    frame.style.borderRadius = "0";
+    const tile = el("div", null, {
+      width: px(size), height: px(size), display: "flex", alignItems: "center", justifyContent: "center",
+      background: spec.bg, borderRadius: px(spec.radius ?? 0), boxShadow: spec.glow ?? "none",
+    });
+    tile.appendChild(body);
+    frame.appendChild(tile);
+  } else frame.appendChild(body);
   await document.fonts.ready;
 };
 

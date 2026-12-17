@@ -69,6 +69,20 @@ export const BRAND_GROUPS = [
       { section: "Browser tab", path: "mark/favicon.svg", desc: "The \"a\" tile as a vector." },
     ],
   },
+  {
+    title: "Chrome extension",
+    pictures: [
+      { section: "Icon", path: "extension/icon-128.png", desc: "The \"a\" tile, edge to edge, for the extension's manifest. The store wants the padded one below." },
+      { section: "Icon", path: "extension/icon-48.png", desc: "The \"a\" tile for the extensions page." },
+      { section: "Icon", path: "extension/icon-16.png", desc: "The \"a\" tile for the toolbar and the extensions menu." },
+      { section: "Web Store", path: "extension/store-128.png", desc: "The icon to upload to the Chrome Web Store: the 96×96 \"a\" tile in 128×128, with 16 px of transparent space each side and a faint glow for dark pages." },
+      { section: "Web Store", path: "extension/store-name-128.png", desc: "The same with the full name. At 96 the word is small: check it in the store preview." },
+      { section: "Web Store", path: "extension/promo-small-440x280.png", desc: "The small promo tile the store asks for, 440×280." },
+      { section: "Web Store", path: "extension/promo-marquee-1400x560.png", desc: "The optional marquee tile, 1400×560, used if the store features the extension." },
+      { section: "Full name", path: "extension/name-512.png", desc: "The word over its dots, for the store listing and anywhere the icon shows large." },
+      { section: "Full name", path: "extension/name-128.png", desc: "The full-name tile at the store icon's size. Below 128 the word is too small to read: use the \"a\" tile there." },
+    ],
+  },
 ] as const satisfies readonly BrandGroup[];
 
 /** A file under brand/ that the page lists. */

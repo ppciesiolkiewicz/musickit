@@ -25,6 +25,15 @@ import youtubeWatermarkPng from "../../../../brand/youtube/watermark.png";
 import youtubeThumbnailPng from "../../../../brand/youtube/thumbnail.png";
 import tiktokProfilePng from "../../../../brand/tiktok/profile.png";
 import tiktokCoverPng from "../../../../brand/tiktok/cover.png";
+import extensionIcon128Png from "../../../../brand/extension/icon-128.png";
+import extensionIcon48Png from "../../../../brand/extension/icon-48.png";
+import extensionIcon16Png from "../../../../brand/extension/icon-16.png";
+import extensionStore128Png from "../../../../brand/extension/store-128.png";
+import extensionStoreName128Png from "../../../../brand/extension/store-name-128.png";
+import extensionName512Png from "../../../../brand/extension/name-512.png";
+import extensionName128Png from "../../../../brand/extension/name-128.png";
+import extensionPromoSmallPng from "../../../../brand/extension/promo-small-440x280.png";
+import extensionPromoMarqueePng from "../../../../brand/extension/promo-marquee-1400x560.png";
 import { BRAND_GROUPS, downloadName, type BrandPath } from "../model/brandPictures";
 import { BRAND_TEXT } from "../model/brandText";
 import CopyText from "./CopyText";
@@ -57,6 +66,15 @@ const FILES: Record<BrandPath, StaticImageData> = {
   "youtube/thumbnail.png": youtubeThumbnailPng,
   "tiktok/profile.png": tiktokProfilePng,
   "tiktok/cover.png": tiktokCoverPng,
+  "extension/icon-128.png": extensionIcon128Png,
+  "extension/icon-48.png": extensionIcon48Png,
+  "extension/icon-16.png": extensionIcon16Png,
+  "extension/store-128.png": extensionStore128Png,
+  "extension/store-name-128.png": extensionStoreName128Png,
+  "extension/name-512.png": extensionName512Png,
+  "extension/name-128.png": extensionName128Png,
+  "extension/promo-small-440x280.png": extensionPromoSmallPng,
+  "extension/promo-marquee-1400x560.png": extensionPromoMarqueePng,
 };
 
 type Picture = (typeof BRAND_GROUPS)[number]["pictures"][number];
@@ -88,7 +106,7 @@ function PictureCard({ p }: { p: Picture }) {
 }
 
 /**
- * /admin/content/brand: a part for each platform (Instagram, TikTok, YouTube), then the logo and the app icon. In each,
+ * /admin/content/brand: a part for each platform (Instagram, TikTok, YouTube), then the logo, the app icon and the Chrome extension. In each,
  * by section (a profile, its posts), the words to copy (`brandText.ts`) and then the pictures `npm run brand` writes into
  * brand/ to download.
  */

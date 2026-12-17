@@ -31,6 +31,8 @@ const HOST = "attunr.app";
 
 /** a square tile of the mark or the letter */
 const tile = (kind, size, bg = DARK, rounded = true) => ({ kind, width: size, height: size, bg, radius: rounded ? size * CORNER : 0 });
+/** a Chrome Web Store icon: the rounded tile at 96 inside a transparent 128, with a faint light glow in the margin */
+const storeIcon = (kind) => ({ ...tile(kind, 96), width: 128, height: 128, inset: 16, glow: "0 0 3px rgba(255,255,255,0.35)" });
 /** the logo cut to its content with a margin, in light or dark ink */
 const logo = (kind, ink, bg, fontSize = 400) => ({ kind, ink, bg, fontSize, pad: fontSize * 0.25 });
 /** a post or a story: the wordmark with the site's line and address */
@@ -38,6 +40,9 @@ const card = (width, height) => ({ kind: "card", width, height, bg: DARK, eyebro
 
 /** a YouTube channel banner: 2560×1440, the words inside the 1546×423 middle that phones and computers show */
 const banner = () => ({ kind: "banner", width: 2560, height: 1440, bg: DARK, safe: [1546, 423], tagline: TAGLINE });
+
+/** a Chrome Web Store promo tile; `flat` because the store takes no alpha channel */
+const promo = (width, height) => ({ kind: "promo", width, height, bg: DARK, tagline: "Music theory for guitar tabs", flat: true });
 
 /** Every PNG: where it goes (under brand/, or an absolute path) and how the template draws it. */
 const PICTURES = [
@@ -76,7 +81,18 @@ const PICTURES = [
   { out: join(ROOT, "public/icons/icon-192.png"), ...tile("mark", 192) },
   { out: join(ROOT, "public/icons/icon-512.png"), ...tile("mark", 512) },
   { out: join(ROOT, "public/icons/icon-maskable-512.png"), ...tile("mark", 512, DARK, false) },
-  // the Ultimate Guitar extension's icons (manifest.json there), the letter alone, when its repo sits next to this one
+  // the Ultimate Guitar extension: the letter tile at the sizes its manifest asks for, and the full name for the store and
+  // anywhere the icon shows large enough to read it
+  ...[16, 48, 128].map((size) => ({ out: `extension/icon-${size}.png`, ...tile("letter", size) })),
+  { out: "extension/name-128.png", ...tile("mark", 128) },
+  { out: "extension/name-512.png", ...tile("mark", 512) },
+  // the Web Store's icon: 96×96 artwork in a 128×128 PNG, 16 px transparent each side, and a faint light glow so the dark
+  // tile still shows on a dark page (developer.chrome.com/webstore/images#icons)
+  { out: "extension/store-128.png", ...storeIcon("letter") },
+  { out: "extension/store-name-128.png", ...storeIcon("mark") },
+  { out: "extension/promo-small-440x280.png", ...promo(440, 280) },
+  { out: "extension/promo-marquee-1400x560.png", ...promo(1400, 560) },
+  // the extension's own icons (manifest.json there), the letter alone, when its repo sits next to this one
   ...(existsSync(EXTENSION_ICONS) ? [16, 48, 128].map((size) => ({ out: join(EXTENSION_ICONS, `icon-${size}.png`), ...tile("letter", size) })) : []),
 ];
 
@@ -189,10 +205,14 @@ async function main() {
   };
   const draw = async (spec) => {
     await page.evaluate((s) => window.render(s), spec);
-    return page.locator("#frame").screenshot({ omitBackground: true, type: "png" });
+    const png = await page.locator("#frame").screenshot({ omitBackground: true, type: "png" });
+    return spec.flat ? sharp(png).flatten({ background: spec.bg }).png().toBuffer() : png;
   };
 
-  for (const spec of PICTURES) await save(spec, await draw(spec));
+  // `npm run brand -- <text>` redraws only the PNGs whose path holds that text
+  const only = process.argv[2];
+  for (const spec of PICTURES) if (!only || spec.out.includes(only)) await save(spec, await draw(spec));
+  if (only) return browser.close();
 
   for (const spec of VECTORS) {
     await page.evaluate((s) => window.render(s), spec);
