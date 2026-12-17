@@ -44,7 +44,7 @@ export const BRAND_TEXT: BrandTextGroup[] = [
   {
     title: "TikTok",
     texts: [
-      { label: "Name", text: "attunr", limit: 30, note: "The bio says what attunr is, so the name stays short." },
+      { label: "Name", text: "attunr", limit: 24, note: "The bio says what attunr is, so the name stays short." },
       { label: "Bio", text: "A daily practice plan for guitar and voice. Free while in beta.", limit: 80 },
       { label: "Link", text: SITE, note: "TikTok shows a link in the bio only on some accounts. Without one, put it in a pinned video." },
       { label: "Hashtags", text: HASHTAGS },
