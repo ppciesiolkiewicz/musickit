@@ -481,21 +481,22 @@
     .tip b { color: var(--out); }
     /* A yellow flag's words (transposed, key likely wrong): fixed like every tip, so the side panel's scroll box never cuts it off. */
     .tip.flag { background: #facc15; color: #3b2f00; border-color: #ca8a04; font-weight: 600; }
-    /* Liked songs: your UG liked songs in a panel on the right of Reader view, all of them, with a search. */
+    /* Liked songs: a search box in the middle of the screen, spotlight style, your UG liked songs under it. */
     .lkb[aria-expanded="true"] { border-color: oklch(68.5% 0.169 237.323 / .6); color: var(--on);
       background-color: color-mix(in oklab, oklch(68.5% 0.169 237.323) 15%, var(--btn)); }
-    .liked { position: fixed; top: 0; right: 0; bottom: 0; z-index: 2147483100; width: min(400px, 100vw); display: flex; flex-direction: column;
-      background: var(--tool); color: var(--ink); border-left: 1px solid var(--line); box-shadow: -12px 0 36px -12px rgb(0 0 0 / .35);
-      font: 14px/1.4 system-ui, -apple-system, sans-serif; }
+    .liked { position: fixed; inset: 0; z-index: 2147483100; display: flex; justify-content: center; align-items: flex-start; padding: 12vh 16px 16px;
+      box-sizing: border-box; background: rgb(0 0 0 / .45); backdrop-filter: blur(2px); font: 14px/1.4 system-ui, -apple-system, sans-serif; }
     .liked[hidden] { display: none; }
-    .lk-head { display: flex; align-items: center; gap: 8px; padding: 12px 12px 8px 16px; }
-    .lk-head h2 { flex: 1; margin: 0; font: 650 16px/1.2 system-ui, sans-serif; color: var(--head); }
-    .lk-head h2 span { color: var(--soft); font-weight: 500; font-size: 13px; }
-    .lk-find { display: flex; gap: 8px; align-items: center; padding: 0 12px 10px 16px; border-bottom: 1px solid var(--line); }
-    .lk-q { flex: 1; display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 10px; border: 1px solid var(--btn-line);
-      border-radius: 8px; background: var(--bg); color: var(--soft); }
-    .lk-q:focus-within { border-color: oklch(68.5% 0.169 237.323); }
-    .lk-q input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--ink); font: 14px system-ui, sans-serif; }
+    .lk-box { width: min(620px, 100%); max-height: 70vh; display: flex; flex-direction: column; overflow: hidden; background: var(--tool); color: var(--ink);
+      border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 24px 60px -12px rgb(0 0 0 / .55); }
+    .lk-q { display: flex; align-items: center; gap: 10px; height: 56px; padding: 0 16px; border-bottom: 1px solid var(--line); color: var(--soft); }
+    .lk-q input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--ink); font: 18px system-ui, sans-serif; }
+    .lk-q input::-webkit-search-cancel-button { display: none; }
+    .lk-head { display: flex; align-items: center; gap: 8px; padding: 8px 10px 8px 16px; border-bottom: 1px solid var(--line); }
+    .lk-head h2 { flex: 1; margin: 0; font: 600 12px/1.2 system-ui, sans-serif; color: var(--soft); text-transform: uppercase; letter-spacing: .04em; }
+    .lk-head h2 span { font-weight: 500; text-transform: none; letter-spacing: 0; }
+    .lk-head .close { width: 28px; height: 28px; min-width: 28px; }
+    .lk-list a:hover, .lk-list a:focus-visible, .lk-list li:first-child a.first { background: var(--row); }
     .lk-list { flex: 1; overflow: auto; margin: 0; padding: 6px 8px 24px; list-style: none; overscroll-behavior: contain; }
     .lk-list li { margin: 0; }
     .lk-list a { display: block; padding: 7px 8px; border-radius: 8px; color: inherit; text-decoration: none; outline: 0; }
@@ -527,7 +528,7 @@
       <button class="pill chrome" id="readerBtn" type="button" aria-pressed="false" aria-keyshortcuts="R" title="Reader view (R)">${icon("book-open")}<span>Reader view</span><kbd>R</kbd></button>
       <div class="group">
         <button class="pill" id="scroll" type="button" aria-pressed="false">${icon("chevrons-down")}<span>Autoscroll</span></button>
-        <span id="speedCtl" hidden style="display:flex;align-items:center">
+        <span id="speedCtl" style="display:flex;align-items:center">
           <button class="step" id="slower" type="button" aria-label="Scroll slower" title="Scroll slower (−)">${icon("minus", 14)}</button>
           <span class="speed" id="speed"></span>
           <button class="step" id="faster" type="button" aria-label="Scroll faster" title="Scroll faster (+)">${icon("plus", 14)}</button>
@@ -881,7 +882,7 @@
       <div class="tools"><div class="tools-in">
         <div class="title"><a class="brand" href="https://attunr.app" target="_blank" rel="noopener" title="attunr.app: more tools, lessons and practice plans">attunr<i aria-hidden="true"><b style="background:#ef4444"></b><b style="background:#f97316"></b><b style="background:#eab308"></b><b style="background:#22c55e"></b><b style="background:#3b82f6"></b><b style="background:#6366f1"></b><b style="background:#a855f7"></b></i></a><h1>${esc(song.title)}</h1><p id="rKey">${readerKeyLine()}</p></div>
         <div class="corner"><button type="button" class="lkb" id="likedBtn" aria-expanded="${!$("liked").hidden}" aria-controls="liked"
-          title="Your liked songs on Ultimate Guitar">${icon("heart", 15)}<span>Liked songs</span></button>
+          aria-keyshortcuts="L" title="Your liked songs on Ultimate Guitar (L)">${icon("heart", 15)}<span>Liked songs</span><kbd>L</kbd></button>
           <div class="grp g-view" role="group" aria-label="View"><span class="glbl">View</span>${themeHtml()}
           <span class="seg" role="group" aria-label="Toolbar position">${[["left", "panel-left", "left"], ["top", "panel-top", "top"], ["right", "panel-right", "right"]].map(([v, ic, w]) =>
             `<button type="button" data-bar="${v}" aria-pressed="${prefs.bar === v}" aria-label="Toolbar on the ${w}" title="Toolbar on the ${w}">${icon(ic, 15)}</button>`).join("")}</span></div>
@@ -1701,16 +1702,15 @@
     }
     hidePop();
     if (!prefs.liked) { prefs.liked = true; savePrefs(); }
-    p.innerHTML = `
+    p.innerHTML = `<div class="lk-box">
+      <label class="lk-q">${icon("search", 20)}<input type="search" id="lkQ" placeholder="Search your liked songs" aria-label="Search your liked songs" autocomplete="off" spellcheck="false" value="${esc(prefs.likedQ || "")}"><kbd>Esc</kbd></label>
       <div class="lk-head"><h2>Liked songs <span id="lkCount"></span></h2>
-        <button type="button" class="close" id="lkFresh" aria-label="Load the list again" title="Load the list again">${icon("refresh-cw", 15)}</button>
-        <button type="button" class="close" id="lkClose" aria-label="Close liked songs" title="Close (Esc)">${icon("x", 18)}</button></div>
-      <div class="lk-find">
-        <label class="lk-q">${icon("search", 15)}<input type="search" id="lkQ" placeholder="Search songs and artists" aria-label="Search your liked songs" autocomplete="off" spellcheck="false" value="${esc(prefs.likedQ || "")}"></label>
         <span class="seg" role="group" aria-label="Order">${[["recent", "Recent"], ["az", "A–Z"]].map(([v, label]) =>
           `<button type="button" data-order="${v}" aria-pressed="${(prefs.likedOrder || "recent") === v}" title="${v === "az" ? "By artist, then song" : "Newest liked first"}">${label}</button>`).join("")}</span>
-      </div>
-      <ul class="lk-list" id="lkList" aria-label="Your liked songs"></ul>`;
+        <button type="button" class="close" id="lkFresh" aria-label="Load the list again" title="Load the list again">${icon("refresh-cw", 14)}</button>
+        <button type="button" class="close" id="lkClose" aria-label="Close liked songs" title="Close (Esc)">${icon("x", 16)}</button></div>
+      <ul class="lk-list" id="lkList" aria-label="Your liked songs"></ul></div>`;
+    p.onclick = (e) => { if (e.target === p) showLiked(false, true); }; // a click outside the box closes it
     $("lkClose").onclick = () => showLiked(false, true);
     $("lkFresh").onclick = () => { liked = null; drawLiked(); getLiked(true); };
     for (const b of p.querySelectorAll("[data-order]")) b.onclick = () => {
@@ -1804,7 +1804,7 @@
     list.innerHTML = shown.map((t) => {
       const here = t.id === song?.id;
       const kind = [t.type, t.version > 1 ? `ver ${t.version}` : ""].filter(Boolean).join(" · ");
-      return `<li><a href="${esc(t.url)}"${here ? ' aria-current="page"' : ""}><span class="s">${marked(t.song, words)}</span>
+      return `<li><a href="${esc(t.url)}"${here ? ' aria-current="page"' : ""}${words.length ? ' class="first"' : ""}><span class="s">${marked(t.song, words)}</span>
         <span class="a">${marked(t.artist, words)}${kind ? ` · ${esc(kind)}` : ""}</span></a></li>`;
     }).join("");
   }
@@ -1853,11 +1853,7 @@
     if (on) setPicking(false);
     if ($("snoteText")) $("snoteText").readOnly = on;
     $("scroll").setAttribute("aria-pressed", String(on));
-    $("speedCtl").hidden = !on;
-    if (on) {
-      drawSpeed();
-      requestAnimationFrame(tick);
-    }
+    if (on) requestAnimationFrame(tick);
   }
 
   function setSpeed(d) {
@@ -2286,6 +2282,7 @@
     drawPillFold();
     $("pillFold").onclick = () => { prefs.pillMin = !prefs.pillMin; savePrefs(); drawPillFold(); };
     $("scroll").onclick = () => setScrolling(!scrolling);
+    drawSpeed(); // the speed shows all the time, so it can be set before Autoscroll starts
     $("slower").onclick = () => setSpeed(-1);
     $("faster").onclick = () => setSpeed(1);
     // Escape closes what's open inside Reader view (Liked songs, the metronome settings, Add a note), never Reader
@@ -2297,9 +2294,19 @@
       else if ($("mcfg") && !$("mcfg").hidden) showCfg(false);
       else if (picking) setPicking(false);
     });
-    // R opens and closes Reader view, unless you're typing or it's part of a shortcut.
+    // R opens and closes Reader view, and L Liked songs (opening Reader view first), unless you're typing or it's part of a shortcut.
     addEventListener("keydown", (e) => {
-      if (e.key.toLowerCase() !== "r" || e.ctrlKey || e.metaKey || e.altKey || e.repeat || !song?.content) return;
+      const k = e.key.toLowerCase();
+      if (k === "l" && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat && song?.content) {
+        const el = e.composedPath()[0];
+        if (el?.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el?.tagName)) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if ($("reader").hidden) setReader(true);
+        showLiked($("liked").hidden);
+        return;
+      }
+      if (k !== "r" || e.ctrlKey || e.metaKey || e.altKey || e.repeat || !song?.content) return;
       const el = e.composedPath()[0];
       if (el?.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el?.tagName)) return;
       e.preventDefault();
