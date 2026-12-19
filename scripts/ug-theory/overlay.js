@@ -825,7 +825,7 @@
         <div class="title"><h1>${esc(song.title)}</h1><p id="rKey">${readerKeyLine()}</p></div>
         <div class="corner"><button type="button" class="lkb" id="likedBtn" aria-expanded="${!$("liked").hidden}" aria-controls="liked"
           title="Your liked songs on Ultimate Guitar">${icon("heart", 15)}<span>Liked songs</span></button>${themeHtml()}
-          <span class="seg" role="group" aria-label="Toolbar position">${[["top", "panel-top", "top"], ["left", "panel-left", "left"], ["right", "panel-right", "right"]].map(([v, ic, w]) =>
+          <span class="seg" role="group" aria-label="Toolbar position">${[["left", "panel-left", "left"], ["top", "panel-top", "top"], ["right", "panel-right", "right"]].map(([v, ic, w]) =>
             `<button type="button" data-bar="${v}" aria-pressed="${prefs.bar === v}" aria-label="Toolbar on the ${w}" title="Toolbar on the ${w}">${icon(ic, 15)}</button>`).join("")}</span>
           <span class="seg" role="group" aria-label="Fold the toolbar"><button type="button" id="barMin" ${barMinAttrs()}>${icon(barMinIcon(), 15)}</button></span>
           <button type="button" class="close" id="rClose" aria-label="Close reader view" title="Close (R)">${icon("x", 18)}</button></div>
