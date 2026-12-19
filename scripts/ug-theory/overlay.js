@@ -1975,12 +1975,19 @@
   // The drums' popover sits beside its cog, like the tuner's: to the right of a left toolbar, to the left of a right one, under a top one.
   function placeCfg() {
     const pop = $("mcfg"), b = $("metroCfg").getBoundingClientRect();
-    const w = pop.offsetWidth, h = pop.offsetHeight;
+    const w = pop.offsetWidth;
     let left = prefs.bar === "right" ? b.left - w - 8 : prefs.bar === "left" ? b.right + 8 : b.left;
-    let top = prefs.bar === "top" ? b.bottom + 8 : b.top;
-    pop.style.left = Math.max(8, Math.min(innerWidth - w - 8, left)) + "px";
-    pop.style.top = Math.max(8, Math.min(innerHeight - h - 8, top)) + "px";
+    left = Math.max(8, Math.min(innerWidth - w - 8, left));
+    // Above the page's bar at the bottom (Reader view, Autoscroll, Theory), which sits over Reader view.
+    const bar = $("readerBtn")?.closest(".bar")?.getBoundingClientRect();
+    const floor = bar?.height && bar.left < left + w && bar.right > left ? bar.top : innerHeight;
+    pop.style.maxHeight = Math.max(120, floor - 16) + "px";
+    const h = pop.offsetHeight;
+    const top = prefs.bar === "top" ? b.bottom + 8 : b.top;
+    pop.style.left = left + "px";
+    pop.style.top = Math.max(8, Math.min(floor - h - 8, top)) + "px";
   }
+
 
   // Kept beside its cog and on the screen when the window changes size or the side panel scrolls while it's open.
   const keepCfg = (e) => { if ($("mcfg") && !$("mcfg").hidden && !(e.target instanceof Node && $("mcfg").contains(e.target))) placeCfg(); };
