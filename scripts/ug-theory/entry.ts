@@ -184,7 +184,6 @@ export function numberChords(syms: string[], key: Key): Record<string, ChordNumb
 
 const ORDINALS = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th"];
 /** The major scale's steps, which the numerals count from. */
-const MAJOR_STEPS = [0, 2, 4, 5, 7, 9, 11];
 
 /** What the part of a symbol after the root adds, for the chord popover. Keys are the suffix as parseChord gives it. */
 const SUFFIX_LINES: Record<string, string> = {
@@ -233,23 +232,34 @@ export function explainChord(sym: string, key: Key): ChordStory | null {
   const lines: string[] = [];
   const scale = ctxOf(key).steps.map((st) => mod12(st));
   const at = scale.indexOf(step);
-  const acc = r.roman.startsWith("♭") ? "♭" : r.roman.startsWith("♯") ? "♯" : "";
-  const deg = MAJOR_STEPS.indexOf(step);
-  if (at >= 0) {
-    lines.push(`The ${name} chord is the ${ORDINALS[at]} chord of ${label}, built on the ${rootName} note.`);
-    // the numerals count from the major scale on the key's home note, so a minor key's 3rd, 6th and 7th get a ♭
-    if (acc) lines.push(`The numbers count from ${tonic} major, where the ${ORDINALS[at]} note is a half step higher, so this number has a ♭.`);
-  } else {
-    const d = MAJOR_STEPS.indexOf(mod12(step + (acc === "♭" ? 1 : -1)));
-    lines.push(`The ${name} chord is built on the ${rootName} note, which is not in ${label}.`);
-    if (acc && d >= 0)
-      lines.push(`The numbers count from ${tonic} major, where ${rootName} is a half step ${acc === "♭" ? "below" : "above"} the ${ORDINALS[d]} note, so this number has a ${acc}.`);
-    else if (deg >= 0) lines.push(`The numbers count from ${tonic} major, where ${rootName} is the ${ORDINALS[deg]} note.`);
+  // a major or 7th chord a 5th above a chord of the key can lead to it, the way the 5th chord leads to the 1st
+  const leadsTo = (plain: boolean) => {
+    const target = scale.indexOf(mod12(step + 5));
+    if (!plain || target < 0) return "";
+    const third = mod12(scale[(target + 2) % 7] - scale[target]);
+    const fifth = mod12(scale[(target + 4) % 7] - scale[target]);
+    if (fifth !== 7) return ""; // not to a diminished chord
+    const to = `${keyName(mod12(key.pc + scale[target]))}${third === 3 ? "m" : ""}`;
+    return `It could lead to the ${ORDINALS[target]} chord, ${to}, the way the 5th chord leads to the 1st.`;
+  };
+  if (at >= 0) lines.push(`The ${name} chord is the ${ORDINALS[at]} chord of ${label}, with ${rootName} at its root note.`);
+  else {
+    lines.push(`The ${name} chord is not in ${label}: ${rootName} is not one of its notes.`);
+    // it can be several of these at once: say each
+    const plain = !c.minor && !c.dim && !sus && !aug;
+    const parallel = { pc: key.pc, minor: !key.minor };
+    if (chordInKey(c, parallel, ctxOf(parallel)).outside.length === 0)
+      lines.push(`It could be borrowed from ${keyLabel(parallel)}, which sounds ${key.minor ? "brighter" : "darker"}.`);
+    const lead = leadsTo(plain);
+    if (lead) lines.push(lead);
+    if (step === 1 && plain) lines.push(`It could be the chord a half step above the 1st chord, which leads down to ${home}.`);
+    const below = scale.indexOf(mod12(step - 1));
+    const above = scale.indexOf(mod12(step + 1));
+    if (below >= 0 && above >= 0)
+      lines.push(`It could be a passing chord between the ${ORDINALS[below]} and ${ORDINALS[above]} chords, a half step from each.`);
+    if (lines.length === 1) lines.push("It could be a chord from another key, used for a change of colour.");
   }
-  if (c.dim) lines.push("It's diminished, so its number is lower case with a °.");
-  else if (c.suffix === "ø7") lines.push("Its 3rd is minor, so its number is lower case.");
-  else if (aug) lines.push("It's augmented, which means its 5th is a half step higher than in the major chord.");
-  else if (!sus) lines.push(c.minor ? "It's minor, so its number is lower case." : "It's major, so its number is upper case.");
+  if (aug) lines.push("It's augmented, which means its 5th is a half step higher than in the major chord.");
   // what the chord on this note is with only the key's notes, when the song plays it another way
   let usual = "";
   if (at >= 0 && !sus) {
@@ -259,6 +269,7 @@ export function explainChord(sym: string, key: Key): ChordStory | null {
     const have = c.dim || c.suffix === "ø7" ? "dim" : c.minor ? "m" : "";
     if (!aug && want !== have) usual = `${rootName}${want}`;
   }
+  const lead = usual && step !== 7 ? leadsTo(!c.minor && !c.dim && !sus && !aug) : "";
   const pulls = step === 7 && !c.minor && !c.dim && !sus && !aug;
   if (usual && pulls && key.minor)
     lines.push(`In ${label} it's normally ${usual}. Songs make it major so it pulls harder back to the 1st chord, ${home}.`);
@@ -266,6 +277,7 @@ export function explainChord(sym: string, key: Key): ChordStory | null {
     if (usual) lines.push(`In ${label} it's normally ${usual}.`);
     if (pulls) lines.push(`It pulls back to the 1st chord, ${home}.`);
   }
+  if (lead) lines.push(lead);
   const extra = SUFFIX_LINES[c.dim && c.suffix === "7" ? "°7" : c.suffix];
   if (extra) lines.push(extra);
   const bass = sym.split("/")[1];
@@ -470,3 +482,5 @@ export function findShift(written: string[], shown: string[], prefer = 0): numbe
 // built from oscillators and noise, so nothing is downloaded.
 export { DRUMS } from "../../src/features/instruments/sequencer/sequencer";
 export { GROOVES, DRUM_LANE_IDS } from "../../src/features/instruments/sequencer/grooves";
+export { detectPitch, hzToNote, createSmoother } from "../../src/features/tuner/pitch";
+export { readHz, resolveChoice, sanitiseChoice, withInstrument, TUNER_INSTRUMENTS, DEFAULT_CHOICE } from "../../src/features/tuner/choice";

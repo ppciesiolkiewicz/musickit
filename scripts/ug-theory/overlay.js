@@ -1,7 +1,8 @@
 // attunr on a UG tab page: the key, capo and tuning, each chord's number in the key, the scales that fit, a reader
 // view built from the tab's own data, autoscroll, and the names of the notes as UG's player plays an official or Pro tab.
 // Runs in the page (MAIN world) so it can read UG's data store, after theory.js (built from musickit) has set
-// window.MusickitTheory. Everything stays in this page: nothing is sent anywhere.
+// window.MusickitTheory. Everything stays in this page: nothing is sent anywhere. Reader view's Liked songs asks the
+// extension (store.js, then background.js) for the list on your UG My tabs page.
 //
 // Source: musickit scripts/ug-theory/overlay.js. `npm run ug-theory` copies it into the attunr extension. It runs once
 // a page: the first run sets window.__mkOverlay and any second copy stops.
@@ -23,6 +24,8 @@
   prefs.bpm ??= 90; // the Metronome's tempo when the tab gives none
   prefs.sound ??= "click"; // the Metronome plays a "click" or "drums"
   prefs.groove ??= "pop"; // the drums' groove, an id from T.GROOVES
+  prefs.barMin ??= false; // Reader view's toolbar folded to a slim strip
+  prefs.bar ??= "left"; // Reader view's toolbar sits at the "top", "left" or "right"
   prefs.muted ??= false; // the Metronome keeps the beat on its dots but makes no sound
 
   const SIZES = [14, 16, 18, 20, 22, 25, 28, 32];
@@ -49,6 +52,20 @@
     return text;
   }
 
+  // The tempo UG draws in its "Strumming pattern" section ("Whole song 74 bpm"). An official tab's store has no
+  // strummings: UG fetches them for its Chords view and only draws them there. 0 when there's none on the page.
+  function readPageBpm() {
+    for (const h of document.querySelectorAll("h1, h2, h3, h4, h5, h6")) {
+      if (!/strumming/i.test(h.textContent)) continue;
+      let box = h.parentElement;
+      for (let i = 0; box && i < 4; i++, box = box.parentElement) {
+        const m = box.textContent.match(/(\d{2,3})\s*bpm/i);
+        if (m) return Number(m[1]);
+      }
+    }
+    return 0;
+  }
+
   function readSong() {
     const d = window.UGAPP?.store?.page?.data;
     if (!d?.tab) return null;
@@ -64,10 +81,13 @@
       rev: String(wiki?.revision_id ?? d.tab.date_update ?? ""),
       updated: Number(wiki?.date || d.tab.date_update) || 0,
       title: `${d.tab.artist_name || ""} – ${d.tab.song_name || ""}`,
+      name: d.tab.song_name || "",
+      artist: d.tab.artist_name || "",
       tonality: meta.tonality || d.tab.tonality_name || "",
       capo: Number(meta.capo) || 0,
       tuning: meta.tuning || null,
-      bpm: (d.tab_view?.strummings || []).map((s) => Number(s?.bpm)).find((b) => b > 0) || 0, // the tempo of its strumming patterns
+      // the tempo of its strumming patterns, from the store or, for an official tab, from its Chords view
+      bpm: (d.tab_view?.strummings || []).map((s) => Number(s?.bpm)).find((b) => b > 0) || readPageBpm(),
       // beats in a bar, from a strumming pattern's time signature ("3/4"); 4 when none gives one
       beats: (d.tab_view?.strummings || []).map((s) => parseInt(String(s?.time_signature ?? ""), 10)).find((n) => n >= 2 && n <= 12) || 4,
       content: content || "",
@@ -95,6 +115,9 @@
     square: '<rect width="18" height="18" x="3" y="3" rx="2"/>',
     music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
     x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+    heart: '<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/>',
+    search: '<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>',
+    "refresh-cw": '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
     minus: '<path d="M5 12h14"/>',
     plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
     monitor: '<rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/>',
@@ -103,6 +126,14 @@
     "a-arrow-down": '<path d="M3.5 13h6"/><path d="m2 16 4.5-9 4.5 9"/><path d="M18 7v9"/><path d="m14 12 4 4 4-4"/>',
     "a-arrow-up": '<path d="M3.5 13h6"/><path d="m2 16 4.5-9 4.5 9"/><path d="M18 16V7"/><path d="m14 11 4-4 4 4"/>',
     "rotate-ccw": '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+    "panel-right": '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/>',
+    "chevron-left": '<path d="m15 18-6-6 6-6"/>',
+    "chevron-right": '<path d="m9 18 6-6-6-6"/>',
+    "chevron-up": '<path d="m18 15-6-6-6 6"/>',
+    "chevron-down": '<path d="m6 9 6 6 6-6"/>',
+    "panel-top": '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/>',
+    "panel-left": '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/>',
+    mic: '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/>',
     metronome: '<path d="M12 11.4V9.1"/><path d="m12 17 6.59-6.59"/><path d="m15.05 5.7-.218-.691a3 3 0 0 0-5.663 0L4.418 19.695A1 1 0 0 0 5.37 21h13.253a1 1 0 0 0 .951-1.31L18.45 16.2"/><circle cx="20" cy="9" r="2"/>',
     settings: '<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/>',
   };
@@ -123,19 +154,22 @@
       --soft: oklch(55.4% 0.046 257.417); --line: oklch(92.9% 0.013 255.508); --row: oklch(96.8% 0.007 247.896);
       --chord: oklch(50% 0.134 242.749); --hi: oklch(50% 0.134 242.749); --rn: oklch(50.8% 0.118 165.612); --out: oklch(58.6% 0.253 17.585);
       --link: oklch(50% 0.134 242.749); --tool: #fff; --notes: oklch(44.6% 0.043 257.281);
-      --btn: #fff; --btn-line: oklch(86.9% 0.022 252.894); --btn-hover: oklch(96.8% 0.007 247.896); --on: oklch(50% 0.134 242.749); }
+      --btn: #fff; --btn-line: oklch(86.9% 0.022 252.894); --btn-hover: oklch(96.8% 0.007 247.896); --on: oklch(50% 0.134 242.749);
+      --warn: oklch(55.4% 0.135 66.442); }
     @media (prefers-color-scheme: dark) {
       :host(:not([data-theme="light"])) { --bg: oklch(12.9% 0.042 264.695); --ink: oklch(92.9% 0.013 255.508); --head: oklch(98.4% 0.003 247.858);
         --soft: oklch(75.4% 0.04 256.788); --line: oklch(31.4% 0.041 260.031); --row: oklch(27.9% 0.041 260.031);
         --chord: oklch(82.8% 0.111 230.318); --hi: oklch(82.8% 0.111 230.318); --rn: oklch(84.5% 0.143 164.978); --out: oklch(81% 0.117 11.638);
         --link: oklch(74.6% 0.16 232.661); --tool: oklch(20.8% 0.042 265.755); --notes: oklch(86.9% 0.022 252.894);
-        --btn: oklch(20.8% 0.042 265.755); --btn-line: oklch(43.2% 0.044 257.287 / .8); --btn-hover: oklch(27.9% 0.041 260.031); --on: oklch(95.1% 0.026 236.824); }
+        --btn: oklch(20.8% 0.042 265.755); --btn-line: oklch(43.2% 0.044 257.287 / .8); --btn-hover: oklch(27.9% 0.041 260.031); --on: oklch(95.1% 0.026 236.824);
+        --warn: oklch(90.5% 0.182 98.111); }
     }
     :host([data-theme="dark"]) { --bg: oklch(12.9% 0.042 264.695); --ink: oklch(92.9% 0.013 255.508); --head: oklch(98.4% 0.003 247.858);
       --soft: oklch(75.4% 0.04 256.788); --line: oklch(31.4% 0.041 260.031); --row: oklch(27.9% 0.041 260.031);
       --chord: oklch(82.8% 0.111 230.318); --hi: oklch(82.8% 0.111 230.318); --rn: oklch(84.5% 0.143 164.978); --out: oklch(81% 0.117 11.638);
       --link: oklch(74.6% 0.16 232.661); --tool: oklch(20.8% 0.042 265.755); --notes: oklch(86.9% 0.022 252.894);
-      --btn: oklch(20.8% 0.042 265.755); --btn-line: oklch(43.2% 0.044 257.287 / .8); --btn-hover: oklch(27.9% 0.041 260.031); --on: oklch(95.1% 0.026 236.824); }
+      --btn: oklch(20.8% 0.042 265.755); --btn-line: oklch(43.2% 0.044 257.287 / .8); --btn-hover: oklch(27.9% 0.041 260.031); --on: oklch(95.1% 0.026 236.824);
+        --warn: oklch(90.5% 0.182 98.111); }
     /* The app's chrome on a control (src/app/decor.css .metal-btn): a light top edge and a faint sheen down its face. */
     :host { --chrome-hi: color-mix(in oklab, white 80%, oklch(90.1% 0.058 230.902)); --chrome-lo: color-mix(in oklab, oklch(12.9% 0.042 264.695) 70%, oklch(39.1% 0.09 240.876)); }
     .chrome { background-image: linear-gradient(180deg, color-mix(in oklab, var(--chrome-hi) 10%, transparent), transparent 55%, color-mix(in oklab, var(--chrome-lo) 18%, transparent));
@@ -148,8 +182,9 @@
     .wrap > * { pointer-events: auto; }
     kbd { margin-left: 2px; padding: 1px 5px; border: 1px solid currentColor; border-radius: 5px; opacity: .6;
       font: 600 10px/1.3 system-ui, sans-serif; }
-    .scrolling .nb { display: none; }
     .scrolling .lnote { cursor: default; }
+    .picking .sheet [data-row] { cursor: pointer; border-radius: 4px; }
+    .picking .sheet [data-row]:hover { background: var(--row); }
     .bar { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
     /* The bar is the app's own button (src/components/ui Button): slate-900 with a slate-700 edge and the chrome, sky when on. */
     .bar { --b-bg: oklch(20.8% 0.042 265.755); --b-hover: oklch(27.9% 0.041 260.031); --b-line: oklch(43.2% 0.044 257.287 / .8);
@@ -212,6 +247,7 @@
     .x:hover { color: var(--ink); background: var(--row); }
 
     /* Reader view: the tab drawn again from UG's data, big and calm. */
+    .reader, .sheet { outline: none; } /* scrollers Chrome makes focusable: no ring when clicked */
     .reader { position: fixed; inset: 0; z-index: 2147482000; overflow: auto; background: var(--bg); color: var(--ink);
       font: 15px/1.5 system-ui, -apple-system, sans-serif; overscroll-behavior: contain; }
     .tools { position: sticky; top: 0; z-index: 1; background: var(--tool); border-bottom: 1px solid var(--line); padding: 10px 16px; }
@@ -223,12 +259,24 @@
     .title h1 { font: 650 17px/1.3 system-ui, sans-serif; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .title p { margin: 0; color: var(--soft); font-size: 13px; }
     .title b { color: var(--ink); font-weight: 600; }
+    .capoLine { max-width: 980px; margin: 0 auto; padding: 16px 16px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; color: var(--soft); font-size: 15px; }
+    .capoLine:empty { display: none; }
+    .capoLine b { color: var(--ink); font-weight: 600; }
+    .capoLine button { border: 1px solid var(--btn-line); background-color: var(--btn); color: var(--ink); border-radius: 6px;
+      height: 26px; padding: 0 9px; font: 600 12px/1 system-ui, sans-serif; cursor: pointer; }
+    .capoLine button:hover { background-color: var(--btn-hover); }
+    .tflag { position: relative; margin-left: 8px; vertical-align: middle; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 5px;
+      font: 700 12px/1 system-ui, sans-serif; color: #3b2f00; background: #facc15; border: 1px solid #ca8a04; cursor: help; }
+    .tflag::after { content: attr(data-tip); position: absolute; left: 0; top: calc(100% + 6px); z-index: 5; width: max-content; max-width: 240px;
+      padding: 6px 9px; border-radius: 6px; background: #facc15; color: #3b2f00; font: 600 12px/1.3 system-ui, sans-serif;
+      box-shadow: 0 2px 8px rgb(0 0 0 / .35); opacity: 0; pointer-events: none; transition: opacity .12s; }
+    .tflag:hover::after { opacity: 1; }
     .ctl { display: flex; align-items: center; gap: 4px; color: var(--soft); font-size: 13px; }
-    .ctl button, .close { display: inline-grid; grid-auto-flow: column; place-items: center; gap: 5px; border: 1px solid var(--btn-line);
+    .ctl button, .close, .lkb { display: inline-grid; grid-auto-flow: column; place-items: center; gap: 5px; border: 1px solid var(--btn-line);
       background-color: var(--btn); color: var(--ink); border-radius: 8px; min-width: 32px; height: 32px; padding: 0 8px;
       font: 600 13px/1 system-ui, sans-serif; cursor: pointer; transition: background-color .15s, transform .15s; }
-    .ctl button:hover, .close:hover { background-color: var(--btn-hover); }
-    .ctl button:active, .close:active { transform: scale(.96); }
+    .ctl button:hover, .close:hover, .lkb:hover { background-color: var(--btn-hover); }
+    .ctl button:active, .close:active, .lkb:active { transform: scale(.96); }
     .ctl button[aria-pressed="true"] { border-color: oklch(68.5% 0.169 237.323 / .6); background-color: color-mix(in oklab, oklch(68.5% 0.169 237.323) 15%, var(--btn)); color: var(--on); }
     .ctl .lbl { display: inline-flex; align-items: center; gap: 5px; }
     /* The toolbar's sections: each a rounded box with its name set in the top border, so the name takes no room in the row. */
@@ -236,9 +284,81 @@
     .glbl { position: absolute; top: 0; left: 9px; transform: translateY(-50%); display: inline-flex; align-items: center; gap: 4px;
       padding: 0 5px; background: var(--tool); color: var(--soft); font-weight: 600; font-size: 11px; line-height: 1; white-space: nowrap; }
     .grp .chk { display: inline-flex; align-items: center; gap: 6px; margin: 0 4px 0 6px; cursor: pointer; }
-    .glbl .hint { font-weight: 400; }
+    /* A warning for the section, set in its bottom border the way the name sits in the top one. */
+    .grp .hint { position: absolute; bottom: 0; left: 9px; transform: translateY(50%); padding: 0 5px;
+      background: var(--tool); color: var(--warn); font-weight: 600; font-size: 11px; line-height: 1; white-space: nowrap; }
+    .grp:has(> .hint) { padding-bottom: 8px; }
     .ctl output { min-width: 26px; white-space: nowrap; text-align: center; color: var(--ink); font-variant-numeric: tabular-nums; }
     .close { width: 32px; padding: 0; color: var(--soft); }
+    /* Toolbar position: "left" and "right" turn the toolbar into a side panel that stays put while the song scrolls. */
+    .reader[data-bar="left"], .reader[data-bar="right"] { display: grid; grid-template-columns: minmax(0, 1fr) 320px; align-items: start; }
+    .reader[data-bar="left"] { grid-template-columns: 320px minmax(0, 1fr); }
+    .reader[data-bar="left"] > .tools, .reader[data-bar="right"] > .tools { grid-row: 1 / span 3; position: sticky; top: 0; height: 100vh; overflow-y: auto;
+      box-sizing: border-box; border-bottom: 0; }
+    .reader[data-bar="left"] > .tools { grid-column: 1; border-right: 1px solid var(--line); }
+    .reader[data-bar="right"] > .tools { grid-column: 2; border-left: 1px solid var(--line); }
+    .reader[data-bar="left"] > :not(.tools) { grid-column: 2; width: 100%; box-sizing: border-box; }
+    .reader[data-bar="right"] > :not(.tools) { grid-column: 1; width: 100%; box-sizing: border-box; }
+    .reader[data-bar="left"] .tools-in, .reader[data-bar="right"] .tools-in { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+
+    .reader[data-bar="left"] .ctls, .reader[data-bar="right"] .ctls { gap: 14px; }
+    .reader[data-bar="left"] .ctl output, .reader[data-bar="right"] .ctl output { min-width: 0; padding: 0 4px; }
+    .reader[data-bar="left"] .ctls, .reader[data-bar="right"] .ctls { flex-direction: column; align-items: stretch; gap: 16px; padding-top: 10px; }
+    /* In the side panel the corner wraps: Theme, the toolbar's position and its fold arrow in a row, Liked songs under them, full width. */
+    .reader[data-bar="left"] .corner, .reader[data-bar="right"] .corner { flex-wrap: wrap; gap: 8px; }
+    .reader[data-bar="left"] .corner .lkb, .reader[data-bar="right"] .corner .lkb { order: 9; flex: 1 1 100%; display: inline-flex; justify-content: center; }
+    .reader[data-bar="left"] .corner .seg + .seg, .reader[data-bar="right"] .corner .seg + .seg { margin-left: auto; }
+    .reader[data-bar="left"] .ctls, .reader[data-bar="right"] .ctls { gap: 14px; }
+    .reader[data-bar="left"] .ctl output, .reader[data-bar="right"] .ctl output { min-width: 0; padding: 0 4px; }
+    .ctl.grp { flex-wrap: wrap; }
+    /* The metronome's settings open in the flow in a side panel, which would clip a floating box. */
+    .reader[data-bar="left"] .mcfg, .reader[data-bar="right"] .mcfg { position: static; margin-top: 8px; }
+    .reader[data-bar="left"] .cfg-wrap:has(.mcfg:not([hidden])), .reader[data-bar="right"] .cfg-wrap:has(.mcfg:not([hidden])) { flex: 1 0 100%; flex-wrap: wrap; align-items: flex-start; }
+    .reader[data-bar="left"] .mcfg, .reader[data-bar="right"] .mcfg { flex: 1 0 100%; }
+    /* Close sits in the opposite corner of the screen to the toolbar (top right when the toolbar is on top or left). */
+    #rClose { position: fixed; z-index: 3; top: 10px; right: 22px; background-color: var(--tool); }
+    .reader[data-bar="right"] #rClose { right: auto; left: 12px; }
+    .reader[data-bar="top"] .tools-in { padding-right: 44px; }
+    .seg button svg { display: block; }
+    /* Folded: a slim strip with the arrow that opens it. */
+    .reader[data-min="true"] .ctls, .reader[data-min="true"] .nerr, .reader[data-min="true"] .corner > :not(#barMin) { display: none; }
+    .reader[data-min="true"][data-bar="left"] .title, .reader[data-min="true"][data-bar="right"] .title { display: none; }
+    .reader[data-min="true"][data-bar="left"] { grid-template-columns: 52px minmax(0, 1fr); }
+    .reader[data-min="true"][data-bar="right"] { grid-template-columns: minmax(0, 1fr) 52px; }
+    .reader[data-min="true"][data-bar="left"] > .tools, .reader[data-min="true"][data-bar="right"] > .tools { padding: 10px 8px; }
+    .reader[data-min="true"] .tools-in { gap: 0; }
+    .reader[data-min="true"][data-bar="top"] .tools-in { grid-template-columns: minmax(0, 1fr) auto; }
+    /* Tuner popover: attunr's tuner meter (the note heard, a needle on a cents scale, the strings to tap) beside the toolbar button. */
+    .tpop { position: fixed; z-index: 2147483200; width: 300px; max-width: calc(100vw - 16px); box-sizing: border-box; padding: 12px 14px 14px;
+      background: var(--tool); color: var(--ink); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 10px 30px rgb(0 0 0 / .35);
+      font: 13px/1.4 system-ui, -apple-system, sans-serif; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .tpop[hidden] { display: none; }
+    .tpop .th { align-self: stretch; display: flex; align-items: center; justify-content: space-between; font-weight: 650; font-size: 14px; }
+    .tpop .th button { border: 0; background: none; color: var(--soft); cursor: pointer; padding: 2px; border-radius: 6px; display: grid; }
+    .tpop .th button:hover { color: var(--ink); background: var(--btn-hover); }
+    .tpop .tsel { align-self: stretch; display: flex; gap: 6px; }
+    .tpop .tsel select { flex: 1; min-width: 0; height: 30px; border: 1px solid var(--btn-line); border-radius: 8px; background: var(--btn); color: var(--ink);
+      font: 13px system-ui, sans-serif; padding: 0 6px; }
+    .tpop .tnote { height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
+    .tpop .tnote b { font: 300 54px/1 system-ui, sans-serif; transition: color .2s; }
+    .tpop .tnote sub { font-size: 16px; color: var(--soft); vertical-align: baseline; margin-left: 2px; }
+    .tpop .tnote .idle { font-size: 15px; color: var(--soft); }
+    .tpop svg.tm { width: 100%; }
+    .tpop .tsc { align-self: stretch; display: grid; grid-template-columns: repeat(5, 1fr); font-size: 10px; color: var(--soft); font-variant-numeric: tabular-nums; }
+    .tpop .tsc span:nth-child(n+2):nth-child(-n+4) { text-align: center; }
+    .tpop .tsc span:last-child { text-align: right; }
+    .tpop .tinfo { height: 18px; margin: 0; font-size: 12px; color: var(--soft); font-variant-numeric: tabular-nums; text-align: center; }
+    .tpop .tstr { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+    .tpop .tstr button { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--btn-line); background: var(--btn); color: var(--ink);
+      font: 600 14px/1 system-ui, sans-serif; cursor: pointer; display: grid; place-items: center; transition: border-color .15s, background-color .15s; }
+    .tpop .tstr button small { font-size: 9px; font-weight: 400; color: var(--soft); }
+    .tpop .tstr button:hover { border-color: var(--soft); }
+    .tpop .tstr button.near { border-color: oklch(68.5% 0.169 237.323); }
+    .tpop .tstr button.near.ok { border-color: oklch(76.5% 0.177 163.223); background: color-mix(in oklab, oklch(76.5% 0.177 163.223) 16%, var(--btn)); }
+    .tpop .tgo { min-width: 160px; height: 34px; border-radius: 999px; border: 1px solid oklch(76.5% 0.177 163.223 / .7); cursor: pointer;
+      background: color-mix(in oklab, oklch(76.5% 0.177 163.223) 15%, var(--btn)); color: var(--ink); font: 600 13px/1 system-ui, sans-serif; }
+    .tpop .tgo[aria-pressed="true"] { border-color: oklch(71.2% 0.194 13.428 / .7); background: color-mix(in oklab, oklch(71.2% 0.194 13.428) 15%, var(--btn)); }
+    .tpop .terr { margin: 0; color: var(--out); font-size: 12px; text-align: center; }
     .close:hover { color: var(--ink); }
     .sheet { max-width: 980px; margin: 0 auto; padding: 20px 16px 50vh; overflow-x: auto;
       font-family: ui-monospace, "Roboto Mono", "SF Mono", Menlo, monospace; white-space: pre; line-height: 1.5; }
@@ -259,21 +379,19 @@
     .sheet .c { cursor: pointer; padding: .35em .3em; margin: -.35em -.3em; border-radius: 4px; }
     .sheet .c::before { left: .3em; bottom: calc(100% - .35em); }
     .sheet .c.on { background: color-mix(in oklab, var(--chord) 14%, transparent); }
-    /* Notes: the song's note above the sheet, a line's note under its line, and a pencil in the margin to add one. */
+    /* Notes: the song's note above the sheet, a line's note under its line. */
     .sheet { padding-left: 44px; }
     .ln, .pair, .sec { position: relative; }
-    .nb { position: absolute; left: -34px; top: 0; display: grid; place-items: center; width: 26px; height: 26px; padding: 0;
-      border: 0; border-radius: 6px; background: none; color: var(--soft); cursor: pointer; opacity: 0; transition: opacity .15s; }
-    .cl > .nb { top: .8em; }
-    [data-row]:hover > .nb, .nb:focus-visible { opacity: 1; }
-    .nb:hover { color: var(--ink); background: var(--row); }
-    @media (hover: none) { .nb { opacity: .4; } }
     .lnote { display: block; width: fit-content; max-width: min(60ch, 100%); margin: .15em 0 .5em; padding: 2px 8px;
       border-left: 3px solid var(--chord); border-radius: 0 6px 6px 0; background: var(--row); color: var(--ink);
       font: 400 .8em/1.4 system-ui, -apple-system, sans-serif; white-space: pre-wrap; text-transform: none; letter-spacing: 0; cursor: text; }
     .lnote-ed, .snote textarea { display: block; field-sizing: content; box-sizing: border-box; border: 1px solid var(--btn-line);
       border-radius: 8px; background: var(--bg); color: var(--ink); font: 400 14px/1.45 system-ui, -apple-system, sans-serif; padding: 6px 8px; resize: none; }
     .lnote-ed { width: min(60ch, 100%); min-height: 2.4em; margin: .15em 0 .5em; font-size: .8em; text-transform: none; letter-spacing: 0; }
+    /* The song's name and its artist, above the song note and the sheet. */
+    .songhead { max-width: 980px; margin: 24px auto 0; padding: 0 16px 0 44px; box-sizing: border-box; }
+    .songhead h2 { margin: 0; color: var(--head); font: 700 26px/1.2 system-ui, -apple-system, sans-serif; letter-spacing: -.01em; }
+    .songhead p { margin: 4px 0 0; color: var(--soft); font-size: 15px; }
     .snote { max-width: 980px; margin: 16px auto 0; padding: 0 16px 0 44px; box-sizing: border-box; display: grid; gap: 8px; }
     .snote textarea { width: 100%; min-height: 4.5em; }
     .snote .stale, .snote .lost { margin: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; color: var(--soft); font-size: 13px; }
@@ -316,6 +434,40 @@
       font: 600 13px/1 system-ui, sans-serif; padding: 0 6px; }
     .mrow select:disabled { opacity: .5; }
     .pop i { font-style: normal; color: var(--soft); font-size: 11px; }
+    /* A note's number when the note is outside the key: rose, and pointing at it (or focusing it) says why. */
+    :is(td.notes, .pop) i.off { color: var(--out); text-decoration: underline dotted; text-underline-offset: 2px; cursor: help; }
+    .tip { position: fixed; z-index: 2147482600; max-width: min(280px, calc(100vw - 16px)); background: var(--tool); color: var(--ink);
+      border: 1px solid var(--out); border-radius: 8px; padding: 6px 9px; box-shadow: 0 8px 24px -8px rgb(0 0 0 / .45);
+      font: 12px/1.45 system-ui, -apple-system, sans-serif; pointer-events: none; }
+    .tip p { margin: 0; }
+    .tip p + p { margin-top: 3px; }
+    .tip b { color: var(--out); }
+    /* Liked songs: your UG liked songs in a panel on the right of Reader view, all of them, with a search. */
+    .lkb[aria-expanded="true"] { border-color: oklch(68.5% 0.169 237.323 / .6); color: var(--on);
+      background-color: color-mix(in oklab, oklch(68.5% 0.169 237.323) 15%, var(--btn)); }
+    .liked { position: fixed; top: 0; right: 0; bottom: 0; z-index: 2147483100; width: min(400px, 100vw); display: flex; flex-direction: column;
+      background: var(--tool); color: var(--ink); border-left: 1px solid var(--line); box-shadow: -12px 0 36px -12px rgb(0 0 0 / .35);
+      font: 14px/1.4 system-ui, -apple-system, sans-serif; }
+    .liked[hidden] { display: none; }
+    .lk-head { display: flex; align-items: center; gap: 8px; padding: 12px 12px 8px 16px; }
+    .lk-head h2 { flex: 1; margin: 0; font: 650 16px/1.2 system-ui, sans-serif; color: var(--head); }
+    .lk-head h2 span { color: var(--soft); font-weight: 500; font-size: 13px; }
+    .lk-find { display: flex; gap: 8px; align-items: center; padding: 0 12px 10px 16px; border-bottom: 1px solid var(--line); }
+    .lk-q { flex: 1; display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 10px; border: 1px solid var(--btn-line);
+      border-radius: 8px; background: var(--bg); color: var(--soft); }
+    .lk-q:focus-within { border-color: oklch(68.5% 0.169 237.323); }
+    .lk-q input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--ink); font: 14px system-ui, sans-serif; }
+    .lk-list { flex: 1; overflow: auto; margin: 0; padding: 6px 8px 24px; list-style: none; overscroll-behavior: contain; }
+    .lk-list li { margin: 0; }
+    .lk-list a { display: block; padding: 7px 8px; border-radius: 8px; color: inherit; text-decoration: none; outline: 0; }
+    .lk-list a:hover, .lk-list a:focus-visible { background: var(--row); }
+    .lk-list a:focus-visible { box-shadow: inset 0 0 0 2px oklch(68.5% 0.169 237.323 / .7); }
+    .lk-list a[aria-current="page"] { background: color-mix(in oklab, oklch(68.5% 0.169 237.323) 14%, var(--tool)); }
+    .lk-list .s { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lk-list .a { display: block; color: var(--soft); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lk-list mark { background: color-mix(in oklab, var(--warn) 28%, transparent); color: inherit; border-radius: 2px; }
+    .lk-msg { margin: 0; padding: 16px; color: var(--soft); }
+    .lk-msg a { color: var(--link); }
     .box .dot { fill: var(--chord); }
     .box .fn { fill: var(--tool); font: 700 8px system-ui, sans-serif; }
     .box .mk { fill: none; stroke: var(--soft); stroke-width: 1.2; }
@@ -324,13 +476,16 @@
     .box .nut { stroke: var(--ink); stroke-width: 3; }
   </style>
   <div class="marks" id="marks"></div>
-  <div class="reader" id="reader" hidden></div>
+  <div class="reader" id="reader" tabindex="-1" hidden></div>
   <div class="pop" id="pop" role="group" aria-label="Chord" hidden></div>
+  <div class="tip" id="tip" role="tooltip" hidden></div>
+  <div class="liked" id="liked" role="dialog" aria-label="Liked songs" hidden></div>
+  <div class="tpop" id="tpop" role="dialog" aria-label="Tuner" hidden></div>
   <div class="wrap">
     <div class="panel" id="panel" hidden></div>
     <div class="now" id="now" hidden><span class="lbl">Playing</span><output id="nowNotes"></output></div>
     <div class="bar">
-      <button class="pill chrome" id="readerBtn" type="button" aria-pressed="false">${icon("book-open")}<span>Reader view</span></button>
+      <button class="pill chrome" id="readerBtn" type="button" aria-pressed="false" aria-keyshortcuts="R" title="Reader view (R)">${icon("book-open")}<span>Reader view</span><kbd>R</kbd></button>
       <div class="group">
         <button class="pill" id="scroll" type="button" aria-pressed="false">${icon("chevrons-down")}<span>Autoscroll</span></button>
         <span id="speedCtl" hidden style="display:flex;align-items:center">
@@ -363,6 +518,83 @@
     return T.findShift(song.chords, shownSpans().map((s) => s.dataset.name), shift) ?? shift;
   }
 
+  // ---------------------------------------------------------------- notes outside the key
+
+  // A chord's notes, each with its number in the key. A note outside the key gets a rose number that explains itself
+  // when pointed at: which note of the key it moves, and the nearest numbers that are in the key. Its number follows
+  // its letter (F♯ in C is ♯4, not ♭5), so it names the note of the key it moves.
+  function noteList(notes, outside, key) {
+    return notes
+      .map((x) => {
+        if (!outside.includes(x.name)) return `${esc(x.name)} <i>${esc(x.degree)}</i>`;
+        const o = offKey(x, key);
+        return `${esc(x.name)} <i class="off" tabindex="0" data-tip="${esc(JSON.stringify(o.lines))}">${esc(o.deg)}</i>`;
+      })
+      .join("&nbsp; ");
+  }
+
+  const LETTERS = "CDEFGAB";
+  const LETTER_PCS = [0, 2, 4, 5, 7, 9, 11];
+  const MAJOR = [0, 2, 4, 5, 7, 9, 11], MINOR = [0, 2, 3, 5, 7, 8, 10];
+  const ORD = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th"];
+  const accs = (n) => (n < 0 ? "♭".repeat(-n) : "♯".repeat(n));
+
+  // The key's seven notes, spelled one letter each, with their numbers counted from the major scale like the chords'.
+  function keyScale(key) {
+    const first = LETTERS.indexOf(T.keyLabelOf(key)[0]);
+    return (key.minor ? MINOR : MAJOR).map((st, d) => {
+      const letter = (first + d) % 7, pc = mod12(key.pc + st);
+      return { d, pc, letter, name: LETTERS[letter] + accs(((pc - LETTER_PCS[letter] + 18) % 12) - 6), deg: accs(st - MAJOR[d]) + (d + 1) };
+    });
+  }
+
+  // Why a note is outside the key, and the closest numbers in it: the note of the key with the same letter first
+  // (the one this note moves a half step), then the other one a half step away.
+  function offKey(note, key) {
+    const label = T.keyLabelOf(key);
+    const pc = T.notePc(note.name);
+    const scale = keyScale(key);
+    const letter = LETTERS.indexOf(note.name[0]);
+    let deg = note.degree;
+    if (pc != null && letter >= 0) {
+      const d = (letter - LETTERS.indexOf(label[0]) + 7) % 7;
+      deg = accs(mod12(pc - key.pc - MAJOR[d] + 6) - 6) + (d + 1);
+    }
+    const lines = [`<b>${esc(note.name)} (${esc(deg)})</b> is not in ${esc(label)}.`];
+    if (pc == null) return { deg, lines };
+    const same = scale.find((s) => s.letter === letter);
+    const by = same ? ((pc - same.pc + 18) % 12) - 6 : 0;
+    const near = scale
+      .filter((s) => mod12(s.pc - pc) === 1 || mod12(s.pc - pc) === 11)
+      .sort((x, y) => (y === same) - (x === same));
+    if (Math.abs(by) === 1)
+      lines.push(`The key's ${ORD[same.d]} note is ${esc(same.name)} (${esc(same.deg)}). ${esc(note.name)} is a half step ${by > 0 ? "above" : "below"} it, so it isn't one of the key's seven notes.`);
+    else if (near.length === 2) {
+      const [lo, hi] = [...near].sort((x, y) => mod12(x.pc - pc) === 11 ? -1 : 1);
+      lines.push(`The key goes from ${esc(lo.name)} straight to ${esc(hi.name)}, a whole step, and ${esc(note.name)} falls between them.`);
+    }
+    if (near.length)
+      lines.push(`Closest in the key: ${near.map((s) => `<b>${esc(s.deg)}</b> (${esc(s.name)}), a half step ${mod12(s.pc - pc) === 1 ? "up" : "down"}`).join(", or ")}.`);
+    return { deg, lines };
+  }
+
+  // One tooltip for every number outside the key, placed under it (or above, near the bottom of the window).
+  function showTip(el) {
+    const tip = $("tip");
+    tip.innerHTML = JSON.parse(el.dataset.tip).map((l) => `<p>${l}</p>`).join("");
+    tip.hidden = false;
+    const b = el.getBoundingClientRect();
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, b.left + b.width / 2 - w / 2)) + "px";
+    tip.style.top = (b.bottom + h + 10 > innerHeight ? b.top - h - 6 : b.bottom + 6) + "px";
+  }
+  const hideTip = () => { $("tip").hidden = true; };
+  const tipOf = (e) => e.target.closest?.("i.off[data-tip]");
+  root.addEventListener("pointerover", (e) => { const el = tipOf(e); if (el) showTip(el); });
+  root.addEventListener("pointerout", (e) => { if (tipOf(e)) hideTip(); });
+  root.addEventListener("focusin", (e) => { const el = tipOf(e); if (el) showTip(el); });
+  root.addEventListener("focusout", (e) => { if (tipOf(e)) hideTip(); });
+
   // ---------------------------------------------------------------- the theory panel
 
   function render() {
@@ -391,7 +623,7 @@
     const tuning = song.tuning?.value ? `${song.tuning.name ? song.tuning.name + ": " : ""}${song.tuning.value}` : "not given";
     const rows = a.chords
       .map((c) => `<tr class="${c.outside.length ? "out" : ""}"><td class="sym">${esc(c.sym)}</td><td class="rn">${esc(c.roman)}</td>
-        <td class="notes">${c.notes.map((n) => `${esc(n.name)} <i>${esc(n.degree)}</i>`).join("&nbsp; ")}
+        <td class="notes">${noteList(c.notes, c.outside, a.shapes)}
         ${c.outside.length ? `<div class="out-note">${esc(c.outside.join(", "))} ${c.outside.length > 1 ? "are" : "is"} outside the key</div>` : ""}</td></tr>`)
       .join("");
     const tonic = a.shapes.name.split(" ")[0];
@@ -461,6 +693,7 @@
   function toggle() {
     const open = $("panel").hidden;
     $("panel").hidden = !open;
+    hideTip();
     $("pill").setAttribute("aria-expanded", String(open));
     prefs.open = open;
     savePrefs();
@@ -468,7 +701,9 @@
 
   // ---------------------------------------------------------------- reader view
 
-  let readerShift = 0; // the reader's own transpose, starting from the page's
+  let readerShift = 0; // the reader's own transpose, starting from the page's (0 to 11)
+  let readerSteps = 0; // the same, counted on past 6 either way (-7, -8 ...), as the Transpose number shows it
+  let startSteps = 0; // where readerSteps began, for Reset
 
   function sheetHtml() {
     const key = analysis?.shapes ? { pc: mod12(analysis.shapes.pc + readerShift), minor: analysis.shapes.minor } : null;
@@ -483,12 +718,11 @@
     const rows = sheetRows();
     const placed = placeNotes(rows);
     lostNotes = placed.lost;
-    // A piece of the sheet as the row it starts on: its note under it, and the pencil to add one.
+    // A piece of the sheet as the row it starts on, its note under it.
     const row = (cls, inner, i) => {
       const n = placed.at.get(i);
       const note = n ? `<span class="lnote" title="Edit the note">${esc(n.note)}</span>` : "";
-      const pen = notes && !n ? `<button type="button" class="nb" aria-label="Add a note to this line" title="Add a note">${icon("pencil", 14)}</button>` : "";
-      return `<div class="${cls}" data-row="${i}">${inner}${note}${pen}</div>`;
+      return `<div class="${cls}" data-row="${i}">${inner}${note}</div>`;
     };
     // Each piece of the sheet, and whether it's a lyric line (with its chord line above it, if it has one): with
     // Two rows per line on, lyric lines that follow each other sit two to a row.
@@ -561,34 +795,56 @@
     if (!analysis?.shapes) return "";
     const label = (pc) => esc(T.keyLabelOf({ pc: mod12(pc), minor: analysis.shapes.minor }));
     const k = analysis.shapes.pc + readerShift;
-    const move = song.capo + (analysis.tuningShift || 0);
-    const how = moveWords(analysis);
-    return mod12(move) && how
-      ? `Shapes in <b>${label(k)}</b> · With ${how}, it sounds in <b>${label(k + move)}</b>`
-      : `Key <b>${label(k)}</b>`;
+    const tune = analysis.tuningShift || 0;
+    const steps = { 1: "a half step", 2: "a whole step" }[Math.abs(tune)] || `${Math.abs(tune)} semitones`;
+    const moved = readerShift !== shift;
+    const noCapo = song.capo && mod12(readerShift - shift) === mod12(song.capo);
+    const capo = !song.capo ? "" : noCapo ? " · No capo" : ` · Capo ${song.capo}`;
+    const flag = moved ? `<span class="tflag" data-tip="This song has been transposed" role="img" aria-label="This song has been transposed">T</span>` : "";
+    const tuned = tune ? ` · Guitar tuned ${steps} ${tune < 0 ? "down" : "up"}` : "";
+    return `Key <b>${label(k)}</b>${capo}${tuned}${flag}`;
+  }
+
+  // At the top of the song, next to the capo: the two ways to change the chords.
+  function readerCapoLine() {
+    const moved = readerShift !== shift;
+    if (!analysis?.shapes || !(song.capo || moved)) return "";
+    const noCapo = song.capo && mod12(readerShift - shift) === mod12(song.capo);
+    return `${song.capo ? `<b class="capo">${noCapo ? "No capo" : `Capo ${song.capo}`}</b>` : ""}
+      ${song.capo && !noCapo ? `<button type="button" id="rNoCapo">Transpose to no capo</button>` : ""}
+      ${moved ? `<button type="button" id="rCapoReset">Reset</button>` : ""}`;
   }
 
   function drawReader() {
     const r = $("reader");
-    const t = readerShift > 6 ? readerShift - 12 : readerShift;
+    const t = readerSteps;
+    r.dataset.bar = prefs.bar;
+    r.dataset.min = String(!!prefs.barMin);
     r.innerHTML = `
       <div class="tools"><div class="tools-in">
         <div class="title"><h1>${esc(song.title)}</h1><p id="rKey">${readerKeyLine()}</p></div>
-        <div class="corner">${themeHtml()}
-          <button type="button" class="close" id="rClose" aria-label="Close reader view" title="Close (Esc)">${icon("x", 18)}</button></div>
+        <div class="corner"><button type="button" class="lkb" id="likedBtn" aria-expanded="${!$("liked").hidden}" aria-controls="liked"
+          title="Your liked songs on Ultimate Guitar">${icon("heart", 15)}<span>Liked songs</span></button>${themeHtml()}
+          <span class="seg" role="group" aria-label="Toolbar position">${[["top", "panel-top", "top"], ["left", "panel-left", "left"], ["right", "panel-right", "right"]].map(([v, ic, w]) =>
+            `<button type="button" data-bar="${v}" aria-pressed="${prefs.bar === v}" aria-label="Toolbar on the ${w}" title="Toolbar on the ${w}">${icon(ic, 15)}</button>`).join("")}</span>
+          <span class="seg" role="group" aria-label="Fold the toolbar"><button type="button" id="barMin" ${barMinAttrs()}>${icon(barMinIcon(), 15)}</button></span>
+          <button type="button" class="close" id="rClose" aria-label="Close reader view" title="Close (R)">${icon("x", 18)}</button></div>
         <div class="ctls">
         <div class="ctl grp" role="group" aria-label="Transpose"><span class="glbl">Transpose</span>
           <button type="button" id="tDown" aria-label="Transpose down a semitone">${icon("minus", 14)}</button>
           <output id="tVal">${t > 0 ? "+" + t : t}</output>
           <button type="button" id="tUp" aria-label="Transpose up a semitone">${icon("plus", 14)}</button></div>
+        <div class="ctl grp" role="group" aria-label="Tuner"><span class="glbl">${icon("mic", 12)}Tuner</span>
+          <button type="button" id="tune" aria-pressed="${tunerOpen}" aria-expanded="${tunerOpen}" aria-controls="tpop">${icon("mic", 14)}<span>Open tuner</span></button></div>
         <div class="ctl grp" role="group" aria-label="Notes"><span class="glbl">Notes</span>
+          <button type="button" id="pickBtn" aria-pressed="false">${icon("pencil", 14)}<span>Add a note</span></button>
           <button type="button" id="snoteBtn" aria-pressed="false" aria-controls="snote">${icon("sticky-note", 14)}<span>Song note</span></button></div>
         <div class="ctl grp" role="group" aria-label="Text"><span class="glbl">Text</span>
           <button type="button" id="aDown" aria-label="Smaller text" title="Smaller text">${icon("a-arrow-down")}</button>
           <button type="button" id="aUp" aria-label="Larger text" title="Larger text">${icon("a-arrow-up")}</button>
           <button type="button" id="aReset" aria-label="Reset text size" title="Reset text size">${icon("rotate-ccw", 14)}</button>
           <label class="chk"><input type="checkbox" id="rTwoRows" ${prefs.twoRows ? "checked" : ""}> Two rows per line</label></div>
-        <div class="ctl grp" role="group" aria-label="Metronome/drums"><span class="glbl">${icon("metronome", 12)}Metronome/drums${song.bpm ? "" : `<span class="hint" title="This tab doesn't give a tempo, so set your own.">· No tempo in this tab</span>`}</span>
+        <div class="ctl grp" role="group" aria-label="Metronome/drums"><span class="glbl">${icon("metronome", 12)}Metronome/drums</span>${song.bpm ? "" : `<span class="hint" title="This tab doesn't give a tempo, so set your own.">No tempo in this tab</span>`}
           <button type="button" id="metro" aria-pressed="${metroOn}">${metroLabel(metroOn)}</button>
           <button type="button" id="bpmDown" aria-label="Metronome slower">${icon("minus", 14)}</button>
           <output id="bpm"></output>
@@ -607,21 +863,32 @@
         </div>
         <p class="nerr" id="nErr" role="alert" hidden></p>
       </div></div>
+      ${song.name || song.artist ? `<header class="songhead">${song.name ? `<h2>${esc(song.name)}</h2>` : ""}${song.artist ? `<p>${esc(song.artist)}</p>` : ""}</header>` : ""}
       <div class="snote" id="snote" hidden></div>
-      <div class="sheet" id="sheet"></div>`;
+      <div class="sheet" id="sheet" tabindex="-1"></div>`;
     drawSheet();
     drawSongNote();
     r.classList.toggle("scrolling", scrolling);
     $("snoteBtn").onclick = () => showSongNote($("snote").hidden, true);
+    $("pickBtn").onclick = () => setPicking(!picking);
+    setPicking(false);
     $("tDown").onclick = () => transpose(-1);
+    if ($("rNoCapo")) $("rNoCapo").onclick = () => transposeTo(readerSteps + mod12(shift + song.capo - readerShift));
+    if ($("rCapoReset")) $("rCapoReset").onclick = () => transposeTo(startSteps);
+    // Nothing in Reader view takes a Tab stop, so Space never presses a button: it only starts and stops Autoscroll.
+    for (const el of r.querySelectorAll("button, input, select")) el.tabIndex = -1;
     $("tUp").onclick = () => transpose(1);
     $("aDown").onclick = () => textSize(-1);
     $("aUp").onclick = () => textSize(1);
     $("aReset").onclick = () => textSize(0, DEFAULT_SIZE);
     $("rClose").onclick = () => setReader(false);
+    $("likedBtn").onclick = () => showLiked($("liked").hidden);
     $("rTwoRows").onchange = (e) => setLayout({ twoRows: e.target.checked });
     bindTheme(r);
     $("metro").onclick = () => setMetronome(!metroOn);
+    $("tune").onclick = () => setTuner(!tunerOpen);
+    $("barMin").onclick = () => setBarMin(!prefs.barMin);
+    for (const b of r.querySelectorAll("[data-bar]")) b.onclick = () => setBar(b.dataset.bar);
     $("bpmDown").onclick = () => setBpm(-1);
     $("bpmUp").onclick = () => setBpm(1);
     $("mute").onclick = () => setMuted(!prefs.muted);
@@ -645,11 +912,16 @@
       hidePopSoon();
     };
     sheet.onclick = (e) => {
-      const n = e.target.closest?.(".nb, .lnote");
+      const at = picking && e.target.closest?.("[data-row]");
+      if (at) { setPicking(false); hidePop(); editLine(Number(at.dataset.row)); return; }
+      const n = e.target.closest?.(".lnote");
       if (n) { hidePop(); editLine(Number(n.closest("[data-row]").dataset.row)); return; }
       const c = e.target.closest?.(".c");
-      if (c) showPop(c);
-      else hidePop();
+      if (c) {
+        showPop(c);
+        const shape = chordBoxFor(c.textContent); // a click plays the chord
+        if (shape) strum(shape);
+      } else hidePop();
     };
     r.onscroll = followPop;
     r.onpointermove = (e) => { pointerAt = { x: e.clientX, y: e.clientY }; };
@@ -707,7 +979,7 @@
         <span class="in">in ${esc(T.keyLabelOf(key))}</span></div>
       <div class="body${box ? "" : " nobox"}">${box}<div>
         ${n.lines.map((l) => `<p>${esc(l)}</p>`).join("")}
-        <div class="notes">${n.notes.map((x) => `${esc(x.name)} <i>${esc(x.degree)}</i>`).join("&nbsp; ")}</div>
+        <div class="notes">${noteList(n.notes, n.outside, key)}</div>
         ${n.outside.length ? `<div class="out-note">${esc(n.outside.join(", "))} ${n.outside.length > 1 ? "are" : "is"} outside the key</div>` : ""}
       </div></div>`;
     pop.hidden = false;
@@ -806,6 +1078,7 @@
     clearTimeout(popHideT);
     clearTimeout(popSwitchT);
     $("pop").hidden = true;
+    hideTip();
     popEl?.classList.remove("on");
     popEl = null;
   };
@@ -828,7 +1101,12 @@
   }
 
   function transpose(d) {
-    readerShift = mod12(readerShift + d);
+    transposeTo(readerSteps + d);
+  }
+
+  function transposeTo(steps) {
+    readerSteps = steps;
+    readerShift = mod12(steps);
     const top = $("reader").scrollTop;
     drawReader();
     $("reader").scrollTop = top;
@@ -851,6 +1129,7 @@
     if (on === !r.hidden) return;
     if (on) {
       readerShift = shift;
+      readerSteps = startSteps = shift > 6 ? shift - 12 : shift;
       bpm = song.bpm || prefs.bpm;
       r.hidden = false;
       drawReader();
@@ -858,11 +1137,14 @@
       document.documentElement.style.overflow = "hidden";
       pausePlayer();
       loadNotes();
+      if (prefs.liked) getLiked(); // used before: have the list ready for the menu
       r.focus?.();
     } else {
       if (notesDirty) saveNotes();
+      showLiked(false);
       r.hidden = true;
       setMetronome(false);
+      setTuner(false);
       r.innerHTML = "";
       hidePop();
       document.documentElement.style.overflow = pageOverflow;
@@ -905,6 +1187,212 @@
       const timer = setTimeout(() => { waiting.delete(id); no(new Error("timeout")); }, 4000);
       waiting.set(id, { ok, no, timer });
       postMessage({ mk: "mk-notes", id, op, key, value }, location.origin);
+    });
+  }
+
+  // ---------------------------------------------------------------- toolbar position and tuner
+
+  // The toolbar sits at the top, left or right, and folds to a slim strip: the arrow points the way it folds.
+  const barMinIcon = () => (prefs.bar === "top" ? (prefs.barMin ? "chevron-down" : "chevron-up")
+    : (prefs.bar === "left") === !prefs.barMin ? "chevron-left" : "chevron-right");
+  const barMinAttrs = () => { const t = prefs.barMin ? "Show the toolbar" : "Fold the toolbar"; return `aria-label="${t}" title="${t}" aria-pressed="${!!prefs.barMin}"`; };
+
+  function drawBar() {
+    const r = $("reader");
+    r.dataset.bar = prefs.bar;
+    r.dataset.min = String(!!prefs.barMin);
+    for (const b of r.querySelectorAll("[data-bar]")) b.setAttribute("aria-pressed", String(b.dataset.bar === prefs.bar));
+    const m = $("barMin");
+    if (m) {
+      m.innerHTML = icon(barMinIcon(), 15);
+      const t = prefs.barMin ? "Show the toolbar" : "Fold the toolbar";
+      m.setAttribute("aria-label", t);
+      m.title = t;
+      m.setAttribute("aria-pressed", String(!!prefs.barMin));
+    }
+    if (tunerOpen) placeTuner();
+  }
+
+  function setBar(v) {
+    prefs.bar = v;
+    savePrefs();
+    drawBar();
+  }
+
+  function setBarMin(on) {
+    prefs.barMin = on;
+    savePrefs();
+    if (on) { setTuner(false); showCfg(false); }
+    drawBar();
+  }
+
+  // The tuner: a popover beside its toolbar button, drawn like attunr's tuner (the note heard, a needle on a cents scale,
+  // the open strings to tap) and reading the microphone through the page's own permission (the browser asks the first
+  // time). The sound stays in this page. The pitch code is the app's own (YIN), read 30 times a second and smoothed.
+  // Opening it starts listening; closing it (X, Escape, the button, or closing Reader view) turns the microphone off.
+  const TM = { green: "oklch(76.5% 0.177 163.223)", amber: "oklch(82.8% 0.189 84.429)", rose: "oklch(71.2% 0.194 13.428)", grey: "oklch(44.6% 0.043 257.281)" };
+  let tuner = null; // { stream, ctx, timer, raf } while listening
+  let tunerOpen = false;
+  let tuneAttempt = 0;
+  let needle = { pos: 0, target: 0, last: 0 };
+  let choice = T.sanitiseChoice(prefs.tuneChoice) || T.DEFAULT_CHOICE;
+  const tunerStrings = () => T.resolveChoice(choice).tuning?.strings ?? [];
+  const setChoice = (c) => { choice = c; prefs.tuneChoice = c; savePrefs(); };
+  const tuneColour = (read) => (!read ? TM.grey : Math.abs(read.cents) < 5 ? TM.green : Math.abs(read.cents) < 20 ? TM.amber : TM.rose);
+  const signed = (c) => `${Math.round(c) > 0 ? "+" : ""}${Math.round(c) || 0}`;
+
+  function tunerHtml() {
+    const ticks = Array.from({ length: 21 }, (_, k) => {
+      const c = (k - 10) * 5, major = c % 25 === 0;
+      return `<line x1="${c * 2}" x2="${c * 2}" y1="${c === 0 ? 4 : major ? 8 : 12}" y2="${c === 0 ? 28 : major ? 24 : 20}" stroke="${c === 0 ? TM.green : TM.grey}" stroke-width="${c === 0 ? 1.5 : major ? 1 : 0.6}" stroke-linecap="round"/>`;
+    }).join("");
+    return `<div class="th"><span>Tuner</span><button type="button" id="tX" aria-label="Close tuner">${icon("x", 16)}</button></div>
+      <div class="tsel"><select id="tInst" aria-label="Instrument">${T.TUNER_INSTRUMENTS.map((i) =>
+        `<option value="${i.id}" ${i.id === choice.instrument ? "selected" : ""}>${esc(i.name)}</option>`).join("")}</select>
+        <select id="tTun" aria-label="Tuning"></select></div>
+      <div class="tnote" id="tNote" aria-live="polite"><span class="idle">Ready to tune</span></div>
+      <svg class="tm" viewBox="-110 -10 220 40" role="img" aria-label="Tuning meter">
+        <rect id="tZone" x="-10" y="4" width="20" height="24" rx="3" fill="${TM.green}" opacity=".1"/>${ticks}
+        <polygon id="tNeedle" points="-5,-4 5,-4 0,8" fill="${TM.grey}" style="opacity:0;transition:opacity .2s,fill .2s"/></svg>
+      <div class="tsc"><span>−50 flat</span><span>−25</span><span>0</span><span>+25</span><span>sharp +50</span></div>
+      <p class="tinfo" id="tInfo"></p>
+      <div class="tstr" id="tStr" role="group" aria-label="Strings: tap one to hear it"></div>
+      <button type="button" class="tgo" id="tGo" aria-pressed="false">Start tuner</button>
+      <p class="terr" id="tErr" role="alert" hidden></p>`;
+  }
+
+  // The tuning list and the strings follow the instrument and tuning chosen.
+  function drawTuning() {
+    const { instrument, tuning } = T.resolveChoice(choice);
+    $("tTun").innerHTML = instrument.tunings.map((t) => `<option value="${t.id}" ${t.id === tuning?.id ? "selected" : ""}>${esc(t.name)}</option>`).join("");
+    $("tTun").hidden = instrument.tunings.length < 2;
+    $("tStr").innerHTML = tunerStrings().map((x, k) =>
+      `<button type="button" data-str="${k}" title="Hear ${x.name}${x.octave}" aria-label="Hear ${x.name}${x.octave}">${x.name.replace("#", "♯")}<small>${x.octave}</small></button>`).join("");
+    for (const x of $("tStr").querySelectorAll("[data-str]")) x.onclick = () => playTone(tunerStrings()[Number(x.dataset.str)].midi);
+    placeTuner();
+  }
+
+  function placeTuner() {
+    const pop = $("tpop"), b = $("tune")?.getBoundingClientRect();
+    if (!b) return;
+    const w = pop.offsetWidth, h = pop.offsetHeight;
+    let left = prefs.bar === "right" ? b.left - w - 8 : prefs.bar === "left" ? b.right + 8 : b.left;
+    let top = prefs.bar === "top" ? b.bottom + 8 : b.top;
+    left = Math.max(8, Math.min(innerWidth - w - 8, left));
+    top = Math.max(8, Math.min(innerHeight - h - 8, top));
+    pop.style.left = left + "px";
+    pop.style.top = top + "px";
+  }
+
+  function drawTuner(hz) {
+    const read = hz === null ? null : T.readHz(hz, choice);
+    const col = tuneColour(read), inTune = read && Math.abs(read.cents) < 5;
+    $("tNote").innerHTML = read ? `<span><b style="color:${col}">${esc(read.name.replace("#", "♯"))}</b><sub>${read.octave}</sub></span>`
+      : `<span class="idle">${tuner?.stream ? "Play a string" : "Ready to tune"}</span>`;
+    $("tInfo").innerHTML = read ? `<span style="color:${col};font-weight:600">${signed(read.cents)} cents${inTune ? " · In tune" : read.cents > 0 ? " · Tune down" : " · Tune up"}</span> · ${hz.toFixed(1)} Hz` : "";
+    $("tNeedle").setAttribute("fill", col);
+    $("tNeedle").style.opacity = read ? 1 : 0;
+    $("tZone").setAttribute("opacity", inTune ? 0.25 : 0.1);
+    needle.target = read ? Math.max(-50, Math.min(50, read.cents)) : 0;
+    for (const b of $("tpop").querySelectorAll("[data-str]")) {
+      const near = read?.string === Number(b.dataset.str);
+      b.classList.toggle("near", near);
+      b.classList.toggle("ok", near && !!inTune);
+    }
+  }
+
+  // The needle eases toward each reading every display frame, so it moves smoothly between readings.
+  function glide(now) {
+    if (!tuner) return;
+    needle.pos += (needle.target - needle.pos) * (1 - Math.exp(-(now - (needle.last || now)) / 30));
+    needle.last = now;
+    $("tNeedle")?.setAttribute("transform", `translate(${(needle.pos * 2).toFixed(2)} 0)`);
+    tuner.raf = requestAnimationFrame(glide);
+  }
+
+  function stopMic() {
+    tuneAttempt++;
+    const t = tuner;
+    tuner = null;
+    if (!t) return;
+    clearInterval(t.timer);
+    cancelAnimationFrame(t.raf);
+    t.stream?.getTracks().forEach((x) => x.stop());
+    t.ctx?.close();
+  }
+
+  async function startMic() {
+    stopMic();
+    const n = tuneAttempt;
+    $("tErr").hidden = true;
+    $("tGo").textContent = "Starting…";
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+      if (n !== tuneAttempt || !tunerOpen) { stream.getTracks().forEach((x) => x.stop()); return; }
+      const ctx = new AudioContext();
+      const an = ctx.createAnalyser();
+      an.fftSize = 4096;
+      ctx.createMediaStreamSource(stream).connect(an);
+      const buf = new Float32Array(an.fftSize);
+      const smooth = T.createSmoother();
+      let quiet = 0;
+      const timer = setInterval(() => {
+        an.getFloatTimeDomainData(buf);
+        const p = T.detectPitch(buf, ctx.sampleRate, { minHz: T.resolveChoice(choice).instrument.minHz, maxHz: 1000 });
+        if (p && p.clarity > 0.85) { quiet = 0; drawTuner(smooth.push(p)); }
+        else if (++quiet === 16) { smooth.reset(); drawTuner(null); }
+      }, 1000 / 30);
+      tuner = { stream, ctx, timer, raf: 0 };
+      tuner.raf = requestAnimationFrame(glide);
+      $("tGo").textContent = "Stop";
+      $("tGo").setAttribute("aria-pressed", "true");
+      drawTuner(null);
+    } catch (e) {
+      if (n !== tuneAttempt) return;
+      $("tGo").textContent = "Start tuner";
+      $("tErr").textContent = e?.name === "NotAllowedError" || e?.name === "SecurityError"
+        ? "The microphone could not be opened. Allow microphone access for this site and try again."
+        : "The microphone could not be opened. Check that one is connected and try again.";
+      $("tErr").hidden = false;
+    }
+  }
+
+  function setTuner(open) {
+    if (open === tunerOpen) return;
+    tunerOpen = open;
+    const pop = $("tpop"), b = $("tune");
+    b?.setAttribute("aria-pressed", String(open));
+    b?.setAttribute("aria-expanded", String(open));
+    if (!open) { stopMic(); pop.hidden = true; return; }
+    pop.innerHTML = tunerHtml();
+    pop.hidden = false;
+    placeTuner();
+    $("tX").onclick = () => setTuner(false);
+    $("tGo").onclick = () => { if (tuner) { stopMic(); $("tGo").textContent = "Start tuner"; $("tGo").setAttribute("aria-pressed", "false"); drawTuner(null); } else startMic(); };
+    drawTuning();
+    $("tInst").onchange = (e) => { setChoice(T.withInstrument(choice, e.target.value)); drawTuning(); drawTuner(null); };
+    $("tTun").onchange = (e) => { setChoice({ ...choice, tuning: e.target.value }); drawTuning(); drawTuner(null); };
+    startMic(); // opened by a click, so the browser may ask for the microphone now
+  }
+
+  // Hear a string: a soft tone of a few harmonics at the exact pitch (not a sample, which would sit off A 440).
+  let toneCtx = null;
+  function playTone(midi) {
+    toneCtx ??= new AudioContext();
+    toneCtx.resume();
+    const t = toneCtx.currentTime, hz = 440 * 2 ** ((midi - 69) / 12);
+    const out = toneCtx.createGain();
+    out.gain.setValueAtTime(0, t);
+    out.gain.linearRampToValueAtTime(0.25, t + 0.02);
+    out.gain.setTargetAtTime(0, t + 1.2, 0.12);
+    out.connect(toneCtx.destination);
+    [1, 2, 3].forEach((h, k) => {
+      const o = toneCtx.createOscillator(), g = toneCtx.createGain();
+      o.frequency.value = hz * h;
+      g.gain.value = [1, 0.4, 0.2][k];
+      o.connect(g).connect(out);
+      o.start(t);
+      o.stop(t + 1.6);
     });
   }
 
@@ -1027,6 +1515,19 @@
     showSongNote(!!(notes?.song.trim() || stale || lostNotes.length) || !box.hidden && !!notes);
   }
 
+  // Add a note: the next click on any word of the sheet opens a note under that word's line. Escape, a second press,
+  // or Autoscroll starting leaves it.
+  let picking = false;
+  function setPicking(on) {
+    picking = on && !!notes && !scrolling;
+    const b = $("pickBtn");
+    if (!b) return;
+    $("reader").classList.toggle("picking", picking);
+    b.setAttribute("aria-pressed", String(picking));
+    b.innerHTML = `${icon(picking ? "x" : "pencil", 14)}<span>${picking ? "Click any word…" : "Add a note"}</span>`;
+    b.title = picking ? "Click a word in the tab to put a note under its line. Press again or Escape to cancel." : "";
+  }
+
   function showSongNote(open, focus = false) {
     $("snote").hidden = !open;
     $("snoteBtn").setAttribute("aria-pressed", String(open));
@@ -1041,7 +1542,7 @@
     if (!el) return;
     const rows = sheetRows();
     const n = placeNotes(rows).at.get(i);
-    el.querySelector(".lnote, .nb")?.remove();
+    el.querySelector(".lnote")?.remove();
     const ed = document.createElement("textarea");
     ed.className = "lnote-ed";
     ed.maxLength = LINE_NOTE_MAX;
@@ -1068,6 +1569,161 @@
       else if (e.key === "Escape") { e.preventDefault(); finish(false); }
     };
     ed.onblur = () => finish(true);
+  }
+
+  // ---------------------------------------------------------------- liked songs
+
+  // Your liked songs on UG, all of them in one list with a search, in a panel beside Reader view. The extension loads
+  // your My tabs page once (store.js asks background.js, which keeps the list for 10 minutes) and reads the list in it;
+  // the songs themselves load only when you open one. Opening one goes to its page, where Reader view opens again.
+  let liked = null; // { items, at } once loaded
+  let likedLoading = null;
+  let likedError = "";
+  let likedAsked = 0;
+  const likedWaiting = new Map();
+
+  addEventListener("message", (e) => {
+    if (e.source !== window || e.data?.mk !== "mk-liked-reply") return;
+    const w = likedWaiting.get(e.data.id);
+    if (!w) return;
+    likedWaiting.delete(e.data.id);
+    clearTimeout(w.timer);
+    if (e.data.ok && Array.isArray(e.data.value?.items)) w.ok(e.data.value);
+    else w.no(new Error(e.data.error || "no answer"));
+  });
+
+  function getLiked(fresh = false) {
+    if (likedLoading) return likedLoading;
+    likedLoading = new Promise((ok, no) => {
+      const id = ++likedAsked;
+      const timer = setTimeout(() => { likedWaiting.delete(id); no(new Error("Couldn't reach Ultimate Guitar")); }, 20000);
+      likedWaiting.set(id, { ok, no, timer });
+      postMessage({ mk: "mk-liked", id, fresh }, location.origin);
+    })
+      .then((v) => { liked = v; likedError = ""; })
+      .catch((err) => { likedError = err.message; })
+      .finally(() => { likedLoading = null; if (!$("liked").hidden) drawLiked(); });
+    return likedLoading;
+  }
+
+  function showLiked(open, back = false) {
+    const p = $("liked");
+    if (open === !p.hidden) return;
+    p.hidden = !open;
+    $("likedBtn")?.setAttribute("aria-expanded", String(open));
+    if (!open) {
+      p.innerHTML = "";
+      if (back) $("likedBtn")?.focus();
+      return;
+    }
+    hidePop();
+    if (!prefs.liked) { prefs.liked = true; savePrefs(); }
+    p.innerHTML = `
+      <div class="lk-head"><h2>Liked songs <span id="lkCount"></span></h2>
+        <button type="button" class="close" id="lkFresh" aria-label="Load the list again" title="Load the list again">${icon("refresh-cw", 15)}</button>
+        <button type="button" class="close" id="lkClose" aria-label="Close liked songs" title="Close (Esc)">${icon("x", 18)}</button></div>
+      <div class="lk-find">
+        <label class="lk-q">${icon("search", 15)}<input type="search" id="lkQ" placeholder="Search songs and artists" aria-label="Search your liked songs" autocomplete="off" spellcheck="false" value="${esc(prefs.likedQ || "")}"></label>
+        <span class="seg" role="group" aria-label="Order">${[["recent", "Recent"], ["az", "A–Z"]].map(([v, label]) =>
+          `<button type="button" data-order="${v}" aria-pressed="${(prefs.likedOrder || "recent") === v}" title="${v === "az" ? "By artist, then song" : "Newest liked first"}">${label}</button>`).join("")}</span>
+      </div>
+      <ul class="lk-list" id="lkList" aria-label="Your liked songs"></ul>`;
+    $("lkClose").onclick = () => showLiked(false, true);
+    $("lkFresh").onclick = () => { liked = null; drawLiked(); getLiked(true); };
+    for (const b of p.querySelectorAll("[data-order]")) b.onclick = () => {
+      prefs.likedOrder = b.dataset.order;
+      savePrefs();
+      for (const x of p.querySelectorAll("[data-order]")) x.setAttribute("aria-pressed", String(x === b));
+      drawLiked();
+    };
+    const q = $("lkQ");
+    q.oninput = () => { prefs.likedQ = q.value; savePrefs(); drawLiked(); };
+    q.onkeydown = (e) => {
+      const first = $("lkList").querySelector("a");
+      if (e.key === "ArrowDown" && first) { e.preventDefault(); first.focus(); }
+      else if (e.key === "Enter" && first) { e.preventDefault(); openLiked(first.href); }
+      // Esc clears the search, then closes the panel. (Keys typed here don't reach the page's own Esc.)
+      else if (e.key === "Escape") {
+        e.preventDefault();
+        if (q.value) { q.value = ""; q.oninput(); }
+        else showLiked(false, true);
+      }
+    };
+    // Up and down move through the list; up from the first song goes back to the search.
+    $("lkList").onkeydown = (e) => {
+      const a = e.target.closest?.("a");
+      if (!a || (e.key !== "ArrowDown" && e.key !== "ArrowUp")) return;
+      e.preventDefault();
+      const li = e.key === "ArrowDown" ? a.parentElement.nextElementSibling : a.parentElement.previousElementSibling;
+      (li?.querySelector("a") || (e.key === "ArrowUp" ? q : a)).focus();
+    };
+    // A plain click opens the song here, after any unsaved note is saved; Cmd/Ctrl-click opens a new tab as usual.
+    $("lkList").onclick = (e) => {
+      const a = e.target.closest?.("a");
+      if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      openLiked(a.href);
+    };
+    drawLiked();
+    q.focus();
+    q.select();
+    if (!liked) getLiked();
+  }
+
+  async function openLiked(url) {
+    if (notesDirty) await saveNotes();
+    location.href = url;
+  }
+
+  // Lower case and without accents, so "beyonce" finds Beyoncé.
+  const fold = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+  // The song's name with the searched words marked.
+  function marked(text, words) {
+    if (!words.length) return esc(text);
+    const f = fold(text);
+    const hit = new Array(text.length).fill(false);
+    for (const w of words) for (let i = f.indexOf(w); i >= 0; i = f.indexOf(w, i + 1)) hit.fill(true, i, i + w.length);
+    // fold() keeps one character for each of the name's (accents go, letters stay), except for rare letters that
+    // decompose into two: then mark nothing rather than the wrong letters.
+    if (f.length !== text.length) return esc(text);
+    let out = "", on = false;
+    for (let i = 0; i < text.length; i++) {
+      if (hit[i] !== on) { out += on ? "</mark>" : "<mark>"; on = hit[i]; }
+      out += esc(text[i]);
+    }
+    return out + (on ? "</mark>" : "");
+  }
+
+  function drawLiked() {
+    const list = $("lkList");
+    if (!list) return;
+    const count = $("lkCount");
+    const msg = (html) => { list.innerHTML = `<li><p class="lk-msg">${html}</p></li>`; count.textContent = ""; };
+    if (!liked) {
+      if (likedLoading || !likedError) return msg("Loading your liked songs…");
+      return msg(likedError === "signed-out"
+        ? `Sign in to Ultimate Guitar to see your liked songs, then press ${icon("refresh-cw", 13)} above.`
+        : `Your liked songs didn't load: ${esc(likedError)}. Press ${icon("refresh-cw", 13)} above to try again.`);
+    }
+    const words = fold(prefs.likedQ || "").split(/\s+/).filter(Boolean);
+    const all = liked.items;
+    let shown = words.length ? all.filter((t) => { const h = fold(`${t.song} ${t.artist} ${t.type}`); return words.every((w) => h.includes(w)); }) : all.slice();
+    if (prefs.likedOrder === "az")
+      shown.sort((a, b) => a.artist.localeCompare(b.artist, undefined, { sensitivity: "base" }) || a.song.localeCompare(b.song, undefined, { sensitivity: "base" }));
+    count.textContent = words.length ? `${shown.length} of ${all.length}` : String(all.length);
+    if (!all.length) return msg("You haven't liked any songs on Ultimate Guitar yet. Press the heart on a song's page to add it here.");
+    if (!shown.length) {
+      msg(`No liked song matches “${esc(prefs.likedQ.trim())}”.`);
+      count.textContent = `0 of ${all.length}`;
+      return;
+    }
+    list.innerHTML = shown.map((t) => {
+      const here = t.id === song?.id;
+      const kind = [t.type, t.version > 1 ? `ver ${t.version}` : ""].filter(Boolean).join(" · ");
+      return `<li><a href="${esc(t.url)}"${here ? ' aria-current="page"' : ""}><span class="s">${marked(t.song, words)}</span>
+        <span class="a">${marked(t.artist, words)}${kind ? ` · ${esc(kind)}` : ""}</span></a></li>`;
+    }).join("");
   }
 
   // ---------------------------------------------------------------- autoscroll
@@ -1111,6 +1767,7 @@
     carry = 0;
     drawScrollBtn();
     $("reader").classList.toggle("scrolling", on); // no notes are added or changed while it scrolls
+    if (on) setPicking(false);
     if ($("snoteText")) $("snoteText").readOnly = on;
     $("scroll").setAttribute("aria-pressed", String(on));
     $("speedCtl").hidden = !on;
@@ -1442,22 +2099,64 @@
     badge(analysis);
   }
 
+  // UG sometimes opens a "Rate this tab" popup over the page, which covers the overlay and takes its clicks. It's
+  // hidden as soon as it shows: the outermost fixed box around that text (its backdrop with it), or the modal dialog
+  // holding it. A page that makes everything but its popup inert doesn't reach the overlay either.
+  function guardUgPopups() {
+    const RATE = /rate\s*this\s*tab/i; // textContent runs words of adjacent elements together
+    const hide = (el) => {
+      el.style.setProperty("display", "none", "important");
+      if (document.body.style.overflow === "hidden") document.body.style.overflow = ""; // the popup's scroll lock
+    };
+    const check = () => {
+      queued = false;
+      for (let el = host; el; el = el.parentElement) if (el.inert) el.inert = false;
+      for (const d of document.querySelectorAll("dialog[open]")) if (RATE.test(d.textContent)) { d.close(); hide(d); }
+      // The text in the tab's own "Please, rate this tab" at the end of the page sits in no fixed box, so it stays.
+      const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      for (let t; (t = walk.nextNode());) {
+        if (!/rate/i.test(t.data)) continue; // the rest of the words may sit in their own elements
+        let top = null; // the outermost fixed box, so the backdrop goes with the popup
+        for (let p = t.parentElement; p && p !== document.body; p = p.parentElement) if (getComputedStyle(p).position === "fixed") top = p;
+        if (top && top.style.display !== "none" && RATE.test(top.textContent)) hide(top);
+      }
+    };
+    let queued = false;
+    new MutationObserver(() => { if (!queued) { queued = true; setTimeout(check, 200); } })
+      .observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["inert", "open", "class", "style"] });
+    check();
+  }
+
   function start() {
     if (!readSong()) return; // not a tab page
     document.head.append(badgeCss);
     document.body.append(host);
+    guardUgPopups();
     setTheme(prefs.theme);
     $("pill").onclick = toggle;
     $("readerBtn").onclick = () => setReader($("reader").hidden);
     $("scroll").onclick = () => setScrolling(!scrolling);
     $("slower").onclick = () => setSpeed(-1);
     $("faster").onclick = () => setSpeed(1);
+    // Escape closes what's open inside Reader view (Liked songs, the metronome settings, Add a note), never Reader
+    // view itself: R opens and closes it.
     document.addEventListener("keydown", (e) => {
       if (e.key !== "Escape" || $("reader").hidden) return;
-      if ($("mcfg") && !$("mcfg").hidden) showCfg(false);
-      else setReader(false);
+      if (tunerOpen) setTuner(false);
+      else if (!$("liked").hidden) showLiked(false, true);
+      else if ($("mcfg") && !$("mcfg").hidden) showCfg(false);
+      else if (picking) setPicking(false);
     });
-    // In Reader view, Space plays: it starts Autoscroll and the Metronome together, and stops both. It's caught before
+    // R opens and closes Reader view, unless you're typing or it's part of a shortcut.
+    addEventListener("keydown", (e) => {
+      if (e.key.toLowerCase() !== "r" || e.ctrlKey || e.metaKey || e.altKey || e.repeat || !song?.content) return;
+      const el = e.composedPath()[0];
+      if (el?.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el?.tagName)) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      setReader($("reader").hidden);
+    }, { capture: true });
+    // In Reader view, Space starts and stops Autoscroll. It's caught before
     // UG's page sees it, where it would start UG's player on an official or Pro tab. Typing in a field is left alone.
     // + and - set Autoscroll's speed.
     const space = (e) => {
@@ -1471,9 +2170,7 @@
       if (e.type !== "keydown") return;
       if (step) return setSpeed(step);
       if (e.repeat) return;
-      const on = !(scrolling || metroOn);
-      setScrolling(on);
-      setMetronome(on);
+      setScrolling(!scrolling);
     };
     for (const type of ["keydown", "keypress", "keyup"]) {
       addEventListener(type, space, { capture: true });
@@ -1504,6 +2201,7 @@
           clearMarks();
           if (!$("reader").hidden) setReader(false);
         }
+        if (song && !song.bpm) song.bpm = readPageBpm(); // UG may draw the strumming after the chord sheet
         const before = shift;
         if (!song || song.needsChordsView || currentShift() !== before) refresh();
         else badge(analysis);

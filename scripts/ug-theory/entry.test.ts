@@ -62,39 +62,41 @@ test("noteName spells for the key", () => {
 const E_MINOR = { pc: 4, minor: true };
 const C_MAJOR = { pc: 0, minor: false };
 
-test("explainChord: a chord of the key, its number and why the case", () => {
+test("explainChord: a chord of the key, its number and its place", () => {
   const em = explainChord("Em", E_MINOR)!;
   assert.equal(em.roman, "i");
   assert.deepEqual(em.lines, [
-    "The Em chord is the 1st chord of E minor, built on the E note.",
-    "It's minor, so its number is lower case.",
+    "The Em chord is the 1st chord of E minor, with E at its root note.",
     "It's the home chord, so songs in this key often end on it.",
   ]);
   const g7 = explainChord("G7", C_MAJOR)!;
   assert.equal(g7.roman, "V7");
   assert.ok(g7.lines.includes("The 7 adds the ♭7 note."));
   assert.ok(g7.lines.includes("It pulls back to the 1st chord, C."));
+  assert.equal(explainChord("G", E_MINOR)!.lines[0], "The G chord is the 3rd chord of E minor, with G at its root note.");
 });
 
-test("explainChord: a ♭ numeral says what the ♭ means", () => {
-  const g = explainChord("G", E_MINOR)!;
-  assert.equal(g.roman, "♭III");
-  assert.equal(g.lines[0], "The G chord is the 3rd chord of E minor, built on the G note.");
-  assert.equal(g.lines[1], "The numbers count from E major, where the 3rd note is a half step higher, so this number has a ♭.");
+test("explainChord: a chord outside the key says each reason it could be there", () => {
   const bb = explainChord("Bb", C_MAJOR)!;
   assert.equal(bb.roman, "♭VII");
-  assert.deepEqual(bb.lines.slice(0, 2), [
-    "The B♭ chord is built on the B♭ note, which is not in C major.",
-    "The numbers count from C major, where B♭ is a half step below the 7th note, so this number has a ♭.",
+  assert.deepEqual(bb.lines, [
+    "The B♭ chord is not in C major: B♭ is not one of its notes.",
+    "It could be borrowed from C minor, which sounds darker.",
+    "It could be a passing chord between the 6th and 7th chords, a half step from each.",
   ]);
+  const e = explainChord("E7", C_MAJOR)!;
+  assert.deepEqual(e.lines.slice(1, 3), [
+    "In C major it's normally Em.",
+    "It could lead to the 6th chord, Am, the way the 5th chord leads to the 1st.",
+  ]);
+  assert.ok(!explainChord("Em", E_MINOR)!.lines.some((l) => l.includes("It could")));
 });
 
 test("explainChord: a chord played another way than the key's own says what it normally is", () => {
   const fs = explainChord("F#", { pc: 11, minor: true })!;
   assert.equal(fs.roman, "V");
   assert.deepEqual(fs.lines, [
-    "The F♯ chord is the 5th chord of B minor, built on the F♯ note.",
-    "It's major, so its number is upper case.",
+    "The F♯ chord is the 5th chord of B minor, with F♯ at its root note.",
     "In B minor it's normally F♯m. Songs make it major so it pulls harder back to the 1st chord, Bm.",
   ]);
   assert.ok(explainChord("D", C_MAJOR)!.lines.includes("In C major it's normally Dm."));
