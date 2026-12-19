@@ -282,7 +282,7 @@
     .tflag { position: relative; margin-left: 8px; vertical-align: middle; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 5px;
       font: 700 12px/1 system-ui, sans-serif; color: #3b2f00; background: #facc15; border: 1px solid #ca8a04; cursor: help; }
     /* At the top of the song when the tab's key is likely wrong: the same yellow as the flag beside the key. */
-    .keyWarn { max-width: 980px; margin: 0 auto; padding: 14px 16px 0 44px; box-sizing: border-box; }
+    .keyWarn { max-width: 980px; margin: 0 auto; padding: 14px 16px 0 44px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 8px; }
     .keyWarn span { display: inline-block; padding: 7px 11px; border-radius: 8px; font-size: 14px; color: var(--ink);
       background: color-mix(in oklab, #facc15 14%, transparent); border: 1px solid color-mix(in oklab, #facc15 55%, transparent); }
     .ctl { display: flex; align-items: center; gap: 4px; color: var(--soft); font-size: 13px; }
@@ -865,6 +865,12 @@
       ${moved ? `<button type="button" id="rCapoReset">Reset</button>` : ""}`;
   }
 
+  // At the top of the song, the same words as the yellow flags beside the key: transposed, and the tab's key likely wrong.
+  function songNotices() {
+    const notes = [readerShift !== shift && "This song has been transposed.", likelyKeyWords(analysis, readerShift)].filter(Boolean);
+    return notes.length ? `<p class="keyWarn">${notes.map((t) => `<span>${t}</span>`).join("")}</p>` : "";
+  }
+
   function drawReader() {
     const r = $("reader");
     const t = readerSteps;
@@ -920,7 +926,7 @@
       </div></div>
       <div class="rbody">
       ${song.name || song.artist ? `<header class="songhead">${song.name ? `<h2>${esc(song.name)}</h2>` : ""}${song.artist ? `<p>${esc(song.artist)}</p>` : ""}</header>` : ""}
-      ${likelyKeyWords(analysis, readerShift) ? `<p class="keyWarn"><span>${likelyKeyWords(analysis, readerShift)}</span></p>` : ""}
+      ${songNotices()}
       <div class="capoLine">${readerCapoLine()}</div>
       <div class="snote" id="snote" hidden></div>
       <div class="sheet" id="sheet" tabindex="-1"></div>
