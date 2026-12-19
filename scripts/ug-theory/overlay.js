@@ -23,6 +23,8 @@
   delete prefs.inline; // the old setting, which folded chords into the lyrics
   prefs.bpm ??= 90; // the Metronome's tempo when the tab gives none
   prefs.sound ??= "click"; // the Metronome plays a "click" or "drums"
+  prefs.custom ??= null; // the drums' own pattern once a step is edited: { drums: { lane: 16 steps }, swing }
+  prefs.drumVol ??= 1; // the drums' volume, 0 to 1
   prefs.groove ??= "pop"; // the drums' groove, an id from T.GROOVES
   prefs.pillMin ??= false; // the buttons at the page's corner folded to one round arrow
   prefs.barMin ??= false; // Reader view's toolbar folded to a slim strip
@@ -437,6 +439,17 @@
     .mcfg { position: absolute; top: calc(100% + 6px); left: 0; z-index: 2; min-width: 220px; display: grid; gap: 10px;
       background: var(--tool); border: 1px solid var(--line); border-radius: 10px; padding: 12px; box-shadow: 0 8px 28px rgb(0 0 0 / .25); }
     .mrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--soft); font-size: 13px; }
+    .mrow input[type="range"] { width: 110px; }
+    .pgrid { display: grid; gap: 3px; }
+    .plane { display: flex; align-items: center; gap: 2px; }
+    .plane .pl { width: 52px; flex: none; font-size: 10px; color: var(--soft); }
+    .plane button { width: 11px; height: 16px; padding: 0; border: 1px solid var(--line); border-radius: 3px; background: var(--bg); cursor: pointer; }
+    .plane button:nth-child(4n+1) { margin-left: 3px; }
+    .plane button[data-v="x"] { background: oklch(68.5% 0.169 237.323); border-color: oklch(68.5% 0.169 237.323); }
+    .plane button[data-v="X"] { background: oklch(82.8% 0.189 84.429); border-color: oklch(82.8% 0.189 84.429); }
+    .plane button:disabled { opacity: .45; cursor: default; }
+    #pClear { align-self: start; height: 28px; border: 1px solid var(--btn-line); border-radius: 8px; background: var(--btn); color: var(--ink); font: 600 12px/1 system-ui, sans-serif; padding: 0 10px; cursor: pointer; }
+    #pClear:disabled { opacity: .5; cursor: default; }
     .mrow select { height: 30px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink);
       font: 600 13px/1 system-ui, sans-serif; padding: 0 6px; }
     .mrow select:disabled { opacity: .5; }
@@ -865,7 +878,11 @@
               <div class="mrow">Sound <span class="seg" role="group" aria-label="Sound">${[["click", "Click"], ["drums", "Drums"]].map(([v, label]) =>
                 `<button type="button" data-sound="${v}" aria-pressed="${prefs.sound === v}">${label}</button>`).join("")}</span></div>
               <label class="mrow">Groove <select id="groove" ${prefs.sound === "drums" ? "" : "disabled"}>${T.GROOVES.map((g) =>
-                `<option value="${g.id}" ${prefs.groove === g.id ? "selected" : ""}>${esc(g.name)}</option>`).join("")}</select></label>
+                `<option value="${g.id}" ${!prefs.custom && prefs.groove === g.id ? "selected" : ""}>${esc(g.name)}</option>`).join("")}${prefs.custom ? `<option value="" selected disabled>Custom</option>` : ""}</select></label>
+              <label class="mrow">Volume <input type="range" id="drumVol" min="0" max="1" step="0.01" value="${prefs.drumVol}" aria-label="Drums volume" ${prefs.sound === "drums" ? "" : "disabled"}></label>
+              <label class="mrow">Swing <input type="range" id="drumSwing" min="0" max="1" step="0.05" value="${groove()?.swing ?? namedGroove().swing}" aria-label="Swing, 0 straight to 1 triplet" ${prefs.sound === "drums" ? "" : "disabled"}></label>
+              <div class="pgrid" id="pgrid" role="group" aria-label="Drum pattern: click a step for on, again for an accent"></div>
+              <button type="button" id="pClear" ${prefs.sound === "drums" ? "" : "disabled"}>Clear pattern</button>
             </div>
           </span></div>
         </div>
@@ -903,7 +920,11 @@
     $("metroCfg").onclick = () => showCfg($("mcfg").hidden);
     r.onpointerdown = (e) => { if (!e.target.closest?.(".cfg-wrap")) showCfg(false); }; // a press anywhere else closes the settings
     for (const b of r.querySelectorAll("[data-sound]")) b.onclick = () => setSound({ sound: b.dataset.sound });
-    $("groove").onchange = (e) => setSound({ groove: e.target.value });
+    $("groove").onchange = (e) => setSound({ groove: e.target.value, custom: null });
+    $("drumVol").oninput = (e) => { prefs.drumVol = Number(e.target.value); savePrefs(); };
+    $("drumSwing").oninput = (e) => editPattern((c) => { c.swing = Number(e.target.value); });
+    $("pClear").onclick = () => editPattern((c) => { c.drums = {}; });
+    drawGrid();
     drawBpm();
     const sheet = $("sheet");
     // With a popover open, another chord waits a moment: the pointer may only be crossing it on the way into the popover.
@@ -1820,7 +1841,8 @@
 
   const metroLabel = (on) => `${icon(on ? "square" : "play", 13)}<span>${on ? "Stop" : "Start"}</span>`;
   const muteLabel = () => `${icon(prefs.muted ? "volume-x" : "volume-2", 14)}<span>Mute</span>`;
-  const groove = () => (prefs.sound === "drums" ? T.GROOVES.find((g) => g.id === prefs.groove) || T.GROOVES[0] : null);
+  const namedGroove = () => T.GROOVES.find((g) => g.id === prefs.groove) || T.GROOVES[0];
+  const groove = () => (prefs.sound === "drums" ? (prefs.custom ? { ...namedGroove(), ...prefs.custom } : namedGroove()) : null);
   const barBeats = () => (groove() ? 4 : song.beats);
   const HIT = { X: 1, x: 0.6, o: 0.3 }; // a groove's accent, normal hit and ghost note
 
@@ -1855,7 +1877,7 @@
         const at = (beatNo * 4 + stepNo) % 16;
         T.DRUM_LANE_IDS.forEach((lane, i) => {
           const v = HIT[g.drums[lane]?.[at]];
-          if (v) T.DRUMS.trigger(audio, out, i, t, v, noise, 0);
+          if (v) T.DRUMS.trigger(audio, out, i, t, v * prefs.drumVol, noise, 0);
         });
       }
       if (stepNo === 0) {
@@ -1875,12 +1897,39 @@
     $("metroCfg").setAttribute("aria-expanded", String(open));
   }
 
+  // The drums' step grid: six lanes of 16 steps. A click turns a step on, another makes it an accent, a third clears it.
+  // Any change makes the pattern the player's own ("Custom"); picking a groove puts the named one back.
+  const LANES = ["Kick", "Snare", "Clap", "Hat", "Open hat", "Tom"];
+  function drawGrid() {
+    const g = groove() || namedGroove();
+    $("pgrid").innerHTML = T.DRUM_LANE_IDS.map((lane, i) => `<span class="plane"><span class="pl">${LANES[i]}</span>${Array.from({ length: 16 }, (_, k) => {
+      const c = g.drums[lane]?.[k] || ".";
+      return `<button type="button" data-l="${lane}" data-k="${k}" data-v="${c === "X" ? "X" : c === "." ? "" : "x"}" aria-label="${LANES[i]}, step ${k + 1}" aria-pressed="${c !== "."}" ${prefs.sound === "drums" ? "" : "disabled"}></button>`;
+    }).join("")}</span>`).join("");
+    for (const b of $("pgrid").querySelectorAll("button")) b.onclick = () => editPattern((c) => {
+      const row = (c.drums[b.dataset.l] || ".".repeat(16)).split("");
+      const k = Number(b.dataset.k);
+      row[k] = row[k] === "x" || row[k] === "o" ? "X" : row[k] === "X" ? "." : "x";
+      c.drums[b.dataset.l] = row.join("");
+    });
+  }
+  function editPattern(change) {
+    const g = groove() || namedGroove();
+    const c = { drums: { ...g.drums }, swing: g.swing };
+    change(c);
+    setSound({ custom: c });
+  }
+
   // A new sound or groove: saved, and heard from the next beat, starting a new bar.
   function setSound(change) {
     Object.assign(prefs, change);
     savePrefs();
     for (const b of $("reader").querySelectorAll("[data-sound]")) b.setAttribute("aria-pressed", String(prefs.sound === b.dataset.sound));
-    $("groove").disabled = prefs.sound !== "drums";
+    for (const id of ["groove", "drumVol", "drumSwing", "pClear"]) $(id).disabled = prefs.sound !== "drums";
+    $("groove").innerHTML = T.GROOVES.map((g) => `<option value="${g.id}" ${!prefs.custom && prefs.groove === g.id ? "selected" : ""}>${esc(g.name)}</option>`).join("")
+      + (prefs.custom ? `<option value="" selected disabled>Custom</option>` : "");
+    $("drumSwing").value = groove()?.swing ?? namedGroove().swing;
+    drawGrid();
     $("dots").innerHTML = "<i></i>".repeat(barBeats());
     if (!metroOn) return;
     lit = [];
