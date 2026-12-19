@@ -264,6 +264,12 @@
     .title { min-width: 0; }
     .corner { display: flex; align-items: center; gap: 10px; }
     .ctls { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: stretch; gap: 14px 8px; padding-top: 4px; }
+    /* attunr's wordmark with its seven dots, one per scale degree (musickit src/components/Wordmark.tsx): small, above the song.
+       Not .mark: that's the chord labels over UG's tab, absolutely placed. */
+    .title .brand { display: inline-flex; align-items: center; gap: .3em; margin-bottom: 4px; font: 600 13px/1 system-ui, sans-serif; letter-spacing: -0.025em; color: var(--soft); text-decoration: none; }
+    .title .brand:hover { color: var(--ink); }
+    .title .brand i { display: flex; gap: .12em; margin-top: .12em; }
+    .title .brand i b { width: .3em; height: .3em; border-radius: 50%; }
     .title h1 { font: 650 17px/1.3 system-ui, sans-serif; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .title p { margin: 0; color: var(--soft); font-size: 13px; }
     .title b { color: var(--ink); font-weight: 600; }
@@ -288,9 +294,18 @@
     .ctl button[aria-pressed="true"] { border-color: oklch(68.5% 0.169 237.323 / .6); background-color: color-mix(in oklab, oklch(68.5% 0.169 237.323) 15%, var(--btn)); color: var(--on); }
     .ctl .lbl { display: inline-flex; align-items: center; gap: 5px; }
     /* The toolbar's sections: each a rounded box with its name set in the top border, so the name takes no room in the row. */
-    .grp { position: relative; gap: 6px; border: 1px solid var(--line); border-radius: 12px; padding: 7px 8px 5px; }
+    /* Each section has its own colour (Tailwind 500s, as in the app), mixed toward the text colour so it reads in light and dark:
+       on the name and its icon, and a tint in the border, so the panel isn't one flat grey. */
+    .grp { --acc: oklch(70.4% 0.04 256.788); position: relative; gap: 6px; border: 1px solid color-mix(in oklab, var(--acc) 38%, var(--line)); border-radius: 12px; padding: 7px 8px 5px;
+      background: color-mix(in oklab, var(--acc) 4%, transparent); }
+    .g-view { --acc: oklch(58.5% 0.233 277.117); display: flex; align-items: center; gap: 8px; } /* indigo */
+    .g-tp { --acc: oklch(68.5% 0.169 237.323); }    /* sky */
+    .g-tune { --acc: oklch(69.6% 0.17 162.48); }    /* emerald */
+    .g-notes { --acc: oklch(76.9% 0.188 70.08); }   /* amber */
+    .g-text { --acc: oklch(60.6% 0.25 292.717); }   /* violet */
+    .g-metro { --acc: oklch(64.5% 0.246 16.439); }  /* rose */
     .glbl { position: absolute; top: 0; left: 9px; transform: translateY(-50%); display: inline-flex; align-items: center; gap: 4px;
-      padding: 0 5px; background: var(--tool); color: var(--soft); font-weight: 600; font-size: 11px; line-height: 1; white-space: nowrap; }
+      padding: 0 5px; background: var(--tool); color: color-mix(in oklab, var(--acc) 70%, var(--ink)); font-weight: 600; font-size: 11px; line-height: 1; white-space: nowrap; }
     .grp .chk { display: inline-flex; align-items: center; gap: 6px; margin: 0 4px 0 6px; cursor: pointer; }
     /* A warning for the section, set in its bottom border the way the name sits in the top one. */
     .grp .hint { position: absolute; bottom: 0; left: 9px; transform: translateY(50%); padding: 0 5px;
@@ -315,7 +330,7 @@
     /* In the side panel the corner wraps: Theme, the toolbar's position and its fold arrow in a row, Liked songs under them, full width. */
     .reader[data-bar="left"] .corner, .reader[data-bar="right"] .corner { flex-wrap: wrap; gap: 8px; }
     .reader[data-bar="left"] .corner .lkb, .reader[data-bar="right"] .corner .lkb { order: 9; flex: 1 1 100%; display: inline-flex; justify-content: center; }
-    .reader[data-bar="left"] .corner .seg + .seg, .reader[data-bar="right"] .corner .seg + .seg { margin-left: auto; }
+    .reader[data-bar="left"] .corner .g-view + .seg, .reader[data-bar="right"] .corner .g-view + .seg { margin-left: auto; }
     .reader[data-bar="left"] .ctls, .reader[data-bar="right"] .ctls { gap: 14px; }
     .reader[data-bar="left"] .ctl output, .reader[data-bar="right"] .ctl output { min-width: 0; padding: 0 4px; }
     .ctl.grp { flex-wrap: wrap; }
@@ -838,29 +853,30 @@
     r.dataset.min = String(!!prefs.barMin);
     r.innerHTML = `
       <div class="tools"><div class="tools-in">
-        <div class="title"><h1>${esc(song.title)}</h1><p id="rKey">${readerKeyLine()}</p></div>
+        <div class="title"><a class="brand" href="https://attunr.app" target="_blank" rel="noopener" title="attunr.app: more tools, lessons and practice plans">attunr<i aria-hidden="true"><b style="background:#ef4444"></b><b style="background:#f97316"></b><b style="background:#eab308"></b><b style="background:#22c55e"></b><b style="background:#3b82f6"></b><b style="background:#6366f1"></b><b style="background:#a855f7"></b></i></a><h1>${esc(song.title)}</h1><p id="rKey">${readerKeyLine()}</p></div>
         <div class="corner"><button type="button" class="lkb" id="likedBtn" aria-expanded="${!$("liked").hidden}" aria-controls="liked"
-          title="Your liked songs on Ultimate Guitar">${icon("heart", 15)}<span>Liked songs</span></button>${themeHtml()}
+          title="Your liked songs on Ultimate Guitar">${icon("heart", 15)}<span>Liked songs</span></button>
+          <div class="grp g-view" role="group" aria-label="View"><span class="glbl">View</span>${themeHtml()}
           <span class="seg" role="group" aria-label="Toolbar position">${[["left", "panel-left", "left"], ["top", "panel-top", "top"], ["right", "panel-right", "right"]].map(([v, ic, w]) =>
-            `<button type="button" data-bar="${v}" aria-pressed="${prefs.bar === v}" aria-label="Toolbar on the ${w}" title="Toolbar on the ${w}">${icon(ic, 15)}</button>`).join("")}</span>
+            `<button type="button" data-bar="${v}" aria-pressed="${prefs.bar === v}" aria-label="Toolbar on the ${w}" title="Toolbar on the ${w}">${icon(ic, 15)}</button>`).join("")}</span></div>
           <span class="seg" role="group" aria-label="Fold the toolbar"><button type="button" id="barMin" ${barMinAttrs()}>${icon(barMinIcon(), 15)}</button></span>
           <button type="button" class="close" id="rClose" aria-label="Close reader view" title="Close (R)">${icon("x", 18)}</button></div>
         <div class="ctls">
-        <div class="ctl grp" role="group" aria-label="Transpose"><span class="glbl">Transpose</span>
+        <div class="ctl grp g-tp" role="group" aria-label="Transpose"><span class="glbl">Transpose</span>
           <button type="button" id="tDown" aria-label="Transpose down a semitone">${icon("minus", 14)}</button>
           <output id="tVal">${t > 0 ? "+" + t : t}</output>
           <button type="button" id="tUp" aria-label="Transpose up a semitone">${icon("plus", 14)}</button></div>
-        <div class="ctl grp" role="group" aria-label="Tuner"><span class="glbl">${icon("mic", 12)}Tuner</span>
+        <div class="ctl grp g-tune" role="group" aria-label="Tuner"><span class="glbl">${icon("mic", 12)}Tuner</span>
           <button type="button" id="tune" aria-pressed="${tunerOpen}" aria-expanded="${tunerOpen}" aria-controls="tpop">${icon("mic", 14)}<span>Open tuner</span></button></div>
-        <div class="ctl grp" role="group" aria-label="Notes"><span class="glbl">Notes</span>
+        <div class="ctl grp g-notes" role="group" aria-label="Notes"><span class="glbl">Notes</span>
           <button type="button" id="pickBtn" aria-pressed="false">${icon("pencil", 14)}<span>Add a note</span></button>
           <button type="button" id="snoteBtn" aria-pressed="false" aria-controls="snote">${icon("sticky-note", 14)}<span>Song note</span></button></div>
-        <div class="ctl grp" role="group" aria-label="Text"><span class="glbl">Text</span>
+        <div class="ctl grp g-text" role="group" aria-label="Text"><span class="glbl">Text</span>
           <button type="button" id="aDown" aria-label="Smaller text" title="Smaller text">${icon("a-arrow-down")}</button>
           <button type="button" id="aUp" aria-label="Larger text" title="Larger text">${icon("a-arrow-up")}</button>
           <button type="button" id="aReset" aria-label="Reset text size" title="Reset text size">${icon("rotate-ccw", 14)}</button>
           <label class="chk"><input type="checkbox" id="rTwoRows" ${prefs.twoRows ? "checked" : ""}> Two rows per line</label></div>
-        <div class="ctl grp" role="group" aria-label="Metronome/drums"><span class="glbl">${icon("metronome", 12)}Metronome/drums</span>${song.bpm ? "" : `<span class="hint" title="This tab doesn't give a tempo, so set your own.">No tempo in this tab</span>`}
+        <div class="ctl grp g-metro" role="group" aria-label="Metronome/drums"><span class="glbl">${icon("metronome", 12)}Metronome/drums</span>${song.bpm ? "" : `<span class="hint" title="This tab doesn't give a tempo, so set your own.">No tempo in this tab</span>`}
           <button type="button" id="metro" aria-pressed="${metroOn}">${metroLabel(metroOn)}</button>
           <button type="button" id="bpmDown" aria-label="Metronome slower">${icon("minus", 14)}</button>
           <output id="bpm"></output>
