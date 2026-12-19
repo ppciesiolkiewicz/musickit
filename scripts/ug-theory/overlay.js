@@ -867,8 +867,7 @@
     return `Key <b>${label(k)}</b>${kflag}${capo}${tuned}${flag}`;
   }
 
-  // At the top of the song: the capo. Transpose to no capo is in the toolbar's Transpose group; Reset is in the
-  // transposed notice.
+  // At the top of the song: the capo. Transpose to no capo and Reset are in the toolbar's Transpose group.
   function readerCapoLine() {
     if (!analysis?.shapes || !song.capo) return "";
     return `<b class="capo">${isNoCapo() ? "No capo" : `Capo ${song.capo}`}</b>`;
@@ -876,7 +875,7 @@
 
   // At the top of the song, the same words as the yellow flags beside the key: transposed, and the tab's key likely wrong.
   function songNotices() {
-    const notes = [readerShift !== shift && `This song has been transposed. <button type="button" id="rCapoReset">Reset</button>`, likelyKeyWords(analysis, soundBy())].filter(Boolean);
+    const notes = [readerShift !== shift && "This song has been transposed.", likelyKeyWords(analysis, soundBy())].filter(Boolean);
     return notes.length ? `<p class="keyWarn">${notes.map((t) => `<span>${t}</span>`).join("")}</p>` : "";
   }
 
@@ -900,7 +899,8 @@
           <button type="button" id="tDown" aria-label="Transpose down a semitone">${icon("minus", 14)}</button>
           <output id="tVal">${t > 0 ? "+" + t : t}</output>
           <button type="button" id="tUp" aria-label="Transpose up a semitone">${icon("plus", 14)}</button>
-          ${analysis?.shapes && song.capo && !isNoCapo() ? `<button type="button" id="rNoCapo">Transpose to no capo</button>` : ""}</div>
+          ${analysis?.shapes && song.capo && !isNoCapo() ? `<button type="button" id="rNoCapo">Transpose to no capo</button>` : ""}
+          ${readerShift !== shift ? `<button type="button" id="rCapoReset">Reset</button>` : ""}</div>
         <div class="ctl grp g-tune" role="group" aria-label="Tuner"><span class="glbl">${icon("mic", 12)}Tuner</span>
           <button type="button" id="tune" aria-pressed="${tunerOpen}" aria-expanded="${tunerOpen}" aria-controls="tpop">${icon("mic", 14)}<span>Open tuner</span></button></div>
         <div class="ctl grp g-notes" role="group" aria-label="Notes"><span class="glbl">Notes</span>
