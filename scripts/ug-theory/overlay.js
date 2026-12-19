@@ -279,6 +279,9 @@
     .capoLine button { border: 1px solid var(--btn-line); background-color: var(--btn); color: var(--ink); border-radius: 6px;
       height: 26px; padding: 0 9px; font: 600 12px/1 system-ui, sans-serif; cursor: pointer; }
     .capoLine button:hover { background-color: var(--btn-hover); }
+    .keyWarn button { margin-left: 10px; vertical-align: middle; border: 1px solid var(--btn-line); background-color: var(--btn); color: var(--ink); border-radius: 6px;
+      height: 24px; padding: 0 9px; font: 600 12px/1 system-ui, sans-serif; cursor: pointer; }
+    .keyWarn button:hover { background-color: var(--btn-hover); }
     .tflag { position: relative; margin-left: 8px; vertical-align: middle; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 5px;
       font: 700 12px/1 system-ui, sans-serif; color: #3b2f00; background: #facc15; border: 1px solid #ca8a04; cursor: help; }
     /* At the top of the song when the tab's key is likely wrong: the same yellow as the flag beside the key. */
@@ -855,19 +858,17 @@
     return `Key <b>${label(k)}</b>${kflag}${capo}${tuned}${flag}`;
   }
 
-  // At the top of the song, next to the capo: the two ways to change the chords.
+  // At the top of the song: the capo, and the button that moves the chords to no capo. Reset is in the transposed notice.
   function readerCapoLine() {
-    const moved = readerShift !== shift;
-    if (!analysis?.shapes || !(song.capo || moved)) return "";
+    if (!analysis?.shapes || !song.capo) return "";
     const noCapo = song.capo && mod12(readerShift - shift) === mod12(song.capo);
     return `${song.capo ? `<b class="capo">${noCapo ? "No capo" : `Capo ${song.capo}`}</b>` : ""}
-      ${song.capo && !noCapo ? `<button type="button" id="rNoCapo">Transpose to no capo</button>` : ""}
-      ${moved ? `<button type="button" id="rCapoReset">Reset</button>` : ""}`;
+      ${!noCapo ? `<button type="button" id="rNoCapo">Transpose to no capo</button>` : ""}`;
   }
 
   // At the top of the song, the same words as the yellow flags beside the key: transposed, and the tab's key likely wrong.
   function songNotices() {
-    const notes = [readerShift !== shift && "This song has been transposed.", likelyKeyWords(analysis, readerShift)].filter(Boolean);
+    const notes = [readerShift !== shift && `This song has been transposed. <button type="button" id="rCapoReset">Reset</button>`, likelyKeyWords(analysis, readerShift)].filter(Boolean);
     return notes.length ? `<p class="keyWarn">${notes.map((t) => `<span>${t}</span>`).join("")}</p>` : "";
   }
 
