@@ -436,7 +436,7 @@
     .cfg-wrap { position: relative; display: inline-flex; }
     .ctl button.cog { display: inline-grid; place-items: center; padding: 0; color: var(--soft); }
     .ctl button.cog[aria-expanded="true"], .ctl button.cog:hover { color: var(--ink); }
-    .mcfg { position: absolute; top: calc(100% + 6px); left: 0; z-index: 2; min-width: 220px; display: grid; gap: 10px;
+    .mcfg { position: absolute; top: calc(100% + 6px); left: 0; z-index: 2; min-width: 300px; display: grid; gap: 10px;
       background: var(--tool); border: 1px solid var(--line); border-radius: 10px; padding: 12px; box-shadow: 0 8px 28px rgb(0 0 0 / .25); }
     .mrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--soft); font-size: 13px; }
     .mrow input[type="range"] { width: 110px; }
