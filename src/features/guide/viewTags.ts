@@ -2,8 +2,8 @@ import { isLevel, type Level } from "./levels";
 
 /**
  * Every view tag in the code: each `<Tier min what force>` and `useLevelAtLeast(min, what, force)`, read from the source
- * text. /admin/content/views draws them as what each view adds; `viewTags.json` holds the scan (`npm run view-tags`
- * writes it, and a test fails when it is out of date or a tag has no literal `min` and `what`).
+ * text. /admin/content/views draws them as what each view adds; the page reads them from the source on each
+ * request, and a test fails when a tag has no literal `min` and `what`.
  */
 export type ViewTag = {
   /** repo-relative path */

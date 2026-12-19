@@ -1,6 +1,6 @@
 import { LEVEL_LABEL } from "./levels";
 import { areaOf, unnamed, viewRows, type ViewRow, type ViewTag } from "./viewTags";
-import TAGS from "./viewTags.json";
+import { scanSrcViewTags } from "./viewTagsScan";
 
 /** A row's name: the file's, or its folder's for an `index.tsx` or `settings.tsx`. */
 function nameOf(file: string): string {
@@ -39,12 +39,12 @@ function Rows({ rows }: { rows: ViewRow[] }) {
 }
 
 /**
- * /admin/content/views: what each view adds, per file, from the view tags in the code (`viewTags.json`, written by
- * `npm run view-tags`). Simple is everything untagged, so its column can only list what stays in view there while it is
+ * /admin/content/views: what each view adds, per file, from the view tags in the code, read from the source on each
+ * request (`scanSrcViewTags`, so it needs the `src` folder on disk: the dev server). Simple is everything untagged, so its column can only list what stays in view there while it is
  * set (`force`).
  */
 export default function ViewsTable() {
-  const tags = TAGS as ViewTag[];
+  const tags = scanSrcViewTags();
   const rows = viewRows(tags);
   const areas = [...new Set(rows.map((r) => areaOf(r.file)))];
   const missing = unnamed(tags);
@@ -60,7 +60,7 @@ export default function ViewsTable() {
       </p>
       {missing.length > 0 && (
         <p className="rounded-lg bg-rose-500/15 px-3 py-2 text-sm text-rose-200">
-          {missing.length} tags have no name. Name them in the code, then run <code>npm run view-tags</code>.
+          {missing.length} tags have no name. Name them in the code.
         </p>
       )}
       <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/60">
