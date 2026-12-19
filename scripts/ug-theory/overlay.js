@@ -313,7 +313,8 @@
     .ctl.grp { flex-wrap: wrap; }
     /* The metronome's settings open in the flow in a side panel, which would clip a floating box. */
     .reader[data-bar="left"] .mcfg, .reader[data-bar="right"] .mcfg { position: static; margin-top: 8px; }
-    .reader[data-bar="left"] .cfg-wrap:has(.mcfg:not([hidden])), .reader[data-bar="right"] .cfg-wrap:has(.mcfg:not([hidden])) { flex: 1 0 100%; flex-wrap: wrap; align-items: flex-start; }
+    /* The wrapper steps aside so the cog stays where it is and only the settings box drops to the line below. */
+    .reader[data-bar="left"] .cfg-wrap, .reader[data-bar="right"] .cfg-wrap { display: contents; }
     .reader[data-bar="left"] .mcfg, .reader[data-bar="right"] .mcfg { flex: 1 0 100%; }
     /* Close sits in the opposite corner of the screen to the toolbar (top right when the toolbar is on top or left). */
     #rClose { position: fixed; z-index: 3; top: 10px; right: 22px; background-color: var(--tool); }
