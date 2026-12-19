@@ -119,3 +119,15 @@ test("chordBox: an open chord when one fits, else a movable shape", () => {
   assert.equal(chordBox("C/G"), null); // no shape in the library has G at the bottom
   assert.equal(chordBox("N.C."), null);
 });
+
+test("analyse: a tab marked G major with Gm, E♭ and Cm is likely G minor", () => {
+  const a = analyse({ tonality: "G", chords: ["Gm", "Gm", "Gm", "Eb", "Cm", "Gm", "Eb", "Bb", "Cm", "Gm"] });
+  assert.equal(a.shapes?.name, "G major");
+  assert.equal(a.likely?.name, "G minor");
+});
+
+test("analyse: no likely key when the tab's key holds the chords, or names their relative key", () => {
+  assert.equal(analyse({ tonality: "G", chords: ["G", "C", "D", "Em", "G"] }).likely, null);
+  assert.equal(analyse({ tonality: "Em", chords: ["G", "C", "D", "G"] }).likely, null);
+  assert.equal(analyse({ chords: ["Gm", "Eb", "Cm"] }).likely, null); // a guessed key is already the best fit
+});

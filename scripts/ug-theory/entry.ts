@@ -118,6 +118,26 @@ function keyScore(k: Key, chords: ParsedChord[]): number {
   return score;
 }
 
+/** How many of the chords have every note in the key's scale. */
+function inScale(k: Key, chords: ParsedChord[]): number {
+  const ctx = ctxOf(k);
+  const scale = new Set(ctx.steps.map((s) => mod12(k.pc + s)));
+  return chords.filter((c) => c.pcs.every((p) => scale.has(p))).length;
+}
+
+/**
+ * The key the chords fit when the tab's key is likely wrong (a tab of Gm, E♭ and Cm marked G major), else null.
+ * Only when clearly better: more chords in its scale, by at least 2 and a fifth of them, and a higher score. Two keys
+ * with the same notes (G major and E minor) never count, so it only speaks up when the tab's key leaves chords out.
+ */
+function likelyKey(given: Key, chords: ParsedChord[]): Key | null {
+  const best = guessKey(chords);
+  if (!best || (best.pc === given.pc && best.minor === given.minor)) return null;
+  const gain = inScale(best, chords) - inScale(given, chords);
+  if (gain < Math.max(2, Math.ceil(chords.length / 5))) return null;
+  return keyScore(best, chords) > keyScore(given, chords) ? best : null;
+}
+
 function guessKey(chords: ParsedChord[]): Key | null {
   if (!chords.length) return null;
   let best: Key | null = null;
@@ -379,6 +399,8 @@ export interface Analysis {
   tuningShift: number | null;
   /** "ug": UG gave the key. "ug-shapes": UG's key fits the shapes, not the sound. "guess": from the chords. */
   keyFrom: "ug" | "ug-shapes" | "guess" | "none";
+  /** the key the chords fit when the tab's key is likely wrong, in the same frame as `shapes`; else null */
+  likely: { name: string; pc: number; minor: boolean } | null;
   chords: ChordInKey[];
   unread: string[];
   /** scales on the home note that hold every chord; empty when none does */
@@ -430,7 +452,8 @@ export function analyse(input: SongInput): Analysis {
   }
 
   const named = (k: Key) => ({ name: keyLabel(k), pc: k.pc, minor: k.minor });
-  if (!shapes) return { shapes: null, sounding: null, tuningShift: tune, keyFrom, chords: [], unread, fits: [], closest: [], pentatonic: null };
+  if (!shapes) return { shapes: null, sounding: null, tuningShift: tune, keyFrom, likely: null, chords: [], unread, fits: [], closest: [], pentatonic: null };
+  const likely = keyFrom === "ug" || keyFrom === "ug-shapes" ? likelyKey(shapes, chords) : null;
 
   const ctx = ctxOf(shapes);
   const counts = new Map<string, number>();
@@ -445,6 +468,7 @@ export function analyse(input: SongInput): Analysis {
     sounding: mod12(move) ? named({ pc: mod12(shapes.pc + move), minor: shapes.minor }) : null,
     tuningShift: tune,
     keyFrom,
+    likely: likely && named(likely),
     chords: firsts.map((c) => ({ sym: c.sym, count: counts.get(c.sym) ?? 0, ...chordInKey(c, shapes!, ctx) })),
     unread,
     fits,

@@ -34,7 +34,7 @@
   const SIZES = [14, 16, 18, 20, 22, 25, 28, 32];
   const LEARN = "https://attunr.app/learn/";
   const SPEEDS = [6, 9, 13, 18, 25, 34, 46, 62, 84]; // px a second
-  const BPM_MIN = 40, BPM_MAX = 220, BPM_STEP = 5;
+  const BPM_MIN = 40, BPM_MAX = 220;
   const mod12 = (n) => ((n % 12) + 12) % 12;
   const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -285,6 +285,10 @@
       padding: 6px 9px; border-radius: 6px; background: #facc15; color: #3b2f00; font: 600 12px/1.3 system-ui, sans-serif;
       box-shadow: 0 2px 8px rgb(0 0 0 / .35); opacity: 0; pointer-events: none; transition: opacity .12s; }
     .tflag:hover::after { opacity: 1; }
+    /* At the top of the song when the tab's key is likely wrong: the same yellow as the flag beside the key. */
+    .keyWarn { max-width: 980px; margin: 0 auto; padding: 14px 16px 0; }
+    .keyWarn span { display: inline-block; padding: 7px 11px; border-radius: 8px; font-size: 14px; color: var(--ink);
+      background: color-mix(in oklab, #facc15 14%, transparent); border: 1px solid color-mix(in oklab, #facc15 55%, transparent); }
     .ctl { display: flex; align-items: center; gap: 4px; color: var(--soft); font-size: 13px; }
     .ctl button, .close, .lkb { display: inline-grid; grid-auto-flow: column; place-items: center; gap: 5px; border: 1px solid var(--btn-line);
       background-color: var(--btn); color: var(--ink); border-radius: 8px; min-width: 32px; height: 32px; padding: 0 8px;
@@ -310,7 +314,10 @@
     /* A warning for the section, set in its bottom border the way the name sits in the top one. */
     .grp .hint { position: absolute; bottom: 0; left: 9px; transform: translateY(50%); padding: 0 5px;
       background: var(--tool); color: var(--warn); font-weight: 600; font-size: 11px; line-height: 1; white-space: nowrap; }
-    .grp:has(> .hint) { padding-bottom: 8px; }
+    .grp:has(> .hint:not([hidden])) { padding-bottom: 8px; }
+    .ctl output .bpmIn { width: 56px; height: 26px; border: 1px solid var(--btn-line); border-radius: 6px; background: var(--bg); color: var(--ink);
+      font: 600 13px/1 system-ui, sans-serif; text-align: center; font-variant-numeric: tabular-nums; }
+    .ctl output#bpm { cursor: text; }
     .ctl output { min-width: 26px; white-space: nowrap; text-align: center; color: var(--ink); font-variant-numeric: tabular-nums; }
     .close { width: 32px; padding: 0; color: var(--soft); }
     /* Toolbar position: "left" and "right" turn the toolbar into a side panel that stays put while the song scrolls. */
@@ -453,8 +460,9 @@
     .pgrid { display: grid; gap: 3px; }
     .plane { display: flex; align-items: center; gap: 2px; }
     .plane .pl { width: 52px; flex: none; font-size: 10px; color: var(--soft); }
-    .plane button { width: 11px; height: 16px; padding: 0; border: 1px solid var(--line); border-radius: 3px; background: var(--bg); cursor: pointer; }
-    .plane button:nth-child(4n+1) { margin-left: 3px; }
+    /* min-width 0: the toolbar's .ctl button rule gives every button 32px, which made 16 steps 600px wide. */
+    .plane button { flex: 1 1 0; min-width: 0; width: auto; height: 18px; padding: 0; border: 1px solid var(--line); border-radius: 3px; background: var(--bg); cursor: pointer; }
+    .plane button:nth-child(4n+2):not(:nth-child(2)) { margin-left: 4px; } /* a gap before each beat: steps 5, 9 and 13 */
     .plane button[data-v="x"] { background: oklch(68.5% 0.169 237.323); border-color: oklch(68.5% 0.169 237.323); }
     .plane button[data-v="X"] { background: oklch(82.8% 0.189 84.429); border-color: oklch(82.8% 0.189 84.429); }
     .plane button:disabled { opacity: .45; cursor: default; }
@@ -669,6 +677,7 @@
     $("panel").innerHTML = `
       <div class="row"><h2>${esc(song.title)}</h2><button class="x" id="x" aria-label="Close">${icon("x")}</button></div>
       ${keyLine}
+      ${a.likely ? `<p class="keyWarn" style="padding:4px 0 6px"><span>${likelyKeyWords(a)}</span></p>` : ""}
       <p class="muted">${esc(from)}${shift ? ` The page is transposed by ${shift > 6 ? shift - 12 : shift}; the table shows the tab as written.` : ""}</p>
       <p>Tuning: ${esc(tuning)}</p>
       ${a.tuningShift === null ? `<p class="muted">This tuning isn't standard, so the chord names may be the shapes you play or the notes that sound. The key and the numbers can be off.</p>` : ""}
@@ -822,6 +831,14 @@
       });
   }
 
+  // When the chords fit another key better than the tab's, one sentence saying so, both keys moved by `by` semitones
+  // (the reader's Transpose), as HTML. "" when the tab's key fits.
+  function likelyKeyWords(a, by = 0, b = (t) => `<b>${t}</b>`) {
+    if (!a?.likely || !a.shapes) return "";
+    const name = (k) => esc(T.keyLabelOf({ pc: mod12(k.pc + by), minor: k.minor }));
+    return `The chords fit ${b(name(a.likely))} better than ${b(name(a.shapes))}, so the tab's key is likely wrong.`;
+  }
+
   function readerKeyLine() {
     if (!analysis?.shapes) return "";
     const label = (pc) => esc(T.keyLabelOf({ pc: mod12(pc), minor: analysis.shapes.minor }));
@@ -833,7 +850,9 @@
     const capo = !song.capo ? "" : noCapo ? " · No capo" : ` · Capo ${song.capo}`;
     const flag = moved ? `<span class="tflag" data-tip="This song has been transposed" role="img" aria-label="This song has been transposed">T</span>` : "";
     const tuned = tune ? ` · Guitar tuned ${steps} ${tune < 0 ? "down" : "up"}` : "";
-    return `Key <b>${label(k)}</b>${capo}${tuned}${flag}`;
+    const tip = likelyKeyWords(analysis, readerShift, (t) => t);
+    const kflag = tip ? `<span class="tflag" data-tip="${tip}" role="img" aria-label="${tip}">?</span>` : "";
+    return `Key <b>${label(k)}</b>${kflag}${capo}${tuned}${flag}`;
   }
 
   // At the top of the song, next to the capo: the two ways to change the chords.
@@ -876,10 +895,10 @@
           <button type="button" id="aUp" aria-label="Larger text" title="Larger text">${icon("a-arrow-up")}</button>
           <button type="button" id="aReset" aria-label="Reset text size" title="Reset text size">${icon("rotate-ccw", 14)}</button>
           <label class="chk"><input type="checkbox" id="rTwoRows" ${prefs.twoRows ? "checked" : ""}> Two rows per line</label></div>
-        <div class="ctl grp g-metro" role="group" aria-label="Metronome/drums"><span class="glbl">${icon("metronome", 12)}Metronome/drums</span>${song.bpm ? "" : `<span class="hint" title="This tab doesn't give a tempo, so set your own.">No tempo in this tab</span>`}
+        <div class="ctl grp g-metro" role="group" aria-label="Metronome/drums"><span class="glbl">${icon("metronome", 12)}Metronome/drums</span>${song.bpm ? `<span class="hint" id="bpmHint" hidden>Tempo in this tab: ${song.bpm} bpm</span>` : `<span class="hint" title="This tab doesn't give a tempo, so set your own.">No tempo in this tab</span>`}
           <button type="button" id="metro" aria-pressed="${metroOn}">${metroLabel(metroOn)}</button>
           <button type="button" id="bpmDown" aria-label="Metronome slower">${icon("minus", 14)}</button>
-          <output id="bpm"></output>
+          <output id="bpm" title="Double-click to type a tempo"></output>
           <button type="button" id="bpmUp" aria-label="Metronome faster">${icon("plus", 14)}</button>
           <button type="button" id="mute" aria-pressed="${prefs.muted}">${muteLabel()}</button>
           <span class="dots" id="dots" aria-hidden="true">${"<i></i>".repeat(barBeats())}</span>
@@ -900,6 +919,8 @@
         <p class="nerr" id="nErr" role="alert" hidden></p>
       </div></div>
       ${song.name || song.artist ? `<header class="songhead">${song.name ? `<h2>${esc(song.name)}</h2>` : ""}${song.artist ? `<p>${esc(song.artist)}</p>` : ""}</header>` : ""}
+      ${likelyKeyWords(analysis, readerShift) ? `<p class="keyWarn"><span>${likelyKeyWords(analysis, readerShift)}</span></p>` : ""}
+      <div class="capoLine">${readerCapoLine()}</div>
       <div class="snote" id="snote" hidden></div>
       <div class="sheet" id="sheet" tabindex="-1"></div>`;
     drawSheet();
@@ -927,6 +948,7 @@
     for (const b of r.querySelectorAll("[data-bar]")) b.onclick = () => setBar(b.dataset.bar);
     $("bpmDown").onclick = () => setBpm(-1);
     $("bpmUp").onclick = () => setBpm(1);
+    $("bpm").ondblclick = editBpm;
     $("mute").onclick = () => setMuted(!prefs.muted);
     $("metroCfg").onclick = () => showCfg($("mcfg").hidden);
     r.onpointerdown = (e) => { if (!e.target.closest?.(".cfg-wrap")) showCfg(false); }; // a press anywhere else closes the settings
@@ -1973,6 +1995,8 @@
   function drawBpm() {
     bpm = Math.max(BPM_MIN, Math.min(BPM_MAX, bpm));
     $("bpm").textContent = `${bpm} bpm`;
+    // Once the tempo is changed, the tab's own stays in sight in the section's bottom border.
+    if ($("bpmHint")) $("bpmHint").hidden = bpm === song.bpm;
     $("bpmDown").disabled = bpm === BPM_MIN;
     $("bpmUp").disabled = bpm === BPM_MAX;
   }
@@ -2007,9 +2031,33 @@
     $("mute").setAttribute("aria-pressed", String(on));
   }
 
-  // A step of BPM_STEP, landing on a multiple of it, so 76 goes to 80 or 75.
-  function setBpm(d) {
-    bpm = d > 0 ? Math.floor(bpm / BPM_STEP) * BPM_STEP + BPM_STEP : Math.ceil(bpm / BPM_STEP) * BPM_STEP - BPM_STEP;
+  // Double-click the tempo to type one: Enter or a click elsewhere keeps it, Escape leaves it as it was.
+  function editBpm() {
+    const o = $("bpm");
+    if (o.querySelector("input")) return;
+    o.innerHTML = `<input type="number" class="bpmIn" min="${BPM_MIN}" max="${BPM_MAX}" value="${bpm}" aria-label="Tempo in bpm">`;
+    const i = o.querySelector("input");
+    let done = false;
+    const end = (keep) => {
+      if (done) return;
+      done = true;
+      const v = Number(i.value);
+      if (keep && i.value !== "" && Number.isFinite(v)) setBpm(0, v);
+      else drawBpm();
+    };
+    i.onkeydown = (e) => {
+      e.stopPropagation();
+      if (e.key === "Enter") end(true);
+      else if (e.key === "Escape") end(false);
+    };
+    i.onblur = () => end(true);
+    i.focus();
+    i.select();
+  }
+
+  // One bpm up or down, or straight to `to` (typed in after a double-click on the tempo).
+  function setBpm(d, to) {
+    bpm = Math.round(to ?? bpm + d);
     drawBpm();
     if (!song?.bpm) {
       prefs.bpm = bpm;
