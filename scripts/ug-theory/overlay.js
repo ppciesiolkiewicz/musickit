@@ -452,15 +452,15 @@
     .cfg-wrap { position: relative; display: inline-flex; }
     .ctl button.cog { display: inline-grid; place-items: center; padding: 0; color: var(--soft); }
     .ctl button.cog[aria-expanded="true"], .ctl button.cog:hover { color: var(--ink); }
-    .mcfg { position: fixed; z-index: 2147483200; width: 420px; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); overflow-y: auto; box-sizing: border-box; display: grid; gap: 10px;
-      background: var(--tool); border: 1px solid var(--line); border-radius: 10px; padding: 12px; box-shadow: 0 8px 28px rgb(0 0 0 / .25); }
-    .mrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--soft); font-size: 13px; }
-    .mrow input[type="range"] { width: 110px; }
-    .pgrid { display: grid; gap: 3px; }
+    .mcfg { position: fixed; z-index: 2147483200; width: 540px; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); overflow-y: auto; box-sizing: border-box; display: grid; gap: 12px;
+      background: var(--tool); border: 1px solid var(--line); border-radius: 12px; padding: 16px; box-shadow: 0 8px 28px rgb(0 0 0 / .25); }
+    .mrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--soft); font-size: 14px; }
+    .mrow input[type="range"] { width: 200px; }
+    .pgrid { display: grid; gap: 4px; }
     .plane { display: flex; align-items: center; gap: 2px; }
-    .plane .pl { width: 52px; flex: none; font-size: 10px; color: var(--soft); }
+    .plane .pl { width: 64px; flex: none; font-size: 12px; color: var(--soft); }
     /* min-width 0: the toolbar's .ctl button rule gives every button 32px, which made 16 steps 600px wide. */
-    .plane button { flex: 1 1 0; min-width: 0; width: auto; height: 22px; padding: 0; border: 1px solid var(--line); border-radius: 3px; background: var(--bg); cursor: pointer; }
+    .plane button { flex: 1 1 0; min-width: 0; width: auto; height: 26px; padding: 0; border: 1px solid var(--line); border-radius: 3px; background: var(--bg); cursor: pointer; }
     .plane button:nth-child(4n+2):not(:nth-child(2)) { margin-left: 4px; } /* a gap before each beat: steps 5, 9 and 13 */
     .plane button[data-v="x"] { background: oklch(68.5% 0.169 237.323); border-color: oklch(68.5% 0.169 237.323); }
     .plane button[data-v="X"] { background: oklch(82.8% 0.189 84.429); border-color: oklch(82.8% 0.189 84.429); }
@@ -1948,6 +1948,11 @@
     pop.style.left = Math.max(8, Math.min(innerWidth - w - 8, left)) + "px";
     pop.style.top = Math.max(8, Math.min(innerHeight - h - 8, top)) + "px";
   }
+
+  // Kept beside its cog and on the screen when the window changes size or the side panel scrolls while it's open.
+  const keepCfg = (e) => { if ($("mcfg") && !$("mcfg").hidden && !(e.target instanceof Node && $("mcfg").contains(e.target))) placeCfg(); };
+  addEventListener("resize", keepCfg);
+  root.addEventListener("scroll", keepCfg, true);
 
   function showCfg(open) {
     $("mcfg").hidden = !open;
