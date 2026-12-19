@@ -234,6 +234,9 @@
     table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
     td { padding: 5px 6px 5px 0; border-top: 1px solid var(--row); vertical-align: top; }
     td.sym { font: 700 13px ui-monospace, Menlo, monospace; color: var(--hi); white-space: nowrap; }
+    /* A chord in the panel's table: point at it for the chord popover, click it to play it, as in the reader. */
+    td.sym span { cursor: pointer; padding: 2px 4px; margin: -2px -4px; border-radius: 4px; }
+    td.sym span.on { background: color-mix(in oklab, var(--chord) 14%, transparent); }
     td.rn { font-weight: 650; white-space: nowrap; }
     td.notes { color: var(--notes); }
     td.notes i { font-style: normal; color: var(--soft); font-size: 11px; }
@@ -427,7 +430,7 @@
       font: 600 12px/1 system-ui, sans-serif; cursor: pointer; }
     .nerr { grid-column: 1 / -1; margin: 0; color: var(--out); font-size: 13px; }
     /* The chord popover: a chord's number in the key and its notes with theirs, on hover or tap in the reader. */
-    .pop { position: fixed; z-index: 2147482500; width: max-content; max-width: min(360px, calc(100vw - 16px)); background: var(--tool); color: var(--ink);
+    .pop { position: fixed; z-index: 2147483050; width: max-content; max-width: min(360px, calc(100vw - 16px)); background: var(--tool); color: var(--ink);
       border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; box-shadow: 0 10px 30px -8px rgb(0 0 0 / .45);
       font: 13px/1.45 system-ui, -apple-system, sans-serif; }
     .pop .head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
@@ -473,7 +476,7 @@
     .pop i { font-style: normal; color: var(--soft); font-size: 11px; }
     /* A note's number when the note is outside the key: rose, and pointing at it (or focusing it) says why. */
     :is(td.notes, .pop) i.off { color: var(--out); text-decoration: underline dotted; text-underline-offset: 2px; cursor: help; }
-    .tip { position: fixed; z-index: 2147482600; max-width: min(280px, calc(100vw - 16px)); background: var(--tool); color: var(--ink);
+    .tip { position: fixed; z-index: 2147483060; max-width: min(280px, calc(100vw - 16px)); background: var(--tool); color: var(--ink);
       border: 1px solid var(--out); border-radius: 8px; padding: 6px 9px; box-shadow: 0 8px 24px -8px rgb(0 0 0 / .45);
       font: 12px/1.45 system-ui, -apple-system, sans-serif; pointer-events: none; }
     .tip p { margin: 0; }
@@ -665,7 +668,7 @@
       : `<p class="key">Key <b>${esc(a.shapes.name)}</b></p>`;
     const tuning = song.tuning?.value ? `${song.tuning.name ? song.tuning.name + ": " : ""}${song.tuning.value}` : "not given";
     const rows = a.chords
-      .map((c) => `<tr class="${c.outside.length ? "out" : ""}"><td class="sym">${esc(c.sym)}</td><td class="rn">${esc(c.roman)}</td>
+      .map((c) => `<tr class="${c.outside.length ? "out" : ""}"><td class="sym"><span data-sym="${esc(c.sym)}">${esc(c.sym)}</span></td><td class="rn">${esc(c.roman)}</td>
         <td class="notes">${noteList(c.notes, c.outside, a.shapes)}
         ${c.outside.length ? `<div class="out-note">${esc(c.outside.join(", "))} ${c.outside.length > 1 ? "are" : "is"} outside the key</div>` : ""}</td></tr>`)
       .join("");
@@ -694,7 +697,35 @@
       ${scales}
       ${solo}`;
     $("x").onclick = toggle;
+    bindPanelChords(a.shapes);
     return a;
+  }
+
+  // The table's chords open the same popover as the reader's, in the key the table counts in (the tab as written):
+  // point at one to see it, click or tap it to play it.
+  function bindPanelChords(key) {
+    const panel = $("panel");
+    const at = (e) => e.target.closest?.("td.sym span");
+    panel.onpointerover = (e) => {
+      const c = at(e);
+      if (!c) return;
+      clearTimeout(popSwitchT);
+      if ($("pop").hidden || c === popEl) showPop(c, key);
+      else popSwitchT = setTimeout(() => showPop(c, key), 150);
+    };
+    panel.onpointerout = (e) => {
+      if (!at(e) || e.pointerType === "touch") return;
+      clearTimeout(popSwitchT);
+      hidePopSoon();
+    };
+    panel.onclick = (e) => {
+      const c = at(e);
+      if (!c) return popEl && panel.contains(popEl) && hidePop();
+      showPop(c, key);
+      const shape = chordBoxFor(c.dataset.sym);
+      if (shape) strum(shape);
+    };
+    panel.onscroll = () => popEl && panel.contains(popEl) && hidePop();
   }
 
   // "the capo on fret 2", "the guitar tuned a half step down", or both: what moves the shapes to the sound.
@@ -737,6 +768,7 @@
   function toggle() {
     const open = $("panel").hidden;
     $("panel").hidden = !open;
+    if (!open && popEl && $("panel").contains(popEl)) hidePop();
     hideTip();
     $("pill").setAttribute("aria-expanded", String(open));
     prefs.open = open;
@@ -1039,11 +1071,12 @@
 
   // The chord popover: the chord as shown (after the reader's Transpose), its box, its number in the key and what the
   // number says, and each of its notes with its number in the key, all in the transposed key so the names match the sheet.
-  function showPop(el) {
+  // The Theory panel passes its own key (the tab as written) and names the chord in data-sym.
+  function showPop(el, inKey) {
     const pop = $("pop");
-    if (!analysis?.shapes) return;
-    const key = { pc: mod12(analysis.shapes.pc + readerShift), minor: analysis.shapes.minor };
-    const sym = el.textContent;
+    if (!inKey && !analysis?.shapes) return;
+    const key = inKey || { pc: mod12(analysis.shapes.pc + readerShift), minor: analysis.shapes.minor };
+    const sym = el.dataset.sym || el.textContent;
     const n = T.explainChord(sym, key);
     if (!n) return hidePop();
     clearTimeout(popHideT);
