@@ -24,6 +24,7 @@
   prefs.bpm ??= 90; // the Metronome's tempo when the tab gives none
   prefs.sound ??= "click"; // the Metronome plays a "click" or "drums"
   prefs.groove ??= "pop"; // the drums' groove, an id from T.GROOVES
+  prefs.pillMin ??= false; // the buttons at the page's corner folded to one round arrow
   prefs.barMin ??= false; // Reader view's toolbar folded to a slim strip
   prefs.bar ??= "left"; // Reader view's toolbar sits at the "top", "left" or "right"
   prefs.muted ??= false; // the Metronome keeps the beat on its dots but makes no sound
@@ -189,6 +190,11 @@
     /* The bar is the app's own button (src/components/ui Button): slate-900 with a slate-700 edge and the chrome, sky when on. */
     .bar { --b-bg: oklch(20.8% 0.042 265.755); --b-hover: oklch(27.9% 0.041 260.031); --b-line: oklch(43.2% 0.044 257.287 / .8);
       --b-ink: oklch(92.9% 0.013 255.508); --b-soft: oklch(75.4% 0.04 256.788); }
+    .bar .fold { display: inline-grid; place-items: center; width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 1px solid var(--b-line);
+      background-color: var(--b-bg); color: var(--b-soft); cursor: pointer; box-shadow: 0 4px 16px rgb(0 0 0 / .3); transition: background-color .15s, color .15s; }
+    .bar .fold:hover { background-color: var(--b-hover); color: #fff; }
+    .bar .fold svg { display: block; }
+    .bar[data-min="true"] > :not(.fold) { display: none !important; }
     .group { display: flex; align-items: center; gap: 2px; padding-right: 2px; background: var(--b-bg); border: 1px solid var(--b-line); border-radius: 10px;
       box-shadow: 0 4px 16px rgb(0 0 0 / .3); }
     .pill, .step { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--b-line); border-radius: 10px; padding: 0 12px; height: 34px;
@@ -496,6 +502,7 @@
         </span>
       </div>
       <button class="pill chrome" id="pill" type="button" aria-expanded="false">${icon("music")}<span>Theory</span></button>
+      <button class="fold" id="pillFold" type="button"></button>
     </div>
   </div>`;
   const $ = (id) => root.getElementById(id);
@@ -1194,6 +1201,17 @@
   // ---------------------------------------------------------------- toolbar position and tuner
 
   // The toolbar sits at the top, left or right, and folds to a slim strip: the arrow points the way it folds.
+  // The three buttons at the page's corner fold away to one round arrow, which unfolds them.
+  function drawPillFold() {
+    const t = prefs.pillMin ? "Show the buttons" : "Fold the buttons";
+    const b = $("pillFold");
+    b.closest(".bar").dataset.min = String(!!prefs.pillMin);
+    b.innerHTML = icon(prefs.pillMin ? "chevron-left" : "chevron-right", 16);
+    b.setAttribute("aria-label", t);
+    b.title = t;
+    b.setAttribute("aria-pressed", String(!!prefs.pillMin));
+  }
+
   const barMinIcon = () => (prefs.bar === "top" ? (prefs.barMin ? "chevron-down" : "chevron-up")
     : (prefs.bar === "left") === !prefs.barMin ? "chevron-left" : "chevron-right");
   const barMinAttrs = () => { const t = prefs.barMin ? "Show the toolbar" : "Fold the toolbar"; return `aria-label="${t}" title="${t}" aria-pressed="${!!prefs.barMin}"`; };
@@ -2136,6 +2154,8 @@
     setTheme(prefs.theme);
     $("pill").onclick = toggle;
     $("readerBtn").onclick = () => setReader($("reader").hidden);
+    drawPillFold();
+    $("pillFold").onclick = () => { prefs.pillMin = !prefs.pillMin; savePrefs(); drawPillFold(); };
     $("scroll").onclick = () => setScrolling(!scrolling);
     $("slower").onclick = () => setSpeed(-1);
     $("faster").onclick = () => setSpeed(1);
