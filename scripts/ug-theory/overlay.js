@@ -319,11 +319,6 @@
     .reader[data-bar="left"] .ctls, .reader[data-bar="right"] .ctls { gap: 14px; }
     .reader[data-bar="left"] .ctl output, .reader[data-bar="right"] .ctl output { min-width: 0; padding: 0 4px; }
     .ctl.grp { flex-wrap: wrap; }
-    /* The metronome's settings open in the flow in a side panel, which would clip a floating box. */
-    .reader[data-bar="left"] .mcfg, .reader[data-bar="right"] .mcfg { position: static; margin-top: 8px; }
-    /* The wrapper steps aside so the cog stays where it is and only the settings box drops to the line below. */
-    .reader[data-bar="left"] .cfg-wrap, .reader[data-bar="right"] .cfg-wrap { display: contents; }
-    .reader[data-bar="left"] .mcfg, .reader[data-bar="right"] .mcfg { flex: 1 0 100%; }
     /* Close sits in the opposite corner of the screen to the toolbar (top right when the toolbar is on top or left). */
     #rClose { position: fixed; z-index: 3; top: 10px; right: 22px; background-color: var(--tool); }
     .reader[data-bar="right"] #rClose { right: auto; left: 12px; }
@@ -436,7 +431,7 @@
     .cfg-wrap { position: relative; display: inline-flex; }
     .ctl button.cog { display: inline-grid; place-items: center; padding: 0; color: var(--soft); }
     .ctl button.cog[aria-expanded="true"], .ctl button.cog:hover { color: var(--ink); }
-    .mcfg { position: absolute; top: calc(100% + 6px); left: 0; z-index: 2; min-width: 300px; display: grid; gap: 10px;
+    .mcfg { position: fixed; z-index: 2147483200; width: 320px; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); overflow-y: auto; box-sizing: border-box; display: grid; gap: 10px;
       background: var(--tool); border: 1px solid var(--line); border-radius: 10px; padding: 12px; box-shadow: 0 8px 28px rgb(0 0 0 / .25); }
     .mrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--soft); font-size: 13px; }
     .mrow input[type="range"] { width: 110px; }
@@ -1251,6 +1246,7 @@
       m.setAttribute("aria-pressed", String(!!prefs.barMin));
     }
     if (tunerOpen) placeTuner();
+    if (!$("mcfg").hidden) placeCfg();
   }
 
   function setBar(v) {
@@ -1892,8 +1888,19 @@
     }
   }
 
+  // The drums' popover sits beside its cog, like the tuner's: to the right of a left toolbar, to the left of a right one, under a top one.
+  function placeCfg() {
+    const pop = $("mcfg"), b = $("metroCfg").getBoundingClientRect();
+    const w = pop.offsetWidth, h = pop.offsetHeight;
+    let left = prefs.bar === "right" ? b.left - w - 8 : prefs.bar === "left" ? b.right + 8 : b.left;
+    let top = prefs.bar === "top" ? b.bottom + 8 : b.top;
+    pop.style.left = Math.max(8, Math.min(innerWidth - w - 8, left)) + "px";
+    pop.style.top = Math.max(8, Math.min(innerHeight - h - 8, top)) + "px";
+  }
+
   function showCfg(open) {
     $("mcfg").hidden = !open;
+    if (open) placeCfg();
     $("metroCfg").setAttribute("aria-expanded", String(open));
   }
 
