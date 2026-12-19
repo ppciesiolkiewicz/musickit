@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tuner · attunr</title>
+<style>
+  :root { color-scheme: dark; --bg: #0f172a; --tool: #1e293b; --ink: #f1f5f9; --soft: #94a3b8; --line: #334155; --btn: #1e293b; --btn-line: #475569; }
+  @media (prefers-color-scheme: light) { :root { color-scheme: light; --bg: #f8fafc; --tool: #fff; --ink: #0f172a; --soft: #475569; --line: #cbd5e1; --btn: #f1f5f9; --btn-line: #94a3b8; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--bg); color: var(--ink); font: 15px/1.4 system-ui, sans-serif; }
+  main { width: min(360px, calc(100vw - 24px)); display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 20px; background: var(--tool); border: 1px solid var(--line); border-radius: 16px; }
+  h1 { margin: 0; font-size: 16px; font-weight: 650; align-self: flex-start; }
+  .tsel { align-self: stretch; display: flex; gap: 6px; }
+  .tsel select { flex: 1; min-width: 0; height: 32px; border: 1px solid var(--btn-line); border-radius: 8px; background: var(--btn); color: var(--ink); font: 600 13px/1 system-ui, sans-serif; padding: 0 6px; }
+  .tnote { height: 72px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
+  .tnote b { font: 300 60px/1 system-ui, sans-serif; transition: color .2s; }
+  .tnote sub { font-size: 18px; color: var(--soft); vertical-align: baseline; margin-left: 2px; }
+  .tnote .idle { font-size: 15px; color: var(--soft); }
+  svg.tm { width: 100%; }
+  .tsc { align-self: stretch; display: grid; grid-template-columns: repeat(5, 1fr); font-size: 10px; color: var(--soft); }
+  .tsc span:nth-child(n+2):nth-child(-n+4) { text-align: center; }
+  .tsc span:last-child { text-align: right; }
+  .tinfo { height: 18px; margin: 0; font-size: 12px; color: var(--soft); text-align: center; }
+  .tstr { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .tstr button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--btn-line); background: var(--btn); color: var(--ink); font: 600 16px/1 system-ui, sans-serif; cursor: pointer; display: grid; place-items: center; }
+  .tstr button small { font-size: 9px; font-weight: 400; color: var(--soft); }
+  .tstr button.near { border-color: oklch(68.5% 0.169 237.323); }
+  .tstr button.near.ok { border-color: oklch(76.5% 0.177 163.223); }
+  .tgo { min-width: 180px; height: 36px; border-radius: 999px; border: 1px solid oklch(76.5% 0.177 163.223 / .7); cursor: pointer; background: var(--btn); color: var(--ink); font: 600 14px/1 system-ui, sans-serif; }
+  .tgo[aria-pressed="true"] { border-color: oklch(71.2% 0.194 13.428 / .7); }
+  .terr { margin: 0; color: oklch(71.2% 0.194 13.428); font-size: 12px; text-align: center; }
+  .more { margin: 4px 0 0; font-size: 13px; color: var(--soft); text-align: center; }
+  .more a { color: var(--ink); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Tuner</h1>
+  <div class="tsel"><select id="tInst" aria-label="Instrument"></select><select id="tTun" aria-label="Tuning"></select></div>
+  <div class="tnote" id="tNote" aria-live="polite"><span class="idle">Ready to tune</span></div>
+  <svg class="tm" id="tMeter" viewBox="-110 -10 220 40" role="img" aria-label="Tuning meter"></svg>
+  <div class="tsc"><span>−50 flat</span><span>−25</span><span>0</span><span>+25</span><span>sharp +50</span></div>
+  <p class="tinfo" id="tInfo"></p>
+  <div class="tstr" id="tStr" role="group" aria-label="Strings: tap one to hear it"></div>
+  <button type="button" class="tgo" id="tGo" aria-pressed="false">Start tuner</button>
+  <p class="terr" id="tErr" role="alert" hidden></p>
+  <p class="more">More tools, lessons and practice plans at <a href="https://attunr.app/tuner" target="_blank" rel="noopener">attunr.app</a></p>
+</main>
+<script src="theory.js"></script>
+<script src="tuner.js"></script>
+</body>
+</html>

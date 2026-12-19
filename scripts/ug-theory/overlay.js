@@ -322,7 +322,7 @@
     .reader[data-bar="top"] .tools-in { padding-right: 44px; }
     .seg button svg { display: block; }
     /* Folded: a slim strip with the arrow that opens it. */
-    .reader[data-min="true"] .ctls, .reader[data-min="true"] .nerr, .reader[data-min="true"] .corner > :not(#barMin) { display: none; }
+    .reader[data-min="true"] .ctls, .reader[data-min="true"] .nerr, .reader[data-min="true"] .corner > :not(:has(#barMin), #rClose) { display: none; }
     .reader[data-min="true"][data-bar="left"] .title, .reader[data-min="true"][data-bar="right"] .title { display: none; }
     .reader[data-min="true"][data-bar="left"] { grid-template-columns: 52px minmax(0, 1fr); }
     .reader[data-min="true"][data-bar="right"] { grid-template-columns: minmax(0, 1fr) 52px; }

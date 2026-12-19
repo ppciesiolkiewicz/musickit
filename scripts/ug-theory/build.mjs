@@ -39,7 +39,7 @@ for (const dir of found) {
     legalComments: "none",
     banner: { js: "// Built from musickit scripts/ug-theory/entry.ts by `npm run ug-theory`. Don't edit: rebuild." },
   });
-  for (const f of ["overlay.js", "early.js", "store.js"]) copyFileSync(path.join(here, f), path.join(dir, f));
-  console.log(`wrote ${dir}/theory.js, overlay.js, early.js and store.js`);
+  for (const f of ["overlay.js", "early.js", "store.js", "tuner.js", "tuner.html"]) copyFileSync(path.join(here, f), path.join(dir, f));
+  console.log(`wrote ${dir}/theory.js, overlay.js, early.js, store.js, tuner.js and tuner.html`);
 }
 
