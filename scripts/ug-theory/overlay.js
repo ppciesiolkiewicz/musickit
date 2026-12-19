@@ -273,7 +273,7 @@
     .title h1 { font: 650 17px/1.3 system-ui, sans-serif; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .title p { margin: 0; color: var(--soft); font-size: 13px; }
     .title b { color: var(--ink); font-weight: 600; }
-    .capoLine { max-width: 980px; margin: 0 auto; padding: 16px 16px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; color: var(--soft); font-size: 15px; }
+    .capoLine { max-width: 980px; margin: 0 auto; padding: 16px 16px 0 44px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; color: var(--soft); font-size: 15px; }
     .capoLine:empty { display: none; }
     .capoLine b { color: var(--ink); font-weight: 600; }
     .capoLine button { border: 1px solid var(--btn-line); background-color: var(--btn); color: var(--ink); border-radius: 6px;
@@ -281,12 +281,8 @@
     .capoLine button:hover { background-color: var(--btn-hover); }
     .tflag { position: relative; margin-left: 8px; vertical-align: middle; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 5px;
       font: 700 12px/1 system-ui, sans-serif; color: #3b2f00; background: #facc15; border: 1px solid #ca8a04; cursor: help; }
-    .tflag::after { content: attr(data-tip); position: absolute; left: 0; top: calc(100% + 6px); z-index: 5; width: max-content; max-width: 240px;
-      padding: 6px 9px; border-radius: 6px; background: #facc15; color: #3b2f00; font: 600 12px/1.3 system-ui, sans-serif;
-      box-shadow: 0 2px 8px rgb(0 0 0 / .35); opacity: 0; pointer-events: none; transition: opacity .12s; }
-    .tflag:hover::after { opacity: 1; }
     /* At the top of the song when the tab's key is likely wrong: the same yellow as the flag beside the key. */
-    .keyWarn { max-width: 980px; margin: 0 auto; padding: 14px 16px 0; }
+    .keyWarn { max-width: 980px; margin: 0 auto; padding: 14px 16px 0 44px; box-sizing: border-box; }
     .keyWarn span { display: inline-block; padding: 7px 11px; border-radius: 8px; font-size: 14px; color: var(--ink);
       background: color-mix(in oklab, #facc15 14%, transparent); border: 1px solid color-mix(in oklab, #facc15 55%, transparent); }
     .ctl { display: flex; align-items: center; gap: 4px; color: var(--soft); font-size: 13px; }
@@ -323,7 +319,7 @@
     /* Toolbar position: "left" and "right" turn the toolbar into a side panel that stays put while the song scrolls. */
     .reader[data-bar="left"], .reader[data-bar="right"] { display: grid; grid-template-columns: minmax(0, 1fr) 320px; align-items: start; }
     .reader[data-bar="left"] { grid-template-columns: 320px minmax(0, 1fr); }
-    .reader[data-bar="left"] > .tools, .reader[data-bar="right"] > .tools { grid-row: 1 / span 3; position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    .reader[data-bar="left"] > .tools, .reader[data-bar="right"] > .tools { grid-row: 1; position: sticky; top: 0; height: 100vh; overflow-y: auto;
       box-sizing: border-box; border-bottom: 0; }
     .reader[data-bar="left"] > .tools { grid-column: 1; border-right: 1px solid var(--line); }
     .reader[data-bar="right"] > .tools { grid-column: 2; border-left: 1px solid var(--line); }
@@ -453,7 +449,7 @@
     .cfg-wrap { position: relative; display: inline-flex; }
     .ctl button.cog { display: inline-grid; place-items: center; padding: 0; color: var(--soft); }
     .ctl button.cog[aria-expanded="true"], .ctl button.cog:hover { color: var(--ink); }
-    .mcfg { position: fixed; z-index: 2147483200; width: 320px; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); overflow-y: auto; box-sizing: border-box; display: grid; gap: 10px;
+    .mcfg { position: fixed; z-index: 2147483200; width: 420px; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); overflow-y: auto; box-sizing: border-box; display: grid; gap: 10px;
       background: var(--tool); border: 1px solid var(--line); border-radius: 10px; padding: 12px; box-shadow: 0 8px 28px rgb(0 0 0 / .25); }
     .mrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--soft); font-size: 13px; }
     .mrow input[type="range"] { width: 110px; }
@@ -461,7 +457,7 @@
     .plane { display: flex; align-items: center; gap: 2px; }
     .plane .pl { width: 52px; flex: none; font-size: 10px; color: var(--soft); }
     /* min-width 0: the toolbar's .ctl button rule gives every button 32px, which made 16 steps 600px wide. */
-    .plane button { flex: 1 1 0; min-width: 0; width: auto; height: 18px; padding: 0; border: 1px solid var(--line); border-radius: 3px; background: var(--bg); cursor: pointer; }
+    .plane button { flex: 1 1 0; min-width: 0; width: auto; height: 22px; padding: 0; border: 1px solid var(--line); border-radius: 3px; background: var(--bg); cursor: pointer; }
     .plane button:nth-child(4n+2):not(:nth-child(2)) { margin-left: 4px; } /* a gap before each beat: steps 5, 9 and 13 */
     .plane button[data-v="x"] { background: oklch(68.5% 0.169 237.323); border-color: oklch(68.5% 0.169 237.323); }
     .plane button[data-v="X"] { background: oklch(82.8% 0.189 84.429); border-color: oklch(82.8% 0.189 84.429); }
@@ -480,6 +476,8 @@
     .tip p { margin: 0; }
     .tip p + p { margin-top: 3px; }
     .tip b { color: var(--out); }
+    /* A yellow flag's words (transposed, key likely wrong): fixed like every tip, so the side panel's scroll box never cuts it off. */
+    .tip.flag { background: #facc15; color: #3b2f00; border-color: #ca8a04; font-weight: 600; }
     /* Liked songs: your UG liked songs in a panel on the right of Reader view, all of them, with a search. */
     .lkb[aria-expanded="true"] { border-color: oklch(68.5% 0.169 237.323 / .6); color: var(--on);
       background-color: color-mix(in oklab, oklch(68.5% 0.169 237.323) 15%, var(--btn)); }
@@ -620,7 +618,9 @@
   // One tooltip for every number outside the key, placed under it (or above, near the bottom of the window).
   function showTip(el) {
     const tip = $("tip");
-    tip.innerHTML = JSON.parse(el.dataset.tip).map((l) => `<p>${l}</p>`).join("");
+    const flag = el.classList.contains("tflag");
+    tip.classList.toggle("flag", flag);
+    tip.innerHTML = flag ? `<p>${el.dataset.tip}</p>` : JSON.parse(el.dataset.tip).map((l) => `<p>${l}</p>`).join("");
     tip.hidden = false;
     const b = el.getBoundingClientRect();
     const w = tip.offsetWidth, h = tip.offsetHeight;
@@ -628,7 +628,7 @@
     tip.style.top = (b.bottom + h + 10 > innerHeight ? b.top - h - 6 : b.bottom + 6) + "px";
   }
   const hideTip = () => { $("tip").hidden = true; };
-  const tipOf = (e) => e.target.closest?.("i.off[data-tip]");
+  const tipOf = (e) => e.target.closest?.("i.off[data-tip], .tflag[data-tip]");
   root.addEventListener("pointerover", (e) => { const el = tipOf(e); if (el) showTip(el); });
   root.addEventListener("pointerout", (e) => { if (tipOf(e)) hideTip(); });
   root.addEventListener("focusin", (e) => { const el = tipOf(e); if (el) showTip(el); });
@@ -918,11 +918,13 @@
         </div>
         <p class="nerr" id="nErr" role="alert" hidden></p>
       </div></div>
+      <div class="rbody">
       ${song.name || song.artist ? `<header class="songhead">${song.name ? `<h2>${esc(song.name)}</h2>` : ""}${song.artist ? `<p>${esc(song.artist)}</p>` : ""}</header>` : ""}
       ${likelyKeyWords(analysis, readerShift) ? `<p class="keyWarn"><span>${likelyKeyWords(analysis, readerShift)}</span></p>` : ""}
       <div class="capoLine">${readerCapoLine()}</div>
       <div class="snote" id="snote" hidden></div>
-      <div class="sheet" id="sheet" tabindex="-1"></div>`;
+      <div class="sheet" id="sheet" tabindex="-1"></div>
+      </div>`;
     drawSheet();
     drawSongNote();
     r.classList.toggle("scrolling", scrolling);
