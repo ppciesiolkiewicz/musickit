@@ -1,8 +1,9 @@
-// attunr's tuner on its own page in the extension, opened by the toolbar button. Same meter as the one in Reader view
+// attunr's tuner in the toolbar button's popover (tuner.html?popup), or on a page of its own. Same meter as the one in Reader view
 // (the app's YIN pitch code from theory.js, read 30 times a second and smoothed), listening only while it runs.
 //
 // Source: musickit scripts/ug-theory/tuner.js. `npm run ug-theory` copies it into the attunr extension.
 (() => {
+  if (new URLSearchParams(location.search).has("popup")) document.documentElement.classList.add("popup");
   const T = window.MusickitTheory;
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -131,5 +132,30 @@
   $("tInst").onchange = (e) => { save(T.withInstrument(choice, e.target.value)); drawTuning(); draw(null); };
   $("tTun").onchange = (e) => { save({ ...choice, tuning: e.target.value }); drawTuning(); draw(null); };
   drawTuning();
-  start();
+
+  // In the toolbar popover Chrome can't show its microphone prompt, so the first time the tuner opens a full page to
+  // ask once. After that the popover listens straight away.
+  const inPopup = new URLSearchParams(location.search).has("popup");
+  $("tAllow").onclick = () => { chrome.tabs.create({ url: chrome.runtime.getURL("tuner.html") }); close(); };
+  (async () => {
+    if (inPopup) {
+      const state = await navigator.permissions.query({ name: "microphone" }).then((x) => x.state, () => "prompt");
+      if (state !== "granted") {
+        $("tErr").textContent = state === "denied"
+          ? "The microphone is blocked for this extension. Open its settings, set Microphone to Allow, then open the tuner again."
+          : "Chrome asks for the microphone once, on a full page. Allow it there and the tuner works here from then on.";
+        $("tErr").hidden = false;
+        $("tErr").classList.toggle("note", state !== "denied"); // first use is a step, not a fault
+        $("tGo").hidden = true; // Allow microphone (or Open settings) takes its place
+        if (state === "denied") {
+          // Chrome's own settings page for this extension, where Microphone can be set to Allow.
+          $("tAllow").textContent = "Open settings";
+          $("tAllow").onclick = () => { chrome.tabs.create({ url: `chrome://settings/content/siteDetails?site=${encodeURIComponent(location.origin)}` }); close(); };
+        }
+        $("tAllow").hidden = false;
+        return;
+      }
+    }
+    start();
+  })();
 })();
