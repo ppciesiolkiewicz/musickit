@@ -843,33 +843,40 @@
     return `The chords fit ${b(name(a.likely))} better than ${b(name(a.shapes))}, so the tab's key is likely wrong.`;
   }
 
+  // Whether the reader's Transpose has moved the chords up by the capo's frets, so they're played with no capo.
+  const isNoCapo = () => !!song.capo && mod12(readerShift - shift) === mod12(song.capo);
+  // Semitones from the tab's shapes key to the key that sounds in the reader: its Transpose, the capo while it's on, the tuning.
+  const soundBy = () => readerShift + (isNoCapo() ? 0 : song.capo || 0) + (analysis?.tuningShift || 0);
+
+  // The key that sounds, as the Theory pill and panel name it: the shapes on the screen, plus the capo while it's on,
+  // plus the tuning. With the capo on, the key of the shapes follows it.
   function readerKeyLine() {
     if (!analysis?.shapes) return "";
     const label = (pc) => esc(T.keyLabelOf({ pc: mod12(pc), minor: analysis.shapes.minor }));
-    const k = analysis.shapes.pc + readerShift;
     const tune = analysis.tuningShift || 0;
     const steps = { 1: "a half step", 2: "a whole step" }[Math.abs(tune)] || `${Math.abs(tune)} semitones`;
     const moved = readerShift !== shift;
-    const noCapo = song.capo && mod12(readerShift - shift) === mod12(song.capo);
-    const capo = !song.capo ? "" : noCapo ? " · No capo" : ` · Capo ${song.capo}`;
+    const noCapo = isNoCapo();
+    const shapes = analysis.shapes.pc + readerShift;
+    const k = analysis.shapes.pc + soundBy();
+    const capo = !song.capo ? "" : noCapo ? " · No capo" : ` · Capo ${song.capo}, shapes in ${label(shapes)}`;
     const flag = moved ? `<span class="tflag" data-tip="This song has been transposed" role="img" aria-label="This song has been transposed">T</span>` : "";
     const tuned = tune ? ` · Guitar tuned ${steps} ${tune < 0 ? "down" : "up"}` : "";
-    const tip = likelyKeyWords(analysis, readerShift, (t) => t);
+    const tip = likelyKeyWords(analysis, soundBy(), (t) => t);
     const kflag = tip ? `<span class="tflag" data-tip="${tip}" role="img" aria-label="${tip}">?</span>` : "";
     return `Key <b>${label(k)}</b>${kflag}${capo}${tuned}${flag}`;
   }
 
-  // At the top of the song: the capo, and the button that moves the chords to no capo. Reset is in the transposed notice.
+  // At the top of the song: the capo. Transpose to no capo is in the toolbar's Transpose group; Reset is in the
+  // transposed notice.
   function readerCapoLine() {
     if (!analysis?.shapes || !song.capo) return "";
-    const noCapo = song.capo && mod12(readerShift - shift) === mod12(song.capo);
-    return `${song.capo ? `<b class="capo">${noCapo ? "No capo" : `Capo ${song.capo}`}</b>` : ""}
-      ${!noCapo ? `<button type="button" id="rNoCapo">Transpose to no capo</button>` : ""}`;
+    return `<b class="capo">${isNoCapo() ? "No capo" : `Capo ${song.capo}`}</b>`;
   }
 
   // At the top of the song, the same words as the yellow flags beside the key: transposed, and the tab's key likely wrong.
   function songNotices() {
-    const notes = [readerShift !== shift && `This song has been transposed. <button type="button" id="rCapoReset">Reset</button>`, likelyKeyWords(analysis, readerShift)].filter(Boolean);
+    const notes = [readerShift !== shift && `This song has been transposed. <button type="button" id="rCapoReset">Reset</button>`, likelyKeyWords(analysis, soundBy())].filter(Boolean);
     return notes.length ? `<p class="keyWarn">${notes.map((t) => `<span>${t}</span>`).join("")}</p>` : "";
   }
 
@@ -892,7 +899,8 @@
         <div class="ctl grp g-tp" role="group" aria-label="Transpose"><span class="glbl">Transpose</span>
           <button type="button" id="tDown" aria-label="Transpose down a semitone">${icon("minus", 14)}</button>
           <output id="tVal">${t > 0 ? "+" + t : t}</output>
-          <button type="button" id="tUp" aria-label="Transpose up a semitone">${icon("plus", 14)}</button></div>
+          <button type="button" id="tUp" aria-label="Transpose up a semitone">${icon("plus", 14)}</button>
+          ${analysis?.shapes && song.capo && !isNoCapo() ? `<button type="button" id="rNoCapo">Transpose to no capo</button>` : ""}</div>
         <div class="ctl grp g-tune" role="group" aria-label="Tuner"><span class="glbl">${icon("mic", 12)}Tuner</span>
           <button type="button" id="tune" aria-pressed="${tunerOpen}" aria-expanded="${tunerOpen}" aria-controls="tpop">${icon("mic", 14)}<span>Open tuner</span></button></div>
         <div class="ctl grp g-notes" role="group" aria-label="Notes"><span class="glbl">Notes</span>
