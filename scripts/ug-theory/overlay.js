@@ -18,7 +18,7 @@
   const DEFAULT_SIZE = 18;
   prefs.size ??= DEFAULT_SIZE;
   prefs.speed ??= 3;
-  prefs.theme ??= "auto"; // "auto" follows the system; "light" or "dark" holds it
+  prefs.theme ??= "auto"; // "auto" follows the system; "light", "dark" or one of MORE_THEMES holds it
   prefs.twoRows ??= false; // Reader view: lyric lines two to a row
   delete prefs.inline; // the old setting, which folded chords into the lyrics
   prefs.bpm ??= 90; // the Metronome's tempo when the tab gives none
@@ -138,6 +138,8 @@
     "panel-left": '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/>',
     mic: '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/>',
     metronome: '<path d="M12 11.4V9.1"/><path d="m12 17 6.59-6.59"/><path d="m15.05 5.7-.218-.691a3 3 0 0 0-5.663 0L4.418 19.695A1 1 0 0 0 5.37 21h13.253a1 1 0 0 0 .951-1.31L18.45 16.2"/><circle cx="20" cy="9" r="2"/>',
+    palette: '<path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>',
     settings: '<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/>',
   };
   const icon = (name, size = 16) =>
@@ -150,7 +152,7 @@
   <style>
     :host { all: initial; }
     /* Colours for the panel, the Playing box and the reader. Theme (prefs.theme) sets data-theme on the host:
-       none follows the system, "light" or "dark" holds it. */
+       none follows the system, "light", "dark" or a More themes id holds it. */
     /* The app's theme tokens (musickit src/app/themes.css, the default style): slate is the neutral, sky the accent,
        emerald a chord in the key and rose one with a note outside it. Light is the same scales read the other way. */
     :host { --bg: oklch(98.4% 0.003 247.858); --ink: oklch(27.9% 0.041 260.031); --head: oklch(20.8% 0.042 265.755);
@@ -158,7 +160,8 @@
       --chord: oklch(50% 0.134 242.749); --hi: oklch(50% 0.134 242.749); --rn: oklch(50.8% 0.118 165.612); --out: oklch(58.6% 0.253 17.585);
       --link: oklch(50% 0.134 242.749); --tool: #fff; --notes: oklch(44.6% 0.043 257.281);
       --btn: #fff; --btn-line: oklch(86.9% 0.022 252.894); --btn-hover: oklch(96.8% 0.007 247.896); --on: oklch(50% 0.134 242.749);
-      --warn: oklch(55.4% 0.135 66.442); }
+      --warn: oklch(55.4% 0.135 66.442);
+      --sky: oklch(68.5% 0.169 237.323); --ring: oklch(74.6% 0.16 232.661); } /* the accent: a pressed button's tint, the focus ring */
     @media (prefers-color-scheme: dark) {
       :host(:not([data-theme="light"])) { --bg: oklch(12.9% 0.042 264.695); --ink: oklch(92.9% 0.013 255.508); --head: oklch(98.4% 0.003 247.858);
         --soft: oklch(75.4% 0.04 256.788); --line: oklch(31.4% 0.041 260.031); --row: oklch(27.9% 0.041 260.031);
@@ -175,6 +178,39 @@
         --warn: oklch(90.5% 0.182 98.111); }
     /* The app's chrome on a control (src/app/decor.css .metal-btn): a light top edge and a faint sheen down its face. */
     :host { --chrome-hi: color-mix(in oklab, white 80%, oklch(90.1% 0.058 230.902)); --chrome-lo: color-mix(in oklab, oklch(12.9% 0.042 264.695) 70%, oklch(39.1% 0.09 240.876)); }
+    /* More themes: four of the app's music styles (src/app/themes.css). Each gives the stops of its own scales (--n neutral
+       for slate, --a accent for sky, --g for emerald, --r for rose, --y for amber), and the block after them reads every
+       theme the way the dark theme reads the default palette. Sandstorm is the app's "surf" style: its scales run the other
+       way (950 the lightest), so the same reading makes it a light theme. Metal and Jazz keep the default emerald and rose. */
+    :host([data-theme="sandstorm"]) { --n50: oklch(15% 0.05 190); --n200: oklch(28% 0.049 168.4); --n300: oklch(34% 0.049 157.6); --n400: oklch(38% 0.048 146.8);
+      --n700: oklch(78% 0.046 114.4); --n800: oklch(90% 0.04 103.6); --n900: oklch(97.6% 0.03 92.8); --n950: oklch(99.3% 0.022 82);
+      --a100: oklch(39.1% 0.095 35); --a300: oklch(44.3% 0.116 35); --a400: oklch(50% 0.141 35); --a500: oklch(58.8% 0.166 35);
+      --g300: oklch(43.2% 0.095 166.913); --r300: oklch(45.5% 0.188 13.697); --y300: oklch(47.3% 0.137 46.201);
+      --chrome-hi: white; --chrome-lo: oklch(48% 0.047 125.2); }
+    :host([data-theme="metal"]) { --n50: oklch(98.4% 0 0); --n200: oklch(92.9% 0 0); --n300: oklch(86.9% 0 0); --n400: oklch(75.4% 0 0);
+      --n700: oklch(43.2% 0 0); --n800: oklch(31.4% 0 0); --n900: oklch(20.8% 0 0); --n950: oklch(12.9% 0 0);
+      --a100: oklch(95.1% 0.035 25); --a300: oklch(82.8% 0.15 25); --a400: oklch(74.6% 0.216 25); --a500: oklch(68.5% 0.228 25);
+      --g300: oklch(84.5% 0.143 164.978); --r300: oklch(81% 0.117 11.638); --y300: oklch(87.9% 0.169 91.605);
+      --chrome-hi: color-mix(in oklab, white 80%, oklch(90.1% 0.078 25)); --chrome-lo: color-mix(in oklab, oklch(12.9% 0 0) 70%, oklch(39.1% 0.121 25)); }
+    :host([data-theme="funk"]) { --n50: oklch(97% 0.017 305); --n200: oklch(90% 0.035 305); --n300: oklch(84% 0.045 305); --n400: oklch(78% 0.054 305);
+      --n700: oklch(43% 0.082 305); --n800: oklch(30.5% 0.091 305); --n900: oklch(19.5% 0.101 305); --n950: oklch(12.5% 0.11 305);
+      --a100: oklch(94.8% 0.028 342.258); --a300: oklch(82.3% 0.12 346.018); --a400: oklch(71.8% 0.202 349.761); --a500: oklch(65.6% 0.241 354.308);
+      --g300: oklch(89.7% 0.196 126.665); --r300: oklch(83.7% 0.128 66.29); --y300: oklch(90.5% 0.182 98.111);
+      --chrome-hi: color-mix(in oklab, white 80%, oklch(89.9% 0.061 343.231)); --chrome-lo: color-mix(in oklab, oklch(12.5% 0.11 305) 70%, oklch(40.8% 0.153 2.432)); }
+    :host([data-theme="jazz"]) { --n50: oklch(98.4% 0.035 85); --n200: oklch(92.9% 0.038 120.4); --n300: oklch(86.9% 0.04 138.1); --n400: oklch(75.4% 0.041 155.8);
+      --n700: oklch(43.2% 0.045 208.9); --n800: oklch(31.4% 0.047 226.6); --n900: oklch(20.8% 0.049 244.3); --n950: oklch(12.9% 0.05 262);
+      --a100: oklch(95.1% 0.018 85); --a300: oklch(82.8% 0.075 85); --a400: oklch(74.6% 0.109 85); --a500: oklch(68.5% 0.115 85);
+      --g300: oklch(84.5% 0.143 164.978); --r300: oklch(81% 0.117 11.638); --y300: oklch(87.9% 0.169 91.605);
+      --chrome-hi: color-mix(in oklab, white 80%, oklch(90.1% 0.039 85)); --chrome-lo: color-mix(in oklab, oklch(12.9% 0.05 262) 70%, oklch(39.1% 0.061 85)); }
+    :host([data-theme="sandstorm"]), :host([data-theme="metal"]), :host([data-theme="funk"]), :host([data-theme="jazz"]) {
+      --bg: var(--n950); --ink: var(--n200); --head: var(--n50); --soft: var(--n400); --line: var(--n800); --row: color-mix(in oklab, var(--n800), var(--n900));
+      --chord: var(--a300); --hi: var(--a300); --rn: var(--g300); --out: var(--r300); --link: var(--a400); --tool: var(--n900); --notes: var(--n300);
+      --btn: var(--n900); --btn-line: color-mix(in oklab, var(--n700) 80%, transparent); --btn-hover: color-mix(in oklab, var(--n800), var(--n900)); --on: var(--a100);
+      --warn: var(--y300); --sky: var(--a500); --ring: var(--a400); }
+    /* The page's bar (Reader view, Autoscroll, Theory) is the app's button in the theme: --b-hi is the app's white, dark in Sandstorm. */
+    :host([data-theme="sandstorm"]) .bar, :host([data-theme="metal"]) .bar, :host([data-theme="funk"]) .bar, :host([data-theme="jazz"]) .bar {
+      --b-bg: var(--n900); --b-hover: color-mix(in oklab, var(--n800), var(--n900)); --b-line: color-mix(in oklab, var(--n700) 80%, transparent);
+      --b-ink: var(--n200); --b-soft: var(--n400); --b-hi: var(--n50); --b-on: var(--a100); --b-ic: var(--a300); }
     .chrome { background-image: linear-gradient(180deg, color-mix(in oklab, var(--chrome-hi) 10%, transparent), transparent 55%, color-mix(in oklab, var(--chrome-lo) 18%, transparent));
       box-shadow: inset 0 1px 0 color-mix(in oklab, var(--chrome-hi) 16%, transparent), inset 0 -1px 0 color-mix(in oklab, var(--chrome-lo) 30%, transparent), 0 1px 2px rgb(0 0 0 / .18); }
     .ic { flex: none; display: block; }
@@ -191,10 +227,10 @@
     .bar { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
     /* The bar is the app's own button (src/components/ui Button): slate-900 with a slate-700 edge and the chrome, sky when on. */
     .bar { --b-bg: oklch(20.8% 0.042 265.755); --b-hover: oklch(27.9% 0.041 260.031); --b-line: oklch(43.2% 0.044 257.287 / .8);
-      --b-ink: oklch(92.9% 0.013 255.508); --b-soft: oklch(75.4% 0.04 256.788); }
+      --b-ink: oklch(92.9% 0.013 255.508); --b-soft: oklch(75.4% 0.04 256.788); --b-hi: #fff; --b-on: oklch(95.1% 0.026 236.824); --b-ic: oklch(82.8% 0.111 230.318); }
     .bar .fold { display: inline-grid; place-items: center; width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 1px solid var(--b-line);
       background-color: var(--b-bg); color: var(--b-soft); cursor: pointer; box-shadow: 0 4px 16px rgb(0 0 0 / .3); transition: background-color .15s, color .15s; }
-    .bar .fold:hover { background-color: var(--b-hover); color: #fff; }
+    .bar .fold:hover { background-color: var(--b-hover); color: var(--b-hi); }
     .bar .fold svg { display: block; }
     .bar[data-min="true"] > :not(.fold) { display: none !important; }
     .group { display: flex; align-items: center; gap: 2px; padding-right: 2px; background: var(--b-bg); border: 1px solid var(--b-line); border-radius: 10px;
@@ -203,13 +239,13 @@
       background-color: var(--b-bg); color: var(--b-ink); font: 600 13px/1 system-ui, -apple-system, sans-serif; cursor: pointer;
       transition: background-color .15s, border-color .15s, color .15s, transform .15s; }
     .pill { box-shadow: 0 4px 16px rgb(0 0 0 / .3); }
-    .pill:hover, .step:hover { background-color: var(--b-hover); color: #fff; }
+    .pill:hover, .step:hover { background-color: var(--b-hover); color: var(--b-hi); }
     .pill:active, .step:active { transform: scale(.96); }
     .group .pill { border: 0; box-shadow: none; }
-    .pill[aria-pressed="true"] { background-color: color-mix(in oklab, oklch(68.5% 0.169 237.323) 22%, var(--b-bg));
-      border-color: oklch(68.5% 0.169 237.323 / .6); color: oklch(95.1% 0.026 236.824); }
+    .pill[aria-pressed="true"] { background-color: color-mix(in oklab, var(--sky) 22%, var(--b-bg));
+      border-color: color-mix(in oklab, var(--sky) 60%, transparent); color: var(--b-on); }
     .pill .ic { color: var(--b-soft); }
-    .pill[aria-pressed="true"] .ic { color: oklch(82.8% 0.111 230.318); }
+    .pill[aria-pressed="true"] .ic { color: var(--b-ic); }
     .step { border: 0; padding: 0; width: 28px; height: 28px; justify-content: center; }
     .speed { color: var(--b-soft); font: 600 12px/1 system-ui, sans-serif; padding: 0 2px; font-variant-numeric: tabular-nums; }
     [hidden] { display: none !important; }
@@ -222,7 +258,7 @@
     .mark { position: absolute; transform: translate(-50%, calc(-100% - 3px)); padding: 1px 3px; border-radius: 4px;
       background: rgb(255 255 255 / .9); color: #0b5f8a; font: 700 11px/1.15 system-ui, -apple-system, sans-serif;
       text-align: center; white-space: pre; box-shadow: 0 0 0 1px rgb(11 95 138 / .25); }
-    button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid oklch(74.6% 0.16 232.661); outline-offset: 2px; }
+    button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
     .panel { width: min(380px, calc(100vw - 32px)); max-height: min(70vh, 640px); overflow: auto; background: var(--tool); border: 1px solid var(--line);
       border-radius: 12px; padding: 14px 16px; box-shadow: 0 10px 40px rgb(0 0 0 / .4); }
     h2 { font: 650 15px/1.3 system-ui, sans-serif; margin: 0 0 2px; color: var(--head); }
@@ -253,7 +289,20 @@
       color: var(--soft); height: 30px; min-width: 0; padding: 0 9px; cursor: pointer; }
     span.seg button:hover { color: var(--ink); }
     span.seg button:first-child { border-left: 0; }
-    span.seg button[aria-pressed="true"] { background: color-mix(in oklab, oklch(68.5% 0.169 237.323) 18%, var(--btn)); color: var(--on); }
+    span.seg button[aria-pressed="true"], span.seg button[data-on="true"] { background: color-mix(in oklab, var(--sky) 18%, var(--btn)); color: var(--on); }
+    /* More themes: the palette button at the end of the Theme buttons, and its menu of the app's music styles under it. */
+    .tm-wrap { display: inline-flex; }
+    .tmenu { position: fixed; z-index: 2147483200; min-width: 180px; box-sizing: border-box; display: grid; gap: 2px; padding: 6px;
+      background: var(--tool); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 28px rgb(0 0 0 / .25);
+      font: 13px/1.4 system-ui, -apple-system, sans-serif; }
+    .tmenu button { display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 10px; border: 0; border-radius: 8px; background: none;
+      color: var(--ink); font: 600 13px/1 system-ui, -apple-system, sans-serif; text-align: left; cursor: pointer; }
+    .tmenu button:hover { background: var(--btn-hover); }
+    .tmenu button[aria-pressed="true"] { background: color-mix(in oklab, var(--sky) 18%, var(--tool)); color: var(--on); }
+    .tmenu button .ic { margin-left: auto; visibility: hidden; }
+    .tmenu button[aria-pressed="true"] .ic { visibility: visible; }
+    .tmenu .sw { flex: none; width: 18px; height: 18px; border-radius: 50%; background: linear-gradient(135deg, var(--sw-bg) 50%, var(--sw-a) 50%);
+      box-shadow: inset 0 0 0 1px rgb(128 128 128 / .45); }
     .x { border: 0; background: none; color: var(--soft); cursor: pointer; padding: 2px; border-radius: 6px; }
     .x:hover { color: var(--ink); background: var(--row); }
 
@@ -297,7 +346,7 @@
       font: 600 13px/1 system-ui, sans-serif; cursor: pointer; transition: background-color .15s, transform .15s; }
     .ctl button:hover, .close:hover, .lkb:hover { background-color: var(--btn-hover); }
     .ctl button:active, .close:active, .lkb:active { transform: scale(.96); }
-    .ctl button[aria-pressed="true"] { border-color: oklch(68.5% 0.169 237.323 / .6); background-color: color-mix(in oklab, oklch(68.5% 0.169 237.323) 15%, var(--btn)); color: var(--on); }
+    .ctl button[aria-pressed="true"] { border-color: color-mix(in oklab, var(--sky) 60%, transparent); background-color: color-mix(in oklab, var(--sky) 15%, var(--btn)); color: var(--on); }
     .ctl .lbl { display: inline-flex; align-items: center; gap: 5px; }
     /* The toolbar's sections: each a rounded box with its name set in the top border, so the name takes no room in the row. */
     /* Each section has its own colour (Tailwind 500s, as in the app), mixed toward the text colour so it reads in light and dark:
@@ -340,6 +389,8 @@
     .reader[data-bar="left"] .corner, .reader[data-bar="right"] .corner { flex-wrap: wrap; gap: 8px; }
     .reader[data-bar="left"] .corner .lkb, .reader[data-bar="right"] .corner .lkb { order: 9; flex: 1 1 100%; display: inline-flex; justify-content: center; }
     .reader[data-bar="left"] .corner .g-view + .seg, .reader[data-bar="right"] .corner .g-view + .seg { margin-left: auto; }
+    /* Narrower buttons there, so the View group (with More themes) and the fold arrow still share a row in the 320px panel. */
+    .reader[data-bar="left"] .corner span.seg button, .reader[data-bar="right"] .corner span.seg button { padding: 0 7px; }
     .reader[data-bar="left"] .ctls, .reader[data-bar="right"] .ctls { gap: 14px; }
     .reader[data-bar="left"] .ctl output, .reader[data-bar="right"] .ctl output { min-width: 0; padding: 0 4px; }
     .ctl.grp { flex-wrap: wrap; }
@@ -381,7 +432,7 @@
       font: 600 14px/1 system-ui, sans-serif; cursor: pointer; display: grid; place-items: center; transition: border-color .15s, background-color .15s; }
     .tpop .tstr button small { font-size: 9px; font-weight: 400; color: var(--soft); }
     .tpop .tstr button:hover { border-color: var(--soft); }
-    .tpop .tstr button.near { border-color: oklch(68.5% 0.169 237.323); }
+    .tpop .tstr button.near { border-color: var(--sky); }
     .tpop .tstr button.near.ok { border-color: oklch(76.5% 0.177 163.223); background: color-mix(in oklab, oklch(76.5% 0.177 163.223) 16%, var(--btn)); }
     .tpop .tgo { min-width: 160px; height: 34px; border-radius: 999px; border: 1px solid oklch(76.5% 0.177 163.223 / .7); cursor: pointer;
       background: color-mix(in oklab, oklch(76.5% 0.177 163.223) 15%, var(--btn)); color: var(--ink); font: 600 13px/1 system-ui, sans-serif; }
@@ -465,7 +516,7 @@
     /* min-width 0: the toolbar's .ctl button rule gives every button 32px, which made 16 steps 600px wide. */
     .plane button { flex: 1 1 0; min-width: 0; width: auto; height: 26px; padding: 0; border: 1px solid var(--line); border-radius: 3px; background: var(--bg); cursor: pointer; }
     .plane button:nth-child(4n+2):not(:nth-child(2)) { margin-left: 4px; } /* a gap before each beat: steps 5, 9 and 13 */
-    .plane button[data-v="x"] { background: oklch(68.5% 0.169 237.323); border-color: oklch(68.5% 0.169 237.323); }
+    .plane button[data-v="x"] { background: var(--sky); border-color: var(--sky); }
     .plane button[data-v="X"] { background: oklch(82.8% 0.189 84.429); border-color: oklch(82.8% 0.189 84.429); }
     .plane button:disabled { opacity: .45; cursor: default; }
     #pClear { align-self: start; height: 28px; border: 1px solid var(--btn-line); border-radius: 8px; background: var(--btn); color: var(--ink); font: 600 12px/1 system-ui, sans-serif; padding: 0 10px; cursor: pointer; }
@@ -485,8 +536,8 @@
     /* A yellow flag's words (transposed, key likely wrong): fixed like every tip, so the side panel's scroll box never cuts it off. */
     .tip.flag { background: #facc15; color: #3b2f00; border-color: #ca8a04; font-weight: 600; }
     /* Liked songs: a search box in the middle of the screen, spotlight style, your UG liked songs under it. */
-    .lkb[aria-expanded="true"] { border-color: oklch(68.5% 0.169 237.323 / .6); color: var(--on);
-      background-color: color-mix(in oklab, oklch(68.5% 0.169 237.323) 15%, var(--btn)); }
+    .lkb[aria-expanded="true"] { border-color: color-mix(in oklab, var(--sky) 60%, transparent); color: var(--on);
+      background-color: color-mix(in oklab, var(--sky) 15%, var(--btn)); }
     .liked { position: fixed; inset: 0; z-index: 2147483100; display: flex; justify-content: center; align-items: flex-start; padding: 12vh 16px 16px;
       box-sizing: border-box; background: rgb(0 0 0 / .45); backdrop-filter: blur(2px); font: 14px/1.4 system-ui, -apple-system, sans-serif; }
     .liked[hidden] { display: none; }
@@ -504,8 +555,8 @@
     .lk-list li { margin: 0; }
     .lk-list a { display: block; padding: 7px 8px; border-radius: 8px; color: inherit; text-decoration: none; outline: 0; }
     .lk-list a:hover, .lk-list a:focus-visible { background: var(--row); }
-    .lk-list a:focus-visible { box-shadow: inset 0 0 0 2px oklch(68.5% 0.169 237.323 / .7); }
-    .lk-list a[aria-current="page"] { background: color-mix(in oklab, oklch(68.5% 0.169 237.323) 14%, var(--tool)); }
+    .lk-list a:focus-visible { box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--sky) 70%, transparent); }
+    .lk-list a[aria-current="page"] { background: color-mix(in oklab, var(--sky) 14%, var(--tool)); }
     .lk-list .s { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .lk-list .a { display: block; color: var(--soft); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .lk-list mark { background: color-mix(in oklab, var(--warn) 28%, transparent); color: inherit; border-radius: 2px; }
@@ -753,16 +804,46 @@
   // ---------------------------------------------------------------- theme
 
   const THEMES = [["auto", "monitor", "Auto: match your system"], ["light", "sun", "Light"], ["dark", "moon", "Dark"]];
-  const themeHtml = () => `<span class="seg" role="group" aria-label="Theme">${THEMES.map(([v, ic, label]) =>
-    `<button type="button" data-theme="${v}" aria-label="${label}" title="${label}" aria-pressed="${prefs.theme === v}">${icon(ic, 15)}</button>`).join("")}</span>`;
-  const bindTheme = (el) => { for (const b of el.querySelectorAll(".seg button[data-theme]")) b.onclick = () => setTheme(b.dataset.theme); };
+  // More themes: the app's music styles (musickit src/app/themes.css; Sandstorm is its "surf"). The swatch is the
+  // theme's page colour and its accent.
+  const MORE_THEMES = [["sandstorm", "Sandstorm", "oklch(99.3% 0.022 82)", "oklch(58.8% 0.166 35)"], ["metal", "Metal", "oklch(12.9% 0 0)", "oklch(68.5% 0.228 25)"],
+    ["funk", "Funk", "oklch(12.5% 0.11 305)", "oklch(65.6% 0.241 354.308)"], ["jazz", "Jazz", "oklch(12.9% 0.05 262)", "oklch(68.5% 0.115 85)"]];
+  const isMoreTheme = (v) => MORE_THEMES.some(([id]) => id === v);
+  const themeHtml = () => `<span class="tm-wrap"><span class="seg" role="group" aria-label="Theme">${THEMES.map(([v, ic, label]) =>
+    `<button type="button" data-theme="${v}" aria-label="${label}" title="${label}" aria-pressed="${prefs.theme === v}">${icon(ic, 15)}</button>`).join("")}<button type="button" id="themeMore"
+      aria-label="More themes" title="More themes" aria-haspopup="true" aria-expanded="false" aria-controls="tmenu" data-on="${isMoreTheme(prefs.theme)}">${icon("palette", 15)}</button></span>
+    <div class="tmenu" id="tmenu" role="group" aria-label="More themes" hidden>${MORE_THEMES.map(([v, label, bg, a]) =>
+      `<button type="button" data-theme="${v}" aria-pressed="${prefs.theme === v}"><span class="sw" style="--sw-bg:${bg};--sw-a:${a}" aria-hidden="true"></span>${label}${icon("check", 14)}</button>`).join("")}</div></span>`;
+  const bindTheme = (el) => {
+    for (const b of el.querySelectorAll("button[data-theme]")) b.onclick = () => setTheme(b.dataset.theme);
+    $("themeMore").onclick = () => showThemes($("tmenu").hidden);
+  };
+
+  // The menu sits under its button, kept on the screen. It stays open while you try the themes: a press outside it,
+  // the button again or Escape closes it.
+  function placeThemes() {
+    const m = $("tmenu"), b = $("themeMore").getBoundingClientRect();
+    m.style.left = Math.max(8, Math.min(innerWidth - m.offsetWidth - 8, b.left)) + "px";
+    m.style.top = Math.max(8, Math.min(innerHeight - m.offsetHeight - 8, b.bottom + 6)) + "px";
+  }
+  function showThemes(open) {
+    const m = $("tmenu");
+    if (!m) return;
+    m.hidden = !open;
+    $("themeMore").setAttribute("aria-expanded", String(open));
+    if (open) {
+      placeThemes();
+      (m.querySelector('[aria-pressed="true"]') || m.querySelector("button")).focus();
+    }
+  }
 
   function setTheme(v) {
     prefs.theme = v;
     savePrefs();
     if (v === "auto") delete host.dataset.theme;
     else host.dataset.theme = v;
-    for (const b of root.querySelectorAll(".seg button[data-theme]")) b.setAttribute("aria-pressed", String(b.dataset.theme === v));
+    for (const b of root.querySelectorAll("button[data-theme]")) b.setAttribute("aria-pressed", String(b.dataset.theme === v));
+    $("themeMore")?.setAttribute("data-on", String(isMoreTheme(v)));
   }
 
   function toggle() {
@@ -1001,7 +1082,10 @@
     $("bpm").ondblclick = editBpm;
     $("mute").onclick = () => setMuted(!prefs.muted);
     $("metroCfg").onclick = () => showCfg($("mcfg").hidden);
-    r.onpointerdown = (e) => { if (!e.target.closest?.(".cfg-wrap")) showCfg(false); }; // a press anywhere else closes the settings
+    r.onpointerdown = (e) => { // a press anywhere else closes the settings and the More themes menu
+      if (!e.target.closest?.(".cfg-wrap")) showCfg(false);
+      if (!e.target.closest?.(".tm-wrap")) showThemes(false);
+    };
     for (const b of r.querySelectorAll("[data-sound]")) b.onclick = () => setSound({ sound: b.dataset.sound });
     $("groove").onchange = (e) => setSound({ groove: e.target.value, custom: null });
     $("drumVol").oninput = (e) => { prefs.drumVol = Number(e.target.value); savePrefs(); };
@@ -1990,7 +2074,10 @@
 
 
   // Kept beside its cog and on the screen when the window changes size or the side panel scrolls while it's open.
-  const keepCfg = (e) => { if ($("mcfg") && !$("mcfg").hidden && !(e.target instanceof Node && $("mcfg").contains(e.target))) placeCfg(); };
+  const keepCfg = (e) => {
+    if ($("mcfg") && !$("mcfg").hidden && !(e.target instanceof Node && $("mcfg").contains(e.target))) placeCfg();
+    if ($("tmenu") && !$("tmenu").hidden) placeThemes();
+  };
   addEventListener("resize", keepCfg);
   root.addEventListener("scroll", keepCfg, true);
 
@@ -2338,11 +2425,12 @@
     drawSpeed(); // the speed shows all the time, so it can be set before Autoscroll starts
     $("slower").onclick = () => setSpeed(-1);
     $("faster").onclick = () => setSpeed(1);
-    // Escape closes what's open inside Reader view (Liked songs, the metronome settings, Add a note), never Reader
+    // Escape closes what's open inside Reader view (More themes, Liked songs, the metronome settings, Add a note), never Reader
     // view itself: R opens and closes it.
     document.addEventListener("keydown", (e) => {
       if (e.key !== "Escape" || $("reader").hidden) return;
-      if (tunerOpen) setTuner(false);
+      if ($("tmenu") && !$("tmenu").hidden) { showThemes(false); $("themeMore").focus(); }
+      else if (tunerOpen) setTuner(false);
       else if (!$("liked").hidden) showLiked(false, true);
       else if ($("mcfg") && !$("mcfg").hidden) showCfg(false);
       else if (picking) setPicking(false);
