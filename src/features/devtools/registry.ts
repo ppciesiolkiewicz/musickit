@@ -66,6 +66,7 @@ export const CONTENT_TOOLS: DevTool[] = [
   { href: "/admin/content/tour-voice", label: "Tour voice", desc: "Record the quick tours' narration in your own voice, a scene at a time, pressing Space at each cue so the picture keeps time. A tour plays it once every scene has a take." },
   { href: "/admin/content/changes", label: "Change previews", desc: "What a set of content changes will look like before any file is changed: each one as the page says it now and as it will say it, drawn with the app's own exercise card and article blocks." },
   { href: "/admin/content/brand", label: "Brand", desc: "The name, bio and link for the Instagram, TikTok and YouTube profiles, to copy. The logo, the app icon, and the profile pictures, banners and covers, each with its size and what it is for, to download." },
+  { href: "/admin/content/social", label: "Social research", desc: "What goes viral in guitar and voice practice on TikTok, Instagram and YouTube, how the learning apps fare there, the gaps, and video ideas for attunr." },
   { href: "/admin/content/notes", label: "Copy notes", desc: "The notes made on any page with the Notes button, by page in sitemap order: copy, re-pin or clear them." },
 ];
 

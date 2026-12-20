@@ -19,7 +19,10 @@ export interface BrandTextGroup {
 }
 
 const SITE = "https://attunr.app";
-const NAME = "attunr · guitar and voice practice";
+/** "Name | Niche" (instagram-seo): search reads the name field, and "attunr" alone collides with "attune". */
+const NAME = "attunr | Guitar and Singing Practice";
+/** Instagram's name field takes 30 characters, so it carries the main search term only; the bio adds singing. */
+const IG_NAME = "attunr | Guitar Practice App";
 const HASHTAGS = "#guitarpractice #guitartheory #learnguitar #guitarscales #cagedsystem #pentatonic #singingpractice #eartraining";
 /** Instagram takes five hashtags on a post. */
 const HASHTAGS_5 = "#guitarpractice #guitartheory #learnguitar #guitarscales #singingpractice";
@@ -28,12 +31,19 @@ export const BRAND_TEXT: BrandTextGroup[] = [
   {
     title: "Instagram",
     texts: [
-      { section: "Profile", label: "Name", text: NAME, note: "Instagram search reads the name as well as the username, so it says what attunr is for." },
+      {
+        section: "Profile",
+        label: "Name",
+        text: IG_NAME,
+        limit: 30,
+        note: "Instagram search reads the name as well as the username, so it says what attunr is for. \"attunr\" alone turns up attune accounts.",
+      },
       {
         section: "Profile",
         label: "Bio",
-        text: "A daily practice plan for guitar and voice.\nScales in every key, chord shapes, CAGED, a tuner and a looper.\nTry today's plan ↓",
+        text: "A daily guitar practice routine, planned for you.\nScales, chords, CAGED and a tuner.\nSing and see your voice on a staff.\nTry today's plan ↓",
         limit: 150,
+        note: "Says what it is, what you get and what to do: the search terms people type (guitar practice routine, singing) in plain sentences, no stuffing.",
       },
       { section: "Profile", label: "Link", text: SITE },
       {
@@ -49,8 +59,14 @@ export const BRAND_TEXT: BrandTextGroup[] = [
   {
     title: "TikTok",
     texts: [
-      { section: "Profile", label: "Name", text: "attunr", limit: 24, note: "The bio says what attunr is, so the name stays short." },
-      { section: "Profile", label: "Bio", text: "A daily practice plan for guitar and voice. Try it at attunr.app", limit: 80 },
+      {
+        section: "Profile",
+        label: "Name",
+        text: "attunr guitar practice",
+        limit: 24,
+        note: "TikTok search reads the name too; \"attunr\" alone turns up \"attuned\" and \"atr tuning\" accounts.",
+      },
+      { section: "Profile", label: "Bio", text: "Daily guitar and singing practice, planned for you. Try it: attunr.app", limit: 80 },
       { section: "Profile", label: "Link", text: SITE, note: "TikTok shows a link in the bio only on some accounts. Without one, put it in a pinned video." },
       { section: "Videos", label: "Hashtags", text: HASHTAGS },
     ],
@@ -63,7 +79,7 @@ export const BRAND_TEXT: BrandTextGroup[] = [
         section: "Channel",
         label: "Description",
         text: [
-          "attunr is a practice app for guitar and voice. Answer a few questions, and it puts your practice together for the day: what to work on, and for how long, starting where you are.",
+          "attunr is a guitar and singing practice app. Answer a few questions, and it puts your practice together for the day: what to work on, and for how long, starting where you are.",
           "The videos here show how each tool works: scales and modes in every key, chord shapes, CAGED, the tuner, the looper, and the staff that draws your voice from the microphone.",
           "Teachers can give each student a week of practice and keep their lesson notes in one place.",
           "Try it at " + SITE,

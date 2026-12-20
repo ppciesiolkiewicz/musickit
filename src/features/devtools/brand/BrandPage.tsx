@@ -35,7 +35,7 @@ import extensionName128Png from "../../../../brand/extension/name-128.png";
 import extensionPromoSmallPng from "../../../../brand/extension/promo-small-440x280.png";
 import extensionPromoMarqueePng from "../../../../brand/extension/promo-marquee-1400x560.png";
 import { BRAND_GROUPS, downloadName, type BrandPath } from "../model/brandPictures";
-import { BRAND_TEXT } from "../model/brandText";
+import { BRAND_TEXT } from "../social/brandText";
 import CopyText from "./CopyText";
 
 /** Each picture's file, imported so the build serves it (brand/ is outside public/). The type asks for every listed path. */
@@ -116,7 +116,7 @@ export default function BrandPage() {
       <p className="text-sm text-slate-400">
         The words and pictures for each profile. The pictures come from <code>scripts/brand/brand.html</code>: to change one, change the
         template and run <code>npm run brand</code>. The words say what the home page says, so change them with it
-        (<code>src/features/devtools/model/brandText.ts</code>).
+        (<code>src/features/devtools/social/brandText.ts</code>).
       </p>
       {BRAND_GROUPS.map((group) => {
         const texts = BRAND_TEXT.find((t) => t.title === group.title)?.texts ?? [];

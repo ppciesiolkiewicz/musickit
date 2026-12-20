@@ -2,7 +2,7 @@
  * The brand pictures `npm run brand` writes into brand/ (brand/README.md), as /admin/content/brand lists them to download.
  * `path` is the file under brand/; `BrandPage.tsx` imports each one, and the types make it import every path here.
  * `light` draws the preview on a white ground, for the pictures in dark ink. The page shows a platform's pictures with its
- * text (`brandText.ts`), by `section`.
+ * text (`../social/brandText.ts`), by `section`.
  */
 export interface BrandPicture {
   /** the part of its group it sits in: a platform's profile or its posts, a logo's kind */

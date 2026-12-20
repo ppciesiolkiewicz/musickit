@@ -10,6 +10,61 @@ A TaskSeries is a named group of tasks that belong together: one feature or one 
 - Order inside a series is the order to work in unless a task says it waits for another ("after NEW8").
 - A series can point into another: a task that needs a missing tool names the MissingTools task instead of repeating it.
 
+
+
+
+TaskSeries articles
+I have this idea that music notation is weird.
+We commonly start from C like C,D,E,F,G,A,B,C
+And then G is the middle note
+But it makes sense to start from A becasue then the letters go in order like A,B,C,D...
+
+Not sure if good idea, looking for some original content
+
+TaskSeries extension
+
+Extension is in ../music-theory-for-ultimate-guitar/ 
+
+Also shouuld have "transpose to no capo" and reset button next to capo info (use ux design copy skill)
+
+
+
+
+0. Improve UI of side panel - use design skill.
+Maybe introduce few more colors so it doesnt feel so flat.
+Logo doesnt display correcrly in navbar in extension
+[2026-12-19 done] 7bef1c3b: View box round theme + toolbar position; each toolbar section has its own colour (name,
+icon, border tint); wordmark fixed (class .mark clashed with the chord labels). Capo buttons built in 9f77b082 but never drawn until 60829a54.
+Left: reload the extension and look at the top-bar layout; the rest of the side panel's look if still flat.
+[2026-12-19 done] 60829a54: likely-wrong key warning (? flag by the key, line at the top of the song, theory panel);
+capo line drawn again; drums popover no longer scrolls; tempo ±1, double-click to type, tab's tempo shown once changed.
+Not yet seen with the extension reloaded: the key warning, the capo line, the tempo editing.
+co
+
+
+1. Take Screenshots to present extension in Chrome Store (check ../music-theory-for-ultimate-guitar/listing.tsx)
+I want to add decorative arrows pointing at various elements and adding yellow information about what's this
+
+What to highlight:
+- Theory panel - chords in a song, chrods that are in a key and outside of the key.  Scale related to the song
+
+- High contrast themes (maybe we could add more themes like sandstorm etc,) / Concentrated view
+- Quick search for songs
+- notes
+[2026-12-19 done] ext repo 5eb0512: five 1280×800 shots in store/screenshots (theory panel, dark Reader + chord card,
+notes in light theme, liked-songs search, drums), Amazing Grace (public domain), yellow labels + arrows; scripts in
+store/screenshots/src. store/listing.md copy rewritten for the current features, with a microphone line for the tuner.
+Left: more themes (sandstorm etc.) not built; no wrong-key shot (no public-domain tab with a clearly wrong key found);
+upload in the developer console; ext repo commit not pushed.
+
+2. Fix extension page now that's it's hosted on google.
+Make it more like product page. Like looper
+Use screenshot of creative commons song in-app 
+
+
+TaskSeries Looper
+Migrate looper - part of this work is on a branch / worktree already
+
 TaskSeries RoastMe.dev:
 https://roastmy.dev/r/8ffcc2ac-f27b-4d31-bfcd-1b8d92e7efb7
 

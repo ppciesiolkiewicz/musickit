@@ -1,7 +1,7 @@
 "use client";
 
 import { toast } from "@/components/ui";
-import { textLength, type BrandText } from "../model/brandText";
+import { textLength, type BrandText } from "../social/brandText";
 
 /** One profile text with its length against the platform's limit, and a Copy button. */
 export default function CopyText({ item }: { item: BrandText }) {

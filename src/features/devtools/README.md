@@ -3,7 +3,7 @@
 Pages for working on the app: under `/admin/dev` the autoplan prompt (studio), player data, the code; under `/admin/content`
 the tools for writing and recording lessons (the library, the learning path, the tools videos (its page is
 `src/features/contentVideos`'s, `ui/ToolVideos.tsx`), the stories, the views (its page is `src/features/guide`'s, `ViewsTable.tsx`), the riff maker, the video
-studio, the copy notes, the brand pictures (`brand/BrandPage.tsx`: every file in the repo's `brand/`, imported so the build serves it, listed in `model/brandPictures.ts`; a test fails when the folder and the list differ; with each platform's pictures, by section (its profile, its posts), its words to copy, `model/brandText.ts`, each with its length against the platform's limit, which a test holds; the logo and the app icon come last)). Spec: `docs/superpowers/specs/2026-10-31-prompt-devtools-design.md`.
+studio, the copy notes, the social research (`social/SocialResearchPage.tsx`), the brand pictures (`brand/BrandPage.tsx`: every file in the repo's `brand/`, imported so the build serves it, listed in `model/brandPictures.ts`; a test fails when the folder and the list differ; with each platform's pictures, by section (its profile, its posts), its words to copy, `social/brandText.ts`, each with its length against the platform's limit, which a test holds; the logo and the app icon come last)). Spec: `docs/superpowers/specs/2026-10-31-prompt-devtools-design.md`.
 
 ## Rules
 
@@ -275,6 +275,10 @@ shows the brief as plain text with *Copy brief* (`outreachBrief`: the facts, the
 ## Search research (`/admin/dev/search`)
 
 Who ranks on Google for what each persona searches, for the public articles of NEW21 in `tasks.txt` (`search/SearchResearchPage.tsx`, page `src/app/admin/dev/search/page.tsx`). Everything on it is in `model/searchResearch.ts`, written by hand from a US-only web search and the free Ahrefs traffic checker (`SEARCH_CHECKED`): `SEARCHES`, one row per search with the persona, who ranks, what kind of page wins, how hard it looks and a top page to check; `SITE_TRAFFIC`, whole-site visits a month (the free checker gave the root domain for every page URL, so no figure is a page's); `PHRASES_TO_CHECK` and `TOOLS`, what to put into the keyword tools next. Then for singers: `SINGING_SITES`, what singing apps and courses publish, counted from each site's sitemap.xml (`SITES_CHECKED`; page counts, not traffic); `SINGING_IDEAS`, pages attunr could make for singers, best first; `NOT_TO_COPY`, what was seen and left out, with why. *How hard* is a guess from who holds the first page, not Ahrefs' keyword difficulty. No search volumes yet. Change it in the model when a search is checked again.
+
+## Social research (`/admin/content/social`)
+
+What goes viral in guitar and voice practice on TikTok, Instagram and YouTube, how the learning apps fare there, and what attunr could post (`social/SocialResearchPage.tsx`, page `src/app/admin/content/social/page.tsx`). Everything on it is in `social/socialResearch.ts`, written by hand from ScrapeCreators through Firecrawl Alexandria (TikTok search and profile videos, Instagram reels, YouTube search) on `SOCIAL_CHECKED`: the summary figures, attunr's own channels (`OWN_CHANNELS`: none found), the top videos of each set of searches (`VIRAL_GROUPS`, with a bar for views against the group's top), what the breakouts share (`PATTERNS`), the apps and creator-teachers with their TikTok followers and median plays of their last 10 videos (`COMPETITORS`), `GAPS` and `THREATS`, `CONTENT_IDEAS` (each with the outliers it builds on), `QUICK_WINS`, `WEBSITE_NOTES` and `CAVEATS`. Public counts only: no watch time or traffic sources. Change it in the model when the platforms are read again.
 
 ## AI costs (`/admin/dev/costs`)
 

@@ -19,7 +19,7 @@ test("length counts characters, not UTF-16 units", () => {
 });
 
 test("each platform's text sits with its pictures", async () => {
-  const { BRAND_GROUPS } = await import("./brandPictures");
+  const { BRAND_GROUPS } = await import("../model/brandPictures");
   for (const g of BRAND_TEXT) {
     const pictures = BRAND_GROUPS.find((p) => p.title === g.title);
     assert.ok(pictures, g.title);
