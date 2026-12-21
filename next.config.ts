@@ -30,6 +30,8 @@ const nextConfig: NextConfig = {
     : {}),
   // The dev indicator's default corner, bottom left, is where the chat bubble sits.
   devIndicators: { position: "top-left" },
+  // The admin pages' private images (features/devtools/server/adminFiles.ts) are read from disk by their route, so they ship with it.
+  outputFileTracingIncludes: { "/api/dev/files/[...path]": ["./admin-files/**/*"] },
   // Accounts need the database. The pages' own code can't read DATABASE_URL, so it gets this instead (see accountsOpen()).
   env: { NEXT_PUBLIC_ACCOUNTS: process.env.DATABASE_URL?.trim() ? "on" : "off" },
   async headers() {

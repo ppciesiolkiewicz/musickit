@@ -24,7 +24,12 @@ export default function CopyText({ item }: { item: BrandText }) {
           {item.limit !== undefined ? `${length} of ${item.limit} characters` : `${length} characters`}
         </span>
       </div>
-      <p className="mt-2 whitespace-pre-wrap rounded-lg bg-slate-950/60 p-2 text-sm text-slate-100">{item.text}</p>
+      <p
+        className="mt-2 whitespace-pre-wrap rounded-lg bg-slate-950/60 p-2 text-sm text-slate-100"
+        style={{ fontFamily: 'var(--font-geist-sans), Arial, Helvetica, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif' }}
+      >
+        {item.text}
+      </p>
       {item.note && <p className="mt-2 text-xs text-slate-400">{item.note}</p>}
       <button
         type="button"

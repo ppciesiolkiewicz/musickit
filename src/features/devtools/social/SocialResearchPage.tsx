@@ -24,6 +24,7 @@ import {
   WEBSITE_NOTES,
   type ViralGroup,
 } from "./socialResearch";
+import VideoLink from "./VideoLink";
 
 const h3 = "text-sm font-semibold uppercase tracking-wider text-emerald-200";
 const tableBox = "overflow-x-auto rounded-lg border border-slate-800";
@@ -143,7 +144,7 @@ export default function SocialResearchPage() {
                   <td className={td}><a href={`https://www.instagram.com/${a.handle}/`} target="_blank" rel="noreferrer" className="text-sky-300 hover:underline">@{a.handle} ↗</a></td>
                   <td className={`${td} text-slate-400`}>{a.kind}</td>
                   <td className={num}>{fmt(a.median)}</td>
-                  <td className={td}><a href={a.best.url} target="_blank" rel="noreferrer" className="text-slate-300 hover:underline">{a.best.what} ↗</a></td>
+                  <td className={td}><VideoLink href={a.best.url} className="text-slate-300 hover:underline">{a.best.what} ↗</VideoLink></td>
                   <td className={num}>{fmt(a.best.plays)}</td>
                   <td className={`${td} text-slate-300`}>{a.engine}</td>
                 </tr>
@@ -238,7 +239,7 @@ function ViralTable({ group: g }: { group: ViralGroup }) {
           <tbody className="divide-y divide-slate-800">
             {g.videos.map((v) => (
               <tr key={v.url} className="align-top">
-                <td className={td}><a href={v.url} target="_blank" rel="noreferrer" className="text-sky-300 hover:underline">{v.who} ↗</a></td>
+                <td className={td}><VideoLink href={v.url} className="text-sky-300 hover:underline">{v.who} ↗</VideoLink></td>
                 <td className={`${td} text-slate-300`}>{v.hook}</td>
                 <td className={num}>{fmt(v.views)}</td>
                 <td className={`${td} pt-3.5`}><div className="h-2 rounded bg-emerald-400/70" style={{ width: `${Math.max(2, (v.views / max) * 100)}%` }} /></td>

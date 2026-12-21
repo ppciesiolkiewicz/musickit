@@ -26,6 +26,7 @@
     "db:seed-fake": "npx tsx --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/db-seed-fake.ts",
     "gen:json-index": "node scripts/gen-json-index.mjs",
     "gen:teaching-voice": "npx tsx scripts/gen-teaching-voice.ts",
+    "gen:social-thumbs": "npx tsx scripts/fetch-social-thumbs.ts",
     "seed": "npx tsx scripts/seed.ts",
     "db:seed-blocks": "npx tsx --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/db-seed-blocks.ts",
     "db:seed-videos": "npx tsx --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/db-seed-videos.ts",

@@ -1,4 +1,5 @@
 import { FIRST_POSTS, POSTS_NOTE, POSTS_RULES } from "./firstPosts";
+import VideoLink from "./VideoLink";
 
 const h3 = "text-sm font-semibold uppercase tracking-wider text-emerald-200";
 const label = "text-xs font-medium uppercase tracking-wider text-slate-500";
@@ -71,7 +72,7 @@ export default function FirstPostsPage() {
               <ul className="list-disc pl-5 text-sm text-slate-300">{p.captionAngles.map((a) => <li key={a}>{a}</li>)}</ul>
               <p className={`${label} mt-2`}>Builds on</p>
               <ul className="text-sm">
-                {p.buildsOn.map((b) => <li key={b.url}><a href={b.url} target="_blank" rel="noreferrer" className="text-sky-300 hover:underline">{b.label} ↗</a></li>)}
+                {p.buildsOn.map((b) => <li key={b.url}><VideoLink href={b.url} className="text-sky-300 hover:underline">{b.label} ↗</VideoLink></li>)}
               </ul>
             </div>
           </div>
