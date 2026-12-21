@@ -3,7 +3,7 @@
 Pages for working on the app: under `/admin/dev` the autoplan prompt (studio), player data, the code; under `/admin/content`
 the tools for writing and recording lessons (the library, the learning path, the tools videos (its page is
 `src/features/contentVideos`'s, `ui/ToolVideos.tsx`), the stories, the views (its page is `src/features/guide`'s, `ViewsTable.tsx`), the riff maker, the video
-studio, the copy notes, the social research (`social/SocialResearchPage.tsx`), the brand pictures (`brand/BrandPage.tsx`: every file in the repo's `brand/`, imported so the build serves it, listed in `model/brandPictures.ts`; a test fails when the folder and the list differ; with each platform's pictures, by section (its profile, its posts), its words to copy, `social/brandText.ts`, each with its length against the platform's limit, which a test holds; the logo and the app icon come last)). Spec: `docs/superpowers/specs/2026-10-31-prompt-devtools-design.md`.
+studio, the copy notes, the social research (`social/SocialResearchPage.tsx`, with its Instagram section), the first posts (`social/FirstPostsPage.tsx`, data in `social/firstPosts.ts`: starter Reels about the Ultimate Guitar extension), the brand pictures (`brand/BrandPage.tsx`: every file in the repo's `brand/`, imported so the build serves it, listed in `model/brandPictures.ts`; a test fails when the folder and the list differ; with each platform's pictures, by section (its profile, its posts), its words to copy, `social/brandText.ts`, each with its length against the platform's limit, which a test holds; the logo and the app icon come last)). Spec: `docs/superpowers/specs/2026-10-31-prompt-devtools-design.md`.
 
 ## Rules
 
