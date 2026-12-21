@@ -306,3 +306,184 @@ export const IG_CAVEATS: string[] = [
   "Account medians are each account's last 12 reels, with collab reels it appears in. Search views are the count on the page Google indexed, not plays.",
   "Follower counts were not read this time.",
 ];
+
+/* ---------- Video formats to borrow (read 2026-12-21) ---------- */
+
+export const FORMATS_CHECKED = "2026-12-21";
+
+export const FORMATS_INTRO =
+  "Guitar-practice videos on their own stay mid-sized. The big numbers in music come from a handful of formats that work with any instrument or voice: levels of difficulty, the same song changed, a test the viewer takes, a song taken apart, a year of progress. Each one below has its biggest examples and the attunr version: the extension on a real Ultimate Guitar chords page, the app's neck, or the staff that draws a voice. The hooks and sends lines follow the reels-script and hook-writer skills in .claude/skills: the hook is the on-screen text of the first frame and works on mute, and the sends line says who DMs the reel to whom.";
+
+/** A YouTube video that shows a format. Views read with yt-dlp on FORMATS_CHECKED. */
+export interface FormatExample {
+  what: string;
+  url: string;
+  views: number;
+  length: string;
+}
+
+/** A format from music video at large, and how attunr would use it. */
+export interface VideoFormat {
+  name: string;
+  /** how the biggest examples are built */
+  how: string;
+  examples: FormatExample[];
+  /** the attunr version */
+  attunr: string;
+  /** the on-screen text of the first frame */
+  hook: string;
+  /** who sends it to whom, and why */
+  sends: string;
+  /** what the post is for: reach (Reels), saves, comments */
+  job: string;
+  fit: "Best pick" | "Good" | "Low";
+}
+
+const yt = (id: string) => `https://www.youtube.com/watch?v=${id}`;
+
+export const VIDEO_FORMATS: VideoFormat[] = [
+  {
+    name: "N levels of difficulty",
+    how: "A big level number on screen, the same idea at each level, each step a clear jump, the hardest saved for last. Works as a 2-minute video or a 30-second Short.",
+    examples: [
+      { what: "RoomieOfficial, \"Singing 16 Levels of Dance Monkey (Noob to Elite)\"", url: yt("0zyuTn7wA3I"), views: 19_278_913, length: "2:47" },
+      { what: "WIRED, \"Jacob Collier Explains Music in 5 Levels of Difficulty\"", url: yt("eRkgK4jfi6M"), views: 16_870_631, length: "15:42" },
+      { what: "Mattias Krantz, \"The 10 Levels of Guitar\"", url: yt("VOMipc60JvA"), views: 6_061_506, length: "1:48" },
+      { what: "Ichika Nito, \"10 Levels of Fingerstyle Guitar\"", url: yt("RwURzReiiFw"), views: 5_433_352, length: "3:23" },
+      { what: "Adam Neely, \"The 7 Levels of Jazz Harmony\"", url: yt("lz3WR-F_pnM"), views: 5_086_755, length: "13:12" },
+      { what: "Lucas Brar, \"Autumn Leaves in 10 Levels of Difficulty (for guitar)\"", url: yt("pRptZjtfUIE"), views: 1_967_449, length: "4:15" },
+    ],
+    attunr: "\"5 levels of knowing a song\" on one chords page: 1 the chords, 2 the key, 3 the chord numbers, 4 the red note outside the key, 5 the scale to solo with. Each level is the extension showing one more thing. Voice version: 5 levels of landing a note, the staff drawing each try.",
+    hook: "5 LEVELS OF KNOWING A SONG",
+    sends: "A player sends it to the friend who only ever reads the chords.",
+    job: "Reach. Ask \"which level are you?\" for comments.",
+    fit: "Best pick",
+  },
+  {
+    name: "The same 4 chords in every song",
+    how: "One progression, many hits played or sung over it in a row. The surprise is how many songs it covers.",
+    examples: [
+      { what: "The Axis of Awesome, \"4 Chords\"", url: yt("oOlDewpCfZQ"), views: 50_929_164, length: "6:20" },
+      { what: "Roadfill & Angelica Feliciano, \"Mashup songs in 4 chords\"", url: yt("4ddUBvXB4og"), views: 2_632_350, length: "6:28" },
+      { what: "Rick Beato, \"The Four Chords That Killed POP Music!\"", url: yt("nuGt-ZG39cU"), views: 1_813_130, length: "4:21" },
+      { what: "RoomieOfficial, \"4 Chords, 23 Songs\"", url: yt("9oCgSE-Le0c"), views: 1_791_842, length: "3:23" },
+    ],
+    attunr: "Scroll through five Ultimate Guitar chords pages in different keys. The chord names change on each; the numbers the extension puts above them stay I V vi IV. The numbers are the proof, and only the extension shows them on the page. Check each song with the extension before filming.",
+    hook: "DIFFERENT CHORDS. SAME SONG.",
+    sends: "Someone sends it to the friend who says all pop sounds the same.",
+    job: "Reach and comments (\"name another one\").",
+    fit: "Best pick",
+  },
+  {
+    name: "A test the viewer takes",
+    how: "\"Are you tone deaf?\", \"find your range in 1 minute\": the video plays, the viewer answers at home. Long versions on YouTube still get millions; it is the same mechanism as Cheryl Porter's \"Which level did you make it to?\" (30.6M on TikTok).",
+    examples: [
+      { what: "alanpiano1, \"Find Your Vocal Range In 1 Minute\"", url: yt("9IejHKpfHso"), views: 15_533_694, length: "1:57" },
+      { what: "Pardon my Piano, \"Are you TONE DEAF or MUSICALLY GIFTED?\"", url: yt("_jtPdpWgu0w"), views: 13_848_071, length: "11:44" },
+      { what: "Play By Ear Music School, \"Are you 'tone deaf'?\"", url: yt("4yrr5FgjWZk"), views: 11_533_546, length: "3:55" },
+      { what: "Kevin George, \"Are you tone deaf or musically gifted?\"", url: yt("XDrCjoodIUc"), views: 5_294_651, length: "11:21" },
+      { what: "Rick Beato, \"Next Level Perfect Pitch (8 Year Old)\"", url: yt("t3Cb1qwCUvI"), views: 4_622_670, length: "1:27" },
+    ],
+    attunr: "\"Sing this note\": the note plays, the staff draws the founder's voice landing on it (or missing). Then \"your turn\", and the link to the mic exercise that needs no account. The app is the test, so the comment word sends the viewer straight into it.",
+    hook: "SING THIS NOTE. THE STAFF WILL TELL.",
+    sends: "Someone sends it to the friend who says they can't sing.",
+    job: "Comments and link clicks (a comment word for the exercise link).",
+    fit: "Best pick",
+  },
+  {
+    name: "Why this song works",
+    how: "One song, one theory idea that explains the feeling: a chord, a key change, a borrowed note. Long form on YouTube; the one-chord version is what travels.",
+    examples: [
+      { what: "Ryan Leach, \"Why You Feel Nostalgia from this Angsty Chord\"", url: yt("SSbEV5BHDQg"), views: 5_813_215, length: "5:46" },
+      { what: "Rick Beato, \"What Makes This Song Great? More Than a Feeling\"", url: yt("ynFNt4tgBJ0"), views: 4_650_953, length: "26:03" },
+      { what: "Charles Cornell, \"Hans Zimmer Only Used 3 Chords To Make Interstellar Legendary\"", url: yt("6AI6PG7oj7E"), views: 1_591_731, length: "15:29" },
+      { what: "David Bennett, \"Major isn't happy, Minor isn't sad\"", url: yt("OMWszWYX2OQ"), views: 1_273_967, length: "13:30" },
+    ],
+    attunr: "Open a song's chords page where the extension shows a note in red: a note outside the key. Play the line with it, then with the nearest note in the key, which the extension names. \"That one note is why this part hurts.\" One song a reel, a series.",
+    hook: "THIS ONE NOTE ISN'T IN THE KEY",
+    sends: "A fan sends it to the friend who loves that song.",
+    job: "Saves and follows (a series people come back for).",
+    fit: "Best pick",
+  },
+  {
+    name: "Same song, major to minor",
+    how: "A famous song played in the other mode, back to back with the original.",
+    examples: [
+      { what: "Steve Terreberry, \"MAJOR Songs In MINOR!\"", url: yt("DzGSRI827IQ"), views: 4_076_263, length: "9:29" },
+      { what: "David Bennett, \"Changing songs from MAJOR to MINOR\"", url: yt("ef_Yk7e9Fv8"), views: 1_832_794, length: "9:35" },
+      { what: "TwoSetViolin, \"9 Famous Major Classical Pieces but in Minor\"", url: yt("Jhep4gvcC1E"), views: 1_026_705, length: "2:59" },
+      { what: "The Gregory Brothers, \"Rude, Major to Minor\"", url: yt("0etX31u0BDI"), views: 166_906, length: "1:00" },
+    ],
+    attunr: "A happy song played in minor, with the chord numbers on screen changing (I becomes i). Shows what the numbers mean by ear. Needs a song that can be shown and played.",
+    hook: "THIS SONG, BUT SAD",
+    sends: "Someone sends it to the friend who knows the original.",
+    job: "Reach.",
+    fit: "Good",
+  },
+  {
+    name: "Guess the song from the chords",
+    how: "Chords only, or one chord, then the answer. Already strong on TikTok and Instagram (\"Guess the song from ONE chord\", 79k; \"Got it within 3 chords?\", 701k).",
+    examples: [
+      { what: "The Quizness, \"Guess the song just by the 'Oh'\"", url: yt("Ip5sVeRY2Qw"), views: 422_855, length: "7:50" },
+      { what: "David Bennett, \"Can you guess the Beatles song from the final chord?\"", url: yt("EcFTDdwUrSg"), views: 301_474, length: "13:12" },
+      { what: "David Bennett, \"Can you guess the Beatles song from the Chord Progression?\"", url: yt("uVqlB0uQMeo"), views: 205_996, length: "14:00" },
+    ],
+    attunr: "Show only the numbers (vi IV I V) and strum them. The answer is the chords page with the extension on, numbers above the chords. Teaches that numbers name a song in any key.",
+    hook: "vi IV I V. NAME THE SONG.",
+    sends: "Players tag a friend to beat their guess.",
+    job: "Comments.",
+    fit: "Good",
+  },
+  {
+    name: "A year of progress",
+    how: "Clips from day 1 to month 12 in order, each dated. The worst clip first; the payoff is the last one.",
+    examples: [
+      { what: "Mango Guitar, \"My One Year of Playing Guitar Progress\"", url: yt("Pbya0n023A8"), views: 11_583_929, length: "5:53" },
+      { what: "Adam Mishan, \"INCREDIBLE Singing Transformation Video\"", url: yt("eTX9LxZ9YUQ"), views: 7_134_327, length: "4:57" },
+      { what: "Midlife Guitar, \"Adult 1 Year Beginner Guitar Progress\"", url: yt("LZo1dMIaemY"), views: 1_999_078, length: "22:20" },
+      { what: "J4ker, \"EVERY Guitarist's FIRST Year in 4 Minutes\"", url: yt("bjz14_XZPMg"), views: 913_433, length: "3:49" },
+    ],
+    attunr: "The founder's \"Day 1 of 30\" in the video ideas, with the staff and the neck as the proof: the voice line getting closer to the note each week. Start filming now, post the series later. Real takes only.",
+    hook: "DAY 1: I CAN'T HIT THIS NOTE",
+    sends: "An adult beginner sends it to the friend who says it's too late to learn.",
+    job: "Follows (people come back for day 30).",
+    fit: "Good",
+  },
+  {
+    name: "Practice skit: expectation vs reality",
+    how: "Under a minute, one joke every player knows, often the musician acting both parts.",
+    examples: [
+      { what: "Daniel Thrasher, \"When a guitarist interrupts a pianist\"", url: yt("alj8VVoJQLs"), views: 6_781_509, length: "1:22" },
+      { what: "RoyZivMusic, \"Nick Jonas Guitar Solo [Expectation Vs. Reality]\"", url: yt("UiDvqTS5BAc"), views: 5_897_861, length: "0:58" },
+      { what: "Rudy Ayoub, \"beginner guitarist vs pro guitarist\"", url: yt("GmpeUiSqKFo"), views: 1_254_629, length: "1:20" },
+      { what: "Bradley Hall, \"Practicing Guitar: Expectation Vs. Reality\"", url: yt("BI5hSCqV90E"), views: 100_774, length: "0:57" },
+    ],
+    attunr: "\"Practicing: expectation vs reality\": the plan you meant to follow, then 40 minutes of the same riff. Ends on the day plan on screen. Humour is what pickupmusic and justinguitar get reach with on Instagram; it needs someone who can act it.",
+    hook: "WHAT I PLANNED TO PRACTICE",
+    sends: "Every player sends it to their bandmate: \"this is you\".",
+    job: "Reach and sends.",
+    fit: "Good",
+  },
+  {
+    name: "One song in many styles",
+    how: "A famous song cut into 10 to 24 genres, a few seconds each.",
+    examples: [
+      { what: "Anthony Vincent, \"Linkin Park, In The End: Ten Second Songs 20 Style Cover\"", url: yt("urzWY6sqVGw"), views: 24_128_886, length: "4:16" },
+      { what: "Peter Hollens, \"24 Genres. Two Artists. One song, Shape of You\"", url: yt("pwHvK07tUuw"), views: 11_588_605, length: "3:49" },
+    ],
+    attunr: "Needs a performer and a producer, and shows nothing of the app. Leave it, or use only the drum grooves in the Reader view (Pop, Bossa nova, Reggae…) under one song's chords.",
+    hook: "ONE SONG, 8 GROOVES",
+    sends: "—",
+    job: "Reach, but not for attunr.",
+    fit: "Low",
+  },
+];
+
+export const FORMAT_PICKS =
+  "Best picks: the levels format and the 4-chords format on a real chords page, the \"sing this note\" test, and \"this one note isn't in the key\" as a series. Each one is a screen recording with the extension or the staff doing the work, so they need no performer and they show what attunr does in the first seconds. Keep each Reel to 15–35 s and film it for mute first; the long versions (\"N levels\", \"why this song works\") can go to YouTube later.";
+
+export const FORMAT_CAVEATS: string[] = [
+  "Examples come from YouTube search, by title; view counts were read with yt-dlp on the day. Not frame-checked: a title can promise a format the video doesn't follow.",
+  "Most of the biggest examples are long YouTube videos made by strong performers. The attunr versions are short screen recordings; nobody has posted those yet, so their reach is a guess to test with Trial Reels.",
+  "Carousels (saves) were not measured here.",
+];

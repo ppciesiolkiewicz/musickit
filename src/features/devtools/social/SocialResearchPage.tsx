@@ -3,6 +3,10 @@ import {
   COMPETITORS,
   COMPETITORS_READ,
   CONTENT_IDEAS,
+  FORMAT_CAVEATS,
+  FORMAT_PICKS,
+  FORMATS_CHECKED,
+  FORMATS_INTRO,
   GAPS,
   IG_ACCOUNTS,
   IG_CAVEATS,
@@ -20,8 +24,10 @@ import {
   SOCIAL_STATS,
   THREAT,
   THREATS,
+  VIDEO_FORMATS,
   VIRAL_GROUPS,
   WEBSITE_NOTES,
+  type VideoFormat,
   type ViralGroup,
 } from "./socialResearch";
 import VideoLink from "./VideoLink";
@@ -166,6 +172,16 @@ export default function SocialResearchPage() {
         <ul className="max-w-3xl list-disc pl-5 text-xs text-slate-500">{IG_CAVEATS.map((c) => <li key={c}>{c}</li>)}</ul>
       </section>
 
+      <section aria-label="Video formats to borrow" className="flex flex-col gap-4 rounded-xl border border-sky-500/20 bg-sky-500/[0.03] p-4">
+        <div>
+          <h3 className={h3}>Video formats to borrow</h3>
+          <p className="max-w-3xl text-sm text-slate-400">YouTube views read with yt-dlp on {FORMATS_CHECKED}. {FORMATS_INTRO}</p>
+        </div>
+        {VIDEO_FORMATS.map((f) => <FormatCard key={f.name} format={f} />)}
+        <p className="max-w-3xl border-l-2 border-sky-400/50 pl-4 text-sm text-slate-300">{FORMAT_PICKS}</p>
+        <ul className="max-w-3xl list-disc pl-5 text-xs text-slate-500">{FORMAT_CAVEATS.map((c) => <li key={c}>{c}</li>)}</ul>
+      </section>
+
       <section aria-label="Gaps" className="flex flex-col gap-2">
         <h3 className={h3}>Gaps</h3>
         <div className={tableBox}>
@@ -251,5 +267,48 @@ function ViralTable({ group: g }: { group: ViralGroup }) {
       </div>
       {g.note && <p className="text-xs text-slate-500">{g.note}</p>}
     </section>
+  );
+}
+
+const fitColour: Record<VideoFormat["fit"], string> = {
+  "Best pick": "bg-emerald-500/15 text-emerald-200",
+  Good: "bg-sky-500/15 text-sky-200",
+  Low: "bg-slate-700/40 text-slate-400",
+};
+
+/** One video format: its biggest examples, with views drawn as bars, and the attunr version with its hook. */
+function FormatCard({ format: f }: { format: VideoFormat }) {
+  const max = Math.max(...f.examples.map((e) => e.views));
+  return (
+    <div className="flex flex-col gap-3 rounded-lg border border-slate-800 bg-slate-950/40 p-3 text-sm">
+      <div className="flex flex-wrap items-center gap-2">
+        <p className="font-medium text-slate-100">{f.name}</p>
+        <span className={`rounded px-2 py-0.5 text-xs ${fitColour[f.fit]}`}>{f.fit}</span>
+      </div>
+      <p className="max-w-3xl text-slate-400">{f.how}</p>
+      <div className={tableBox}>
+        <table className="w-full min-w-160 text-left text-sm">
+          <thead className="bg-slate-900/80 text-xs text-slate-400">
+            <tr><th className={th}>Video</th><th className={`${th} text-right`}>Views</th><th className={`${th} w-1/6`} aria-label="Views, drawn" /><th className={th}>Length</th></tr>
+          </thead>
+          <tbody className="divide-y divide-slate-800">
+            {f.examples.map((e) => (
+              <tr key={e.url} className="align-top">
+                <td className={td}><VideoLink href={e.url} className="text-sky-300 hover:underline">{e.what} ↗</VideoLink></td>
+                <td className={num}>{fmt(e.views)}</td>
+                <td className={`${td} pt-3.5`}><div className="h-2 rounded bg-sky-400/70" style={{ width: `${Math.max(2, (e.views / max) * 100)}%` }} /></td>
+                <td className={`${td} text-slate-400`}>{e.length}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <dl className="grid max-w-4xl gap-x-4 gap-y-1 sm:grid-cols-[8rem_1fr]">
+        <dt className="text-slate-500">attunr version</dt><dd className="text-slate-300">{f.attunr}</dd>
+        <dt className="text-slate-500">Hook (first frame)</dt><dd className="font-mono text-slate-100">{f.hook}</dd>
+        <dt className="text-slate-500">Sends</dt><dd className="text-slate-300">{f.sends}</dd>
+        <dt className="text-slate-500">Job</dt><dd className="text-slate-300">{f.job}</dd>
+      </dl>
+    </div>
   );
 }
