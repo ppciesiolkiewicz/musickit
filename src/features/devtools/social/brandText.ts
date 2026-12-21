@@ -21,8 +21,8 @@ export interface BrandTextGroup {
 const SITE = "https://attunr.app";
 /** "Name | Niche" (instagram-seo): search reads the name field, and "attunr" alone collides with "attune". */
 const NAME = "attunr | Guitar and Singing Practice";
-/** Instagram's name field takes 30 characters, so it carries the main search term only; the bio adds singing. */
-const IG_NAME = "attunr | Guitar Practice App";
+/** Instagram's name field takes 30 characters, so "&" and "App" keep both search terms inside it. */
+const IG_NAME = "attunr | Guitar & Singing App";
 const HASHTAGS = "#guitarpractice #guitartheory #learnguitar #guitarscales #cagedsystem #pentatonic #singingpractice #eartraining";
 /** Instagram takes five hashtags on a post. */
 const HASHTAGS_5 = "#guitarpractice #guitartheory #learnguitar #guitarscales #singingpractice";
@@ -41,9 +41,9 @@ export const BRAND_TEXT: BrandTextGroup[] = [
       {
         section: "Profile",
         label: "Bio",
-        text: "A daily guitar practice routine, planned for you.\nScales, chords, CAGED and a tuner.\nSing and see your voice on a staff.\nTry today's plan ↓",
+        text: "Guitar & singing practice app 🎸🎤\nA daily guitar practice routine, planned for you.\nScales · chords · CAGED · tuner\nTry today's plan ↓",
         limit: 150,
-        note: "Says what it is, what you get and what to do: the search terms people type (guitar practice routine, singing) in plain sentences, no stuffing.",
+        note: "The search terms first (guitar and singing practice app), then what you get, as a list to skim, then what to do.",
       },
       { section: "Profile", label: "Link", text: SITE },
       {
@@ -62,11 +62,11 @@ export const BRAND_TEXT: BrandTextGroup[] = [
       {
         section: "Profile",
         label: "Name",
-        text: "attunr guitar practice",
+        text: "attunr guitar & singing",
         limit: 24,
         note: "TikTok search reads the name too; \"attunr\" alone turns up \"attuned\" and \"atr tuning\" accounts.",
       },
-      { section: "Profile", label: "Bio", text: "Daily guitar and singing practice, planned for you. Try it: attunr.app", limit: 80 },
+      { section: "Profile", label: "Bio", text: "Guitar & singing practice app 🎸🎤 Today's practice is ready: attunr.app", limit: 80 },
       { section: "Profile", label: "Link", text: SITE, note: "TikTok shows a link in the bio only on some accounts. Without one, put it in a pinned video." },
       { section: "Videos", label: "Hashtags", text: HASHTAGS },
     ],
