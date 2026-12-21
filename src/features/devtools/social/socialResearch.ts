@@ -227,3 +227,82 @@ export const CAVEATS: string[] = [
   "No brand TikTok was found for Fender Play, Simply Guitar or Vocal Image under the handles tried; their figures come from search.",
   "Medians are each account's last 10 videos (Instagram: last 12 reels), a small sample.",
 ];
+
+/* ---------- Instagram: competitors and reels (read 2026-12-21) ---------- */
+
+export const IG_CHECKED = "2026-12-21";
+
+/** An Instagram account and its last 12 reels (collab reels it appears in count too). */
+export interface IgAccount {
+  handle: string;
+  kind: string;
+  /** median plays of the last 12 reels */
+  median: number;
+  best: { plays: number; url: string; what: string };
+  engine: string;
+}
+
+const reel = (code: string) => `https://www.instagram.com/reel/${code}/`;
+
+export const IG_ACCOUNTS: IgAccount[] = [
+  { handle: "caitlinguitar", kind: "Creator-teacher (theory)", median: 25_991, best: { plays: 3_478_981, url: reel("DCHbRi2OhBE"), what: "\"CAPO HACK! There are always 5 capo locations for any key\" (2024)" }, engine: "One theory idea on the fretboard: keys, capo, CAGED, the Nashville numbers. Barre chords reel: 528k, Dec 2026. Asks for a comment word and DMs a PDF, so comments run high (1,438 on a 58k reel)." },
+  { handle: "play.guitar.easy", kind: "Creator", median: 34_522, best: { plays: 110_124, url: reel("DhCOO7sMRMr"), what: "\"Easy beautiful song you have to try. Save this\"" }, engine: "One easy progression, posted daily, every caption ends \"Save this\"." },
+  { handle: "justinguitar", kind: "Creator, now an app", median: 17_775, best: { plays: 67_729, url: reel("DhA5wBpwLTl"), what: "\"Headphones on for this one\"" }, engine: "Rehearsal humour and questions: \"Someone hands you a guitar. What song do you play?\" No app demos." },
+  { handle: "ultimateguitar", kind: "The tab site", median: 14_563, best: { plays: 46_697, url: reel("DY2K__Xq6zp"), what: "A Nirvana songbook ad" }, engine: "\"Riff of the week\" with @monday_guitar (19–26k each), gear spotlights, product ads. Never shows its own tab page." },
+  { handle: "pickupmusic", kind: "Lessons platform", median: 51_838, best: { plays: 421_029, url: reel("DevLPMCAHl8"), what: "\"They swung it\": a band plays Crazy Train as jazz" }, engine: "Band humour and this-or-that clips across sister accounts. Lessons are not what travels." },
+  { handle: "fenderplay", kind: "App", median: 4_227, best: { plays: 5_867, url: reel("DWmapHrAVrM"), what: "\"Introducing Fender Play: Kazoo\" (April fool)" }, engine: "Mostly partners' reels: school programmes, a G-D-C challenge." },
+  { handle: "blakeforcreation", kind: "Creator selling an app", median: 3_654, best: { plays: 49_574, url: reel("Dg04AW9MkH0"), what: "\"Frosty the Snowman is a seriously f*cked up tune\": the chords explained" }, engine: "App demos (\"This app lets you SEE harmony across the fretboard\", 10.6k) do worse than his song-theory takes." },
+  { handle: "yousician", kind: "App", median: 1_622, best: { plays: 78_109, url: reel("DRKhtuSCPDa"), what: "Paul McCartney partnership (Nov 2025)" }, engine: "Office tours, Wrapped, song voting. Brand posts, low reach." },
+];
+
+export const IG_NOT_FOUND =
+  "No Instagram reels found for Songsterr, Chordify or Whammy under the handles tried; Guitar Tricks has not posted a reel since 2014.";
+
+/** Top reels for one Instagram search. Views are the count on the indexed page, not plays. */
+export const IG_SEARCHES: ViralGroup[] = [
+  {
+    title: "Instagram: keys, capo and chord numbers (the extension's ground)",
+    source: "Instagram reel searches \"what key is this song in guitar\", \"guitar capo transpose\", \"nashville number system guitar\", \"guitar chord progression theory\", last 12 months",
+    videos: [
+      { who: "@forgetbrennan", url: reel("DagSB8GTM0B"), hook: "\"A theory hack every guitarist should know.\"", views: 361_637, likes: 40_347 },
+      { who: "@pianick_", url: reel("DVQ_86_liMr"), hook: "\"Number System definitely has its perks\": a band calls 2-5-1", views: 192_309, likes: 22_036 },
+      { who: "@marinmusiccenter", url: reel("DfUyX4OPNjN"), hook: "\"Homemade capo trick\"", views: 179_832, likes: 18_987 },
+      { who: "@anton.glushkin", url: reel("Dg3Ay8hzQlE"), hook: "A capo across two strings: the open ones ring while the chords move", views: 128_497, likes: 8_655 },
+      { who: "@lapainmusic", url: reel("DU3eUkVkqIZ"), hook: "\"Bm → D → A → E. What key do you think we're in?\"", views: 109_310, likes: 6_780 },
+      { who: "@realpianicam", url: reel("DbekXyBu-Qu"), hook: "\"Guess the song from ONE chord\"", views: 78_585, likes: 2_328 },
+      { who: "@caitlinguitar", url: reel("Db8cNs_Oj5G"), hook: "\"The ultimate hack to find capo locations\" (977 comments)", views: 37_013, likes: 1_930 },
+      { who: "@caitlinguitar", url: reel("DeE8dZTRHrX"), hook: "\"The most important thing a guitar player can learn: the Nashville Number System\" (1,133 comments)", views: 23_538, likes: 1_923 },
+      { who: "@martyschwartz", url: reel("DTqrc0bFfgR"), hook: "\"Change keys instantly with this EASY theory trick\" (the Nashville numbers)", views: 22_402, likes: 1_690 },
+    ],
+  },
+  {
+    title: "Instagram: tabs, apps and extensions",
+    source: "Instagram reel searches \"ultimate guitar tabs\", \"guitar app\", \"guitar chrome extension\", last 12 months",
+    note: "Left out: a smart-guitar gadget ad (1.14M) that isn't an app or a lesson.",
+    videos: [
+      { who: "@bennewportguitar", url: reel("De6_ccMk3Zm"), hook: "\"How to play Riptide (Day 11/30). Capo 1st fret… Comment RIPTIDE for the chords\" (764 comments)", views: 300_155, likes: 33_259 },
+      { who: "@cagablan", url: reel("DecgGHav4kR"), hook: "Guitar tabs for The Great Pumpkin Waltz, on screen", views: 166_735, likes: 16_219 },
+      { who: "@wavealign.app", url: reel("DYMtDloMH8s"), hook: "\"There's a gaping hole in your Bandcamp workflow, and a free Chrome extension fills it\" (2,189 comments)", views: 43_141, likes: 2_278 },
+      { who: "@alwyncruz", url: reel("DYosUpgxoz0"), hook: "\"Guitarists today don't realize how easy they have it now. App name: Strum\"", views: 25_225, likes: 810 },
+      { who: "@hydenshredz", url: reel("DhFYZkzgKft"), hook: "\"COMMENT 'APP'\": a practice app, sent by DM", views: 21_149, likes: 2_236 },
+      { who: "@guitarcatmatt", url: reel("Dgx888RtROL"), hook: "Comfortably Numb solo, \"practice this in the @strumforge app\"", views: 15_346, likes: 816 },
+      { who: "@blakeforcreation", url: reel("DTDbl49kfjR"), hook: "\"This is the best guitar education app ever created\"", views: 10_577, likes: 901 },
+    ],
+  },
+];
+
+export const IG_PATTERNS: Pattern[] = [
+  { title: "Comment a word, get it by DM", body: "The extension reel with the most comments is a free Chrome extension for Bandcamp: 2,189 comments on 43k views. \"Comment RIPTIDE\" (764), caitlinguitar's PDFs (977, 1,133), \"COMMENT APP\". On Instagram a link in the caption can't be clicked, so the DM is the link, and each comment pushes the reel." },
+  { title: "Keys, capo and numbers are proven topics", body: "Capo hacks (3.48M, 180k, 128k), \"What key are we in?\" (109k), the Nashville numbers (192k, 24k). These are the three things the extension shows on every tab page." },
+  { title: "\"What key?\" is a quiz people answer", body: "\"Bm → D → A → E. What key do you think we're in?\" (109k) and \"Guess the song from one chord\" (79k) ask for an answer in the comments. The extension gives the answer on screen at the end." },
+  { title: "The tool on screen, named in one line", body: "\"Guitarists today don't realize how easy they have it now. App name: Strum\" (25k). The demo is the reel; the name is a caption line. \"Best app ever created\" pitches do worse (10.6k)." },
+  { title: "Brands that post ads stay small", body: "Yousician's median is 1.6k, Fender Play's 4.2k, Ultimate Guitar's 14.6k with riff collabs. Creator-teachers with one idea a reel get 18–35k medians." },
+];
+
+export const IG_READ =
+  "Nobody on Instagram shows the theory of the tab page you already use. Ultimate Guitar posts riffs and ads, never its own pages; creator-teachers explain keys, capo and numbers on a whiteboard or a fretboard. attunr's extension does it live, on the page guitarists open every day, and that's the starting point: a screen recording of a real tab page, one theory idea a reel, a comment word for the link.";
+
+export const IG_CAVEATS: string[] = [
+  "Account medians are each account's last 12 reels, with collab reels it appears in. Search views are the count on the page Google indexed, not plays.",
+  "Follower counts were not read this time.",
+];

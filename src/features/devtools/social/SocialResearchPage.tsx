@@ -4,6 +4,13 @@ import {
   COMPETITORS_READ,
   CONTENT_IDEAS,
   GAPS,
+  IG_ACCOUNTS,
+  IG_CAVEATS,
+  IG_CHECKED,
+  IG_NOT_FOUND,
+  IG_PATTERNS,
+  IG_READ,
+  IG_SEARCHES,
   OPPORTUNITY,
   OWN_CHANNELS,
   PATTERNS,
@@ -15,6 +22,7 @@ import {
   THREATS,
   VIRAL_GROUPS,
   WEBSITE_NOTES,
+  type ViralGroup,
 } from "./socialResearch";
 
 const h3 = "text-sm font-semibold uppercase tracking-wider text-emerald-200";
@@ -73,41 +81,7 @@ export default function SocialResearchPage() {
         </div>
       </section>
 
-      {VIRAL_GROUPS.map((g) => {
-        const max = Math.max(...g.videos.map((v) => v.views));
-        const youtube = g.videos.some((v) => v.length);
-        return (
-          <section key={g.title} aria-label={g.title} className="flex flex-col gap-2">
-            <h3 className={h3}>{g.title}</h3>
-            <p className="text-xs text-slate-500">{g.source}</p>
-            <div className={tableBox}>
-              <table className="w-full min-w-4xl text-left text-sm">
-                <thead className="bg-slate-900/80 text-xs text-slate-400">
-                  <tr>
-                    <th className={th}>{youtube ? "Channel" : "Account"}</th>
-                    <th className={th}>Hook</th>
-                    <th className={`${th} text-right`}>Views</th>
-                    <th className={`${th} w-1/6`} aria-label="Views, drawn" />
-                    {youtube ? <th className={th}>Length</th> : <><th className={`${th} text-right`}>Likes</th><th className={`${th} text-right`}>Saves</th></>}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-800">
-                  {g.videos.map((v) => (
-                    <tr key={v.url} className="align-top">
-                      <td className={td}><a href={v.url} target="_blank" rel="noreferrer" className="text-sky-300 hover:underline">{v.who} ↗</a></td>
-                      <td className={`${td} text-slate-300`}>{v.hook}</td>
-                      <td className={num}>{fmt(v.views)}</td>
-                      <td className={`${td} pt-3.5`}><div className="h-2 rounded bg-emerald-400/70" style={{ width: `${Math.max(2, (v.views / max) * 100)}%` }} /></td>
-                      {youtube ? <td className={`${td} text-slate-400`}>{v.length}</td> : <><td className={num}>{fmt(v.likes)}</td><td className={num}>{fmt(v.saves)}</td></>}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            {g.note && <p className="text-xs text-slate-500">{g.note}</p>}
-          </section>
-        );
-      })}
+      {VIRAL_GROUPS.map((g) => <ViralTable key={g.title} group={g} />)}
 
       <section aria-label="Patterns" className="flex flex-col gap-2">
         <h3 className={h3}>What the breakouts share</h3>
@@ -148,6 +122,47 @@ export default function SocialResearchPage() {
         </div>
         <p className="text-xs text-slate-500">Median plays: each account&apos;s last 10 TikTok videos; IG is the last 12 Instagram reels.</p>
         <p className="max-w-3xl text-sm text-slate-300">{COMPETITORS_READ}</p>
+      </section>
+
+      <section aria-label="Instagram" className="flex flex-col gap-4 rounded-xl border border-pink-500/20 bg-pink-500/[0.03] p-4">
+        <div>
+          <h3 className={h3}>Instagram: competitors and reels</h3>
+          <p className="max-w-3xl text-sm text-slate-400">Read on {IG_CHECKED} from ScrapeCreators (each account&apos;s last 12 reels, Instagram reel search). Aimed at the Ultimate Guitar extension: keys, capo, chord numbers, tabs.</p>
+        </div>
+        <div className={tableBox}>
+          <table className="w-full min-w-4xl text-left text-sm">
+            <thead className="bg-slate-900/80 text-xs text-slate-400">
+              <tr>
+                <th className={th}>Account</th><th className={th}>Kind</th><th className={`${th} text-right`}>Median plays</th>
+                <th className={th}>Best of the last 12</th><th className={`${th} text-right`}>Plays</th><th className={th}>What they post</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-800">
+              {IG_ACCOUNTS.map((a) => (
+                <tr key={a.handle} className="align-top">
+                  <td className={td}><a href={`https://www.instagram.com/${a.handle}/`} target="_blank" rel="noreferrer" className="text-sky-300 hover:underline">@{a.handle} ↗</a></td>
+                  <td className={`${td} text-slate-400`}>{a.kind}</td>
+                  <td className={num}>{fmt(a.median)}</td>
+                  <td className={td}><a href={a.best.url} target="_blank" rel="noreferrer" className="text-slate-300 hover:underline">{a.best.what} ↗</a></td>
+                  <td className={num}>{fmt(a.best.plays)}</td>
+                  <td className={`${td} text-slate-300`}>{a.engine}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="text-xs text-slate-500">{IG_NOT_FOUND}</p>
+        {IG_SEARCHES.map((g) => <ViralTable key={g.title} group={g} />)}
+        <div className="grid gap-3 sm:grid-cols-2">
+          {IG_PATTERNS.map((p, i) => (
+            <div key={p.title} className="rounded-lg border border-slate-800 bg-slate-950/40 p-3 text-sm">
+              <p className="mb-1 font-medium text-slate-100">{i + 1}. {p.title}</p>
+              <p className="text-slate-300">{p.body}</p>
+            </div>
+          ))}
+        </div>
+        <p className="max-w-3xl border-l-2 border-pink-400/50 pl-4 text-sm text-slate-300">{IG_READ}</p>
+        <ul className="max-w-3xl list-disc pl-5 text-xs text-slate-500">{IG_CAVEATS.map((c) => <li key={c}>{c}</li>)}</ul>
       </section>
 
       <section aria-label="Gaps" className="flex flex-col gap-2">
@@ -198,5 +213,42 @@ export default function SocialResearchPage() {
         <ul className="max-w-3xl list-disc pl-5 text-sm text-slate-400">{CAVEATS.map((c) => <li key={c}>{c}</li>)}</ul>
       </section>
     </div>
+  );
+}
+
+/** One viral table: the top videos of a set of searches, with their views drawn as bars. */
+function ViralTable({ group: g }: { group: ViralGroup }) {
+  const max = Math.max(...g.videos.map((v) => v.views));
+  const youtube = g.videos.some((v) => v.length);
+  return (
+    <section aria-label={g.title} className="flex flex-col gap-2">
+      <h3 className={h3}>{g.title}</h3>
+      <p className="text-xs text-slate-500">{g.source}</p>
+      <div className={tableBox}>
+        <table className="w-full min-w-4xl text-left text-sm">
+          <thead className="bg-slate-900/80 text-xs text-slate-400">
+            <tr>
+              <th className={th}>{youtube ? "Channel" : "Account"}</th>
+              <th className={th}>Hook</th>
+              <th className={`${th} text-right`}>Views</th>
+              <th className={`${th} w-1/6`} aria-label="Views, drawn" />
+              {youtube ? <th className={th}>Length</th> : <><th className={`${th} text-right`}>Likes</th><th className={`${th} text-right`}>Saves</th></>}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-800">
+            {g.videos.map((v) => (
+              <tr key={v.url} className="align-top">
+                <td className={td}><a href={v.url} target="_blank" rel="noreferrer" className="text-sky-300 hover:underline">{v.who} ↗</a></td>
+                <td className={`${td} text-slate-300`}>{v.hook}</td>
+                <td className={num}>{fmt(v.views)}</td>
+                <td className={`${td} pt-3.5`}><div className="h-2 rounded bg-emerald-400/70" style={{ width: `${Math.max(2, (v.views / max) * 100)}%` }} /></td>
+                {youtube ? <td className={`${td} text-slate-400`}>{v.length}</td> : <><td className={num}>{fmt(v.likes)}</td><td className={num}>{fmt(v.saves)}</td></>}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {g.note && <p className="text-xs text-slate-500">{g.note}</p>}
+    </section>
   );
 }
