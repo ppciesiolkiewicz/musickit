@@ -101,10 +101,13 @@
     } catch (e) {
       if (n !== attempt) return;
       $("tGo").textContent = "Start tuner";
-      $("tErr").textContent = e?.name === "NotAllowedError" || e?.name === "SecurityError"
-        ? "The microphone could not be opened. Allow microphone access for this page and try again."
+      const blocked = e?.name === "NotAllowedError" || e?.name === "SecurityError";
+      $("tErr").textContent = blocked
+        ? "The microphone could not be opened. Chrome may have blocked it for this extension: open its settings, set Microphone to Allow, then try again."
         : "The microphone could not be opened. Check that one is connected and try again.";
+      $("tErr").classList.remove("note");
       $("tErr").hidden = false;
+      if (blocked) showSettings();
     }
   }
 
@@ -128,34 +131,59 @@
     });
   }
 
-  $("tGo").onclick = () => { if (tuner) { stop(); $("tGo").textContent = "Start tuner"; $("tGo").setAttribute("aria-pressed", "false"); draw(null); } else start(); };
   $("tInst").onchange = (e) => { save(T.withInstrument(choice, e.target.value)); drawTuning(); draw(null); };
   $("tTun").onchange = (e) => { save({ ...choice, tuning: e.target.value }); drawTuning(); draw(null); };
   drawTuning();
 
-  // In the toolbar popover Chrome can't show its microphone prompt, so the first time the tuner opens a full page to
-  // ask once. After that the popover listens straight away.
-  const inPopup = new URLSearchParams(location.search).has("popup");
-  $("tAllow").onclick = () => { chrome.tabs.create({ url: chrome.runtime.getURL("tuner.html") }); close(); };
+  // Microphone permission. Chrome can't show its microphone prompt in the toolbar popover (a prompt there is
+  // dismissed at once, and three dismissals make Chrome block the microphone for the extension), so the popover never
+  // asks: it never calls getUserMedia unless the permission is already granted, and it never opens a tab by itself.
+  // Only when you press Start tuner without the permission does it offer one clearly labelled step: a full page that
+  // asks once. Chrome's "Allow this time" ends when that page closes, so the page asks for the lasting choice.
+  const params = new URLSearchParams(location.search);
+  const inPopup = params.has("popup");
+  const micState = () => navigator.permissions.query({ name: "microphone" }).then((x) => x.state, () => "prompt");
+  const say = (text, note) => { $("tErr").textContent = text; $("tErr").classList.toggle("note", !!note); $("tErr").hidden = false; };
+  function showSettings() {
+    // Chrome's own settings page for this extension, where Microphone can be set to Allow.
+    $("tAllow").textContent = "Open microphone settings";
+    $("tAllow").onclick = () => { chrome.tabs.create({ url: `chrome://settings/content/siteDetails?site=${encodeURIComponent(location.origin)}` }); if (inPopup) close(); };
+    $("tAllow").hidden = false;
+  }
+  async function needAccess() {
+    const state = await micState();
+    if (state === "granted") return false;
+    $("tGo").hidden = true; // the one step takes its place
+    if (state === "denied") {
+      say("The microphone is blocked for this extension. Open its settings, set Microphone to Allow, then open the tuner again.");
+      showSettings();
+    } else {
+      say("One-time step: Chrome can only ask for the microphone on a full page. It opens in a new tab; choose \u201cAllow while visiting the site\u201d (not \u201cAllow this time\u201d) and the tuner works here from then on.", true);
+      $("tAllow").textContent = "Allow microphone (opens a tab)";
+      $("tAllow").onclick = () => { chrome.tabs.create({ url: chrome.runtime.getURL("tuner.html?setup") }); close(); };
+      $("tAllow").hidden = false;
+    }
+    return true;
+  }
+
+  $("tGo").onclick = async () => {
+    if (tuner) { stop(); $("tGo").textContent = "Start tuner"; $("tGo").setAttribute("aria-pressed", "false"); draw(null); return; }
+    if (inPopup && (await needAccess())) return;
+    start();
+  };
+
   (async () => {
     if (inPopup) {
-      const state = await navigator.permissions.query({ name: "microphone" }).then((x) => x.state, () => "prompt");
-      if (state !== "granted") {
-        $("tErr").textContent = state === "denied"
-          ? "The microphone is blocked for this extension. Open its settings, set Microphone to Allow, then open the tuner again."
-          : "Chrome asks for the microphone once, on a full page. Allow it there and the tuner works here from then on.";
-        $("tErr").hidden = false;
-        $("tErr").classList.toggle("note", state !== "denied"); // first use is a step, not a fault
-        $("tGo").hidden = true; // Allow microphone (or Open settings) takes its place
-        if (state === "denied") {
-          // Chrome's own settings page for this extension, where Microphone can be set to Allow.
-          $("tAllow").textContent = "Open settings";
-          $("tAllow").onclick = () => { chrome.tabs.create({ url: `chrome://settings/content/siteDetails?site=${encodeURIComponent(location.origin)}` }); close(); };
-        }
-        $("tAllow").hidden = false;
-        return;
-      }
+      // Granted already: listen straight away. Otherwise wait for Start tuner; the string tones work without it.
+      if ((await micState()) === "granted") start();
+      return;
     }
-    start();
+    const started = start(); // its first step clears the message line, so the setup note goes in after it
+    if (!params.has("setup")) return;
+    const done = () => say("Done. If you chose \u201cAllow while visiting the site\u201d, the tuner in the toolbar button now listens straight away. You can close this tab.", true);
+    if ((await micState()) === "granted") { await started; if (!$("tErr").hidden) return; done(); return; }
+    say("Chrome will ask for the microphone. Choose \u201cAllow while visiting the site\u201d (not \u201cAllow this time\u201d) so the toolbar tuner can use it from then on.", true);
+    const status = await navigator.permissions.query({ name: "microphone" }).catch(() => null);
+    if (status) status.onchange = () => { if (status.state === "granted") done(); };
   })();
 })();

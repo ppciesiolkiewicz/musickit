@@ -30,6 +30,7 @@
   prefs.barMin ??= false; // Reader view's toolbar folded to a slim strip
   prefs.bar ??= "left"; // Reader view's toolbar sits at the "top", "left" or "right"
   prefs.muted ??= false; // the Metronome keeps the beat on its dots but makes no sound
+  prefs.keys ??= {}; // the key you chose for a song, by UG tab id: the chord shapes' key as parseKey reads it ("A", "C#m")
 
   const SIZES = [14, 16, 18, 20, 22, 25, 28, 32];
   const LEARN = "https://attunr.app/learn/";
@@ -267,6 +268,14 @@
     .muted { color: var(--soft); }
     .key { font-size: 15px; color: var(--head); }
     .key b { color: var(--hi); }
+    /* Where a value comes from: the tab, a guess, or your choice. */
+    .src { display: inline-block; margin-left: 6px; padding: 0 5px; border: 1px solid var(--line); border-radius: 4px; color: var(--soft);
+      font: 600 10px/1.5 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .06em; vertical-align: 2px; white-space: nowrap; }
+    .src.guess, .src.mine { border-color: color-mix(in oklab, var(--warn) 60%, transparent); color: var(--warn); }
+    .kpick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 4px 0 8px; }
+    .kpick select, .kpick button { height: 28px; border: 1px solid var(--btn-line); border-radius: 6px; background: var(--btn); color: var(--ink);
+      font: 13px system-ui, sans-serif; padding: 0 6px; cursor: pointer; }
+    .kpick button:hover { background: var(--btn-hover); }
     table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
     td { padding: 5px 6px 5px 0; border-top: 1px solid var(--row); vertical-align: top; }
     td.sym { font: 700 13px ui-monospace, Menlo, monospace; color: var(--hi); white-space: nowrap; }
@@ -701,23 +710,28 @@
       $("x").onclick = toggle;
       return {};
     }
-    const a = T.analyse({ tonality: song.tonality, capo: song.capo, tuning: song.tuning?.value, chords: song.chords });
+    const a = T.analyse({ tonality: song.tonality, capo: song.capo, tuning: song.tuning?.value, chords: song.chords, key: prefs.keys[song.id] });
     if (!a.shapes) {
       $("panel").innerHTML = `<div class="row"><h2>${esc(song.title)}</h2><button class="x" id="x" aria-label="Close">${icon("x")}</button></div>
         <p class="muted">No chords found in this tab, so there is no key to show.</p>`;
       $("x").onclick = toggle;
       return a;
     }
+    const autoFrom = a.auto?.from === "guess" ? `The tab gives no key. The guess is ${a.auto.name}.` : a.auto ? `The tab's key is ${a.auto.name}.` : "";
     const from = {
       ug: "Key from the tab.",
       "ug-shapes": "Key from the tab. It names the chord shapes, so it is the key under the capo.",
-      guess: "The tab gives no key: this is the key the chords fit best.",
+      guess: "The tab gives no key, so this is a guess: the key the chords fit best. If it sounds wrong, pick another.",
+      user: `You chose this key. ${autoFrom}`,
     }[a.keyFrom] || "";
     const keyLine = a.sounding
-      ? `<p class="key">Sounds in <b>${esc(a.sounding.name)}</b></p>
+      ? `<p class="key">Sounds in <b>${esc(a.sounding.name)}</b>${srcTag(a.keyFrom)}</p>
          <p>With ${moveWords(a)}, you play shapes in <b>${esc(a.shapes.name)}</b>. The numbers count from ${esc(a.shapes.name.split(" ")[0])}.</p>`
-      : `<p class="key">Key <b>${esc(a.shapes.name)}</b></p>`;
-    const tuning = song.tuning?.value ? `${song.tuning.name ? song.tuning.name + ": " : ""}${song.tuning.value}` : "not given";
+      : `<p class="key">Key <b>${esc(a.shapes.name)}</b>${srcTag(a.keyFrom)}</p>`;
+    const tuning = song.tuning?.value
+      ? `<p>Tuning: ${esc(`${song.tuning.name ? song.tuning.name + ": " : ""}${song.tuning.value}`)}${srcTag("ug")}</p>`
+      : `<p>Tuning: standard (E A D G B E)<span class="src guess">assumed</span></p><p class="muted">The tab doesn't say, so standard tuning is assumed.</p>`;
+    const capo = song.capo ? `<p>Capo: fret ${song.capo}${srcTag("ug")}</p>` : `<p>Capo: none in the tab</p>`;
     const rows = a.chords
       .map((c) => `<tr class="${c.outside.length ? "out" : ""}"><td class="sym"><span data-sym="${esc(c.sym)}">${esc(c.sym)}</span></td><td class="rn">${esc(c.roman)}</td>
         <td class="notes">${noteList(c.notes, c.outside, a.shapes)}
@@ -737,9 +751,12 @@
       ${keyLine}
       ${a.likely ? `<p class="keyWarn" style="padding:4px 0 6px"><span>${likelyKeyWords(a)}</span></p>` : ""}
       <p class="muted">${esc(from)}${shift ? ` The page is transposed by ${shift > 6 ? shift - 12 : shift}; the table shows the tab as written.` : ""}</p>
-      <p>Tuning: ${esc(tuning)}</p>
+      ${keyPicker(a)}
+      ${tuning}
+      ${capo}
       ${a.tuningShift === null ? `<p class="muted">This tuning isn't standard, so the chord names may be the shapes you play or the notes that sound. The key and the numbers can be off.</p>` : ""}
       <h3>Chords</h3>
+      <p class="muted">The numbers and the notes outside the key are worked out from the key above. They aren't in the tab.</p>
       <table>${rows}</table>
       <p class="muted" style="margin-top:6px">New to these numbers? Read about <a href="${LEARN}chords-in-a-key" target="_blank" rel="noopener">chord numbers</a>
         and <a href="${LEARN}intervals-and-solfege" target="_blank" rel="noopener">note numbers</a>.</p>
@@ -748,8 +765,54 @@
       ${scales}
       ${solo}`;
     $("x").onclick = toggle;
+    $("keyPick").onchange = (e) => setSongKey(e.target.value);
+    if ($("keyBack")) $("keyBack").onclick = () => setSongKey(null);
     bindPanelChords(a.shapes);
     return a;
+  }
+
+  // Where the key came from, as a small tag beside it: "from the tab", "guessed", "your choice".
+  function srcTag(from) {
+    if (from === "guess") return `<span class="src guess" title="The tab gives no key: attunr worked this one out from the chords">guessed</span>`;
+    if (from === "user") return `<span class="src mine" title="You chose this key">your choice</span>`;
+    return from === "ug" || from === "ug-shapes" ? `<span class="src">from the tab</span>` : "";
+  }
+
+  // The key picker: the keys the chords fit best first, then every major and minor key. A key is the chord shapes'
+  // key, as the tab is written; with a capo or a tuning, each says what it sounds as. Your choice is kept for this tab.
+  const KEY_NAMES = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
+  const keyValue = (k) => KEY_NAMES[mod12(k.pc)] + (k.minor ? "m" : "");
+  function keyPicker(a) {
+    const move = (song.capo || 0) + (a.tuningShift || 0);
+    const cur = keyValue(a.shapes);
+    let picked = false; // a key is in the list twice when it's one of the best fits: select the first
+    const opt = (k) => {
+      const v = keyValue(k);
+      const sel = !picked && v === cur;
+      if (sel) picked = true;
+      const label = T.keyLabelOf(k) + (mod12(move) ? ` (sounds in ${T.keyLabelOf({ pc: mod12(k.pc + move), minor: k.minor })})` : "");
+      return `<option value="${v}" ${sel ? "selected" : ""}>${esc(label)}</option>`;
+    };
+    const all = (minor) => Array.from({ length: 12 }, (_, pc) => opt({ pc, minor })).join("");
+    const back = a.keyFrom === "user" && a.auto
+      ? `<button type="button" id="keyBack">${a.auto.from === "guess" ? `Back to the guess, ${esc(a.auto.name)}` : `Back to the tab's key, ${esc(a.auto.name)}`}</button>`
+      : "";
+    return `<p class="kpick"><label>Change the key <select id="keyPick" aria-label="Key the chord numbers count from">
+      <optgroup label="Fit the chords best">${a.candidates.map(opt).join("")}</optgroup>
+      <optgroup label="Major keys">${all(false)}</optgroup><optgroup label="Minor keys">${all(true)}</optgroup></select></label>${back}</p>`;
+  }
+
+  // Choose a key for this song (null: back to the tab's or the guess), then number everything again: the panel, the
+  // badges over UG's tab and Reader view.
+  function setSongKey(v) {
+    if (v) prefs.keys[song.id] = v;
+    else delete prefs.keys[song.id];
+    const ids = Object.keys(prefs.keys);
+    for (const id of ids.slice(0, Math.max(0, ids.length - 300))) delete prefs.keys[id]; // keep the last 300 songs
+    savePrefs();
+    refresh();
+    if (!$("reader").hidden) transposeTo(readerSteps);
+    $("keyPick")?.focus();
   }
 
   // The table's chords open the same popover as the reader's, in the key the table counts in (the tab as written):
@@ -977,7 +1040,7 @@
     const tuned = tune ? ` · Guitar tuned ${steps} ${tune < 0 ? "down" : "up"}` : "";
     const tip = likelyKeyWords(analysis, soundBy(), (t) => t);
     const kflag = tip ? `<span class="tflag" data-tip="${tip}" role="img" aria-label="${tip}">?</span>` : "";
-    return `Key <b>${label(k)}</b>${kflag}${capo}${tuned}${flag}`;
+    return `Key <b>${label(k)}</b>${analysis.keyFrom === "guess" || analysis.keyFrom === "user" ? srcTag(analysis.keyFrom) : ""}${kflag}${capo}${tuned}${flag}`;
   }
 
   // At the top of the song: the capo. Transpose to no capo and Reset are in the toolbar's Transpose group.
@@ -1150,7 +1213,7 @@
   // Leaving a chord waits a moment, so the pointer can cross into the popover (and press Play) without losing it.
   function hidePopSoon() {
     clearTimeout(popHideT);
-    popHideT = setTimeout(hidePop, 500);
+    popHideT = setTimeout(hidePop, 100);
   }
 
   // The chord popover: the chord as shown (after the reader's Transpose), its box, its number in the key and what the
@@ -1359,7 +1422,6 @@
   // computers when Chrome sync is on. A line note keeps its line's text: if UG's tab changes, the note finds its line
   // again by that text, and one whose line is gone shows under the song note. Notes keep the revision of the tab they
   // were written on, so when UG updates the tab later, Reader view says so until you've checked them.
-  const NOTE_MAX = 2000, LINE_NOTE_MAX = 300;
   let notes = null; // { song, lines: [{ row, text, note }], rev } for the open song; null until loaded, or if it failed
   let notesFor = null; // the tab id they belong to
   let lostNotes = []; // line notes whose line is gone
@@ -1676,7 +1738,9 @@
       noteError("");
     } catch (err) {
       noteError(/quota/i.test(err.message)
-        ? "Your last change isn't saved: Chrome has no room left for notes. Shorten this song's notes, or delete notes on other songs."
+        ? (/per_item/i.test(err.message)
+          ? "Your last change isn't saved: Chrome keeps at most about 8,000 characters of notes for one song. Shorten this song's notes."
+          : "Your last change isn't saved: Chrome has no room left for notes. Shorten this song's notes, or delete notes on other songs.")
         : "Your last change isn't saved. Reload the page and try again.");
     }
   }
@@ -1698,7 +1762,7 @@
     box.innerHTML = `
       ${stale ? `<p class="stale" role="status"><span>UG updated this tab${song.updated ? ` on ${esc(dateOf(song.updated))}` : ""}, after your notes. Check that each line note is still on its line.</span>
         <button type="button" id="staleOk">Done</button></p>` : ""}
-      <textarea id="snoteText" maxlength="${NOTE_MAX}" aria-label="Song note" placeholder="A note for this song: the strumming, a hard change, what to try next" ${notes ? "" : "disabled"}>${esc(notes?.song || "")}</textarea>
+      <textarea id="snoteText" aria-label="Song note" placeholder="A note for this song: the strumming, a hard change, what to try next" ${notes ? "" : "disabled"}>${esc(notes?.song || "")}</textarea>
       ${lostNotes.length ? `<div class="lost">Notes on lines that aren't in the tab any more:<ul>${lostNotes.map((n, k) =>
         `<li><q>${esc(anchorLabel(n.text))}</q>: ${esc(n.note)} <button type="button" data-lost="${k}">Delete</button></li>`).join("")}</ul></div>` : ""}`;
     const t = $("snoteText");
@@ -1754,7 +1818,6 @@
     el.querySelector(".lnote")?.remove();
     const ed = document.createElement("textarea");
     ed.className = "lnote-ed";
-    ed.maxLength = LINE_NOTE_MAX;
     ed.setAttribute("aria-label", "Note for this line");
     ed.placeholder = "A note for this line";
     ed.value = n?.note || "";
@@ -2378,7 +2441,7 @@
     analysis = render();
     $("readerBtn").hidden = !song.content;
     $("pill").innerHTML = `${icon("music")}<span>${esc(analysis.shapes
-      ? `Theory · ${analysis.sounding ? analysis.sounding.name : analysis.shapes.name}`
+      ? `Theory · ${analysis.sounding ? analysis.sounding.name : analysis.shapes.name}${{ guess: " (guessed)", user: " (your choice)" }[analysis.keyFrom] || ""}`
       : "Theory")}</span>`;
     badge(analysis);
   }

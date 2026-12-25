@@ -131,3 +131,41 @@ test("analyse: no likely key when the tab's key holds the chords, or names their
   assert.equal(analyse({ tonality: "Em", chords: ["G", "C", "D", "G"] }).likely, null);
   assert.equal(analyse({ chords: ["Gm", "Eb", "Cm"] }).likely, null); // a guessed key is already the best fit
 });
+
+// Myslovitz, Scenariusz dla moich sąsiadów (UG tab 2077075, no key given): verse A C#m/G# G F E, chorus C E F F C E,
+// back to A. Home is A: the song starts and ends on it and every E goes to A. E major used to win a tie on chords in
+// its scale (A, C#m and E) and on how often E is played.
+const SCENARIUSZ = ("A C#m/G# G F E ".repeat(6) + "C E F F C E F F C E " + "A C#m G F E ".repeat(2) + "A C#m/G# G F E ".repeat(4) +
+  "C E F F C E F F C E A C#m/G# G F E A C#m/G# G F E C E F F C E F F C E C E F F C E F F C E A C#m/G# G F E A").split(" ").filter(Boolean);
+
+test("analyse: a guessed key is the one the song comes home to, not the chord it plays most", () => {
+  const a = analyse({ tuning: "E A D G B E", chords: SCENARIUSZ });
+  assert.equal(a.keyFrom, "guess");
+  assert.equal(a.shapes?.name, "A major");
+  assert.deepEqual(Object.fromEntries(a.chords.map((c) => [c.sym, c.roman])), { A: "I", "C#m/G#": "iii", "C#m": "iii", G: "♭VII", F: "♭VI", E: "V", C: "♭III" });
+});
+
+test("analyse: guesses common progressions' keys", () => {
+  const guess = (s: string) => analyse({ chords: s.split(" ") }).shapes?.name;
+  assert.equal(guess("A7 D7 A7 A7 D7 D7 A7 A7 E7 D7 A7 E7"), "A major"); // a blues: the 7ths don't move it to D
+  assert.equal(guess("D C G D D C G D"), "D major");
+  assert.equal(guess("Am G F E Am G F E Am"), "A minor");
+  assert.equal(guess("Em C G D Em C G D"), "E minor");
+  assert.equal(guess("C G Am F C G Am F"), "C major");
+  assert.equal(guess("E A B7 E"), "E major");
+});
+
+test("analyse: a key you choose replaces the tab's or the guessed one, which stays in auto", () => {
+  const a = analyse({ chords: SCENARIUSZ, key: "Am" });
+  assert.equal(a.keyFrom, "user");
+  assert.equal(a.shapes?.name, "A minor");
+  assert.equal(a.auto?.name, "A major");
+  assert.equal(a.auto?.from, "guess");
+  assert.equal(a.likely, null);
+  assert.deepEqual(a.candidates[0], { name: "A major", pc: 9, minor: false });
+  assert.equal(a.chords.find((c) => c.sym === "G")?.outside.length, 0); // G is in A minor
+  const ug = analyse({ tonality: "G", chords: ["Gm", "Eb", "Cm", "Gm"], key: "Gm" });
+  assert.equal(ug.keyFrom, "user");
+  assert.equal(ug.auto?.from, "ug");
+  assert.equal(analyse({ chords: ["G", "C"], key: "nonsense" }).keyFrom, "guess");
+});

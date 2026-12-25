@@ -106,15 +106,31 @@ export function parseKey(s: string | null | undefined): Key | null {
   return pc === null ? null : { pc, minor: !!m[2] && /^m(in(or)?)?$/i.test(m[2]) };
 }
 
-/** How well a run of chords sits in a key: chords inside the scale, plus the key's own chord at the start and end. */
+/**
+ * The notes that make a chord what it is, for fitting it to a key: the root, the 3rd and the 5th (or the 2nd or 4th of
+ * a sus chord). A 6th, a 7th, a 9th or a bass note colours the chord without moving it out of the key: the A7 in a blues
+ * in A has a G, but it is still the key's home chord.
+ */
+function core(c: ParsedChord): number[] {
+  const iv = c.pcs.map((p) => mod12(p - c.root));
+  const third = iv.some((v) => v === 3 || v === 4);
+  return c.pcs.filter((_, i) => [0, 3, 4, 6, 7, 8].includes(iv[i]) || (!third && (iv[i] === 2 || iv[i] === 5)));
+}
+
+/**
+ * How well a run of chords sits in a key: chords inside the scale, the key's own chord (more at the start and the
+ * end), and each time the 5th chord, major, goes to it: E to A says A is home far more than how often E is played.
+ */
 function keyScore(k: Key, chords: ParsedChord[]): number {
   const ctx = ctxOf(k);
   const scale = new Set(ctx.steps.map((s) => mod12(k.pc + s)));
-  const isTonic = (c: ParsedChord | undefined) => !!c && c.root === k.pc && c.minor === k.minor;
-  let score = chords.filter((c) => c.pcs.every((p) => scale.has(p))).length;
+  const isTonic = (c: ParsedChord | undefined) => !!c && c.root === k.pc && c.minor === k.minor && !c.dim;
+  const isFifth = (c: ParsedChord) => c.root === mod12(k.pc + 7) && !c.minor && !c.dim;
+  let score = chords.filter((c) => core(c).every((p) => scale.has(p))).length;
   score += chords.filter((c) => isTonic(c)).length * 0.5;
   if (isTonic(chords[0])) score += 2;
   if (isTonic(chords[chords.length - 1])) score += 2;
+  for (let i = 1; i < chords.length; i++) if (isTonic(chords[i]) && isFifth(chords[i - 1])) score += 1;
   return score;
 }
 
@@ -122,7 +138,7 @@ function keyScore(k: Key, chords: ParsedChord[]): number {
 function inScale(k: Key, chords: ParsedChord[]): number {
   const ctx = ctxOf(k);
   const scale = new Set(ctx.steps.map((s) => mod12(k.pc + s)));
-  return chords.filter((c) => c.pcs.every((p) => scale.has(p))).length;
+  return chords.filter((c) => core(c).every((p) => scale.has(p))).length;
 }
 
 /**
@@ -138,16 +154,15 @@ function likelyKey(given: Key, chords: ParsedChord[]): Key | null {
   return keyScore(best, chords) > keyScore(given, chords) ? best : null;
 }
 
+/** Every key, best fit first. Equal scores keep C first, then up by half steps, major before minor. */
+function rankKeys(chords: ParsedChord[]): Key[] {
+  const all: { k: Key; s: number }[] = [];
+  for (let pc = 0; pc < 12; pc++) for (const minor of [false, true]) all.push({ k: { pc, minor }, s: keyScore({ pc, minor }, chords) });
+  return all.sort((a, b) => b.s - a.s).map((x) => x.k); // stable
+}
+
 function guessKey(chords: ParsedChord[]): Key | null {
-  if (!chords.length) return null;
-  let best: Key | null = null;
-  let bestScore = -1;
-  for (let pc = 0; pc < 12; pc++)
-    for (const minor of [false, true]) {
-      const s = keyScore({ pc, minor }, chords);
-      if (s > bestScore) [best, bestScore] = [{ pc, minor }, s];
-    }
-  return best;
+  return chords.length ? rankKeys(chords)[0] : null;
 }
 
 // ---------------------------------------------------------------- chord numbers
@@ -385,6 +400,8 @@ export interface SongInput {
   tuning?: string | null;
   /** every chord in the tab, in order, repeats included */
   chords: string[];
+  /** the key you chose for the chord shapes ("A", "C#m"), over the tab's and the guess; absent or unreadable: none */
+  key?: string | null;
 }
 
 export interface Analysis {
@@ -397,8 +414,15 @@ export interface Analysis {
    * null for an open or unusual tuning, where the chord names may be shapes or sounds
    */
   tuningShift: number | null;
-  /** "ug": UG gave the key. "ug-shapes": UG's key fits the shapes, not the sound. "guess": from the chords. */
-  keyFrom: "ug" | "ug-shapes" | "guess" | "none";
+  /**
+   * "ug": UG gave the key. "ug-shapes": UG's key fits the shapes, not the sound. "guess": from the chords.
+   * "user": you chose it (SongInput.key).
+   */
+  keyFrom: "ug" | "ug-shapes" | "guess" | "user" | "none";
+  /** the key the tab gives or the guess, as `shapes` would be with no key chosen, and where it came from */
+  auto: { name: string; pc: number; minor: boolean; from: "ug" | "ug-shapes" | "guess" } | null;
+  /** the keys the chords fit best, best first (four), in the frame of `shapes`: for the key picker */
+  candidates: { name: string; pc: number; minor: boolean }[];
   /** the key the chords fit when the tab's key is likely wrong, in the same frame as `shapes`; else null */
   likely: { name: string; pc: number; minor: boolean } | null;
   chords: ChordInKey[];
@@ -452,7 +476,12 @@ export function analyse(input: SongInput): Analysis {
   }
 
   const named = (k: Key) => ({ name: keyLabel(k), pc: k.pc, minor: k.minor });
-  if (!shapes) return { shapes: null, sounding: null, tuningShift: tune, keyFrom, likely: null, chords: [], unread, fits: [], closest: [], pentatonic: null };
+  const auto = shapes && keyFrom !== "none" ? { ...named(shapes), from: keyFrom as "ug" | "ug-shapes" | "guess" } : null;
+  const candidates = chords.length ? rankKeys(chords).slice(0, 4).map(named) : [];
+  const chosen = chords.length ? parseKey(input.key) : null;
+  if (chosen) [shapes, keyFrom] = [chosen, "user"];
+  if (!shapes)
+    return { shapes: null, sounding: null, tuningShift: tune, keyFrom, auto, candidates, likely: null, chords: [], unread, fits: [], closest: [], pentatonic: null };
   const likely = keyFrom === "ug" || keyFrom === "ug-shapes" ? likelyKey(shapes, chords) : null;
 
   const ctx = ctxOf(shapes);
@@ -468,6 +497,8 @@ export function analyse(input: SongInput): Analysis {
     sounding: mod12(move) ? named({ pc: mod12(shapes.pc + move), minor: shapes.minor }) : null,
     tuningShift: tune,
     keyFrom,
+    auto,
+    candidates,
     likely: likely && named(likely),
     chords: firsts.map((c) => ({ sym: c.sym, count: counts.get(c.sym) ?? 0, ...chordInKey(c, shapes!, ctx) })),
     unread,
