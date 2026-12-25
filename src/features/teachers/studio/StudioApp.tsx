@@ -17,6 +17,10 @@ import { Modal } from "@/components/ui";
 import { VideoChooser, type ChooserTab } from "@/features/videos/VideoChooser";
 import type { VideoRef } from "@/features/videos/ref";
 import Palette from "./Palette";
+import ClipEditor from "./record/ClipEditor";
+import ClipList from "./record/ClipList";
+import RecordButton, { RecordProblem } from "./record/RecordButton";
+import useRecorder from "./record/useRecorder";
 import useStage from "./useStage";
 
 const PLUGIN_IDS = PLUGINS.map((p) => p.id);
@@ -99,6 +103,13 @@ function Studio() {
     const f = await pickVideoConfig();
     if (f) setVideo(f);
   };
+  const recorder = useRecorder();
+  const [recordMic, setRecordMic] = useState(true);
+  const [clipId, setClipId] = useState<string | null>(null);
+  const editing = recorder.clips.find((c) => c.id === clipId);
+  /** what gets recorded: the stage's frame, whichever layout it has */
+  const recordTarget = useRef<HTMLDivElement>(null);
+  const recording = recorder.phase !== "idle";
   // the page renders nothing until it is mounted, so reading storage here cannot mismatch the server's render
   const [keepShape, setKeepShape] = useState(() => (typeof window === "undefined" ? true : savedKeepShape()));
   const toggleKeepShape = () => {
@@ -200,7 +211,7 @@ function Studio() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       // the preview has its own keys; the stage's would move widgets nobody can see
-      if (palette || video || videoPick) return;
+      if (palette || video || videoPick || clipId) return;
       if (help) {
         setHelp(false);
         e.preventDefault();
@@ -268,7 +279,7 @@ function Studio() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [palette, help, video, videoPick, dispatch, runCommand]);
+  }, [palette, help, video, videoPick, clipId, dispatch, runCommand]);
 
   if (!mounted) return null;
 
@@ -326,7 +337,7 @@ function Studio() {
           <button type="button" title="Share as a note" aria-label="Share as a note" onClick={() => { setShareInfo(true); toggleFolded(); }} className="rounded-md border border-slate-700 p-1 text-slate-200 hover:border-slate-500">
             <Icon name="share-2" size={14} />
           </button>
-            <button type="button" title="Preview a video config" aria-label="Preview a video config" aria-pressed={!!video} onClick={() => void openVideo()} className={`rounded-md border p-1 hover:border-slate-500 ${video ? "border-sky-500/60 text-sky-200" : "border-slate-700 text-slate-200"}`}>
+            <button type="button" title="Preview a video config" aria-label="Preview a video config" aria-pressed={!!video} onClick={() => void openVideo()} disabled={recording} className={`rounded-md border p-1 hover:border-slate-500 ${video ? "border-sky-500/60 text-sky-200" : "border-slate-700 text-slate-200"}`}>
               <Icon name="play" size={14} />
             </button>
           <ul className="mt-1 flex flex-col gap-1 max-md:mt-0 max-md:flex-row max-md:flex-wrap">
@@ -438,7 +449,7 @@ function Studio() {
           )}
           <button
             type="button"
-            onClick={() => void openVideo()}
+            onClick={() => void openVideo()} disabled={recording}
             title="Play a video config (videos/*.json) in the frame, with a slider to any moment. Saving the file reloads it."
             className={`mt-2 flex items-center gap-2 rounded-md border px-2 py-1 text-left text-xs hover:border-slate-600 ${video ? "border-sky-500/60 bg-sky-500/10 text-sky-100" : "border-slate-800 text-slate-300"}`}
           >
@@ -472,14 +483,20 @@ function Studio() {
           ) : (
             <>
               {/* pr-6 keeps clear of the keys button in the window's corner */}
-              <div className="sticky top-2 z-30 mb-2 flex justify-end pr-6 max-md:pr-0">
+              <div className="sticky top-2 z-30 mb-2 flex flex-wrap items-center justify-end gap-2 pr-6 max-md:pr-0">
+                <RecordButton phase={recorder.phase} seconds={recorder.seconds} mic={recordMic} onMic={setRecordMic} onStart={() => recordTarget.current && void recorder.start(recordTarget.current, recordMic)} onStop={recorder.stop} />
                 <LayoutSelector layout={layoutOf(stage)} hasWidgets={stage.layers.length > 0} gridSwitch={false} gridAuto={!!stage.gridAuto} onLayout={(layout) => dispatch({ type: "setLayout", layout })} onAutoLayout={() => dispatch({ type: "autoLayout" })} />
               </div>
+              <RecordProblem text={recorder.problem} />
+              {/* while recording, what is never in a video (data-chrome) is see-through and still works */}
+              <div ref={recordTarget} className={`isolate ${recording ? "[&_[data-chrome]]:opacity-0!" : ""}`}>
               <VideoPickContext.Provider value={pickIntoPlaceholder}>
                 <MicContext.Provider value={mic}>
                   <StageFrame stage={stage} renderLayer={renderLayer} onAction={dispatch} keepShape={keepShape} />
                 </MicContext.Provider>
               </VideoPickContext.Provider>
+              </div>
+              <ClipList clips={recorder.clips} onOpen={setClipId} />
             </>
           )}
         </div>
@@ -487,6 +504,18 @@ function Studio() {
 
       {palette && <Palette pluginIds={PLUGIN_IDS} stageKey={stage.key} media={media} layers={stage.layers} onPick={onPick} onUpdate={(id, subject) => dispatch({ type: "swap", id, subject })} onRemove={(id) => dispatch({ type: "remove", id })} onClose={() => setPalette(false)} />}
       {help && <KeysOverlay onClose={() => setHelp(false)} />}
+      {editing && (
+        <ClipEditor
+          key={editing.id}
+          clip={editing}
+          onChange={recorder.update}
+          onDelete={() => {
+            void recorder.remove(editing.id);
+            setClipId(null);
+          }}
+          onClose={() => setClipId(null)}
+        />
+      )}
       {videoPick && (
         <Modal title="Add a video" medium onClose={() => setVideoPick(null)}>
           <VideoChooser
