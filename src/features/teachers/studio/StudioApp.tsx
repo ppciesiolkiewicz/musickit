@@ -9,7 +9,7 @@ import { VideoPreview, pickVideoConfig, type VideoFile } from "@/features/teache
 import KeysPanel, { KeysOverlay } from "./KeysPanel";
 import LayoutSelector from "./LayoutSelector";
 import useCameras from "./media/useCamera";
-import useScreenShare from "./media/useScreenShare";
+import useScreenShare, { MAX_CROP } from "./media/useScreenShare";
 import ControlBadge, { MicBadge, PageBadge } from "./ControlBadge";
 import SharePopover from "./SharePopover";
 import { blockFromStage } from "@/features/teachers/notes/model/note";
@@ -315,7 +315,7 @@ function Studio() {
           }
           const full = media.screen === "full";
           const controls = { full, name: "screen share", onToggleFull: () => runCommand(full ? "screen-corner" : "screen-full"), onClose: () => runCommand("screen-stop") };
-          return <ScreenLayer stream={screen.stream} onStart={() => void startScreen()} controls={controls} />;
+          return <ScreenLayer stream={screen.stream} onStart={() => void startScreen()} controls={controls} crop={{ top: screen.cropTop, max: MAX_CROP, onChange: screen.setCropTop }} />;
         }}
       />
     </HeardNote.Provider>
