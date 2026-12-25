@@ -1,3 +1,4 @@
+import Link from "next/link";
 import {
   CAVEATS,
   COMPETITORS,
@@ -49,6 +50,9 @@ export default function SocialResearchPage() {
           What goes viral in guitar and voice practice on TikTok, Instagram and YouTube, how the learning apps fare there, and what attunr could post.
           Read on {SOCIAL_CHECKED} from ScrapeCreators (TikTok search and profiles, Instagram reels, YouTube search). Public counts only. Change it in
           social/socialResearch.ts.
+        </p>
+        <p className="mt-2 text-sm">
+          <Link href="/admin/content/social/ideas" className="text-sky-300 hover:underline">My content ideas →</Link>
         </p>
       </div>
 

@@ -280,6 +280,8 @@ Who ranks on Google for what each persona searches, for the public articles of N
 
 What goes viral in guitar and voice practice on TikTok, Instagram and YouTube, how the learning apps fare there, and what attunr could post (`social/SocialResearchPage.tsx`, page `src/app/admin/content/social/page.tsx`). Everything on it is in `social/socialResearch.ts`, written by hand from ScrapeCreators through Firecrawl Alexandria (TikTok search and profile videos, Instagram reels, YouTube search) on `SOCIAL_CHECKED`: the summary figures, attunr's own channels (`OWN_CHANNELS`: none found), the top videos of each set of searches (`VIRAL_GROUPS`, with a bar for views against the group's top), what the breakouts share (`PATTERNS`), the apps and creator-teachers with their TikTok followers and median plays of their last 10 videos (`COMPETITORS`), `GAPS` and `THREATS`, `CONTENT_IDEAS` (each with the outliers it builds on), `QUICK_WINS`, `WEBSITE_NOTES` and `CAVEATS`. Public counts only: no watch time or traffic sources. Change it in the model when the platforms are read again.
 
+Its subpage `/admin/content/social/ideas`, linked from the top of the page, holds the founder's own content ideas (`social/MyIdeasPage.tsx`, data in `social/myIdeas.ts`): the main message about the Ultimate Guitar extension, its shots and caption, and the same message song by song.
+
 ## AI costs (`/admin/dev/costs`)
 
 What autoplans cost us, apart from the founding-partner emails on /admin/dev/kickstarter (`costs/CostsPage.tsx`, page `src/app/admin/dev/costs/page.tsx`). It reads `compare/published.json` (the newest run per cell, written by `npm run -s publish-model-plans`) for its tokens, and the `plans` table.

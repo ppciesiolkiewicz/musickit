@@ -1,8 +1,8 @@
 # Social and brand copy
 
 This folder holds attunr's social-media words: the profile names, bios and post text (`brandText.ts`, shown on
-/admin/content/brand) the platform research (`socialResearch.ts`, shown on /admin/content/social), and the first posts (`firstPosts.ts`, shown
-on /admin/content/posts).
+/admin/content/brand), the platform research (`socialResearch.ts`, shown on /admin/content/social), and the first posts (`firstPosts.ts`, shown
+on /admin/content/posts), and the founder's own ideas (`myIdeas.ts`, shown on /admin/content/social/ideas).
 
 Before writing or changing any of it, load the skills in `.claude/skills/` here that fit the job:
 
