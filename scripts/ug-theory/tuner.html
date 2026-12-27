@@ -46,6 +46,17 @@
   .popup .tnote { height: 60px; }
   .terr.note { color: var(--soft); }
   .tallow { min-width: 180px; height: 36px; border-radius: 999px; border: 1px solid var(--btn-line); cursor: pointer; background: var(--btn); color: var(--ink); font: 600 14px/1 system-ui, sans-serif; }
+  .tpriv { margin: 0; font-size: 12px; line-height: 1.4; color: var(--soft); text-align: center; }
+  .tpriv button { padding: 0; border: 0; background: none; color: var(--sky); font: inherit; text-decoration: underline; cursor: pointer; }
+  /* tuner.html?mic: Reader view's microphone setting takes the tuner's place. */
+  .mic main > :not(h1, #micPage) { display: none; }
+  #micPage { align-self: stretch; font-size: 14px; }
+  #micPage h2 { margin: 4px 0 8px; font-size: 17px; }
+  #micPage p { margin: 0 0 12px; color: var(--soft); }
+  #micPage label { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 6px; font-weight: 600; cursor: pointer; }
+  #micPage input { margin: 3px 0 0; flex: none; }
+  #micPage button { display: block; width: 100%; margin: 0 0 12px; }
+  #micPage [hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -60,6 +71,9 @@
   <button type="button" class="tgo" id="tGo" aria-pressed="false">Start tuner</button>
   <p class="terr" id="tErr" role="alert" hidden></p>
   <button type="button" class="tallow" id="tAllow" hidden>Allow microphone</button>
+  <p class="tpriv">Your sound is analysed on this computer. It is never recorded or uploaded. The microphone is on only while the tuner is open.</p>
+  <p class="tpriv" id="tKept" hidden>Chrome keeps the microphone allowed for attunr after you close the tuner. <button type="button" id="tSet">Microphone settings</button></p>
+  <section id="micPage" hidden></section>
   <p class="more">More tools, lessons and practice plans at <a href="https://attunr.app/tuner" target="_blank" rel="noopener">attunr.app</a></p>
 </main>
 <script src="theory.js"></script>

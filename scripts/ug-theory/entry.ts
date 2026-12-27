@@ -5,16 +5,19 @@
  * The extension is plain JavaScript: rebuild after changing this file or the theory code it uses.
  */
 import { Chord } from "@tonaljs/tonal";
-import { FAMILIES, degreeLabel, makeKeyContext, shortModeName, type KeyContext } from "../../src/features/theory/theory";
-import { MODE_PAGES } from "../../src/features/theory/scales";
+import { FAMILIES, MAJOR, TRIAD_SUFFIX, degreeLabel, makeKeyContext, shortModeName, spell, type KeyContext } from "../../src/features/theory/theory";
+import { MODE_PAGES, findModePage, type ModePage } from "../../src/features/theory/scales";
 import { keyName, scaleHref } from "../../src/features/theory/keySlug";
-import { ALL_SHAPES, OPEN_NOTE, fitsRoot, rootFretFor, shapeDifficulty, shapeFingers, shapeSemitones } from "../../src/lib/chordKit/shapeTools";
+import { INSTRUMENTS, type InstrumentId, type Tuning, type TunerString } from "../../src/features/theory/tunings";
+import { hzToNote, nearestString } from "../../src/features/tuner/pitch";
+import * as tunerChoice from "../../src/features/tuner/choice";
+import { ALL_SHAPES, OPEN_MIDI, OPEN_NOTE, fitsRoot, rootFretFor, shapeDifficulty, shapeFingers, shapeSemitones } from "../../src/lib/chordKit/shapeTools";
 
 const SITE = "https://attunr.app";
 const LETTER_PC: Record<string, number> = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 };
 const ascii = (s: string) => s.replace(/♭/g, "b").replace(/♯/g, "#");
 const mod12 = (n: number) => ((n % 12) + 12) % 12;
-const pretty = (s: string) => s.replace(/#/g, "♯").replace(/(?<=[A-G])b|b(?=\d)/g, "♭");
+const pretty = (s: string) => s.replace(/#/g, "♯").replace(/(?<=[A-G]b*)b|b(?=\d)/g, "♭");
 
 /** Pitch class of a note name: "F#", "Bb", "E". Null if unreadable. */
 export function notePc(s: string): number | null {
@@ -61,11 +64,48 @@ export const rootPc = (sym: string): number | null => parseChord(sym)?.root ?? n
 
 export interface Key {
   pc: number;
+  /** its 3rd is minor: true for a minor key and for a mode like Dorian */
   minor: boolean;
+  /** the scale it counts in when that isn't plain major or natural minor: a slug from KEY_SCALES ("dorian") */
+  mode?: string;
+  /** for a minor key on G♯/A♭ or C♯/D♭: named with the flat, as the tab writes it. Without it, the sharp. */
+  flat?: boolean;
 }
 
-const ctxOf = (k: Key): KeyContext => makeKeyContext(k.pc, 0, k.minor ? 5 : 0);
-const keyLabel = (k: Key) => `${keyName(k.pc)} ${k.minor ? "minor" : "major"}`;
+/** The minor keys players and UG write with a sharp (G♯m, C♯m), where the app's pages say A♭ and D♭: the name and its letter in "CDEFGAB". */
+const SHARP_MINORS = new Map([[1, { name: "C♯", letter: 0 }], [8, { name: "G♯", letter: 4 }]]);
+const sharpTonic = (k: Key) => (k.minor && !k.flat ? SHARP_MINORS.get(mod12(k.pc)) : undefined);
+/** The key's home note, spelled for the key: "G♯" in G♯ minor, "A♭" in A♭ major. */
+const homeName = (k: Key): string => sharpTonic(k)?.name ?? keyName(k.pc);
+
+/** The scales a key can be chosen in, grouped for the key picker. "major" and "minor" are the plain keys; the rest are modes. */
+export const KEY_SCALES: { group: string; scales: { id: string; name: string }[] }[] = [
+  { group: "Major and minor", scales: [{ id: "major", name: "Major" }, { id: "minor", name: "Minor" }] },
+  ...[
+    { group: "Modes", ids: ["dorian", "phrygian", "lydian", "mixolydian", "locrian"] },
+    { group: "Other minor scales", ids: ["harmonic-minor", "melodic-minor", "hungarian-minor"] },
+    // the ones with a plain major or minor chord on their home note, so a song can sit in them
+    { group: "More scales", ids: ["phrygian-dominant", "lydian-dominant", "mixolydian-flat-6", "dorian-sharp-4", "double-harmonic-major"] },
+  ].map(({ group, ids }) => ({ group, scales: ids.map((id) => ({ id, name: findModePage(id)!.name })) })),
+];
+const MODES = new Map<string, ModePage>(
+  KEY_SCALES.slice(1).flatMap((g) => g.scales.map(({ id }) => [id, findModePage(id)!] as const)),
+);
+
+const ctxOf = (k: Key): KeyContext => {
+  const m = k.mode ? MODES.get(k.mode) : undefined;
+  const ctx = m ? makeKeyContext(k.pc, m.familyIndex, m.modeIndex) : makeKeyContext(k.pc, 0, k.minor ? 5 : 0);
+  const sharp = sharpTonic(k);
+  if (!sharp) return ctx;
+  const names = spell(sharp.letter, mod12(k.pc), ctx.steps);
+  return { ...ctx, names, chords: ctx.chords.map((c, d) => ({ ...c, root: names[d] })) };
+};
+/** A scale's name after its home note: "A harmonic minor", "D Dorian". */
+const inName = (name: string) => name.replace(/^(Harmonic|Melodic|Double)/, (w) => w.toLowerCase());
+const keyLabel = (k: Key) => `${homeName(k)} ${k.mode && MODES.has(k.mode) ? inName(MODES.get(k.mode)!.name) : k.minor ? "minor" : "major"}`;
+
+/** The key's seven notes, as semitones above its home note. */
+export const keySteps = (k: Key): number[] => ctxOf(k).steps;
 
 /** "A♭ major" for a key, as the overlay's panels name it. */
 export const keyLabelOf = (k: Key): string => keyLabel(k);
@@ -75,14 +115,23 @@ const SHARP_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#",
 const FLAT_NAMES = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"];
 const FLAT_MAJORS = new Set([5, 10, 3, 8, 1, 6]); // F B♭ E♭ A♭ D♭ G♭
 
+/** Whether the key writes its notes with flats: by the major key with the same notes, or the nearest to them (D Dorian: C major; A harmonic minor: A minor's). */
+function usesFlats(key: Key | null): boolean {
+  if (!key) return false;
+  const m = key.mode ? MODES.get(key.mode) : undefined;
+  const family = m && FAMILIES[m.familyIndex];
+  if (!m || !family || family.scales) return FLAT_MAJORS.has(mod12(key.pc + (key.minor ? 3 : 0)));
+  const parent = key.pc - family.parent[m.modeIndex];
+  return FLAT_MAJORS.has(mod12(parent + (family.id === "major" ? 0 : 3)));
+}
+
 /**
  * A chord symbol moved by some semitones, spelled for the key it lands in: transposeChord("D/F#", 3, key) → "F/A".
  * The symbol is returned as it was when its root can't be read ("N.C.").
  */
 export function transposeChord(sym: string, semis: number, key: Key | null): string {
   if (!mod12(semis)) return sym;
-  const flats = key ? FLAT_MAJORS.has(mod12(key.pc + (key.minor ? 3 : 0))) : false;
-  const names = flats ? FLAT_NAMES : SHARP_NAMES;
+  const names = usesFlats(key) ? FLAT_NAMES : SHARP_NAMES;
   const move = (note: string) => {
     const pc = notePc(note);
     return pc === null ? note : names[mod12(pc + semis)];
@@ -94,17 +143,24 @@ export function transposeChord(sym: string, semis: number, key: Key | null): str
 
 /** A MIDI note's name, spelled for the key the way UG writes chords: noteName(70, F major) → "Bb", noteName(66, B minor) → "F#". */
 export function noteName(midi: number, key: Key | null): string {
-  const flats = key ? FLAT_MAJORS.has(mod12(key.pc + (key.minor ? 3 : 0))) : false;
-  return (flats ? FLAT_NAMES : SHARP_NAMES)[mod12(midi)];
+  return (usesFlats(key) ? FLAT_NAMES : SHARP_NAMES)[mod12(midi)];
 }
 
-/** UG's tonality: "F#m", "Bb", "C# minor". */
+/** UG's tonality ("F#m", "Bb", "C# minor") or a key you chose, which can also name a scale from KEY_SCALES: "D dorian". */
 export function parseKey(s: string | null | undefined): Key | null {
+  const [, note, scale] = ascii(String(s ?? "").trim()).match(/^([a-g][#b]?)\s+(\S+)$/i) ?? [];
+  const mode = scale?.toLowerCase();
+  if (mode && MODES.has(mode)) {
+    const pc = notePc(note)!;
+    return withFlat(note, { pc, minor: ctxOf({ pc, minor: false, mode }).steps[2] === 3, mode });
+  }
   const m = ascii(String(s ?? "").trim()).match(/^([a-g][#b]?)\s*(m|min|minor|maj|major)?$/i);
   if (!m) return null;
   const pc = notePc(m[1]);
-  return pc === null ? null : { pc, minor: !!m[2] && /^m(in(or)?)?$/i.test(m[2]) };
+  return pc === null ? null : withFlat(m[1], { pc, minor: !!m[2] && /^m(in(or)?)?$/i.test(m[2]) });
 }
+/** A minor key written "Abm" or "Dbm" keeps its flat. */
+const withFlat = (note: string, k: Key): Key => (k.minor && SHARP_MINORS.has(k.pc) && /b$/.test(note) ? { ...k, flat: true } : k);
 
 /**
  * The notes that make a chord what it is, for fitting it to a key: the root, the 3rd and the 5th (or the 2nd or 4th of
@@ -170,6 +226,14 @@ function guessKey(chords: ParsedChord[]): Key | null {
 /** Roman numerals measured from the major scale, the way the app writes them: in E minor, G is ♭III and D is ♭VII. */
 const NUMERALS = ["I", "♭II", "II", "♭III", "III", "IV", "♯IV", "V", "♭VI", "VI", "♭VII", "VII"];
 
+/** The number of a step of the key's own scale, from the major scale: "♯4" in Lydian, "♭5" in Locrian. Null for a step outside it. */
+function ownDegree(step: number, ctx: KeyContext): string | null {
+  const d = ctx.steps.indexOf(step);
+  if (d < 0) return null;
+  const by = step - MAJOR[d];
+  return (by < 0 ? "♭".repeat(-by) : "♯".repeat(by)) + (d + 1);
+}
+
 export interface ChordInKey {
   sym: string;
   count: number;
@@ -182,13 +246,14 @@ export interface ChordInKey {
 }
 
 function chordInKey(c: ParsedChord, k: Key, ctx: KeyContext): Omit<ChordInKey, "count" | "sym"> {
-  const num = NUMERALS[mod12(c.root - k.pc)];
+  const own = ownDegree(mod12(c.root - k.pc), ctx);
+  const num = own ? own.replace(/\d/, (d) => ["I", "II", "III", "IV", "V", "VI", "VII"][Number(d) - 1]) : NUMERALS[mod12(c.root - k.pc)];
   const roman = (c.minor || c.dim ? num.toLowerCase() : num) + (c.dim ? "°" : "") + c.suffix;
   const scale = new Set(ctx.steps.map((s) => mod12(k.pc + s)));
   // degrees from the major scale on the same note, like the numerals: in E minor, G is ♭3
   const major = makeKeyContext(k.pc, 0, 0);
   const notes = c.names.map((name, i) => {
-    const d = degreeLabel(c.pcs[i], major);
+    const d = ownDegree(mod12(c.pcs[i] - k.pc), ctx) ?? degreeLabel(c.pcs[i], major);
     return { name, degree: d === "R" ? "1" : d };
   });
   return { roman, notes, outside: c.names.filter((_, i) => !scale.has(c.pcs[i])) };
@@ -218,106 +283,107 @@ export function numberChords(syms: string[], key: Key): Record<string, ChordNumb
 // ---------------------------------------------------------------- what a chord's number says
 
 const ORDINALS = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th"];
-/** The major scale's steps, which the numerals count from. */
 
-/** What the part of a symbol after the root adds, for the chord popover. Keys are the suffix as parseChord gives it. */
-const SUFFIX_LINES: Record<string, string> = {
-  "7": "The 7 adds the ♭7 note.",
-  maj7: "The maj7 adds the 7 note, a half step below the root.",
-  "6": "The 6 adds the 6th note.",
-  "9": "The 9 adds the ♭7 and the 9th, the 2nd note an octave up.",
-  add9: "The add9 adds the 9th, the 2nd note an octave up.",
-  add2: "The add2 adds the 2nd note.",
-  sus4: "The sus4 swaps the 3rd for the 4th note, so the chord is neither major nor minor.",
-  sus2: "The sus2 swaps the 3rd for the 2nd note, so the chord is neither major nor minor.",
-  sus: "The sus swaps the 3rd for the 4th note, so the chord is neither major nor minor.",
-  "7sus4": "The 7sus4 swaps the 3rd for the 4th note and adds the ♭7.",
-  "5": "A power chord: only the root and the 5th, with no 3rd, so it is neither major nor minor.",
-  "°7": "The 7 on a diminished chord adds a note a half step below the ♭7, so all four notes are the same distance apart.",
-  "ø7": "Half-diminished: a diminished chord with the ♭7 added.",
+/**
+ * What the part of a symbol after the root does to the chord, naming the notes: `n(10)` is the chord's note 10
+ * semitones above its root. Keys are the suffix as parseChord gives it.
+ */
+const SUFFIX_LINES: Record<string, (n: (semis: number) => string) => string> = {
+  "7": (n) => `The 7 adds the ${n(10)} note.`,
+  maj7: (n) => `The maj7 adds the ${n(11)} note.`,
+  "6": (n) => `The 6 adds the ${n(9)} note.`,
+  "9": (n) => `The 9 adds the ${n(10)} and ${n(2)} notes.`,
+  add9: (n) => `The add9 adds the ${n(2)} note.`,
+  add2: (n) => `The add2 adds the ${n(2)} note.`,
+  sus4: (n) => `The ${n(5)} note replaces the 3rd, so the chord is neither major nor minor.`,
+  sus2: (n) => `The ${n(2)} note replaces the 3rd, so the chord is neither major nor minor.`,
+  sus: (n) => `The ${n(5)} note replaces the 3rd, so the chord is neither major nor minor.`,
+  "7sus4": (n) => `The ${n(5)} note replaces the 3rd, so the chord is neither major nor minor. The 7 adds the ${n(10)} note.`,
+  "5": () => "It's a power chord: only the root and the 5th, so it is neither major nor minor.",
+  "°7": (n) => `The 7 adds the ${n(9)} note.`,
+  "ø7": (n) => `It's a diminished chord with the ${n(10)} note added.`,
 };
 
 export interface ChordStory {
   /** "♭VII", "iv7" */
   roman: string;
   inKey: boolean;
-  /** what the number says, a sentence a line: where the chord is built, major or minor, what its suffix adds */
+  /** what the chord does in the key, a line each: its place, where it can lead or come from, what its suffix adds */
   lines: string[];
   notes: { name: string; degree: string }[];
   outside: string[];
 }
 
+/** Spellings few players know by sight: a chord on one is named the way UG writes it (E, not F♭), and a note gets its plain name beside it. */
+const ODD_NAME = /^(E♯|B♯|C♭|F♭)$|♯♯|♭♭/;
+
 /**
- * A chord's number in a key, said in words for the reader's chord popover: which note of the key it is built on, why
- * the numeral is upper or lower case, what a ♭ or ♯ in front means and what the suffix adds.
+ * What a chord does in a key, for the chord popover: its place in the key or why it can be there from outside, where it
+ * leads, and what its suffix adds. The popover's heading already gives the chord, its numeral and the key, so nothing
+ * here explains the numeral.
  */
 export function explainChord(sym: string, key: Key): ChordStory | null {
   const c = parseChord(sym);
   if (!c) return null;
-  const r = chordInKey(c, key, ctxOf(key));
-  const tonic = keyName(key.pc);
-  const home = `${tonic}${key.minor ? "m" : ""}`;
+  const ctx = ctxOf(key);
+  const r = chordInKey(c, key, ctx);
   const label = keyLabel(key);
   const step = mod12(c.root - key.pc);
-  const rootName = c.names[0];
-  const name = pretty(sym.split("/")[0]);
-  const sus = /^(7?sus|5$)/.test(c.suffix);
-  const has = (semis: number) => c.pcs.some((p) => mod12(p - c.root) === semis);
-  const aug = !c.minor && !c.dim && has(8) && !has(7);
-  const lines: string[] = [];
-  const scale = ctxOf(key).steps.map((st) => mod12(st));
+  const scale = ctx.steps;
   const at = scale.indexOf(step);
-  // a major or 7th chord a 5th above a chord of the key can lead to it, the way the 5th chord leads to the 1st
-  const leadsTo = (plain: boolean) => {
-    const target = scale.indexOf(mod12(step + 5));
-    if (!plain || target < 0) return "";
-    const third = mod12(scale[(target + 2) % 7] - scale[target]);
-    const fifth = mod12(scale[(target + 4) % 7] - scale[target]);
-    if (fifth !== 7) return ""; // not to a diminished chord
-    const to = `${keyName(mod12(key.pc + scale[target]))}${third === 3 ? "m" : ""}`;
-    return `It could lead to the ${ORDINALS[target]} chord, ${to}, the way the 5th chord leads to the 1st.`;
+  const sus = /^(7?sus|5$)/.test(c.suffix);
+  const noteAt = (semis: number) => {
+    const name = c.names[c.pcs.findIndex((p) => mod12(p - c.root) === semis)];
+    return name && ODD_NAME.test(name) ? `${name} (${keyName(notePc(name)!)})` : name; // "B♭♭ (A)"
   };
-  if (at >= 0) lines.push(`The ${name} chord is the ${ORDINALS[at]} chord of ${label}, with ${rootName} at its root note.`);
-  else {
-    lines.push(`The ${name} chord is not in ${label}: ${rootName} is not one of its notes.`);
-    // it can be several of these at once: say each
-    const plain = !c.minor && !c.dim && !sus && !aug;
-    const parallel = { pc: key.pc, minor: !key.minor };
-    if (chordInKey(c, parallel, ctxOf(parallel)).outside.length === 0)
-      lines.push(`It could be borrowed from ${keyLabel(parallel)}, which sounds ${key.minor ? "brighter" : "darker"}.`);
-    const lead = leadsTo(plain);
-    if (lead) lines.push(lead);
-    if (step === 1 && plain) lines.push(`It could be the chord a half step above the 1st chord, which leads down to ${home}.`);
-    const below = scale.indexOf(mod12(step - 1));
-    const above = scale.indexOf(mod12(step + 1));
-    if (below >= 0 && above >= 0)
-      lines.push(`It could be a passing chord between the ${ORDINALS[below]} and ${ORDINALS[above]} chords, a half step from each.`);
-    if (lines.length === 1) lines.push("It could be a chord from another key, used for a change of colour.");
+  const aug = !c.minor && !c.dim && !!noteAt(8) && !noteAt(7);
+  const plain = !c.minor && !c.dim && !sus && !aug;
+  const lines: string[] = [];
+
+  // the key's own chord on one of its notes: "Am", "Bdim"; null for the unnamed ones some scales make
+  const own = (d: number): string | null => {
+    const { tri, root } = ctx.chords[d];
+    return tri === "other" ? null : (ODD_NAME.test(root) ? keyName(mod12(key.pc + scale[d])) : root) + TRIAD_SUFFIX[tri];
+  };
+  const home = own(0) ?? homeName(key);
+  // a major or 7th chord a 5th above a chord of the key can lead to it, the way the 5th chord leads to the 1st
+  const target = scale.indexOf(mod12(step + 5));
+  const leads = plain && step !== 7 && target >= 0 && ["maj", "min"].includes(ctx.chords[target].tri);
+  const lead = target === 0 ? "" : `It can lead to the ${ORDINALS[target]} chord, ${target >= 0 ? own(target) : ""}.`;
+  // the same home note's minor or major key, when it has this chord
+  const parallels: Key[] = [{ pc: key.pc, minor: key.minor }, { pc: key.pc, minor: !key.minor }].slice(key.mode ? 0 : 1);
+  const from = parallels.find((k) => !chordInKey(c, k, ctxOf(k)).outside.length);
+  const borrowed = from && `It's a chord of ${keyLabel(from)}${from.minor === key.minor ? "" : `, which sounds ${key.minor ? "brighter" : "darker"}`}.`;
+
+  if (at >= 0) {
+    // what the key makes of this note, when the song plays it another way
+    const { tri } = ctx.chords[at];
+    const have = c.dim || c.suffix === "ø7" ? "dim" : c.minor ? "min" : "maj";
+    const usual = !sus && !aug && tri !== "other" && tri !== have;
+    if (usual) lines.push(`In ${label} the ${ORDINALS[at]} chord is normally ${c.names[0]}${TRIAD_SUFFIX[tri]}.`);
+    else if (at === 0 && !sus && !aug) lines.push(`This is the 1st chord of ${label}, the home chord that songs in this key often end on.`);
+    else lines.push(`This is the ${ORDINALS[at]} chord of ${label}.`);
+    if (ctx.names[at] !== c.names[0]) lines.push(`The key's ${ORDINALS[at]} note is ${ctx.names[at]}, the same note as ${c.names[0]}.`);
+    if (step === 7 && plain) lines.push(usual ? `Played major, it pulls harder back to the home chord, ${home}.` : `It pulls back to the home chord, ${home}.`);
+    else if (usual) {
+      if (borrowed) lines.push(borrowed);
+      if (leads && lead) lines.push(lead);
+    }
+  } else {
+    lines.push(`This chord is from outside ${label}.`);
+    if (borrowed) lines.push(borrowed);
+    if (leads && lead) lines.push(lead);
+    if (step === 1 && plain) lines.push(`It can move down a half step to the home chord, ${home}.`);
+    // with nothing better to say: it sits between two chords of the key
+    const [below, above] = [scale.indexOf(mod12(step - 1)), scale.indexOf(mod12(step + 1))];
+    if (lines.length === 1 && below >= 0 && above >= 0 && own(below) && own(above))
+      lines.push(`It can be a passing chord between ${own(below)} and ${own(above)}.`);
   }
-  if (aug) lines.push("It's augmented, which means its 5th is a half step higher than in the major chord.");
-  // what the chord on this note is with only the key's notes, when the song plays it another way
-  let usual = "";
-  if (at >= 0 && !sus) {
-    const third = mod12(scale[(at + 2) % 7] - step);
-    const fifth = mod12(scale[(at + 4) % 7] - step);
-    const want = third === 4 ? "" : fifth === 6 ? "dim" : "m";
-    const have = c.dim || c.suffix === "ø7" ? "dim" : c.minor ? "m" : "";
-    if (!aug && want !== have) usual = `${rootName}${want}`;
-  }
-  const lead = usual && step !== 7 ? leadsTo(!c.minor && !c.dim && !sus && !aug) : "";
-  const pulls = step === 7 && !c.minor && !c.dim && !sus && !aug;
-  if (usual && pulls && key.minor)
-    lines.push(`In ${label} it's normally ${usual}. Songs make it major so it pulls harder back to the 1st chord, ${home}.`);
-  else {
-    if (usual) lines.push(`In ${label} it's normally ${usual}.`);
-    if (pulls) lines.push(`It pulls back to the 1st chord, ${home}.`);
-  }
-  if (lead) lines.push(lead);
+  if (aug) lines.push(`Its 5th, ${noteAt(8)}, is a half step higher than in the major chord.`);
   const extra = SUFFIX_LINES[c.dim && c.suffix === "7" ? "°7" : c.suffix];
-  if (extra) lines.push(extra);
+  if (extra) lines.push(extra(noteAt));
   const bass = sym.split("/")[1];
-  if (bass) lines.push(`/${pretty(bass)} puts ${pretty(bass)} at the bottom of the chord.`);
-  if (step === 0 && c.minor === key.minor && !c.dim && !sus && !aug) lines.push("It's the home chord, so songs in this key often end on it.");
+  if (bass) lines.push(`Play ${pretty(bass)} as the lowest note.`);
   return { roman: r.roman, inKey: r.outside.length === 0, lines, notes: r.notes, outside: r.outside };
 }
 
@@ -331,35 +397,66 @@ export interface ChordBox {
 }
 
 /**
- * A playable shape for a chord symbol from the app's shape library, for the reader's popover when UG has no box for
- * the chord (the reader transposed it): an open chord when one fits, else the easiest movable shape over the most strings, lowest on the neck.
- * Null when no shape plays exactly the chord's notes, or the bass of a slash chord.
+ * Every playable shape for a chord symbol from the app's shape library, for the reader's popover: the only shapes a chord
+ * has when UG has no box for it (the reader transposed it). Open chords first, then the easiest movable shapes over the
+ * most strings, lowest on the neck. A slash chord takes the shapes with its bass note at the bottom and ones made by
+ * adding it. Empty when no shape plays exactly the chord's notes.
  */
-export function chordBox(sym: string): ChordBox | null {
+export function chordBoxes(sym: string): ChordBox[] {
   const c = parseChord(sym.split("/")[0]);
-  if (!c) return null;
-  const bass = sym.includes("/") ? notePc(ascii(sym.split("/")[1])) : null;
+  if (!c) return [];
+  const bass = sym.includes("/") ? notePc(sym.split("/")[1]) : null;
   const want = new Set(c.pcs.map((p) => mod12(p - c.root)));
   const rank = { easy: 0, medium: 1, hard: 2 };
-  let best: { box: ChordBox; score: number } | null = null;
+  const found: { box: ChordBox; score: number }[] = [];
   for (const sh of ALL_SHAPES) {
     if (!fitsRoot(sh, c.root)) continue;
-    const semis = shapeSemitones(sh);
-    const have = new Set(semis.filter((v): v is number => v !== null));
+    const have = new Set(shapeSemitones(sh).filter((v): v is number => v !== null));
     if (have.size !== want.size || [...have].some((v) => !want.has(v))) continue;
     const rf = rootFretFor(sh, c.root);
     const frets = sh.f.map((v) => (v === null ? null : rf + v));
-    if (bass !== null) {
-      const low = frets.findIndex((f) => f !== null);
-      if (mod12(OPEN_NOTE[low] + frets[low]!) !== bass) continue;
-    }
     // a full chord over a few strings of it, and a shape with its fingering over one without
     const unplayed = frets.filter((f) => f === null).length;
     const score = (sh.at !== undefined ? 0 : 100) + rank[shapeDifficulty(sh)] * 10 + rf * 2 + unplayed * 6 + (sh.fg ? 0 : 30);
-    if (!best || score < best.score) best = { box: { frets, fingers: shapeFingers(sh, rf) }, score };
+    const low = frets.findIndex((f) => f !== null);
+    if (bass === null || mod12(OPEN_NOTE[low] + frets[low]!) === bass) found.push({ box: { frets, fingers: shapeFingers(sh, rf) }, score });
+    else for (const box of withBass(frets, bass, new Set(c.pcs))) found.push({ box, score: score + 20 });
   }
-  return best?.box ?? null;
+  const seen = new Set<string>();
+  return found
+    .sort((a, b) => a.score - b.score) // stable
+    .map((x) => x.box)
+    .filter((b) => !seen.has(b.frets.join()) && !!seen.add(b.frets.join()));
 }
+
+/**
+ * A shape with another note at the bottom (D → D/F♯, 2 x 0 2 3 2): the bass goes on one of the low strings, near the
+ * other fingers, and the strings under it stay quiet. Only shapes that keep every chord note and that four fingers can
+ * hold within four frets. No fingering: the library has none for these.
+ */
+function withBass(frets: (number | null)[], bass: number, chord: Set<number>): ChordBox[] {
+  const out: ChordBox[] = [];
+  for (let s = 0; s < 3; s++) {
+    const first = mod12(bass - OPEN_NOTE[s]);
+    for (const f of [first, first + 12]) {
+      const next = frets.map((v, i) => (i < s ? null : i === s ? f : v));
+      const pcs = new Set(next.flatMap((v, i) => (v === null ? [] : [mod12(OPEN_NOTE[i] + v)])));
+      if ([...chord].some((p) => !pcs.has(p))) continue;
+      if (next.some((v, i) => i > s && v !== null && OPEN_MIDI[i] + v <= OPEN_MIDI[s] + f)) continue;
+      const held = next.filter((v): v is number => !!v);
+      const low = Math.min(...held);
+      if (held.length && Math.max(...held) - low > 3) continue;
+      // with no open string, finger 1 can hold every string at the lowest fret
+      const barre = next.includes(0) ? 0 : held.filter((v) => v === low).length - 1;
+      if (held.length - barre > 4) continue;
+      out.push({ frets: next, fingers: null });
+    }
+  }
+  return out;
+}
+
+/** The first of the app's shapes for a chord symbol, or null when it has none. */
+export const chordBox = (sym: string): ChordBox | null => chordBoxes(sym)[0] ?? null;
 
 // ---------------------------------------------------------------- scales
 
@@ -372,18 +469,19 @@ export interface ScaleFit {
 
 const modeTitle = (fi: number, k: number) => {
   const n = shortModeName(FAMILIES[fi].names[k]);
-  return n === "Ionian" ? "major (Ionian)" : n === "Aeolian" ? "natural minor (Aeolian)" : n;
+  return n === "Ionian" ? "major (Ionian)" : n === "Aeolian" ? "natural minor (Aeolian)" : inName(n);
 };
 
-/** Every mode on the key's home note, ranked by how many chord notes fall outside it. */
-function scalesFrom(tonic: number, chords: ParsedChord[]): ScaleFit[] {
+/** Every mode on the key's home note, ranked by how many chord notes fall outside it; the scale you chose first among equals. */
+function scalesFrom(key: Key, chords: ParsedChord[]): ScaleFit[] {
+  const { pc: tonic, mode } = key;
   const pcs = new Map<number, string>();
   chords.forEach((c) => c.pcs.forEach((p, i) => pcs.has(p) || pcs.set(p, c.names[i])));
-  return MODE_PAGES.map((m) => {
+  return [...MODE_PAGES].sort((a, b) => Number(b.slug === mode) - Number(a.slug === mode)).map((m) => {
     const ctx = makeKeyContext(tonic, m.familyIndex, m.modeIndex);
     const scale = new Set(ctx.steps.map((s) => mod12(tonic + s)));
     return {
-      name: `${keyName(tonic)} ${modeTitle(m.familyIndex, m.modeIndex)}`,
+      name: `${homeName(key)} ${modeTitle(m.familyIndex, m.modeIndex)}`,
       href: SITE + scaleHref(m.slug, tonic),
       outside: [...pcs].filter(([p]) => !scale.has(p)).map(([, n]) => n),
     };
@@ -400,15 +498,17 @@ export interface SongInput {
   tuning?: string | null;
   /** every chord in the tab, in order, repeats included */
   chords: string[];
-  /** the key you chose for the chord shapes ("A", "C#m"), over the tab's and the guess; absent or unreadable: none */
+  /** the key you chose for the chord shapes ("A", "C#m", "D dorian"), over the tab's and the guess; absent or unreadable: none */
   key?: string | null;
 }
 
+export type NamedKey = Key & { name: string };
+
 export interface Analysis {
   /** the key the chord shapes are in: what the numbers count from */
-  shapes: { name: string; pc: number; minor: boolean } | null;
+  shapes: NamedKey | null;
   /** the key it sounds in with the capo and the tuning; null when the shapes sound as named */
-  sounding: { name: string; pc: number; minor: boolean } | null;
+  sounding: NamedKey | null;
   /**
    * semitones the tuning moves every chord from its shape (-1: a half step down); 0 for standard and a drop tuning;
    * null for an open or unusual tuning, where the chord names may be shapes or sounds
@@ -420,17 +520,18 @@ export interface Analysis {
    */
   keyFrom: "ug" | "ug-shapes" | "guess" | "user" | "none";
   /** the key the tab gives or the guess, as `shapes` would be with no key chosen, and where it came from */
-  auto: { name: string; pc: number; minor: boolean; from: "ug" | "ug-shapes" | "guess" } | null;
+  auto: (NamedKey & { from: "ug" | "ug-shapes" | "guess" }) | null;
   /** the keys the chords fit best, best first (four), in the frame of `shapes`: for the key picker */
-  candidates: { name: string; pc: number; minor: boolean }[];
+  candidates: NamedKey[];
   /** the key the chords fit when the tab's key is likely wrong, in the same frame as `shapes`; else null */
-  likely: { name: string; pc: number; minor: boolean } | null;
+  likely: NamedKey | null;
   chords: ChordInKey[];
   unread: string[];
   /** scales on the home note that hold every chord; empty when none does */
   fits: ScaleFit[];
   /** the nearest ones when none holds every chord */
   closest: ScaleFit[];
+  /** the scale to start a solo with: the pentatonic on the home note, or the key's own scale when the pentatonic has notes outside it */
   pentatonic: ScaleFit | null;
 }
 
@@ -475,26 +576,36 @@ export function analyse(input: SongInput): Analysis {
     if (shapes) keyFrom = "guess";
   }
 
-  const named = (k: Key) => ({ name: keyLabel(k), pc: k.pc, minor: k.minor });
+  // A♭ minor or G♯ minor: whichever the tab's chords write, else its key, else the sharp.
+  const written = (re: RegExp) => chords.filter((c) => re.test(ascii(c.sym))).length;
+  const [flats, sharps] = [written(/^[AD]b/), written(/^[GC]#/)];
+  const flat = flats === sharps ? !!parseKey(input.tonality)?.flat : flats > sharps;
+  const named = (k: Key, asWritten = true) => {
+    const { flat: _, ...plain } = k;
+    const key: Key = asWritten && flat && k.minor && SHARP_MINORS.has(mod12(k.pc)) ? { ...plain, flat } : plain;
+    return { ...key, name: keyLabel(key) };
+  };
   const auto = shapes && keyFrom !== "none" ? { ...named(shapes), from: keyFrom as "ug" | "ug-shapes" | "guess" } : null;
-  const candidates = chords.length ? rankKeys(chords).slice(0, 4).map(named) : [];
+  const candidates = chords.length ? rankKeys(chords).slice(0, 4).map((k) => named(k)) : [];
   const chosen = chords.length ? parseKey(input.key) : null;
   if (chosen) [shapes, keyFrom] = [chosen, "user"];
   if (!shapes)
     return { shapes: null, sounding: null, tuningShift: tune, keyFrom, auto, candidates, likely: null, chords: [], unread, fits: [], closest: [], pentatonic: null };
   const likely = keyFrom === "ug" || keyFrom === "ug-shapes" ? likelyKey(shapes, chords) : null;
 
+  shapes = named(shapes);
   const ctx = ctxOf(shapes);
   const counts = new Map<string, number>();
   for (const c of chords) counts.set(c.sym, (counts.get(c.sym) ?? 0) + 1);
   const firsts = [...new Map(chords.map((c) => [c.sym, c])).values()];
-  const all = scalesFrom(shapes.pc, firsts);
+  const all = scalesFrom(shapes, firsts);
   const fits = all.filter((s) => !s.outside.length);
-  const pent = shapes.minor ? "minor-pentatonic" : "major-pentatonic";
+  const pent = shapes.minor ? "minor" : "major";
+  const pentFits = (shapes.minor ? [0, 3, 5, 7, 10] : [0, 2, 4, 7, 9]).every((s) => ctx.steps.includes(s));
 
   return {
     shapes: named(shapes),
-    sounding: mod12(move) ? named({ pc: mod12(shapes.pc + move), minor: shapes.minor }) : null,
+    sounding: mod12(move) ? named({ ...shapes, pc: mod12(shapes.pc + move) }, false) : null,
     tuningShift: tune,
     keyFrom,
     auto,
@@ -504,7 +615,9 @@ export function analyse(input: SongInput): Analysis {
     unread,
     fits,
     closest: fits.length ? [] : all.slice(0, 2),
-    pentatonic: { name: `${keyName(shapes.pc)} ${shapes.minor ? "minor" : "major"} pentatonic`, href: SITE + scaleHref(pent, shapes.pc), outside: [] },
+    pentatonic: pentFits
+      ? { name: `${homeName(shapes)} ${pent} pentatonic`, href: SITE + scaleHref(`${pent}-pentatonic`, shapes.pc), outside: [] }
+      : { name: keyLabel(shapes), href: SITE + scaleHref(shapes.mode!, shapes.pc), outside: [] },
   };
 }
 
@@ -538,4 +651,95 @@ export function findShift(written: string[], shown: string[], prefer = 0): numbe
 export { DRUMS } from "../../src/features/instruments/sequencer/sequencer";
 export { GROOVES, DRUM_LANE_IDS } from "../../src/features/instruments/sequencer/grooves";
 export { detectPitch, hzToNote, createSmoother } from "../../src/features/tuner/pitch";
-export { readHz, resolveChoice, sanitiseChoice, withInstrument, TUNER_INSTRUMENTS, DEFAULT_CHOICE } from "../../src/features/tuner/choice";
+export { sanitiseChoice, withInstrument, TUNER_INSTRUMENTS, DEFAULT_CHOICE } from "../../src/features/tuner/choice";
+
+// ---------------------------------------------------------------- the song's tuning
+
+/** One string of the song's tuning beside the same string in standard tuning. */
+export interface SongString {
+  /** 1 is the thinnest string, as players count them */
+  number: number;
+  /** as the tab spells it: "E♭" */
+  note: string;
+  standard: string;
+  /** semitones from standard: -4 is four semitones lower */
+  move: number;
+}
+
+export interface SongTuning {
+  /** "C standard", or the tab's own name when attunr has no preset with these notes */
+  name: string;
+  /** "C F A♯ D♯ G C", low string first, spelled as the tab does */
+  notes: string;
+  /** the tab doesn't give one, so this is standard tuning */
+  assumed: boolean;
+  /** what the tuner is set to; null when the notes can't be read or aren't on an instrument it knows */
+  instrument: InstrumentId | null;
+  tuning: Tuning | null;
+  /** low string first; empty with no tuning */
+  strings: SongString[];
+}
+
+// Standard tunings to count from, low string first, by how many strings the tab names. The tab gives no octaves.
+const STANDARDS: { id: InstrumentId; midi: number[] }[] = [
+  { id: "guitar", midi: [40, 45, 50, 55, 59, 64] },
+  { id: "guitar", midi: [35, 40, 45, 50, 55, 59, 64] },
+  { id: "bass", midi: [28, 33, 38, 43] },
+  { id: "bass", midi: [23, 28, 33, 38, 43] },
+  { id: "ukulele", midi: [67, 60, 64, 69] },
+];
+
+// A string is tuned down further than up, so a note reads as up to 8 semitones below its standard note or 3 above.
+const moveFrom = (midi: number, pc: number) => ((mod12(pc - midi) + 8) % 12) - 8;
+const stringOf = (midi: number): TunerString => ({ name: SHARP_NAMES[mod12(midi)], octave: Math.floor(midi / 12) - 1, midi });
+
+/**
+ * The tuning a tab gives ("C F A# D# G C"), matched with the tuner's presets by its notes, not its name, and each
+ * string beside standard tuning. With none given it's standard tuning for the tab's instrument, marked as assumed.
+ * `type` is UG's kind of tab ("Chords", "Ukulele Chords", "Bass Tabs").
+ */
+export function songTuning(given: { name?: string | null; value?: string | null } | null | undefined, type = ""): SongTuning {
+  const kind: InstrumentId = /ukulele/i.test(type) ? "ukulele" : /bass/i.test(type) ? "bass" : "guitar";
+  const value = String(given?.value ?? "").trim();
+  const words = value ? value.split(/[\s,-]+/) : STANDARDS.find((x) => x.id === kind)!.midi.map((m) => SHARP_NAMES[mod12(m)]);
+  const notes = words.map((w) => pretty(w.charAt(0).toUpperCase() + w.slice(1))).join(" ");
+  const pcs = words.map(notePc);
+  const own = String(given?.name ?? "").trim();
+  const spelled = (x: string) => ascii(x).toLowerCase().replace(/[^a-g#]/g, "");
+  // UG often names a tuning by its notes: that says nothing the notes don't.
+  const fallback = own && spelled(own) !== spelled(value) && !/^custom$/i.test(own) ? own : "Custom tuning";
+  const fits = STANDARDS.filter((x) => x.midi.length === words.length && (words.length !== 4 || kind === "guitar" || x.id === kind));
+  if (!fits.length || pcs.some((p) => p === null)) return { name: fallback, notes, assumed: false, instrument: null, tuning: null, strings: [] };
+  // Four strings on a tab that doesn't say its instrument: the one the notes sit closest to.
+  const far = (x: { midi: number[] }) => x.midi.reduce((n, m, i) => n + Math.abs(moveFrom(m, pcs[i]!)), 0);
+  const std = [...fits].sort((x, y) => far(x) - far(y))[0];
+  const instrument = INSTRUMENTS.find((i) => i.id === std.id)!;
+  const preset = instrument.tunings.find((t) => t.strings.length === pcs.length && t.strings.every((x, i) => mod12(x.midi) === pcs[i]));
+  const midi = std.midi.map((m, i) => preset?.strings[i].midi ?? m + moveFrom(m, pcs[i]!));
+  const plain = midi.every((m, i) => m === std.midi[i]);
+  return {
+    name: preset ? preset.name.replace(/ \(.*\)$/, "") : plain ? "Standard" : fallback,
+    notes,
+    assumed: !value,
+    instrument: std.id,
+    tuning: preset ?? { id: "song", name: fallback, strings: midi.map(stringOf) },
+    strings: midi.map((m, i) => ({ number: midi.length - i, note: notes.split(" ")[i], standard: SHARP_NAMES[mod12(std.midi[i])], move: m - std.midi[i] })),
+  };
+}
+
+/** The tuner's choice, or the song's own strings while it's set to the song. Those are never saved: sanitiseChoice drops them. */
+export interface SongChoice extends tunerChoice.TunerChoice {
+  song?: Tuning;
+}
+
+export function resolveChoice(c: SongChoice): ReturnType<typeof tunerChoice.resolveChoice> {
+  const r = tunerChoice.resolveChoice(c);
+  return c.song ? { ...r, tuning: c.song } : r;
+}
+
+export function readHz(hz: number, c: SongChoice): tunerChoice.TunerRead {
+  if (!c.song) return tunerChoice.readHz(hz, c);
+  const near = nearestString(hz, c.a4, c.song.strings);
+  const s = c.song.strings[near.index];
+  return { name: s.name, octave: s.octave, cents: near.cents, heard: hzToNote(hz, c.a4), string: near.index };
+}
