@@ -38,7 +38,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: BG, color: INK, fontFamily: "Geist" }}>
         {art && (shot ? (
           <div style={{ display: "flex", width: 1200, height: 440, overflow: "hidden" }}>
-            <img src={art} width={1200} height={773} alt="" />
+            <img src={art} width={1200} height={750} alt="" />
           </div>
         ) : <img src={art} width={1200} height={480} alt="" />)}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexGrow: 1, padding: "0 56px" }}>

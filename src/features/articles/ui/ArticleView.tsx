@@ -19,7 +19,6 @@ import { articleLabels, headingId, type Article, type ArticleBlock } from "../mo
 import ArticleCard from "./ArticleCard";
 import ChordChain, { CagedChain } from "./ChordChain";
 import ChordFinder from "./ChordFinder";
-import DownloadGate from "./DownloadGate";
 import KeyChart from "./KeyChart";
 import { ArticleLabels, LabelSwitch } from "./ArticleLabels";
 import NamesChart from "./NamesChart";
@@ -109,8 +108,15 @@ function Block({ block, lines, root }: { block: ArticleBlock; /** the block's li
     }
     case "chord-finder":
       return <ChordFinder />;
-    case "download":
-      return <div className="my-2"><DownloadGate href={block.href} label={block.label} accept={block.accept} /></div>;
+    case "install":
+      return (
+        <div className="my-4 flex flex-col items-center gap-2 text-center">
+          <a href={block.href} target="_blank" rel="noopener" className="rounded-full bg-sky-400 px-8 py-3 text-lg font-semibold text-slate-950 transition hover:bg-sky-300">
+            {block.label}
+          </a>
+          <p className="text-sm text-slate-400">{block.note}</p>
+        </div>
+      );
     case "key-chart":
       return <KeyChart tonic={block.tonic} minor={block.minor} />;
     case "chord-chain":

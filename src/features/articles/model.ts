@@ -53,8 +53,8 @@ export type ArticleBlock =
    * each with its exact frets, as `chord-shapes` writes them, and a caption under it ("A shape")
    */
   | { type: "chord-chain"; chords: { chord: string; frets: string; caption: string }[] }
-  /** a file to download behind a checkbox (`ui/DownloadGate.tsx`): `accept` is what the reader agrees to (the disclaimer above it), `label` the button */
-  | { type: "download"; href: string; label: string; accept: string }
+  /** the page's main button, to a store page in a new tab (the Chrome Web Store), with a short `note` under it */
+  | { type: "install"; href: string; label: string; note: string }
   /** a button to a heading further down the page (`to`, the heading's text exactly, `headingId`), for a reader who came for that part: "Skip to Install it" */
   | { type: "jump"; to: string; label: string };
 
