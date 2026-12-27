@@ -2,12 +2,9 @@
 // and can't reach the extension's storage. It answers the overlay's window messages, and reads, writes or removes
 // only one song's notes at a time (keys "note:" and the tab's id). Chrome syncs them to your other computers when
 // Chrome sync is on.
-// It also passes on Reader view's ask for your liked songs to background.js, which loads them from your My tabs page,
-// and hands the list back. Your playlists, and when you last opened each song, stay in Chrome's local storage on this
+// It also passes on Reader view's ask for your liked songs and UG playlists to background.js, which loads them from your
+// own UG pages, and hands the list back. The playlists you make in attunr, and when you last opened each song, stay in Chrome's local storage on this
 // computer (keys "playlists" and "opened"). And it draws the "Opening Reader view" screen, since it runs first.
-// It also passes on Reader view's tuner's three asks about the microphone. Any script in UG's
-// page can post these messages, so none of them can allow the microphone: "state" reads the setting, "ask" has Chrome
-// ask each time, and "options" opens attunr's own page (only right after a press), where you can keep it allowed.
 //
 // Source: musickit scripts/ug-theory/store.js. `npm run ug-theory` copies it into the attunr extension.
 (() => {
@@ -127,20 +124,11 @@
     if (e.source === window && d?.mk === "mk-liked") {
       let r;
       try {
-        r = await chrome.runtime.sendMessage({ type: "mk-liked", fresh: !!d.fresh });
+        r = await chrome.runtime.sendMessage({ type: "mk-liked", what: String(d.what || "liked"), list: String(d.list || ""), fresh: !!d.fresh });
       } catch (err) {
         r = { ok: false, error: String(err?.message || err) };
       }
       postMessage({ mk: "mk-liked-reply", id: d.id, ok: !!r?.ok, value: r?.value ?? null, error: r?.error }, location.origin);
-      return;
-    }
-    if (e.source === window && d?.mk === "mk-mic") {
-      if (!["state", "ask", "options"].includes(d.op) || (d.op === "options" && !navigator.userActivation?.isActive)) return;
-      let r;
-      try {
-        r = await chrome.runtime.sendMessage({ type: "mk-mic", op: d.op });
-      } catch {} // the extension was updated or removed while this page was open
-      postMessage({ mk: "mk-mic-reply", id: d.id, ok: !!r?.ok, can: !!r?.can, keep: !!r?.keep, blocked: !!r?.blocked }, location.origin);
       return;
     }
     if (e.source !== window || d?.mk !== "mk-notes" || typeof d.key !== "string" || !/^note:[\w-]{1,40}$/.test(d.key)) return;

@@ -1,6 +1,5 @@
 // attunr's tuner in the toolbar button's popover (tuner.html?popup), or on a page of its own. Same meter as the one in Reader view
 // (the app's YIN pitch code from theory.js, read 30 times a second and smoothed), listening only while it runs and shows.
-// tuner.html?mic is another page: Reader view's microphone setting, at the end of this file.
 //
 // Source: musickit scripts/ug-theory/tuner.js. `npm run ug-theory` copies it into the attunr extension.
 (() => {
@@ -117,13 +116,12 @@
       $("tGo").textContent = "Stop";
       $("tGo").setAttribute("aria-pressed", "true");
       draw(null);
-      showKept();
     } catch (e) {
       if (n !== attempt) return;
       $("tGo").textContent = "Start tuner";
       const blocked = e?.name === "NotAllowedError" || e?.name === "SecurityError";
       $("tErr").textContent = blocked
-        ? "The microphone could not be opened. Chrome may have blocked it for attunr. Open the settings below, set Microphone to Allow, then press Start tuner."
+        ? `The microphone could not be opened. Chrome may have blocked it for attunr. Open the settings below, set Microphone to Allow, then press Start tuner.`
         : "The microphone could not be opened. Check that one is connected, then press Start tuner.";
       $("tErr").classList.remove("note");
       $("tErr").hidden = false;
@@ -156,16 +154,19 @@
   drawTuning();
 
   const params = new URLSearchParams(location.search);
-  if (params.has("mic")) return micPage();
 
   // Microphone permission. Chrome can't show its microphone prompt in the toolbar popover (a prompt there is
   // dismissed at once, and three dismissals make Chrome block the microphone for the extension), so the popover never
   // asks: it never calls getUserMedia unless the permission is already granted, and it never opens a tab by itself.
   // Only when you press Start tuner without the permission does it offer one clearly labelled step: a full page that
   // asks once. Chrome's "Allow this time" ends when that page closes, so it suits tuning on that page; the popover needs
-  // the lasting choice. An extension can't change the microphone setting of its own pages (Chrome refuses the rule), so
-  // attunr can't take that lasting choice back when the popover closes: it says so, and links to Chrome's setting.
+  // the lasting choice.
+  //
+  // Once allowed, Chrome doesn't ask again, and an extension can't take that back for its own pages. So the box under the
+  // tuner is about listening, not permission: "Autostart" off means it waits for Start tuner every time.
   const inPopup = params.has("popup");
+  const AUTO = "attunr.tunerAutostart";
+  const autostart = () => { try { return localStorage.getItem(AUTO) !== "0"; } catch { return true; } }; // on unless you turn it off
   const micState = () => navigator.permissions.query({ name: "microphone" }).then((x) => x.state, () => "prompt");
   const say = (text, note) => { $("tErr").textContent = text; $("tErr").classList.toggle("note", !!note); $("tErr").hidden = false; };
   // Chrome's own settings page for this extension, where Microphone can be set to Allow, Ask or Block.
@@ -178,10 +179,8 @@
     $("tAllow").onclick = openSettings;
     $("tAllow").hidden = false;
   }
-  $("tSet").onclick = openSettings;
-  async function showKept() {
-    $("tKept").hidden = (await micState()) !== "granted";
-  }
+  $("tAuto").checked = autostart();
+  $("tAuto").onchange = (e) => { try { localStorage.setItem(AUTO, e.target.checked ? "1" : "0"); } catch {} };
   async function needAccess() {
     const state = await micState();
     if (state === "granted") return false;
@@ -190,7 +189,7 @@
       say("The microphone is blocked for attunr. Open its settings, set Microphone to Allow, then open the tuner again.");
       showSettings();
     } else {
-      say("Chrome can only ask for the microphone on a full page, which opens in a new tab. Choose \u201cAllow while visiting the site\u201d and the tuner works here from then on. Choose \u201cAllow this time\u201d to tune in that tab only.", true);
+      say("Chrome asks on a full page, in a new tab. Choose \u201cAllow while visiting the site\u201d there and the tuner works here from then on.", true);
       $("tAllow").textContent = "Allow microphone (opens a tab)";
       $("tAllow").onclick = () => { chrome.tabs.create({ url: chrome.runtime.getURL("tuner.html?setup") }); close(); };
       $("tAllow").hidden = false;
@@ -216,13 +215,15 @@
 
   (async () => {
     if (inPopup) {
-      // Granted already: listen straight away. Otherwise wait for Start tuner; the string tones work without it.
-      if ((await micState()) === "granted") start();
+      // Allowed already and Autostart on: listen straight away. Otherwise wait for Start tuner; the string tones work without it.
+      if (autostart() && (await micState()) === "granted") start();
       return;
     }
+    // The setup page is there to ask, so it always starts.
+    if (!params.has("setup") && !autostart()) return;
     const started = start(); // its first step clears the message line, so the setup note goes in after it
     if (!params.has("setup")) return;
-    const done = () => say("Done. If you chose \u201cAllow while visiting the site\u201d, the tuner in the toolbar button now listens straight away. You can close this tab.", true);
+    const done = () => say("Done. If you chose \u201cAllow while visiting the site\u201d, the tuner in the toolbar button now works without asking. You can close this tab.", true);
     if ((await micState()) === "granted") { await started; if (!$("tErr").hidden) return; done(); return; }
     say("Chrome will ask for the microphone. Choose \u201cAllow while visiting the site\u201d so the toolbar tuner can use it from then on, or \u201cAllow this time\u201d to tune on this page only.", true);
     const status = await navigator.permissions.query({ name: "microphone" }).catch(() => null);
@@ -231,43 +232,5 @@
 
   function siteSettings(origin) {
     return `chrome://settings/content/siteDetails?site=${encodeURIComponent(origin)}`;
-  }
-
-  // Reader view's microphone setting (tuner.html?mic). Reader view's tuner runs in Ultimate Guitar's page, where any script
-  // of that page could press its buttons, so what keeps the microphone allowed is chosen here, on attunr's own page.
-  // It never opens the microphone itself. Asking for the contentSettings permission needs a press on an extension page too.
-  function micPage() {
-    document.documentElement.classList.add("mic");
-    document.title = "Microphone in Reader view \u00b7 attunr";
-    document.querySelector("h1 span").textContent = "Microphone";
-    const page = $("micPage");
-    page.hidden = false;
-    page.innerHTML = `<h2>The microphone in Reader view</h2>
-      <p>The microphone turns off when you close the tuner. What Chrome does the next time is up to you.</p>
-      <div id="mOn" hidden><label><input type="checkbox" id="mKeep"> Keep the microphone allowed on Ultimate Guitar</label>
-        <p id="mState" role="status"></p></div>
-      <div id="mOff" hidden><p>Now, Chrome keeps the microphone allowed on Ultimate Guitar once you allow it. attunr can have Chrome ask each time you start the tuner instead.</p>
-        <p>For this, attunr needs Chrome's permission to change website settings. Chrome's question names more settings than the microphone. attunr changes only one: the microphone on tabs.ultimate-guitar.com.</p>
-        <button type="button" class="tgo" id="mAsk">Ask me each time</button>
-        <p id="mNo" role="status" hidden>Nothing changed. The microphone still turns off when you close the tuner, and Chrome keeps it allowed on Ultimate Guitar. To remove it by hand, open the settings below and set Microphone to Ask.</p>
-        <button type="button" class="tallow" id="mSite">Open microphone settings</button></div>
-      <p>This is for the tuner in Reader view. The tuner in Chrome's toolbar has its own permission, which only Chrome's settings can change.</p>`;
-    const send = async (op) => {
-      const r = await chrome.runtime.sendMessage({ type: "mk-mic", op });
-      if (!r?.ok) return;
-      $("mOn").hidden = !r.can;
-      $("mOff").hidden = r.can;
-      $("mKeep").checked = r.keep;
-      $("mState").textContent = r.keep ? "Chrome doesn't ask again after you allow it."
-        : "Chrome asks each time you start the tuner. You can close this tab.";
-    };
-    $("mKeep").onchange = (e) => send(e.target.checked ? "keep" : "ask");
-    $("mSite").onclick = () => chrome.tabs.create({ url: siteSettings("https://tabs.ultimate-guitar.com") });
-    $("mAsk").onclick = async () => {
-      const yes = await chrome.permissions.request({ permissions: ["contentSettings"] }).catch(() => false);
-      $("mNo").hidden = yes;
-      if (yes) send("ask");
-    };
-    send("state");
   }
 })();

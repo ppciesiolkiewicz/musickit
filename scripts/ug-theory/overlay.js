@@ -14,6 +14,7 @@
   const PREF = "mk-overlay";
   const prefs = (() => { try { return JSON.parse(localStorage.getItem(PREF)) || {}; } catch { return {}; } })();
   const savePrefs = () => { try { localStorage.setItem(PREF, JSON.stringify(prefs)); } catch {} };
+  delete prefs.likedQ; // the Liked search was kept between openings; now it starts empty
   delete prefs.badges; // chord numbers are always shown; this was their on/off setting
   const DEFAULT_SIZE = 18;
   prefs.size ??= DEFAULT_SIZE;
@@ -277,6 +278,9 @@
     .src { display: inline-block; margin-left: 6px; padding: 0 5px; border: 1px solid var(--line); border-radius: 4px; color: var(--soft);
       font: 600 10px/1.5 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .06em; vertical-align: 2px; white-space: nowrap; }
     .src.guess, .src.mine { border-color: color-mix(in oklab, var(--warn) 60%, transparent); color: var(--warn); }
+    .kcount { display: flex; flex-wrap: wrap; align-items: center; gap: 0 5px; }
+    .kcount button { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--soft); cursor: pointer; }
+    .kcount button:hover { color: var(--ink); background: var(--btn-hover); }
     .kpick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 4px 0 8px; }
     .kpick select, .kpick button { height: 28px; border: 1px solid var(--btn-line); border-radius: 6px; background: var(--btn); color: var(--ink);
       font: 13px system-ui, sans-serif; padding: 0 6px; cursor: pointer; }
@@ -464,12 +468,7 @@
     .tpop .terr.note { color: var(--ink); }
     /* Under the meter: what happens to the sound and to Chrome's microphone permission. */
     .tpop .tmic { align-self: stretch; margin: 0; padding-top: 8px; border-top: 1px solid var(--line); color: var(--soft); font-size: 12px; line-height: 1.4; }
-    .tpop .tmic:empty { display: none; }
-    .tpop .tmic label { color: var(--ink); font-weight: 600; margin-bottom: 2px; }
-    .tpop .tmic input { margin: 0; flex: none; }
-    .tpop .tmic button { display: block; margin-top: 6px; height: 28px; padding: 0 10px; border: 1px solid var(--btn-line); border-radius: 8px;
-      background: var(--btn); color: var(--ink); font: 600 12px/1 system-ui, sans-serif; cursor: pointer; }
-    .tpop .tmic button:hover { background: var(--btn-hover); }
+
     /* The song's tuning, in the toolbar and under the song's name: point at it, focus it or press it for its strings. */
     .tuneBtn { padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 600; text-align: left; cursor: pointer;
       text-decoration: underline dotted; text-underline-offset: 3px; border-radius: 4px; }
@@ -620,7 +619,7 @@
     .lk-head .seg button { height: 28px; font: 600 12px/1 system-ui, sans-serif; }
     .liked .close { width: 28px; height: 28px; min-width: 28px; }
     .lk-btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 28px; padding: 0 10px; border: 1px solid var(--btn-line); border-radius: 8px;
-      background-color: var(--btn); color: var(--ink); font: 600 12px/1 system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
+      background-color: var(--btn); color: var(--ink); font: 600 12px/1 system-ui, sans-serif; text-decoration: none; cursor: pointer; white-space: nowrap; }
     .lk-btn:hover { background-color: var(--btn-hover); }
     .lk-btn.del { border-color: color-mix(in oklab, var(--out) 60%, transparent); color: var(--out); }
     .lk-name { flex: 1; display: flex; gap: 6px; min-width: 0; margin: 0; }
@@ -650,13 +649,14 @@
     @keyframes lk-turn { to { transform: rotate(1turn); } }
     @media (prefers-reduced-motion: reduce) { .lk-wait i { display: none; } }
     .lk-msg { margin: 0; padding: 16px 8px; color: var(--soft); }
+    .lk-msg .ic { display: inline-block; vertical-align: -2px; }
     .lk-status { display: flex; align-items: center; gap: 10px; margin: 0; padding: 8px 16px; border-top: 1px solid var(--line); color: var(--ink); font-size: 13px; }
     .lk-status:empty { display: none; }
     .lk-status span { min-width: 0; overflow-wrap: anywhere; }
-    /* The + button's menu: your playlists, ticked where the song is in one, and New playlist. */
+    /* Add this song's menu: your playlists, ticked where the song is in one, and New playlist. */
     .lk-menu { position: fixed; width: 240px; max-width: calc(100vw - 16px); max-height: min(320px, calc(100vh - 16px)); box-sizing: border-box; display: flex; flex-direction: column;
       gap: 2px; padding: 6px; background: var(--tool); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 28px rgb(0 0 0 / .3); }
-    .lk-menu h3 { margin: 4px 8px 6px; font: 600 12px/1.3 system-ui, sans-serif; text-transform: none; letter-spacing: 0; color: var(--soft); }
+    .lk-menu h3 { margin: 4px 8px 6px; font: 600 12px/1.3 system-ui, sans-serif; text-transform: none; letter-spacing: 0; color: var(--soft); overflow-wrap: anywhere; }
     .lk-menu .pls { min-height: 0; overflow: auto; display: grid; gap: 2px; }
     .lk-menu .it { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 8px; border: 0; border-radius: 8px; background: none; color: var(--ink);
       font: 600 13px/1.2 system-ui, sans-serif; text-align: left; cursor: pointer; }
@@ -862,7 +862,8 @@
       ${scales}
       ${solo}`;
     $("x").onclick = toggle;
-    for (const id of ["keyPick", "keyScale"]) $(id).onchange = () => setSongKey(keyValue(Number($("keyPick").value), $("keyScale").value), id);
+    $("keyEdit").onclick = () => { keyOpen = !keyOpen; render(); $("keyEdit").focus(); };
+    if (keyOpen) for (const id of ["keyPick", "keyScale"]) $(id).onchange = () => setSongKey(keyValue(Number($("keyPick").value), $("keyScale").value), id);
     for (const b of $("panel").querySelectorAll("[data-key]")) b.onclick = () => setSongKey(b.dataset.key);
     if ($("keyBack")) $("keyBack").onclick = () => setSongKey(null);
     bindPanelChords(a.shapes);
@@ -876,12 +877,13 @@
     return from === "ug" || from === "ug-shapes" ? `<span class="src">from the tab</span>` : "";
   }
 
-  // The key picker: the keys the chords fit best as buttons, then any home note with any scale. A key is the chord
+  // The key the numbers count from, with a pencil that opens the picker: what it means, the keys the chords fit best as buttons, then any home note with any scale. A key is the chord
   // shapes' key, as the tab is written; with a capo or a tuning, each says what it sounds as. Your choice is kept for this tab.
   const KEY_NAMES = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "G#", "A", "Bb", "B"];
   // A key as prefs.keys holds it: "A", "C#m", "D dorian". `scale` is an id from T.KEY_SCALES.
   const keyValue = (pc, scale) => KEY_NAMES[mod12(pc)] + ({ major: "", minor: "m" }[scale] ?? ` ${scale}`);
   const scaleOf = (k) => k.mode || (k.minor ? "minor" : "major");
+  let keyOpen = false; // the picker is open: the pencil beside the key opens and closes it
   function keyPicker(a) {
     const move = mod12((song.capo || 0) + (a.tuningShift || 0));
     const tonic = (pc) => T.keyLabelOf({ ...a.shapes, flat: a.shapes.flat && !mod12(pc - a.shapes.pc), pc: mod12(pc) }).split(" ")[0];
@@ -897,10 +899,12 @@
     const back = a.keyFrom === "user" && a.auto
       ? `<button type="button" id="keyBack">${a.auto.from === "guess" ? `Back to the guess, ${esc(a.auto.name)}` : `Back to the tab's key, ${esc(a.auto.name)}`}</button>`
       : "";
-    return `<div class="kpick" role="group" aria-label="Key to count from" aria-describedby="keyNote"><span>Key to count from</span>
+    const edit = `<p class="kcount">Key to count from: <b>${esc(a.shapes.name)}</b><button type="button" id="keyEdit" aria-expanded="${keyOpen}" aria-label="${keyOpen ? "Close the key picker" : "Change the key to count from"}" title="${keyOpen ? "Close" : "Change the key to count from"}">${icon(keyOpen ? "x" : "pencil", 13)}</button></p>`;
+    if (!keyOpen) return edit;
+    return `${edit}<div class="kpick" role="group" aria-label="Key to count from" aria-describedby="keyNote">
+      <p class="muted" id="keyNote">The home note of this key is number 1, and every chord is numbered from it. In C major, C is I, F is IV and G is V. The notes and scales below come from this key too. If the key sounds wrong, pick another. It only changes what attunr explains: the song's chords stay the same.</p>
       <select id="keyPick" aria-label="Home note of the key">${notes}</select>
       <select id="keyScale" aria-label="Scale of the key">${scales}</select>
-      <p class="muted" id="keyNote">Changes the numbers, notes and scales, not the chords.</p>
       <div class="fit"><span class="muted">Best fits</span>${fit}</div>${back}</div>`;
   }
 
@@ -914,7 +918,7 @@
     savePrefs();
     refresh();
     if (!$("reader").hidden) transposeTo(readerSteps);
-    $(from)?.focus();
+    ($(from) || $("keyEdit"))?.focus();
   }
 
   // The table's chords open the same popover as the reader's, in the key the table counts in (the tab as written):
@@ -1780,42 +1784,7 @@
       <div class="tstr" id="tStr" role="group" aria-label="Strings: tap one to hear it"></div>
       <button type="button" class="tgo" id="tGo" aria-pressed="false">Start tuner</button>
       <p class="terr" id="tErr" role="alert" hidden></p>
-      <p class="tmic" id="tMic"></p>
-      <p class="tmic">Your sound is analysed on this computer. It is never recorded or uploaded. The microphone is on only while the tuner is open.</p>`;
-  }
-
-  // What Chrome does with the microphone permission after the tuner closes. background.js holds the setting: the page can
-  // ask for Chrome to ask each time, and can only open attunr's own page to keep the microphone allowed.
-  let micAccess = null; // { can: attunr has the permission it needs for this, keep: the microphone stays allowed, blocked: you chose Block }
-  let micAsked = 0;
-  function askMic(op) {
-    return new Promise((ok) => {
-      const id = `mic${++micAsked}`;
-      const done = (v) => { clearTimeout(timer); removeEventListener("message", on); if (v?.ok) micAccess = { can: v.can, keep: v.keep, blocked: v.blocked }; ok(); };
-      const on = (e) => { if (e.source === window && e.data?.mk === "mk-mic-reply" && e.data.id === id) done(e.data); };
-      const timer = setTimeout(done, 2000);
-      addEventListener("message", on);
-      postMessage({ mk: "mk-mic", id, op }, location.origin);
-    });
-  }
-  let micRefused = false; // Chrome refuses the microphone here without asking
-  function drawMicAccess() {
-    const p = $("tMic");
-    if (!p || !micAccess) return;
-    const { can, keep } = micAccess;
-    p.innerHTML = can
-      ? `<label><input type="checkbox" id="tKeep" ${keep ? "checked" : ""}> Keep the microphone allowed on this site</label>
-         ${keep ? "Chrome doesn't ask again after you allow it." : `${micRefused ? "" : "Chrome asks each time you start the tuner. "}Ticking the box opens a tab where you confirm it.`}`
-      : `Once you allow the microphone, Chrome keeps it allowed on this site after you close the tuner. To remove it by hand, press the icon to the left of the web address and turn Microphone off.
-         <button type="button" id="tAsk">Ask me each time (opens a tab)</button>`;
-    if ($("tAsk")) $("tAsk").onclick = () => askMic("options");
-    if ($("tKeep")) $("tKeep").onchange = async (e) => {
-      if (e.target.checked) { e.target.checked = false; askMic("options"); return; }
-      if (tuner) { stopMic(); micOff("Chrome asks for the microphone the next time you press Start tuner."); }
-      await askMic("ask");
-      drawMicAccess();
-    };
-    placeTuner();
+      <p class="tmic">The microphone stops every time the tuner is closed or minimized. Your sound is analysed on this computer. It is never recorded or uploaded.</p>`;
   }
 
   // The tuning list and the strings follow the instrument and tuning chosen.
@@ -1908,9 +1877,6 @@
   document.addEventListener("visibilitychange", async () => {
     if (!tunerOpen) return;
     if (document.hidden) { if (tuner) pauseMic(); return; }
-    await askMic("state"); // you may have changed it on attunr's page meanwhile
-    if (!tunerOpen) return;
-    drawMicAccess();
     if (!micPaused) return;
     const state = await micGranted();
     if (!tunerOpen || !micPaused || document.hidden) return;
@@ -1926,9 +1892,6 @@
     $("tErr").classList.remove("note");
     $("tGo").textContent = "Starting…";
     try {
-      await askMic("state"); // so background.js has its rule in place before Chrome decides whether to ask
-      if (n !== tuneAttempt || !tunerOpen) return;
-      drawMicAccess();
       const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
       if (n !== tuneAttempt || !tunerOpen) { stream.getTracks().forEach((x) => x.stop()); return; }
       if (document.hidden) { stream.getTracks().forEach((x) => x.stop()); pauseMic(); return; }
@@ -1948,7 +1911,6 @@
         else if (++quiet === 16) { smooth.reset(); drawTuner(null); }
       }, 1000 / 30);
       tuner = { stream, ctx, timer, raf: 0 };
-      if (micRefused) { micRefused = false; drawMicAccess(); }
       tuner.raf = requestAnimationFrame(glide);
       $("tGo").textContent = "Stop";
       $("tGo").setAttribute("aria-pressed", "true");
@@ -1956,16 +1918,9 @@
     } catch (e) {
       if (n !== tuneAttempt) return;
       const refused = e?.name === "NotAllowedError" || e?.name === "SecurityError";
-      if (refused) await askMic("state"); // if you chose Block, background.js takes its rule away so Chrome keeps to it
       const blocked = refused && (await micGranted()) === "denied";
       if (n !== tuneAttempt) return;
-      micRefused = blocked;
-      drawMicAccess();
-      // Close Chrome's question without an answer a few times and Chrome stops asking for a week. attunr's rule greys out
-      // Chrome's own switch for it, so the way back is the box under this line, which takes the rule away.
-      const tired = blocked && micAccess?.can && !micAccess.keep && !micAccess.blocked;
-      micOff(tired ? "Chrome has stopped asking for the microphone here, because its question was closed a few times. Tick the box below, then press Start tuner."
-        : blocked ? "Chrome is blocking the microphone on this site. Press the icon to the left of the web address, turn Microphone on, then press Start tuner."
+      micOff(blocked ? "Chrome is blocking the microphone on this site. Press the icon to the left of the web address, turn Microphone on, then press Start tuner."
         : refused ? "The tuner needs the microphone. Press Start tuner, then choose Allow when Chrome asks."
         : "The microphone could not be opened. Check that one is connected, then press Start tuner.");
       $("tErr").classList.remove("note");
@@ -1985,7 +1940,6 @@
     $("tX").onclick = () => setTuner(false);
     $("tGo").onclick = () => { if (tuner) { stopMic(); micOff(); } else startMic(); };
     drawTuning();
-    drawMicAccess();
     $("tInst").onchange = (e) => { forSong = false; setChoice(T.withInstrument(choice, e.target.value)); drawTuning(); drawTuner(null); };
     $("tTun").onchange = (e) => {
       forSong = e.target.value === "song";
@@ -2198,7 +2152,8 @@
   // Your liked songs on UG, all of them in one list with a search, in a box over Reader view. The extension loads
   // your My tabs page once (store.js asks background.js, which keeps the list for 10 minutes) and reads the list in it;
   // the songs themselves load only when you open one. Opening one goes to its page, where Reader view opens again.
-  // Beside them: your own playlists, which attunr keeps on this computer, and Find new, which opens UG's own search.
+  // Beside them: the playlists you make in attunr, which it keeps on this computer, your UG playlists, to read only,
+  // and Search songs, which opens UG's own search.
   let liked = null; // { items, at } once loaded
   let likedLoading = null;
   let likedError = "";
@@ -2215,26 +2170,57 @@
     else w.no(new Error(e.data.error || "no answer"));
   });
 
-  function getLiked(fresh = false) {
-    if (likedLoading) return likedLoading;
-    likedLoading = new Promise((ok, no) => {
+  // Asks for one of your lists on UG: your liked songs, your playlists ("lists"), or one playlist's songs ("list").
+  function askUg(fields) {
+    return new Promise((ok, no) => {
       const id = ++likedAsked;
       const timer = setTimeout(() => { likedWaiting.delete(id); no(new Error("Couldn't reach Ultimate Guitar")); }, 20000);
       likedWaiting.set(id, { ok, no, timer });
-      postMessage({ mk: "mk-liked", id, fresh }, location.origin);
-    })
+      postMessage({ mk: "mk-liked", id, ...fields }, location.origin);
+    });
+  }
+
+  function getLiked(fresh = false) {
+    if (likedLoading) return likedLoading;
+    likedLoading = askUg({ fresh })
       .then((v) => { liked = v; likedError = ""; })
       .catch((err) => { likedError = err.message; })
       .finally(() => { likedLoading = null; if (!$("liked").hidden && tab === "liked") drawSongs(); });
     return likedLoading;
   }
 
-  let tab = "liked"; // the box's tab: "liked", "lists" (Playlists) or "find" (Find new)
+  // Your playlists on UG: [{ id, name, count, songs, loading, error }], where songs come when you open one. Their ids
+  // begin with "ug:", so they can't be taken for attunr's own.
+  let ugLists = null;
+  let ugLoading = null;
+  let ugError = "";
+  const isUg = (id) => !!id?.startsWith("ug:");
+  const ugById = (id) => ugLists?.find((l) => l.id === id);
+  const drawLists = () => {
+    if (!$("liked").hidden && tab === "lists") drawSongs();
+  };
+  function getUgLists(fresh = false) {
+    if (ugLoading) return;
+    ugError = "";
+    ugLoading = askUg({ what: "lists", fresh })
+      .then((v) => { ugLists = v.items.map((l) => ({ ...l, id: `ug:${l.id}`, songs: null, loading: false, error: "" })); })
+      .catch((err) => { ugError = err.message; })
+      .finally(() => { ugLoading = null; drawLists(); });
+  }
+  function getUgSongs(l, fresh = false) {
+    if (l.loading) return;
+    l.loading = true;
+    l.error = "";
+    askUg({ what: "list", list: l.id.slice(3), fresh })
+      .then((v) => { l.songs = v.items; l.count = v.items.length; })
+      .catch((err) => { l.error = err.message; })
+      .finally(() => { l.loading = false; if (openList === l.id) drawLists(); });
+  }
+
+  let tab = "liked"; // the box's tab: "liked", "lists" (Playlists) or "find" (Search songs)
   let openList = null; // the id of the playlist that's open in Playlists
-  let headForm = ""; // what the row under the search asks for: "new" or "rename" a playlist, or whether to "delete" it
-  const queries = { lists: "", find: "" }; // what's typed in those tabs; the Liked tab keeps its own in prefs.likedQ
-  const query = () => (tab === "liked" ? prefs.likedQ || "" : queries[tab]);
-  const setQuery = (v) => { if (tab === "liked") { prefs.likedQ = v; savePrefs(); } else queries[tab] = v; };
+  let headForm = ""; // what the row under the search asks for: a new name ("rename") for a playlist, or whether to "delete" it
+  const queries = { liked: "", lists: "", find: "" }; // what's typed in each tab, until the box closes
 
   // Your playlists and when you last opened each song: { playlists: [{ id, name, songs }], opened: { tab id: time } }.
   // store.js keeps them, and answers each change with the whole library as it is after it.
@@ -2305,7 +2291,7 @@
     if (undo) p.querySelector("button").onclick = undo;
   }
 
-  const TABS = [["liked", "Liked"], ["lists", "Playlists"], ["find", "Find new"]];
+  const TABS = [["liked", "Liked"], ["lists", "Playlists"], ["find", "Search songs"]];
 
   function showLiked(open, back = false) {
     const p = $("liked");
@@ -2321,7 +2307,7 @@
     hidePop();
     if (!prefs.liked) { prefs.liked = true; savePrefs(); }
     openList = null;
-    queries.lists = queries.find = "";
+    queries.liked = queries.lists = queries.find = "";
     p.innerHTML = `<div class="lk-box">
       <div class="lk-top"><div class="lk-tabs" role="tablist" aria-label="Your songs">${TABS.map(([v, label]) =>
         `<button type="button" role="tab" data-tab="${v}" id="lkTab-${v}" aria-controls="lkList">${label}</button>`).join("")}</div>
@@ -2349,7 +2335,7 @@
       $(`lkTab-${next}`).focus();
     };
     const q = $("lkQ");
-    q.oninput = () => { setQuery(q.value); drawSongs(); };
+    q.oninput = () => { queries[tab] = q.value; drawSongs(); };
     q.onkeydown = (e) => {
       const first = $("lkList").querySelector(".lk-go");
       if (e.key === "ArrowDown" && first) { e.preventDefault(); first.focus(); }
@@ -2379,7 +2365,6 @@
       if (!el) return;
       if (el.dataset.list) return showList(el.dataset.list);
       const id = el.closest("li").dataset.song;
-      if (el.classList.contains("add")) return showMenu(shownSongs.find((t) => t.id === id), el);
       if (el.classList.contains("drop")) return dropSong(id);
       if (el.target === "_blank" || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
@@ -2396,11 +2381,14 @@
   function setTab(v) {
     tab = v;
     openList = null;
+    if (v === "lists" && !ugLists) getUgLists();
     showTab();
   }
   function showList(id) {
     openList = id;
     queries.lists = "";
+    const onUg = ugById(id);
+    if (onUg && !onUg.songs) getUgSongs(onUg);
     showTab();
     $("lkQ").focus();
   }
@@ -2413,9 +2401,9 @@
       b.tabIndex = b.dataset.tab === tab ? 0 : -1;
     }
     const q = $("lkQ");
-    q.placeholder = tab === "liked" ? "Search your liked songs" : tab === "find" ? "Type a song or an artist" : openList ? "Search this playlist" : "Search your playlists";
+    q.placeholder = tab === "liked" ? "Search your liked songs" : tab === "find" ? "Song or artist" : openList ? "Search this playlist" : "Search your playlists";
     q.setAttribute("aria-label", q.placeholder);
-    q.value = query();
+    q.value = queries[tab];
     drawHead();
     drawSongs();
     $("lkList").scrollTop = 0;
@@ -2470,7 +2458,7 @@
   function setHead(form) {
     headForm = form;
     drawHead();
-    if (!form) ($("plNew") || $("plRename") || $("lkQ")).focus();
+    if (!form) ($("plRename") || $("lkQ")).focus();
   }
 
   // The row under the search: what's listed and what you can do with it.
@@ -2479,9 +2467,8 @@
     if (!h) return;
     h.hidden = tab === "find";
     const list = tab === "lists" && openList ? listById(openList) : null;
-    if (tab === "lists" && openList && library && !list) openList = null; // deleted in another tab
-    const nameForm = (value, label, button) => `<form class="lk-name"><input id="plName" maxlength="60" autocomplete="off" aria-label="${label}" placeholder="${label}" value="${esc(value)}">
-      <button class="lk-btn">${button}</button><button type="button" class="lk-btn" id="plCancel">Cancel</button></form>`;
+    const onUg = tab === "lists" ? ugById(openList) : null;
+    if (tab === "lists" && openList && !onUg && (isUg(openList) || (library && !list))) openList = null; // deleted in another tab, or on UG
     if (tab === "liked") {
       h.innerHTML = `<h2 id="lkCount"></h2>
         <span class="seg" role="group" aria-label="Order">${[["recent", "Last liked", "The songs you liked last come first"], ["opened", "Last opened", "The songs you opened last come first"], ["az", "A–Z", "By artist, then song"]].map(([v, label, t]) =>
@@ -2495,16 +2482,16 @@
         drawSongs();
         $("lkList").scrollTop = 0;
       };
-    } else if (headForm === "new" || (headForm === "rename" && list)) {
-      h.innerHTML = nameForm(list && headForm === "rename" ? list.name : "", headForm === "new" ? "Name of the new playlist" : "New name", headForm === "new" ? "Create" : "Save");
+    } else if (headForm === "rename" && list) {
+      h.innerHTML = `<form class="lk-name"><input id="plName" maxlength="60" autocomplete="off" aria-label="New name" placeholder="New name" value="${esc(list.name)}">
+        <button class="lk-btn">Save</button><button type="button" class="lk-btn" id="plCancel">Cancel</button></form>`;
       const input = $("plName");
       h.querySelector("form").onsubmit = async (e) => {
         e.preventDefault();
-        const bad = headForm === "new" ? await changeLibrary("create", { name: input.value }) : await changeLibrary("rename", { list: openList, name: input.value });
+        const bad = await changeLibrary("rename", { list: openList, name: input.value });
         if (bad) return say(bad);
         say("");
-        if (headForm === "new") showList(library.playlists.at(-1).id);
-        else setHead("");
+        setHead("");
       };
       $("plCancel").onclick = () => { say(""); setHead(""); };
       input.focus();
@@ -2515,6 +2502,12 @@
       $("plKeep").onclick = () => setHead("");
       $("plDelete").onclick = deleteList;
       $("plKeep").focus();
+    } else if (onUg) {
+      h.innerHTML = `<button type="button" class="close" id="plBack" aria-label="Back to your playlists" title="Back to your playlists">${icon("chevron-left", 16)}</button>
+        <h2 title="${esc(onUg.name)}"><b>${esc(onUg.name)}</b><span id="lkCount"></span></h2>
+        <button type="button" class="close" id="lkFresh" aria-label="Load the playlist again" title="Load the playlist again">${icon("refresh-cw", 14)}</button>`;
+      $("plBack").onclick = () => { setTab("lists"); $("lkQ").focus(); };
+      $("lkFresh").onclick = () => { onUg.songs = null; getUgSongs(onUg, true); drawSongs(); };
     } else if (list) {
       const inIt = list.songs.some((t) => t.id === song?.id);
       h.innerHTML = `<button type="button" class="close" id="plBack" aria-label="Back to your playlists" title="Back to your playlists">${icon("chevron-left", 16)}</button>
@@ -2533,10 +2526,10 @@
       $("plRename").onclick = () => setHead("rename");
       $("plDel").onclick = () => (list.songs.length ? setHead("delete") : deleteList());
     } else if (tab === "lists") {
-      h.innerHTML = `<h2 id="lkCount"></h2><button type="button" class="lk-btn" id="plHere" aria-haspopup="dialog" aria-expanded="false" title="Add the song that's open now to a playlist">${icon("plus", 13)}Add this song</button>
-        <button type="button" class="lk-btn" id="plNew">${icon("plus", 13)}New playlist</button>`;
-      $("plNew").onclick = () => setHead("new");
-      $("plHere").onclick = (e) => showMenu(songHere(), e.currentTarget);
+      h.innerHTML = `<h2 id="lkCount"></h2><button type="button" class="lk-btn" id="plHere" aria-haspopup="dialog" aria-expanded="false" title="Add the song that's open now to a playlist, or to a new one">${icon("plus", 13)}Add this song</button>
+        <button type="button" class="close" id="lkFresh" aria-label="Load your Ultimate Guitar playlists again" title="Load your Ultimate Guitar playlists again">${icon("refresh-cw", 14)}</button>`;
+      $("lkFresh").onclick = () => { ugLists = null; getUgLists(true); drawSongs(); };
+      $("plHere").onclick = showMenu;
     }
   }
 
@@ -2566,22 +2559,21 @@
     (rows[Math.min(row, rows.length - 1)] || $("lkQ")).focus();
   }
 
-  // The + button's menu. A press on a playlist adds the song or takes it out, and the menu stays open so a song can go
-  // in several. Escape or a press anywhere else closes it.
-  let menu = null; // { song, id: the button's id or song, naming: a new playlist's name is being typed, error }
-  const menuButton = () => (menu?.id ? $(menu.id) : root.querySelector(`.lk-list li[data-song="${menu?.song.id}"] .add`));
-  function showMenu(t, btn) {
-    const same = menu && menuButton() === btn;
-    hideMenu();
-    if (same || !t) return;
+  // The menu of Add this song, the one button that puts the open song in playlists. A press on a playlist adds the song or
+  // takes it out, New playlist makes one with the song in it, and the menu stays open so the song can go in several.
+  // Escape or a press anywhere else closes it.
+  let menu = null; // { song, naming: a new playlist's name is being typed, error }
+  function showMenu() {
+    if (menu) return hideMenu();
+    const t = songHere();
     const m = document.createElement("div");
     m.className = "lk-menu";
     m.id = "lkMenu";
     m.setAttribute("role", "dialog");
     m.setAttribute("aria-label", `Add ${t.song} to a playlist`);
-    menu = { song: t, id: btn.id, naming: false, error: "" };
+    menu = { song: t, naming: false, error: "" };
     $("liked").append(m);
-    btn.setAttribute("aria-expanded", "true");
+    $("plHere").setAttribute("aria-expanded", "true");
     m.onkeydown = (e) => {
       if (e.key === "Escape") {
         e.preventDefault();
@@ -2599,14 +2591,14 @@
   }
   function hideMenu(back = false) {
     if (!menu) return;
-    const b = menuButton();
+    const b = $("plHere");
     b?.setAttribute("aria-expanded", "false");
     menu = null;
     $("lkMenu")?.remove();
     if (back) (b || $("lkQ"))?.focus();
   }
   function placeMenu() {
-    const m = $("lkMenu"), b = menuButton()?.getBoundingClientRect();
+    const m = $("lkMenu"), b = $("plHere")?.getBoundingClientRect();
     if (!m || !b) return;
     m.style.left = Math.max(8, Math.min(innerWidth - m.offsetWidth - 8, b.right - m.offsetWidth)) + "px";
     m.style.top = Math.max(8, b.bottom + 4 + m.offsetHeight > innerHeight - 8 ? b.top - m.offsetHeight - 4 : b.bottom + 4) + "px";
@@ -2616,9 +2608,9 @@
     const m = $("lkMenu");
     const typed = m.querySelector("input")?.value || "", focused = root.activeElement?.dataset?.pl;
     const naming = menu.naming || (library && !library.playlists.length);
-    m.innerHTML = `<h3>Add to a playlist</h3>${!library ? `<p class="lk-msg">${libraryFailed ? "Your playlists didn't load. Reload the page to try again." : "Loading your playlists…"}</p>` : `
+    m.innerHTML = `<h3>${library && !library.playlists.length ? `New playlist with “${esc(menu.song.song)}”` : `Add “${esc(menu.song.song)}” to`}</h3>${!library ? `<p class="lk-msg">${libraryFailed ? "Your playlists didn't load. Reload the page to try again." : "Loading your playlists…"}</p>` : `
       ${library.playlists.length ? `<div class="pls">${byName().map((l) => `<button type="button" class="it" data-pl="${esc(l.id)}" aria-pressed="${l.songs.some((t) => t.id === menu.song.id)}"><span>${esc(l.name)}</span>${icon("check", 15)}</button>`).join("")}</div>` : ""}
-      ${naming ? `<form class="lk-name"><input maxlength="60" autocomplete="off" aria-label="Name of the new playlist" placeholder="Name of the new playlist" value="${esc(typed)}"><button class="lk-btn">Create</button></form>`
+      ${naming ? `<form class="lk-name"><input maxlength="60" autocomplete="off" aria-label="Playlist name" placeholder="Playlist name" value="${esc(typed)}"><button class="lk-btn">Create</button></form>`
         : `<button type="button" class="it new">${icon("plus", 15)}<span>New playlist</span></button>`}`}
       ${menu.error ? `<p class="err" role="alert">${esc(menu.error)}</p>` : ""}`;
     const change = async (op, fields, refocus) => {
@@ -2629,7 +2621,7 @@
       menu.error = bad;
       if (!bad && op === "create") menu.naming = false;
       drawMenu();
-      menuButton()?.setAttribute("aria-expanded", "true");
+      $("plHere")?.setAttribute("aria-expanded", "true");
       (bad && m.querySelector("input") || refocus() || m.querySelector("button"))?.focus();
     };
     for (const b of m.querySelectorAll("[data-pl]")) b.onclick = () => {
@@ -2645,9 +2637,9 @@
     if (focused) m.querySelector(`[data-pl="${CSS.escape(focused)}"]`)?.focus();
     placeMenu();
   }
-  // With the menu open, a press outside it only closes it (another song's + opens that song's).
+  // With the menu open, a press outside it only closes it.
   $("liked").addEventListener("click", (e) => {
-    if (!menu || e.target.closest?.("#lkMenu, .add, #plHere") || !e.target.isConnected) return;
+    if (!menu || e.target.closest?.("#lkMenu, #plHere") || !e.target.isConnected) return;
     e.preventDefault();
     e.stopPropagation();
     hideMenu(true);
@@ -2681,32 +2673,42 @@
     const list = $("lkList");
     if (!list) return;
     const at = root.activeElement?.closest?.("#lkList li[data-song]")?.dataset.song; // the row with the focus keeps it
-    list.setAttribute("aria-label", tab === "liked" ? "Your liked songs" : tab === "find" ? "Search Ultimate Guitar" : listById(openList)?.name || "Your playlists");
+    list.setAttribute("aria-label", tab === "liked" ? "Your liked songs" : tab === "find" ? "Search Ultimate Guitar" : (listById(openList) || ugById(openList))?.name || "Your playlists");
     const count = (t) => { if ($("lkCount")) $("lkCount").textContent = t; };
     const msg = (html) => { shownSongs = []; list.innerHTML = `<li><p class="lk-msg">${html}</p></li>`; count(""); };
-    const typed = query().trim();
+    const typed = queries[tab].trim();
     if (tab === "find") {
       // UG's own search page, in a new tab. attunr doesn't load it or read what it finds.
-      if (!typed) return msg("Type a song or an artist, then press Enter. The search results open on Ultimate Guitar in a new tab.");
+      if (!typed) return msg("Type a song or an artist and press Enter. Results open on Ultimate Guitar in a new tab.");
       const url = `https://www.ultimate-guitar.com/search.php?search_type=title&value=${encodeURIComponent(typed.toWellFormed?.() ?? typed)}`;
-      list.innerHTML = `<li><a class="lk-go first ext" href="${esc(url)}" target="_blank" rel="noopener"><span style="flex:1;min-width:0"><span class="s">Search for “${esc(typed)}”</span>
-        <span class="a">Opens Ultimate Guitar in a new tab</span></span>${icon("external-link", 16)}</a></li>`;
+      list.innerHTML = `<li><a class="lk-go first ext" href="${esc(url)}" target="_blank" rel="noopener"><span style="flex:1;min-width:0"><span class="s">Search Ultimate Guitar for “${esc(typed)}”</span>
+        <span class="a">Opens in a new tab</span></span>${icon("external-link", 16)}</a></li>`;
       return;
     }
     const words = fold(typed).split(/\s+/).filter(Boolean);
     const matching = (all, of) => (words.length ? all.filter((t) => { const h = fold(of(t)); return words.every((w) => h.includes(w)); }) : all.slice());
-    if (tab === "lists" && !library)
+    if (tab === "lists" && !library && !ugById(openList))
       return msg(libraryFailed ? "Your playlists didn't load. Reload the page to try again." : "Loading your playlists…");
-    if (tab === "lists" && !listById(openList)) {
-      const all = byName(), shown = matching(all, (l) => l.name);
-      if (!all.length) return msg("You have no playlists yet. Press New playlist above to make one, or point at a liked song and press its + button. Playlists stay on this computer.");
+    if (tab === "lists" && !listById(openList) && !ugById(openList)) {
+      const all = [...byName(), ...(ugLists || [])], shown = matching(all, (l) => l.name);
+      const row = root.activeElement?.closest?.("#lkList [data-list]")?.dataset.list; // the row with the focus keeps it
+      const note = ugLoading ? "Loading your Ultimate Guitar playlists…"
+        : ugError === "signed-out" ? `Sign in to Ultimate Guitar to see your playlists there, then press ${icon("refresh-cw", 13)} above.`
+        : ugError ? `Your Ultimate Guitar playlists didn't load: ${esc(ugError)}. Press ${icon("refresh-cw", 13)} above to try again.` : "";
+      if (!all.length && note) return msg(note);
+      if (!all.length) return msg("You have no playlists yet. Press Add this song above to make one with the song that's open now. Playlists you make here stay on this computer.");
       if (!shown.length) msg(`No playlist matches “${esc(typed)}”.`);
       else list.innerHTML = shown.map((l) => `<li><button type="button" class="lk-go${words.length ? " first" : ""}" data-list="${esc(l.id)}"><span class="s">${marked(l.name, words)}</span>
-        <span class="a">${songCount(l.songs.length)}</span></button></li>`).join("");
+        <span class="a">${isUg(l.id) ? `${songCount(l.count)} · on Ultimate Guitar` : songCount(l.songs.length)}</span></button></li>`).join("") + (note ? `<li><p class="lk-msg">${note}</p></li>` : "");
+      if (row) list.querySelector(`[data-list="${CSS.escape(row)}"]`)?.focus();
       count(`${words.length ? `${shown.length} of ` : ""}${all.length} ${all.length === 1 ? "playlist" : "playlists"}`);
       return;
     }
-    const own = tab === "lists" ? listById(openList) : null; // the playlist that's open
+    const onUg = tab === "lists" ? ugById(openList) : null; // the UG playlist that's open
+    if (onUg && !onUg.songs) return msg(onUg.loading || !onUg.error ? "Loading this playlist…"
+      : onUg.error === "signed-out" ? `Sign in to Ultimate Guitar to see this playlist, then press ${icon("refresh-cw", 13)} above.`
+      : `This playlist didn't load: ${esc(onUg.error)}. Press ${icon("refresh-cw", 13)} above to try again.`);
+    const own = onUg || (tab === "lists" ? listById(openList) : null); // the playlist that's open
     if (!own && !liked) {
       if (likedLoading || !likedError) return msg("Loading your liked songs…");
       return msg(likedError === "signed-out"
@@ -2720,7 +2722,7 @@
     // Songs you haven't opened since attunr began to note it come after the others, the last liked first.
     if (!own && prefs.likedOrder === "opened") shown.sort((a, b) => (library?.opened?.[b.id] || 0) - (library?.opened?.[a.id] || 0));
     if (!all.length) {
-      msg(own ? "This playlist is empty. Press the + button on a liked song to add it here, or Add this song above for the song that's open now."
+      msg(onUg ? "This playlist is empty. You can add songs to it on Ultimate Guitar." : own ? "This playlist is empty. Press Add this song above to add the song that's open now."
         : "You haven't liked any songs on Ultimate Guitar yet. Press the heart on a song's page to add it here.");
       return count(songCount(0));
     }
@@ -2734,8 +2736,8 @@
       const here = t.id === song?.id;
       const kind = [t.type, t.version > 1 ? `ver ${t.version}` : ""].filter(Boolean).join(" · ");
       return `<li data-song="${esc(t.id)}"><a class="lk-go${words.length ? " first" : ""}" href="${esc(t.url)}"${here ? ' aria-current="page"' : ""}><span class="s">${marked(t.song, words)}</span>
-        <span class="a">${marked(t.artist, words)}${kind ? ` · ${esc(kind)}` : ""}</span></a><button type="button" class="lk-act add" aria-haspopup="dialog" aria-expanded="false" aria-label="Add ${esc(t.song)} to a playlist" title="Add to a playlist">${icon("plus", 16)}</button>${
-        own ? `<button type="button" class="lk-act drop" aria-label="Remove ${esc(t.song)} from this playlist" title="Remove from this playlist">${icon("x", 16)}</button>` : ""}</li>`;
+        <span class="a">${marked(t.artist, words)}${kind ? ` · ${esc(kind)}` : ""}</span></a>${
+        own && !onUg ? `<button type="button" class="lk-act drop" aria-label="Remove ${esc(t.song)} from this playlist" title="Remove from this playlist">${icon("x", 16)}</button>` : ""}</li>`;
     }).join("");
     if (opening) drawOpening();
     if (at) list.querySelector(`li[data-song="${CSS.escape(at)}"] .lk-go`)?.focus();
@@ -3244,6 +3246,13 @@
       else if (!$("liked").hidden) showLiked(false, true);
       else if ($("mcfg") && !$("mcfg").hidden) showCfg(false);
       else if (picking) setPicking(false);
+    });
+    // Keys pressed in a box or a menu don't reach the page (below), so the tuner's own close it here: the microphone goes off too.
+    root.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape" || !tunerOpen || !e.target.closest?.("#tpop")) return;
+      e.preventDefault();
+      e.stopPropagation();
+      setTuner(false);
     });
     // R opens and closes Reader view, and L Liked songs (opening Reader view first), unless you're typing or it's part of a shortcut.
     addEventListener("keydown", (e) => {
