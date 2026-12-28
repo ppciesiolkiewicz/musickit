@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play the open {{string:G}} with a pick, one note per beat, first down and then up."
+            "text": "Play the open {{string:G}} with a pick, one note per beat, first down and then up."
           },
           {
             "type": "list",

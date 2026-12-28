@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play the {{=key}} major scale for four bars and {{=key}} Mixolydian for the next four, over a drone on {{1}}."
+            "text": "Play the {{=key}} major scale for four bars and {{=key}} Mixolydian for the next four, over a drone on {{1}}."
           },
           {
             "type": "list",

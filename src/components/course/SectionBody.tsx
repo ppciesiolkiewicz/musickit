@@ -24,7 +24,7 @@ export const updatedLabel = (updated: string): string => {
 /** A section written in the /learn style: the mic note when it sings, the article's blocks with their live tools, when it was last written, and who wrote it (the /learn author card without its join line). */
 function ArticleSection({ article }: { article: CourseArticle }) {
   return (
-    <div className="flex min-w-0 max-w-3xl flex-col gap-5">
+    <div className="flex min-w-0 max-w-[60rem] flex-col gap-5">
       {article.sings && <MicNotice />}
       <ArticleBody article={article}>
         <p className="mt-2 text-xs text-slate-500">Updated {updatedLabel(article.updated)}.</p>

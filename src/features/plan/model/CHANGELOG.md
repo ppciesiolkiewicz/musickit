@@ -10,6 +10,10 @@ Add an entry here in the same commit that raises a version, newest first: the ve
 
 ## Prompt
 
+### 46 (2026-12-28)
+
+- "How to word an exercise" follows teaching 35: a section opens with "Play …", not "You play …", and the first step says "to hear the exercise".
+
 ### 45 (2026-12-13)
 
 - "How to word an exercise" follows teaching 34: "A" never opens a sentence before a word a letter could name.
@@ -262,6 +266,12 @@ Add an entry here in the same commit that raises a version, newest first: the ve
 Everything before the prompt had a version.
 
 ## Teaching
+
+### 35 (2026-12-28)
+
+- A section opens with what to do: "Play the G major scale", then "Now play …", never "You play …" or "Now you play …". A section that is only heard opens with "Listen to …".
+- Where Play sounds what the line above has just named, the step says "to hear the exercise" and doesn't name the drill again.
+- "All five shapes can play the C chord" and "you'll do it" join the mental shortcuts to spell out.
 
 ### 34 (2026-12-13)
 

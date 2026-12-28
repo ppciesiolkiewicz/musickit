@@ -32,7 +32,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You tap the black keys of the piano and say both names of each one."
+            "text": "Tap the black keys of the piano and say both names of each one."
           },
           {
             "type": "list",
@@ -59,7 +59,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you tap G major, a scale that needs one sharp."
+            "text": "Now tap G major, a scale that needs one sharp."
           },
           {
             "type": "list",
@@ -91,7 +91,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you tap F major, a scale that needs one flat."
+            "text": "Now tap F major, a scale that needs one flat."
           },
           {
             "type": "list",

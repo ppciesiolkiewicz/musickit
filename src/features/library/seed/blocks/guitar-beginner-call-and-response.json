@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play two short phrases in a row, a question and its answer. The neck diagram below shows the notes of the {{=key}} minor pentatonic scale, with the three {{1}} notes ringed."
+            "text": "Play two short phrases in a row, a question and its answer. The neck diagram below shows the notes of the {{=key}} minor pentatonic scale, with the three {{1}} notes ringed."
           },
           {
             "type": "list",

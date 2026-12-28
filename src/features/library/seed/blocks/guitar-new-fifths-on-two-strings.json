@@ -29,7 +29,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You strike two strings together, once per beat. The lower note is the root and the higher one is its 5th."
+            "text": "Strike two strings together, once per beat. The lower note is the root and the higher one is its 5th."
           },
           {
             "type": "list",

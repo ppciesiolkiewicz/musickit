@@ -25,7 +25,7 @@
     "cells": [
       {
         "type": "text",
-        "text": "You play the {{chord:i}} arpeggio inside one position of the {{=key}} minor pentatonic scale. On the neck diagram below, the ringed dots are its notes: {{1}}, {{b3}} and {{5}}."
+        "text": "Play the {{chord:i}} arpeggio inside one position of the {{=key}} minor pentatonic scale. On the neck diagram below, the ringed dots are its notes: {{1}}, {{b3}} and {{5}}."
       },
       {
         "type": "list",

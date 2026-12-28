@@ -1,13 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import type { ArticleBlock } from "@/features/articles/model";
 import { ArticleBody } from "@/features/articles/ui/ArticleView";
 import { catalogue, type CatalogueEntry } from "@/features/plan/model/catalogue";
 import { changeRuns } from "../model/changePreview";
 import ExamplePreview from "../prompt/ExamplePreview";
 import type { ChangeListing, DrawnPart, DrawnPreview } from "../server/changePreviews";
+import marks from "./marks.module.css";
+import { useChangeMarks } from "./useChangeMarks";
 
 const EYEBROW = "font-mono text-[11px] font-medium uppercase tracking-wider";
 const HOME = "/admin/content/changes";
@@ -53,7 +55,7 @@ function Part({ part, entries }: { part: DrawnPart; entries: CatalogueEntry[] })
 }
 
 /** One side of a change, as an accordion: what the page says now, or what it will say. Its header stays in view while a long card scrolls, so it closes from anywhere. */
-function Side({ label, tone, parts, entries }: { label: string; tone: "now" | "after"; parts: DrawnPart[]; entries: CatalogueEntry[] }) {
+function Side({ label, tone, parts, entries, body, allNew }: { label: string; tone: "now" | "after"; parts: DrawnPart[]; entries: CatalogueEntry[]; body: RefObject<HTMLDivElement | null>; /** the page has nothing here today */ allNew?: boolean }) {
   if (!parts.length) return null;
   const pill = `rounded-md px-2 py-0.5 text-sm font-semibold uppercase tracking-wide ${tone === "now" ? "bg-rose-500/20 text-rose-200" : "bg-emerald-500/20 text-emerald-200"}`;
   return (
@@ -61,9 +63,9 @@ function Side({ label, tone, parts, entries }: { label: string; tone: "now" | "a
       <summary className="sticky top-20 z-10 flex cursor-pointer list-none flex-wrap items-baseline gap-2 rounded-xl bg-slate-950/90 px-3 py-2 backdrop-blur group-open:rounded-b-none [&::-webkit-details-marker]:hidden">
         <span aria-hidden className="inline-block w-3 text-slate-400 transition-transform group-open:rotate-90">▸</span>
         <span className={pill}>{label}</span>
-        <span className="text-sm text-slate-400">{tone === "now" ? "What the page says today." : "What it will say once the change is made."}</span>
+        <span className="text-sm text-slate-400">{tone === "now" ? "What the page says today." : allNew ? "All of this is new." : "What it will say once the change is made."}</span>
       </summary>
-      <div className="flex min-w-0 flex-col gap-3 px-3 pt-1 pb-3">
+      <div ref={body} className="flex min-w-0 flex-col gap-3 px-3 pt-1 pb-3">
         {parts.map((p, i) => <Part key={i} part={p} entries={entries} />)}
       </div>
     </details>
@@ -72,6 +74,22 @@ function Side({ label, tone, parts, entries }: { label: string; tone: "now" | "a
 
 /** A side that draws a tool needs the page's width; two text sides sit beside each other. */
 const isWide = (parts: DrawnPart[]) => parts.some((p) => p.kind === "exercise" || p.kind === "article");
+
+/** A table is a description, not the page's own text: it is marked by hand, never compared. */
+const isCompared = (parts: DrawnPart[]) => parts.length > 0 && parts.every((p) => p.kind !== "rows" && p.kind !== "problem");
+
+/** The two sides of a change, with what differs marked on both. */
+function Sides({ now, after, entries }: { now: DrawnPart[]; after: DrawnPart[]; entries: CatalogueEntry[] }) {
+  const nowRef = useRef<HTMLDivElement>(null);
+  const afterRef = useRef<HTMLDivElement>(null);
+  useChangeMarks(nowRef, afterRef, isCompared(now) && isCompared(after));
+  return (
+    <div className={`${marks.marks} grid items-start gap-3 ${isWide(now) || isWide(after) || !now.length || !after.length ? "" : "md:grid-cols-2"}`}>
+      <Side label="Now" tone="now" parts={now} entries={entries} body={nowRef} />
+      <Side label="After" tone="after" parts={after} entries={entries} body={afterRef} allNew={!now.length} />
+    </div>
+  );
+}
 
 /** The anchor of a change on the page: `#change-3`. */
 const anchor = (i: number) => `change-${i + 1}`;
@@ -188,6 +206,7 @@ export function ChangePreviewPage({ preview }: { preview: DrawnPreview }) {
           <summary className="cursor-pointer text-sm font-medium text-slate-200">Contents</summary>
           <div className="mt-2 flex max-h-[60vh] flex-col"><Contents preview={preview} current={current} onPick={() => setOpen(false)} /></div>
         </details>
+        <p className="text-sm text-slate-400"><span className="rounded-sm bg-rose-500/30 px-1 text-rose-100">Red</span> goes, <span className="rounded-sm bg-emerald-500/30 px-1 text-emerald-100">green</span> is new. A diagram that changes has a coloured line round it.</p>
       </header>
 
       {preview.items.map((it, i) => (
@@ -198,10 +217,7 @@ export function ChangePreviewPage({ preview }: { preview: DrawnPreview }) {
             {i + 1}. {it.title}
             {it.applied && <span className="rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2 text-xs font-medium uppercase tracking-wider text-emerald-200">Applied</span>}
           </h2>
-          <div className={`grid items-start gap-3 ${isWide(it.now) || isWide(it.after) || !it.now.length || !it.after.length ? "" : "md:grid-cols-2"}`}>
-            <Side label="Now" tone="now" parts={it.now} entries={entries} />
-            <Side label="After" tone="after" parts={it.after} entries={entries} />
-          </div>
+          <Sides now={it.now} after={it.after} entries={entries} />
           {it.note && <p className="max-w-prose text-sm text-slate-400">{it.note}</p>}
         </section>
       ))}

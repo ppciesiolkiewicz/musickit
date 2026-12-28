@@ -27,12 +27,12 @@
     "cells": [
       {
         "type": "text",
-        "text": "You play a funk line of two bars. It is made of short notes, four to a beat, with gaps where nothing is played."
+        "text": "Play a funk line of two bars. It is made of short notes, four to a beat, with gaps where nothing is played."
       },
       {
         "type": "list",
         "items": [
-          "Press the Play button below to hear the line with the metronome, and follow the tab.",
+          "Press the Play button below to hear the exercise with the metronome, and follow the tab.",
           "Play along from the tab.",
           "Keep your picking hand moving down and up through the whole bar. In the gaps, let it pass over the strings without touching them."
         ]

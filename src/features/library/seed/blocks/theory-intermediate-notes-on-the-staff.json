@@ -29,7 +29,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You tap up the staff below and say the letters as you go.\nThe staff is in the treble clef, which curls around the second line from the bottom. That line is {{g}}, ringed here."
+            "text": "Tap up the staff below and say the letters as you go.\nThe staff is in the treble clef, which curls around the second line from the bottom. That line is {{g}}, ringed here."
           },
           {
             "type": "list",

@@ -31,7 +31,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You strum {{chord:G}}, {{chord:Em}}, {{chord:C}} and {{chord:D}} with a down strum on each beat and an up strum between the beats."
+            "text": "Strum {{chord:G}}, {{chord:Em}}, {{chord:C}} and {{chord:D}} with a down strum on each beat and an up strum between the beats."
           },
           {
             "type": "list",
@@ -65,7 +65,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play a new pattern, the island strum, on {{chord:G}} alone."
+            "text": "Now play a new pattern, the island strum, on {{chord:G}} alone."
           },
           {
             "type": "list",

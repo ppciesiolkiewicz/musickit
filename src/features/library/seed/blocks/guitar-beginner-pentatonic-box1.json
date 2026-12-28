@@ -31,7 +31,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play the notes of the {{=key}} minor pentatonic scale up and back down, one note per beat."
+            "text": "Play the notes of the {{=key}} minor pentatonic scale up and back down, one note per beat."
           },
           {
             "type": "list",
@@ -113,7 +113,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play all the dots over drums and bass, a little faster than the metronome was."
+            "text": "Now play all the dots over drums and bass, a little faster than the metronome was."
           },
           {
             "type": "list",
@@ -157,7 +157,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you make a drill of your own by changing one thing: the direction, the rhythm, or which dots you play."
+            "text": "Now make a drill of your own by changing one thing: the direction, the rhythm, or which dots you play."
           },
           {
             "type": "list",

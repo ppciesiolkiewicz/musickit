@@ -41,7 +41,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You sing the first five notes of the Locrian mode over a drone, then the same five notes in the Phrygian mode."
+            "text": "Sing the first five notes of the Locrian mode over a drone, then the same five notes in the Phrygian mode."
           },
           {
             "type": "list",
@@ -81,7 +81,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you sing the chord on {{1}} in Locrian, over a drone on a new {{1}}. Its three notes are {{1}}, {{b3}} and {{b5}}."
+            "text": "Now sing the chord on {{1}} in Locrian, over a drone on a new {{1}}. Its three notes are {{1}}, {{b3}} and {{b5}}."
           },
           {
             "type": "list",
@@ -124,7 +124,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you make up a short tune from the whole scale, back on the first {{1}}."
+            "text": "Now make up a short tune from the whole scale, back on the first {{1}}."
           },
           {
             "type": "list",

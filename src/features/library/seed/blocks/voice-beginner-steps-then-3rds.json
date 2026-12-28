@@ -31,7 +31,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You sing a tune that starts on Re, one step above Do."
+            "text": "Sing a tune that starts on Re, one step above Do."
           },
           {
             "type": "list",
@@ -68,7 +68,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you sing a tune that opens with a skip from Do to Mi and then moves by step."
+            "text": "Now sing a tune that opens with a skip from Do to Mi and then moves by step."
           },
           {
             "type": "list",

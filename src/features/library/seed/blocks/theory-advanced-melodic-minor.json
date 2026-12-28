@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You compare two minor scales on {{=key}}. The first staff below is the {{=key}} harmonic minor scale."
+            "text": "Compare two minor scales on {{=key}}. The first staff below is the {{=key}} harmonic minor scale."
           },
           {
             "type": "list",
@@ -134,7 +134,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you tap a line of your own over a drone. The scale is minor up to {{b3}}, and from {{6}} up it is the same as the major scale."
+            "text": "Now tap a line of your own over a drone. The scale is minor up to {{b3}}, and from {{6}} up it is the same as the major scale."
           },
           {
             "type": "list",

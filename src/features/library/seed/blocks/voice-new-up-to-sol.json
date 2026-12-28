@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You sing five notes from the low {{1}} up to {{5}}. Sol is the ringed note.\n_Don't reach for high notes: start from the low {{1}}, so {{5}} stays easy._"
+            "text": "Sing five notes from the low {{1}} up to {{5}}. Sol is the ringed note.\n_Don't reach for high notes: start from the low {{1}}, so {{5}} stays easy._"
           },
           {
             "type": "list",
@@ -70,7 +70,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you sing a tune that starts on Sol and steps down to Do."
+            "text": "Now sing a tune that starts on Sol and steps down to Do."
           },
           {
             "type": "list",
@@ -107,7 +107,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you sing a tune that starts on Mi, steps up to Sol and comes home by step, a little lower in each bar."
+            "text": "Now sing a tune that starts on Mi, steps up to Sol and comes home by step, a little lower in each bar."
           },
           {
             "type": "list",

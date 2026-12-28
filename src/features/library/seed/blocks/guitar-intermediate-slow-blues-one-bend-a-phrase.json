@@ -40,7 +40,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play short phrases over a slow 12-bar blues in {{=key}} minor, with one bend in each."
+            "text": "Play short phrases over a slow 12-bar blues in {{=key}} minor, with one bend in each."
           },
           {
             "type": "list",
@@ -76,7 +76,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you answer a phrase in position 1 with a phrase that slides up into position 2."
+            "text": "Now answer a phrase in position 1 with a phrase that slides up into position 2."
           },
           {
             "type": "list",

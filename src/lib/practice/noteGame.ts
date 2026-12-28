@@ -76,23 +76,36 @@ export interface NoteQuestion {
   fret?: number;
 }
 
-/** A random next question that is always answerable and differs from `prev` whenever another question exists. */
-export function nextNoteQuestion(s: NoteSettings, rand: () => number, prev?: NoteQuestion): NoteQuestion {
+/** Whether two questions ask the same thing: in "every" the string doesn't count, since the note is found on all of them. */
+export const sameQuestion = (mode: NoteMode, a: NoteQuestion, b: NoteQuestion): boolean => a.pc === b.pc && (mode === "every" || a.string === b.string) && a.fret === b.fret;
+
+/** Every question these settings can ask, each once. */
+export function noteQuestions(s: NoteSettings): NoteQuestion[] {
   const all: NoteQuestion[] = [];
   for (const string of s.strings)
     for (let fret = s.from; fret <= s.to; fret++) {
       const pc = (OPEN_MIDI[string] + fret) % 12;
       if (s.naturals && !NATURAL.has(pc)) continue;
-      if (s.mode === "name") all.push({ pc, string, fret });
-      else if (!all.some((x) => x.pc === pc && x.string === string)) all.push({ pc, string });
+      const q: NoteQuestion = s.mode === "name" ? { pc, string, fret } : { pc, string };
+      if (!all.some((x) => sameQuestion(s.mode, x, q))) all.push(q);
     }
+  return all;
+}
+
+/**
+ * A random next question that is always answerable. `asked` is the questions so far, oldest first: every question comes up
+ * once before any comes back, and the same one never comes twice in a row while there is another.
+ */
+export function nextNoteQuestion(s: NoteSettings, rand: () => number, asked: NoteQuestion[] = []): NoteQuestion {
+  const all = noteQuestions(s);
   if (!all.length) {
     // nothing natural in range: fall back to any note so the game still runs
     const string = s.strings[0] ?? 0;
     return { pc: (OPEN_MIDI[string] + s.from) % 12, string, ...(s.mode === "name" ? { fret: s.from } : {}) };
   }
-  const same = (a: NoteQuestion, b?: NoteQuestion) => !!b && a.pc === b.pc && a.string === b.string && a.fret === b.fret;
-  const pool = all.length > 1 ? all.filter((x) => !same(x, prev)) : all;
+  const round = asked.length % all.length ? asked.slice(-(asked.length % all.length)) : asked.slice(-1);
+  const left = all.filter((x) => !round.some((r) => sameQuestion(s.mode, x, r)));
+  const pool = left.length ? left : all;
   return pool[Math.min(pool.length - 1, Math.floor(rand() * pool.length))];
 }
 
@@ -100,6 +113,23 @@ export function nextNoteQuestion(s: NoteSettings, rand: () => number, prev?: Not
 export function isCorrect(q: NoteQuestion, s: NoteSettings, string: number, fret: number): boolean {
   if ((OPEN_MIDI[string] + fret) % 12 !== q.pc) return false;
   return s.mode === "every" ? s.strings.includes(string) : string === q.string;
+}
+
+/** A first-time answer this fast counts as easy, in ms for each place to find. */
+export const EASY_MS = 4000;
+
+/** Whether every question the settings can ask has its newest answer first time and quick (`easy`: those questions). */
+export const allEasy = (s: NoteSettings, easy: NoteQuestion[]): boolean => {
+  const all = noteQuestions(s);
+  return all.length > 0 && all.every((x) => easy.some((e) => sameQuestion(s.mode, x, e)));
+};
+
+/** The string to add when the ones in play come easily: the next one up, else the next one down; null when all six are in. */
+export function nextString(strings: number[]): number | null {
+  const up = Math.max(...strings) + 1;
+  if (up <= 5) return up;
+  for (let i = 5; i >= 0; i--) if (!strings.includes(i)) return i;
+  return null;
 }
 
 /** The pitch class held without change for at least `holdMs` at the end of the readings (any octave), else null. */

@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { hashtagLine, readTitle } from "./hashtags";
+import { cardTags, hashtagLine, readTitle } from "./hashtags";
 
 describe("readTitle", () => {
   it("reads trailing hashtags into area, level and kind tags, any order, any case", () => {
@@ -35,5 +35,13 @@ describe("review fixes", () => {
   it("a sharp chord at the end of a title is not a hashtag", () => {
     assert.deepEqual(readTitle("Change from E to C#m"), { title: "Change from E to C#m", tags: [], unknown: [] });
     assert.deepEqual(readTitle("Key of F#m #guitar"), { title: "Key of F#m", area: "guitar", tags: [], unknown: [] });
+  });
+});
+
+describe("cardTags", () => {
+  it("adds the skills after the hashtags, each once", () => {
+    assert.equal(cardTags({ area: "guitar", level: "intermediate", tags: ["technique"], concepts: ["double-stops"] }), "#guitar #intermediate #technique #double-stops");
+    assert.equal(cardTags({ tags: ["rhythm"], concepts: ["rhythm"] }), "#rhythm");
+    assert.equal(cardTags({}), "");
   });
 });

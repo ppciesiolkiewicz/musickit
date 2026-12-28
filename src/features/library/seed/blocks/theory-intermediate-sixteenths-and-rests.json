@@ -29,7 +29,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You tap four notes on every beat in the game and count them aloud as \"1 e & a\"."
+            "text": "Tap four notes on every beat in the game and count them aloud as \"1 e & a\"."
           },
           {
             "type": "list",
@@ -57,7 +57,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you clap three of the four sixteenths and rest on the number."
+            "text": "Now clap three of the four sixteenths and rest on the number."
           },
           {
             "type": "list",
@@ -87,7 +87,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you clap on the number and rest on the \"&\"."
+            "text": "Now clap on the number and rest on the \"&\"."
           },
           {
             "type": "list",
@@ -117,7 +117,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you clap over the drums, with the metronome off at first."
+            "text": "Now clap over the drums, with the metronome off at first."
           },
           {
             "type": "list",

@@ -31,7 +31,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play a slide on the {{string:D}}, from one note of the {{=key}} minor pentatonic scale up to the next."
+            "text": "Play a slide on the {{string:D}}, from one note of the {{=key}} minor pentatonic scale up to the next."
           },
           {
             "type": "list",
@@ -68,7 +68,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play the slide in time with the metronome."
+            "text": "Now play the slide in time with the metronome."
           },
           {
             "type": "list",
@@ -153,7 +153,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you make up your own phrases with slides, over drums and bass in {{=key}}."
+            "text": "Now make up your own phrases with slides, over drums and bass in {{=key}}."
           },
           {
             "type": "list",

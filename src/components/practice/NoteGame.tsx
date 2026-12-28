@@ -7,14 +7,14 @@ import NoteNeck, { type NeckDot } from "@/components/theory/NoteNeck";
 import { OPEN_MIDI } from "@/lib/chordKit/shapeTools";
 import { playMelody } from "@/features/sound";
 import {
-  answerChoices, isCorrect, nextNoteQuestion, noteSettingsQuery, pcName, positionsOf, recordHeat,
+  EASY_MS, allEasy, answerChoices, isCorrect, nextNoteQuestion, nextString, noteSettingsQuery, pcName, positionsOf, recordHeat, sameQuestion,
   type Heat, type NoteMode, type NoteQuestion, type NoteSettings,
 } from "@/lib/practice/noteGame";
 import { useMicPitch } from "./useMicPitch";
 import { micGate } from "@/lib/practice/mic";
 import { GameChoice, SetupTag, Stage, Stat, Target, btn, btnBig, writeQuery } from "./shared";
 import { useToolKeys } from "./toolKeys";
-import { Chip, ChipRow, Hint, KeyCap, SettingsPanel, SettingsSection } from "@/components/ui";
+import { Button, Chip, ChipRow, Hint, KeyCap, SettingsPanel, SettingsSection } from "@/components/ui";
 import { VolumeRow } from "@/features/settings";
 import { NoteGameSettings, STRING_LETTERS } from "./NoteGameSettings";
 import { useCoverage } from "@/features/guide/useCoverage";
@@ -73,6 +73,20 @@ export default function NoteGame({ initial, syncUrl = true, bare = false }: { in
   // the best sprint is one of the player's records, kept with the account
   const best = useUserDoc("records")[0].noteGameBest;
   const asked = useRef(0);
+  /** the questions of this game, oldest first, so a note comes back only after all the others */
+  const history = useRef<NoteQuestion[]>([]);
+  /** the questions whose newest answer was easy: first time and quick */
+  const easy = useRef<NoteQuestion[]>([]);
+  /** a wrong answer, or a skip, on the question now asked */
+  const missed = useRef(false);
+  /** the string offered once every note comes easily; "kept" once the player answered the offer */
+  const [offer, setOffer] = useState<number | "kept" | null>(null);
+  const newGame = () => {
+    history.current = [];
+    easy.current = [];
+    missed.current = false;
+    setOffer(null);
+  };
   const gate = useRef(micGate.initial);
   const stage = useRef<HTMLDivElement>(null);
   const bringIntoView = useBringIntoView();
@@ -82,6 +96,7 @@ export default function NoteGame({ initial, syncUrl = true, bare = false }: { in
     if (!next.strings.length) return;
     setS(next);
     if (syncUrl) writeQuery(noteSettingsQuery(next));
+    newGame();
     setQ(null);
     setFound([]);
     setFeedback(null);
@@ -89,13 +104,22 @@ export default function NoteGame({ initial, syncUrl = true, bare = false }: { in
     setPop(null);
   };
 
-  const ask = useCallback((prev?: NoteQuestion | null) => {
-    const n = nextNoteQuestion(s, Math.random, prev ?? undefined);
+  const ask = useCallback((settings: NoteSettings = s) => {
+    const n = nextNoteQuestion(settings, Math.random, history.current);
+    history.current.push(n);
+    missed.current = false;
     setQ(n);
     setFound([]);
     asked.current = performance.now();
     return n;
   }, [s]);
+
+  /** The offer taken: the game goes on at once with the new string in play. */
+  const addString = (string: number) => {
+    const next = { ...s, strings: [...s.strings, string].sort((a, b) => a - b) };
+    update(next);
+    ask(next);
+  };
 
   const hit = useCallback((string: number, fret: number, cur: NoteQuestion) => {
     const ms = performance.now() - asked.current;
@@ -105,12 +129,18 @@ export default function NoteGame({ initial, syncUrl = true, bare = false }: { in
     setFeedback({ ok: true, text: `Yes: ${pcName(cur.pc, s.flats)}` });
     if (s.mode !== "every") setPop({ id: performance.now(), name: pcName(cur.pc, s.flats) });
     playMelody([OPEN_MIDI[string] + fret], 600);
-    return ask(cur);
-  }, [ask, s.flats, s.mode]);
+    const places = s.mode === "every" ? positionsOf(cur.pc, s).length : 1;
+    easy.current = easy.current.filter((e) => !sameQuestion(s.mode, e, cur));
+    if (!missed.current && ms <= EASY_MS * places) easy.current.push(cur);
+    const add = nextString(s.strings);
+    if (add !== null && allEasy(s, easy.current)) setOffer((o) => o ?? add);
+    return ask();
+  }, [ask, s]);
 
   const tap = (string: number, fret: number) => {
     if (!q || s.mode === "name") return;
     if (!isCorrect(q, s, string, fret)) {
+      missed.current = true;
       setHeat((h) => recordHeat(h, string, fret, false, performance.now() - asked.current));
       setStreak(0);
       setFeedback({ ok: false, text: `That was ${pcName((OPEN_MIDI[string] + fret) % 12, s.flats)} (string ${STRING_LETTERS[string]}, fret ${fret})` });
@@ -138,6 +168,7 @@ export default function NoteGame({ initial, syncUrl = true, bare = false }: { in
     if (!q || q.fret === undefined) return;
     if (pc === q.pc) hit(q.string, q.fret, q);
     else {
+      missed.current = true;
       setHeat((h) => recordHeat(h, q.string, q.fret!, false, performance.now() - asked.current));
       setStreak(0);
       setFeedback({ ok: false, text: `Not ${pcName(pc, s.flats)}. Count up from the open string or the nearest dot.` });
@@ -158,7 +189,7 @@ export default function NoteGame({ initial, syncUrl = true, bare = false }: { in
       if (q) hearNote(q);
       else {
         showNeck();
-        ask(null);
+        ask();
       }
       return true;
     }
@@ -207,7 +238,7 @@ export default function NoteGame({ initial, syncUrl = true, bare = false }: { in
     setSprint({ ends: t + SPRINT_MS, count: 0 });
     setNow(t);
     setStreak(0);
-    ask(null);
+    ask();
   };
   const sprintLeft = sprint ? Math.max(0, Math.ceil((sprint.ends - now) / 1000)) : 0;
 
@@ -286,10 +317,10 @@ export default function NoteGame({ initial, syncUrl = true, bare = false }: { in
         </div>
         <div data-tour="note-finder-start" className="flex flex-wrap items-center gap-2">
           {!q
-            ? <Hint title="Start" description="Asks for the first note."><button type="button" className={btnBig} onClick={() => { showNeck(); ask(null); }}><Icon name="play" size={16} />Start{cap("Space")}</button></Hint>
+            ? <Hint title="Start" description="Asks for the first note."><button type="button" className={btnBig} onClick={() => { showNeck(); ask(); }}><Icon name="play" size={16} />Start{cap("Space")}</button></Hint>
             : <>
               <Hint title="Hear the note" description="Plays the note to find."><button type="button" className={btnBig} onClick={() => hearNote(q)}><Icon name="volume-2" size={16} />Hear the note{cap("Space")}</button></Hint>
-              <Hint title="Skip" description="Moves on to the next note."><button type="button" className={`${btn} py-2`} onClick={() => ask(q)}>Skip</button></Hint>
+              <Hint title="Skip" description="Moves on to the next note."><button type="button" className={`${btn} py-2`} onClick={() => { easy.current = easy.current.filter((e) => !sameQuestion(s.mode, e, q)); ask(); }}>Skip</button></Hint>
             </>}
           {extras && <span data-tour="note-finder-extras" className="ml-auto flex flex-wrap items-center gap-2">
             <button type="button" className={`${btn} py-2`} onClick={startSprint} disabled={!!sprint && sprintLeft > 0}>60-second sprint</button>
@@ -304,6 +335,13 @@ export default function NoteGame({ initial, syncUrl = true, bare = false }: { in
             </p>
           ) : <p className="text-sm text-slate-400">{hint}</p>}
         </div>
+        {typeof offer === "number" && (
+          <div role="status" className="flex flex-wrap items-center gap-2 rounded-xl border border-sky-400/50 bg-sky-500/10 px-3 py-2">
+            <p className="mr-auto text-sm text-slate-100">These notes come easily now. Add the {STRING_LETTERS[offer]} string?</p>
+            <Button size="sm" className="border-sky-400 text-sky-100" onClick={() => addString(offer)}>Add the {STRING_LETTERS[offer]} string</Button>
+            <Button size="sm" onClick={() => setOffer("kept")}>Keep these notes</Button>
+          </div>
+        )}
         <div data-tour="note-finder-neck" className="relative min-w-0 rounded-2xl border border-slate-800 bg-slate-950/40 p-2">
           <NoteNeck fill from={0} to={15} dots={dots} onCell={q && s.mode !== "name" ? tap : undefined} cellFill={(st, fr) => (showHeat ? heatFill(st, fr) : undefined) ?? dim(st, fr)} />
           {pop && (

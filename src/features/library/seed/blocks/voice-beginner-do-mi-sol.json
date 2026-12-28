@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You sing {{1}}, {{3}} and {{5}} over a drone, first one note after another and then as one skip from {{1}} to {{5}}."
+            "text": "Sing {{1}}, {{3}} and {{5}} over a drone, first one note after another and then as one skip from {{1}} to {{5}}."
           },
           {
             "type": "text",
@@ -76,7 +76,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you learn a tune that moves by skips."
+            "text": "Now learn a tune that moves by skips."
           },
           {
             "type": "list",
@@ -109,7 +109,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you sing over a backing track that plays {{chord:I}} and {{chord:V}} in turn, one bar each.\nThis exercise is in the key of {{=key}} major. {{chord:I}} is the 1st chord of the key, built on the {{1}} note, and {{chord:V}} is the 5th chord, built on the {{5}} note."
+            "text": "Now sing over a backing track that plays {{chord:I}} and {{chord:V}} in turn, one bar each.\nThis exercise is in the key of {{=key}} major. {{chord:I}} is the 1st chord of the key, built on the {{1}} note, and {{chord:V}} is the 5th chord, built on the {{5}} note."
           },
           {
             "type": "list",

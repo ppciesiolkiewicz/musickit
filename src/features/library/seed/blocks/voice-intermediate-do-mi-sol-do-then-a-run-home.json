@@ -31,7 +31,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You sing a tune that climbs the notes of the home chord, Do, Mi and Sol, to the high Do."
+            "text": "Sing a tune that climbs the notes of the home chord, Do, Mi and Sol, to the high Do."
           },
           {
             "type": "list",
@@ -68,7 +68,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you hold one note while four chords go by, then run down to {{1}} as the home chord comes back.\nThe backing track is in the key of {{=key}} major. {{chord:I}} is the 1st chord of the key, built on the {{1}} note. {{chord:V}} is the 5th chord, built on the {{5}} note. {{chord:vi}} is the 6th chord, built on the {{6}} note, and {{chord:IV}} is the 4th chord, built on the {{4}} note."
+            "text": "Now hold one note while four chords go by, then run down to {{1}} as the home chord comes back.\nThe backing track is in the key of {{=key}} major. {{chord:I}} is the 1st chord of the key, built on the {{1}} note. {{chord:V}} is the 5th chord, built on the {{5}} note. {{chord:vi}} is the 6th chord, built on the {{6}} note, and {{chord:IV}} is the 4th chord, built on the {{4}} note."
           },
           {
             "type": "list",

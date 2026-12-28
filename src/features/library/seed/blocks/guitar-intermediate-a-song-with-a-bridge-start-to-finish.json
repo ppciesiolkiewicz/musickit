@@ -31,7 +31,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play the Bridge and then the Chorus, round and round. The backing track leaves the chords to you."
+            "text": "Play the Bridge and then the Chorus, round and round. The backing track leaves the chords to you."
           },
           {
             "type": "list",
@@ -96,7 +96,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play the whole song once, and the backing track stops after the last Chorus."
+            "text": "Now play the whole song once, and the backing track stops after the last Chorus."
           },
           {
             "type": "list",

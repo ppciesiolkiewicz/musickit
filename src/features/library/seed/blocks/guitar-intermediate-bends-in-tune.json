@@ -29,7 +29,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You bend the {{4}} note up until it sounds like the {{5}} note above it on the same string.\nThe neck diagram below shows the notes of the {{=key}} minor pentatonic scale, a little up the neck, with {{4}} and {{5}} ringed."
+            "text": "Bend the {{4}} note up until it sounds like the {{5}} note above it on the same string.\nThe neck diagram below shows the notes of the {{=key}} minor pentatonic scale, a little up the neck, with {{4}} and {{5}} ringed."
           },
           {
             "type": "list",
@@ -63,7 +63,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you hold the same bend against a drone on {{=key}}."
+            "text": "Now hold the same bend against a drone on {{=key}}."
           },
           {
             "type": "list",
@@ -111,7 +111,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you bend {{b7}} up to {{1}} on the {{string:B}}. This bend ends on the drone's own note, so you hear it settle."
+            "text": "Now bend {{b7}} up to {{1}} on the {{string:B}}. This bend ends on the drone's own note, so you hear it settle."
           },
           {
             "type": "list",

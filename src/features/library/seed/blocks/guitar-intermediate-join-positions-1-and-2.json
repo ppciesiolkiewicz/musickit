@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play position 2 of the {{=key}} minor pentatonic scale on its own, one note per beat."
+            "text": "Play position 2 of the {{=key}} minor pentatonic scale on its own, one note per beat."
           },
           {
             "type": "list",
@@ -75,7 +75,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you cross from position 1 to position 2 of the {{=key}} minor pentatonic scale with a slide on the {{string:G}}."
+            "text": "Now cross from position 1 to position 2 of the {{=key}} minor pentatonic scale with a slide on the {{string:G}}."
           },
           {
             "type": "list",

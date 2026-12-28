@@ -28,12 +28,12 @@
     "cells": [
       {
         "type": "text",
-        "text": "You play a line written for three chords in the key of G major: {{chord:Am7}} for a bar, {{chord:D7}} for a bar, then {{chord:Gmaj7}}, where the line stops on a long note and rests for a bar. In each bar the line plays the notes of that chord."
+        "text": "Play a line written for three chords in the key of G major: {{chord:Am7}} for a bar, {{chord:D7}} for a bar, then {{chord:Gmaj7}}, where the line stops on a long note and rests for a bar. In each bar the line plays the notes of that chord."
       },
       {
         "type": "list",
         "items": [
-          "Press the Play button below to hear the line with the metronome, and follow the tab.",
+          "Press the Play button below to hear the exercise with the metronome, and follow the tab.",
           "Play along from the tab, two notes to a beat, with your hand in one place on the neck.",
           "Once your fingers find the notes without the tab, listen for the first note of the second bar and of the third bar, where the line turns as the chord changes."
         ]

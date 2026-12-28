@@ -31,7 +31,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play a short motive of four notes in {{=key}} Dorian, then the same four notes reversed and mirrored."
+            "text": "Play a short motive of four notes in {{=key}} Dorian, then the same four notes reversed and mirrored."
           },
           {
             "type": "list",
@@ -74,7 +74,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you make up a tune of two bars over a drone on {{=key}}."
+            "text": "Now make up a tune of two bars over a drone on {{=key}}."
           },
           {
             "type": "list",
@@ -121,7 +121,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play your tune over a backing track that moves between two chords of {{=key}} Dorian.\n{{chord:i7}} is the 1st chord of the key, built on the {{1}} note. {{chord:IV7}} is the 4th chord, built on the {{4}} note."
+            "text": "Now play your tune over a backing track that moves between two chords of {{=key}} Dorian.\n{{chord:i7}} is the 1st chord of the key, built on the {{1}} note. {{chord:IV7}} is the 4th chord, built on the {{4}} note."
           },
           {
             "type": "list",

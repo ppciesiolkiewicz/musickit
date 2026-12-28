@@ -27,12 +27,12 @@
     "cells": [
       {
         "type": "text",
-        "text": "You play a line written for three chords in the key of C major: {{chord:Dm7}}, {{chord:G7}} and {{chord:Cmaj7}}, with a bar on each. On {{chord:Cmaj7}} the line stops on a long note, then rests for a bar."
+        "text": "Play a line written for three chords in the key of C major: {{chord:Dm7}}, {{chord:G7}} and {{chord:Cmaj7}}, with a bar on each. On {{chord:Cmaj7}} the line stops on a long note, then rests for a bar."
       },
       {
         "type": "list",
         "items": [
-          "Press the Play button below to hear the line with the metronome.",
+          "Press the Play button below to hear the exercise with the metronome.",
           "Play along from the tab, two notes to a beat. All the notes are from the C major scale and sit inside four frets.",
           "Listen for the first note of the second bar and of the third bar, which is the 3rd of the chord that starts there."
         ]

@@ -29,7 +29,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play a trill on the {{string:G}} with fingers 1 and 2, and you pick only the first note."
+            "text": "Play a trill on the {{string:G}} with fingers 1 and 2, and pick only the first note."
           },
           {
             "type": "list",
@@ -59,7 +59,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play the same trill on the {{string:A}}, which is thicker, so finger 2 has to land harder."
+            "text": "Now play the same trill on the {{string:A}}, which is thicker, so finger 2 has to land harder."
           },
           {
             "type": "list",
@@ -87,7 +87,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play the same trill on the {{string:e}}, which is the thinnest string."
+            "text": "Now play the same trill on the {{string:e}}, which is the thinnest string."
           },
           {
             "type": "list",

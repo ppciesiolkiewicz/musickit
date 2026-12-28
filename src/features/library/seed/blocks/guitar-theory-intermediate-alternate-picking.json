@@ -29,7 +29,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You pick three notes on each open string, from the {{string:E}} up to the {{string:e}} and back down, one note per beat."
+            "text": "Pick three notes on each open string, from the {{string:E}} up to the {{string:e}} and back down, one note per beat."
           },
           {
             "type": "list",

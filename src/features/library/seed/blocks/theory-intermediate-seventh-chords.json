@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You tap {{chord:Imaj7}} and {{chord:I7}} on the two staffs below, two chords that differ by one note."
+            "text": "Tap {{chord:Imaj7}} and {{chord:I7}} on the two staffs below, two chords that differ by one note."
           },
           {
             "type": "list",
@@ -93,7 +93,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you tap {{chord:i7}} on the staff below. It keeps {{b7}} and lowers the 3rd a half step, to {{b3}}."
+            "text": "Now tap {{chord:i7}} on the staff below. It keeps {{b7}} and lowers the 3rd a half step, to {{b3}}."
           },
           {
             "type": "list",

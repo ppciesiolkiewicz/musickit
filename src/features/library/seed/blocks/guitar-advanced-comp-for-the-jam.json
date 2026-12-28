@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You strum {{chord:Am9}} and {{chord:D9}} three times round, a bar each, then two bars of {{chord:Gmaj7}}."
+            "text": "Strum {{chord:Am9}} and {{chord:D9}} three times round, a bar each, then two bars of {{chord:Gmaj7}}."
           },
           {
             "type": "list",
@@ -67,7 +67,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play the same chords over a backing track of drums and bass, so you are the only one playing the chords."
+            "text": "Now play the same chords over a backing track of drums and bass, so you are the only one playing the chords."
           },
           {
             "type": "list",

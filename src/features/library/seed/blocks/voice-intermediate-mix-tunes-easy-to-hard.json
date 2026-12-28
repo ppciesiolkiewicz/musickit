@@ -31,7 +31,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You sing three tunes of different difficulty, and nothing says which is which. Before each tune you find Do and the first note."
+            "text": "Sing three tunes of different difficulty, and nothing says which is which. Before each tune you find Do and the first note."
           },
           {
             "type": "list",
@@ -64,7 +64,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you sing a tune from the staff before you hear it."
+            "text": "Now sing a tune from the staff before you hear it."
           },
           {
             "type": "list",
@@ -96,7 +96,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you listen for the skips in a tune before you sing it."
+            "text": "Now listen for the skips in a tune before you sing it."
           },
           {
             "type": "list",

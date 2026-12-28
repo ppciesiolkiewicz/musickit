@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { DEFAULT_NOTE_SETTINGS, isCorrect, nextNoteQuestion, noteSettingsQuery, parseNoteSettings, pcName, positionsOf, recordHeat, stablePitch, type NoteQuestion } from "./noteGame";
+import { DEFAULT_NOTE_SETTINGS, isCorrect, allEasy, nextNoteQuestion, nextString, noteQuestions, noteSettingsQuery, parseNoteSettings, pcName, positionsOf, recordHeat, stablePitch, type NoteQuestion } from "./noteGame";
 
 const seeded = (seed: number) => () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
 const q = (s: string) => parseNoteSettings(new URLSearchParams(s));
@@ -31,14 +31,35 @@ describe("note game questions", () => {
   it("are answerable, natural when asked, and never repeat back to back", () => {
     const s = DEFAULT_NOTE_SETTINGS;
     const rand = seeded(7);
-    let prev: NoteQuestion | undefined;
+    const asked: NoteQuestion[] = [];
     for (let i = 0; i < 200; i++) {
-      const n = nextNoteQuestion(s, rand, prev);
+      const n = nextNoteQuestion(s, rand, asked);
       assert.ok(positionsOf(n.pc, s).some((p) => p.string === n.string), "answerable");
       assert.ok([0, 2, 4, 5, 7, 9, 11].includes(n.pc));
+      const prev = asked.at(-1);
       if (prev) assert.ok(!(prev.pc === n.pc && prev.string === n.string), "no repeat");
-      prev = n;
+      asked.push(n);
     }
+  });
+  it("asks everything once before anything comes back, and one note once in 'every' however many strings it is on", () => {
+    for (const mode of ["find", "every", "name"] as const) {
+      const s = { ...DEFAULT_NOTE_SETTINGS, mode };
+      const n = noteQuestions(s).length;
+      assert.equal(n, { find: 14, every: 7, name: 16 }[mode]);
+      const rand = seeded(11);
+      const asked: NoteQuestion[] = [];
+      for (let i = 0; i < n * 4; i++) asked.push(nextNoteQuestion(s, rand, asked));
+      const key = (x: NoteQuestion) => `${x.pc}:${mode === "every" ? "" : x.string}:${x.fret}`;
+      for (let r = 0; r < 4; r++) assert.equal(new Set(asked.slice(r * n, r * n + n).map(key)).size, n, `${mode} round ${r}`);
+      asked.forEach((x, i) => i && assert.notEqual(key(x), key(asked[i - 1])));
+    }
+  });
+  it("knows when every note came easily, and which string to add", () => {
+    const s = { ...DEFAULT_NOTE_SETTINGS, mode: "every" as const };
+    const all = noteQuestions(s);
+    assert.equal(allEasy(s, all.slice(1)), false);
+    assert.equal(allEasy(s, all), true);
+    assert.deepEqual([nextString([0, 1]), nextString([3, 4, 5]), nextString([0, 1, 2, 3, 4, 5])], [2, 2, null]);
   });
   it("name mode gives a fret inside the range", () => {
     const s = { ...DEFAULT_NOTE_SETTINGS, mode: "name" as const, from: 3, to: 7 };
@@ -48,7 +69,7 @@ describe("note game questions", () => {
   it("one string, one fret does not hang", () => {
     const s = { ...DEFAULT_NOTE_SETTINGS, strings: [0], from: 0, to: 0, naturals: true };
     const a = nextNoteQuestion(s, seeded(1));
-    const b = nextNoteQuestion(s, seeded(2), a);
+    const b = nextNoteQuestion(s, seeded(2), [a]);
     assert.deepEqual([a.pc, b.pc], [4, 4]);
   });
   it("checks answers", () => {

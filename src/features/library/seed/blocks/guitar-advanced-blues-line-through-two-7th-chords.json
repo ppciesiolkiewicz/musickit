@@ -28,12 +28,12 @@
     "cells": [
       {
         "type": "text",
-        "text": "You play a line of two bars through {{chord:A7}} and {{chord:D7}}, two notes to a beat.\nThe first bar climbs the notes of the {{chord:A7}} chord from the {{string:E}} up to the {{string:B}}, and the second bar plays the notes of {{chord:D7}} around the {{strings:G,B,e}}."
+        "text": "Play a line of two bars through {{chord:A7}} and {{chord:D7}}, two notes to a beat.\nThe first bar climbs the notes of the {{chord:A7}} chord from the {{string:E}} up to the {{string:B}}, and the second bar plays the notes of {{chord:D7}} around the {{strings:G,B,e}}."
       },
       {
         "type": "list",
         "items": [
-          "Press the Play button below to hear the line with the metronome, and follow the tab.",
+          "Press the Play button below to hear the exercise with the metronome, and follow the tab.",
           "Play along from the tab, and keep your hand where it starts. Every note is within reach without moving along the neck.",
           "Once your fingers find the notes without the tab, listen for the first note of the second bar, where the line turns as the chord changes."
         ]

@@ -48,7 +48,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You sing the Lydian mode over a drone, then lower one note at a time to reach the major scale, Mixolydian and Dorian."
+            "text": "Sing the Lydian mode over a drone, then lower one note at a time to reach the major scale, Mixolydian and Dorian."
           },
           {
             "type": "list",
@@ -108,7 +108,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you start from the Dorian mode, where the last section ended, and lower one note at a time to reach the natural minor scale, Phrygian and Locrian."
+            "text": "Now start from the Dorian mode, where the last section ended, and lower one note at a time to reach the natural minor scale, Phrygian and Locrian."
           },
           {
             "type": "list",
@@ -168,7 +168,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you make up one short phrase and sing it in four modes, over a drone on a new {{1}}."
+            "text": "Now make up one short phrase and sing it in four modes, over a drone on a new {{1}}."
           },
           {
             "type": "list",

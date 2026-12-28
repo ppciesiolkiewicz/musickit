@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You sing a tune that starts on the Sol under Do, climbs by step past Do, and goes under Do again before it ends."
+            "text": "Sing a tune that starts on the Sol under Do, climbs by step past Do, and goes under Do again before it ends."
           },
           {
             "type": "list",
@@ -66,7 +66,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you guess how a tune goes before you hear it. The tune has three leaps of a 4th: Do up to Fa, Sol down to Re, and Re up to Sol."
+            "text": "Now guess how a tune goes before you hear it. The tune has three leaps of a 4th: Do up to Fa, Sol down to Re, and Re up to Sol."
           },
           {
             "type": "list",
@@ -98,7 +98,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you sing a tune that starts on the high Do, comes down by skips to Do, and dips to the Sol under Do before it ends."
+            "text": "Now sing a tune that starts on the high Do, comes down by skips to Do, and dips to the Sol under Do before it ends."
           },
           {
             "type": "list",

@@ -29,7 +29,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You name the notes on the five lines of the staff by counting each line from the bottom. From the bottom line up, the five lines are E, G, B, D and F."
+            "text": "Name the notes on the five lines of the staff by counting each line from the bottom. From the bottom line up, the five lines are E, G, B, D and F."
           },
           {
             "type": "list",
@@ -59,7 +59,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you read each note from the G line. The curl of the clef wraps round the second line, and that line is G."
+            "text": "Now read each note from the G line. The curl of the clef wraps round the second line, and that line is G."
           },
           {
             "type": "list",

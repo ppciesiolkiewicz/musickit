@@ -33,7 +33,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play only the root of each chord while the backing track plays {{chord:G}}, {{chord:D}}, {{chord:Em}} and {{chord:C}} as arpeggios, one bar each."
+            "text": "Play only the root of each chord while the backing track plays {{chord:G}}, {{chord:D}}, {{chord:Em}} and {{chord:C}} as arpeggios, one bar each."
           },
           {
             "type": "list",
@@ -78,7 +78,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you strum {{chord:G}}, {{chord:D}}, {{chord:Em}} and {{chord:C}} with the metronome, one bar each."
+            "text": "Now strum {{chord:G}}, {{chord:D}}, {{chord:Em}} and {{chord:C}} with the metronome, one bar each."
           },
           {
             "type": "list",
@@ -110,7 +110,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you strum the same pattern through a whole song, with the Verse twice and then the Chorus."
+            "text": "Now strum the same pattern through a whole song, with the Verse twice and then the Chorus."
           },
           {
             "type": "list",
@@ -166,7 +166,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you improvise over the four chords with the notes of the G major scale, which the neck diagram below shows."
+            "text": "Now improvise over the four chords with the notes of the G major scale, which the neck diagram below shows."
           },
           {
             "type": "list",

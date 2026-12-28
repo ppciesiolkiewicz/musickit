@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play the {{chord:Am}} and {{chord:D}} chords as triads on the {{strings:G,B,e}}, a bar of {{chord:Am}} and then a bar of {{chord:D}}."
+            "text": "Play the {{chord:Am}} and {{chord:D}} chords as triads on the {{strings:G,B,e}}, a bar of {{chord:Am}} and then a bar of {{chord:D}}."
           },
           {
             "type": "list",

@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You build Bdim7 on the staff below: the diminished triad, {{1}} {{b3}} {{b5}}, with one more minor 3rd on top.\nThat top note is a diminished 7th above the root, and the staff draws it as {{6}}, which is the same pitch."
+            "text": "Build Bdim7 on the staff below: the diminished triad, {{1}} {{b3}} {{b5}}, with one more minor 3rd on top.\nThat top note is a diminished 7th above the root, and the staff draws it as {{6}}, which is the same pitch."
           },
           {
             "type": "list",
@@ -115,7 +115,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you hear a diminished 7 chord lead home in the key of {{=key}}: the backing track plays a diminished 7 chord, then {{chord:I}}, then the same diminished 7 chord and {{chord:i}}."
+            "text": "Now listen to a diminished 7 chord lead home in the key of {{=key}}: the backing track plays a diminished 7 chord, then {{chord:I}}, then the same diminished 7 chord and {{chord:i}}."
           },
           {
             "type": "list",

@@ -34,7 +34,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You build four triads on {{=key}} on the staff below, and only the 3rd and the 5th change."
+            "text": "Build four triads on {{=key}} on the staff below, and only the 3rd and the 5th change."
           },
           {
             "type": "list",
@@ -77,7 +77,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you hear the four triads on the chord boxes below."
+            "text": "Now listen to the four triads on the chord boxes below."
           },
           {
             "type": "list",

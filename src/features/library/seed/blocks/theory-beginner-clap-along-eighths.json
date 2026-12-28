@@ -29,7 +29,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You tap a round of eighths and count them aloud."
+            "text": "Tap a round of eighths and count them aloud."
           },
           {
             "type": "list",
@@ -61,7 +61,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you tap a longer round of eighths."
+            "text": "Now tap a longer round of eighths."
           },
           {
             "type": "list",
@@ -93,7 +93,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you clap the eighths, and the mic listens."
+            "text": "Now clap the eighths, and the mic listens."
           },
           {
             "type": "list",

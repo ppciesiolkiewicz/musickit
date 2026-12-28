@@ -9,7 +9,7 @@ import { HUE_TONES, Popover, ScaleRating, hueAt, type Hue } from "@/components/u
 import { BlockBody, BlockTitle } from "./reader/BlockArticle";
 import { ExerciseSettings } from "@/components/practice/exerciseSettings";
 import { catalogue, linkLabel, type CatalogueEntry } from "../model/catalogue";
-import { hashtagLine } from "../model/hashtags";
+import { cardTags } from "../model/hashtags";
 import type { Block, PlanExercise } from "../model/types";
 import { RATING_QUESTION, STARS, STAR_LABELS, isStars, type Stars } from "@/features/progress/stars";
 import { drawnParts, type Picks } from "../model/choice";
@@ -75,7 +75,7 @@ export default function ExerciseCard({ exercise: e, index, done = false, now = f
   /** drawn right under each tool, by its tool cell (the library's video strip) */ afterTool?: (cell: number) => ReactNode;
 }) {
   const hue = hueAt(index);
-  const tags = hashtagLine(e);
+  const tags = cardTags(e);
   // the reader gets the block alone, never what the plan knows about it
   // with the player's keys in its Key selector, when the composer gave the exercise some
   // a block with moves is drawn in its version by the reader; the title follows where the version's chips stand

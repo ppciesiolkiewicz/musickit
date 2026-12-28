@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You fret four chords: {{chord:Cadd9}}, {{chord:G}}, {{chord:Dsus4}} and {{chord:Em7}}."
+            "text": "Fret four chords: {{chord:Cadd9}}, {{chord:G}}, {{chord:Dsus4}} and {{chord:Em7}}."
           },
           {
             "type": "list",
@@ -73,7 +73,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you strum the four chords in time with the metronome, one bar per chord."
+            "text": "Now strum the four chords in time with the metronome, one bar per chord."
           },
           {
             "type": "list",
@@ -107,7 +107,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you strum the same four chords in sixteenths. Your hand moves four times a beat, down and up in turn, and misses the strings where the box shows a dot."
+            "text": "Now strum the same four chords in sixteenths. Your hand moves four times a beat, down and up in turn, and misses the strings where the box shows a dot."
           },
           {
             "type": "list",

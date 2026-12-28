@@ -16,27 +16,28 @@ const block: Block = { title: "{{=key}} minor pentatonic", moves, cells: [text("
 const draw = (given?: Given, at?: { bpm?: number; key?: number }) => renderToStaticMarkup(<BlockBody block={block} size="card" given={given} at={at} />);
 const chips = (html: string) => [...html.matchAll(/role="radio"[^>]*>([^<]*)</g)].map((m) => m[1]);
 
-test("a version with an earlier tempo: chips before the first tool, the line under them, the text filled", () => {
+test("a version with a tempo: every tempo of the range as chips before the first tool, the line under them, the text filled", () => {
   const html = draw({ bpm: { now: 70, back: [60] }, keys: { now: [9], back: [] }, moved: 1 });
-  assert.deepEqual(chips(html), ["70", "60"]);
-  assert.ok(html.includes(">Tempo<") && html.includes(">Earlier<"));
+  assert.deepEqual(chips(html), ["60", "70", "80", "90"]);
+  assert.ok(/aria-checked="true"[^>]*>70</.test(html), "opens on the version's tempo");
+  assert.ok(html.includes(">Tempo<") && !html.includes(">Earlier<"));
   assert.ok(html.includes("Play it at 70."));
-  assert.ok(html.includes(selectorLine("bpm", true, true).replaceAll('"', "&quot;")));
+  assert.ok(html.includes(selectorLine("bpm", false, true).replaceAll('"', "&quot;")));
   assert.ok(html.indexOf('role="radiogroup"') > html.indexOf("Play it at 70."), "the chips sit after the text, before the first tool");
   assert.equal(html.includes("{{="), false);
 });
 
-test("the earlier chip picked: the text and the tools are at the earlier tempo", () => {
-  const html = draw({ bpm: { now: 70, back: [60] } }, { bpm: 1 });
+test("another chip picked: the text and the tools are at that tempo", () => {
+  const html = draw({ bpm: { now: 70, back: [60] } }, { bpm: 0 });
   assert.ok(html.includes("Play it at 60."));
   assert.ok(/aria-checked="true"[^>]*>60</.test(html));
 });
 
-test("two keys now: a Key row with no Earlier, and no tempo row for one tempo", () => {
+test("two keys now: a Key row with no Earlier, and the Tempo row from the first play", () => {
   const html = draw({ keys: { now: [7, 9], back: [] }, bpm: { now: 60, back: [] } });
-  assert.deepEqual(chips(html), ["G", "A"]);
+  assert.deepEqual(chips(html), ["G", "A", "60", "70", "80", "90"]);
   assert.equal(html.includes(">Earlier<"), false);
-  assert.equal(html.includes(">Tempo<"), false);
+  assert.ok(html.includes(">Tempo<"));
 });
 
 test("nothing given: the block as written, no chips, no line, params filled from the tools (Review Focus 1)", () => {
@@ -67,8 +68,8 @@ test("selectorLine: what the selector changes, the earlier values only when ther
   assert.equal(selectorLine("bpm", true, true), 'The Tempo selector changes the tempo of this exercise. The tempos after "Earlier" are the ones you played it at before. After a change, press Play to start again at the new tempo.');
 });
 
-test("a chip index past the values: the chips, the text and the tools all stand on the first value", () => {
-  const html = draw({ bpm: { now: 70, back: [60] } }, { bpm: 5 });
+test("a chip index past the values: the chips, the text and the tools all stand on the version's own value", () => {
+  const html = draw({ bpm: { now: 70, back: [60] } }, { bpm: 9 });
   assert.ok(html.includes("Play it at 70."));
   assert.ok(/aria-checked="true"[^>]*>70</.test(html));
 });

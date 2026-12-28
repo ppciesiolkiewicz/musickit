@@ -32,7 +32,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You tap the four &s of the bar, each halfway between two clicks."
+            "text": "Tap the four &s of the bar, each halfway between two clicks."
           },
           {
             "type": "list",
@@ -87,7 +87,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you clap the same rhythm from memory over the drums."
+            "text": "Now clap the same rhythm from memory over the drums."
           },
           {
             "type": "list",

@@ -29,7 +29,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play one tune twice, first from the tab and then from the neck diagram."
+            "text": "Play one tune twice, first from the tab and then from the neck diagram."
           },
           {
             "type": "list",
@@ -61,7 +61,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play the tune from the neck diagram, a little faster."
+            "text": "Now play the tune from the neck diagram, a little faster."
           },
           {
             "type": "list",

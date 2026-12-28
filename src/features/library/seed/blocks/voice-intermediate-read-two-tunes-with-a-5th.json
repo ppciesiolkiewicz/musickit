@@ -31,7 +31,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You sing a tune from the staff before you hear it, then check it against the tune."
+            "text": "Sing a tune from the staff before you hear it, then check it against the tune."
           },
           {
             "type": "list",
@@ -63,7 +63,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you read a tune that starts on Sol and falls a 5th to Do."
+            "text": "Now read a tune that starts on Sol and falls a 5th to Do."
           },
           {
             "type": "list",
@@ -95,7 +95,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you read a tune that starts with the same fall and then dips under Do before it comes home."
+            "text": "Now read a tune that starts with the same fall and then dips under Do before it comes home."
           },
           {
             "type": "list",

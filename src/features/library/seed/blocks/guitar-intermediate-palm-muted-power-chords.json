@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You strum the {{chord:G5}} power chord twice per beat, with the side of your picking hand resting on the strings."
+            "text": "Strum the {{chord:G5}} power chord twice per beat, with the side of your picking hand resting on the strings."
           },
           {
             "type": "list",
@@ -94,7 +94,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play {{chord:A5}} for two bars, then {{chord:C5}} and {{chord:D5}}, with three bars muted and the chord in the last bar left to ring."
+            "text": "Now play {{chord:A5}} for two bars, then {{chord:C5}} and {{chord:D5}}, with three bars muted and the chord in the last bar left to ring."
           },
           {
             "type": "list",

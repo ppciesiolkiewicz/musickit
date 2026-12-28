@@ -19,7 +19,7 @@ export function cagedLinks(chord: string, barre = false): ChainLink[] {
 
 /**
  * One chord through its shapes: chord boxes in a grid, every box with its exact frets (checked by `shapeFromFrets`, as
- * `chord-shapes` does) and a label above it, the chord's name then its caption ("C – A shape"). Wider than the column on a wide screen.
+ * `chord-shapes` does) and a label above it, the chord's name then its caption ("C – A shape").
  */
 export default function ChordChain({ chords }: { chords: ChainLink[] }) {
   const boxes = useMemo(() => chords.flatMap((c) => {
@@ -27,7 +27,7 @@ export default function ChordChain({ chords }: { chords: ChainLink[] }) {
     return v ? [{ ...c, v }] : [];
   }), [chords]);
   return (
-    <div className="bleed my-2 grid grid-cols-2 justify-items-center gap-x-4 gap-y-8 sm:grid-cols-3">
+    <div className="my-2 grid grid-cols-2 justify-items-center gap-x-4 gap-y-8 sm:grid-cols-3">
       {boxes.map((b) => (
         <figure key={`${b.chord}-${b.frets}`} className="flex w-full max-w-64 flex-col items-center gap-1">
           <figcaption className="text-center">

@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You hum along with the drone, then sing its note."
+            "text": "Hum along with the drone, then sing its note."
           },
           {
             "type": "list",
@@ -65,7 +65,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you step up from the low {{1}} to {{2}} and come home.\n_Don't reach for high notes: the two lowest notes on the staff are the whole drill._"
+            "text": "Now step up from the low {{1}} to {{2}} and come home.\n_Don't reach for high notes: the two lowest notes on the staff are the whole drill._"
           },
           {
             "type": "list",
@@ -102,7 +102,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you hold the low {{1}} for one easy breath."
+            "text": "Now hold the low {{1}} for one easy breath."
           },
           {
             "type": "list",

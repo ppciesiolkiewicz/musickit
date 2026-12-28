@@ -70,7 +70,7 @@ A side (`now`, `after`) is one part or a list of parts. Pick the part that shows
 | `{ "text": "…" }` | plain paragraphs, one per line | a line or two of wording, interface copy, a change that is easier to read as a diff |
 | `{ "rows": [["Heading", "…"], ["cell", "…"]] }` | a small table | who gets what, which level, counts |
 
-In `text` and in table cells: `~~words~~` are words that go, `++words++` are new words, `**words**` lead. Mark only the words that change, not the whole sentence.
+In `text` and in table cells: `~~words~~` are words that go, `++words++` are new words, `**words**` lead. Mark only the words that change, not the whole sentence. The page compares the two sides itself and marks what differs on both, in cards and text alike. Only tables are not compared, so mark the cells that change on both sides by hand.
 
 Two text sides sit beside each other; a side with a card or article blocks takes the page's width, with After under Now.
 

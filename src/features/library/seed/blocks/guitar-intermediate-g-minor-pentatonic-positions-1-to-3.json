@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play position 1 of the {{=key}} minor pentatonic scale and see where it sits on the whole neck."
+            "text": "Play position 1 of the {{=key}} minor pentatonic scale and see where it sits on the whole neck."
           },
           {
             "type": "list",
@@ -68,7 +68,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play positions 1, 2 and 3 one after another, one note per beat."
+            "text": "Now play positions 1, 2 and 3 one after another, one note per beat."
           },
           {
             "type": "list",
@@ -119,7 +119,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you cross from one position to the next with a slide on the {{string:G}}."
+            "text": "Now cross from one position to the next with a slide on the {{string:G}}."
           },
           {
             "type": "list",

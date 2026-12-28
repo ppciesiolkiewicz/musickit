@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You sing a fast run on {{1}}, {{3}} and {{5}}, four notes per beat. It goes round the three notes a few times, climbs to the high {{1}} and comes back down to the {{7}} under Do."
+            "text": "Sing a fast run on {{1}}, {{3}} and {{5}}, four notes per beat. It goes round the three notes a few times, climbs to the high {{1}} and comes back down to the {{7}} under Do."
           },
           {
             "type": "list",

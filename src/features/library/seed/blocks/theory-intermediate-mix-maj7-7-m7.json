@@ -33,7 +33,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You tap {{chord:Imaj7}}, {{chord:I7}} and {{chord:i7}}, one note at a time."
+            "text": "Tap {{chord:Imaj7}}, {{chord:I7}} and {{chord:i7}}, one note at a time."
           },
           {
             "type": "list",
@@ -75,7 +75,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you hear the same three chords whole."
+            "text": "Now listen to the same three chords whole."
           },
           {
             "type": "list",

@@ -41,7 +41,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You sing the first five notes of Dorian over a drone, then of Mixolydian over the same drone. The ringed note is {{b3}}."
+            "text": "Sing the first five notes of Dorian over a drone, then of Mixolydian over the same drone. The ringed note is {{b3}}."
           },
           {
             "type": "list",
@@ -89,7 +89,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you sing the chord on {{1}}, which is the notes on the staff that are not faded."
+            "text": "Now sing the chord on {{1}}, which is the notes on the staff that are not faded."
           },
           {
             "type": "list",

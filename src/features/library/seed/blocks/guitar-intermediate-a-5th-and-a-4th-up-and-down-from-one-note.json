@@ -31,7 +31,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play a 5th up and a 5th down from the {{1}} note on the {{string:D}}."
+            "text": "Play a 5th up and a 5th down from the {{1}} note on the {{string:D}}."
           },
           {
             "type": "list",
@@ -70,7 +70,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play a 4th up and a 4th down from the same {{1}} note."
+            "text": "Now play a 4th up and a 4th down from the same {{1}} note."
           },
           {
             "type": "list",

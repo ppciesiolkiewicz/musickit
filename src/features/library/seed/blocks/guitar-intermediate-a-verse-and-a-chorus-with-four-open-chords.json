@@ -31,7 +31,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You follow a song with a Verse and a Chorus on {{chord:G}}, {{chord:Em}}, {{chord:C}} and {{chord:D}}, and leave the guitar for now."
+            "text": "Follow a song with a Verse and a Chorus on {{chord:G}}, {{chord:Em}}, {{chord:C}} and {{chord:D}}, and leave the guitar for now."
           },
           {
             "type": "list",
@@ -154,7 +154,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you strum down on every beat, through the Verse and the Chorus."
+            "text": "Now strum down on every beat, through the Verse and the Chorus."
           },
           {
             "type": "list",

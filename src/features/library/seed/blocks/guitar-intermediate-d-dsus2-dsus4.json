@@ -29,7 +29,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You turn {{chord:D}} into {{chord:Dsus2}} by lifting one finger, and into {{chord:Dsus4}} by adding one."
+            "text": "Turn {{chord:D}} into {{chord:Dsus2}} by lifting one finger, and into {{chord:Dsus4}} by adding one."
           },
           {
             "type": "list",
@@ -60,7 +60,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you strum {{chord:D}}, {{chord:Dsus4}}, {{chord:D}} and {{chord:Dsus2}} in time with the metronome, one bar on each chord."
+            "text": "Now strum {{chord:D}}, {{chord:Dsus4}}, {{chord:D}} and {{chord:Dsus2}} in time with the metronome, one bar on each chord."
           },
           {
             "type": "list",

@@ -29,7 +29,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You count and clap four beats over a slow click, so that the clicks fall on beats 2 and 4."
+            "text": "Count and clap four beats over a slow click, so that the clicks fall on beats 2 and 4."
           },
           {
             "type": "list",
@@ -60,7 +60,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you clap only on \"one\" and \"three\", in the gaps between the clicks."
+            "text": "Now clap only on \"one\" and \"three\", in the gaps between the clicks."
           },
           {
             "type": "list",
@@ -90,7 +90,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you clap eighths over the click, which is two claps to a beat."
+            "text": "Now clap eighths over the click, which is two claps to a beat."
           },
           {
             "type": "list",

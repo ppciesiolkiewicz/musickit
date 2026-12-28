@@ -31,7 +31,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You sing the two guide-tone lines over three chords in the key of {{=key}} major, first from the staff and then by ear.\n{{chord:ii7}} is the 2nd chord of the key, built on the {{2}} note. {{chord:V7}} is the 5th chord, built on the {{5}} note, and {{chord:Imaj7}} is the 1st, built on the {{1}} note."
+            "text": "Sing the two guide-tone lines over three chords in the key of {{=key}} major, first from the staff and then by ear.\n{{chord:ii7}} is the 2nd chord of the key, built on the {{2}} note. {{chord:V7}} is the 5th chord, built on the {{5}} note, and {{chord:Imaj7}} is the 1st, built on the {{1}} note."
           },
           {
             "type": "list",
@@ -87,7 +87,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you join the guide tones with turns and short runs."
+            "text": "Now join the guide tones with turns and short runs."
           },
           {
             "type": "list",
@@ -138,7 +138,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you make up a line over a bossa backing track, and land on a guide tone as {{chord:Imaj7}} arrives."
+            "text": "Now make up a line over a bossa backing track, and land on a guide tone as {{chord:Imaj7}} arrives."
           },
           {
             "type": "list",

@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You sing the low {{5}} and drop to the low {{1}}, over a drone on {{1}}."
+            "text": "Sing the low {{5}} and drop to the low {{1}}, over a drone on {{1}}."
           },
           {
             "type": "text",
@@ -71,7 +71,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you learn a tune that starts on {{5}} and steps down to {{1}}."
+            "text": "Now learn a tune that starts on {{5}} and steps down to {{1}}."
           },
           {
             "type": "list",
@@ -103,7 +103,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you hold {{1}} under the tune while the tune moves."
+            "text": "Now hold {{1}} under the tune while the tune moves."
           },
           {
             "type": "list",

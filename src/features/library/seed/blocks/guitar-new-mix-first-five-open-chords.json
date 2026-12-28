@@ -32,7 +32,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You fret {{chord:Em}}, {{chord:Am}}, {{chord:E}}, {{chord:A}} and {{chord:D}} from memory."
+            "text": "Fret {{chord:Em}}, {{chord:Am}}, {{chord:E}}, {{chord:A}} and {{chord:D}} from memory."
           },
           {
             "type": "list",
@@ -63,7 +63,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you strum each minor chord and then the major chord with the same name, one strum a bar."
+            "text": "Now strum each minor chord and then the major chord with the same name, one strum a bar."
           },
           {
             "type": "list",
@@ -100,7 +100,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play all five chords in ten bars, in an order where every chord meets each of the others once."
+            "text": "Now play all five chords in ten bars, in an order where every chord meets each of the others once."
           },
           {
             "type": "list",

@@ -29,7 +29,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You listen to a backing track in the key of {{=key}} major and tap the table each time the chord changes. Each chord lasts one, two or three bars, so counting won't find the changes."
+            "text": "Listen to a backing track in the key of {{=key}} major and tap the table each time the chord changes. Each chord lasts one, two or three bars, so counting won't find the changes."
           },
           {
             "type": "list",
@@ -67,7 +67,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you find the changes by ear, and they are in new places."
+            "text": "Now find the changes by ear, and they are in new places."
           },
           {
             "type": "list",

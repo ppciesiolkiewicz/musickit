@@ -26,12 +26,12 @@
     "cells": [
       {
         "type": "text",
-        "text": "You play a two-bar phrase inside four frets of the A major pentatonic scale. It climbs from the home note on the {{string:G}} to the {{string:e}} and comes back down."
+        "text": "Play a two-bar phrase inside four frets of the A major pentatonic scale. It climbs from the home note on the {{string:G}} to the {{string:e}} and comes back down."
       },
       {
         "type": "list",
         "items": [
-          "Press the Play button below to hear the phrase with the metronome at {{=bpm}}.",
+          "Press the Play button below to hear the exercise with the metronome at {{=bpm}}.",
           "Play along from the tab, with two notes to a beat in the first bar.",
           "Hold the last note of the second bar until the phrase starts again."
         ]

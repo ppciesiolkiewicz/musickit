@@ -15,7 +15,7 @@ export const ARPEGGIOS_TOUR: TourStep[] = [
   {
     target: "scale-criteria",
     title: "Which arpeggio",
-    text: "Pick the note it starts on and its type. Notes outside the scale get a dashed red outline.",
+    text: "Pick a chord of the scale, then how many of its notes to play: 3, 4 or 5.",
   },
   {
     target: "arp-neck",
@@ -25,6 +25,6 @@ export const ARPEGGIOS_TOUR: TourStep[] = [
   {
     target: "arp-positions",
     title: "One position at a time",
-    text: "The same arpeggio split into hand positions. Tap a note to hear it, or play a whole position.",
+    text: "The same arpeggio split into hand positions. Play the bright notes from the root up. The faint ones are in the same chord, below the root.",
   },
 ];

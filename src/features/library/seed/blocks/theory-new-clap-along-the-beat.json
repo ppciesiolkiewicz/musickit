@@ -29,7 +29,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You tap along with the metronome, once on every beat."
+            "text": "Tap along with the metronome, once on every beat."
           },
           {
             "type": "list",
@@ -56,7 +56,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you tap through a longer round."
+            "text": "Now tap through a longer round."
           },
           {
             "type": "list",
@@ -87,7 +87,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you clap into the mic, and the metronome only counts you in."
+            "text": "Now clap into the mic, and the metronome only counts you in."
           },
           {
             "type": "list",

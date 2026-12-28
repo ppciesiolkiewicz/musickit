@@ -207,6 +207,9 @@ is empty.
   A contents list (a sticky column on wide screens, a *Contents* fold under the title on narrow ones) numbers every change,
   links to it (`#change-<n>`) and to the sections after the changes, marks the one on screen, and narrows with *Find a
   change* and *Hide applied*.
+- What differs is marked on both sides (`changes/useChangeMarks.ts`, `model/wordDiff.ts`): the words that go in red, the new
+  ones in green, and a line round each diagram that differs. It reads the drawn cards and paints with CSS highlights, so it
+  works for any card. A side with a table is not compared: mark its cells by hand. Using a card stops the comparing.
 - How to write one, and when: the `change-preview` skill (`.claude/skills/change-preview`).
 
 ## Stories (`/admin/content/stories`)

@@ -30,12 +30,12 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play two positions of the {{=key}} major scale that sit side by side. The neck diagram below frames them, with the {{1}} notes ringed."
+            "text": "Play two positions of the {{=key}} major scale that sit side by side. The neck diagram below frames them, with the {{1}} notes ringed."
           },
           {
             "type": "list",
             "items": [
-              "Press the Play button below to hear the framed notes run up and back down.",
+              "Press the Play button below to hear the exercise.",
               "Play them yourself, from the lowest note up to the highest and back.",
               "Find the place where the lower position ends and the upper one starts."
             ]
@@ -64,7 +64,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play a tune. Most of it sits in the lower position, and the tab jumps up the neck where it needs the upper one."
+            "text": "Now play a tune. Most of it sits in the lower position, and the tab jumps up the neck where it needs the upper one."
           },
           {
             "type": "list",
@@ -100,7 +100,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play the same tune from the neck diagram, where you can see the note your hand moves on."
+            "text": "Now play the same tune from the neck diagram, where you can see the note your hand moves on."
           },
           {
             "type": "list",
@@ -135,7 +135,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play a tune that jumps from a high note down to its home note, climbs past the octave and comes all the way back down, so your hand shifts more than once."
+            "text": "Now play a tune that jumps from a high note down to its home note, climbs past the octave and comes all the way back down, so your hand shifts more than once."
           },
           {
             "type": "list",

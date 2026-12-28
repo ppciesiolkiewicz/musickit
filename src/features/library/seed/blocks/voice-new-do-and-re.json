@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You sing the low {{1}}, step up to {{2}} and come back home, over the drone.\n_Don't reach for high notes: the two lowest notes on the staff are the whole drill._"
+            "text": "Sing the low {{1}}, step up to {{2}} and come back home, over the drone.\n_Don't reach for high notes: the two lowest notes on the staff are the whole drill._"
           },
           {
             "type": "list",
@@ -67,7 +67,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you sing a tune that rocks between Do and Re and ends on a long Do."
+            "text": "Now sing a tune that rocks between Do and Re and ends on a long Do."
           },
           {
             "type": "list",

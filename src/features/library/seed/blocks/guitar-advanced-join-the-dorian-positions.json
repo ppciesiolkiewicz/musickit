@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play the crossing from position 1 to position 2 of the {{=key}} Dorian scale. The neck diagram below shows only the crossing, with position 1 on the low strings and position 2 on the high strings."
+            "text": "Play the crossing from position 1 to position 2 of the {{=key}} Dorian scale. The neck diagram below shows only the crossing, with position 1 on the low strings and position 2 on the high strings."
           },
           {
             "type": "list",
@@ -64,7 +64,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play the crossing one position higher, from position 2 to position 3 of {{=key}} Dorian, which the neck diagram below shows."
+            "text": "Now play the crossing one position higher, from position 2 to position 3 of {{=key}} Dorian, which the neck diagram below shows."
           },
           {
             "type": "list",
@@ -97,7 +97,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you make up your own phrases across the three positions, over a drone. The neck diagram below shows positions 1, 2 and 3 of {{=key}} Dorian."
+            "text": "Now make up your own phrases across the three positions, over a drone. The neck diagram below shows positions 1, 2 and 3 of {{=key}} Dorian."
           },
           {
             "type": "list",

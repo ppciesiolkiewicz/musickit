@@ -29,7 +29,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play the {{=key}} minor pentatonic scale over a drone on its home note.\nThe neck diagram below shows its notes: each dot is a note to play, and the ringed dots are {{1}}, the home note."
+            "text": "Play the {{=key}} minor pentatonic scale over a drone on its home note.\nThe neck diagram below shows its notes: each dot is a note to play, and the ringed dots are {{1}}, the home note."
           },
           {
             "type": "list",
@@ -74,7 +74,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play the same dots as a major pentatonic scale, over a drone on a new root.\nThe neck diagram below has the same dots in the same frets, and the ringed dots are its {{1}}, the new home note."
+            "text": "Now play the same dots as a major pentatonic scale, over a drone on a new root.\nThe neck diagram below has the same dots in the same frets, and the ringed dots are its {{1}}, the new home note."
           },
           {
             "type": "list",

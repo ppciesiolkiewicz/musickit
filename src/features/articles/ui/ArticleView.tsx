@@ -34,9 +34,6 @@ import TempoTool from "./TempoTool";
 const BIG_CHORDS =
   "[&_[data-tour=chord-shapes-chords]]:flex [&_[data-tour=chord-shapes-chords]]:flex-wrap [&_[data-tour=chord-shapes-chords]]:justify-center [&_[data-tour=chord-shapes-chords]>div]:w-[calc((100%-0.75rem)/2)] sm:[&_[data-tour=chord-shapes-chords]>div]:w-[calc((100%-1.5rem)/3)]";
 
-/** Tools as long as the neck: on a wide screen they reach out past the column into the spare room (`bleed`), none on a phone. */
-const WIDE = new Set<string>(["caged-neck"]);
-
 /** A link to another guide or course section opens in place; any other (a tool like the tuner, the voice-care notes) opens in a new tab, so the reader keeps their place. */
 const opensNewTab = (href: string) => !(href === "/learn" || href.startsWith("/learn/") || href.startsWith("/course/") || href.startsWith("#"));
 
@@ -76,7 +73,7 @@ export function Inline({ runs, root = null }: { runs: Mark[]; root?: NoteRoot | 
 function Block({ block, lines, root }: { block: ArticleBlock; /** the block's lines, marked (`markArticle`) */ lines: Mark[][]; /** what its notes count from (`blockRoots`) */ root: NoteRoot | null }) {
   switch (block.type) {
     case "p":
-      return <p className="text-slate-300"><Inline runs={lines[0]} root={root} /></p>;
+      return <p className="max-w-3xl text-slate-300"><Inline runs={lines[0]} root={root} /></p>;
     case "h2":
       return <h2 id={headingId(block.text)} className="mt-6 scroll-mt-20 border-t border-slate-800 pt-8 text-xl font-semibold text-slate-50">{block.text}</h2>;
     case "jump":
@@ -88,9 +85,9 @@ function Block({ block, lines, root }: { block: ArticleBlock; /** the block's li
         </p>
       );
     case "list":
-      return <ul className="flex list-disc flex-col gap-1.5 pl-5 text-slate-300">{block.items.map((t, i) => <li key={t}><Inline runs={lines[i]} root={root} /></li>)}</ul>;
+      return <ul className="flex max-w-3xl list-disc flex-col gap-1.5 pl-5 text-slate-300">{block.items.map((t, i) => <li key={t}><Inline runs={lines[i]} root={root} /></li>)}</ul>;
     case "notice":
-      return <p className="rounded-xl border border-amber-400/70 bg-amber-400/5 px-4 py-3 text-slate-300"><Inline runs={lines[0]} root={root} /></p>;
+      return <p className="max-w-3xl rounded-xl border border-amber-400/70 bg-amber-400/5 px-4 py-3 text-slate-300"><Inline runs={lines[0]} root={root} /></p>;
     case "care":
       return <p><CareLine><Inline runs={lines[0]} root={root} /></CareLine></p>;
     case "player":
@@ -101,7 +98,7 @@ function Block({ block, lines, root }: { block: ArticleBlock; /** the block's li
       const guide = ARTICLES.find((a) => a.slug === block.slug);
       return (
         <div className="my-2 flex flex-col gap-3">
-          <p className="text-slate-300"><Inline runs={lines[0]} root={root} /></p>
+          <p className="max-w-3xl text-slate-300"><Inline runs={lines[0]} root={root} /></p>
           {guide && <ArticleCard article={guide} heading="h3" />}
         </div>
       );
@@ -141,7 +138,7 @@ function Block({ block, lines, root }: { block: ArticleBlock; /** the block's li
       );
     case "row": {
       const tools = block.tools.map((t) => parseTool(t)).filter((t) => t !== null);
-      return <div className={`grid gap-4 ${tools.length > 1 ? "sm:grid-cols-2" : ""}`}>{tools.map((tool, i) => <div key={i} className={`min-w-0 ${WIDE.has(tool.type) && tools.length === 1 ? "bleed" : ""}`}><Tool tool={tool} /></div>)}</div>;
+      return <div className={`grid gap-4 ${tools.length > 1 ? "sm:grid-cols-2" : ""}`}>{tools.map((tool, i) => <div key={i} className="min-w-0"><Tool tool={tool} /></div>)}</div>;
     }
     case "exercise": {
       const tools = [...(block.tool ? [block.tool] : []), ...(block.beside ? [block.beside] : [])].map((t) => parseTool(t)).filter((t) => t !== null);
@@ -151,19 +148,19 @@ function Block({ block, lines, root }: { block: ArticleBlock; /** the block's li
       return (
         <section aria-label={block.title} className="metal-panel mt-6 flex flex-col gap-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-4 sm:p-5">
           <h2 className="text-lg font-semibold text-slate-50"><ChordTitle text={block.title} /></h2>
-          {block.lines.map((t, i) => <p key={t} className="text-slate-300"><Inline runs={lines[i]} root={root} /></p>)}
+          {block.lines.map((t, i) => <p key={t} className="max-w-3xl text-slate-300"><Inline runs={lines[i]} root={root} /></p>)}
           {(tools.length > 0 || chain) && (
             <div className={pair ? "flex flex-col gap-6" : "contents"}>
               {tools.map((tool, i) => (
                 <Fragment key={i}>
-                  {i === 1 && between.map((t, j) => <p key={t} className="text-slate-300"><Inline runs={lines[at + j]} root={root} /></p>)}
-                  <div className={`my-2 min-w-0 ${BIG_CHORDS} ${WIDE.has(tool.type) ? "bleed" : ""}`}>{tool.type === "melody-singer" || tool.type === "run-singer" ? <TempoTool tool={tool} /> : <Tool tool={tool} />}</div>
+                  {i === 1 && between.map((t, j) => <p key={t} className="max-w-3xl text-slate-300"><Inline runs={lines[at + j]} root={root} /></p>)}
+                  <div className={`my-2 min-w-0 ${BIG_CHORDS}`}>{tool.type === "melody-singer" || tool.type === "run-singer" ? <TempoTool tool={tool} /> : <Tool tool={tool} />}</div>
                 </Fragment>
               ))}
-              {chain && <>{tools.length === 1 && between.map((t, j) => <p key={t} className="text-slate-300"><Inline runs={lines[at + j]} root={root} /></p>)}{chain}</>}
+              {chain && <>{tools.length === 1 && between.map((t, j) => <p key={t} className="max-w-3xl text-slate-300"><Inline runs={lines[at + j]} root={root} /></p>)}{chain}</>}
             </div>
           )}
-          {block.after?.map((t, i) => <p key={t} className="text-slate-300"><Inline runs={lines[at + between.length + i]} root={root} /></p>)}
+          {block.after?.map((t, i) => <p key={t} className="max-w-3xl text-slate-300"><Inline runs={lines[at + between.length + i]} root={root} /></p>)}
           {block.parts?.map((part, k) => {
             const from = at + between.length + (block.after?.length ?? 0) + block.parts!.slice(0, k).reduce((n, p) => n + p.lines.length, 0);
             const tool = part.tool ? parseTool(part.tool) : null;
@@ -171,7 +168,7 @@ function Block({ block, lines, root }: { block: ArticleBlock; /** the block's li
               // a part is its own small section: a rule above it, so it doesn't run on from the tool before
               <div key={part.title} className="mt-4 flex flex-col gap-3 border-t border-slate-700/60 pt-6">
                 <h3 className="text-base font-semibold text-slate-100"><ChordTitle text={part.title} /></h3>
-                {part.lines.map((t, i) => <p key={t} className="text-slate-300"><Inline runs={lines[from + i]} root={root} /></p>)}
+                {part.lines.map((t, i) => <p key={t} className="max-w-3xl text-slate-300"><Inline runs={lines[from + i]} root={root} /></p>)}
                 {tool && <div className={`my-2 min-w-0 ${BIG_CHORDS}`}><Tool tool={tool} /></div>}
               </div>
             );

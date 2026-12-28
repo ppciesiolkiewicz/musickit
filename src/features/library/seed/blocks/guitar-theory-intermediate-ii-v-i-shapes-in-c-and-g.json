@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play the ii–V–I in the key of C major with open 7th shapes.\n{{chord:Dm7}} is the 2nd chord of the key, {{chord:G7}} is the 5th and {{chord:Cmaj7}} is the 1st, and in that order they make the ii–V–I."
+            "text": "Play the ii–V–I in the key of C major with open 7th shapes.\n{{chord:Dm7}} is the 2nd chord of the key, {{chord:G7}} is the 5th and {{chord:Cmaj7}} is the 1st, and in that order they make the ii–V–I."
           },
           {
             "type": "list",
@@ -76,7 +76,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play the ii–V–I in the key of G major, which is {{chord:Am7}}, {{chord:D7}} and {{chord:Gmaj7}}, and then both keys in a row."
+            "text": "Now play the ii–V–I in the key of G major, which is {{chord:Am7}}, {{chord:D7}} and {{chord:Gmaj7}}, and then both keys in a row."
           },
           {
             "type": "list",

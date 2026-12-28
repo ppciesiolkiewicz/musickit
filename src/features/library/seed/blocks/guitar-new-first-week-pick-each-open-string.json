@@ -29,7 +29,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You pick each open string four times, one note per beat, from the {{string:E}} to the {{string:e}} and back."
+            "text": "Pick each open string four times, one note per beat, from the {{string:E}} to the {{string:e}} and back."
           },
           {
             "type": "list",
@@ -55,7 +55,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you pick down and up in turn, as the arrows under the tab show."
+            "text": "Now pick down and up in turn, as the arrows under the tab show."
           },
           {
             "type": "list",

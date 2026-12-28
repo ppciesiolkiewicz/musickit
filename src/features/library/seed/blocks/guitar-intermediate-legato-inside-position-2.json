@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play a trill on the {{string:G}}, and you pick only its first note."
+            "text": "Play a trill on the {{string:G}}, and pick only its first note."
           },
           {
             "type": "list",
@@ -63,7 +63,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play the A minor pentatonic scale through one position, and you pick only one note on each string.\nThe neck diagram below shows the position. Each dot is a note to play, and the ringed dots are the {{1}} notes."
+            "text": "Now play the A minor pentatonic scale through one position, and pick only one note on each string.\nThe neck diagram below shows the position. Each dot is a note to play, and the ringed dots are the {{1}} notes."
           },
           {
             "type": "list",

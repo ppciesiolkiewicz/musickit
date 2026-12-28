@@ -29,7 +29,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You sing the root of each chord as the backing track plays it.\nThis exercise is in the key of {{=key}} major. {{chord:I}} is the 1st chord of the key, built on the {{1}} note. {{chord:IV}} is the 4th chord, built on the {{4}} note, and {{chord:V}} is the 5th chord, built on the {{5}} note."
+            "text": "Sing the root of each chord as the backing track plays it.\nThis exercise is in the key of {{=key}} major. {{chord:I}} is the 1st chord of the key, built on the {{1}} note. {{chord:IV}} is the 4th chord, built on the {{4}} note, and {{chord:V}} is the 5th chord, built on the {{5}} note."
           },
           {
             "type": "list",
@@ -84,7 +84,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you sing a harmony line over {{chord:I}}, {{chord:IV}} and {{chord:V}}, one note per bar. The line moves one step at a time, and each note belongs to the chord under it."
+            "text": "Now sing a harmony line over {{chord:I}}, {{chord:IV}} and {{chord:V}}, one note per bar. The line moves one step at a time, and each note belongs to the chord under it."
           },
           {
             "type": "list",
@@ -142,7 +142,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you choose your own note for each chord."
+            "text": "Now choose your own note for each chord."
           },
           {
             "type": "list",

@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You hear G major and then G Mixolydian over one chord, {{chord:I}}."
+            "text": "Listen to G major and then G Mixolydian over one chord, {{chord:I}}."
           },
           {
             "type": "list",
@@ -94,7 +94,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you hear D natural minor and then D Dorian over one chord, {{chord:i}}."
+            "text": "Now listen to D natural minor and then D Dorian over one chord, {{chord:i}}."
           },
           {
             "type": "list",
@@ -126,7 +126,7 @@
           },
           {
             "type": "text",
-            "text": "Now you tap that note on the staff below, where {{1}} and {{6}} are ringed."
+            "text": "Now tap that note on the staff below, where {{1}} and {{6}} are ringed."
           },
           {
             "type": "list",
@@ -158,7 +158,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you tap E Phrygian over a drone. Phrygian is natural minor with a lowered 2nd, {{b2}}, a half step above the root."
+            "text": "Now tap E Phrygian over a drone. Phrygian is natural minor with a lowered 2nd, {{b2}}, a half step above the root."
           },
           {
             "type": "list",

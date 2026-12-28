@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You bend the {{4}} note on the {{string:G}} up a whole step, until it sounds the same as the {{5}} note two frets above it. Both notes are ringed on the neck diagram below, which shows the {{=key}} minor pentatonic scale."
+            "text": "Bend the {{4}} note on the {{string:G}} up a whole step, until it sounds the same as the {{5}} note two frets above it. Both notes are ringed on the neck diagram below, which shows the {{=key}} minor pentatonic scale."
           },
           {
             "type": "list",

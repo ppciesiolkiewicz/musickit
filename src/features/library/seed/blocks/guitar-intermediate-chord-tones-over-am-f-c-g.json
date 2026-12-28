@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play the root, 3rd and 5th of four chords over the backing track: {{chord:Am}}, {{chord:F}}, {{chord:C}} and {{chord:G}}."
+            "text": "Play the root, 3rd and 5th of four chords over the backing track: {{chord:Am}}, {{chord:F}}, {{chord:C}} and {{chord:G}}."
           },
           {
             "type": "list",

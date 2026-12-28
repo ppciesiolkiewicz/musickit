@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play a 7th chord and then the minor 7th chord on the same root, in two pairs: {{chord:A7}} then {{chord:Am7}}, and {{chord:D7}} then {{chord:Dm7}}."
+            "text": "Play a 7th chord and then the minor 7th chord on the same root, in two pairs: {{chord:A7}} then {{chord:Am7}}, and {{chord:D7}} then {{chord:Dm7}}."
           },
           {
             "type": "list",
@@ -62,7 +62,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you strum a round of four chords, one bar each: {{chord:Cmaj7}}, {{chord:Am7}}, {{chord:Dm7}} and {{chord:G7}}. That is a major 7th chord, two minor 7th chords and a 7th chord."
+            "text": "Now strum a round of four chords, one bar each: {{chord:Cmaj7}}, {{chord:Am7}}, {{chord:Dm7}} and {{chord:G7}}. That is a major 7th chord, two minor 7th chords and a 7th chord."
           },
           {
             "type": "list",

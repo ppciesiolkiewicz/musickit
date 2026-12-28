@@ -29,7 +29,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play the E minor pentatonic scale next to the open strings, one note per beat. The ringed dots on the neck diagram below are {{1}}."
+            "text": "Play the E minor pentatonic scale next to the open strings, one note per beat. The ringed dots on the neck diagram below are {{1}}."
           },
           {
             "type": "list",
@@ -73,7 +73,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play the same shape at the 12th fret, where it gives the same notes an octave up. The neck diagram below shows it."
+            "text": "Now play the same shape at the 12th fret, where it gives the same notes an octave up. The neck diagram below shows it."
           },
           {
             "type": "list",

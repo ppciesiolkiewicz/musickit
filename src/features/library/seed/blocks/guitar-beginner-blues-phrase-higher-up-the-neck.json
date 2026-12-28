@@ -27,12 +27,12 @@
     "cells": [
       {
         "type": "text",
-        "text": "You play a two-bar phrase from the A minor pentatonic scale, in the position that starts where the first position ends."
+        "text": "Play a two-bar phrase from the A minor pentatonic scale, in the position that starts where the first position ends."
       },
       {
         "type": "list",
         "items": [
-          "Press the Play button below to hear the phrase with the metronome at {{=bpm}}.",
+          "Press the Play button below to hear the exercise with the metronome at {{=bpm}}.",
           "Follow the tab. The phrase begins on the home note on the {{string:B}}, goes up to the {{string:e}} and comes down.",
           "Play along from the tab, two notes to a beat, and let the long notes ring for their whole beat.",
           "Keep your first finger over the lowest fret in the tab, so your hand stays up the neck."

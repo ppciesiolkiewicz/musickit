@@ -74,7 +74,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you strum {{chord:ii9}}, {{chord:V9}} and {{chord:Imaj7}} in sixteenths, in time with the metronome."
+            "text": "Now strum {{chord:ii9}}, {{chord:V9}} and {{chord:Imaj7}} in sixteenths, in time with the metronome."
           },
           {
             "type": "list",

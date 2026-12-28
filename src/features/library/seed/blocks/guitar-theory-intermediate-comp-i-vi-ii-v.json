@@ -29,7 +29,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play the I–vi–ii–V in the key of C major with shell voicings, as short chords on beats 2 and 4.\n{{chord:Cmaj7}} is the 1st chord of the key, {{chord:Am7}} the 6th, {{chord:Dm7}} the 2nd and {{chord:G7}} the 5th, and in that order they make the I–vi–ii–V."
+            "text": "Play the I–vi–ii–V in the key of C major with shell voicings, as short chords on beats 2 and 4.\n{{chord:Cmaj7}} is the 1st chord of the key, {{chord:Am7}} the 6th, {{chord:Dm7}} the 2nd and {{chord:G7}} the 5th, and in that order they make the I–vi–ii–V."
           },
           {
             "type": "list",
@@ -82,7 +82,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you pick the root of each shell alone and strum its 3rd and 7th together."
+            "text": "Now pick the root of each shell alone and strum its 3rd and 7th together."
           },
           {
             "type": "list",
@@ -115,7 +115,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play each shell one note at a time, and a little slower."
+            "text": "Now play each shell one note at a time, and a little slower."
           },
           {
             "type": "list",

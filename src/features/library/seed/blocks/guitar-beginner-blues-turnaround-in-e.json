@@ -28,12 +28,12 @@
     "cells": [
       {
         "type": "text",
-        "text": "You play a blues turnaround in E. A turnaround is the last two bars of a blues, and it leads to the chord that sends the song back to its start."
+        "text": "Play a blues turnaround in E. A turnaround is the last two bars of a blues, and it leads to the chord that sends the song back to its start."
       },
       {
         "type": "list",
         "items": [
-          "Press the Play button below to hear the turnaround with the metronome at {{=bpm}}.",
+          "Press the Play button below to hear the exercise with the metronome at {{=bpm}}.",
           "Play along from the tab. The turnaround starts on the open {{string:E}}, walks down the {{string:A}} one fret at a time and goes back to the open {{string:E}}, with one note per beat.",
           "Strum the {{chord:B7}} chord at the end with one down strum that rings for two beats."
         ]

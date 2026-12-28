@@ -31,7 +31,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You tap {{=key}} major and {{=key}} minor from the same {{1}} note, over a drone."
+            "text": "Tap {{=key}} major and {{=key}} minor from the same {{1}} note, over a drone."
           },
           {
             "type": "list",
@@ -96,7 +96,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you make up a short line in a new key, a 5th higher, and tap it in major, then in minor."
+            "text": "Now make up a short line in a new key, a 5th higher, and tap it in major, then in minor."
           },
           {
             "type": "list",

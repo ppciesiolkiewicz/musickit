@@ -31,7 +31,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You fret the {{chord:G}}, {{chord:C}} and {{chord:D}} chords and check that every string rings."
+            "text": "Fret the {{chord:G}}, {{chord:C}} and {{chord:D}} chords and check that every string rings."
           },
           {
             "type": "list",
@@ -61,7 +61,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you strum each chord once a bar, in time with the metronome."
+            "text": "Now strum each chord once a bar, in time with the metronome."
           },
           {
             "type": "list",
@@ -94,7 +94,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you strum down on every beat, with one bar for each chord."
+            "text": "Now strum down on every beat, with one bar for each chord."
           },
           {
             "type": "list",

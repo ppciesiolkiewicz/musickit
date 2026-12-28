@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You sing a tune over its chords and keep its long notes in tune."
+            "text": "Sing a tune over its chords and keep its long notes in tune."
           },
           {
             "type": "list",
@@ -62,7 +62,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you sing the same tune with nothing under it."
+            "text": "Now sing the same tune with nothing under it."
           },
           {
             "type": "list",
@@ -96,7 +96,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you sing a song you know over a drone on the song's {{1}}."
+            "text": "Now sing a song you know over a drone on the song's {{1}}."
           },
           {
             "type": "list",

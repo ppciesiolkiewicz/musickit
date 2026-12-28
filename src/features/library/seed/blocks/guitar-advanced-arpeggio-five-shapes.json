@@ -29,7 +29,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play the C major arpeggio in each of its five shapes, from the lowest on the neck to the highest. The neck diagram below shows every {{1}}, {{3}} and {{5}} note of the {{chord:C}} chord, with the five shapes drawn under it."
+            "text": "Play the C major arpeggio in each of its five shapes, from the lowest on the neck to the highest. The neck diagram below shows every {{1}}, {{3}} and {{5}} note of the {{chord:C}} chord, with the five shapes drawn under it."
           },
           {
             "type": "list",

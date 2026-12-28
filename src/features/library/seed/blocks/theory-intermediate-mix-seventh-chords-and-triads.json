@@ -33,7 +33,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You hear six chords on {{note:G}}: two triads and four 7th chords."
+            "text": "Listen to six chords on {{note:G}}: two triads and four 7th chords."
           },
           {
             "type": "list",

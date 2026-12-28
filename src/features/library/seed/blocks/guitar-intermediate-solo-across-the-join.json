@@ -78,7 +78,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you improvise over drums and bass in {{=key}}, with no chords to follow.\nThe neck diagram below shows positions 1 and 2 of the scale, with the {{1}} notes ringed."
+            "text": "Now improvise over drums and bass in {{=key}}, with no chords to follow.\nThe neck diagram below shows positions 1 and 2 of the scale, with the {{1}} notes ringed."
           },
           {
             "type": "list",

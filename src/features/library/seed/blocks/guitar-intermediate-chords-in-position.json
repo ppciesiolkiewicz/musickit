@@ -32,7 +32,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play four chords of the key of {{=key}} minor as triads inside one position of the scale.\n{{chord:i}} is the 1st chord of the key, built on the {{1}} note. {{chord:iv}} is the 4th chord, built on the {{4}} note. {{chord:bVI}} is the 6th chord, built on the {{b6}} note, and {{chord:bVII}} is the 7th chord, built on the {{b7}} note."
+            "text": "Play four chords of the key of {{=key}} minor as triads inside one position of the scale.\n{{chord:i}} is the 1st chord of the key, built on the {{1}} note. {{chord:iv}} is the 4th chord, built on the {{4}} note. {{chord:bVI}} is the 6th chord, built on the {{b6}} note, and {{chord:bVII}} is the 7th chord, built on the {{b7}} note."
           },
           {
             "type": "list",
@@ -76,7 +76,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you strike each triad on beat 1, then pick three of its notes on the next three beats."
+            "text": "Now strike each triad on beat 1, then pick three of its notes on the next three beats."
           },
           {
             "type": "list",
@@ -175,7 +175,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you strike each chord as a triad, then solo with the notes of the position for the rest of the bar."
+            "text": "Now strike each chord as a triad, then solo with the notes of the position for the rest of the bar."
           },
           {
             "type": "list",
@@ -278,7 +278,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play only the top two notes of each triad, on the {{strings:B,e}}."
+            "text": "Now play only the top two notes of each triad, on the {{strings:B,e}}."
           },
           {
             "type": "list",

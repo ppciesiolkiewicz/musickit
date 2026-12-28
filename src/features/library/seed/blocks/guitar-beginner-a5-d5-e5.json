@@ -29,7 +29,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play three power chords: {{chord:A5}}, {{chord:D5}} and {{chord:E5}}. A power chord has two notes, a root and its 5th, with the root often played again on top."
+            "text": "Play three power chords: {{chord:A5}}, {{chord:D5}} and {{chord:E5}}. A power chord has two notes, a root and its 5th, with the root often played again on top."
           },
           {
             "type": "list",
@@ -59,7 +59,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you strum {{chord:A5}}, {{chord:D5}} and {{chord:E5}} in time with the metronome, one bar for each chord."
+            "text": "Now strum {{chord:A5}}, {{chord:D5}} and {{chord:E5}} in time with the metronome, one bar for each chord."
           },
           {
             "type": "list",
@@ -92,7 +92,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play each chord and then its two notes alone, one chord to a bar. The whole chord comes on beat 1, its root alone on beat 2, its 5th alone on beat 3, and the whole chord again on beat 4."
+            "text": "Now play each chord and then its two notes alone, one chord to a bar. The whole chord comes on beat 1, its root alone on beat 2, its 5th alone on beat 3, and the whole chord again on beat 4."
           },
           {
             "type": "list",

@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You sing a tune with two leaps of a 6th. It opens with a leap from {{1}} up to {{6}}, and its second bar leaps from {{3}} up to the high {{1}}."
+            "text": "Sing a tune with two leaps of a 6th. It opens with a leap from {{1}} up to {{6}}, and its second bar leaps from {{3}} up to the high {{1}}."
           },
           {
             "type": "list",
@@ -66,7 +66,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you sing a tune that starts on {{4}}, not on {{1}}. Its second bar has a dotted note, where {{5}} lasts a beat and a half and a quick {{4}} follows it."
+            "text": "Now sing a tune that starts on {{4}}, not on {{1}}. Its second bar has a dotted note, where {{5}} lasts a beat and a half and a quick {{4}} follows it."
           },
           {
             "type": "list",
@@ -99,7 +99,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you sing a tune with two leaps of a 7th, with no chords under it. The first leap goes from the {{5}} under {{1}} up to {{4}} at the start, and the second goes from {{2}} up to the high {{1}} in the second bar."
+            "text": "Now sing a tune with two leaps of a 7th, with no chords under it. The first leap goes from the {{5}} under {{1}} up to {{4}} at the start, and the second goes from {{2}} up to the high {{1}} in the second bar."
           },
           {
             "type": "list",

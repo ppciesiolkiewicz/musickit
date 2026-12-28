@@ -31,7 +31,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play every note of the {{=key}} minor pentatonic scale, one note per beat.\nThe neck diagram below shows the notes of the scale, and each dot is a note to play."
+            "text": "Play every note of the {{=key}} minor pentatonic scale, one note per beat.\nThe neck diagram below shows the notes of the scale, and each dot is a note to play."
           },
           {
             "type": "list",
@@ -76,7 +76,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play only the three {{1}} notes, and the other dots are faded."
+            "text": "Now play only the three {{1}} notes, and the other dots are faded."
           },
           {
             "type": "list",
@@ -113,7 +113,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you make up short phrases over the backing track, which plays drums and bass a little faster than the metronome was."
+            "text": "Now make up short phrases over the backing track, which plays drums and bass a little faster than the metronome was."
           },
           {
             "type": "list",

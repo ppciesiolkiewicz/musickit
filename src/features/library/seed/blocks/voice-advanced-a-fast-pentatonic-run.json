@@ -29,7 +29,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You sing a fast run that starts on {{3}}, climbs to the high {{1}} and comes back down to the {{6}} under Do, with four notes per beat."
+            "text": "Sing a fast run that starts on {{3}}, climbs to the high {{1}} and comes back down to the {{6}} under Do, with four notes per beat."
           },
           {
             "type": "list",
@@ -60,7 +60,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you sing a run that holds {{5}} for a beat, turns up to the high {{1}} and runs down to Do, then dips to the {{6}} under it."
+            "text": "Now sing a run that holds {{5}} for a beat, turns up to the high {{1}} and runs down to Do, then dips to the {{6}} under it."
           },
           {
             "type": "list",

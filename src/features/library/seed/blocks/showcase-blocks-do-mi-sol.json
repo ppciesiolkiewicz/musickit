@@ -32,7 +32,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You find {{1}} in the {{=key}} major scale near the open strings. It is the only note in play on the neck diagram below."
+            "text": "Find {{1}} in the {{=key}} major scale near the open strings. It is the only note in play on the neck diagram below."
           },
           {
             "type": "list",
@@ -138,7 +138,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play a short tune made of only these three notes."
+            "text": "Now play a short tune made of only these three notes."
           },
           {
             "type": "list",

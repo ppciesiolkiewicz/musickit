@@ -28,12 +28,12 @@
     "cells": [
       {
         "type": "text",
-        "text": "You play funk stabs with small chords on the {{strings:G,B,e}}, {{chord:Am}} for a bar and then {{chord:D}} for a bar. A stab is a chord that sounds for a moment and stops."
+        "text": "Play funk stabs with small chords on the {{strings:G,B,e}}, {{chord:Am}} for a bar and then {{chord:D}} for a bar. A stab is a chord that sounds for a moment and stops."
       },
       {
         "type": "list",
         "items": [
-          "Press the Play button below to hear the stabs with the metronome, and follow the tab.",
+          "Press the Play button below to hear the exercise with the metronome, and follow the tab.",
           "Play along from the tab.",
           "Keep your strumming hand moving down and up through the whole bar.",
           "Lift your fretting fingers a little to stop each chord."

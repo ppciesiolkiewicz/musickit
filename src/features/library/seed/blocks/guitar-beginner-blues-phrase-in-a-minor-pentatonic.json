@@ -27,12 +27,12 @@
     "cells": [
       {
         "type": "text",
-        "text": "You play a two-bar phrase that stays inside four frets of the A minor pentatonic scale, so your hand doesn't move along the neck."
+        "text": "Play a two-bar phrase that stays inside four frets of the A minor pentatonic scale, so your hand doesn't move along the neck."
       },
       {
         "type": "list",
         "items": [
-          "Press the Play button below to hear the phrase with the metronome at {{=bpm}}.",
+          "Press the Play button below to hear the exercise with the metronome at {{=bpm}}.",
           "Play along from the tab, two notes to a beat.",
           "Hold the last note until the phrase starts again."
         ]

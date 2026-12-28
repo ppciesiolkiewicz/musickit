@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You tap a D major chord on the staff one note at a time, then swap its 3rd for the 2nd."
+            "text": "Tap a D major chord on the staff one note at a time, then swap its 3rd for the 2nd."
           },
           {
             "type": "list",
@@ -68,7 +68,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you hear Dsus2 and Dsus4 each move home to D."
+            "text": "Now listen to Dsus2 and Dsus4 each move home to D."
           },
           {
             "type": "list",
@@ -101,7 +101,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you hear the same two moves on the {{chord:A}} chord."
+            "text": "Now listen to the same two moves on the {{chord:A}} chord."
           },
           {
             "type": "list",

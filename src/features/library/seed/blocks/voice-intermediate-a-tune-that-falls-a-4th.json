@@ -31,7 +31,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You sing a tune that starts on Fa and falls a 4th to Do."
+            "text": "Sing a tune that starts on Fa and falls a 4th to Do."
           },
           {
             "type": "list",
@@ -63,7 +63,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you sing a tune that starts on the high Do and drops an octave to Do."
+            "text": "Now sing a tune that starts on the high Do and drops an octave to Do."
           },
           {
             "type": "list",
@@ -99,7 +99,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you make up short tunes of your own, each with one leap down in it."
+            "text": "Now make up short tunes of your own, each with one leap down in it."
           },
           {
             "type": "list",

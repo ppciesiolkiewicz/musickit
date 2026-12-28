@@ -35,6 +35,20 @@ export function transposeChord(name: string, by: number, key?: number): string {
   return `${root}${m[3]}/${b}`;
 }
 
+/**
+ * Written frets ("x x x 2 1 0 | x x x 2 1 0") moved up by `by`, or an octave under that when they would run past fret 15,
+ * as a play-along's grips do. A string that was open is pressed after a move, so written fingers with a 0 are left out
+ * (the chord box then looks for its own).
+ */
+export function moveFrets(frets: string, by: number): string {
+  const [f, fingers] = frets.split("|").map((p) => p.trim());
+  const at = f.split(/\s+/).map((t) => (/^\d+$/.test(t) ? Number(t) : null));
+  const played = at.filter((n): n is number => n !== null);
+  const shift = Math.max(...played) + by > 15 && Math.min(...played) + by - 12 > 0 ? by - 12 : by;
+  const moved = at.map((n) => (n === null ? "x" : n + shift)).join(" ");
+  return fingers && !fingers.split(/\s+/).includes("0") ? `${moved} | ${fingers}` : moved;
+}
+
 /** A guitar-play-along shape moved: every `key` slug, `chord` name and `chords` list, at any depth (two-scales' `a` and `b`). */
 function transposeShape(v: unknown, by: number, inKey?: number): unknown {
   if (Array.isArray(v)) return v.map((x) => transposeShape(x, by, inKey));
@@ -97,6 +111,7 @@ export function transposeTool(tool: PlanTool, by: number, key?: number): PlanToo
     case "interval-singer":
       return { ...tool, key: pc(tool.key + d), ...(tool.keys ? { keys: tool.keys.map((k) => pc(k + d)) } : {}) };
     case "chord-shapes":
+      return { ...tool, chords: tool.chords.map((c) => transposeChord(c, d, key)), ...(tool.frets ? { frets: tool.frets.map((f) => (f ? moveFrets(f, d) : f)) } : {}) };
     case "strum-along":
       return { ...tool, chords: tool.chords.map((c) => transposeChord(c, d, key)) };
     case "song-chart":

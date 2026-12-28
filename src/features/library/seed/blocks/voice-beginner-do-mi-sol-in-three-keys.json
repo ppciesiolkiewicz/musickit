@@ -24,7 +24,7 @@
     "cells": [
       {
         "type": "text",
-        "text": "You sing {{1}}, {{3}} and {{5}} up and back down over a drone."
+        "text": "Sing {{1}}, {{3}} and {{5}} up and back down over a drone."
       },
       {
         "type": "text",

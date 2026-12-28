@@ -120,18 +120,32 @@ export function written(block: Pick<Block, "cells">): { key: number | null; bpm:
   return { key: keyed ? writtenKeyOf(keyed) : null, bpm: writtenBpm(tools) };
 }
 
-/** The chips of one part: its values, `now` first; `back` is where the earlier ones start (`values.length` when there are none). */
-export interface Selector { part: MovePart; values: number[]; back: number }
-/** Where each selector stands, as an index into its values; absent: the first. */
+/** The chips of one part: its values; `start` is the one it opens on, `back` where the earlier keys start (`values.length` when there are none). */
+export interface Selector { part: MovePart; values: number[]; start: number; back: number }
+/** Where each selector stands, as an index into its values; absent: its `start`. */
 export type At = Partial<Record<MovePart, number>>;
 
-/** The selectors a version draws, in `MOVE_PARTS` order: only a part the block moves and that has more than one value. */
+/** Where a selector stands: the picked index, or its start when nothing is picked or the index is past its values (the slot got another version). */
+export const standsAt = (sel: Selector, at: At): number => {
+  const i = at[sel.part];
+  return i !== undefined && Number.isInteger(i) && i >= 0 && i < sel.values.length ? i : sel.start;
+};
+
+/**
+ * The selectors a version draws, in `MOVE_PARTS` order: only a part the block moves and that has more than one value. The
+ * keys are the player's, now first. The tempos are the block's whole range from slow to fast, from the first play on,
+ * opening on the version's tempo.
+ */
 export function selectorsOf(block: Pick<Block, "moves">, given: Given | null | undefined): Selector[] {
   const { moves } = block;
   if (!moves || !given) return [];
   const out: Selector[] = [];
-  if (moves.key && given.keys) out.push({ part: "key", values: [...given.keys.now, ...given.keys.back], back: given.keys.now.length });
-  if (moves.bpm && given.bpm) out.push({ part: "bpm", values: [given.bpm.now, ...given.bpm.back], back: 1 });
+  if (moves.key && given.keys) out.push({ part: "key", values: [...given.keys.now, ...given.keys.back], start: 0, back: given.keys.now.length });
+  if (moves.bpm && given.bpm) {
+    const { from, to, step } = moves.bpm;
+    const values = [...new Set([...Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, i) => from + i * step), given.bpm.now])].sort((a, b) => a - b);
+    out.push({ part: "bpm", values, start: values.indexOf(given.bpm.now), back: values.length });
+  }
   return out.filter((s) => s.values.length > 1);
 }
 
@@ -175,7 +189,8 @@ export const fillNames = (text: string): string =>
  */
 export function applyGiven<B extends Pick<Block, "title" | "moves" | "cells">>(block: B, given: Given | null | undefined, at: At = {}): B {
   const { moves } = block;
-  const shown = new Set(selectorsOf(block, given).map((s) => s.part));
+  const selectors = selectorsOf(block, given);
+  const shown = new Set(selectors.map((s) => s.part));
   const fill = (text: string, values: Record<MovePart, string | null>): string => fillParams(whenLines(text, shown), values);
   if (!moves) {
     const texts = (c: PlainCell): string[] => (c.type === "text" ? [c.text] : c.type === "list" ? c.items : []);
@@ -184,9 +199,12 @@ export function applyGiven<B extends Pick<Block, "title" | "moves" | "cells">>(b
     return { ...block, cells: block.cells.map((c): Cell => (c.type === "section" ? { ...c, cells: c.cells.map(bare) } : bare(c))) };
   }
   const from = written(block);
-  const pick = (values: number[] | undefined, part: MovePart): number | null => (values?.length ? (values[at[part] ?? 0] ?? values[0]) : null);
-  const key = (moves.key && given?.keys ? pick([...given.keys.now, ...given.keys.back], "key") : null) ?? from.key;
-  const bpm = (moves.bpm && given?.bpm ? pick([given.bpm.now, ...given.bpm.back], "bpm") : null) ?? from.bpm;
+  const picked = (part: MovePart, now: number | undefined): number | null => {
+    const sel = selectors.find((s) => s.part === part);
+    return sel ? sel.values[standsAt(sel, at)] : now ?? null;
+  };
+  const key = (moves.key ? picked("key", given?.keys?.now[0]) : null) ?? from.key;
+  const bpm = (moves.bpm ? picked("bpm", given?.bpm?.now) : null) ?? from.bpm;
   const byKey = key !== null && from.key !== null ? key - from.key : 0;
   const byBpm = bpm !== null && moves.bpm ? bpm - moves.bpm.from : 0;
   const values: Record<MovePart, string | null> = { key: key === null ? null : keyName(key), bpm: bpm === null ? null : String(bpm) };

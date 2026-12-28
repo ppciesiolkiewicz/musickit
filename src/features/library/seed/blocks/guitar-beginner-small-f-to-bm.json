@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You fret the small F, a chord on four strings where finger 1 holds down the two thinnest."
+            "text": "Fret the small F, a chord on four strings where finger 1 holds down the two thinnest."
           },
           {
             "type": "list",
@@ -54,7 +54,7 @@
           },
           {
             "type": "text",
-            "text": "Now you strum the small F with the backing track."
+            "text": "Now strum the small F with the backing track."
           },
           {
             "type": "list",
@@ -126,7 +126,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you change between {{chord:C}} and the small F, one strum a bar."
+            "text": "Now change between {{chord:C}} and the small F, one strum a bar."
           },
           {
             "type": "list",
@@ -158,7 +158,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you fret {{chord:Bm}}, which is the {{chord:Am}} shape two frets up with finger 1 lying across the strings."
+            "text": "Now fret {{chord:Bm}}, which is the {{chord:Am}} shape two frets up with finger 1 lying across the strings."
           },
           {
             "type": "list",
@@ -187,7 +187,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you change from {{chord:Em}} to {{chord:Bm}}, one strum a bar."
+            "text": "Now change from {{chord:Em}} to {{chord:Bm}}, one strum a bar."
           },
           {
             "type": "list",

@@ -29,7 +29,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You listen to a backing track in the key of {{=key}} major and say the number of each chord as it arrives.\n{{chord:I}} is the 1st chord of the key, built on the 1st note of the scale. {{chord:IV}} is the 4th chord, built on the 4th note, and {{chord:V}} is the 5th chord, built on the 5th note."
+            "text": "Listen to a backing track in the key of {{=key}} major and say the number of each chord as it arrives.\n{{chord:I}} is the 1st chord of the key, built on the 1st note of the scale. {{chord:IV}} is the 4th chord, built on the 4th note, and {{chord:V}} is the 5th chord, built on the 5th note."
           },
           {
             "type": "list",

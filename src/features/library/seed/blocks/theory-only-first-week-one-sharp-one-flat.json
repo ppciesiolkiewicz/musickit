@@ -29,7 +29,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You move round the circle of fifths below from C major, which has no sharps or flats, so its middle says \"no ♯ ♭\"."
+            "text": "Move round the circle of fifths below from C major, which has no sharps or flats, so its middle says \"no ♯ ♭\"."
           },
           {
             "type": "list",
@@ -61,7 +61,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you find the one changed note on the two pianos below, in G major and then in F major."
+            "text": "Now find the one changed note on the two pianos below, in G major and then in F major."
           },
           {
             "type": "list",

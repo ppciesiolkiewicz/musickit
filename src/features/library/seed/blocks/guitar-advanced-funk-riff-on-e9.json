@@ -28,12 +28,12 @@
     "cells": [
       {
         "type": "text",
-        "text": "You play a funk riff on the {{chord:E9}} chord. A riff is a short phrase that repeats, and this one is one bar played twice: short stabs of {{chord:E9}}, then three single notes on the {{string:A}}, then one more stab."
+        "text": "Play a funk riff on the {{chord:E9}} chord. A riff is a short phrase that repeats, and this one is one bar played twice: short stabs of {{chord:E9}}, then three single notes on the {{string:A}}, then one more stab."
       },
       {
         "type": "list",
         "items": [
-          "Press the Play button below to hear the riff with the metronome, and follow the tab.",
+          "Press the Play button below to hear the exercise with the metronome, and follow the tab.",
           "Play along from the tab, and keep your strumming hand moving down and up through the whole bar.",
           "Aim your strumming hand at one string for the single notes."
         ]

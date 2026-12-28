@@ -104,7 +104,7 @@ function Term({ piece, link }: { piece: Exclude<Piece, string>; link: boolean })
           >
             <span className="flex flex-col gap-1.5 rounded-lg border border-slate-700 bg-slate-950 p-2 shadow-xl">
               <span className="font-medium text-slate-100">{piece.term.label}</span>
-              <span>{piece.term.short}</span>
+              <span className="whitespace-pre-line">{piece.term.short}</span>
               {line && <span className="text-slate-200">{line}</span>}
               {TERM_FIGURES[piece.term.id] && <TermFigure id={piece.term.id} />}
               {link ? <Link href={piece.term.href} target="_blank" rel="noopener" className="text-sky-300 hover:underline">Read the article →</Link>

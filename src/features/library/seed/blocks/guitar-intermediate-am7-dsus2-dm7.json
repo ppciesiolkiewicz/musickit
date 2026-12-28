@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You learn three chords: {{chord:Am7}}, {{chord:Dsus2}} and {{chord:Dm7}}."
+            "text": "Learn three chords: {{chord:Am7}}, {{chord:Dsus2}} and {{chord:Dm7}}."
           },
           {
             "type": "list",
@@ -61,7 +61,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you strum the chords in time with the metronome: {{chord:Am7}} for two bars, then {{chord:Dsus2}} and {{chord:Dm7}} for a bar each."
+            "text": "Now strum the chords in time with the metronome: {{chord:Am7}} for two bars, then {{chord:Dsus2}} and {{chord:Dm7}} for a bar each."
           },
           {
             "type": "list",

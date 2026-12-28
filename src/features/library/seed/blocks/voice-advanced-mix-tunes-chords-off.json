@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You sing four tunes of every difficulty, in no order, with the chords off, so only the tune tells you where {{1}} is."
+            "text": "Sing four tunes of every difficulty, in no order, with the chords off, so only the tune tells you where {{1}} is."
           },
           {
             "type": "list",
@@ -63,7 +63,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you sing a tune from the staff before you hear it."
+            "text": "Now sing a tune from the staff before you hear it."
           },
           {
             "type": "list",
@@ -97,7 +97,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you hum {{1}} before you sing the tune."
+            "text": "Now hum {{1}} before you sing the tune."
           },
           {
             "type": "list",
@@ -135,7 +135,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you sing a tune a cappella, from memory."
+            "text": "Now sing a tune a cappella, from memory."
           },
           {
             "type": "list",

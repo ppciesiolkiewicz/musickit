@@ -31,7 +31,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play the {{1}} note on the {{string:D}}, then the {{1}} note an octave above it on the {{string:e}}."
+            "text": "Play the {{1}} note on the {{string:D}}, then the {{1}} note an octave above it on the {{string:e}}."
           },
           {
             "type": "list",

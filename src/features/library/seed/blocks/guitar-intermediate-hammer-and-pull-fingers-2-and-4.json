@@ -29,7 +29,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play a trill with fingers {{=lower}} and {{=upper}}, and you pick only its first note."
+            "text": "Play a trill with fingers {{=lower}} and {{=upper}}, and pick only its first note."
           },
           {
             "type": "list",

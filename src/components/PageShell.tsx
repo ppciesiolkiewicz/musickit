@@ -15,6 +15,8 @@ import type { TourStep } from "@/features/guide/tour";
 
 /** The reading column of a `column` page: a 48rem text column inside a card's padding and border. */
 const COLUMN = "mx-auto w-full max-w-[51rem]";
+/** The wider column of an article: room for a row of chord boxes or a neck inside an exercise's card. Its lines of text keep to 48rem (ArticleView). */
+const WIDE_COLUMN = "mx-auto w-full max-w-[60rem]";
 
 /**
  * Dark page frame with the attunr nav, the page title and the site footer, shared by every page but the looper and the studio.
@@ -39,8 +41,8 @@ export default function PageShell({ title, eyebrow, intro, active, wide = false,
   mic?: boolean;
   /** title, intro and content in the middle of the page, for a page that is one small form */
   centered?: boolean;
-  /** the title and content in one reading column in the middle of the page (51rem: a card's padding around a 48rem text column) */
-  column?: boolean;
+  /** the title and content in one reading column in the middle of the page (51rem: a card's padding around a 48rem text column); "wide" is 60rem, for an article with tools */
+  column?: boolean | "wide";
   /** only the title and intro in that reading column, over content that keeps the page's width (the notes creator) */
   columnTitle?: boolean;
   /** a button or link in the title row's right corner ("Edit this note") */
@@ -62,6 +64,7 @@ export default function PageShell({ title, eyebrow, intro, active, wide = false,
   children: ReactNode;
 }) {
   const section = sectionFor(active);
+  const columnClass = column === "wide" ? WIDE_COLUMN : COLUMN;
   const theory = active.startsWith("/theory/");
   const heading = <PageHeading title={title} eyebrow={eyebrow} bar={pageBar(active)} centered={centered} />;
   return (
@@ -74,7 +77,7 @@ export default function PageShell({ title, eyebrow, intro, active, wide = false,
         <div className="metal-rule border-b border-slate-800/70 py-1.5 sm:py-2.5">
           <SiteNav active={active} devices={devices} />
         </div>
-        <header className={`pt-6 sm:pt-10 ${centered ? "text-center" : ""} ${column || columnTitle ? COLUMN : ""}`}>
+        <header className={`pt-6 sm:pt-10 ${centered ? "text-center" : ""} ${column || columnTitle ? columnClass : ""}`}>
           {/* the breadcrumb belongs to the page, so it sits over the title rather than under the logo */}
           {section && theory && (
             <nav aria-label="Breadcrumb" className="mb-3 flex w-fit items-center gap-1.5 border-b border-slate-700/70 pb-2 text-xs text-slate-500">
@@ -112,7 +115,7 @@ export default function PageShell({ title, eyebrow, intro, active, wide = false,
             </>
           )}
         </header>
-        <main className={`pb-6 ${centered ? "flex justify-center" : ""} ${column ? COLUMN : ""}`}>{pageId ? <GuideProvider pageId={pageId}>{children}</GuideProvider> : children}</main>
+        <main className={`pb-6 ${centered ? "flex justify-center" : ""} ${column ? columnClass : ""}`}>{pageId ? <GuideProvider pageId={pageId}>{children}</GuideProvider> : children}</main>
         {end}
         <SiteFooter />
       </div>

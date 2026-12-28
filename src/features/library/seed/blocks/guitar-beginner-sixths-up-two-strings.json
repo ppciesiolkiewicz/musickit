@@ -29,7 +29,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play double stops in 6ths on the {{strings:G,e}}, in the key of {{=key}} major. The {{string:B}} between them stays silent."
+            "text": "Play double stops in 6ths on the {{strings:G,e}}, in the key of {{=key}} major. The {{string:B}} between them stays silent."
           },
           {
             "type": "list",
@@ -58,12 +58,12 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play the 6ths up the neck and back down, and name the chord each one belongs to."
+            "text": "Now play the 6ths up the neck and back down, and name the chord each one belongs to."
           },
           {
             "type": "list",
             "items": [
-              "Press the Play button below to hear the 6ths up the neck and back down.",
+              "Press the Play button below to hear the exercise.",
               "Play them yourself the same way, one double stop per slow beat.",
               "Say the name of the chord above each double stop as you play it."
             ]

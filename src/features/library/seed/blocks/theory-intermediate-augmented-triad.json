@@ -33,7 +33,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You tap C major on the first staff below, then C augmented on the second."
+            "text": "Tap C major on the first staff below, then C augmented on the second."
           },
           {
             "type": "list",
@@ -122,7 +122,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you hear the augmented chord lead into the next chord, from two roots."
+            "text": "Now listen to the augmented chord lead into the next chord, from two roots."
           },
           {
             "type": "list",

@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You find the two half steps of C major, first on the panel below and then on the piano under it.\nThe panel spells C major and shows the step from each note to the next: W for a whole step, H for a half step."
+            "text": "Find the two half steps of C major, first on the panel below and then on the piano under it.\nThe panel spells C major and shows the step from each note to the next: W for a whole step, H for a half step."
           },
           {
             "type": "list",
@@ -68,7 +68,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you find the same steps in G major, on the piano below."
+            "text": "Now find the same steps in G major, on the piano below."
           },
           {
             "type": "list",
@@ -99,7 +99,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you make up short tunes on the staff below, which shows C major."
+            "text": "Now make up short tunes on the staff below, which shows C major."
           },
           {
             "type": "list",

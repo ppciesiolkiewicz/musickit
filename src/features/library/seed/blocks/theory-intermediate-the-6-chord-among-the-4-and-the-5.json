@@ -29,7 +29,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You call out chord numbers over a backing track in the key of C major.\nThe backing track plays {{chord:C}} and {{chord:Am}} in turn, then {{chord:C}} and {{chord:F}}, then {{chord:C}} and {{chord:G}}."
+            "text": "Call out chord numbers over a backing track in the key of C major.\nThe backing track plays {{chord:C}} and {{chord:Am}} in turn, then {{chord:C}} and {{chord:F}}, then {{chord:C}} and {{chord:G}}."
           },
           {
             "type": "list",

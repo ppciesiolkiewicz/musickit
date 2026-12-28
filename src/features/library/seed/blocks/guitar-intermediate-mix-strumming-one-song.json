@@ -31,7 +31,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You strum down and up in eighths over {{chord:G}}, {{chord:Em}}, {{chord:C}} and {{chord:D}}, with a chuck on beats 2 and 4."
+            "text": "Strum down and up in eighths over {{chord:G}}, {{chord:Em}}, {{chord:C}} and {{chord:D}}, with a chuck on beats 2 and 4."
           },
           {
             "type": "list",
@@ -64,7 +64,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play the same chords at the same tempo with the island strum."
+            "text": "Now play the same chords at the same tempo with the island strum."
           },
           {
             "type": "list",

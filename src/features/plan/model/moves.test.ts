@@ -181,7 +181,7 @@ test("applyGiven: the tempo moves every tool by the distance from the start, in 
   assert.ok(first.type === "section");
   assert.equal(first.heading, "Slowly, at 70");
   assert.deepEqual(first.cells[0], { type: "list", items: ["Press Play: the click is at 70."] });
-  assert.deepEqual(bpmsOf(applyGiven(b, { bpm: { now: 70, back: [60] } }, { bpm: 1 })), [60, 80, 100], "the earlier tempo is the block as written");
+  assert.deepEqual(bpmsOf(applyGiven(b, { bpm: { now: 70, back: [60] } }, { bpm: 0 })), [60, 80, 100], "the first tempo of the range is the block as written");
 });
 
 test("applyGiven: a tool at the top of its tempo range stays there (Review Focus 5)", () => {
@@ -223,11 +223,12 @@ test("applyGiven: a {{?key}} line is drawn only when the Key selector is, with t
   assert.deepEqual(paramWarnings(plain), ["text names {{=bpm}} or {{?bpm}} but the block has no tempo move."]);
 });
 
-test("selectorsOf: chips only for a part with more than one value, now first", () => {
+test("selectorsOf: chips only for a part with more than one value; keys now first, every tempo of the range from slow to fast", () => {
   const b = { moves: { key: "any", bpm: BPM } as Moves };
-  assert.deepEqual(selectorsOf(b, { bpm: { now: 70, back: [60] }, keys: { now: [A], back: [] } }), [{ part: "bpm", values: [70, 60], back: 1 }]);
-  assert.deepEqual(selectorsOf(b, { keys: { now: [G, A], back: [4] }, bpm: { now: 60, back: [] } }), [{ part: "key", values: [G, A, 4], back: 2 }]);
-  assert.deepEqual(selectorsOf(b, { keys: { now: [G, A], back: [] } }), [{ part: "key", values: [G, A], back: 2 }]);
+  assert.deepEqual(selectorsOf(b, { bpm: { now: 70, back: [60] }, keys: { now: [A], back: [] } }), [{ part: "bpm", values: [60, 70, 80, 90], start: 1, back: 4 }]);
+  assert.deepEqual(selectorsOf(b, { keys: { now: [G, A], back: [4] }, bpm: { now: 60, back: [] } }), [{ part: "key", values: [G, A, 4], start: 0, back: 2 }, { part: "bpm", values: [60, 70, 80, 90], start: 0, back: 4 }]);
+  assert.deepEqual(selectorsOf(b, { keys: { now: [G, A], back: [] } }), [{ part: "key", values: [G, A], start: 0, back: 2 }]);
+  assert.deepEqual(selectorsOf({ moves: { bpm: { from: 60, to: 60, step: 10 } } }, { bpm: { now: 60, back: [] } }), [], "one tempo, no chips");
   assert.deepEqual(selectorsOf(b, null), []);
   assert.deepEqual(selectorsOf({}, { bpm: { now: 70, back: [60] } }), []);
 });

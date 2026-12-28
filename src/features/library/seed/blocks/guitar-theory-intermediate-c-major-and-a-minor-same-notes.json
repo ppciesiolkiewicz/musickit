@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play the same notes as two scales: {{=key}} major, then its relative minor.\nThe neck diagram below shows the notes of {{=key}} major, and the line above it names the scale to play now."
+            "text": "Play the same notes as two scales: {{=key}} major, then its relative minor.\nThe neck diagram below shows the notes of {{=key}} major, and the line above it names the scale to play now."
           },
           {
             "type": "list",
@@ -71,7 +71,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you walk from the home note of the minor key up to the home note of {{=key}} major and back."
+            "text": "Now walk from the home note of the minor key up to the home note of {{=key}} major and back."
           },
           {
             "type": "list",

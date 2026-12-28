@@ -29,7 +29,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You tap the white keys of the piano below and say their letters. The keys are marked with their letters, and after {{g}} the letters start again at {{a}}."
+            "text": "Tap the white keys of the piano below and say their letters. The keys are marked with their letters, and after {{g}} the letters start again at {{a}}."
           },
           {
             "type": "list",
@@ -55,7 +55,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you say the same seven letters up and down a staff that starts on {{a}}."
+            "text": "Now say the same seven letters up and down a staff that starts on {{a}}."
           },
           {
             "type": "list",
@@ -86,7 +86,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you guess the letter of the next note on a staff that starts on {{c}}."
+            "text": "Now guess the letter of the next note on a staff that starts on {{c}}."
           },
           {
             "type": "list",

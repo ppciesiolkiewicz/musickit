@@ -6,7 +6,7 @@ export const scaleDegreeFeelings: Article = {
   metaTitle: "Scale Degrees Ear Training: Name How Each Note Feels · attunr",
   description: "Each note of the scale has a feeling that comes back in any key. Sing it over a drone and name it by scale degree or interval, in interactive exercises.",
   intro: "Every note of a scale has its own feeling, and it's the same in any key. Theory gives that feeling a name. Four interactive exercises to hear it and sing it on this page.",
-  updated: "2026-12-04",
+  updated: "2026-12-28",
   sings: true,
   topics: ["singing", "theory"],
   blocks: [
@@ -46,7 +46,7 @@ export const scaleDegreeFeelings: Article = {
       "Pick your voice in **Your voice** above, so the notes sit where you can sing them.",
     ] },
 
-    { type: "exercise", title: "1. Sit on each note over Do", lines: [
+    { type: "exercise", title: "1. Hold each note over the drone", lines: [
       "Press the Start microphone button below to start the mic. Then press the Play button beside the drone to hear Do.",
       "Sing up the scale from the low Do, slowly. Sing it on the note names, and hold each note for a breath.",
       "Practice until you can tell the notes that rest (Do, Mi and Sol) from the ones that want to move.",

@@ -29,7 +29,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You strum {{chord:C}}, {{chord:Em}}, {{chord:Am}} and {{chord:G}} through a song that comes home to {{chord:C}}."
+            "text": "Strum {{chord:C}}, {{chord:Em}}, {{chord:Am}} and {{chord:G}} through a song that comes home to {{chord:C}}."
           },
           {
             "type": "list",
@@ -86,7 +86,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you strum the same four chords in a song that starts and ends on {{chord:Am}}."
+            "text": "Now strum the same four chords in a song that starts and ends on {{chord:Am}}."
           },
           {
             "type": "list",

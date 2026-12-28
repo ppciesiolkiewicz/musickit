@@ -31,7 +31,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play a short tune made of three notes."
+            "text": "Play a short tune made of three notes."
           },
           {
             "type": "list",
@@ -63,7 +63,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you make up short tunes of your own from the same three notes."
+            "text": "Now make up short tunes of your own from the same three notes."
           },
           {
             "type": "list",

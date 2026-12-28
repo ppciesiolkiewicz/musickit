@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You sing three notes from the low {{1}} up to {{3}}. Mi is the ringed note.\n_Don't reach for high notes: the staff shows more than this drill needs._"
+            "text": "Sing three notes from the low {{1}} up to {{3}}. Mi is the ringed note.\n_Don't reach for high notes: the staff shows more than this drill needs._"
           },
           {
             "type": "list",
@@ -68,7 +68,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you sing a tune that steps up from Do to Mi and back."
+            "text": "Now sing a tune that steps up from Do to Mi and back."
           },
           {
             "type": "list",
@@ -101,7 +101,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you sing a tune that starts on Mi and steps down to Do."
+            "text": "Now sing a tune that starts on Mi and steps down to Do."
           },
           {
             "type": "list",

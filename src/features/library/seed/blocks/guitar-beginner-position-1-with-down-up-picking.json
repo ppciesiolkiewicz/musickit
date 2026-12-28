@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play only the open strings with a pick, and you pick each note first down and then up.\nPress the Play button below to start the metronome at {{=bpm}}."
+            "text": "Play only the open strings with a pick, each note first down and then up.\nPress the Play button below to start the metronome at {{=bpm}}."
           },
           {
             "type": "tool",
@@ -50,7 +50,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play the {{=key}} minor pentatonic scale with the same down, up picking, one note per beat.\nThe neck diagram below shows the notes of the scale, and each dot is a note to play."
+            "text": "Now play the {{=key}} minor pentatonic scale with the same down, up picking, one note per beat.\nThe neck diagram below shows the notes of the scale, and each dot is a note to play."
           },
           {
             "type": "list",
@@ -99,7 +99,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play the same notes with the same down, up picking, a little faster."
+            "text": "Now play the same notes with the same down, up picking, a little faster."
           },
           {
             "type": "list",

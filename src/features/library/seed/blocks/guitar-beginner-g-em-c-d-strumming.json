@@ -31,7 +31,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You fret {{chord:G}}, {{chord:Em}}, {{chord:C}} and {{chord:D}} in the order of the loop. After {{chord:D}} the loop starts again on {{chord:G}}."
+            "text": "Fret {{chord:G}}, {{chord:Em}}, {{chord:C}} and {{chord:D}} in the order of the loop. After {{chord:D}} the loop starts again on {{chord:G}}."
           },
           {
             "type": "list",
@@ -62,7 +62,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play the loop in time, with a down strum on every beat and one bar for each chord."
+            "text": "Now play the loop in time, with a down strum on every beat and one bar for each chord."
           },
           {
             "type": "list",
@@ -96,7 +96,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play the same loop with the same strums, and make beat 1 stand out."
+            "text": "Now play the same loop with the same strums, and make beat 1 stand out."
           },
           {
             "type": "list",

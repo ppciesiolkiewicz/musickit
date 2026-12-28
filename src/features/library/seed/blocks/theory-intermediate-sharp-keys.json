@@ -29,7 +29,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You go clockwise round the circle of fifths below, from G, the key with one sharp."
+            "text": "Go clockwise round the circle of fifths below, from G, the key with one sharp."
           },
           {
             "type": "list",
@@ -60,7 +60,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you find the sharp each key adds, on the three staffs below: D, A and E major, the keys after G."
+            "text": "Now find the sharp each key adds, on the three staffs below: D, A and E major, the keys after G."
           },
           {
             "type": "list",
@@ -121,7 +121,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you count the sharps of E major, four places clockwise from C, on the piano below."
+            "text": "Now count the sharps of E major, four places clockwise from C, on the piano below."
           },
           {
             "type": "list",

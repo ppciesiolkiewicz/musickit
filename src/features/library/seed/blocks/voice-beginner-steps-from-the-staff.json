@@ -31,7 +31,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You read a tune from the staff and sing it before you hear it. Each note after the first sits one step higher or lower on the staff."
+            "text": "Read a tune from the staff and sing it before you hear it. Each note after the first sits one step higher or lower on the staff."
           },
           {
             "type": "list",
@@ -69,7 +69,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you read a tune that starts on Sol and only steps down."
+            "text": "Now read a tune that starts on Sol and only steps down."
           },
           {
             "type": "list",
@@ -102,7 +102,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you read a tune that is four bars long, and each bar ends on a long note."
+            "text": "Now read a tune that is four bars long, and each bar ends on a long note."
           },
           {
             "type": "list",

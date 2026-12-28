@@ -33,7 +33,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You tap two short lines in {{=key}} major, one that rests on Do and one that rests on La.\nThe staff below shows {{=key}} major with its solfège names, and the notes under the lowest Do as well."
+            "text": "Tap two short lines in {{=key}} major, one that rests on Do and one that rests on La.\nThe staff below shows {{=key}} major with its solfège names, and the notes under the lowest Do as well."
           },
           {
             "type": "list",
@@ -67,7 +67,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you tap a line that starts and ends on La, first alone and then over a drone on La."
+            "text": "Now tap a line that starts and ends on La, first alone and then over a drone on La."
           },
           {
             "type": "list",

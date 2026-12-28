@@ -1,7 +1,8 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import { shapeFromFrets } from "@/features/exercises/cues/voicing";
 import { parseTool, type PlanTool } from "./tools";
-import { canTranspose, transposeChord, transposeTool } from "./transpose";
+import { canTranspose, moveFrets, transposeChord, transposeTool } from "./transpose";
 
 const tool = (raw: Record<string, unknown>): PlanTool => {
   const t = parseTool(raw);
@@ -104,3 +105,20 @@ describe("transposeTool", () => {
 });
 
 
+
+describe("written frets", () => {
+  it("move with the chord, an octave down past fret 15, and keep only fingers a move leaves true", () => {
+    assert.equal(moveFrets("x x x 2 1 0", 2), "x x x 4 3 2");
+    assert.equal(moveFrets("x x x 12 12 10", 5), "x x x 5 5 3");
+    assert.equal(moveFrets("x 3 2 x 1 x | x 3 2 x 1 x", 2), "x 5 4 x 3 x | x 3 2 x 1 x");
+    assert.equal(moveFrets("x 0 2 2 1 0 | x 0 2 3 1 0", 1), "x 1 3 3 2 1");
+  });
+  it("play their chord in every key", () => {
+    const boxes = [["Am", "x x x 2 1 0"], ["D", "x x x 2 3 2"], ["G", "x x x 4 3 3"], ["G", "x x x 12 12 10"], ["G", "x x x 12 12 x"]];
+    const t = tool({ type: "chord-shapes", chords: boxes.map((b) => b[0]), frets: boxes.map((b) => b[1]) });
+    for (let by = 1; by < 12; by++) {
+      const m = transposeTool(t, by) as Extract<PlanTool, { type: "chord-shapes" }>;
+      m.chords.forEach((c, i) => assert.ok(shapeFromFrets(c, m.frets![i]!), `${c} ${m.frets![i]}`));
+    }
+  });
+});

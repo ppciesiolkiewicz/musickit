@@ -26,7 +26,7 @@
     "cells": [
       {
         "type": "text",
-        "text": "You sing leaps down from {{1}} and back up, one note further down each time.\n_Don't reach for high notes: start on the {{1}} in the middle of the staff, not the one at the top._"
+        "text": "Sing leaps down from {{1}} and back up, one note further down each time.\n_Don't reach for high notes: start on the {{1}} in the middle of the staff, not the one at the top._"
       },
       {
         "type": "list",

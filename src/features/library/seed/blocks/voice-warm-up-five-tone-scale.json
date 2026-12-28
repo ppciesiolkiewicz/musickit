@@ -23,7 +23,7 @@
     "cells": [
       {
         "type": "text",
-        "text": "You sing a run from {{1}} up to {{5}} and back down by step, and each pass starts a semitone higher."
+        "text": "Sing a run from {{1}} up to {{5}} and back down by step, and each pass starts a semitone higher."
       },
       {
         "type": "text",

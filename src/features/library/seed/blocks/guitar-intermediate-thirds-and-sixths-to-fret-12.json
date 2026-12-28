@@ -1,12 +1,12 @@
 {
   "id": "guitar-intermediate-thirds-and-sixths-to-fret-12",
-  "model": "claude-fable-5-2",
+  "model": "claude-opus-5-6",
   "versions": {
-    "prompt": 38,
+    "prompt": 46,
     "agents": 3,
-    "teaching": 30
+    "teaching": 35
   },
-  "note": "Track double-stops (guitar-caged), step 5: 3rds on the G and B strings and 6ths on the G and high e strings on a double-stops-neck at level intermediate (frets 0 to 12, slid from pair to pair), then a 3rd and a 6th on each chord of a G, C, D backing track in a tab play-along (folded in from guitar-intermediate-thirds-sixths-up-the-neck; it takes the place of the old run past fret 12, which the why still explains). The text carries no frets; the key moves, so the play-along's shape names its key and its grips move with it. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
+  "note": "Track double-stops (guitar-caged), step 5: 3rds on the G and B strings and 6ths on the G and high e strings on a double-stops-neck at level intermediate (frets 0 to 12, slid from pair to pair), then a 3rd and a 6th on each chord of a G, C, D backing track in a tab play-along. Two chord boxes with written frets show the triad and the 3rd inside it, and move key with the exercise. The key moves, so the play-along's shape names its key and its grips move with it. Rewritten to teaching 35: sections open with \"Play\", and the first step says \"to hear the exercise\".",
   "exercise": {
     "title": "{{=key}} major in 3rds and 6ths, up the neck",
     "area": "guitar",
@@ -17,7 +17,7 @@
     "concepts": [
       "double-stops"
     ],
-    "why": "Twelve frets up, a string gives the same note an octave higher, so the 3rds and 6ths from low on the neck carry on in the same order all the way up it.",
+    "why": "Every 3rd and 6th here is two notes of a chord in the key, so you can play two notes where a song has a whole chord.",
     "learnBefore": [
       "/course/5/fifths"
     ],
@@ -29,13 +29,27 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play the {{=key}} major scale in 3rds on the {{strings:G,B}}, two notes at a time, up to fret 12 and back."
+            "text": "Play the {{=key}} major scale in 3rds on the {{strings:G,B}}, two notes at a time, up to fret 12 and back.\nThe chord boxes below show a {{chord:I}} chord, and the 3rd that is part of it."
+          },
+          {
+            "type": "tool",
+            "tool": {
+              "type": "chord-shapes",
+              "chords": [
+                "G",
+                "G"
+              ],
+              "frets": [
+                "x x x 12 12 10",
+                "x x x 12 12 x"
+              ]
+            }
           },
           {
             "type": "list",
             "items": [
-              "Press the Play button below to hear the 3rds on the {{strings:G,B}} up to fret 12 and back.",
-              "Play them yourself, one double stop per slow beat.",
+              "Press the Play button on the neck diagram below to hear the exercise.",
+              "Play one double stop per slow beat.",
               "Slide your fingers along the strings from each double stop to the next, and stop each slide on the right frets."
             ]
           },
@@ -57,12 +71,12 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play the same scale in 6ths on the {{strings:G,e}}."
+            "text": "Now play the same scale in 6ths on the {{strings:G,e}}."
           },
           {
             "type": "list",
             "items": [
-              "Press the Play button below to hear the 6ths on the {{strings:G,e}} up to fret 12 and back.",
+              "Press the Play button below to hear the exercise.",
               "Play them up and back with the same slides, and keep the {{string:B}} silent."
             ]
           },
@@ -88,7 +102,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play a 3rd and a 6th on each chord of a backing track, which plays {{chord:I}}, {{chord:IV}} and {{chord:V}} for a bar each."
+            "text": "Now play a 3rd and a 6th on each chord of a backing track, which plays {{chord:I}}, {{chord:IV}} and {{chord:V}} for a bar each."
           },
           {
             "type": "list",

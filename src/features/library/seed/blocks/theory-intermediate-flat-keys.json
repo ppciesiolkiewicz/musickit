@@ -32,7 +32,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You go anticlockwise round the circle of fifths below, from F, the key with one flat."
+            "text": "Go anticlockwise round the circle of fifths below, from F, the key with one flat."
           },
           {
             "type": "list",
@@ -63,7 +63,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you find the flat each key adds, on the three staffs below: B♭, E♭ and A♭ major."
+            "text": "Now find the flat each key adds, on the three staffs below: B♭, E♭ and A♭ major."
           },
           {
             "type": "list",
@@ -124,7 +124,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you count the flats of A♭ major, four steps anticlockwise from C, on the piano below."
+            "text": "Now count the flats of A♭ major, four steps anticlockwise from C, on the piano below."
           },
           {
             "type": "list",

@@ -32,7 +32,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You say how many sharps or flats a key has, then check it on the circle of fifths. The circle below starts on C, the key with no sharps and no flats."
+            "text": "Say how many sharps or flats a key has, then check it on the circle of fifths. The circle below starts on C, the key with no sharps and no flats."
           },
           {
             "type": "list",
@@ -62,7 +62,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you go from a key to its signature. The piano below shows {{=key}} major."
+            "text": "Now go from a key to its signature. The piano below shows {{=key}} major."
           },
           {
             "type": "list",
@@ -92,7 +92,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you go the other way, from a signature to its key, on the circle below."
+            "text": "Now go the other way, from a signature to its key, on the circle below."
           },
           {
             "type": "list",

@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You find the six chords of the key of G major as triads on the {{strings:G,B,e}}."
+            "text": "Find the six chords of the key of G major as triads on the {{strings:G,B,e}}."
           },
           {
             "type": "list",
@@ -73,7 +73,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play each major triad and then the minor triad one note away: {{chord:G}} then {{chord:Em}}, {{chord:C}} then {{chord:Am}}, and {{chord:D}} then {{chord:Bm}}."
+            "text": "Now play each major triad and then the minor triad one note away: {{chord:G}} then {{chord:Em}}, {{chord:C}} then {{chord:Am}}, and {{chord:D}} then {{chord:Bm}}."
           },
           {
             "type": "list",
@@ -450,7 +450,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play the same round in the key of C, with {{chord:C}}, {{chord:Am}}, {{chord:F}} and {{chord:G}}."
+            "text": "Now play the same round in the key of C, with {{chord:C}}, {{chord:Am}}, {{chord:F}} and {{chord:G}}."
           },
           {
             "type": "list",

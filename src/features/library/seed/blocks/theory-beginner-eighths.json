@@ -32,7 +32,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You tap eighths: one note on each number of the count, and one on each \"&\"."
+            "text": "Tap eighths: one note on each number of the count, and one on each \"&\"."
           },
           {
             "type": "list",
@@ -60,7 +60,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you swap between claps on the clicks and claps in eighths."
+            "text": "Now swap between claps on the clicks and claps in eighths."
           },
           {
             "type": "list",
@@ -93,7 +93,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you clap eighths over the drums, with the count in your head."
+            "text": "Now clap eighths over the drums, with the count in your head."
           },
           {
             "type": "list",

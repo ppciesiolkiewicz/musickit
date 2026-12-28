@@ -1,0 +1,5 @@
+/* The marks of a change preview, painted by useChangeMarks: words that go, new words, and diagrams that differ. */
+:global(::highlight(change-gone)) { background-color: color-mix(in oklab, var(--color-rose-500) 35%, transparent); }
+:global(::highlight(change-new)) { background-color: color-mix(in oklab, var(--color-emerald-500) 35%, transparent); }
+.marks :global([data-change="gone"]) { outline: 2px solid var(--color-rose-400); outline-offset: 4px; border-radius: 4px; }
+.marks :global([data-change="new"]) { outline: 2px solid var(--color-emerald-400); outline-offset: 4px; border-radius: 4px; }

@@ -33,7 +33,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You build the {{=key}} major chord on the staff below, then add one note on top to make {{=key}}add9."
+            "text": "Build the {{=key}} major chord on the staff below, then add one note on top to make {{=key}}add9."
           },
           {
             "type": "list",
@@ -112,7 +112,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you build the same chord from a new root, a 5th higher, on the staff below."
+            "text": "Now build the same chord from a new root, a 5th higher, on the staff below."
           },
           {
             "type": "list",

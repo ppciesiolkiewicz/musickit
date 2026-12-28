@@ -29,7 +29,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play octaves in {{=key}} major: a note on the {{string:E}}, then the same note an octave higher on the {{string:D}}."
+            "text": "Play octaves in {{=key}} major: a note on the {{string:E}}, then the same note an octave higher on the {{string:D}}."
           },
           {
             "type": "list",

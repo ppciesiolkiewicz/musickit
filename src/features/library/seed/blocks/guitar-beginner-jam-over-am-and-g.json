@@ -31,7 +31,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You make up short phrases over a backing track that plays two bars of {{chord:Am}}, then two bars of {{chord:G}}, round and round."
+            "text": "Make up short phrases over a backing track that plays two bars of {{chord:Am}}, then two bars of {{chord:G}}, round and round."
           },
           {
             "type": "list",
@@ -78,7 +78,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you end each phrase on the root or the 5th of the chord playing now."
+            "text": "Now end each phrase on the root or the 5th of the chord playing now."
           },
           {
             "type": "list",

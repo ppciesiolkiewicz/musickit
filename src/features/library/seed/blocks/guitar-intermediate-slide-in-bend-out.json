@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You slide from position 1 into position 2 of the {{=key}} minor pentatonic scale, and finish the phrase there with a bend. The neck diagram below shows only that crossing."
+            "text": "Slide from position 1 into position 2 of the {{=key}} minor pentatonic scale, and finish the phrase there with a bend. The neck diagram below shows only that crossing."
           },
           {
             "type": "list",
@@ -66,7 +66,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play the same move over a drone."
+            "text": "Now play the same move over a drone."
           },
           {
             "type": "list",
@@ -96,7 +96,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play the same move at the next crossing, from position 2 into position 3."
+            "text": "Now play the same move at the next crossing, from position 2 into position 3."
           },
           {
             "type": "list",

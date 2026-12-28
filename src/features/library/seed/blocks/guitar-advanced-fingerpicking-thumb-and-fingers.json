@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You pick the {{chord:Am}} chord with your thumb and three fingers, one note per beat."
+            "text": "Pick the {{chord:Am}} chord with your thumb and three fingers, one note per beat."
           },
           {
             "type": "list",
@@ -79,7 +79,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you change chord every bar: {{chord:Am}}, {{chord:F}}, {{chord:Dm}} and back to {{chord:Am}}."
+            "text": "Now change chord every bar: {{chord:Am}}, {{chord:F}}, {{chord:Dm}} and back to {{chord:Am}}."
           },
           {
             "type": "list",

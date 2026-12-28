@@ -32,7 +32,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You read a tune from the staff before you hear it. The tune opens with Do up to Ti, a major 7th, and its second bar opens with Re up to the high Do, a minor 7th."
+            "text": "Read a tune from the staff before you hear it. The tune opens with Do up to Ti, a major 7th, and its second bar opens with Re up to the high Do, a minor 7th."
           },
           {
             "type": "list",
@@ -66,7 +66,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you read a tune that opens with Do up to the high Do. In its second bar Sol drops an octave to the Sol under Do."
+            "text": "Now read a tune that opens with Do up to the high Do. In its second bar Sol drops an octave to the Sol under Do."
           },
           {
             "type": "list",
@@ -100,7 +100,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you read a tune that leaps from Do up to the high Re, a 9th, then settles on the high Do."
+            "text": "Now read a tune that leaps from Do up to the high Re, a 9th, then settles on the high Do."
           },
           {
             "type": "text",

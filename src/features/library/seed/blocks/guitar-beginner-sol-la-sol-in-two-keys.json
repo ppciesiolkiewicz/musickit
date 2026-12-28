@@ -24,7 +24,7 @@
     "cells": [
       {
         "type": "text",
-        "text": "You play a five-note tune. It goes up one step and back, then skips down twice and ends on a long note, which is the home note of the key."
+        "text": "Play a five-note tune. It goes up one step and back, then skips down twice and ends on a long note, which is the home note of the key."
       },
       {
         "type": "list",

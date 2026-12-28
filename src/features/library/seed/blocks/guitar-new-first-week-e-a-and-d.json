@@ -31,7 +31,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You find the one finger that turns {{chord:Em}} into {{chord:E}}."
+            "text": "Find the one finger that turns {{chord:Em}} into {{chord:E}}."
           },
           {
             "type": "list",
@@ -60,7 +60,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you pick the strings of {{chord:A}} and {{chord:D}} one at a time."
+            "text": "Now pick the strings of {{chord:A}} and {{chord:D}} one at a time."
           },
           {
             "type": "list",
@@ -93,7 +93,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you strum down on every beat and play two bars of each chord: {{chord:E}}, {{chord:A}} and {{chord:D}}."
+            "text": "Now strum down on every beat and play two bars of each chord: {{chord:E}}, {{chord:A}} and {{chord:D}}."
           },
           {
             "type": "list",

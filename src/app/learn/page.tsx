@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { shareMeta } from "@/app/_og/share";
 import PageShell from "@/components/PageShell";
 import GlassShapes from "@/components/landing/GlassShapes";
-import { ARTICLES } from "@/features/articles";
+import { LEARN_GROUPS } from "@/features/articles";
 import LearnList from "@/features/articles/ui/LearnList";
 import { JoinCard } from "@/features/articles/ui/ArticleView";
 
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 export default function LearnIndex() {
   return (
     <PageShell active="/learn" column title="Learn" intro="Short guitar theory and singing guides with exercises you can do right on the page." decor={<GlassShapes />}>
-      <LearnList articles={ARTICLES} />
+      <LearnList groups={LEARN_GROUPS} />
       <JoinCard />
     </PageShell>
   );

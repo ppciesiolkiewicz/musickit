@@ -31,7 +31,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You strum down on every beat, with a bar of {{chord:Am}} and a bar of {{chord:F}}."
+            "text": "Strum down on every beat, with a bar of {{chord:Am}} and a bar of {{chord:F}}."
           },
           {
             "type": "list",
@@ -62,7 +62,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you strum down on every beat, with a bar of {{chord:G}} and a bar of {{chord:Bm}}."
+            "text": "Now strum down on every beat, with a bar of {{chord:G}} and a bar of {{chord:Bm}}."
           },
           {
             "type": "list",
@@ -92,7 +92,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play {{chord:Am}}, {{chord:F}}, {{chord:C}} and {{chord:G}} with a strum pattern, one bar on each chord."
+            "text": "Now play {{chord:Am}}, {{chord:F}}, {{chord:C}} and {{chord:G}} with a strum pattern, one bar on each chord."
           },
           {
             "type": "list",

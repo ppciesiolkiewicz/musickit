@@ -25,7 +25,7 @@
     "cells": [
       {
         "type": "text",
-        "text": "You sing {{1}}, {{2}}, {{3}}, {{2}}, {{1}} over a drone, one note per beat with the metronome."
+        "text": "Sing {{1}}, {{2}}, {{3}}, {{2}}, {{1}} over a drone, one note per beat with the metronome."
       },
       {
         "type": "list",

@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You find the four chords that two keys next to each other on the circle share.\nThe first row below is the chords of {{=key}} major, and the second row the chords of the key a 5th up, the next key round the circle. {{chord:I}}, {{chord:iii}}, {{chord:V}} and {{chord:vi}} are in both rows."
+            "text": "Find the four chords that two keys next to each other on the circle share.\nThe first row below is the chords of {{=key}} major, and the second row the chords of the key a 5th up, the next key round the circle. {{chord:I}}, {{chord:iii}}, {{chord:V}} and {{chord:vi}} are in both rows."
           },
           {
             "type": "list",

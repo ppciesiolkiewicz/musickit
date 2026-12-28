@@ -25,7 +25,7 @@
     "cells": [
       {
         "type": "text",
-        "text": "You make up short phrases from the {{=key}} minor pentatonic scale, over a backing track of drums and bass in {{=key}}."
+        "text": "Make up short phrases from the {{=key}} minor pentatonic scale, over a backing track of drums and bass in {{=key}}."
       },
       {
         "type": "list",

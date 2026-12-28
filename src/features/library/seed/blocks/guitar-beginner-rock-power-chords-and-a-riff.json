@@ -27,12 +27,12 @@
     "cells": [
       {
         "type": "text",
-        "text": "You play a riff, a short phrase that repeats, two bars long, with power chords and single notes."
+        "text": "Play a riff, a short phrase that repeats, two bars long, with power chords and single notes."
       },
       {
         "type": "list",
         "items": [
-          "Press the Play button below to hear the riff with the metronome.",
+          "Press the Play button below to hear the exercise with the metronome.",
           "Play along from the tab. In the first bar, strike the power chord with its root on the {{string:E}} twice, then play four single notes on the {{string:D}}.",
           "In the second bar, strike the power chord with its root on the {{string:A}} twice, and play the same four notes."
         ]

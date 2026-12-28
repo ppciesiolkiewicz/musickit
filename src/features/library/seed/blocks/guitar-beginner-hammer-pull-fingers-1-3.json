@@ -29,7 +29,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play a trill with fingers 1 and 3, one note per beat."
+            "text": "Play a trill with fingers 1 and 3, one note per beat."
           },
           {
             "type": "list",
@@ -59,7 +59,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play the trill lower on the neck, where the frets are further apart, so finger 3 has to reach."
+            "text": "Now play the trill lower on the neck, where the frets are further apart, so finger 3 has to reach."
           },
           {
             "type": "list",
@@ -87,7 +87,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play the trill on the {{string:B}}.\nPress the Play button below to start the metronome."
+            "text": "Now play the trill on the {{string:B}}.\nPress the Play button below to start the metronome."
           },
           {
             "type": "tool",

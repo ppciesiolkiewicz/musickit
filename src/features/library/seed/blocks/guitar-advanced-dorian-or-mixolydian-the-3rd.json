@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play {{=key}} Dorian for four bars and {{=key}} Mixolydian for the next four, over a drone on {{1}}."
+            "text": "Play {{=key}} Dorian for four bars and {{=key}} Mixolydian for the next four, over a drone on {{1}}."
           },
           {
             "type": "list",

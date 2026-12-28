@@ -33,7 +33,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You clap a bar of quarters, a bar of eighths and a bar of sixteenths, round and round."
+            "text": "Clap a bar of quarters, a bar of eighths and a bar of sixteenths, round and round."
           },
           {
             "type": "list",
@@ -63,7 +63,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you clap one bar that changes on every beat: a quarter, two eighths, four sixteenths and a quarter."
+            "text": "Now clap one bar that changes on every beat: a quarter, two eighths, four sixteenths and a quarter."
           },
           {
             "type": "list",
@@ -93,7 +93,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you clap the bar the other way round, over the drums: four sixteenths, two eighths, a quarter and a quarter."
+            "text": "Now clap the bar the other way round, over the drums: four sixteenths, two eighths, a quarter and a quarter."
           },
           {
             "type": "list",

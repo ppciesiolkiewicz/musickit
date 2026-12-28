@@ -32,6 +32,21 @@ describe("arpeggio positions", () => {
     assert.equal(shapes(9, "triad").filter((p) => p.rootString === 0).length, 1);
   });
 
+  it("skips no string between the root's and the high e, and sets the lower strings' notes under the root", () => {
+    for (let tonic = 0; tonic < 12; tonic++) for (const kind of ["maj", "min"]) for (const p of shapes(tonic, kind)) {
+      assert.deepEqual([...new Set(p.notes.map((n) => n.string))], [0, 1, 2, 3, 4, 5].slice(p.rootString), `${tonic} ${kind} ${p.id}`);
+      for (const n of p.below) assert.ok(n.string < p.rootString && n.midi < p.notes[0].midi);
+    }
+  });
+
+  it("makes A minor from the 4th string the top of the shape from the 6th", () => {
+    const at = (rs: number) => shapes(9, "min").find((p) => p.rootString === rs)!;
+    const names = (ns: { string: number; fret: number }[]) => ns.map((n) => `${6 - n.string}:${n.fret}`);
+    assert.deepEqual(names(at(2).notes), ["4:7", "3:5", "2:5", "1:5", "1:8"]);
+    assert.deepEqual(names(at(0).notes).slice(-5), names(at(2).notes));
+    assert.deepEqual(names(at(2).below), ["5:7", "6:8", "6:5"]);
+  });
+
   it("plays the classic A major triad shape with the root on the 6th string", () => {
     const p = shapes(9, "triad")[0];
     assert.deepEqual(p.notes.map((n) => `${6 - n.string}:${n.fret}`), ["6:5", "5:4", "5:7", "4:7", "3:6", "2:5", "1:5"]);

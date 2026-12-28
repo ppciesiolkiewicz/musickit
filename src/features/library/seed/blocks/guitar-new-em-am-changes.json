@@ -31,7 +31,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You check that every string of {{chord:Em}} and {{chord:Am}} rings clearly."
+            "text": "Make every string of {{chord:Em}} and {{chord:Am}} ring clearly."
           },
           {
             "type": "list",
@@ -62,7 +62,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you strum each chord once a bar, in time with the metronome."
+            "text": "Now strum each chord once a bar, in time with the metronome."
           },
           {
             "type": "list",
@@ -93,7 +93,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you strum down on every beat, with two bars on each chord."
+            "text": "Now strum down on every beat, with two bars on each chord."
           },
           {
             "type": "list",

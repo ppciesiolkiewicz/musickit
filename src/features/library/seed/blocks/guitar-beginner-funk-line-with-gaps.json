@@ -27,12 +27,12 @@
     "cells": [
       {
         "type": "text",
-        "text": "You play a two-bar funk line on the {{strings:E,A}}, two notes to a beat, with gaps where nothing is played."
+        "text": "Play a two-bar funk line on the {{strings:E,A}}, two notes to a beat, with gaps where nothing is played."
       },
       {
         "type": "list",
         "items": [
-          "Press the Play button below to hear the line with the metronome at {{=bpm}}.",
+          "Press the Play button below to hear the exercise with the metronome at {{=bpm}}.",
           "Play along from the tab.",
           "Keep your picking hand moving down and up through the gaps, and let it pass over the string without touching it."
         ]

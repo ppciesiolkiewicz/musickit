@@ -82,7 +82,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play over a slow minor blues in {{=key}} and finish each phrase with a bend.\nThe neck diagram below shows positions 1, 2 and 3 of the {{=key}} minor pentatonic scale."
+            "text": "Now play over a slow minor blues in {{=key}} and finish each phrase with a bend.\nThe neck diagram below shows positions 1, 2 and 3 of the {{=key}} minor pentatonic scale."
           },
           {
             "type": "list",
@@ -127,7 +127,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play one long solo over {{chord:i7}} and {{chord:IV7}}, a 7th chord built on the {{4}} note."
+            "text": "Now play one long solo over {{chord:i7}} and {{chord:IV7}}, a 7th chord built on the {{4}} note."
           },
           {
             "type": "list",

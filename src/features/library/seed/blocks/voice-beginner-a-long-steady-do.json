@@ -24,7 +24,7 @@
     "cells": [
       {
         "type": "text",
-        "text": "You hold one long, low {{1}} over a drone."
+        "text": "Hold one long, low {{1}} over a drone."
       },
       {
         "type": "list",

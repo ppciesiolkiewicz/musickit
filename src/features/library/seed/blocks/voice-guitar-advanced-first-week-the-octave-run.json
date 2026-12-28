@@ -31,7 +31,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You sing a run that climbs the scale from {{1}} to the high {{1}} and comes back, four notes per beat."
+            "text": "Sing a run that climbs the scale from {{1}} to the high {{1}} and comes back, four notes per beat."
           },
           {
             "type": "list",
@@ -65,7 +65,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you sing the scale in groups of four, one group per beat, up to the high {{1}} and back down."
+            "text": "Now sing the scale in groups of four, one group per beat, up to the high {{1}} and back down."
           },
           {
             "type": "list",
@@ -96,7 +96,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you sing a run that skips round {{1}}, {{3}} and {{5}} before it climbs to the high {{1}} and comes back down."
+            "text": "Now sing a run that skips round {{1}}, {{3}} and {{5}} before it climbs to the high {{1}} and comes back down."
           },
           {
             "type": "list",

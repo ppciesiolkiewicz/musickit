@@ -1,12 +1,12 @@
 {
   "id": "voice-guitar-advanced-first-week-am-d-and-g-triads-on-two-string-sets",
-  "model": "claude-fable-5-2",
+  "model": "claude-opus-5-6",
   "versions": {
-    "prompt": 38,
+    "prompt": 46,
     "agents": 3,
-    "teaching": 30
+    "teaching": 35
   },
-  "note": "The 2nd, 5th and 1st chords of a key as small triads, one per beat on the top three strings and then one string set lower, in a play-along with the tab. The chords are tokens (in the title too), counted the long way the first time, the shapes carry their key, so the old Am, D and G copy is now moves (any key, 66 to 90 bpm); each block has its feel to reach, the first named as muscle memory. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong.",
+  "note": "The 2nd, 5th and 1st chords of a key as small triads, one per beat on the top three strings and then one string set lower, in a play-along with the tab. The chords are tokens (in the title too), counted the long way the first time, the shapes carry their key, so the old Am, D and G copy is now moves (any key, 66 to 90 bpm); each block has its feel to reach, the first named as muscle memory. Rewritten to teaching 30: each section is one line on what you play, then numbered steps, then at most one line to notice; no \"Practice until\" line and no line on what to do when it goes wrong. Rewritten to teaching 35, with a first section that shows the root, 3rd and 5th of each triad on chord boxes with written frets, which move key with the exercise.",
   "exercise": {
     "title": "{{chord:ii}}, {{chord:V}} and {{chord:I}} triads on two string sets",
     "area": "guitar",
@@ -27,12 +27,47 @@
     "cells": [
       {
         "type": "section",
+        "heading": "The notes in each triad",
+        "minutes": 2,
+        "cells": [
+          {
+            "type": "text",
+            "text": "Each triad has three notes: the root, the 3rd and the 5th. This exercise is in the key of {{=key}} major.\n{{chord:ii}} is the 2nd chord of the key and is minor. {{chord:V}} is the 5th chord and is major. {{chord:I}} is the 1st chord and is major too."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Press the Intervals button under each chord box below to see its root, 3rd and 5th.",
+              "Play each triad one note at a time, and say the interval of each note.",
+              "Note that {{chord:ii}} has a ♭3, while {{chord:V}} and {{chord:I}} have a 3."
+            ]
+          },
+          {
+            "type": "tool",
+            "tool": {
+              "type": "chord-shapes",
+              "chords": [
+                "Am",
+                "D",
+                "G"
+              ],
+              "frets": [
+                "x x x 2 1 0",
+                "x x x 2 3 2",
+                "x x x 4 3 3"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "type": "section",
         "heading": "The top three strings",
         "minutes": 4,
         "cells": [
           {
             "type": "text",
-            "text": "You play small triads of three chords on the {{strings:G,B,e}}, striking each one once per beat for a bar. This exercise is in the key of {{=key}} major.\n{{chord:ii}} is the 2nd chord of the key, {{chord:V}} is the 5th chord and {{chord:I}} is the 1st chord, which the key is named after."
+            "text": "Play small triads of three chords on the {{strings:G,B,e}}, striking each one once per beat for a bar."
           },
           {
             "type": "list",
@@ -212,7 +247,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play {{chord:ii}}, {{chord:V}} and {{chord:I}} one string set lower, on the {{strings:D,G,B}}."
+            "text": "Now play {{chord:ii}}, {{chord:V}} and {{chord:I}} one string set lower, on the {{strings:D,G,B}}."
           },
           {
             "type": "list",
@@ -409,7 +444,7 @@
           "step": 8
         }
       },
-      "minutes": 8
+      "minutes": 10
     }
   ]
 }

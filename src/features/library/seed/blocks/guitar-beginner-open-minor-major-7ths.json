@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You turn {{chord:Am}} into {{chord:Am7}} and {{chord:C}} into {{chord:Cmaj7}} by lifting one finger."
+            "text": "Turn {{chord:Am}} into {{chord:Am7}} and {{chord:C}} into {{chord:Cmaj7}} by lifting one finger."
           },
           {
             "type": "list",
@@ -62,7 +62,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you learn three new shapes: {{chord:Em7}}, {{chord:Dm7}} and {{chord:Fmaj7}}."
+            "text": "Now learn three new shapes: {{chord:Em7}}, {{chord:Dm7}} and {{chord:Fmaj7}}."
           },
           {
             "type": "list",
@@ -92,7 +92,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you strum {{chord:Cmaj7}} and {{chord:Fmaj7}} in time with the metronome, one bar on each chord."
+            "text": "Now strum {{chord:Cmaj7}} and {{chord:Fmaj7}} in time with the metronome, one bar on each chord."
           },
           {
             "type": "list",
@@ -123,7 +123,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you strum four chords in a row, one bar each: {{chord:Cmaj7}}, {{chord:Am7}}, {{chord:Dm7}} and {{chord:Em7}}."
+            "text": "Now strum four chords in a row, one bar each: {{chord:Cmaj7}}, {{chord:Am7}}, {{chord:Dm7}} and {{chord:Em7}}."
           },
           {
             "type": "list",

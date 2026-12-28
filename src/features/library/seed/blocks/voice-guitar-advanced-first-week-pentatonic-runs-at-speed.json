@@ -31,7 +31,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You sing the scale from the low {{1}} to the high {{1}} and back down, four notes per beat."
+            "text": "Sing the scale from the low {{1}} to the high {{1}} and back down, four notes per beat."
           },
           {
             "type": "list",
@@ -67,7 +67,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you sing a run that climbs from Mi to the high Do, falls back through Sol and Mi, dips to La under Do and lands on Do."
+            "text": "Now sing a run that climbs from Mi to the high Do, falls back through Sol and Mi, dips to La under Do and lands on Do."
           },
           {
             "type": "list",
@@ -101,7 +101,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you sing a falling run over a drone: {{1}}, {{b7}}, {{5}}, {{4}}, {{b3}}, {{1}}, from the high {{1}} down."
+            "text": "Now sing a falling run over a drone: {{1}}, {{b7}}, {{5}}, {{4}}, {{b3}}, {{1}}, from the high {{1}} down."
           },
           {
             "type": "list",
@@ -138,7 +138,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you sing a run from Do up to Sol and back, twice in each pass, four notes per beat."
+            "text": "Now sing a run from Do up to Sol and back, twice in each pass, four notes per beat."
           },
           {
             "type": "list",

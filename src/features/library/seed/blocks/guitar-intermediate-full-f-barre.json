@@ -31,7 +31,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You build the full {{chord:F}} barre chord from the {{chord:E}} chord you know."
+            "text": "Build the full {{chord:F}} barre chord from the {{chord:E}} chord you know."
           },
           {
             "type": "list",
@@ -65,7 +65,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you strum {{chord:F}} once a bar and loosen your grip between the strums."
+            "text": "Now strum {{chord:F}} once a bar and loosen your grip between the strums."
           },
           {
             "type": "list",
@@ -95,7 +95,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you change between {{chord:C}} and the full {{chord:F}}, with one strum a bar."
+            "text": "Now change between {{chord:C}} and the full {{chord:F}}, with one strum a bar."
           },
           {
             "type": "list",

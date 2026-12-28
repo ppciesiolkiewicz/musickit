@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You sing the five notes from the low {{1}} up to {{5}} in an order you make up.\n_Don't reach for high notes: stay on the five notes from the low {{1}}._"
+            "text": "Sing the five notes from the low {{1}} up to {{5}} in an order you make up.\n_Don't reach for high notes: stay on the five notes from the low {{1}}._"
           },
           {
             "type": "list",
@@ -70,7 +70,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you sing a tune that steps up from Do to Sol and starts back down, then skips from Re up to Fa before it steps home."
+            "text": "Now sing a tune that steps up from Do to Sol and starts back down, then skips from Re up to Fa before it steps home."
           },
           {
             "type": "list",
@@ -108,7 +108,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you sing a tune that starts on Mi and mixes steps up with skips down. Each skip down jumps over one note, and the next step up fills it in. Near the end it skips up from Re to Fa."
+            "text": "Now sing a tune that starts on Mi and mixes steps up with skips down. Each skip down jumps over one note, and the next step up fills it in. Near the end it skips up from Re to Fa."
           },
           {
             "type": "list",

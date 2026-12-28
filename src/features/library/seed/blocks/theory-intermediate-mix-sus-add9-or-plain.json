@@ -33,7 +33,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You hear three chords on D: {{chord:Dsus2}}, {{chord:D}} and {{chord:Dsus4}}."
+            "text": "Listen to three chords on D: {{chord:Dsus2}}, {{chord:D}} and {{chord:Dsus4}}."
           },
           {
             "type": "list",
@@ -62,7 +62,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you tap four chords on C, one note at a time."
+            "text": "Now tap four chords on C, one note at a time."
           },
           {
             "type": "list",

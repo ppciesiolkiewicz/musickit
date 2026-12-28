@@ -21,10 +21,11 @@ import { DegreeLegend } from "@/components/theory/DegreeLegend";
 import usePhone from "@/components/usePhone";
 import { Tier, useLevelAtLeast } from "@/features/guide/Tier";
 
+/** The chord the scale builds on the picked note, by how many notes it has. */
 const KINDS = [
-  { id: "triad", label: "Scale triad" },
-  { id: "seventh", label: "Scale 7th" },
-  { id: "ninth", label: "Scale 9th" },
+  { id: "triad", label: "3 notes" },
+  { id: "seventh", label: "4 notes" },
+  { id: "ninth", label: "5 notes" },
 ];
 const GEO = fretGeometry(0, ARP_FRETS, 54, 36);
 // a phone fits the whole neck on screen: narrower frets, so the dots come out bigger once it is scaled down
@@ -126,16 +127,18 @@ export function ArpNeck({ cells, arp, overlay, labelSystem, badges, onNote, focu
   );
 }
 
-/** One position of the arpeggio as a vertical diagram: its notes from the root up, and the scale as small rings behind them. */
+/** One position of the arpeggio as a vertical diagram: its notes from the root up, the same chord's notes under the root faint on the lower strings, and the scale as small rings behind them. */
 function ArpBox({ cells, pos, overlay, labelSystem, badges, onNote, onPlay, on, onPick }: { cells: NeckCell[]; pos: ArpPosition; onPlay: () => void; overlay: boolean; labelSystem: LabelSystem; badges: boolean; onNote: (c: NeckCell) => void; on: boolean; onPick: () => void }) {
-  const from = Math.max(0, Math.min(pos.from, pos.to - 3)), to = Math.max(pos.to, from + 3);
+  const frets = [...pos.notes, ...pos.below].map((c) => c.fret), low = Math.min(...frets), high = Math.max(...frets);
+  const from = Math.max(0, Math.min(low, high - 3)), to = Math.max(high, from + 3);
   const g = vGeometry(from, to);
-  const mine = new Set(pos.notes.map(key));
+  const mine = new Set([...pos.notes, ...pos.below].map(key));
+  const faint = new Set(pos.below.map(key));
   const inWin = cells.filter((c) => c.fret >= from && c.fret <= to);
   const colour = (c: NeckCell) => (c.inScale ? degreeColour(c.scaleDegree as number) : OUT);
   const lab = (c: NeckCell) => noteLabel(labelSystem, { name: c.name, semi: c.semi, degreeText: c.degreeText, role: c.arp?.role });
   const rings = overlay ? inWin.filter((c) => !mine.has(key(c)) && c.inScale && !(c.arp && c.string < pos.rootString)) : [];
-  const dots = pos.notes;
+  const dots = [...pos.below, ...pos.notes];
   const heard = useHeardNote();
   return (
     <div className={`flex min-w-0 flex-col gap-1 rounded-xl border p-2 transition ${on ? "border-sky-500/70 bg-sky-500/5" : "border-slate-800 bg-slate-950/50"}`}>
@@ -159,14 +162,14 @@ function ArpBox({ cells, pos, overlay, labelSystem, badges, onNote, onPlay, on, 
         {dots.map((c) => {
           const x = g.sx(c.string), y = g.fy(c.fret), isRoot = c.arp!.role === "R", label = lab(c);
           return (
-            <g key={`${c.string}-${c.fret}`} onClick={() => onNote(c)} className="group cursor-pointer">
+            <g key={`${c.string}-${c.fret}`} opacity={faint.has(key(c)) ? 0.35 : 1} onClick={() => onNote(c)} className="group cursor-pointer">
               <circle cx={x} cy={y} r={18} fill="transparent" />
               <ArpDot x={x} y={y} c={c} fill={c.inScale ? colour(c) : "#1b0b12"} isRoot={isRoot} lit={heard === c.pc} />
               <DotLabel label={label} hover={hoverLabel(labelSystem, { name: c.name, semi: c.semi, degreeText: c.degreeText })} size={(t) => (t.length > 2 ? 9.5 : 12)} x={x} y={y + 0.5} textAnchor="middle" dominantBaseline="central" fontWeight={700} fill={c.inScale ? "#0d1526" : "#fecdd3"} />
             </g>
           );
         })}
-        {badges && labelSystem === "note" && dots.map((c) => <Badge key={`b${c.string}-${c.fret}`} x={g.sx(c.string)} y={g.fy(c.fret)} r={14} text={fmtDegree(againstMajor(c.degreeText, c.semi))} colour={colour(c)} />)}
+        {badges && labelSystem === "note" && pos.notes.map((c) => <Badge key={`b${c.string}-${c.fret}`} x={g.sx(c.string)} y={g.fy(c.fret)} r={14} text={fmtDegree(againstMajor(c.degreeText, c.semi))} colour={colour(c)} />)}
       </svg>
       <button type="button" onClick={onPlay} className="cursor-pointer self-start rounded-full border border-emerald-500 bg-emerald-500/15 px-2.5 py-0.5 text-xs text-emerald-100 hover:bg-emerald-500/25">▶ Play</button>
     </div>
@@ -235,7 +238,7 @@ export default function ArpeggiosExplorer({ initialTonic = DEFAULT_KEY_PC, initi
   const [fam, setFam] = useState(initialFamily);
   const [mode, setMode] = useState(initialMode);
   const [degree, setDegree] = useState(0);
-  const [kind, setKind] = useState<string>("seventh");
+  const [kind, setKind] = useState<string>("triad");
   const [overlay, setOverlay] = useState(true);
   const [labelSystem] = useLabelSystem();
   const [badges, setBadges] = useState(true);
@@ -269,20 +272,20 @@ export default function ArpeggiosExplorer({ initialTonic = DEFAULT_KEY_PC, initi
       options={[]}
       groups={FAMILIES.map((f, fi) => ({ label: f.label, options: f.names.map((n, mi) => ({ value: `${fi}:${mi}`, label: n })) }))} />
   );
+  const anyType = ARP_QUALITIES.some((q) => q.id === kind);
   const criteria = <>
-    <SettingsRow label="On" info="Which note of the scale the arpeggio starts on, shown as a Roman numeral and the note name. An arpeggio is a chord played one note at a time.">
-      {ctx.chords.map((c) => (
-        <Chip key={c.degree} on={degree === c.degree} onClick={() => setDegree(c.degree)}>{c.roman} <span className="text-slate-400">{ctx.names[c.degree]}</span></Chip>
-      ))}
+    <SettingsRow label="Chord" info="The chords the scale builds, one on each of its notes. An arpeggio is a chord played one note at a time, and every note of these is in the scale.">
+      {ctx.chords.map((c) => <Chip key={c.degree} on={degree === c.degree} onClick={() => setDegree(c.degree)}>{c.triadName}</Chip>)}
     </SettingsRow>
-    <SettingsRow label="Type" info="The first three buttons use the chord the scale itself builds on that note: a triad (3 notes), a 7th chord (4) or a 9th chord (5), with every note inside the scale. The rest ignore the scale and put any chord type you choose on the same root. For example, a D major arpeggio over C major, where D is the 2nd note and the scale would give you D minor. Notes that are not in the scale get a dashed red outline, so you can see which notes fit and which clash.">
+    <SettingsRow label="Notes" info="How many notes the arpeggio has. 3 notes is the plain chord, 4 notes adds the 7th and 5 notes adds the 9th, all from the scale.">
       {KINDS.map((k) => <Chip key={k.id} on={kind === k.id} onClick={() => setKind(k.id)}>{k.label}</Chip>)}
-      {/* any chord type on the same root: Standard, kept while one is picked */}
-      <Tier min="standard" what="Other chord types in the Type row" force={ARP_QUALITIES.some((q) => q.id === kind)}>
-        <span className="mx-1 h-4 w-px bg-slate-700" aria-hidden />
-        {ARP_QUALITIES.map((q) => <Chip key={q.id} on={kind === q.id} onClick={() => setKind(q.id)}>{q.label}</Chip>)}
-      </Tier>
     </SettingsRow>
+    {/* any chord type on the same root: Advanced, kept while one is picked */}
+    <Tier min="advanced" what="Any chord type row" force={anyType}>
+      <SettingsRow label="Any chord type" info="Puts the chord type you pick on the same root, whatever the scale says. For example, D major over the C major scale, where the scale itself gives D minor. A note outside the scale gets a dashed red outline.">
+        {ARP_QUALITIES.map((q) => <Chip key={q.id} on={kind === q.id} onClick={() => setKind(q.id)}>{q.label}</Chip>)}
+      </SettingsRow>
+    </Tier>
   </>;
 
   const labelsExtra = <>
@@ -345,14 +348,13 @@ export default function ArpeggiosExplorer({ initialTonic = DEFAULT_KEY_PC, initi
       <section data-tour="arp-positions" className="metal-panel rounded-2xl border border-slate-800 bg-slate-900/40 p-2.5">
         <h2 className="mb-2 text-sm font-medium text-slate-100">
           {arp.title} by position
-          <Info label="About positions">Each position starts on the root (Do) on one string and climbs the strings above it, one note at a time, without leaving the hand&apos;s reach. Tap a note to hear it, or Play to hear the position up and back.</Info>
+          <Info label="About positions">Each position starts on the root (Do) on one string and climbs the strings above it, one note at a time, without leaving the hand&apos;s reach. The faint notes belong to the same chord and sit below the root. Tap a note to hear it, or Play to hear the position up and back.</Info>
         </h2>
         <div className="mb-3 flex flex-col gap-3 rounded-xl border border-slate-800 bg-slate-950/40 p-3 md:flex-row md:items-center">
           <RootStringsDiagram />
           <div className="flex flex-col gap-1.5 text-xs text-slate-300">
-            <p>An arpeggio always starts from <b className="text-slate-100">Do</b>, its root. Find Do on one string, then play the chord tones upward across the strings above it until you run out of strings.</p>
-            <p>So each position is named by the string Do sits on: <b className="text-slate-100">root on the 6th string</b> starts on the low E and covers all six strings; <b className="text-slate-100">root on the 2nd string</b> starts on the B and has only the top two. Learn where Do is on each string and you can start the arpeggio anywhere on the neck.</p>
-            <p className="text-slate-400">Strings are counted from the high e (1st) to the low E (6th).</p>
+            <p>An arpeggio is the notes of a chord, played one at a time. Each diagram below starts on the root, on a different string.</p>
+            <p>Play the bright notes from the root up. The faint notes belong to the same chord and sit below the root.</p>
           </div>
         </div>
         <div className="mb-2 min-h-8">

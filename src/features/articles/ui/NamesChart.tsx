@@ -28,7 +28,8 @@ export function named(semis: number, octaves: number) {
 /**
  * The `names` block: a piano from Do, each key with its solfège name and interval. One octave (the default) also lists the
  * notes as a table with each interval's name; more octaves show that the names come round again from each Do, with no table.
- * Tap a key or a row to hear it; Play runs up the piano.
+ * Tap a key or a row to hear it. Play on one octave goes back to Do between the notes (Do Di Do, Do Re Do, … up to the high
+ * Do), so each interval is heard from Do; on more octaves it runs up the piano.
  */
 export default function NamesChart({ octaves = 1 }: { octaves?: number }) {
   const { active, running, play, tap, stop } = useNotePlayer();
@@ -49,6 +50,7 @@ export default function NamesChart({ octaves = 1 }: { octaves?: number }) {
     );
   };
   const playing = running === "names";
+  const tune = octaves > 1 ? NOTES : NOTES.slice(1).flatMap((n) => [NOTES[0], n, NOTES[0]]);
   const width = (7 * octaves + 1) * KW;
   return (
     <figure className="flex flex-col gap-3">
@@ -60,7 +62,7 @@ export default function NamesChart({ octaves = 1 }: { octaves?: number }) {
         </svg>
       </div>
       <div>
-        <Button size="sm" onClick={() => (playing ? stop() : play(NOTES.map((n) => ({ key: n.key, midi: n.midi })), octaves > 1 ? 300 : 500, "names"))}>
+        <Button size="sm" onClick={() => (playing ? stop() : play(tune.map((n) => ({ key: n.key, midi: n.midi })), octaves > 1 ? 300 : 500, "names"))}>
           <Icon name={playing ? "square" : "play"} size={14} /> {playing ? "Stop" : "Play"}
         </Button>
       </div>

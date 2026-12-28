@@ -31,7 +31,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You find the three major chords of C major on the circle of fifths below.\n{{chord:I}} is the 1st chord of the key, built on the {{1}} note. {{chord:IV}} is the 4th chord, built on the {{4}} note. {{chord:V}} is the 5th chord, built on the {{5}} note."
+            "text": "Find the three major chords of C major on the circle of fifths below.\n{{chord:I}} is the 1st chord of the key, built on the {{1}} note. {{chord:IV}} is the 4th chord, built on the {{4}} note. {{chord:V}} is the 5th chord, built on the {{5}} note."
           },
           {
             "type": "list",
@@ -108,7 +108,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you read the chords of G major off the circle below, then hear them in a new order."
+            "text": "Now read the chords of G major off the circle below, then hear them in a new order."
           },
           {
             "type": "list",

@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You sing five notes up and back down, one note per beat."
+            "text": "Sing five notes up and back down, one note per beat."
           },
           {
             "type": "list",
@@ -68,7 +68,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you sing the five notes as a run, two notes per beat. The run goes from Do up to Sol and back, and each pass starts a semitone higher."
+            "text": "Now sing the five notes as a run, two notes per beat. The run goes from Do up to Sol and back, and each pass starts a semitone higher."
           },
           {
             "type": "text",

@@ -27,12 +27,12 @@
     "cells": [
       {
         "type": "text",
-        "text": "You play a riff, a short phrase that repeats, where every step is a double stop at the same fret of the {{strings:D,G}}."
+        "text": "Play a riff, a short phrase that repeats, where every step is a double stop at the same fret of the {{strings:D,G}}."
       },
       {
         "type": "list",
         "items": [
-          "Press the Play button below to hear the riff with the metronome.",
+          "Press the Play button below to hear the exercise with the metronome.",
           "Play along from the tab.",
           "Lay one finger flat across both strings, and move it along the neck from step to step."
         ]

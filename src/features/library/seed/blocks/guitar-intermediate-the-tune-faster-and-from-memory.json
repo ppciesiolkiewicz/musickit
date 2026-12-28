@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play the tune along with the tab."
+            "text": "Play the tune along with the tab."
           },
           {
             "type": "list",
@@ -61,7 +61,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play the tune from memory, over a drone on {{=key}}."
+            "text": "Now play the tune from memory, over a drone on {{=key}}."
           },
           {
             "type": "list",

@@ -31,7 +31,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You sing a turn around {{3}}, four quick notes in one beat, then hold {{3}}."
+            "text": "Sing a turn around {{3}}, four quick notes in one beat, then hold {{3}}."
           },
           {
             "type": "list",
@@ -76,7 +76,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you sing the turn inside a run that climbs to {{3}} and comes back down."
+            "text": "Now sing the turn inside a run that climbs to {{3}} and comes back down."
           },
           {
             "type": "list",
@@ -122,7 +122,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you sing a run that falls from the high Do through La and Sol to Mi, skips back up to Sol, and steps down to Do."
+            "text": "Now sing a run that falls from the high Do through La and Sol to Mi, skips back up to Sol, and steps down to Do."
           },
           {
             "type": "list",

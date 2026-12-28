@@ -24,7 +24,7 @@
     "cells": [
       {
         "type": "text",
-        "text": "You play a riff of three power chords: {{chord:E5}}, {{chord:G5}} and {{chord:A5}}. All three are one power chord shape, moved to three roots on the {{string:E}}.\nPress a chord box below to hear its chord and see where it sits."
+        "text": "Play a riff of three power chords: {{chord:E5}}, {{chord:G5}} and {{chord:A5}}. All three are one power chord shape, moved to three roots on the {{string:E}}.\nPress a chord box below to hear its chord and see where it sits."
       },
       {
         "type": "tool",
@@ -44,7 +44,7 @@
       },
       {
         "type": "text",
-        "text": "Now you strum the riff in time with the metronome, with one bar for each chord."
+        "text": "Now strum the riff in time with the metronome, with one bar for each chord."
       },
       {
         "type": "list",

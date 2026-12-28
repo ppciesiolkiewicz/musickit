@@ -64,7 +64,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you tap a major chord and a minor chord on the same note, one note at a time.\nTap {{1}} {{3}} {{5}} on the staff below to hear the major chord."
+            "text": "Now tap a major chord and a minor chord on the same note, one note at a time.\nTap {{1}} {{3}} {{5}} on the staff below to hear the major chord."
           },
           {
             "type": "tool",

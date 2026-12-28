@@ -6,14 +6,15 @@ export const movableChordShapes: Article = {
   metaTitle: "Movable Chord Shapes on Guitar: One Shape, Many Chords · attunr",
   description: "Learn one chord shape and slide it along the neck for new chords: what makes a shape movable, why open strings get in the way, and how to find the fret.",
   intro: "Movable shapes are guitar chords you can slide along the neck without changing your finger positions. Here's how they work, with chords to play right on the page.",
-  updated: "2026-12-06",
+  updated: "2026-12-28",
   sings: false,
   topics: ["guitar"],
   blocks: [
     { type: "p", text: "Once you know a chord shape, you know more chords than you think. Slide it up the neck and the same fingers play a new chord. That's a movable shape, and it saves you learning every chord from scratch." },
     { type: "p", text: "Here's the simplest one: this small F has no open strings. Keep your fingers as they are and slide your hand two frets up, and it's G. Press the Play button under each chord box below to hear both." },
     { type: "row", tools: [{ type: "chord-shapes", chords: ["F", "G"], frets: ["x x 3 2 1 x | x x 3 2 1 x", "x x 5 4 3 x | x x 3 2 1 x"] }] },
-    { type: "p", text: "Every chord has a root, {{1}}: the note it's named after. In the F chord the root is F, under your third finger on the D string. Slide the shape and the root goes with it, so the note under that finger names the new chord. Press the Intervals button on a chord box to see the root marked R." },
+    { type: "p", text: "Every chord has a root, {{1}}: the note it's named after. Press the Intervals button under both chord boxes to see the root marked R. Point at any note to see its name: the root of the F chord is the note F, and the root of the G chord is the note G." },
+    { type: "p", text: "Slide the shape and the root goes with it, so the root names the new chord." },
     { type: "p", text: "The [easy alternatives to barre chords](/learn/barre-chord-alternatives) lean on them all the time. Here's the idea on its own, so you can move any shape you know." },
 
     { type: "h2", text: "What makes a shape movable" },
@@ -68,6 +69,11 @@ export const movableChordShapes: Article = {
     ], tool: { type: "chord-shapes", chords: ["B7", "C7"], frets: [null, "x 3 2 3 1 x"] }, after: [
       "Look at the two chord boxes: the notes on the A, D and G strings moved up one fret, and the open B string became a pressed one.",
     ], parts: [
+      { title: "The C shape without the 7th", lines: [
+        "This is the open C shape with only the three strings your fingers press. Finger 1 is on the B string.",
+        "The G string and the high e string have to stay silent. To mute them, let your fingers lean over until they touch both strings. Slide the shape up two frets for D, then two more for E.",
+        "Press the Play button under each chord box below.",
+      ], tool: { type: "chord-shapes", chords: ["C", "D", "E"], frets: ["x 3 2 x 1 x | x 3 2 x 1 x", "x 5 4 x 3 x | x 3 2 x 1 x", "x 7 6 x 5 x | x 3 2 x 1 x"] } },
       { title: "Now it moves as it is", lines: [
         "C7 here is the open C7 shape with the high e left out, so it has no open strings. Its root is C on the A string, at the 3rd fret.",
         "Slide it up two frets to D on the A string for D7, then two more to E for E7.",
@@ -77,6 +83,7 @@ export const movableChordShapes: Article = {
 
     { type: "exercise", title: "4. A finger for the open D string", lines: [
       "The open D and Dm shapes ring the open D string as their root. Up the neck, your first finger presses it.",
+      "I find this one pretty hard, because all four fingers are busy. Play it slowly, or come back to it later.",
       "Two frets up, D becomes E and Dm becomes Em; two more and they're F♯ and F♯m.",
       "Press the Play button under each chord box below.",
     ], tool: { type: "chord-shapes", chords: ["D", "E", "F♯", "Dm", "Em", "F♯m"], frets: ["x x 0 2 3 2", "x x 2 4 5 4", "x x 4 6 7 6", "x x 0 2 3 1", "x x 2 4 5 3", "x x 4 6 7 5"] }, after: [
@@ -91,30 +98,27 @@ export const movableChordShapes: Article = {
       "The goal is to put your second finger straight on the root, wherever the chord is.",
     ] },
 
-    { type: "exercise", title: "6. Root on the low E string", lines: [
-      "This maj7 shape has its root on the low E string, under your first finger. F at the 1st fret gives Fmaj7.",
-      "G is at the 3rd fret and A at the 5th, so slide it there for Gmaj7 and Amaj7. Your first finger touches the A string lightly to keep it quiet.",
-      "I liked learning jazz shapes like this one. Jazz has a name for being hard, but its shapes were much easier on my hand than a barre.",
-      "Press the Play button under each chord box below.",
-    ], tool: { type: "chord-shapes", chords: ["Fmaj7", "Gmaj7", "Amaj7"], frets: ["1 x 2 2 1 x | 1 x 3 4 2 x", "3 x 4 4 3 x | 1 x 3 4 2 x", "5 x 6 6 5 x | 1 x 3 4 2 x"] }, after: [
-      "The goal is to land your first finger on the root and let the other three follow.",
+    { type: "exercise", title: "6. Drop 3 chords: root on the low E string", lines: [
+      "These are drop 3 chords: the root is on the low E string, and the other three notes are on the D, G and B strings.",
+      "The A string has to stay silent. To mute it, let the finger on the low E string lean over until it touches the A string.",
+      "I liked learning jazz shapes like these. Jazz has a name for being hard, but its shapes were much easier on my hand than a barre.",
+      "Press the Play button under each chord box below. Slide each shape so its root lands on the chord you want.",
+    ], tool: { type: "chord-shapes", chords: ["Fmaj7", "Gmaj7", "Amaj7", "G6", "A6", "C6"], frets: ["1 x 2 2 1 x | 1 x 3 4 2 x", "3 x 4 4 3 x | 1 x 3 4 2 x", "5 x 6 6 5 x | 1 x 3 4 2 x", "3 x 2 4 3 x | 2 x 1 4 3 x", "5 x 4 6 5 x | 2 x 1 4 3 x", "8 x 7 9 8 x | 2 x 1 4 3 x"] }, after: [
+      "The [Drop 3 chords](/course/6/drop-3) section shows where the name comes from.",
     ] },
 
-    { type: "exercise", title: "7. Bonus: C6 and Cmaj7", lines: [
-      "Two more jazz shapes, both movable. They're harder than the ones above, Cmaj7 most of all.",
-      "C6 is C with the 6th, A, added. Its root is on the low E string at the 8th fret, under your second finger, and it skips the A string like the maj7 shape: that finger touches the A string lightly to keep it quiet.",
+    { type: "exercise", title: "7. Bonus: Cmaj7", lines: [
+      "One more jazz shape, and it's harder than the ones above.",
       "This Cmaj7 has its root on the A string at the 3rd fret, under your first finger. The other three fingers reach two frets further up, and that stretch is the hard part.",
+      "Slide it up two frets for Dmaj7, and two more for Emaj7. The frets get closer together as you go up, so the stretch gets smaller.",
       "Press the Play button under each chord box below.",
-    ], tool: { type: "chord-shapes", chords: ["C6", "Cmaj7"], frets: ["8 x 7 9 8 x | 2 x 1 4 3 x", "x 3 5 4 5 x | x 1 3 2 4 x"] }, parts: [
-      { title: "C6 at G and A", lines: [
-        "Slide C6 down to G on the low E string, at the 3rd fret, for G6. Two frets up, at A, it's A6.",
-        "Press the Play button under each chord box below.",
-      ], tool: { type: "chord-shapes", chords: ["G6", "A6"], frets: ["3 x 2 4 3 x | 2 x 1 4 3 x", "5 x 4 6 5 x | 2 x 1 4 3 x"] } },
-      { title: "A smaller stretch", lines: [
-        "Slide Cmaj7 up two frets for Dmaj7, and two more for Emaj7. The frets get closer together as you go up, so the stretch gets smaller.",
-        "If Cmaj7 is too wide for your hand, start with Emaj7 and work your way down.",
-      ], tool: { type: "chord-shapes", chords: ["Cmaj7", "Dmaj7", "Emaj7"], frets: ["x 3 5 4 5 x | x 1 3 2 4 x", "x 5 7 6 7 x | x 1 3 2 4 x", "x 7 9 8 9 x | x 1 3 2 4 x"] } },
+    ], tool: { type: "chord-shapes", chords: ["Cmaj7", "Dmaj7", "Emaj7"], frets: ["x 3 5 4 5 x | x 1 3 2 4 x", "x 5 7 6 7 x | x 1 3 2 4 x", "x 7 9 8 9 x | x 1 3 2 4 x"] }, after: [
+      "If Cmaj7 is too wide for your hand, start with Emaj7 and work your way down.",
     ] },
+
+    { type: "exercise", title: "8. More shapes to slide", lines: [
+      "None of these shapes has an open string, so each one moves along the neck. Press the Play button under a chord box below to hear it, then slide it to another root.",
+    ], tool: { type: "chord-shapes", chords: ["F7", "Fm7", "Csus2", "Cm7", "Cm7♭5", "Cdim7"], frets: ["1 x 1 2 1 x | 1 x 1 2 1 x", "1 x 1 1 1 x | 1 x 1 1 1 x", "x 3 5 5 3 x | x 1 3 4 1 x", "x 3 5 3 4 x | x 1 3 1 2 x", "x 3 4 3 4 x | x 1 3 2 4 x", "x 3 4 2 4 x | x 2 3 1 4 x"] } },
 
     { type: "h2", text: "Make it your own" },
     { type: "list", items: [
@@ -124,6 +128,7 @@ export const movableChordShapes: Article = {
       "Pick an open chord you know and look for its open strings. Give each one a finger, then slide the shape up and see if it still fits your hand.",
     ] },
     { type: "p", text: "You'll notice finding the root on the low E and A strings getting quicker first. Then a shape you know turns into the chord you need, wherever the song is, and that's half of every barre chord already." },
-    { type: "p", text: "Next: [the CAGED system](/learn/caged-system-guitar), five movable shapes of one chord that join up the whole neck." },
+    { type: "h2", text: "Next" },
+    { type: "guide", slug: "caged-system-guitar", text: "You can slide one shape to many chords. The next guide does the opposite: one chord, in five shapes that join up along the whole neck." },
   ],
 };

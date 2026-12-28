@@ -26,7 +26,7 @@
     "cells": [
       {
         "type": "text",
-        "text": "You sing the {{=key}} major scale up and back down, over the drone.\n_Don't reach for high notes: turn back at the first {{1}} above the one you started on._"
+        "text": "Sing the {{=key}} major scale up and back down, over the drone.\n_Don't reach for high notes: turn back at the first {{1}} above the one you started on._"
       },
       {
         "type": "list",

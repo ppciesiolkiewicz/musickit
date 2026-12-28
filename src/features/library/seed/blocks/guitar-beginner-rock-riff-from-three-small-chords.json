@@ -26,12 +26,12 @@
     "cells": [
       {
         "type": "text",
-        "text": "You play a riff, a short phrase that repeats, two bars long on the {{strings:G,B,e}}. It is made of three small chords, {{chord:D}}, {{chord:A}} and {{chord:G}}, each held down and picked one note at a time."
+        "text": "Play a riff, a short phrase that repeats, two bars long on the {{strings:G,B,e}}. It is made of three small chords, {{chord:D}}, {{chord:A}} and {{chord:G}}, each held down and picked one note at a time."
       },
       {
         "type": "list",
         "items": [
-          "Press the Play button below to hear the riff with the metronome.",
+          "Press the Play button below to hear the exercise with the metronome.",
           "Play along from the tab, two notes to a beat.",
           "Put all the fingers of a chord down together before its first note."
         ]

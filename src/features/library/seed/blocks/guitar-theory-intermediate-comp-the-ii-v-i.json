@@ -31,7 +31,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You strum three shell voicings as short chords on beats 2 and 4.\nThis exercise is in the key of C major. {{chord:Dm7}} is the 2nd chord of the key, {{chord:G7}} is the 5th and {{chord:Cmaj7}} is the 1st, and in that order they make the ii–V–I."
+            "text": "Strum three shell voicings as short chords on beats 2 and 4.\nThis exercise is in the key of C major. {{chord:Dm7}} is the 2nd chord of the key, {{chord:G7}} is the 5th and {{chord:Cmaj7}} is the 1st, and in that order they make the ii–V–I."
           },
           {
             "type": "list",
@@ -82,7 +82,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you split each shell into its root and its two upper notes."
+            "text": "Now split each shell into its root and its two upper notes."
           },
           {
             "type": "list",

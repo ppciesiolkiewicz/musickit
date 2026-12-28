@@ -79,7 +79,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you open each phrase over {{chord:i7}} with its arpeggio, and answer it over {{chord:iv7}}."
+            "text": "Now open each phrase over {{chord:i7}} with its arpeggio, and answer it over {{chord:iv7}}."
           },
           {
             "type": "list",

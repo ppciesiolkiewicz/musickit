@@ -48,7 +48,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You hear the top of each minor scale on A. The staff below shows the scale, with its 6th and 7th ringed."
+            "text": "Listen to the top of each minor scale on A. The staff below shows the scale, with its 6th and 7th ringed."
           },
           {
             "type": "list",
@@ -126,7 +126,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you tap up through D melodic minor and down through D natural minor, over a drone on {{note:D}}."
+            "text": "Now tap up through D melodic minor and down through D natural minor, over a drone on {{note:D}}."
           },
           {
             "type": "list",

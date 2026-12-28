@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play the {{chord:A}}, {{chord:G}} and {{chord:D}} chords as triads on the {{strings:G,B,e}}, one bar each. The chords go {{chord:A}}, {{chord:G}}, {{chord:D}} and back to {{chord:A}}."
+            "text": "Play the {{chord:A}}, {{chord:G}} and {{chord:D}} chords as triads on the {{strings:G,B,e}}, one bar each. The chords go {{chord:A}}, {{chord:G}}, {{chord:D}} and back to {{chord:A}}."
           },
           {
             "type": "list",
@@ -209,7 +209,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play the {{chord:A}}, {{chord:G}} and {{chord:D}} triads one string lower, on the {{strings:D,G,B}}."
+            "text": "Now play the {{chord:A}}, {{chord:G}} and {{chord:D}} triads one string lower, on the {{strings:D,G,B}}."
           },
           {
             "type": "list",

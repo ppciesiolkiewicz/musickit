@@ -32,7 +32,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You hold {{chord:Em}} and strum down on every beat."
+            "text": "Hold {{chord:Em}} and strum down on every beat."
           },
           {
             "type": "list",
@@ -65,7 +65,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you strum down on each beat and up halfway to the next one, still on {{chord:Em}}."
+            "text": "Now strum down on each beat and up halfway to the next one, still on {{chord:Em}}."
           },
           {
             "type": "list",
@@ -95,7 +95,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play two bars of {{chord:Em}} and two bars of {{chord:Am}}, with the same down and up strum."
+            "text": "Now play two bars of {{chord:Em}} and two bars of {{chord:Am}}, with the same down and up strum."
           },
           {
             "type": "list",

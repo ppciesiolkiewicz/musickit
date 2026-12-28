@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You sing the notes of the home chord up and back, one note per beat."
+            "text": "Sing the notes of the home chord up and back, one note per beat."
           },
           {
             "type": "list",
@@ -73,7 +73,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you sing the same notes as a quick run, from Do up through Mi and Sol to the high Do and back, two notes per beat."
+            "text": "Now sing the same notes as a quick run, from Do up through Mi and Sol to the high Do and back, two notes per beat."
           },
           {
             "type": "text",
@@ -111,7 +111,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you sing the run with no chords, so you find each new key from the run's first note."
+            "text": "Now sing the run with no chords, so you find each new key from the run's first note."
           },
           {
             "type": "list",

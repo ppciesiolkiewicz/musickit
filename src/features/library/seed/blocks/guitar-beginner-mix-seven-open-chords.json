@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You fret each of the seven open chords below from memory."
+            "text": "Fret each of the seven open chords below from memory."
           },
           {
             "type": "list",
@@ -63,7 +63,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play the seven chords in time, one bar for each, with seven changes between them."
+            "text": "Now play the seven chords in time, one bar for each, with seven changes between them."
           },
           {
             "type": "list",
@@ -135,7 +135,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play a third order, which holds the changes the first two rounds left out. After it, every chord has met each of the other six once."
+            "text": "Now play a third order, which holds the changes the first two rounds left out. After it, every chord has met each of the other six once."
           },
           {
             "type": "list",
@@ -171,7 +171,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play one change alone. Pick the change that came late most often in the three rounds."
+            "text": "Now play one change alone. Pick the change that came late most often in the three rounds."
           },
           {
             "type": "list",

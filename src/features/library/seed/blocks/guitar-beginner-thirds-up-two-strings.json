@@ -29,7 +29,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play the 3rds of {{=key}} major as double stops on the {{strings:G,B}}, one at a time up the neck."
+            "text": "Play the 3rds of {{=key}} major as double stops on the {{strings:G,B}}, one at a time up the neck."
           },
           {
             "type": "list",
@@ -57,12 +57,12 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play the 3rds up the neck and back down, and name the chord above each one."
+            "text": "Now play the 3rds up the neck and back down, and name the chord above each one."
           },
           {
             "type": "list",
             "items": [
-              "Press the Play button below to hear the 3rds up the neck and back down.",
+              "Press the Play button below to hear the exercise.",
               "Play them yourself the same way, one double stop per slow beat.",
               "Say the name of the chord above each double stop as you play it."
             ]

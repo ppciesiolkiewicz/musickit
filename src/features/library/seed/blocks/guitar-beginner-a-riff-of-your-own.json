@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You make up a short riff from two notes, {{1}} and {{5}}, over a backing track.\nThe neck diagram below shows the notes of the {{=key}} minor pentatonic scale. Only {{1}} and {{5}}, the two notes of a power chord, are in play, and the other dots are faded."
+            "text": "Make up a short riff from two notes, {{1}} and {{5}}, over a backing track.\nThe neck diagram below shows the notes of the {{=key}} minor pentatonic scale. Only {{1}} and {{5}}, the two notes of a power chord, are in play, and the other dots are faded."
           },
           {
             "type": "list",
@@ -79,7 +79,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you keep your riff and change one thing each time round. Every dot on the neck diagram is in play now, with the {{1}} notes ringed."
+            "text": "Now keep your riff and change one thing each time round. Every dot on the neck diagram is in play now, with the {{1}} notes ringed."
           },
           {
             "type": "list",

@@ -29,7 +29,7 @@ export function TopicPage({ topic }: { topic: Topic }) {
   return (
     <PageShell active="/learn" back={{ href: "/learn", label: "All guides" }} column title={t.title} intro={t.intro} decor={<GlassShapes />}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(topicJsonLd(t, articles, SITE_URL)).replace(/</g, "\\u003c") }} />
-      <LearnList articles={articles} topic={topic} />
+      <LearnList groups={[{ articles }]} topic={topic} />
       <JoinCard />
     </PageShell>
   );

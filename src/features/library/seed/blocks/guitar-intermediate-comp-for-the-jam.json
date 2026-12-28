@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play {{chord:Am7}}, {{chord:Dsus2}} and {{chord:Dm7}} with the island strum, in time with the metronome."
+            "text": "Play {{chord:Am7}}, {{chord:Dsus2}} and {{chord:Dm7}} with the island strum, in time with the metronome."
           },
           {
             "type": "list",

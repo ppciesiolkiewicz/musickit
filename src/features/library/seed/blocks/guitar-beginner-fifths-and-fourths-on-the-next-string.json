@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play pairs of notes a 5th apart in {{=key}} major: a note on the {{string:E}}, then the note a 5th above it on the {{string:A}}."
+            "text": "Play pairs of notes a 5th apart in {{=key}} major: a note on the {{string:E}}, then the note a 5th above it on the {{string:A}}."
           },
           {
             "type": "list",

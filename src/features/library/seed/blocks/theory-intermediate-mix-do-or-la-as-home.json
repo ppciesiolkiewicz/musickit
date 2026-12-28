@@ -33,7 +33,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You hear two chords made of the notes of {{=key}} major, one on Do and one on La.\n{{chord:I}} is the 1st chord of the key, built on Do, and it is major. {{chord:vi}} is the 6th chord, built on La, and it is minor."
+            "text": "Listen to two chords made of the notes of {{=key}} major, one on Do and one on La.\n{{chord:I}} is the 1st chord of the key, built on Do, and it is major. {{chord:vi}} is the 6th chord, built on La, and it is minor."
           },
           {
             "type": "list",
@@ -61,7 +61,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you make up short tunes on the staff below, which shows {{=key}} major with its solfège names and the notes under the lowest Do as well."
+            "text": "Now make up short tunes on the staff below, which shows {{=key}} major with its solfège names and the notes under the lowest Do as well."
           },
           {
             "type": "list",

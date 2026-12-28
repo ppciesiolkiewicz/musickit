@@ -9,7 +9,7 @@ export const AUTHOR = {
   photo: "/images/founder.jpg",
   alt: "Pio, founder of attunr, playing bass on stage",
   note: [
-    "I'm Pio. I sing, play guitar and love music. I didn't finish music school, but I've always loved learning. It runs through my work as a software engineer, my yoga teaching, and circus, dance and flow arts on stage.",
+    "I'm Pio. I sing, play guitar and love music. I've always loved learning, and it runs through my work as a software engineer, my yoga teaching, and circus, dance and flow arts on stage.",
     "I see singing and music practice as part of looking after myself. Making your body vibrate with a note brings me back into my body, the way yoga does.",
     "I know how hard it can be to sit down and practice when there's too much to choose from. That's why I made attunr. It gives you new guitar and singing exercises every day, so you don't get stuck on what you already know.",
   ],

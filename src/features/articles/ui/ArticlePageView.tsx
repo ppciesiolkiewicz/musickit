@@ -27,7 +27,7 @@ export function articleMetadata(a: Article): Metadata {
 /** An article's whole page, at /learn/<slug> or at its own `path`. */
 export default function ArticlePageView({ article: a }: { article: Article }) {
   return (
-    <PageShell active="/learn" back={{ href: "/learn", label: "All guides" }} column devices={a.sings} title={a.title} intro={a.intro} decor={<GlassShapes />}>
+    <PageShell active="/learn" back={{ href: "/learn", label: "All guides" }} column="wide" devices={a.sings} title={a.title} intro={a.intro} decor={<GlassShapes />}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd(a, SITE_URL)).replace(/</g, "\\u003c") }} />
       <ArticleVersions slug={a.slug} />
       <ArticleHero slug={a.slug} />

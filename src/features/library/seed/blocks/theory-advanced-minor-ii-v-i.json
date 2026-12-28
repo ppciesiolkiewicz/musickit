@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You hear the ii–V–I in {{=key}} major, and then the ii–V–i in its relative minor."
+            "text": "Listen to the ii–V–I in {{=key}} major, and then the ii–V–i in its relative minor."
           },
           {
             "type": "list",
@@ -73,7 +73,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you tap the root of each chord on the staff, and then the note that leads home.\n{{chord:ii°7}} is the 2nd chord of the minor key, built on the {{2}} note. {{chord:V7}} is the 5th chord, built on the {{5}} note, and {{chord:i7}} is the 1st chord, built on the {{1}} note."
+            "text": "Now tap the root of each chord on the staff, and then the note that leads home.\n{{chord:ii°7}} is the 2nd chord of the minor key, built on the {{2}} note. {{chord:V7}} is the 5th chord, built on the {{5}} note, and {{chord:i7}} is the 1st chord, built on the {{1}} note."
           },
           {
             "type": "list",
@@ -123,7 +123,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you name each chord by ear as the backing track plays."
+            "text": "Now name each chord by ear as the backing track plays."
           },
           {
             "type": "list",

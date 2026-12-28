@@ -31,7 +31,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You leap from the low {{1}} up to {{4}} and up to {{5}}, over a drone."
+            "text": "Leap from the low {{1}} up to {{4}} and up to {{5}}, over a drone."
           },
           {
             "type": "list",
@@ -63,7 +63,7 @@
           },
           {
             "type": "text",
-            "text": "Now you sing the same leaps over the drone of the second staff, whose {{1}} is a new note."
+            "text": "Now sing the same leaps over the drone of the second staff, whose {{1}} is a new note."
           },
           {
             "type": "list",
@@ -140,7 +140,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you make up your own tune from {{1}}, {{4}}, {{5}} and {{b7}}, leaping between them in any order."
+            "text": "Now make up your own tune from {{1}}, {{4}}, {{5}} and {{b7}}, leaping between them in any order."
           },
           {
             "type": "list",

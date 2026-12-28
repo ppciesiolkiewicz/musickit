@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play the chord of {{=key}} in four shapes, C, A, G and E, in the order they come up the neck."
+            "text": "Play the chord of {{=key}} in four shapes, C, A, G and E, in the order they come up the neck."
           },
           {
             "type": "list",
@@ -66,7 +66,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you find the root that each two shapes next to each other share."
+            "text": "Now find the root that each two shapes next to each other share."
           },
           {
             "type": "list",
@@ -95,7 +95,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you strum the chord once a bar and move to the next shape up the neck in time with the metronome."
+            "text": "Now strum the chord once a bar and move to the next shape up the neck in time with the metronome."
           },
           {
             "type": "list",

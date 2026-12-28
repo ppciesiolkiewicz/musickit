@@ -31,7 +31,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play up through three positions of the {{=key}} minor pentatonic scale and back, without looking at the neck."
+            "text": "Play up through three positions of the {{=key}} minor pentatonic scale and back, without looking at the neck."
           },
           {
             "type": "list",
@@ -78,7 +78,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play in the same frets over two drones, and each drone has its own root."
+            "text": "Now play in the same frets over two drones, and each drone has its own root."
           },
           {
             "type": "list",

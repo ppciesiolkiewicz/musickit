@@ -28,12 +28,12 @@
     "cells": [
       {
         "type": "text",
-        "text": "You play chord stabs in a blues in A. A stab is a chord that sounds for a moment and stops, and each bar has three: two short ones at the start, a gap, and one that rings for the last beat."
+        "text": "Play chord stabs in a blues in A. A stab is a chord that sounds for a moment and stops, and each bar has three: two short ones at the start, a gap, and one that rings for the last beat."
       },
       {
         "type": "list",
         "items": [
-          "Press the Play button below to hear the stabs with the metronome.",
+          "Press the Play button below to hear the exercise with the metronome.",
           "Play along from the tab: {{chord:A7}} for the first two bars, {{chord:D7}} for the third and {{chord:A7}} for the last.",
           "Strum down, then lift your fretting fingers a little off the frets to stop the chord.",
           "Keep your fingers touching the strings as you lift, so each stab stops before the gap."

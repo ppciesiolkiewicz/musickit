@@ -33,7 +33,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You tap three notes of {{=key}} natural minor, then the same three in {{=key}} harmonic minor, where the 7th is raised."
+            "text": "Tap three notes of {{=key}} natural minor, then the same three in {{=key}} harmonic minor, where the 7th is raised."
           },
           {
             "type": "list",
@@ -78,7 +78,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you tap {{=key}} harmonic minor over a drone."
+            "text": "Now tap {{=key}} harmonic minor over a drone."
           },
           {
             "type": "list",
@@ -123,7 +123,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you make up short tunes over a drone in a new key, a 5th higher."
+            "text": "Now make up short tunes over a drone in a new key, a 5th higher."
           },
           {
             "type": "list",

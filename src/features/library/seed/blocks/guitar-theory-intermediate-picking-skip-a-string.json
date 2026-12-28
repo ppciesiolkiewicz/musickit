@@ -24,7 +24,7 @@
     "cells": [
       {
         "type": "text",
-        "text": "You pick two notes on a string, then jump over the next string to the one after it."
+        "text": "Pick two notes on a string, then jump over the next string to the one after it."
       },
       {
         "type": "list",

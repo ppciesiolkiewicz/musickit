@@ -10,7 +10,7 @@ import HeadphonesNotice from "@/features/stage/render/HeadphonesNotice";
 import { ExerciseStep, StartExercise } from "@/components/practice/exerciseStep";
 import { noteRootFor } from "../../model/noteText";
 import { drawnParts, follows, keyBarValue, pickAt, type DrawnPart, type Picks } from "../../model/choice";
-import { applyGiven, selectorsOf, shownTitle, written, type At, type Given } from "../../model/moves";
+import { applyGiven, selectorsOf, shownTitle, standsAt, written, type At, type Given } from "../../model/moves";
 import type { Choice, PlainCell } from "../../model/tools";
 import type { Block } from "../../model/types";
 import ExerciseTool from "../ExerciseTool";
@@ -131,7 +131,7 @@ export function BlockBody({ block: asWritten, size, keyBar = false, address = "e
         return (
           <Fragment key={i}>
             {beforeTool?.(toolNo[i])}
-            <ToolFigure key={`${i}-${blockAt}-${p.chips ? pickAt(p.chips, picks, p.id) : ""}-${where.key ?? 0}-${where.bpm ?? 0}`} type={s.tool.type} look={look} measure={measure}><ToolBoundary><BlockKeyContext.Provider value={chordKey(p)}><ExerciseTool tool={s.tool} /></BlockKeyContext.Provider></ToolBoundary></ToolFigure>
+            <ToolFigure key={`${i}-${blockAt}-${p.chips ? pickAt(p.chips, picks, p.id) : ""}-${where.key ?? ""}-${where.bpm ?? ""}`} type={s.tool.type} look={look} measure={measure}><ToolBoundary><BlockKeyContext.Provider value={chordKey(p)}><ExerciseTool tool={s.tool} /></BlockKeyContext.Provider></ToolBoundary></ToolFigure>
             {afterTool?.(toolNo[i])}
           </Fragment>
         );
@@ -142,11 +142,9 @@ export function BlockBody({ block: asWritten, size, keyBar = false, address = "e
     const row = <ChoiceChips options={c.options} label={c.label} back={c.back} value={pickAt(c, picks, id)} onChange={(index) => setPicks((k) => ({ ...k, [id]: index }))} />;
     return aside ? <ToolFigure type="choice" look="framed" measure={measure}>{row}</ToolFigure> : <div className={`-mb-1 pt-1 ${measure}`}>{row}</div>;
   };
-  // the version's chips: one row per part, the values of now first and the earlier ones after "Earlier", with the app's line under it
+  // the version's chips: one row per part, the keys of now first and the earlier ones after "Earlier", the tempos from slow to fast, with the app's line under it
   const givenRows = selectors.map((sel) => {
-    // an index past the values (the slot got another version) is the first value, as `applyGiven` reads it
-    const asked = where[sel.part] ?? 0;
-    const stands = Number.isInteger(asked) && asked >= 0 && asked < sel.values.length ? asked : 0;
+    const stands = standsAt(sel, where);
     const row = (
       <div className="flex flex-col gap-1.5">
         <ChoiceChips options={sel.values.map((v) => ({ [sel.part]: v }))} back={sel.back < sel.values.length ? sel.back : undefined} value={stands} onChange={(index) => setWhere({ ...where, [sel.part]: index })} />

@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You turn {{chord:E}} into {{chord:E7}} and {{chord:A}} into {{chord:A7}}. In each 7th chord, one string that was fretted now rings open."
+            "text": "Turn {{chord:E}} into {{chord:E7}} and {{chord:A}} into {{chord:A7}}. In each 7th chord, one string that was fretted now rings open."
           },
           {
             "type": "list",
@@ -62,7 +62,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you learn three new shapes: {{chord:D7}}, {{chord:G7}} and {{chord:B7}}."
+            "text": "Now learn three new shapes: {{chord:D7}}, {{chord:G7}} and {{chord:B7}}."
           },
           {
             "type": "list",
@@ -93,7 +93,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you strum {{chord:A7}}, {{chord:D7}} and {{chord:E7}} in time with the metronome, one bar on each chord."
+            "text": "Now strum {{chord:A7}}, {{chord:D7}} and {{chord:E7}} in time with the metronome, one bar on each chord."
           },
           {
             "type": "list",

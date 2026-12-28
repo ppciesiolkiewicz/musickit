@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play all five positions of the {{=key}} minor pentatonic scale in neck order, one note per beat."
+            "text": "Play all five positions of the {{=key}} minor pentatonic scale in neck order, one note per beat."
           },
           {
             "type": "list",
@@ -83,7 +83,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play the same notes in the same five places as a major pentatonic scale."
+            "text": "Now play the same notes in the same five places as a major pentatonic scale."
           },
           {
             "type": "list",

@@ -25,7 +25,7 @@
     "cells": [
       {
         "type": "text",
-        "text": "You change between {{chord:G}} and {{chord:C}} in short rounds of about a minute."
+        "text": "Change between {{chord:G}} and {{chord:C}} in short rounds of about a minute."
       },
       {
         "type": "list",

@@ -31,7 +31,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play a turnaround of four chords in the key of {{=key}} major.\nThe chart below shows the chords of the key, each with its number. The turnaround takes four of them: {{chord:Imaj7}} is the 1st chord as a major 7th and {{chord:vi7}} is the 6th as a minor 7th. {{chord:ii9}} and {{chord:V9}} are the 2nd and the 5th, each with a 9th on top. The 5th chord leads back to the 1st, so the four go round and round."
+            "text": "Play a turnaround of four chords in the key of {{=key}} major.\nThe chart below shows the chords of the key, each with its number. The turnaround takes four of them: {{chord:Imaj7}} is the 1st chord as a major 7th and {{chord:vi7}} is the 6th as a minor 7th. {{chord:ii9}} and {{chord:V9}} are the 2nd and the 5th, each with a 9th on top. The 5th chord leads back to the 1st, so the four go round and round."
           },
           {
             "type": "tool",
@@ -43,7 +43,7 @@
           },
           {
             "type": "text",
-            "text": "Now you fret the four shapes: {{chord:Imaj7}}, {{chord:vi7}}, {{chord:ii9}} and {{chord:V9}}."
+            "text": "Now fret the four shapes: {{chord:Imaj7}}, {{chord:vi7}}, {{chord:ii9}} and {{chord:V9}}."
           },
           {
             "type": "list",
@@ -74,7 +74,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you strum {{chord:Imaj7}}, {{chord:vi7}}, {{chord:ii9}} and {{chord:V9}} in sixteenths, one bar per chord."
+            "text": "Now strum {{chord:Imaj7}}, {{chord:vi7}}, {{chord:ii9}} and {{chord:V9}} in sixteenths, one bar per chord."
           },
           {
             "type": "list",
@@ -106,7 +106,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play the turnaround over drums and bass, first with full shapes and then with shells."
+            "text": "Now play the turnaround over drums and bass, first with full shapes and then with shells."
           },
           {
             "type": "list",

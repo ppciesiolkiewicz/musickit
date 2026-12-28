@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You sing four notes from the low {{1}} up to {{4}}. Fa is the ringed note, a small step above Mi.\n_Don't reach for high notes: start from the low {{1}}, so {{4}} stays easy._"
+            "text": "Sing four notes from the low {{1}} up to {{4}}. Fa is the ringed note, a small step above Mi.\n_Don't reach for high notes: start from the low {{1}}, so {{4}} stays easy._"
           },
           {
             "type": "list",
@@ -69,7 +69,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you sing a tune that starts on Fa, steps down to Re and turns back through Mi on its way home."
+            "text": "Now sing a tune that starts on Fa, steps down to Re and turns back through Mi on its way home."
           },
           {
             "type": "list",
@@ -102,7 +102,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you sing a longer tune. It climbs from Do to Fa by step, and its third bar skips from Re up to Fa."
+            "text": "Now sing a longer tune. It climbs from Do to Fa by step, and its third bar skips from Re up to Fa."
           },
           {
             "type": "list",

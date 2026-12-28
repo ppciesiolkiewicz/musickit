@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You fret the open {{=shape}} chord with fingers 2, 3 and 4, and then play the same shape moved up the neck."
+            "text": "Fret the open {{=shape}} chord with fingers 2, 3 and 4, and then play the same shape moved up the neck."
           },
           {
             "type": "list",
@@ -84,7 +84,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you join the {{=shape}} shape to the {{=next}} shape just above it. The root on the {{=string}} is the same note in both shapes, and that is where they join."
+            "text": "Now join the {{=shape}} shape to the {{=next}} shape just above it. The root on the {{=string}} is the same note in both shapes, and that is where they join."
           },
           {
             "type": "list",

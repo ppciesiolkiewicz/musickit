@@ -27,12 +27,12 @@
     "cells": [
       {
         "type": "text",
-        "text": "You play a run up the A minor pentatonic scale, two notes to a beat, from the home note on the {{string:E}} to a high note on the {{string:e}}. The run is two bars long and passes through three positions of the scale on the way."
+        "text": "Play a run up the A minor pentatonic scale, two notes to a beat, from the home note on the {{string:E}} to a high note on the {{string:e}}. The run is two bars long and passes through three positions of the scale on the way."
       },
       {
         "type": "list",
         "items": [
-          "Press the Play button below to hear the run with the metronome, and follow the tab.",
+          "Press the Play button below to hear the exercise with the metronome, and follow the tab.",
           "Play along from the tab.",
           "Each time the frets in the tab jump higher, move your whole hand, not only a finger."
         ]

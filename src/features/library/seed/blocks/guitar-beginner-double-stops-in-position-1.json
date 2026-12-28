@@ -25,7 +25,7 @@
     "cells": [
       {
         "type": "text",
-        "text": "You play two double stops from the {{=key}} minor pentatonic scale, both on the {{strings:B,e}}."
+        "text": "Play two double stops from the {{=key}} minor pentatonic scale, both on the {{strings:B,e}}."
       },
       {
         "type": "list",
@@ -97,7 +97,7 @@
       },
       {
         "type": "text",
-        "text": "Now you find the two double stops on the neck diagram below. It shows the notes of the {{=key}} minor pentatonic scale, with only the notes of the two double stops in play.\nFind them on the {{strings:B,e}}: {{5}} with {{1}}, and {{b7}} with {{b3}}."
+        "text": "Now find the two double stops on the neck diagram below. It shows the notes of the {{=key}} minor pentatonic scale, with only the notes of the two double stops in play.\nFind them on the {{strings:B,e}}: {{5}} with {{1}}, and {{b7}} with {{b3}}."
       },
       {
         "type": "tool",

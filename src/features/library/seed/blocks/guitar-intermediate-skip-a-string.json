@@ -29,7 +29,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You pick two notes on one string, down and then up, and jump over the next string to the one after it."
+            "text": "Pick two notes on one string, down and then up, and jump over the next string to the one after it."
           },
           {
             "type": "list",
@@ -57,7 +57,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you pick three notes on each string before the jump."
+            "text": "Now pick three notes on each string before the jump."
           },
           {
             "type": "list",

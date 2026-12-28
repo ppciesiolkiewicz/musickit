@@ -29,7 +29,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You change between {{chord:Em}} and {{chord:Am}}, back and forth."
+            "text": "Change between {{chord:Em}} and {{chord:Am}}, back and forth."
           },
           {
             "type": "list",
@@ -58,7 +58,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you change between {{chord:E}} and {{chord:Am}}. The chord boxes below show one shape in two places, so all three fingers move across one string together."
+            "text": "Now change between {{chord:E}} and {{chord:Am}}. The chord boxes below show one shape in two places, so all three fingers move across one string together."
           },
           {
             "type": "list",
@@ -87,7 +87,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you change between {{chord:A}} and {{chord:D}}. One finger stays on the {{string:B}} and slides up one fret."
+            "text": "Now change between {{chord:A}} and {{chord:D}}. One finger stays on the {{string:B}} and slides up one fret."
           },
           {
             "type": "list",

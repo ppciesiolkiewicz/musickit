@@ -14,6 +14,9 @@ A TaskSeries is a named group of tasks that belong together: one feature or one 
 
 
 TaskSeries articles
+articles1: [NEW 2026-12-28] More fret numbers beside the chord boxes. Compare three ways: every fret, every second fret,
+and first and last only. Pick one before building it.
+
 I have this idea that music notation is weird.
 We commonly start from C like C,D,E,F,G,A,B,C
 And then G is the middle note

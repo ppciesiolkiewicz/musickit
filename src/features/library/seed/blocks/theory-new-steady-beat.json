@@ -29,7 +29,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You clap once on every click of the metronome."
+            "text": "Clap once on every click of the metronome."
           },
           {
             "type": "list",
@@ -59,7 +59,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you tap the beat in the game, where a note moves to the line on every beat."
+            "text": "Now tap the beat in the game, where a note moves to the line on every beat."
           },
           {
             "type": "list",
@@ -85,7 +85,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you clap with the drums, and you feel the beat yourself."
+            "text": "Now clap with the drums, and feel the beat yourself."
           },
           {
             "type": "list",

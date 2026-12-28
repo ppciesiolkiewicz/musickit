@@ -35,3 +35,7 @@ export function readTitle(raw: string): TitleTags {
 /** "#guitar #beginner #technique": the area, the level, then the kind tags; "" when the exercise has none. */
 export const hashtagLine = (meta: { area?: Area; level?: Level; tags?: string[] }): string =>
   [meta.area, meta.level, ...(meta.tags ?? [])].filter(Boolean).map((t) => `#${t}`).join(" ");
+
+/** The line under an exercise's title: its hashtags, then the skills it practises ("#double-stops"), each once. The skills are not part of the title's own hashtags, so a title typed back in never holds them. */
+export const cardTags = (meta: { area?: Area; level?: Level; tags?: string[]; concepts?: string[] }): string =>
+  [...new Set([...hashtagLine(meta).split(" "), ...(meta.concepts ?? []).map((c) => `#${c}`)])].filter(Boolean).join(" ");

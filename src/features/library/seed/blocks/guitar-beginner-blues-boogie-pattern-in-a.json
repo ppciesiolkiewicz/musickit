@@ -28,12 +28,12 @@
     "cells": [
       {
         "type": "text",
-        "text": "You play a boogie pattern on two strings at once, with two down strums to a beat. The lower string rings open, and one note on the next string steps up and comes back."
+        "text": "Play a boogie pattern on two strings at once, with two down strums to a beat. The lower string rings open, and one note on the next string steps up and comes back."
       },
       {
         "type": "list",
         "items": [
-          "Press the Play button below to hear the pattern with the metronome at {{=bpm}}.",
+          "Press the Play button below to hear the exercise with the metronome at {{=bpm}}.",
           "Follow the tab. The pattern runs for two bars, moves one string higher for a bar and comes back for the last bar.",
           "Play along from the tab with down strums.",
           "Keep your strumming hand going through the move to the higher strings."

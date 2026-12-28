@@ -31,12 +31,12 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play the arpeggio of {{chord:Am7}}: the A minor arpeggio with one note added, the {{b7}} ringed on the neck diagram below."
+            "text": "Play the arpeggio of {{chord:Am7}}: the A minor arpeggio with one note added, the {{b7}} ringed on the neck diagram below."
           },
           {
             "type": "list",
             "items": [
-              "Press the Play button below to hear the arpeggio run up and back down.",
+              "Press the Play button below to hear the exercise.",
               "Play it yourself: start on the lowest {{1}} note, play up to the highest note and come back down the same way.",
               "Pass through {{b7}} on the way to each {{1}} without stopping."
             ]
@@ -64,7 +64,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play two more 7th arpeggios from the same root: {{chord:A7}} on the first neck diagram below, and {{chord:Amaj7}} on the second."
+            "text": "Now play two more 7th arpeggios from the same root: {{chord:A7}} on the first neck diagram below, and {{chord:Amaj7}} on the second."
           },
           {
             "type": "list",
@@ -114,7 +114,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play the arpeggios of three chords in a row: {{chord:Am7}}, {{chord:D7}}, then two bars of {{chord:Gmaj7}}."
+            "text": "Now play the arpeggios of three chords in a row: {{chord:Am7}}, {{chord:D7}}, then two bars of {{chord:Gmaj7}}."
           },
           {
             "type": "list",

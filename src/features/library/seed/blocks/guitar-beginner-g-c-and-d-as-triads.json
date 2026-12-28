@@ -29,7 +29,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play the {{chord:G}}, {{chord:C}} and {{chord:D}} chords as triads. A triad is a chord played as three notes, here on the {{strings:G,B,e}}."
+            "text": "Play the {{chord:G}}, {{chord:C}} and {{chord:D}} chords as triads. A triad is a chord played as three notes, here on the {{strings:G,B,e}}."
           },
           {
             "type": "list",

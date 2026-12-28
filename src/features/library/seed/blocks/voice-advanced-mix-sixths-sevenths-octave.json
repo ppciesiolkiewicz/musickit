@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You sing three leaps up from the low {{1}} over a drone: a 6th to {{6}}, a 7th to {{7}} and an octave to the next {{1}}."
+            "text": "Sing three leaps up from the low {{1}} over a drone: a 6th to {{6}}, a 7th to {{7}} and an octave to the next {{1}}."
           },
           {
             "type": "list",
@@ -74,7 +74,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you sing a tune that opens with an octave, from the {{5}} under {{1}} up to {{5}}. In its second bar it leaps a 6th from {{3}} up to the high {{1}}."
+            "text": "Now sing a tune that opens with an octave, from the {{5}} under {{1}} up to {{5}}. In its second bar it leaps a 6th from {{3}} up to the high {{1}}."
           },
           {
             "type": "list",
@@ -105,7 +105,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you sing a tune that leaps a 7th twice: from {{1}} up to {{7}} at the start, and from {{2}} up to the high {{1}} in the second bar."
+            "text": "Now sing a tune that leaps a 7th twice: from {{1}} up to {{7}} at the start, and from {{2}} up to the high {{1}} in the second bar."
           },
           {
             "type": "list",

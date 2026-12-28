@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You sing a tune that steps up from Do to Mi and back."
+            "text": "Sing a tune that steps up from Do to Mi and back."
           },
           {
             "type": "list",
@@ -66,7 +66,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you sing a tune that is four bars long, and its second half answers the first."
+            "text": "Now sing a tune that is four bars long, and its second half answers the first."
           },
           {
             "type": "list",
@@ -99,7 +99,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you learn a tune by ear and sing it from memory."
+            "text": "Now learn a tune by ear and sing it from memory."
           },
           {
             "type": "list",

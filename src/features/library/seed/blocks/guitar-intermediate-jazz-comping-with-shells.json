@@ -29,12 +29,12 @@
     "cells": [
       {
         "type": "text",
-        "text": "You play three chords of three notes each. {{chord:Dm7}} lasts a bar, {{chord:G7}} lasts a bar and {{chord:Cmaj7}} lasts two bars.\nEvery bar has the same rhythm: a long chord on beat 1, a short one just after beat 2, then silence."
+        "text": "Play three chords of three notes each. {{chord:Dm7}} lasts a bar, {{chord:G7}} lasts a bar and {{chord:Cmaj7}} lasts two bars.\nEvery bar has the same rhythm: a long chord on beat 1, a short one just after beat 2, then silence."
       },
       {
         "type": "list",
         "items": [
-          "Press the Play button below to hear the chords with the metronome, and follow the tab.",
+          "Press the Play button below to hear the exercise with the metronome, and follow the tab.",
           "Play along from the tab.",
           "Lift your fretting fingers a little to stop the short chord."
         ]

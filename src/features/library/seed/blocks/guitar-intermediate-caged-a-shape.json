@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play the open A chord, and then the same shape moved up the neck as B, C and D, with finger 1 in place of the nut."
+            "text": "Play the open A chord, and then the same shape moved up the neck as B, C and D, with finger 1 in place of the nut."
           },
           {
             "type": "list",
@@ -80,7 +80,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play four things in the same frets: the {{=key}} chord in the A shape, its arpeggio, the {{=key}} major pentatonic scale and the {{=key}} major scale."
+            "text": "Now play four things in the same frets: the {{=key}} chord in the A shape, its arpeggio, the {{=key}} major pentatonic scale and the {{=key}} major scale."
           },
           {
             "type": "list",
@@ -114,12 +114,12 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play the {{=key}} arpeggio alone, up and back down."
+            "text": "Now play the {{=key}} arpeggio alone, up and back down."
           },
           {
             "type": "list",
             "items": [
-              "Press the Play button below to hear the arpeggio run up and back down.",
+              "Press the Play button below to hear the exercise.",
               "Play it yourself, from the lowest ringed {{1}} note to the highest note and back."
             ]
           },
@@ -146,7 +146,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play the {{=key}} chord in two shapes: the A shape and the E shape."
+            "text": "Now play the {{=key}} chord in two shapes: the A shape and the E shape."
           },
           {
             "type": "list",

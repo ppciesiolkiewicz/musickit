@@ -24,7 +24,7 @@
     "cells": [
       {
         "type": "text",
-        "text": "You sing a run that goes out from {{1}} and straight back, one note further each time.\n_Don't reach for high notes: let a pass go when its top stops feeling easy._"
+        "text": "Sing a run that goes out from {{1}} and straight back, one note further each time.\n_Don't reach for high notes: let a pass go when its top stops feeling easy._"
       },
       {
         "type": "list",

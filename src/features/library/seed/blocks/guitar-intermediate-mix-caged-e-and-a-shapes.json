@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play the chord of {{=key}} in two shapes: the A shape, with its root on the {{string:A}}, and the E shape, with its root on the {{string:E}}."
+            "text": "Play the chord of {{=key}} in two shapes: the A shape, with its root on the {{string:A}}, and the E shape, with its root on the {{string:E}}."
           },
           {
             "type": "list",
@@ -68,7 +68,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play three chords of the key of A major as barre chords in one area of the neck, with {{chord:I}} in the E shape and {{chord:IV}} and {{chord:V}} in the A shape.\n{{chord:I}} is the 1st chord of the key, built on the {{1}} note. {{chord:IV}} is the 4th chord, built on the {{4}} note, and {{chord:V}} is the 5th, built on the {{5}} note."
+            "text": "Now play three chords of the key of A major as barre chords in one area of the neck, with {{chord:I}} in the E shape and {{chord:IV}} and {{chord:V}} in the A shape.\n{{chord:I}} is the 1st chord of the key, built on the {{1}} note. {{chord:IV}} is the 4th chord, built on the {{4}} note, and {{chord:V}} is the 5th, built on the {{5}} note."
           },
           {
             "type": "list",
@@ -119,7 +119,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play three chords of the key of D major as barre chords, with {{chord:I}} in the A shape and {{chord:IV}} and {{chord:V}} both in the E shape."
+            "text": "Now play three chords of the key of D major as barre chords, with {{chord:I}} in the A shape and {{chord:IV}} and {{chord:V}} both in the E shape."
           },
           {
             "type": "list",

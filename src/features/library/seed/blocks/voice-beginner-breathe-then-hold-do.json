@@ -24,7 +24,7 @@
     "cells": [
       {
         "type": "text",
-        "text": "You pace your breath with the circle below, and then hold one long note on the same slow air."
+        "text": "Pace your breath with the circle below, and then hold one long note on the same slow air."
       },
       {
         "type": "list",
@@ -48,7 +48,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you hold the low {{1}} over a drone, on the same slow air."
+            "text": "Now hold the low {{1}} over a drone, on the same slow air."
           },
           {
             "type": "list",

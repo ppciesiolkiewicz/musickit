@@ -6,25 +6,29 @@ export const cagedSystemGuitar: Article = {
   metaTitle: "CAGED System for Beginners: A Visual, Interactive Guide · attunr",
   description: "Learn the CAGED system on an interactive guitar neck: play any major or minor chord in five shapes, from the open chords to the barre chords.",
   intro: "A visual, interactive guide to the CAGED system: the open chords you know, moved up the neck to play one chord in five places. Major chords first, then minor.",
-  updated: "2026-12-06",
+  updated: "2026-12-28",
   sings: false,
   topics: ["guitar", "theory"],
   blocks: [
     { type: "p", text: "You probably know the open chords C, A, G, E and D. Here's the surprise: those five shapes are all you need to play any chord anywhere on the neck." },
-    { type: "p", text: "Here's the trick: take an open chord and play only the strings your fingers press. Slide the C chord's fingers up two frets together, and it's the D chord." },
+    { type: "p", text: "Here's the trick: take an open chord and play only the strings your fingers press. Slide the C chord's fingers up two frets together, and it's the D chord. C isn't the easiest shape to slide, because no finger presses the G string in the middle. Mute it: let the finger on the D string lean over until it touches the G string." },
     { type: "chord-chain", chords: [
       { chord: "C", frets: "x 3 2 x 1 x | x 3 2 x 1 x", caption: "C shape" },
       { chord: "D", frets: "x 5 4 x 3 x | x 3 2 x 1 x", caption: "C shape, 2 frets up" },
     ] },
+    { type: "notice", text: "Press the Intervals button under both chord boxes and point at the {{1}} notes. {{1}} is the root, the note a chord is named after. The root of the C chord is the note C, and the root of the D chord is the note D." },
     { type: "p", text: "The A chord works the same way. Two frets up it's the B chord, and one more fret makes it the C chord." },
     { type: "chord-chain", chords: [
       { chord: "A", frets: "x x 2 2 2 x | x x 1 2 3 x", caption: "A shape" },
       { chord: "B", frets: "x x 4 4 4 x | x x 1 2 3 x", caption: "A shape, 2 frets up" },
       { chord: "C", frets: "x x 5 5 5 x | x x 1 2 3 x", caption: "A shape, 3 frets up" },
     ] },
-    { type: "p", text: "So the C chord now has two places: the open C shape, and the A shape three frets up. All five open shapes can play the C chord, and they join end to end along the neck, always in the same order: C, A, G, E, D. That order is where the name CAGED comes from." },
+    { type: "p", text: "Point at the root here too: it is the note A in the A chord, B in the B chord and C in the C chord." },
+    { type: "p", text: "So you can now play the C chord in two places: the open C shape, and the A shape three frets up." },
+    { type: "p", text: "The G, E and D shapes work too. Slide any of them up until its root is the note C, and you are playing a C chord. That gives you five places for one chord." },
+    { type: "p", text: "The five shapes join end to end along the neck, always in the same order: C, A, G, E, D. That order is where the name CAGED comes from." },
     { type: "guide", slug: "movable-chord-shapes", text: "Never slid a chord shape up the neck? This guide starts with one shape and two chords." },
-    { type: "p", text: "In this guide you'll do it with the major chords first, then the same four steps with the minor chords." },
+    { type: "p", text: "In this guide you'll slide the open major chords up the neck first. After that you'll take the same four steps with the minor chords." },
 
     { type: "h2", text: "Before you start" },
     { type: "list", items: [
@@ -44,7 +48,8 @@ export const cagedSystemGuitar: Article = {
     ] },
 
     { type: "exercise", title: "2. The open chord shapes on the neck", lines: [
-      "Here are those five shapes on the whole neck, each moved up to play the C chord. Each frame goes round the notes one open chord's fingers press, and those notes are ringed in that shape's colour. The chord's other notes are faded. Tap any dot to hear it.",
+      "The neck diagram below shows five coloured frames, and each frame is a C chord.",
+      "The ringed notes in a frame are the ones your fingers press. The chord's other notes are faded. Tap any dot to hear it.",
     ], tool: { type: "caged-neck", key: "c", scale: "major-ionian", islands: "only" }, after: [
       "Read the frames from the nut up: the open C chord, then the A, G, E and D shapes. After the D shape the C shape comes round again at fret 12.",
       "Practice until you can point at any frame and name the open chord it comes from.",
@@ -85,7 +90,8 @@ export const cagedSystemGuitar: Article = {
     ] },
 
     { type: "exercise", title: "6. The open minor shapes on the neck", lines: [
-      "Here are the minor shapes on the whole neck, each moved to play the Am chord. The order is the same, starting from the open Am chord: A, G, E, D, C. The chord's other notes are faded. Tap any dot to hear it.",
+      "The neck diagram below shows five coloured frames, and each frame is an Am chord. The order is the same, starting from the open Am chord: A, G, E, D, C.",
+      "The ringed notes in a frame are the ones your fingers press. The chord's other notes are faded. Tap any dot to hear it.",
     ], tool: { type: "caged-neck", key: "a", scale: "natural-minor-aeolian", islands: "only" }, after: [
       "Compare it with the C chord's neck map in step 2: each frame sits in the same frets, one letter on.",
       "Practice until you can point at any frame and name the open chord it comes from.",

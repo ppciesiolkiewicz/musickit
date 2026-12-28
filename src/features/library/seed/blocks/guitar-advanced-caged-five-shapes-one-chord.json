@@ -30,7 +30,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You play the {{=key}} major chord in five shapes. The neck diagram below shows all five, from the lowest on the neck to the highest."
+            "text": "Play the {{=key}} major chord in five shapes. The neck diagram below shows all five, from the lowest on the neck to the highest."
           },
           {
             "type": "list",
@@ -56,7 +56,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you follow the {{1}} notes of the {{=key}} major chord up the neck. The neck diagram below shows every note of the chord along the neck."
+            "text": "Now follow the {{1}} notes of the {{=key}} major chord up the neck. The neck diagram below shows every note of the chord along the neck."
           },
           {
             "type": "list",
@@ -84,7 +84,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you strum the {{=key}} major chord once a bar, each bar in the next shape up the neck."
+            "text": "Now strum the {{=key}} major chord once a bar, each bar in the next shape up the neck."
           },
           {
             "type": "list",

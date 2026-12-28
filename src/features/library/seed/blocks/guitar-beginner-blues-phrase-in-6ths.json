@@ -26,12 +26,12 @@
     "cells": [
       {
         "type": "text",
-        "text": "You play a blues phrase in double stops on the {{strings:G,e}}, with the {{string:B}} between them left out."
+        "text": "Play a blues phrase in double stops on the {{strings:G,e}}, with the {{string:B}} between them left out."
       },
       {
         "type": "list",
         "items": [
-          "Press the Play button below to hear the phrase with the metronome at {{=bpm}}.",
+          "Press the Play button below to hear the exercise with the metronome at {{=bpm}}.",
           "Play along from the tab.",
           "Pick the two strings with the pick and a finger, or with two fingers, so the {{string:B}} stays silent.",
           "Let the finger on the {{string:G}} lean lightly on the {{string:B}} to keep it from ringing."

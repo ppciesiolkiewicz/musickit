@@ -27,12 +27,12 @@
     "cells": [
       {
         "type": "text",
-        "text": "You play a riff on the {{string:A}} alone, with two notes to a beat. A riff is a short phrase that repeats, and this one is two bars long."
+        "text": "Play a riff on the {{string:A}} alone, with two notes to a beat. A riff is a short phrase that repeats, and this one is two bars long."
       },
       {
         "type": "list",
         "items": [
-          "Press the Play button below to hear the riff with the metronome.",
+          "Press the Play button below to hear the exercise with the metronome.",
           "Play along from the tab with down strokes, and press just behind each fret, not on top of it.",
           "End on the long open {{string:A}}."
         ]

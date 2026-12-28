@@ -29,7 +29,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You name the notes in the four spaces of the staff. From the bottom space up, the four spaces are F, A, C and E."
+            "text": "Name the notes in the four spaces of the staff. From the bottom space up, the four spaces are F, A, C and E."
           },
           {
             "type": "list",
@@ -55,7 +55,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you answer by singing each note or playing it on your instrument, in any octave. In the game below, the Singing or playing it (mic) button is already on."
+            "text": "Now answer by singing each note or playing it on your instrument, in any octave. In the game below, the Singing or playing it (mic) button is already on."
           },
           {
             "type": "list",

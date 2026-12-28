@@ -29,7 +29,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "You strum a twelve-bar blues in the key of A with three chords: {{chord:A7}}, {{chord:D7}} and {{chord:E7}}."
+            "text": "Strum a twelve-bar blues in the key of A with three chords: {{chord:A7}}, {{chord:D7}} and {{chord:E7}}."
           },
           {
             "type": "list",
@@ -83,7 +83,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you strum the same twelve bars as a shuffle, without counting."
+            "text": "Now strum the same twelve bars as a shuffle, without counting."
           },
           {
             "type": "list",

@@ -74,7 +74,7 @@ it). The nine demo plans, each three or four practice days, are at `/demo`. The 
    A plan the player removed (`hidden`) is left out. Nothing when there are none. Who shared it ends the line ("shared by Ann", `sharedBy`: the sharer's account name when it was claimed; `claimInvite`'s `nameOf`).
    On a shared plan's page, **Remove from list** (`hideGiven`) takes it off this list and goes back to `/plan`; the plan stays in `given`, so its ratings still count and its page still opens, where a line says it was removed and **Put back on the list** returns it.
    **A plan of several days** (`ui/WeekView.tsx`; the dev prompt studio's preview, a given plan's page): a button per practice day (`practiceDays` in `schedule.ts`: the days that hold exercises, each named by its weekday over its date, "Sunday" over "11 Nov", with "Sunday 11 Nov 2026" in the open day's heading (`dayName` in `today.ts`), so a teacher's week made for Monday, Wednesday and Friday shows those three and its empty days never show; a demo plan of three days is laid over a week the same way, as a mixed week: today, tomorrow and in 4 days (`spreadOverWeek` in `demos.ts`); a seed plan may have three days itself); on a day between two practice days the page opens the practice day before it (`openDay`) and its header says no practice is planned today; any day can be opened, days ahead are dashed and marked "coming up". The day's
-   exercises are colour-coded cards (a hue per position): title in the display face, its hashtags (area, level, kind) small
+   exercises are colour-coded cards (a hue per position): title in the display face, its hashtags (area, level, kind, then the skills it practises, `cardTags`) small
    under it, its cells (a section shows its heading, its minutes and the chips of its choice), why, and "How hard was it?": five labelled buttons, Too hard, Hard, Just right, Easy, Too easy (`ScaleRating`; the
    scale in `src/features/progress/stars.ts`), and a line under them saying what the picked answer does to the next plan, in an amber box until the exercise is rated. Rating an exercise marks it done; pressing the same answer again clears both
    (`ratePlan`; ratings in `StoredPlan.rated`, done ticks still in `StoredPlan.done`, which older plans only have).
@@ -290,8 +290,8 @@ composer rolls the version each exercise is played in (`model/roll.ts`) and stor
 it opens in and the earlier ones, its tempo and the earlier ones). The reader draws the block in it (`applyGiven`):
 tools moved by the distance from the written key and starting tempo, a `pinned` tool left alone, and the params
 `{{=key}}` and `{{=bpm}}` in the title, headings, text and lists filled with the value the chips stand on. For a part
-with more than one value it draws a row of chips before the block's first tool (Key, Tempo; the earlier values after
-"Earlier") with one line of the app's own under it (`ui/reader/selectorLine.ts`); the block's text never names a
+with more than one value it draws a row of chips before the block's first tool (Key, the earlier keys after "Earlier";
+Tempo, every tempo of the block's range from the first play, opening on the version's) with one line of the app's own under it (`ui/reader/selectorLine.ts`); the block's text never names a
 selector. A line of text that opens with `{{?key}}` or `{{?bpm}}` (what stays the same in another key, say) is drawn
 only when that part has its row of chips (`whenLines`, inside `applyGiven`), with the mark taken off; `paramWarnings`
 says so when the block has no such move. Before the first tool that sounds a tempo, a block at 50 bpm or under gets a

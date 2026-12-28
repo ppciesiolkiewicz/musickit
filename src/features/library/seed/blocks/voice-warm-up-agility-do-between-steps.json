@@ -24,7 +24,7 @@
     "cells": [
       {
         "type": "text",
-        "text": "You sing a run that comes back to {{1}} between the notes as they climb to {{5}}, then walks back down.\n_Don't reach for high notes: let a pass go when its top stops feeling easy._"
+        "text": "Sing a run that comes back to {{1}} between the notes as they climb to {{5}}, then walks back down.\n_Don't reach for high notes: let a pass go when its top stops feeling easy._"
       },
       {
         "type": "list",

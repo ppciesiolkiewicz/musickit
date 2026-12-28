@@ -174,6 +174,8 @@ export interface ArpPosition {
   rootFret: number;
   /** lowest to highest pitch, each once */
   notes: NeckCell[];
+  /** the same chord's notes under the root, on the lower strings in the same hand position, highest first: drawn faint, not played */
+  below: NeckCell[];
   from: number;
   to: number;
 }
@@ -186,10 +188,16 @@ export const stringNumber = (s: number) => 6 - s;
  * (moved up an octave when the shape would run off the nut). A root on the open string gets two: open and at the 12th fret.
  * Each climbs one chord tone at a time. Every note goes on the
  * string, at or above the current one, whose fret lies closest to the root's, inside a hand span of two frets behind the
- * root to three past it.
+ * root to three past it; of two places as near as each other the one on the very next string wins, so no string is skipped.
+ * The chord tones under the root (`below`) are found the same way, going down.
  */
 export function arpPositions(cells: NeckCell[]): ArpPosition[] {
   const at = (s: number, f: number) => cells.find((c) => c.string === s && c.fret === f);
+  /** whether `c` is a better place than `best` for the next note, coming from string `s` with the root at `rootFret` */
+  const nearer = (c: NeckCell, best: NeckCell | null, s: number, rootFret: number) => {
+    const by = best ? Math.abs(c.fret - rootFret) - Math.abs(best.fret - rootFret) : -1;
+    return by < 0 || (by === 0 && Math.abs(c.string - s) === 1);
+  };
   const out: ArpPosition[] = [];
   for (let rs = 0; rs < 5; rs++) {
     const roots = cells.filter((c) => c.string === rs && c.arp?.role === "R").map((c) => c.fret);
@@ -205,7 +213,7 @@ export function arpPositions(cells: NeckCell[]): ArpPosition[] {
         for (let t = s; t < 6; t++) {
           const f = midi - OPEN_MIDI[t];
           const c = f >= lo && f <= hi ? at(t, f) : undefined;
-          if (c?.arp && (!best || Math.abs(f - rootFret) < Math.abs(best.fret - rootFret))) best = c;
+          if (c?.arp && nearer(c, best, s, rootFret)) best = c;
         }
       }
       if (!best) break;
@@ -213,7 +221,22 @@ export function arpPositions(cells: NeckCell[]): ArpPosition[] {
       s = best.string;
     }
     const frets = notes.map((n) => n.fret);
-    out.push({ id: `${rs}@${rootFret}`, rootString: rs, rootFret, notes, from: Math.min(...frets), to: Math.max(...frets) });
+    const below: NeckCell[] = [];
+    for (let s = rs, last = notes[0].midi; ; ) {
+      let best: NeckCell | null = null;
+      for (let midi = last - 1; midi >= last - 12 && !best; midi--) {
+        for (let t = Math.min(s, rs - 1); t >= 0; t--) {
+          const f = midi - OPEN_MIDI[t];
+          const c = f >= lo && f <= hi ? at(t, f) : undefined;
+          if (c?.arp && nearer(c, best, s, rootFret)) best = c;
+        }
+      }
+      if (!best) break;
+      below.push(best);
+      s = best.string;
+      last = best.midi;
+    }
+    out.push({ id: `${rs}@${rootFret}`, rootString: rs, rootFret, notes, below, from: Math.min(...frets), to: Math.max(...frets) });
     }
   }
   return out;

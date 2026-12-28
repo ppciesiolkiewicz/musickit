@@ -91,7 +91,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play the three minor chords of the key: {{chord:ii}}, {{chord:iii}} and {{chord:vi}}, the 2nd, 3rd and 6th chords. Each is a three-note shape on the {{strings:G,B,e}}, in the same area of the neck."
+            "text": "Now play the three minor chords of the key: {{chord:ii}}, {{chord:iii}} and {{chord:vi}}, the 2nd, 3rd and 6th chords. Each is a three-note shape on the {{strings:G,B,e}}, in the same area of the neck."
           },
           {
             "type": "list",
@@ -129,7 +129,7 @@
         "cells": [
           {
             "type": "text",
-            "text": "Now you play all six chords in time, each with its shape inside the same area of the neck."
+            "text": "Now play all six chords in time, each with its shape inside the same area of the neck."
           },
           {
             "type": "list",
