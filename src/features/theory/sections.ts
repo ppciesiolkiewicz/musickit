@@ -21,6 +21,8 @@ export interface TheorySection {
   alsoIn?: { group: SectionGroup; sub?: string }[];
   /** a page added lately: its Practice tile carries a "New" badge */
   isNew?: boolean;
+  /** a page still being written: its Practice tile carries an "Under construction" badge */
+  underConstruction?: boolean;
 }
 
 export const GROUP_LABEL: Record<SectionGroup, string> = { learn: "Learn", guitar: "Guitar", singing: "Singing", tools: "Tools" };
@@ -41,7 +43,7 @@ export const TONE: Record<Tone, { icon: string; chip: string }> = {
 };
 
 export const THEORY_SECTIONS: TheorySection[] = [
-  { group: "learn", href: "/course", tone: "amber", label: "Course", desc: "Learn the neck one position at a time", icon: "graduation-cap", wide: true },
+  { group: "learn", href: "/course", tone: "amber", label: "Course", desc: "Learn the neck one position at a time", icon: "graduation-cap", wide: true, underConstruction: true },
   { group: "learn", href: "/plan", tone: "violet", label: "Practice plan", desc: "A continuous daily plan for your practice", icon: "sparkles", alsoIn: [{ group: "tools", sub: "Plan & notes" }] },
   { group: "learn", href: "/theory/circle", tone: "sky", label: "Circle of fifths", desc: "Keys, relatives, neighbours", icon: "circle-dot", alsoIn: [{ group: "tools", sub: "Tuning & theory" }] },
   { group: "learn", href: "/theory/basics", tone: "emerald", label: "Guitar basics", desc: "Strings, frets, notes and intervals", icon: "guitar" },

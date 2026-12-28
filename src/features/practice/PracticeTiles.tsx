@@ -148,8 +148,9 @@ function PracticeTile({ t, free = false }: { t: TheorySection; free?: boolean })
       href={t.href}
       className={`group relative flex h-full flex-col justify-end p-2.5 metal-tile focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 sm:p-3 ${t.wide ? "aspect-[5/2] md:aspect-[2/1]" : "aspect-square"} text-white ${TILE[t.tone]}`}
     >
-      {(free || t.isNew) && (
+      {(free || t.isNew || t.underConstruction) && (
         <span className="absolute right-1.5 top-1.5 flex gap-1">
+          {t.underConstruction && <span className="rounded-full bg-amber-300 px-1.5 py-1 text-[10px] font-bold uppercase leading-none tracking-wide text-black shadow">Under construction</span>}
           {t.isNew && <span className="rounded-full bg-white px-1.5 py-0.5 text-[10px] font-bold uppercase leading-none tracking-wide text-slate-900 shadow">New</span>}
           {free && <span className={FREE_PILL}>Free</span>}
         </span>
