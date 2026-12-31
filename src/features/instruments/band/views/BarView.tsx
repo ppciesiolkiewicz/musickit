@@ -13,6 +13,8 @@ import BeatDots from "../../jam/BeatDots";
 import { startParts, type BandPart } from "../config";
 import type { ViewProps } from "./types";
 import GrooveSelect from "./GrooveSelect";
+import { presetsIn } from "../../sequencer/sequencer";
+import ClickSettings, { NO_BAND } from "./ClickSettings";
 
 const PARTS: { id: BandPart; label: string }[] = [
   { id: "click", label: "Click" },
@@ -35,6 +37,8 @@ export default function BarView({ band, config, show }: ViewProps) {
   const [chosen, setChosen] = useState<BandPart[]>(initial);
   const [open, setOpen] = useState(false);
 
+  /** the drums and bass have no pattern in 5 or 7 beats */
+  const out = (p: BandPart) => (p === "drums" || p === "bass") && !snap.bandPlays;
   const jamParts = (list: BandPart[]) => JAM_PARTS.filter((p) => list.includes(p));
   const on = snap.click.on || JAM_PARTS.some((p) => snap.parts[p].state.playing);
   const play = async (list: BandPart[]) => {
@@ -70,7 +74,7 @@ export default function BarView({ band, config, show }: ViewProps) {
     <div ref={focus} className="rounded-xl border border-slate-800 bg-slate-950/40">
       <div className="flex flex-wrap items-center gap-2 px-2.5 py-2">
         <Hint title={on ? "Stop" : "Play"} description="Starts the parts that are lit, together on one beat.">
-          <button type="button" data-tour="band-play" onClick={() => (on ? stop() : void play(chosen))} disabled={!on && !chosen.length} aria-pressed={on}
+          <button type="button" data-tour="band-play" onClick={() => (on ? stop() : void play(chosen))} disabled={!on && !chosen.some((p) => !out(p))} aria-pressed={on}
             className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition disabled:opacity-40 ${on ? "border-emerald-400/70 bg-emerald-500/20 text-emerald-100" : "border-sky-400/60 bg-sky-500/15 text-sky-50 hover:bg-sky-500/25"}`}>
             <Icon name={on ? "square" : "play"} size={14} fill />{on ? "Stop" : "Play"}
           </button>
@@ -81,8 +85,8 @@ export default function BarView({ band, config, show }: ViewProps) {
               const lit = chosen.includes(p.id);
               const fixed = locked(p.id);
               return (
-                <button key={p.id} type="button" aria-pressed={lit} aria-disabled={fixed || undefined} onClick={() => flip(p.id)} title={fixed ? `${p.label} always plays in this exercise` : undefined}
-                  className={`rounded-full border px-2.5 py-0.5 text-[11px] transition ${fixed ? "cursor-default border-sky-400/40 bg-sky-500/25 text-sky-100" : lit ? "border-sky-400/70 bg-sky-500/15 text-sky-100" : "border-slate-700 text-slate-500 hover:border-slate-500"}`}>
+                <button key={p.id} type="button" aria-pressed={lit} aria-disabled={fixed || undefined} onClick={() => flip(p.id)} title={out(p.id) ? NO_BAND : fixed ? `${p.label} always plays in this exercise` : undefined}
+                  className={`rounded-full border px-2.5 py-0.5 text-[11px] transition ${out(p.id) ? "opacity-40" : ""} ${fixed ? "cursor-default border-sky-400/40 bg-sky-500/25 text-sky-100" : lit ? "border-sky-400/70 bg-sky-500/15 text-sky-100" : "border-slate-700 text-slate-500 hover:border-slate-500"}`}>
                   {p.label}
                 </button>
               );
@@ -96,7 +100,8 @@ export default function BarView({ band, config, show }: ViewProps) {
             <button type="button" className={sbtn} disabled={snap.bpm >= MAX_BPM} onClick={() => rig.setTempo(snap.bpm + 1)} aria-label="Faster">+</button>
           </span>
         )}
-        {show.beats && <BeatDots rig={rig} playing={on} />}
+        {show.beats && <BeatDots rig={rig} beats={snap.click.style.beats} playing={on} />}
+        {parts.includes("click") && <ClickSettings rig={rig} snap={snap} band={parts.includes("drums") || parts.includes("bass")} className="" />}
         {show.key && <span className="text-xs text-slate-400">Key <b className="text-violet-200">{NOTE_NAMES[drone.root]}</b></span>}
         {more && (
           <button type="button" data-tour="band-more" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="ml-auto inline-flex items-center gap-1 text-xs text-slate-500 hover:text-slate-200">
@@ -128,7 +133,7 @@ export default function BarView({ band, config, show }: ViewProps) {
             <div key={p} className="flex items-center gap-2">
               <span className="w-14 shrink-0 capitalize">{p}</span>
               <Select size="sm" className="w-44" value="" onChange={(id) => id && rig.loadPreset(p, id)} aria-label={`${p} pattern`}
-                options={[{ value: "", label: "Pattern…", disabled: true }, ...rig.instrument(p).presets.map((pr) => ({ value: pr.id, label: pr.name }))]} />
+                options={[{ value: "", label: "Pattern…", disabled: true }, ...presetsIn(rig.instrument(p), snap.bandMeter).map((pr) => ({ value: pr.id, label: pr.name }))]} />
             </div>
           ))}
         </div>

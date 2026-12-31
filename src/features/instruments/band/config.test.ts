@@ -121,6 +121,21 @@ describe("restoreBand", () => {
     assert.equal(s.parts.drone.state.drone.octave, 3);
   });
 
+  it("bar opens in 4 with a plain click, its 4/4 pattern back; full keeps the saved bar", () => {
+    const r = new JamRig();
+    r.setGroove("funk");
+    r.setClickStyle({ sound: "wood", restBars: 1 });
+    r.setBeats(3);
+    const three = JSON.parse(JSON.stringify(r.save()));
+    const bar = new JamRig();
+    restoreBand(bar, "bar", { parts: ["click", "drums"] }, three);
+    const { style } = bar.snapshot().click;
+    assert.deepEqual([style.beats.length, style.restBars, style.sound, bar.snapshot().groove], [4, 0, "wood", "funk"]);
+    const full = new JamRig();
+    restoreBand(full, "full", config, three);
+    assert.equal(full.snapshot().click.style.beats.length, 3);
+  });
+
   it("with no save, bar still takes the host's setup", () => {
     const rig = new JamRig();
     restoreBand(rig, "bar", config, null);

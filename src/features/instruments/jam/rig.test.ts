@@ -126,3 +126,72 @@ describe("jam grooves", () => {
     assert.deepEqual(swings(fresh), [0, 0]);
   });
 });
+
+describe("beats in a bar", () => {
+  const drums = (r: JamRig) => JSON.stringify(r.snapshot().parts.drums.state.cells);
+
+  it("brings a 3/4 groove, and the 4/4 pattern back as it was", () => {
+    const rig = new JamRig();
+    rig.setGroove("funk");
+    rig.setStep("drums", 0, 3, 2);
+    const four = drums(rig);
+    rig.setBeats(3);
+    assert.equal(rig.snapshot().groove, "waltz");
+    assert.equal(rig.snapshot().parts.drums.steps, 12);
+    rig.setGroove("jazz-waltz");
+    assert.equal(rig.snapshot().swing, 1);
+    rig.setBeats(4);
+    assert.equal(drums(rig), four);
+    assert.equal(rig.snapshot().groove, null);
+    assert.equal(rig.snapshot().swing, 0);
+    rig.setBeats(6);
+    assert.equal(rig.snapshot().groove, "jazz-waltz");
+  });
+
+  it("saves the bar, the click's style and both patterns", () => {
+    const rig = new JamRig();
+    rig.setGroove("funk");
+    rig.setBeats(3);
+    rig.setClickStyle({ subdivision: 3, restBars: 2 });
+    const again = new JamRig();
+    again.load(JSON.parse(JSON.stringify(rig.save())));
+    assert.deepEqual(again.snapshot().click.style, rig.snapshot().click.style);
+    assert.equal(again.snapshot().groove, "waltz");
+    again.setBeats(4);
+    assert.equal(again.snapshot().groove, "funk");
+    assert.deepEqual(again.snapshot().parts.drums.state.cells, grooveDrumCells(findGroove("funk")!));
+  });
+
+  it("has no drums or bass in 5 and 7, and keeps their pattern", () => {
+    const rig = new JamRig();
+    rig.setGroove("funk");
+    const before = drums(rig);
+    rig.setBeats(5);
+    assert.equal(rig.snapshot().bandPlays, false);
+    rig.setBeats(4);
+    assert.equal(rig.snapshot().bandPlays, true);
+    assert.equal(drums(rig), before);
+  });
+
+  it("a groove brings its beats", () => {
+    const rig = new JamRig();
+    rig.setGroove("waltz");
+    assert.equal(rig.snapshot().click.style.beats.length, 3);
+    rig.setGroove("rock");
+    assert.equal(rig.snapshot().click.style.beats.length, 4);
+  });
+
+  it("recorded loops hold the beats", () => {
+    const rig = new JamRig();
+    rig.follow({ busy: () => false, locksTempo: () => true, onGrid() {}, startAt() {}, stopAt() {}, onTempo() {} });
+    rig.setBeats(3);
+    assert.equal(rig.snapshot().click.style.beats.length, 4);
+  });
+
+  it("one swing for all; a preset leaves the one set by hand", () => {
+    const rig = new JamRig();
+    rig.setSwing(0.5);
+    rig.loadPreset("drums", "rock");
+    assert.deepEqual([rig.save().parts.drums?.swing, rig.save().parts.bass?.swing, rig.snapshot().swing], [0.5, 0.5, 0.5]);
+  });
+});

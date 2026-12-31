@@ -9,9 +9,10 @@ import { NOTE_NAMES, droneName } from "../../drone/drone";
 import StepGrid, { PatternBar } from "../../sequencer/StepGrid";
 import PartLevel, { MuteButton } from "../../sequencer/PartLevel";
 import { MAX_BPM, MIN_BPM } from "../../jam/clock";
-import { BEATS_PER_BAR, JAM_PARTS } from "../../jam/rig";
+import { JAM_PARTS } from "../../jam/rig";
 import BeatDots from "../../jam/BeatDots";
 import GrooveSelect from "./GrooveSelect";
+import ClickSettings, { NO_BAND, TapTempo } from "./ClickSettings";
 import { PART_TONE, PartCard, PlayButton, Title } from "./PartCard";
 import type { ViewProps } from "./types";
 import { noCover, type Cover } from "@/components/cover";
@@ -78,7 +79,7 @@ export default function FullView({ band, config, show, ready: hostReady, cover =
     const inst = rig.instrument(p);
     const leading = (
       <>
-        <PlayButton tone={PART_TONE[p]} on={v.state.playing} name={inst.name.toLowerCase()} onClick={() => toggle(p)} />
+        <PlayButton tone={PART_TONE[p]} on={v.state.playing} name={inst.name.toLowerCase()} onClick={() => toggle(p)} off={snap.bandPlays ? undefined : NO_BAND} />
         <Title tone={PART_TONE[p]} view={v}>{p === "bass" ? `${inst.name} · ${key} minor pentatonic` : inst.name}</Title>
         {p === "drums" && show.groove && <GrooveSelect rig={rig} value={snap.groove} />}
       </>
@@ -88,12 +89,13 @@ export default function FullView({ band, config, show, ready: hostReady, cover =
       <PartCard key={p} tone={PART_TONE[p]} label={inst.name} tour={p === "drums" ? "jam-band" : undefined}>
         {patterns ? (
           <>
-            <PatternBar instrument={inst} cells={v.state.cells} bars={v.state.bars} onPreset={(id) => rig.loadPreset(p, id)} onBars={(b) => rig.setBars(p, b)} onClear={() => rig.clear(p)} leading={leading} trailing={trailing} />
-            <StepGrid instrument={inst} cells={v.state.cells} steps={v.steps} beatsPerBar={BEATS_PER_BAR} musicKey={p === "bass" ? drone.state.drone.root : undefined} position={() => rig.position(p)} onStep={(l, s, val) => rig.setStep(p, l, s, val)} fit />
+            <PatternBar instrument={inst} cells={v.state.cells} bars={v.state.bars} beatsPerBar={snap.bandMeter} onPreset={(id) => rig.loadPreset(p, id)} onBars={(b) => rig.setBars(p, b)} onClear={() => rig.clear(p)} leading={leading} trailing={trailing} />
+            <StepGrid instrument={inst} cells={v.state.cells} steps={v.steps} beatsPerBar={snap.bandMeter} musicKey={p === "bass" ? drone.state.drone.root : undefined} position={() => rig.position(p)} onStep={(l, s, val) => rig.setStep(p, l, s, val)} fit />
           </>
         ) : (
           <div className="flex flex-wrap items-center gap-1.5">{leading}{trailing}</div>
         )}
+        {!snap.bandPlays && <p className="text-xs text-slate-400">{NO_BAND}</p>}
       </PartCard>
     );
   };
@@ -130,17 +132,21 @@ export default function FullView({ band, config, show, ready: hostReady, cover =
                 </p>
               </span>
             </div>
-            {show.beats && <BeatDots big rig={rig} playing={snap.click.running} />}
+            {show.beats && <BeatDots big rig={rig} beats={snap.click.style.beats} playing={snap.click.running} />}
             {/* the one tempo for every part, beside the click that keeps it */}
             {(show.tempo || show.tempoSlider) && (
-              <label className="order-last flex w-full min-w-0 items-center gap-2 text-xs text-slate-300 sm:order-none sm:w-auto sm:max-w-md sm:flex-1" title={snap.tempoLocked ? "Clear the loops to change the tempo" : undefined}>
+              <div className="order-last flex w-full min-w-0 items-center gap-3">
+              <label className="flex min-w-0 flex-1 items-center gap-2 text-xs text-slate-300 sm:max-w-xl" title={snap.tempoLocked ? "Clear the loops to change the tempo" : undefined}>
                 <span className="shrink-0">Tempo</span>
                 {show.tempoSlider && <input type="range" className="min-w-0 flex-1 accent-sky-400 disabled:opacity-40" min={MIN_BPM} max={MAX_BPM} step={1} value={snap.bpm} disabled={snap.tempoLocked} onChange={(e) => rig.setTempo(Number(e.target.value))} />}
                 {show.tempo && <span className="flex w-20 shrink-0 items-baseline justify-end gap-1 whitespace-nowrap text-slate-400"><NumberField value={snap.bpm} min={MIN_BPM} max={MAX_BPM} disabled={snap.tempoLocked} onCommit={(bpm) => rig.setTempo(bpm)} aria-label="Tempo in beats per minute" title={snap.tempoLocked ? undefined : "Type a tempo"} className="w-10 py-0.5 text-sm text-slate-100" />BPM</span>}
               </label>
+              {show.tempo && <TapTempo rig={rig} locked={snap.tempoLocked} className="px-2.5" />}
+              </div>
             )}
             <span className="ml-auto" />
             {show.levels && <PartLevel name="metronome" volume={snap.click.volume} muted={snap.click.muted} onVolume={(v) => rig.setClickVolume(v)} onMute={(m) => rig.setClickMuted(m)} />}
+            <ClickSettings rig={rig} snap={snap} tap={!show.tempo} band={has("drums") || has("bass")} className="" />
           </div>
         </PartCard>
       )}

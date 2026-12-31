@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import Icon from "@/components/Icon";
+import Icon, { type IconName } from "@/components/Icon";
 import usePhone from "@/components/usePhone";
 import { inSelectMenu } from "@/components/ui";
 
@@ -47,16 +47,16 @@ export const typing = (t: EventTarget | null) => {
   return !!el && (el.isContentEditable || /^(TEXTAREA|SELECT)$/.test(el.tagName) || (el.tagName === "INPUT" && !/^(range|checkbox|radio|button)$/.test((el as HTMLInputElement).type)));
 };
 
-export function PlayButton({ on, label, onClick }: { on: boolean; label: string; onClick: () => void }) {
+export function PlayButton({ on, label, onClick, off }: { on: boolean; label: string; onClick: () => void; /** why it can't play now */ off?: string }) {
   return (
-    <button type="button" className={`${POCKET_BUTTON} ${on ? POCKET_LIT : ""}`} aria-pressed={on} onClick={onClick} title={on ? `Stop the ${label} on the next beat` : `Start the ${label} on the next beat`} aria-label={on ? `Stop the ${label}` : `Play the ${label}`}>
+    <button type="button" className={`${POCKET_BUTTON} ${on ? POCKET_LIT : ""}`} aria-pressed={on} onClick={onClick} disabled={!!off} title={off ?? (on ? `Stop the ${label} on the next beat` : `Start the ${label} on the next beat`)} aria-label={on ? `Stop the ${label}` : `Play the ${label}`}>
       <Icon name={on ? "square" : "play"} fill size={12} />
     </button>
   );
 }
 
-/** A sliders button with a panel under it (a full-screen sheet on a phone); closes on a click outside or Escape. Always the last thing on its line, pushed to the right edge. */
-export function Popover({ label, wide, children }: { label: string; wide?: boolean; children: ReactNode }) {
+/** A sliders button (or another `icon`) with a panel under it (a full-screen sheet on a phone); closes on a click outside or Escape. The last thing on its line, pushed to the right edge, unless `className` places it. */
+export function Popover({ label, wide, width = wide ? "w-xl" : "w-64", icon = "sliders-horizontal", className = "ml-auto", children }: { label: string; wide?: boolean; width?: string; icon?: IconName; className?: string; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
@@ -96,9 +96,9 @@ export function Popover({ label, wide, children }: { label: string; wide?: boole
     };
   }, [open]);
   return (
-    <div ref={wrap} className="relative ml-auto shrink-0">
+    <div ref={wrap} className={`relative shrink-0 ${className}`}>
       <button type="button" className={`${POCKET_BUTTON} ${open ? "!border-sky-400 !text-sky-200" : ""}`} aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen((v) => !v)} title={label} aria-label={label}>
-        <Icon name="sliders-horizontal" size={14} />
+        <Icon name={icon} size={14} />
       </button>
       {open && phone && createPortal(
         // portalled: the settings bar it sits in is blurred, which would trap a fixed panel inside it
@@ -114,7 +114,7 @@ export function Popover({ label, wide, children }: { label: string; wide?: boole
       {open && !phone && place && createPortal(
         // portalled and fixed: hung off the sticky bar, a tall panel ran past the bottom of the screen where no page scroll could reach it
         <div ref={sheet} role="dialog" aria-label={label} style={place}
-          className={`fixed z-[1000] overflow-y-auto overscroll-contain rounded-xl border border-slate-700 bg-slate-950 p-3 text-xs text-slate-300 shadow-2xl shadow-black/60 ${wide ? "w-xl" : "w-64"} max-w-[calc(100vw-1.5rem)]`}>
+          className={`fixed z-[1000] overflow-y-auto overscroll-contain rounded-xl border border-slate-700 bg-slate-950 p-3 text-xs text-slate-300 shadow-2xl shadow-black/60 ${width} max-w-[calc(100vw-1.5rem)]`}>
           <h2 className="mb-3 text-sm font-medium text-slate-100">{label}</h2>
           {children}
         </div>,

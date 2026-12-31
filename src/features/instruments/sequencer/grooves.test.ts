@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { GROOVES, findGroove, grooveBassCells, grooveDrumCells } from "./grooves";
+import { GROOVES, GROOVES_3, findGroove, grooveBassCells, grooveDrumCells } from "./grooves";
 import { stepTime, swingOffset } from "./pattern";
 
 describe("swing", () => {
@@ -53,7 +53,12 @@ describe("grooves", () => {
     assert.equal(swing[3][0], 2); // hat "X"
   });
 
-  it("knows no waltz", () => {
-    assert.equal(findGroove("waltz"), null);
+  it("fits every 3/4 groove to a bar of 12 steps that comes round", () => {
+    for (const g of GROOVES_3) {
+      assert.equal(findGroove(g.id), g);
+      for (const line of Object.values(g.drums)) assert.equal(line.length, 12, g.id);
+      for (const h of g.bass) assert.ok(h.at >= 0 && h.at + h.len <= 12, g.id);
+      for (const row of [...grooveDrumCells(g), ...grooveBassCells(g)]) assert.deepEqual(row.slice(12, 24), row.slice(0, 12), g.id);
+    }
   });
 });

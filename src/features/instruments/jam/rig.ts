@@ -1,12 +1,22 @@
-import { ClickTrack, DEFAULT_CLICK, beatIndexAt, beatOf, clampClick, type ClickParams } from "../click/click";
+import { ClickTrack, DEFAULT_CLICK, DEFAULT_CLICK_STYLE, beatIndexAt, beatOf, clampClick, clampClickStyle, resizeBeats, restsAt, type ClickParams, type ClickStyle } from "../click/click";
 import { clampDrone, type DroneParams } from "../drone/drone";
-import { findGroove, grooveBassCells, grooveDrumCells, type GrooveId } from "../sequencer/grooves";
+import { findGroove, grooveBassCells, grooveBeats, grooveDrumCells, type GrooveId } from "../sequencer/grooves";
 import { BASS, DRONE_ID, DRUMS, Sequencer, type SequencerState } from "../sequencer/sequencer";
 import { clampTempo, nextBeat } from "./clock";
 
 export const JAM_PARTS = ["drone", "drums", "bass"] as const;
 export type JamPart = (typeof JAM_PARTS)[number];
+/** the beats in a bar until a person picks another number */
 export const BEATS_PER_BAR = 4;
+
+/** The bar the drums and bass are written in. */
+export type BandMeter = 3 | 4;
+/** The drums' and bass's bar under a click of `beats`: 6 is two bars of 3, 2 is half a bar of 4, and 5 and 7 have none, so they stay out. */
+export const bandMeterFor = (beats: number): BandMeter | null => (beats === 3 || beats === 6 ? 3 : beats === 2 || beats === 4 ? 4 : null);
+
+type PatternPart = Pick<SequencerState, "cells" | "bars" | "swing">;
+/** the drums and bass of one meter, kept while the other plays */
+export interface PatternSet { drums: PatternPart; bass: PatternPart; groove: GrooveId | null }
 
 export interface JamPartView {
   state: SequencerState;
@@ -38,12 +48,17 @@ export interface JamSnapshot {
    * the metronome click on the same grid: `on` is its own play (`setClick`); `running` is clicking now, which with `followClick` is
    * also whenever another part or a follower plays; `muted` silences it and keeps it going
    */
-  click: { on: boolean; running: boolean; volume: number; muted: boolean };
+  click: { on: boolean; running: boolean; volume: number; muted: boolean; style: ClickStyle };
+  /** one swing for the click, the drums and the bass: 0 straight, 1 full triplet swing */
+  swing: number;
+  /** the bar the drums' and bass's patterns are in, and whether they can play under the click's beats (not in 5 or 7) */
+  bandMeter: BandMeter;
+  bandPlays: boolean;
   /** the volume of everything the rig plays, click included: 0 to 1 */
   master: number;
 }
 /** The rig's save. A page that hosts a follower writes its settings beside these (the jam page's `loops`, `jam/page.ts`). */
-export interface JamSaved { bpm: number; parts: Partial<Record<JamPart, Partial<SequencerState>>>; click?: { volume?: number; muted?: boolean }; levels?: Partial<Record<JamPart, Partial<PartLevel>>>; groove?: GrooveId | null; master?: number }
+export interface JamSaved { bpm: number; parts: Partial<Record<JamPart, Partial<SequencerState>>>; click?: { volume?: number; muted?: boolean; style?: Partial<ClickStyle> }; levels?: Partial<Record<JamPart, Partial<PartLevel>>>; groove?: GrooveId | null; master?: number; bandMeter?: BandMeter; patterns?: Partial<Record<BandMeter, PatternSet>> }
 
 /** The rig's grid, as a follower sees it (handed over in `JamRig.follow`). */
 export interface GridHost {
@@ -63,7 +78,7 @@ export interface GridFollower {
   busy(): boolean;
   /** wanted on: it plays or starts on the next beat, or a take is on its way (`busy` when not given) */
   on?(): boolean;
-  /** it holds sound recorded at this tempo */
+  /** it holds sound recorded at this tempo, in this many beats to a bar */
   locksTempo(): boolean;
   /** the grid's beat 1 moved here (AudioContext time) */
   onGrid(anchor: number, beatSeconds: number): void;
@@ -71,7 +86,7 @@ export interface GridFollower {
   startAt(at: number): void;
   /** Stop all: stop on this beat */
   stopAt(at: number): void;
-  onTempo(bpm: number): void;
+  onTempo(bpm: number, beatsPerBar: number): void;
   changed?: () => void;
   host?: GridHost | null;
 }
@@ -93,6 +108,12 @@ export class JamRig {
   private clickOn = false;
   private clickVolume = DEFAULT_CLICK.volume;
   private clickMuted: boolean;
+  private clickStyle: ClickStyle = DEFAULT_CLICK_STYLE;
+  /** the bar the drums and bass now hold patterns for, and the other bar's, kept for when it comes back */
+  private bandMeter: BandMeter = BEATS_PER_BAR;
+  private patterns: Partial<Record<BandMeter, PatternSet>> = {};
+  /** the swing was set by hand, so a preset (written straight) leaves it */
+  private ownSwing = false;
   /** the click also plays whenever another part or a follower does (the drone page), muted until a person wants it */
   private readonly followClick: boolean;
   private groove: GrooveId | null = null;
@@ -104,7 +125,7 @@ export class JamRig {
   constructor({ followClick = false }: { followClick?: boolean } = {}) {
     this.followClick = followClick;
     this.clickMuted = followClick;
-    const timing = () => ({ beatSeconds: this.beat, beatsPerBar: BEATS_PER_BAR });
+    const timing = () => ({ beatSeconds: this.beat, beatsPerBar: this.bandMeter });
     const make = (id: JamPart, instrument: string) => {
       const q = new Sequencer(id, timing, () => this.changed());
       q.setInstrument(instrument);
@@ -126,9 +147,22 @@ export class JamRig {
       groove: this.groove,
       tempoLocked: this.tempoLocked,
       followersOn: this.followers.some((f) => (f.on ? f.on() : f.busy())),
-      click: { on: this.clickOn, running: !!this.clickTrack?.playing && !this.clickTrack.ending, volume: this.clickVolume, muted: this.clickMuted },
+      click: { on: this.clickOn, running: !!this.clickTrack?.playing && !this.clickTrack.ending, volume: this.clickVolume, muted: this.clickMuted, style: this.clickStyle },
+      swing: this.swing,
+      bandMeter: this.bandMeter,
+      bandPlays: bandMeterFor(this.beats) !== null,
       master: this.master,
     };
+  }
+
+  /** beats in a bar */
+  private get beats() {
+    return this.clickStyle.beats.length;
+  }
+
+  /** the drums' swing is the band's */
+  private get swing() {
+    return this.seqs.drums.state.swing;
   }
 
   private get tempoLocked() {
@@ -160,7 +194,7 @@ export class JamRig {
       this.syncClick();
       this.changed();
     };
-    f.onTempo(this.bpm);
+    f.onTempo(this.bpm, this.beats);
     if (this.anchor !== null) f.onGrid(this.anchor, this.beat);
     this.changed();
     return () => this.unfollow(f);
@@ -187,6 +221,13 @@ export class JamRig {
   load(saved: Partial<JamSaved> | null | undefined) {
     if (!saved) return;
     this.bpm = clampTempo(Number(saved.bpm));
+    this.clickStyle = clampClickStyle(saved.click?.style);
+    this.bandMeter = bandMeterFor(this.beats) ?? (saved.bandMeter === 3 ? 3 : 4);
+    this.patterns = {};
+    for (const m of [3, 4] as const) {
+      const set = saved.patterns?.[m];
+      if (m !== this.bandMeter && set?.drums && set.bass) this.patterns[m] = set;
+    }
     for (const p of JAM_PARTS) {
       const s = saved.parts?.[p];
       if (s && s.instrumentId === this.seqs[p].state.instrumentId) this.seqs[p].load(s);
@@ -199,7 +240,8 @@ export class JamRig {
       if (typeof saved.click.muted === "boolean") this.clickMuted = saved.click.muted;
     }
     this.setMaster(saved.master ?? 1, false);
-    this.followers.forEach((f) => f.onTempo(this.bpm));
+    this.followers.forEach((f) => f.onTempo(this.bpm, this.beats));
+    this.clickTrack?.set(this.clickParams);
     this.changed();
   }
 
@@ -209,7 +251,7 @@ export class JamRig {
   }
 
   save(): JamSaved {
-    return { bpm: this.bpm, parts: { drone: this.seqs.drone.serialize(), drums: this.seqs.drums.serialize(), bass: this.seqs.bass.serialize() }, click: { volume: this.clickVolume, muted: this.clickMuted }, levels: { ...this.levels }, groove: this.groove, master: this.master };
+    return { bpm: this.bpm, parts: { drone: this.seqs.drone.serialize(), drums: this.seqs.drums.serialize(), bass: this.seqs.bass.serialize() }, click: { volume: this.clickVolume, muted: this.clickMuted, style: this.clickStyle }, bandMeter: this.bandMeter, patterns: this.patterns, levels: { ...this.levels }, groove: this.groove, master: this.master };
   }
 
   /** Make the sound: every part into `out`. Call from a person's click, once the context is running. */
@@ -249,6 +291,7 @@ export class JamRig {
     const anchor = this.grid();
     const at = nextBeat(ctx.currentTime + 0.02, anchor, this.beat);
     for (const p of parts) {
+      if (p !== "drone" && bandMeterFor(this.beats) === null) continue; // no pattern in 5 or 7
       const q = this.seqs[p];
       q.setPlaying(true);
       if (q.stopping) q.cancelStop();
@@ -275,7 +318,13 @@ export class JamRig {
     // recorded loops are so many bars of the tempo they were taken at
     if (this.tempoLocked) return;
     this.bpm = clampTempo(bpm);
-    this.followers.forEach((f) => f.onTempo(this.bpm));
+    this.followers.forEach((f) => f.onTempo(this.bpm, this.beats));
+    this.regrid();
+    this.changed();
+  }
+
+  /** What plays starts again together, on beat 1 of a new grid. */
+  private regrid() {
     const going = JAM_PARTS.filter(this.sounding);
     const clicking = !!this.clickTrack?.playing && !this.clickTrack.ending;
     if (this.ctx && (going.length || clicking)) {
@@ -284,11 +333,84 @@ export class JamRig {
       going.forEach((p) => this.seqs[p].start(a, a));
       if (clicking) this.clickTrack?.start(this.clickParams, a, a);
     }
+  }
+
+  /**
+   * How the click sounds: any field. Another number of beats starts the bar over, brings the drums and bass their patterns for that
+   * bar, and stops them in 5 and 7. Recorded loops hold the number of beats, as they hold the tempo.
+   */
+  setClickStyle(patch: Partial<ClickStyle>) {
+    const was = this.beats;
+    const next = clampClickStyle({ ...this.clickStyle, ...patch });
+    if (next.beats.length !== was && this.tempoLocked) next.beats = this.clickStyle.beats;
+    this.clickStyle = next;
+    if (this.beats !== was) {
+      const m = bandMeterFor(this.beats);
+      if (m === null) {
+        for (const p of ["drums", "bass"] as const) {
+          this.seqs[p].setPlaying(false);
+          if (this.seqs[p].running) this.seqs[p].stop();
+        }
+        this.syncClick();
+      } else if (m !== this.bandMeter) this.swapBand(m);
+      this.followers.forEach((f) => f.onTempo(this.bpm, this.beats));
+      this.regrid();
+    }
+    this.clickTrack?.set(this.clickParams);
     this.changed();
   }
 
+  /** Beats in a bar: the tones of the beats that stay are kept. */
+  setBeats(n: number) {
+    this.setClickStyle({ beats: resizeBeats(this.clickStyle.beats, n) });
+  }
+
+  /** The plain click in 4, keeping only its sound: for a host whose exercise is written in 4. */
+  resetClickStyle() {
+    this.setClickStyle({ ...DEFAULT_CLICK_STYLE, sound: this.clickStyle.sound });
+  }
+
+  /** Put the drums' and bass's patterns away and bring out the ones for the other bar (its first groove when there are none yet). */
+  private swapBand(m: BandMeter) {
+    const part = (p: "drums" | "bass"): PatternPart => {
+      const { cells, bars, swing } = this.seqs[p].state;
+      return { cells, bars, swing };
+    };
+    const back = this.patterns[m];
+    this.patterns = { [this.bandMeter]: { drums: part("drums"), bass: part("bass"), groove: this.groove } };
+    this.bandMeter = m;
+    if (back) {
+      this.groove = back.groove && findGroove(back.groove) ? back.groove : null;
+      for (const p of ["drums", "bass"] as const) {
+        this.seqs[p].setBars(back[p].bars === 2 ? 2 : 1);
+        this.seqs[p].setSwing(Number(back[p].swing));
+        if (Array.isArray(back[p].cells)) this.seqs[p].setCells(back[p].cells);
+      }
+    } else if (m === 3) this.setGroove("waltz");
+    else {
+      this.groove = null;
+      for (const p of ["drums", "bass"] as const) {
+        this.seqs[p].setBars(1);
+        this.seqs[p].loadPreset(this.seqs[p].instrument.presets[0].id);
+      }
+      this.swingAll(0);
+    }
+  }
+
+  /** One swing for the click, the drums and the bass. */
+  setSwing(v: number) {
+    this.ownSwing = true;
+    this.swingAll(v);
+  }
+
+  private swingAll(v: number) {
+    this.seqs.drums.setSwing(v);
+    this.seqs.bass.setSwing(v);
+    this.clickTrack?.set(this.clickParams);
+  }
+
   private get clickParams(): ClickParams {
-    return { bpm: this.bpm, beatsPerBar: BEATS_PER_BAR, volume: this.clickMuted ? 0 : this.clickVolume };
+    return { bpm: this.bpm, beatsPerBar: this.beats, volume: this.clickMuted ? 0 : this.clickVolume, style: this.clickStyle, swing: this.swing };
   }
 
   /** another part or a follower is meant to play (or a take is on its way) */
@@ -366,7 +488,13 @@ export class JamRig {
   beatNow(): number | null {
     if (!this.ctx || this.anchor === null || !this.busy()) return null;
     const i = beatIndexAt(this.ctx.currentTime, this.anchor, this.bpm);
-    return i < 0 ? null : beatOf(i, BEATS_PER_BAR);
+    return i < 0 ? null : beatOf(i, this.beats);
+  }
+
+  /** The bar sounding now is one the click leaves silent. */
+  restingNow(): boolean {
+    if (!this.ctx || this.anchor === null || !this.busy()) return false;
+    return restsAt(this.clickStyle, beatIndexAt(this.ctx.currentTime, this.anchor, this.bpm));
   }
 
   /** The volume of everything the rig plays, click included (heard at once). */
@@ -394,16 +522,19 @@ export class JamRig {
   setDrone(patch: Partial<DroneParams>) {
     this.seqs.drone.setDrone(patch);
   }
-  /** Drums and bass from a groove: one bar each, its swing on both. The bass cells are degrees, so a key change keeps them. */
+  /** Drums and bass from a groove: one bar each, its swing on both and the click; a groove in the other meter brings its beats. The bass cells are degrees, so a key change keeps them. */
   setGroove(id: GrooveId) {
     const g = findGroove(id);
     if (!g) return;
+    if (bandMeterFor(this.beats) !== grooveBeats(g)) this.setBeats(grooveBeats(g));
+    if (this.bandMeter !== grooveBeats(g)) return; // recorded loops hold the beats
     this.groove = g.id;
     for (const [p, cells] of [["drums", grooveDrumCells(g)], ["bass", grooveBassCells(g)]] as const) {
       this.seqs[p].setBars(1);
-      this.seqs[p].setSwing(g.swing);
       this.seqs[p].setCells(cells);
     }
+    this.ownSwing = false;
+    this.swingAll(g.swing);
   }
   /** a hand edit of the drums or bass leaves the groove behind */
   private edited(p: JamPart) {
@@ -411,7 +542,7 @@ export class JamRig {
   }
   loadPreset(p: JamPart, id: string) {
     this.edited(p);
-    if (p !== "drone") this.seqs[p].setSwing(0);
+    if (p !== "drone" && !this.ownSwing) this.swingAll(0);
     this.seqs[p].loadPreset(id);
   }
   setBars(p: JamPart, bars: number) {

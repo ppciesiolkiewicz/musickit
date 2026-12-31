@@ -32,6 +32,8 @@ export class LoopDeck implements GridFollower {
   /** the rig's grid: its beat 1 (AudioContext time), or null before one, and the beat's length */
   private anchor: number | null = null;
   private beat = 0.5;
+  /** the rig's beats in a bar */
+  private beats = BEATS_PER_BAR;
 
   constructor() {
     this.loops = [this.makeLoop(null)];
@@ -39,7 +41,7 @@ export class LoopDeck implements GridFollower {
   }
 
   private get bar() {
-    return this.beat * BEATS_PER_BAR;
+    return this.beat * this.beats;
   }
 
   private build(): LoopDeckSnapshot {
@@ -116,8 +118,9 @@ export class LoopDeck implements GridFollower {
     this.loops.forEach((l) => (l.origin = anchor));
   }
 
-  onTempo(bpm: number) {
+  onTempo(bpm: number, beatsPerBar = BEATS_PER_BAR) {
     this.beat = 60 / bpm;
+    this.beats = beatsPerBar;
   }
 
   /** Play all: every loop that holds sound. */
@@ -182,7 +185,7 @@ export class LoopDeck implements GridFollower {
   /** A bar of clicks before `start`, the first one higher. */
   private countIn(start: number) {
     const ctx = this.ctx!, out = this.out!;
-    for (let i = 0; i < BEATS_PER_BAR; i++) {
+    for (let i = 0; i < this.beats; i++) {
       const t = start - this.bar + i * this.beat;
       const o = ctx.createOscillator(), g = ctx.createGain();
       o.frequency.value = i === 0 ? 1500 : 1000;

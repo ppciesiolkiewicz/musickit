@@ -56,6 +56,7 @@ export function applySetup(rig: JamRig, c: BandConfig) {
 
 /**
  * A mount's restore: the save, then, in `bar` and `inline`, the host's setup over it; in `full` and `pocket` the save wins.
+ * There the click is also back in 4 and plain, keeping only its sound: an exercise is written in 4.
  * In `bar` and `inline` the saved part levels stay behind, so every part is heard (the bar has no mute to undo one).
  */
 export function restoreBand(rig: JamRig, view: BandView, config: BandConfig, saved: Partial<JamSaved> | null) {
@@ -67,7 +68,10 @@ export function restoreBand(rig: JamRig, view: BandView, config: BandConfig, sav
     rig.load(saved);
     return;
   }
-  if (saved) rig.load({ ...saved, levels: undefined });
+  if (saved) {
+    rig.load({ ...saved, levels: undefined });
+    rig.resetClickStyle();
+  }
   applySetup(rig, config);
 }
 

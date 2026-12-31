@@ -59,7 +59,10 @@ function Views({ band, view, config, on, onToggle, onStop, group, ready, pocket,
 }
 
 /** what the hidden "More" fold keeps while its parts play at their defaults */
-type Kept = { parts: JamSaved["parts"]; groove: GrooveId | null };
+type Kept = { parts: JamSaved["parts"]; groove: GrooveId | null; patterns?: JamSaved["patterns"] };
+
+/** a save with its click back in 4, the bar the kept parts are in */
+const inFour = (s: JamSaved): JamSaved => ({ ...s, bandMeter: 4, click: { ...s.click, style: { ...s.click?.style, beats: undefined } } });
 
 /**
  * The band on its own rig. In `bar` with `show.more` false, the drone octave (unless the host gives `droneOctave`) and the patterns
@@ -78,7 +81,7 @@ function OwnBand(props: PracticeBandProps) {
   /** the drums, bass and drone octave from `next` (the host's groove over the defaults); the rest stays */
   const loadParts = (rig: JamRig, next: Kept) => {
     const now = rig.save();
-    rig.load({ ...now, parts: { drums: next.parts.drums, bass: next.parts.bass }, groove: next.groove });
+    rig.load({ ...inFour(now), parts: { drums: next.parts.drums, bass: next.parts.bass }, groove: next.groove, patterns: next.patterns });
     const octave = next.parts.drone?.drone?.octave;
     if (octave !== undefined) rig.setDrone({ octave });
   };
@@ -88,7 +91,7 @@ function OwnBand(props: PracticeBandProps) {
     // the host's octave is setup, not a hidden setting: it holds over the defaults
     if (config.droneOctave !== undefined) rig.setDrone({ octave: config.droneOctave });
   };
-  const keep = (rig: JamRig): Kept => ({ parts: rig.save().parts, groove: rig.snapshot().groove });
+  const keep = (rig: JamRig): Kept => ({ parts: rig.save().parts, groove: rig.snapshot().groove, patterns: rig.save().patterns });
 
   const restore = (rig: JamRig) => {
     let saved: Partial<JamSaved> | null = null;
@@ -104,7 +107,7 @@ function OwnBand(props: PracticeBandProps) {
   };
   const save = (rig: JamRig): Partial<JamSaved> => {
     const s = rig.save();
-    return kept.current ? { ...s, parts: kept.current.parts, groove: kept.current.groove } : s;
+    return kept.current ? { ...inFour(s), parts: kept.current.parts, groove: kept.current.groove, patterns: kept.current.patterns } : s;
   };
   const band = useJamRig({ storageKey, restore, save });
 

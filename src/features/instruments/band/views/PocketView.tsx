@@ -2,18 +2,19 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import Icon from "@/components/Icon";
-import { tapTempo } from "../../click/click";
 import { DEFAULT_DRONE, DRONE_MAX_OCTAVE, DRONE_MIN_OCTAVE, NOTE_NAMES, droneName } from "../../drone/drone";
 import DroneControls from "../../drone/DroneControls";
 import StepGrid, { PatternBar } from "../../sequencer/StepGrid";
+import { presetsIn } from "../../sequencer/sequencer";
 import { presetOf } from "../../sequencer/pattern";
 import PartLevel, { MuteButton } from "../../sequencer/PartLevel";
 import { MAX_BPM, MIN_BPM } from "../../jam/clock";
-import { BEATS_PER_BAR, JAM_PARTS, type JamPart } from "../../jam/rig";
+import { JAM_PARTS, type JamPart } from "../../jam/rig";
 import BeatDots from "../../jam/BeatDots";
 import { NumberField, Select, Slider } from "@/components/ui";
 import { useLevelAtLeast } from "@/features/guide/Tier";
 import GrooveSelect from "./GrooveSelect";
+import ClickSettings, { NO_BAND } from "./ClickSettings";
 import { POCKET_BUTTON as ibtn, PocketLine as Tool, PlayButton, Popover, typing, type PocketStatus } from "./pocketParts";
 import type { Band, ViewProps } from "./types";
 
@@ -75,22 +76,23 @@ function SequencerLine({ band, p, label, show, onToggle }: { band: Band; p: "dru
   const drone = snap.parts.drone.state.drone;
   const v = snap.parts[p];
   const inst = rig.instrument(p);
+  const presets = presetsIn(inst, snap.bandMeter);
   const more = useLevelAtLeast("standard", "Pattern selector and Groove");
   const mute = useLevelAtLeast("standard", "Mute", v.muted);
   const grid = useLevelAtLeast("advanced", "Pattern bar and step grid") && show.patterns;
   const groove = more && p === "drums" && show.groove;
   return (
     <Tool label={label}>
-      <PlayButton on={v.state.playing} label={label.toLowerCase()} onClick={onToggle} />
+      <PlayButton on={v.state.playing} label={label.toLowerCase()} onClick={onToggle} off={snap.bandPlays ? undefined : NO_BAND} />
       {show.levels && mute && <MuteButton className={ibtn} name={label.toLowerCase()} muted={v.muted} onMute={(muted) => rig.setLevel(p, { muted })} />}
       {show.patterns && more && (
         <Select
           size="sm"
           className="w-28 min-w-20 sm:w-43"
-          value={presetOf(inst.presets, v.state.cells) ?? ""}
+          value={presetOf(presets, v.state.cells) ?? ""}
           onChange={(id) => id && rig.loadPreset(p, id)}
           aria-label={`${label} pattern`}
-          options={[{ value: "", label: "Pattern…", disabled: true }, ...inst.presets.map((pr) => ({ value: pr.id, label: pr.name }))]}
+          options={[{ value: "", label: "Pattern…", disabled: true }, ...presets.map((pr) => ({ value: pr.id, label: pr.name }))]}
         />
       )}
       {(grid || groove) && (
@@ -103,10 +105,10 @@ function SequencerLine({ band, p, label, show, onToggle }: { band: Band; p: "dru
               </label>
             )}
             {grid && <>
-              <PatternBar instrument={inst} cells={v.state.cells} bars={v.state.bars} onPreset={(id) => rig.loadPreset(p, id)} onBars={(b) => rig.setBars(p, b)} onClear={() => rig.clear(p)}
+              <PatternBar instrument={inst} cells={v.state.cells} bars={v.state.bars} beatsPerBar={snap.bandMeter} onPreset={(id) => rig.loadPreset(p, id)} onBars={(b) => rig.setBars(p, b)} onClear={() => rig.clear(p)}
                 leading={<p className="mr-auto text-[11px] text-slate-500">{p === "bass" ? `${NOTE_NAMES[drone.root]} minor pentatonic, in the drone's key` : "Click a step for on, again for an accent"}</p>}
                 trailing={show.levels ? <PartLevel name={label.toLowerCase()} volume={v.volume} muted={v.muted} onVolume={(volume) => rig.setLevel(p, { volume })} onMute={(muted) => rig.setLevel(p, { muted })} /> : null} />
-              <StepGrid instrument={inst} cells={v.state.cells} steps={v.steps} beatsPerBar={BEATS_PER_BAR} musicKey={p === "bass" ? drone.root : undefined} position={() => rig.position(p)} onStep={(l, s, val) => rig.setStep(p, l, s, val)} fit />
+              <StepGrid instrument={inst} cells={v.state.cells} steps={v.steps} beatsPerBar={snap.bandMeter} musicKey={p === "bass" ? drone.root : undefined} position={() => rig.position(p)} onStep={(l, s, val) => rig.setStep(p, l, s, val)} fit />
             </>}
           </div>
         </Popover>
@@ -123,13 +125,12 @@ function SequencerLine({ band, p, label, show, onToggle }: { band: Band; p: "dru
  */
 export default function PocketView({ band, config, show, pocket = {} }: ViewProps & { pocket?: PocketProps }) {
   const { stacked = false, clickAlways = false, onStatus, lines, className = "" } = pocket;
-  // Standard: the click's mute (in view while muted, as with `clickAlways`) and its sliders button (tempo to type, volume, tap tempo)
-  const more = useLevelAtLeast("standard", "Click mute and sliders button");
+  // Standard: the click's mute (in view while muted, as with `clickAlways`)
+  const more = useLevelAtLeast("standard", "Click mute");
   const { rig, snap, restored, ready, start, toggle: togglePart } = band;
   const keyPc = config.keyPc ?? DEFAULT_DRONE.root;
   const has = (p: (typeof config.parts)[number]) => config.parts.includes(p);
   const parts = JAM_PARTS.filter(has);
-  const taps = useRef<number[]>([]);
   /** what Space stopped, to bring back on the next Space */
   const paused = useRef<{ parts: JamPart[]; click: boolean } | null>(null);
 
@@ -137,6 +138,11 @@ export default function PocketView({ band, config, show, pocket = {} }: ViewProp
   useEffect(() => {
     if (config.keyPc !== undefined) rig.setDrone({ root: config.keyPc });
   }, [rig, config.keyPc, restored]);
+
+  // a host that plays its own bars of 4 on the click keeps the bar at 4
+  useEffect(() => {
+    if (clickAlways && restored && snap.click.style.beats.length !== 4) rig.setBeats(4);
+  }, [rig, clickAlways, restored, snap.click.style.beats.length]);
 
   const playingParts = JAM_PARTS.filter((p) => snap.parts[p].state.playing);
   const anyOn = playingParts.length > 0 || snap.click.on;
@@ -234,14 +240,6 @@ export default function PocketView({ band, config, show, pocket = {} }: ViewProp
     // eslint-disable-next-line react-hooks/exhaustive-deps -- quietClick and play only read the rig
   }, [onStatus, rig, snap.bpm, droneLabel, playingKey, heard]);
 
-  const tap = () => {
-    const now = performance.now() / 1000;
-    taps.current = [...taps.current.filter((t) => now - t < 3), now];
-    const bpm = tapTempo(taps.current);
-    if (bpm) rig.setTempo(bpm);
-  };
-
-
   // −, the tempo to type in, + : on the click's first line, or beside the tempo slider when there is one
   const tempoButtons = <>
     <button type="button" className={ibtn} disabled={snap.bpm <= MIN_BPM} onClick={() => rig.setTempo(snap.bpm - 1)} aria-label="Slower">−</button>
@@ -252,7 +250,7 @@ export default function PocketView({ band, config, show, pocket = {} }: ViewProp
   return (
     // framed, the beat dots riding its top edge; a host sets the frame a little nearer its own edge than its content (`className`)
     <div ref={root} data-tour="pocket-tools" className={`relative flex min-w-0 items-stretch gap-2 rounded-xl border border-slate-800 p-2.5 pt-5 ${stacked ? "lg:flex-col lg:gap-4" : ""} ${className}`}>
-      {show.beats && <BeatDots rig={rig} playing={anyOn} className="absolute left-1/2 top-0 flex -translate-x-1/2 -translate-y-1/2 items-center gap-2.5 rounded-full bg-slate-950 px-3 py-1" dot="h-3 w-3" />}
+      {show.beats && <BeatDots rig={rig} beats={snap.click.style.beats} playing={anyOn} className="absolute left-1/2 top-0 flex -translate-x-1/2 -translate-y-1/2 items-center gap-2.5 rounded-full bg-slate-950 px-3 py-1" dot="h-3 w-3" />}
       <button type="button" onClick={toggleAll} aria-pressed={anyOn} title={`${anyOn ? "Stop" : "Start"} everything on the next beat (Space stops and brings back)`}
         className={`flex w-12 shrink-0 flex-col items-center justify-center gap-1 rounded-xl border ${stacked ? "lg:w-full lg:flex-row lg:gap-2 lg:py-2" : ""} text-[10px] font-medium uppercase tracking-wider transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400 ${anyOn ? "border-emerald-400/70 bg-emerald-500/20 text-emerald-100" : "border-slate-700 bg-slate-900 text-slate-200 hover:border-slate-500"}`}>
         <Icon name={anyOn ? "square" : "play"} size={18} fill />
@@ -267,21 +265,7 @@ export default function PocketView({ band, config, show, pocket = {} }: ViewProp
               <PlayButton on={snap.click.on} label="metronome" onClick={toggleClick} />
               {show.levels && (more || snap.click.muted) && <MuteButton className={ibtn} name="metronome" muted={snap.click.muted} onMute={(m) => rig.setClickMuted(m)} />}
               {show.tempo && !show.tempoSlider && tempoButtons}
-              {more && <Popover label="Tempo and click">
-                <div className="flex flex-col gap-2.5">
-                  <label className="flex items-center gap-2">
-                    <span className="w-14 shrink-0">Tempo</span>
-                    <Slider min={MIN_BPM} max={MAX_BPM} step={1} value={snap.bpm} onChange={(bpm) => rig.setTempo(bpm)} className="flex-1" aria-label="Tempo" />
-                    <NumberField value={snap.bpm} min={MIN_BPM} max={MAX_BPM} onCommit={(bpm) => rig.setTempo(bpm)} aria-label="Tempo in beats per minute" className="w-10 py-0.5 text-slate-200" />
-                  </label>
-                  <label className="flex items-center gap-2">
-                    <span className="w-14 shrink-0">Volume</span>
-                    <Slider min={0} max={1} step={0.01} value={snap.click.volume} onChange={(v) => rig.setClickVolume(v)} className="flex-1" aria-label="Click volume" />
-                  </label>
-                  <button type="button" className={`${ibtn} h-9 w-full text-sm`} onClick={tap} title="Tap a few times in time to set the tempo">Tap tempo</button>
-                  <p className="text-[11px] text-slate-500">One tempo for the click, drone, drums and bass.</p>
-                </div>
-              </Popover>}
+              <ClickSettings rig={rig} snap={snap} tempo fixedBar={clickAlways} band={has("drums") || has("bass")} />
             </div>
           </Tool>
         )}

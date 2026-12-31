@@ -10,7 +10,7 @@ export const METRONOME_DRONE_TOUR: TourStep[] = [
   {
     target: "jam-metronome",
     title: "Metronome",
-    text: "Set the tempo here. Press play to hear the click on its own.",
+    text: "Set the tempo here. Press play to hear the click on its own. The cogwheel sets the first beat, the beats in a bar and the notes in each beat.",
   },
   {
     target: "jam-drone",

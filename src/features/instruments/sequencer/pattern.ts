@@ -28,12 +28,12 @@ export function stepAt(now: number, anchor: number, beatSeconds: number, steps: 
 
 export const emptyCells = (lanes: number): Cells => Array.from({ length: lanes }, () => new Array<number>(MAX_STEPS).fill(0));
 
-/** A one-bar (16 step) pattern written as one string per lane: "x" normal, "X" accent, "." off. */
+/** A one-bar pattern (16 steps, or 12 in 3/4) written as one string per lane: "x" normal, "X" accent, "." off. */
 export function fromRows(rows: string[]): Cells {
   const cells = emptyCells(rows.length);
   rows.forEach((row, lane) => {
     for (let s = 0; s < MAX_STEPS; s++) {
-      const ch = row[s % 16];
+      const ch = row[s % row.length];
       cells[lane][s] = ch === "X" ? 2 : ch === "x" ? 1 : 0;
     }
   });
@@ -62,6 +62,23 @@ export const DRUM_PRESETS: Preset[] = [
   { id: "shuffle", name: "Eighth groove", rows: ["X..x..x...x.x...", "....X.......X...", "................", "xxxxxxxxxxxxxxxx", "................", "................"] },
   { id: "halftime", name: "Half-time", rows: ["X.........x.....", "........X.......", "................", "x.x.x.x.x.x.x.x.", "..............x.", "................"] },
   { id: "empty", name: "Empty", rows: ["................", "................", "................", "................", "................", "................"] },
+];
+
+const REST = "............";
+/** Drum presets in 3/4, lanes in the same order. Apart from `DRUM_PRESETS`: the looper lists those, in 4/4. */
+export const DRUM_PRESETS_3: Preset[] = [
+  { id: "waltz-3", name: "Waltz", rows: ["X...........", "....x...x...", REST, "x...x...x...", REST, REST] },
+  { id: "rock-3", name: "Rock", rows: ["X.....x.....", "........X...", REST, "x.x.x.x.x.x.", REST, REST] },
+  { id: "backbeat-3", name: "Snare on 2", rows: ["X.......x...", "....X.......", REST, "x.x.x.x.x.x.", REST, REST] },
+  { id: "empty-3", name: "Empty", rows: [REST, REST, REST, REST, REST, REST] },
+];
+
+/** Bass presets in 3/4, the lowest note first. */
+export const BASS_PRESETS_3: Preset[] = [
+  { id: "root-3", name: "Root pulse", rows: ["x.x.x.x.x.x.", REST, REST, REST, REST, REST, REST, REST] },
+  { id: "waltz-3", name: "Root on 1", rows: ["X...........", REST, REST, REST, REST, REST, REST, REST] },
+  { id: "walk-3", name: "Walk", rows: ["x...........", "....x.......", REST, "........x...", REST, REST, REST, REST] },
+  { id: "empty-3", name: "Empty", rows: [REST, REST, REST, REST, REST, REST, REST, REST] },
 ];
 
 /** Bass presets over eight lanes (the lowest note first). */

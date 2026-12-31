@@ -7,6 +7,7 @@ import { JAM_PARTS } from "../../jam/rig";
 import BeatDots from "../../jam/BeatDots";
 import { NOTE_NAMES } from "../../drone/drone";
 import PartLevel from "../../sequencer/PartLevel";
+import ClickSettings from "./ClickSettings";
 import type { ViewProps } from "./types";
 
 export interface InlineProps {
@@ -87,7 +88,8 @@ export default function InlineView({ band, config, show, on, onToggle, onStop, g
           sliderClass="w-16 sm:w-20"
         />
       )}
-      {show.beats && click && <BeatDots rig={rig} playing={on} />}
+      {show.beats && click && <BeatDots rig={rig} beats={snap.click.style.beats} playing={on} />}
+      {click && <ClickSettings rig={rig} snap={snap} band={false} className="" />}
     </span>
   );
 }

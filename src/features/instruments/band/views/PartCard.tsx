@@ -27,10 +27,10 @@ export function PartCard({ tone, label, tour, children }: { tone: Tone; label: s
 }
 
 /** A part's play button: round, green while it plays. Starts and stops on the next beat. */
-export function PlayButton({ on, name, onClick, tone, big = false }: { on: boolean; name: string; onClick: () => void; tone: Tone; big?: boolean }) {
+export function PlayButton({ on, name, onClick, tone, big = false, off }: { on: boolean; name: string; onClick: () => void; tone: Tone; big?: boolean; /** why it can't play now */ off?: string }) {
   return (
-    <button type="button" onClick={onClick} aria-pressed={on} aria-label={on ? `Stop the ${name}` : `Start the ${name}`} title={on ? "Stop on the next beat" : "Start on the next beat"}
-      className={`grid shrink-0 place-items-center rounded-full border transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400 ${big ? "h-12 w-12" : "h-10 w-10"} ${on ? "border-emerald-400/70 bg-emerald-500/20 text-emerald-100" : `bg-slate-900/60 ${tone.ring}`}`}>
+    <button type="button" onClick={onClick} disabled={!!off} aria-pressed={on} aria-label={on ? `Stop the ${name}` : `Start the ${name}`} title={off ?? (on ? "Stop on the next beat" : "Start on the next beat")}
+      className={`grid shrink-0 place-items-center rounded-full border transition disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400 ${big ? "h-12 w-12" : "h-10 w-10"} ${on ? "border-emerald-400/70 bg-emerald-500/20 text-emerald-100" : `bg-slate-900/60 ${tone.ring}`}`}>
       <Icon name={on ? "square" : "play"} size={big ? 20 : 16} fill />
     </button>
   );

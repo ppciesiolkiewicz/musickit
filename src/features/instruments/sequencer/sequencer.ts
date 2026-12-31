@@ -1,6 +1,6 @@
 import { DEFAULT_KEY_PC } from "@/features/theory/theory";
 import { DEFAULT_DRONE, DroneVoice, clampDrone, type DroneParams } from "../drone/drone";
-import { BASS_PRESETS, DRUM_PRESETS, MAX_BARS, MAX_STEPS, fromRows, emptyCells, stepAt, stepSeconds, stepTime, stepsInPattern, type Cells, type Preset } from "./pattern";
+import { BASS_PRESETS, BASS_PRESETS_3, DRUM_PRESETS, DRUM_PRESETS_3, MAX_BARS, MAX_STEPS, fromRows, emptyCells, stepAt, stepSeconds, stepTime, stepsInPattern, type Cells, type Preset } from "./pattern";
 
 /**
  * A step sequencer that plays a synthesised instrument in time with the metronome grid. Nothing is downloaded:
@@ -21,6 +21,8 @@ export interface Instrument {
   name: string;
   lanes: Lane[];
   presets: Preset[];
+  /** the presets for a bar of three beats (`presetsIn`) */
+  presets3?: Preset[];
   /** The lanes in a key (pitch class, 0 = C), for an instrument whose notes follow the key. `lanes` is the default key's. */
   lanesIn?(key: number): Lane[];
   /** Play one hit on `lane` at AudioContext time `t`. velocity is 0.6 for a normal step and 1 for an accent; `key` is the pitch class (0 = C) a pitched instrument plays in. */
@@ -69,6 +71,7 @@ export const DRUMS: Instrument = {
     { id: "tom", label: "Tom" },
   ],
   presets: DRUM_PRESETS,
+  presets3: DRUM_PRESETS_3,
   trigger(ctx, out, lane, t, v, noise) {
     switch (lane) {
       case 0: {
@@ -128,6 +131,7 @@ export const BASS: Instrument = {
   lanes: bassLanes(DEFAULT_KEY),
   lanesIn: bassLanes,
   presets: BASS_PRESETS.map((p) => ({ ...p, rows: [...p.rows].reverse() })),
+  presets3: BASS_PRESETS_3.map((p) => ({ ...p, rows: [...p.rows].reverse() })),
   trigger(ctx, out, lane, t, v, _noise, key) {
     const semis = BASS_SEMIS[BASS_SEMIS.length - 1 - lane];
     const f = 440 * 2 ** ((bassRootMidi(key) + semis - 69) / 12);
@@ -147,6 +151,9 @@ export const INSTRUMENTS: Instrument[] = [DRUMS, BASS, DRONE];
 
 /** An instrument's lanes in a key (the same for an instrument whose notes do not follow the key). */
 export const lanesIn = (inst: Instrument, key: number): Lane[] => inst.lanesIn?.(key) ?? inst.lanes;
+
+/** An instrument's presets for a bar of `beatsPerBar` beats. */
+export const presetsIn = (inst: Instrument, beatsPerBar: number): Preset[] => (beatsPerBar === 3 && inst.presets3) || inst.presets;
 
 export interface SequencerState {
   /** "auto": the bus of the group it sits in, or master when it sits outside every group. "record": heard on master and fed to the recorder. */
@@ -270,7 +277,7 @@ export class Sequencer {
   }
 
   loadPreset(id: string) {
-    const p = this.instrument.presets.find((x) => x.id === id);
+    const p = [...this.instrument.presets, ...(this.instrument.presets3 ?? [])].find((x) => x.id === id);
     if (p) this.update({ cells: fromRows(p.rows) });
   }
 
