@@ -6,7 +6,7 @@ import { parseSingingLink } from "@/features/theory/singingLink";
 
 export const metadata: Metadata = {
   title: "Vocal Melody Sight-Singing & Pitch Accuracy Trainer · attunr",
-  description: "Practice sight-singing short melodic phrases. Sing tunes back with piano chord accompaniment and track your vocal pitch accuracy live on the staff.",
+  description: "Practice sight-singing short melodic phrases. Sing tunes back with piano chord accompaniment and track your vocal pitch accuracy live on the piano roll.",
   alternates: { canonical: "/theory/singing/melodies" },
 };
 
@@ -20,7 +20,7 @@ export default async function SingMelodiesPage({ searchParams }: { searchParams:
       related={<AlsoTry current="/theory/singing/melodies" />}
       devices mic
       title="Sing melodies"
-      intro="Sing short tunes in your key, each ending on a long Do. Start with Easy ones on Do and Re, then try skips, broken chords and leaps. Press play, sing along, and a dot shows your voice on the staff."
+      intro="Sing short tunes in your key, each ending on a long Do. Start with Easy ones on Do and Re, then try skips, broken chords and leaps. Press play, sing along, and a dot shows your voice on the piano roll."
     >
       <SingingApp mode="melodies" initial={parseSingingLink(q)} />
     </PageShell>

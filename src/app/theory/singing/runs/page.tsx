@@ -6,7 +6,7 @@ import { parseSingingLink } from "@/features/theory/singingLink";
 
 export const metadata: Metadata = {
   title: "Vocal Agility Runs & Scale Drills with Mic Feedback · attunr",
-  description: "Develop vocal agility with stepwise scale runs across your vocal range. Sing along with live pitch tracking and real-time vocal feedback on the staff.",
+  description: "Develop vocal agility with stepwise scale runs across your vocal range. Sing along with live pitch tracking and real-time vocal feedback on the piano roll.",
   alternates: { canonical: "/theory/singing/runs" },
 };
 
@@ -20,7 +20,7 @@ export default async function SingRunsPage({ searchParams }: { searchParams: Pro
       related={<AlsoTry current="/theory/singing/runs" />}
       devices mic
       title="Sing runs"
-      intro="Warm up your voice with runs through your keys, so together they cover your whole range. A bar of chords sets each new key before you sing it. Press play, sing along, and a dot shows your voice on the staff."
+      intro="Warm up your voice with runs through your keys, so together they cover your whole range. A bar of chords sets each new key before you sing it. Press play, sing along, and a dot shows your voice on the piano roll."
     >
       <SingingApp mode="runs" initial={parseSingingLink(q)} />
     </PageShell>

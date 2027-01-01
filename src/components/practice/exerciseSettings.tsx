@@ -6,7 +6,7 @@ import { createContext, useContext, useMemo, useState, useSyncExternalStore, typ
 export type MelodyView = "staff" | "roll";
 
 type Shared = { view: MelodyView };
-const DEFAULTS: Shared = { view: "staff" };
+const DEFAULTS: Shared = { view: "roll" };
 
 type Scope = { values: Shared; set: <K extends keyof Shared>(key: K, v: Shared[K]) => void };
 const ScopeContext = createContext<Scope | null>(null);
