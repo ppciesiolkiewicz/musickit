@@ -84,7 +84,7 @@ const LAYERS: { id: Layer; label: string; icon: "piano" | "music" | "metronome";
  * The (?) arms a shared `HintProvider` (from a host up the tree, e.g. the singing page): once armed, hovering a
  * control (or tapping it, on touch) shows what it does instead of firing it.
  */
-export default function SingAlong({ notes, chords, ladder, clef, beatMs, click, listen, tapped, onNote, info, cents: centsProp, lagMs: lagProp, full: fullProp, onFull, nav, tools, settings, hostSettings = false }: {
+export default function SingAlong({ notes, chords, ladder, clef, beatMs, click, listen, tapped, onNote, info, cents: centsProp, lagMs: lagProp, full: fullProp, onFull, nav, tools, settings, hostSettings = false, onPlay }: {
   notes: PlacedNote[];
   chords: MelodyChord[];
   /** the metronome heard from the start; off by default */
@@ -113,6 +113,8 @@ export default function SingAlong({ notes, chords, ladder, clef, beatMs, click, 
   settings?: ReactNode;
   /** the page holds accuracy and play-ahead in its settings panel: the tool keeps the volume and its own (share). The panel there has the play-along tools, whose own Volume would sit beside the app's */
   hostSettings?: boolean;
+  /** Play was pressed (by button or Space), e.g. a list picks this tune */
+  onPlay?: () => void;
 }) {
   useCoverage({ hints: 9 });
   const total = notes[notes.length - 1].at + notes[notes.length - 1].beats;
@@ -183,6 +185,7 @@ export default function SingAlong({ notes, chords, ladder, clef, beatMs, click, 
   const tune = useRef<HTMLDivElement | null>(null);
   const bringIntoView = useBringIntoView();
   const play = () => {
+    onPlay?.();
     void sa.play();
     if (!full) bringIntoView(tune.current);
   };
@@ -236,7 +239,7 @@ export default function SingAlong({ notes, chords, ladder, clef, beatMs, click, 
       <div aria-hidden className="my-1 h-px w-1/3 bg-slate-700" />
       {/* the controls' labels (Tune, Chords, Staff, Piano roll) repeat on every tool: kept out of search snippets */}
       <div data-nosnippet className="flex flex-wrap items-center gap-1.5 text-xs text-slate-400">
-        <span data-tour="sing-play" className="inline-flex items-center gap-1.5">
+        <span data-tour="sing-play" data-space={spaceArmed || undefined} className="inline-flex items-center gap-1.5">
           <Hint title={mainTitle} description={!sa.playing ? "Starts the tune from the start. While it plays, the button turns into Pause." : sa.paused ? "Plays on from where you paused." : "Holds the tune where it is. Press again to play on."}>
             <IconButton big lit tone={sa.playing && !sa.paused ? "sky" : "emerald"} title={`${mainTitle}${spaceArmed ? " (Space)" : ""}`} onClick={main}>
               <Icon name={sa.playing && !sa.paused ? "pause" : "play"} size={sa.playing && !sa.paused ? 18 : 20} fill={sa.playing && !sa.paused} />

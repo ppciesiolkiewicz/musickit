@@ -16,7 +16,8 @@ const PAGE = 6;
  * The melody book as one long list, easiest first, each stage under its own heading: a card per tune, each the plan's
  * sing-along player (`SingAlong`: play, stop, the mic, what is heard, a loop over a part, staff or piano roll), with a
  * share (in the Advanced view) and a full screen button. More cards are drawn as the end of the list comes into view. The `active` card is the
- * one picked last (the address keeps it); a press anywhere on a card picks it. Full screen is the active card's own player
+ * one picked last (the address keeps it); a press anywhere on a card picks it, as does playing it with Space. The card
+ * Space would play, as the page scrolls, is lit like the picked one. Full screen is the active card's own player
  * drawn over the page, so a tune playing plays on as it opens and closes; stepping to a tune not drawn yet draws it.
  */
 export default function MelodyFeed({ tunes, place, chordsOf, ladderOf, clef, beatMs, bpm, active, listen, cents, lagMs, tapped, onNote, onPick, onFocus, full, onClose, nav, fullSettings, linkTo, reveal, hostSettings = false }: {
@@ -93,7 +94,7 @@ export default function MelodyFeed({ tunes, place, chordsOf, ladderOf, clef, bea
                   <p className="text-xs text-slate-500">{t.stage.hint}</p>
                 </div>
               )}
-              <div data-tune={t.n} onPointerDownCapture={() => !live && onPick(t)} className={`rounded-xl border p-3 transition ${live ? "border-sky-500/50 bg-slate-900/70" : "border-slate-800 bg-slate-950/40 hover:border-slate-600"}`}>
+              <div data-tune={t.n} onPointerDownCapture={() => !live && onPick(t)} className={`rounded-xl border p-3 transition ${live ? "border-sky-500/50 bg-slate-900/70" : "border-slate-800 bg-slate-950/40 hover:border-slate-600 has-[[data-space]]:border-sky-500/50 has-[[data-space]]:bg-slate-900/70"}`}>
                 <SingAlong
                   // a new tune or placing starts the player over (a new tempo runs on)
                   key={`${t.n}-${notes.map((n) => n.midi).join(".")}-${chords.length}`}
@@ -107,6 +108,7 @@ export default function MelodyFeed({ tunes, place, chordsOf, ladderOf, clef, bea
                   lagMs={lagMs}
                   tapped={tapped?.n === t.n ? tapped.i : null}
                   onNote={(i) => onNote(t, i)}
+                  onPlay={() => !live && onPick(t)}
                   info={open
                     ? <>#{t.n} · {t.stage.title} · {DIFFICULTIES[t.difficulty].title} · {lengthLabel(t)}</>
                     : <><span className="tabular-nums text-slate-500">#{t.n}</span> · {DIFFICULTIES[t.difficulty].title} · {lengthLabel(t)} · {bpm} bpm</>}

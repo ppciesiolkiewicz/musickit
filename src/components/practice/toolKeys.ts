@@ -4,8 +4,9 @@ import { useCallback, useEffect, useId, useRef, useSyncExternalStore } from "rea
 
 /**
  * Keyboard shortcuts for a tool that may share its page with others (a plan's day, an exercise with three staffs): only
- * one tool takes the keys at a time. That is the tool last tapped or focused while any of it is on screen; otherwise the
- * one with the most of itself on screen. Its key caps show; the others stay quiet.
+ * one tool takes the keys at a time. That is the tool last tapped or focused while at least half of it is on screen;
+ * otherwise the one with the most of itself on screen. While a dialog is open (a tune in full screen), only a tool in it
+ * can take them. Its key caps show; the others stay quiet.
  */
 
 /** Return true when the key was used: the page's own shortcut for it is then stopped. */
@@ -27,13 +28,22 @@ const onScreen = (el: HTMLElement) => {
   return h > 0 && w > 0 ? h * w : 0;
 };
 
+/** at least half of it shows, or it fills half the window (a tool taller than the window) */
+const holds = (el: HTMLElement) => {
+  const r = el.getBoundingClientRect();
+  return onScreen(el) * 2 >= r.width * Math.min(r.height, window.innerHeight) && r.height > 0;
+};
+
 function pick(): string | null {
+  // a dialog covers the page: what is behind it may still measure as on screen
+  const modal = document.querySelector("[aria-modal=true]");
+  const open = (el: HTMLElement) => !modal || modal.contains(el);
   const l = last ? tools.get(last)?.el : null;
-  if (last && l && onScreen(l) > 0) return last;
+  if (last && l && open(l) && holds(l)) return last;
   let best: string | null = null;
   let most = 0;
   for (const [id, t] of tools) {
-    const a = t.el ? onScreen(t.el) : 0;
+    const a = t.el && open(t.el) ? onScreen(t.el) : 0;
     if (a > most) [best, most] = [id, a];
   }
   return best;
@@ -73,9 +83,6 @@ function onKey(e: KeyboardEvent) {
   refresh();
   const t = target ? tools.get(target) : undefined;
   if (!t?.el) return;
-  // a dialog over the page (search, a menu) keeps the keys, unless the tool is in it (a tune in full screen)
-  const modal = document.querySelector("[aria-modal=true]");
-  if (modal && !modal.contains(t.el)) return;
   if (t.handle(e, !!el?.closest("button, a, summary, [role=button], [role=tab]"))) {
     e.preventDefault();
     e.stopPropagation();
