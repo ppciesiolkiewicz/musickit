@@ -229,8 +229,10 @@ export function ArpeggioOnGuitar({ ctx, degree, type, neck, positions: showPosit
  * Arpeggios over any scale or mode: pick the scale, then the arpeggio, and see both on the whole neck.
  * `side` puts the settings in a column on the right on wide screens (the arpeggios page); embedded, they float over the top.
  */
-export default function ArpeggiosExplorer({ initialTonic = DEFAULT_KEY_PC, initialFamily = 0, initialMode = 0, side = false, guide = false }: {
+export default function ArpeggiosExplorer({ initialTonic = DEFAULT_KEY_PC, initialFamily = 0, initialMode = 0, initialKind = "triad", side = false, guide = false }: {
   initialTonic?: number; initialFamily?: number; initialMode?: number; side?: boolean;
+  /** "triad" | "seventh" | "ninth", or an `ARP_QUALITIES` id */
+  initialKind?: string;
   /** on the arpeggios page: the octaves picker is an Advanced control, and while it is hidden Play climbs one octave */
   guide?: boolean;
 } = {}) {
@@ -238,7 +240,7 @@ export default function ArpeggiosExplorer({ initialTonic = DEFAULT_KEY_PC, initi
   const [fam, setFam] = useState(initialFamily);
   const [mode, setMode] = useState(initialMode);
   const [degree, setDegree] = useState(0);
-  const [kind, setKind] = useState<string>("triad");
+  const [kind, setKind] = useState<string>(initialKind);
   const [overlay, setOverlay] = useState(true);
   const [labelSystem] = useLabelSystem();
   const [badges, setBadges] = useState(true);

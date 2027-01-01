@@ -27,8 +27,8 @@ export function SpotlightButton({ className = "" }: { className?: string }) {
 }
 
 /**
- * A spotlight over every page: ⌘K / Ctrl+K (or the nav's search button) opens it, typing filters pages, course sections and
- * scales, arrows move, Enter opens, Escape closes. Lives in the root layout; the index loads on first open. A page with its
+ * A spotlight over every page: ⌘K / Ctrl+K (or the nav's search button) opens it, typing filters pages, scales,
+ * arpeggios, chords and course sections, arrows move, Enter opens, Escape closes. Lives in the root layout; the index loads on first open. A page with its
  * own search can take ⌘K first: a key already `preventDefault`-ed (by a capture listener) is left alone.
  */
 export default function Spotlight() {
@@ -84,7 +84,11 @@ export default function Spotlight() {
   const go = (e: SearchEntry | undefined) => {
     if (!e) return;
     setOpen(false);
-    router.push(e.href);
+    // a tool reads its key from the address once, as it opens: a link to the tool already open loads it again
+    const here = window.location.pathname;
+    const reopens = (e.href.includes("?") && e.href.split("?")[0] === here) || (e.href.startsWith("/theory/scales/") && here.startsWith("/theory/scales/"));
+    if (reopens) window.location.assign(e.href);
+    else router.push(e.href);
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
@@ -123,7 +127,7 @@ export default function Spotlight() {
               setQuery(e.target.value);
               setAt(0);
             }}
-            placeholder="Search pages, course, scales…"
+            placeholder="Search tools, scales, arpeggios…"
             aria-label="Search"
             className="w-full bg-transparent py-3.5 text-base text-slate-100 outline-none placeholder:text-slate-500"
           />

@@ -2,6 +2,7 @@
 
 import CagedExplorer from "@/components/chordKit/CagedExplorer";
 import NeighboursView from "@/components/chordKit/NeighboursView";
+import type { CagedQuality } from "@/lib/chordKit/caged";
 import { freeCover } from "./FreeCover";
 
 /*
@@ -12,9 +13,9 @@ import { freeCover } from "./FreeCover";
 const CAGED = freeCover("caged", { shapes: "The other three shapes, and shape neighbours" });
 
 /** CAGED: the key's chords, the neck map and the first two shape cards open; the other shapes and the shape neighbours under one cover. */
-export function CoveredCaged() {
+export function CoveredCaged({ initialRoot, initialQuality }: { initialRoot?: number; initialQuality?: CagedQuality }) {
   return (
-    <CagedExplorer side cover={CAGED}>
+    <CagedExplorer initialRoot={initialRoot} initialQuality={initialQuality} side cover={CAGED}>
       <NeighboursView />
     </CagedExplorer>
   );
