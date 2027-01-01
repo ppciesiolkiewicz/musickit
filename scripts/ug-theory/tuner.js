@@ -95,6 +95,7 @@
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
       if (n !== attempt) { stream.getTracks().forEach((x) => x.stop()); return; }
+      if ($("pTuner").hidden) { stream.getTracks().forEach((x) => x.stop()); return; }
       if (document.hidden) { stream.getTracks().forEach((x) => x.stop()); pause(); return; }
       // Chrome ends the sound itself when the permission is taken away or the microphone is unplugged.
       stream.getAudioTracks()[0].onended = () => { if (n === attempt) { stop(); off("The microphone was turned off. Press Start tuner to go on."); } };
@@ -213,7 +214,14 @@
     else off("The microphone turned off while this page was hidden. Press Start tuner to go on.");
   });
 
+  // The microphone goes off with the tuner's tab (metronome.js), and back on with it when Autostart is on.
+  addEventListener("attunr-tab", async (e) => {
+    if (e.detail !== "tuner") { stop(); paused = false; off(); return; }
+    if (!tuner && autostart() && (await micState()) === "granted" && !$("pTuner").hidden && !tuner) start();
+  });
+
   (async () => {
+    if ($("pTuner").hidden) return; // the metronome's tab is open
     if (inPopup) {
       // Allowed already and Autostart on: listen straight away. Otherwise wait for Start tuner; the string tones work without it.
       if (autostart() && (await micState()) === "granted") start();

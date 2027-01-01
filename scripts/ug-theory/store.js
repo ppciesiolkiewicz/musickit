@@ -3,8 +3,8 @@
 // only one song's notes at a time (keys "note:" and the tab's id). Chrome syncs them to your other computers when
 // Chrome sync is on.
 // It also passes on Reader view's ask for your liked songs and UG playlists to background.js, which loads them from your
-// own UG pages, and hands the list back. The playlists you make in attunr, and when you last opened each song, stay in Chrome's local storage on this
-// computer (keys "playlists" and "opened"). And it draws the "Opening Reader view" screen, since it runs first.
+// own UG pages, and hands the list back. When you last opened each song stays in Chrome's local
+// storage on this computer (key "opened"). And it draws the "Opening Reader view" screen, since it runs first.
 //
 // Source: musickit scripts/ug-theory/store.js. `npm run ug-theory` copies it into the attunr extension.
 (() => {
@@ -47,36 +47,19 @@
   }
   showLoading();
 
-  // ---------------------------------------------------------------- playlists and last opened
+  // ---------------------------------------------------------------- last opened
 
   // Any script in UG's page can post these messages, so each asks for one small change and every value in it is checked
   // here. Nothing here writes to your Ultimate Guitar account.
-  const MAX_LISTS = 100, MAX_SONGS = 500, MAX_NAME = 60, MAX_OPENED = 2000;
+  const MAX_OPENED = 2000;
   const isId = (v) => typeof v === "string" && /^\d{1,15}$/.test(v);
-  const isListId = (v) => typeof v === "string" && /^[\w-]{1,40}$/.test(v);
-  const text = (v, max = 200) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "");
   const fail = (code) => { throw new Error(code); };
-
-  function cleanSong(t) {
-    let url = null;
-    try { url = new URL(t.url); } catch {}
-    if (!isId(t?.id) || url?.origin !== "https://tabs.ultimate-guitar.com" || !url.pathname.startsWith("/tab/") || url.pathname.length > 400) fail("bad-song");
-    return { id: t.id, song: text(t.song), artist: text(t.artist), type: text(t.type, 40), version: Math.min(9999, Math.max(1, Math.trunc(Number(t.version)) || 1)),
-      url: url.origin + url.pathname };
-  }
-  function cleanName(name, lists, own) {
-    const n = text(name, MAX_NAME);
-    if (!n) fail("name-empty");
-    if (lists.some((l) => l !== own && l.name.toLowerCase() === n.toLowerCase())) fail("name-taken");
-    return n;
-  }
 
   async function library(d) {
     const s = chrome.storage.local;
-    const kept = await s.get(["playlists", "opened"]);
-    const lists = Array.isArray(kept.playlists) ? kept.playlists : [];
+    const kept = await s.get("opened");
     const opened = kept.opened && typeof kept.opened === "object" ? kept.opened : {};
-    const value = { playlists: lists, opened };
+    const value = { opened };
     if (d.op === "get") return value;
     if (d.op === "opened") {
       if (!isId(d.song)) fail("bad-song");
@@ -86,26 +69,7 @@
       await s.set({ opened: value.opened });
       return value;
     }
-    if (d.op === "create") {
-      if (lists.length >= MAX_LISTS) fail("lists-full");
-      lists.push({ id: crypto.randomUUID(), name: cleanName(d.name, lists), songs: d.song ? [cleanSong(d.song)] : [] });
-    } else {
-      const list = isListId(d.list) && lists.find((l) => l.id === d.list);
-      if (!list) fail("gone");
-      if (d.op === "rename") list.name = cleanName(d.name, lists, list);
-      else if (d.op === "delete") lists.splice(lists.indexOf(list), 1);
-      else if (d.op === "add") {
-        const t = cleanSong(d.song);
-        if (list.songs.some((x) => x.id === t.id)) return value;
-        if (list.songs.length >= MAX_SONGS) fail("songs-full");
-        list.songs.splice(Number.isInteger(d.at) && d.at >= 0 ? d.at : list.songs.length, 0, t); // "at" puts a removed song back in its place
-      } else if (d.op === "drop") {
-        if (!isId(d.song)) fail("bad-song");
-        list.songs = list.songs.filter((x) => x.id !== d.song);
-      } else fail("bad-op");
-    }
-    await s.set({ playlists: lists });
-    return value;
+    fail("bad-op");
   }
 
   addEventListener("message", async (e) => {

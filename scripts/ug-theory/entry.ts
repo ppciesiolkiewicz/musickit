@@ -210,11 +210,29 @@ function likelyKey(given: Key, chords: ParsedChord[]): Key | null {
   return keyScore(best, chords) > keyScore(given, chords) ? best : null;
 }
 
-/** Every key, best fit first. Equal scores keep C first, then up by half steps, major before minor. */
+/**
+ * A major key whose chords use the ♭7 (D, C and G at home on D) as Mixolydian, else the key as it is. The ♭7 has to
+ * show up in at least as many chords as the major 7th does, so one ♭VII among many V chords leaves the key major.
+ * Like `core`, it goes by the triads: the A7 in a blues in A doesn't count.
+ */
+function withFlat7(k: Key, chords: ParsedChord[]): Key {
+  if (k.minor || k.mode) return k;
+  const mixolydian: Key = { ...k, mode: "mixolydian" };
+  const flat7 = chords.some((c) => core(c).includes(mod12(k.pc + 10)) && inScale(mixolydian, [c]));
+  return flat7 && inScale(mixolydian, chords) >= inScale(k, chords) ? mixolydian : k;
+}
+
+/**
+ * Every key, best fit first, a major one as Mixolydian when its chords use the ♭7. The home note is chosen first, by
+ * the plain keys. Equal scores keep C first, then up by half steps, major before minor.
+ */
 function rankKeys(chords: ParsedChord[]): Key[] {
   const all: { k: Key; s: number }[] = [];
   for (let pc = 0; pc < 12; pc++) for (const minor of [false, true]) all.push({ k: { pc, minor }, s: keyScore({ pc, minor }, chords) });
-  return all.sort((a, b) => b.s - a.s).map((x) => x.k); // stable
+  const [best, ...rest] = all.sort((a, b) => b.s - a.s).map((x) => x.k); // stable
+  const home = withFlat7(best, chords);
+  // the plain major key stays next to its Mixolydian, one click away in the key picker
+  return [home, ...(home.mode ? [best] : []), ...rest.map((k) => withFlat7(k, chords))];
 }
 
 function guessKey(chords: ParsedChord[]): Key | null {
@@ -644,12 +662,13 @@ export function findShift(written: string[], shown: string[], prefer = 0): numbe
   return null;
 }
 
-// ---------------------------------------------------------------- drums
+// ---------------------------------------------------------------- metronome and recorder
 
-// The Reader view's Metronome can play the app's drum machine and its grooves (one 4/4 bar each): the same sounds,
-// built from oscillators and noise, so nothing is downloaded.
-export { DRUMS } from "../../src/features/instruments/sequencer/sequencer";
-export { GROOVES, DRUM_LANE_IDS } from "../../src/features/instruments/sequencer/grooves";
+// The metronome of Reader view and of the toolbar popover: the app's click, or its drum machine and grooves in 4/4 and 3/4. The
+// sounds are built from oscillators and noise, so nothing is downloaded.
+export { Metro, METRO_CSS, METRO_MIN_BPM, METRO_MAX_BPM, barBeatsFor, mountMetroPanel, metroDots, lightDots } from "./metro";
+// Reader view's recorder.
+export { Recorder, isSilent, wavOf } from "./recorder";
 export { detectPitch, hzToNote, createSmoother } from "../../src/features/tuner/pitch";
 export { sanitiseChoice, withInstrument, TUNER_INSTRUMENTS, DEFAULT_CHOICE } from "../../src/features/tuner/choice";
 

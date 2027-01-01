@@ -152,11 +152,27 @@ test("analyse: a guessed key is the one the song comes home to, not the chord it
 test("analyse: guesses common progressions' keys", () => {
   const guess = (s: string) => analyse({ chords: s.split(" ") }).shapes?.name;
   assert.equal(guess("A7 D7 A7 A7 D7 D7 A7 A7 E7 D7 A7 E7"), "A major"); // a blues: the 7ths don't move it to D
-  assert.equal(guess("D C G D D C G D"), "D major");
   assert.equal(guess("Am G F E Am G F E Am"), "A minor");
   assert.equal(guess("Em C G D Em C G D"), "E minor");
   assert.equal(guess("C G Am F C G Am F"), "C major");
   assert.equal(guess("E A B7 E"), "E major");
+});
+
+test("analyse: a guessed major key is Mixolydian when the chords use the ♭7", () => {
+  const guess = (s: string) => analyse({ chords: s.split(" ") }).shapes?.name;
+  assert.equal(guess("D C G D D C G D"), "D Mixolydian");
+  assert.equal(guess("D C G A D C G A D"), "D Mixolydian"); // as many C chords as A chords
+  assert.equal(guess("A E D A G D A E D A E A"), "A major"); // one G among many E chords
+  assert.equal(guess("C F G C"), "C major");
+  assert.equal(guess("C F C F C"), "C major"); // neither 7th
+  assert.equal(guess("C Eb F C"), "C major"); // the ♭7 is only in a chord outside Mixolydian too
+  const a = analyse({ chords: "D C G D".split(" ") });
+  assert.deepEqual(a.candidates.slice(0, 2).map((k) => k.name), ["D Mixolydian", "D major"]);
+  assert.equal(a.chords.find((c) => c.sym === "C")?.outside.length, 0);
+  // a key the tab gives stays
+  const ug = analyse({ tonality: "D", chords: "D C G D".split(" ") });
+  assert.equal(ug.shapes?.name, "D major");
+  assert.equal(ug.likely, null);
 });
 
 test("analyse: a key you choose replaces the tab's or the guessed one, which stays in auto", () => {

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tuner · attunr</title>
+<title>attunr</title>
 <style>
   /* attunr.app's colours: slate night with sky accents (src/app/globals.css). Always dark, like the app. */
   :root { color-scheme: dark; --bg: #020617; --tool: #0f172a; --ink: #e2e8f0; --soft: #94a3b8; --line: #1e293b; --btn: #1e293b; --btn-line: #334155; --sky: #38bdf8; }
@@ -37,6 +37,23 @@
   .terr { margin: 0; color: oklch(71.2% 0.194 13.428); font-size: 12px; text-align: center; }
   .more { margin: 4px 0 0; font-size: 13px; color: var(--soft); text-align: center; }
   .more a { color: var(--sky); }
+  .tabs { align-self: stretch; display: flex; border-bottom: 1px solid var(--line); }
+  .tabs button { position: relative; flex: 1; height: 34px; border: 0; background: none; color: var(--soft); font: 600 14px/1 system-ui, sans-serif; cursor: pointer; }
+  .tabs button:hover { color: var(--ink); }
+  .tabs button[aria-selected="true"] { color: var(--ink); }
+  .tabs button[aria-selected="true"]::after { content: ""; position: absolute; inset: auto 0 -1px; height: 2px; background: var(--sky); }
+  section { align-self: stretch; display: flex; flex-direction: column; align-items: center; gap: inherit; }
+  section[hidden] { display: none; }
+  .mtempo { display: flex; align-items: center; gap: 12px; color: var(--soft); }
+  .mtempo button { width: 36px; height: 36px; border: 1px solid var(--btn-line); border-radius: 50%; background: var(--btn); color: var(--ink); font: 600 18px/1 system-ui, sans-serif; cursor: pointer; }
+  .mtempo button:disabled { opacity: .45; cursor: default; }
+  .mtempo input { width: 92px; border: 0; border-radius: 8px; background: none; color: var(--ink); font: 300 44px/1.1 system-ui, sans-serif; text-align: right; font-variant-numeric: tabular-nums; appearance: textfield; }
+  .mtempo input::-webkit-inner-spin-button { display: none; }
+  #mSlide { align-self: stretch; margin: 0; accent-color: var(--sky); }
+  #mDots { height: 16px; }
+  #mSet { align-self: stretch; padding-top: 10px; border-top: 1px solid var(--line); }
+  .mclose button { padding: 0; border: 0; background: none; color: var(--sky); font: inherit; text-decoration: underline; cursor: pointer; }
+  html:not(.popup) .mclose { display: none; }
   /* In the toolbar popover: no page around the card. */
   /* Chrome fits the popover to the page, up to 600px high: every state should stay under that, so nothing scrolls. */
   .popup { height: fit-content; overflow: hidden auto; }
@@ -56,7 +73,12 @@
 </head>
 <body>
 <main>
-  <h1><a class="mark" href="https://attunr.app" target="_blank" rel="noopener">attunr<i aria-hidden="true"><b style="background:#ef4444"></b><b style="background:#f97316"></b><b style="background:#eab308"></b><b style="background:#22c55e"></b><b style="background:#3b82f6"></b><b style="background:#6366f1"></b><b style="background:#a855f7"></b></i></a><span>Tuner</span></h1>
+  <h1><a class="mark" href="https://attunr.app" target="_blank" rel="noopener">attunr<i aria-hidden="true"><b style="background:#ef4444"></b><b style="background:#f97316"></b><b style="background:#eab308"></b><b style="background:#22c55e"></b><b style="background:#3b82f6"></b><b style="background:#6366f1"></b><b style="background:#a855f7"></b></i></a></h1>
+  <div class="tabs" role="tablist" aria-label="Tools">
+    <button type="button" role="tab" id="tabTuner" data-tab="tuner" aria-controls="pTuner" aria-selected="true">Tuner</button>
+    <button type="button" role="tab" id="tabMetro" data-tab="metronome" aria-controls="pMetro" aria-selected="false">Metronome</button>
+  </div>
+  <section id="pTuner" role="tabpanel" aria-labelledby="tabTuner">
   <div class="tsel"><select id="tInst" aria-label="Instrument"></select><select id="tTun" aria-label="Tuning"></select></div>
   <div class="tnote" id="tNote" aria-live="polite"><span class="idle">Ready to tune</span></div>
   <svg class="tm" id="tMeter" viewBox="-110 -10 220 40" role="img" aria-label="Tuning meter"></svg>
@@ -69,9 +91,21 @@
   <p class="tpriv">Your sound is analysed on this computer. It is never recorded or uploaded.</p>
   <div class="tauto"><label><input type="checkbox" id="tAuto" aria-describedby="tAutoNote"> Autostart: start microphone as soon as the tuner opens</label>
     <p id="tAutoNote">The microphone stops every time the tuner is closed or minimized.</p></div>
+  </section>
+  <section id="pMetro" role="tabpanel" aria-labelledby="tabMetro" hidden>
+  <div class="mtempo"><button type="button" id="mDown" aria-label="Slower">−</button>
+    <label><input type="number" id="mBpm" aria-label="Tempo in bpm"> bpm</label>
+    <button type="button" id="mUp" aria-label="Faster">+</button></div>
+  <input type="range" id="mSlide" aria-label="Tempo">
+  <div class="mdots" id="mDots" aria-hidden="true"></div>
+  <button type="button" class="tgo" id="mGo" aria-pressed="false">Start metronome</button>
+  <p class="tpriv mclose">It stops when this window closes. <button type="button" id="mTab">Open it in a tab</button> to keep it playing.</p>
+  <div id="mSet"></div>
+  </section>
   <p class="more">More tools, lessons and practice plans at <a href="https://attunr.app/tuner" target="_blank" rel="noopener">attunr.app</a></p>
 </main>
 <script src="theory.js"></script>
+<script src="metronome.js"></script>
 <script src="tuner.js"></script>
 </body>
 </html>

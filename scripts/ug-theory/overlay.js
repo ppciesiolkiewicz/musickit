@@ -2,7 +2,7 @@
 // view built from the tab's own data, autoscroll, and the names of the notes as UG's player plays an official or Pro tab.
 // Runs in the page (MAIN world) so it can read UG's data store, after theory.js (built from musickit) has set
 // window.MusickitTheory. Everything stays in this page: nothing is sent anywhere. Reader view's Liked songs asks the
-// extension (store.js, then background.js) for the list on your UG My tabs page; store.js also keeps your playlists.
+// extension (store.js, then background.js) for the list on your UG My tabs page; store.js also keeps when you last opened each song.
 //
 // Source: musickit scripts/ug-theory/overlay.js. `npm run ug-theory` copies it into the attunr extension. It runs once
 // a page: the first run sets window.__mkOverlay and any second copy stops.
@@ -23,21 +23,18 @@
   prefs.twoRows ??= false; // Reader view: lyric lines two to a row
   delete prefs.inline; // the old setting, which folded chords into the lyrics
   prefs.bpm ??= 90; // the Metronome's tempo when the tab gives none
-  prefs.sound ??= "click"; // the Metronome plays a "click" or "drums"
-  prefs.custom ??= null; // the drums' own pattern once a step is edited: { drums: { lane: 16 steps }, swing }
-  prefs.drumVol ??= 1; // the drums' volume, 0 to 1
-  prefs.groove ??= "pop"; // the drums' groove, an id from T.GROOVES
   prefs.pillMin ??= false; // the buttons at the page's corner folded to one round arrow
   prefs.barMin ??= false; // Reader view's toolbar folded to a slim strip
   prefs.bar ??= "left"; // Reader view's toolbar sits at the "top", "left" or "right"
   prefs.muted ??= false; // the Metronome keeps the beat on its dots but makes no sound
+  prefs.recLoop ??= true; // the recorder plays a take round and round
   prefs.keys ??= {}; // the key you chose for a song, by UG tab id: the chord shapes' key as parseKey reads it ("A", "C#m", "D dorian")
   prefs.shapes ??= {}; // the shape you picked for a chord, in every song, by the chord's name: its frets, low E first ("x,3,2,0,1,0")
 
   const SIZES = [14, 16, 18, 20, 22, 25, 28, 32];
   const LEARN = "https://attunr.app/learn/";
   const SPEEDS = [6, 9, 13, 18, 25, 34, 46, 62, 84]; // px a second
-  const BPM_MIN = 40, BPM_MAX = 220;
+  const BPM_MIN = T.METRO_MIN_BPM, BPM_MAX = T.METRO_MAX_BPM;
   const mod12 = (n) => ((n % 12) + 12) % 12;
   const moveKey = (k, by) => (mod12(by) ? { ...k, flat: false, pc: mod12(k.pc + by) } : k); // the key some semitones up, in the same scale
   const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -126,7 +123,7 @@
     heart: '<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/>',
     search: '<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>',
     "refresh-cw": '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
-    "trash-2": '<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+
     "external-link": '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
     minus: '<path d="M5 12h14"/>',
     plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
@@ -144,9 +141,12 @@
     "panel-top": '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/>',
     "panel-left": '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/>',
     mic: '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/>',
+    download: '<path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>',
+    "trash-2": '<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
     metronome: '<path d="M12 11.4V9.1"/><path d="m12 17 6.59-6.59"/><path d="m15.05 5.7-.218-.691a3 3 0 0 0-5.663 0L4.418 19.695A1 1 0 0 0 5.37 21h13.253a1 1 0 0 0 .951-1.31L18.45 16.2"/><circle cx="20" cy="9" r="2"/>',
     palette: '<path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>',
     check: '<path d="M20 6 9 17l-5-5"/>',
+    info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
     settings: '<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/>',
   };
   const icon = (name, size = 16) =>
@@ -384,6 +384,7 @@
     .g-notes { --acc: oklch(76.9% 0.188 70.08); }   /* amber */
     .g-text { --acc: oklch(60.6% 0.25 292.717); }   /* violet */
     .g-metro { --acc: oklch(64.5% 0.246 16.439); }  /* rose */
+    .g-rec { --acc: oklch(63.7% 0.237 25.331); }    /* red */
     .glbl { position: absolute; top: 0; left: 9px; transform: translateY(-50%); display: inline-flex; align-items: center; gap: 4px;
       padding: 0 5px; background: var(--tool); color: color-mix(in oklab, var(--acc) 70%, var(--ink)); font-weight: 600; font-size: 11px; line-height: 1; white-space: nowrap; }
     .grp .chk { display: inline-flex; align-items: center; gap: 6px; margin: 0 4px 0 6px; cursor: pointer; }
@@ -468,6 +469,47 @@
     .tpop .terr.note { color: var(--ink); }
     /* Under the meter: what happens to the sound and to Chrome's microphone permission. */
     .tpop .tmic { align-self: stretch; margin: 0; padding-top: 8px; border-top: 1px solid var(--line); color: var(--soft); font-size: 12px; line-height: 1.4; }
+    /* The recorder's popover, in the tuner's frame. */
+    .ctl button.recOn { border-color: var(--out); color: var(--out); font-variant-numeric: tabular-nums; }
+    /* Takes: a modal dialog. Recording itself happens from the toolbar, with the song in sight. */
+    .rpop { width: 520px; max-width: calc(100vw - 32px); max-height: calc(100vh - 32px); box-sizing: border-box; padding: 0; overflow-y: auto; background: var(--tool); color: var(--ink);
+      border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 20px 60px rgb(0 0 0 / .5); font: 14px/1.4 system-ui, -apple-system, sans-serif; }
+    .rpop::backdrop { background: rgb(0 0 0 / .5); }
+    .rpop > div { display: grid; gap: 14px; padding: 18px 20px 20px; }
+    .rpop .th { display: flex; align-items: center; justify-content: space-between; }
+    .rpop h2 { margin: 0; font: 650 17px/1.3 system-ui, sans-serif; }
+    .rpop p { margin: 0; color: var(--soft); font-size: 13px; }
+    .rpop p.terr { color: var(--out); }
+    .rpop a { color: var(--link); }
+    .rpop .thb { display: flex; gap: 4px; }
+    .rpop .thb button { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--soft); cursor: pointer; }
+    .rpop .thb button:hover { color: var(--ink); background: var(--btn-hover); }
+    .rpop .thb button[aria-expanded="true"] { color: var(--sky); }
+    .rpop dl { margin: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; color: var(--soft); font-size: 13px; }
+    .rpop dl[hidden] { display: none; }
+    .rpop dt { color: var(--ink); font-weight: 600; }
+    .rpop dd { margin: 0 0 8px; }
+    .rpop dd:last-child { margin: 0; }
+    .rpop .rin select { flex: 1; min-width: 0; height: 30px; border: 1px solid var(--btn-line); border-radius: 8px; background: var(--btn); color: var(--ink); font: 600 13px/1 system-ui, sans-serif; padding: 0 6px; }
+    .rpop .rgo { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+    .rpop .tgo { min-width: 150px; height: 38px; border-radius: 999px; border: 1px solid var(--out); cursor: pointer; background: color-mix(in oklab, var(--out) 15%, var(--btn)); color: var(--ink); font: 600 14px/1 system-ui, sans-serif; }
+    .rpop .tgo:hover { background: color-mix(in oklab, var(--out) 25%, var(--btn)); }
+    .rpop button:focus-visible, .rpop select:focus-visible, .rpop a:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
+    .rpop button:disabled, .rpop select:disabled { opacity: .45; cursor: default; }
+    .rpop .empty { padding: 20px; border: 1px dashed var(--btn-line); border-radius: 10px; text-align: center; }
+    .rpop ul { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+    .rpop li { display: flex; align-items: center; gap: 8px; }
+    .rpop .tk { flex: 1; min-width: 0; }
+    .rpop .tk b { font-weight: 600; }
+    .rpop .wave { position: relative; display: block; height: 30px; margin-top: 2px; color: var(--soft); }
+    .rpop .wave svg { display: block; width: 100%; height: 100%; }
+    .rpop .on .wave { color: var(--sky); }
+    .rpop .wave i { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--ink); }
+    .rpop li small { margin-left: 8px; color: var(--soft); font-size: 12px; font-variant-numeric: tabular-nums; }
+    .rpop li button { display: inline-grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid var(--btn-line); border-radius: 8px; background: var(--btn); color: var(--ink); cursor: pointer; }
+    .rpop li button:hover { background: var(--btn-hover); }
+    .rpop li.on button[data-r^="play"] { border-color: var(--sky); }
+    .rpop label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
 
     /* The song's tuning, in the toolbar and under the song's name: point at it, focus it or press it for its strings. */
     .tuneBtn { padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 600; text-align: left; cursor: pointer;
@@ -553,32 +595,13 @@
     @media (pointer: coarse) { .pop .vars button { height: 40px; } .pop .strum { height: 40px; } }
     .pop p { margin: 0 0 4px; }
     .pop .notes { margin-top: 6px; color: var(--notes); }
-    /* The Metronome's dots: one for each beat of the bar, lit as it clicks; the first is the bar's first beat. */
-    .dots { display: inline-flex; gap: 5px; margin-left: 6px; }
-    .dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
-    .dots i.on { background: var(--chord); }
-    .dots i:first-child.on { background: var(--out); }
+    ${T.METRO_CSS}
+    .mdots { margin-left: 6px; }
     .cfg-wrap { position: relative; display: inline-flex; }
     .ctl button.cog { display: inline-grid; place-items: center; padding: 0; color: var(--soft); }
     .ctl button.cog[aria-expanded="true"], .ctl button.cog:hover { color: var(--ink); }
-    .mcfg { position: fixed; z-index: 2147483200; width: 540px; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); overflow-y: auto; box-sizing: border-box; display: grid; gap: 12px;
+    .mcfg { position: fixed; z-index: 2147483200; width: 420px; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); overflow-y: auto; box-sizing: border-box; display: grid; gap: 12px;
       background: var(--tool); border: 1px solid var(--line); border-radius: 12px; padding: 16px; box-shadow: 0 8px 28px rgb(0 0 0 / .25); }
-    .mrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--soft); font-size: 14px; }
-    .mrow input[type="range"] { width: 200px; }
-    .pgrid { display: grid; gap: 4px; }
-    .plane { display: flex; align-items: center; gap: 2px; }
-    .plane .pl { width: 64px; flex: none; font-size: 12px; color: var(--soft); }
-    /* min-width 0: the toolbar's .ctl button rule gives every button 32px, which made 16 steps 600px wide. */
-    .plane button { flex: 1 1 0; min-width: 0; width: auto; height: 26px; padding: 0; border: 1px solid var(--line); border-radius: 3px; background: var(--bg); cursor: pointer; }
-    .plane button:nth-child(4n+2):not(:nth-child(2)) { margin-left: 4px; } /* a gap before each beat: steps 5, 9 and 13 */
-    .plane button[data-v="x"] { background: var(--sky); border-color: var(--sky); }
-    .plane button[data-v="X"] { background: oklch(82.8% 0.189 84.429); border-color: oklch(82.8% 0.189 84.429); }
-    .plane button:disabled { opacity: .45; cursor: default; }
-    #pClear { align-self: start; height: 28px; border: 1px solid var(--btn-line); border-radius: 8px; background: var(--btn); color: var(--ink); font: 600 12px/1 system-ui, sans-serif; padding: 0 10px; cursor: pointer; }
-    #pClear:disabled { opacity: .5; cursor: default; }
-    .mrow select { height: 30px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink);
-      font: 600 13px/1 system-ui, sans-serif; padding: 0 6px; }
-    .mrow select:disabled { opacity: .5; }
     .pop i { font-style: normal; color: var(--soft); font-size: 11px; }
     /* A note's number when the note is outside the key: rose, and pointing at it (or focusing it) says why. */
     :is(td.notes, .pop) i.off { color: var(--out); text-decoration: underline dotted; text-underline-offset: 2px; cursor: help; }
@@ -611,8 +634,8 @@
     .lk-q input::-webkit-search-cancel-button { display: none; }
     .lk-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 47px; box-sizing: border-box; padding: 8px 10px 8px 16px; border-bottom: 1px solid var(--line); }
     .lk-head h2, .lk-head p { flex: 1; min-width: 0; margin: 0; font: 13px/1.4 system-ui, sans-serif; color: var(--soft); }
-    .lk-head h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .lk-head h2:has(b) { flex-basis: 180px; display: flex; gap: 8px; } /* in a narrow box the buttons go under the name */
+    .lk-head h2 { flex: 1 0 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lk-head h2:has(b) { flex: 1 1 180px; display: flex; gap: 8px; } /* in a narrow box the buttons go under the name */
     .lk-head h2 b { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--head); font-weight: 650; }
     .lk-head h2 span { flex: none; }
     .lk-head p { flex-basis: 260px; color: var(--ink); }
@@ -621,10 +644,7 @@
     .lk-btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 28px; padding: 0 10px; border: 1px solid var(--btn-line); border-radius: 8px;
       background-color: var(--btn); color: var(--ink); font: 600 12px/1 system-ui, sans-serif; text-decoration: none; cursor: pointer; white-space: nowrap; }
     .lk-btn:hover { background-color: var(--btn-hover); }
-    .lk-btn.del { border-color: color-mix(in oklab, var(--out) 60%, transparent); color: var(--out); }
-    .lk-name { flex: 1; display: flex; gap: 6px; min-width: 0; margin: 0; }
-    .lk-name input { flex: 1; min-width: 0; height: 28px; box-sizing: border-box; border: 1px solid var(--btn-line); border-radius: 8px; background: var(--bg); color: var(--ink);
-      font: 14px system-ui, sans-serif; padding: 0 8px; }
+    .lk-btn:disabled { opacity: .6; background-color: transparent; cursor: default; }
     .lk-list { flex: 1; overflow: auto; margin: 0; padding: 6px 8px 24px; list-style: none; overscroll-behavior: contain; }
     .lk-list li { display: flex; align-items: center; margin: 0; border-radius: 8px; }
     .lk-go { flex: 1; min-width: 0; box-sizing: border-box; display: block; padding: 7px 8px; border: 0; border-radius: 8px; background: none; color: inherit;
@@ -637,13 +657,7 @@
     .lk-list .ext { display: flex; align-items: center; gap: 8px; }
     .lk-list .ext .ic { flex: none; color: var(--soft); }
     .lk-list mark { background: color-mix(in oklab, var(--warn) 28%, transparent); color: inherit; border-radius: 2px; }
-    /* A song's own buttons show on its row under the pointer or the keyboard's focus, and always on a touch screen. */
-    .lk-act { flex: none; display: grid; place-items: center; width: 32px; height: 32px; margin-right: 4px; padding: 0; border: 0; border-radius: 8px; background: none;
-      color: var(--soft); cursor: pointer; opacity: 0; }
-    .lk-act:hover, .lk-act[aria-expanded="true"] { color: var(--ink); background: color-mix(in oklab, var(--ink) 10%, transparent); }
-    li:hover > .lk-act, li:focus-within > .lk-act, .lk-act[aria-expanded="true"] { opacity: 1; }
-    @media (hover: none) { .lk-act { opacity: 1; width: 40px; height: 40px; margin-right: 0; } }
-    /* The song that's opening: its buttons give way to this until its page comes. */
+    /* The song that's opening, until its page comes. */
     .lk-wait { flex: none; display: flex; align-items: center; gap: 7px; padding: 0 12px; color: var(--soft); font-size: 12.5px; }
     .lk-wait i { width: 14px; height: 14px; box-sizing: border-box; border: 2px solid var(--btn-line); border-top-color: var(--sky); border-radius: 50%; animation: lk-turn .8s linear infinite; }
     @keyframes lk-turn { to { transform: rotate(1turn); } }
@@ -653,19 +667,31 @@
     .lk-status { display: flex; align-items: center; gap: 10px; margin: 0; padding: 8px 16px; border-top: 1px solid var(--line); color: var(--ink); font-size: 13px; }
     .lk-status:empty { display: none; }
     .lk-status span { min-width: 0; overflow-wrap: anywhere; }
-    /* Add this song's menu: your playlists, ticked where the song is in one, and New playlist. */
-    .lk-menu { position: fixed; width: 240px; max-width: calc(100vw - 16px); max-height: min(320px, calc(100vh - 16px)); box-sizing: border-box; display: flex; flex-direction: column;
+    /* The menu of Add this song: a search, New playlist, and your liked songs and playlists, ticked where the song is in one. */
+    .lk-menu { position: fixed; width: 280px; max-width: calc(100vw - 16px); max-height: min(320px, calc(100vh - 16px)); box-sizing: border-box; display: flex; flex-direction: column;
       gap: 2px; padding: 6px; background: var(--tool); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 28px rgb(0 0 0 / .3); }
     .lk-menu h3 { margin: 4px 8px 6px; font: 600 12px/1.3 system-ui, sans-serif; text-transform: none; letter-spacing: 0; color: var(--soft); overflow-wrap: anywhere; }
     .lk-menu .pls { min-height: 0; overflow: auto; display: grid; gap: 2px; }
     .lk-menu .it { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 8px; border: 0; border-radius: 8px; background: none; color: var(--ink);
       font: 600 13px/1.2 system-ui, sans-serif; text-align: left; cursor: pointer; }
-    .lk-menu .it:hover { background: var(--btn-hover); }
+    .lk-menu .it:disabled { cursor: default; }
+    .lk-menu .it[aria-busy="true"] { opacity: .5; }
+    .lk-menu .it:not(:disabled):hover { background: var(--btn-hover); }
     .lk-menu .it:focus-visible { outline-offset: -2px; }
     .lk-menu .it span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .lk-menu .it .ic { flex: none; }
     .lk-menu .it[aria-pressed="false"] .ic { visibility: hidden; }
-    .lk-menu .lk-name { flex: none; padding: 4px; }
+    .lk-menu .find { flex: none; display: flex; align-items: center; gap: 8px; height: 36px; box-sizing: border-box; margin: 0 2px 4px; padding: 0 10px; border: 1px solid var(--btn-line);
+      border-radius: 8px; background: var(--bg); color: var(--soft); }
+    .lk-menu .find:focus-within { border-color: var(--sky); }
+    .lk-menu .find input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--ink); font: 14px system-ui, sans-serif; }
+    .lk-menu .it.new { color: var(--sky); }
+    .lk-menu .lk-name { display: flex; gap: 6px; padding: 0 2px 4px; }
+    .lk-menu .lk-name input { flex: 1; min-width: 0; height: 36px; box-sizing: border-box; border: 1px solid var(--btn-line); border-radius: 8px; background: var(--bg); color: var(--ink);
+      font: 14px system-ui, sans-serif; padding: 0 10px; }
+    .lk-menu .lk-name .lk-btn { height: 36px; }
+    .lk-menu .none { margin: 0; padding: 8px; color: var(--soft); font-size: 13px; }
+    .lk-menu .note { flex: none; margin: 4px 2px 0; padding: 8px 6px 4px; border-top: 1px solid var(--line); color: var(--soft); font-size: 12px; line-height: 1.4; }
     .lk-menu .err { margin: 0; padding: 2px 8px 6px; color: var(--out); font-size: 12px; }
     .box .dot { fill: var(--chord); }
     .box .fn { fill: var(--tool); font: 700 8px system-ui, sans-serif; }
@@ -680,6 +706,7 @@
   <div class="tip" id="tip" role="tooltip" hidden></div>
   <div class="liked" id="liked" role="dialog" aria-label="Your songs" hidden></div>
   <div class="tpop" id="tpop" role="dialog" aria-label="Tuner" hidden></div>
+  <dialog class="rpop" id="rpop" aria-labelledby="recTitle"><div></div></dialog>
   <div class="tunepop" id="tunepop" role="dialog" aria-label="Tuning" hidden></div>
   <div class="wrap">
     <div class="panel" id="panel" hidden></div>
@@ -1210,25 +1237,20 @@
           <button type="button" id="aReset" aria-label="Reset text size" title="Reset text size">${icon("rotate-ccw", 14)}</button>
           <label class="chk"><input type="checkbox" id="rTwoRows" ${prefs.twoRows ? "checked" : ""}> Two rows per line</label></div>
         <div class="ctl grp g-metro" role="group" aria-label="Metronome/drums"><span class="glbl">${icon("metronome", 12)}Metronome/drums</span>${song.bpm ? `<span class="hint" id="bpmHint" hidden>Tempo in this tab: ${song.bpm} bpm</span>` : `<span class="hint" title="This tab doesn't give a tempo, so set your own.">No tempo in this tab</span>`}
-          <button type="button" id="metro" aria-pressed="${metroOn}">${metroLabel(metroOn)}</button>
+          <button type="button" id="metro" aria-pressed="${metro.playing}">${metroLabel(metro.playing)}</button>
           <button type="button" id="bpmDown" aria-label="Metronome slower">${icon("minus", 14)}</button>
           <output id="bpm" title="Double-click to type a tempo"></output>
           <button type="button" id="bpmUp" aria-label="Metronome faster">${icon("plus", 14)}</button>
           <button type="button" id="mute" aria-pressed="${prefs.muted}">${muteLabel()}</button>
-          <span class="dots" id="dots" aria-hidden="true">${"<i></i>".repeat(barBeats())}</span>
+          <span class="mdots" id="dots" aria-hidden="true">${T.metroDots(metro)}</span>
           <span class="cfg-wrap">
             <button type="button" id="metroCfg" class="cog" aria-label="Metronome settings" aria-expanded="false" aria-controls="mcfg">${icon("settings")}</button>
-            <div class="mcfg" id="mcfg" hidden>
-              <div class="mrow">Sound <span class="seg" role="group" aria-label="Sound">${[["click", "Click"], ["drums", "Drums"]].map(([v, label]) =>
-                `<button type="button" data-sound="${v}" aria-pressed="${prefs.sound === v}">${label}</button>`).join("")}</span></div>
-              <label class="mrow">Groove <select id="groove" ${prefs.sound === "drums" ? "" : "disabled"}>${T.GROOVES.map((g) =>
-                `<option value="${g.id}" ${!prefs.custom && prefs.groove === g.id ? "selected" : ""}>${esc(g.name)}</option>`).join("")}${prefs.custom ? `<option value="" selected disabled>Custom</option>` : ""}</select></label>
-              <label class="mrow">Volume <input type="range" id="drumVol" min="0" max="1" step="0.01" value="${prefs.drumVol}" aria-label="Drums volume" ${prefs.sound === "drums" ? "" : "disabled"}></label>
-              <label class="mrow">Swing <input type="range" id="drumSwing" min="0" max="1" step="0.05" value="${groove()?.swing ?? namedGroove().swing}" aria-label="Swing, 0 straight to 1 triplet" ${prefs.sound === "drums" ? "" : "disabled"}></label>
-              <div class="pgrid" id="pgrid" role="group" aria-label="Drum pattern: click a step for on, again for an accent"></div>
-              <button type="button" id="pClear" ${prefs.sound === "drums" ? "" : "disabled"}>Clear pattern</button>
-            </div>
+            <div class="mcfg" id="mcfg" hidden><div id="metroSet"></div></div>
           </span></div>
+        <div class="ctl grp g-rec" role="group" aria-label="Record"><span class="glbl">${icon("mic", 12)}Record</span>
+          <button type="button" id="rec"></button>
+          <button type="button" id="recTakes" aria-haspopup="dialog"></button>
+          <button type="button" id="recStop" hidden></button></div>
         </div>
         <p class="nerr" id="nErr" role="alert" hidden></p>
       </div></div>
@@ -1260,7 +1282,7 @@
     $("likedBtn").onclick = () => showLiked($("liked").hidden);
     $("rTwoRows").onchange = (e) => setLayout({ twoRows: e.target.checked });
     bindTheme(r);
-    $("metro").onclick = () => setMetronome(!metroOn);
+    $("metro").onclick = () => setMetronome(!metro.playing);
     $("tune").onclick = () => { if (!tunerOpen) forSong = false; setTuner(!tunerOpen); }; // your own tuning, not the song's
     $("barMin").onclick = () => setBarMin(!prefs.barMin);
     for (const b of r.querySelectorAll("[data-bar]")) b.onclick = () => setBar(b.dataset.bar);
@@ -1273,12 +1295,11 @@
       if (!e.target.closest?.(".cfg-wrap")) showCfg(false);
       if (!e.target.closest?.(".tm-wrap")) showThemes(false);
     };
-    for (const b of r.querySelectorAll("[data-sound]")) b.onclick = () => setSound({ sound: b.dataset.sound });
-    $("groove").onchange = (e) => setSound({ groove: e.target.value, custom: null });
-    $("drumVol").oninput = (e) => { prefs.drumVol = Number(e.target.value); savePrefs(); };
-    $("drumSwing").oninput = (e) => editPattern((c) => { c.swing = Number(e.target.value); });
-    $("pClear").onclick = () => editPattern((c) => { c.drums = {}; });
-    drawGrid();
+    T.mountMetroPanel($("metroSet"), metro, { noTab: true, changed: metroChanged });
+    $("rec").onclick = toggleRecord;
+    $("recTakes").onclick = () => showTakes(true);
+    $("recStop").onclick = stopTake;
+    drawRec();
     drawBpm();
     const sheet = $("sheet");
     // With a popover open, another chord waits a moment: the pointer may only be crossing it on the way into the popover.
@@ -1563,7 +1584,8 @@
     if (on) {
       readerShift = shift;
       readerSteps = startSteps = shift > 6 ? shift - 12 : shift;
-      bpm = song.bpm || prefs.bpm;
+      metro.setBpm(song.bpm || prefs.bpm);
+      metro.setBeats(T.barBeatsFor(song.beats));
       r.hidden = false;
       drawReader();
       pageOverflow = document.documentElement.style.overflow;
@@ -1578,6 +1600,10 @@
       r.hidden = true;
       setMetronome(false);
       setTuner(false);
+      recorder.stop();
+      recorder.finish(); // closing Reader view turns the microphone off at once
+      stopTake();
+      showTakes(false);
       hideTune();
       r.innerHTML = "";
       hidePop();
@@ -1669,7 +1695,7 @@
     prefs.barMin = on;
     savePrefs();
     hideTune();
-    if (on) { setTuner(false); showCfg(false); }
+    if (on) { setTuner(false); showCfg(false); showTakes(false); }
     drawBar();
   }
 
@@ -1802,9 +1828,10 @@
     placeTuner();
   }
 
-  function placeTuner() {
-    const pop = $("tpop");
-    let b = $("tune")?.getBoundingClientRect();
+  const placeTuner = () => placeBeside($("tpop"), $("tune"));
+  // A popover beside its toolbar button: to the right of a left toolbar, to the left of a right one, under a top one.
+  function placeBeside(pop, btn) {
+    let b = btn?.getBoundingClientRect();
     if (!b) return;
     if (!b.width) b = $("reader").querySelector(".songhead .tuneBtn")?.getBoundingClientRect() ?? b; // the toolbar is folded
     const w = pop.offsetWidth, h = pop.offsetHeight;
@@ -1934,6 +1961,7 @@
     b?.setAttribute("aria-pressed", String(open));
     b?.setAttribute("aria-expanded", String(open));
     if (!open) { stopMic(); micPaused = false; pop.hidden = true; return; }
+    showTakes(false);
     pop.innerHTML = tunerHtml();
     pop.hidden = false;
     placeTuner();
@@ -2190,14 +2218,15 @@
   }
 
   // Your playlists on UG: [{ id, name, count, songs, loading, error }], where songs come when you open one. Their ids
-  // begin with "ug:", so they can't be taken for attunr's own.
+  // begin with "ug:".
   let ugLists = null;
   let ugLoading = null;
   let ugError = "";
-  const isUg = (id) => !!id?.startsWith("ug:");
   const ugById = (id) => ugLists?.find((l) => l.id === id);
   const drawLists = () => {
-    if (!$("liked").hidden && tab === "lists") drawSongs();
+    if ($("liked").hidden) return;
+    if (tab === "lists") drawSongs();
+    if (menu) drawMenu();
   };
   function getUgLists(fresh = false) {
     if (ugLoading) return;
@@ -2219,13 +2248,10 @@
 
   let tab = "liked"; // the box's tab: "liked", "lists" (Playlists) or "find" (Search songs)
   let openList = null; // the id of the playlist that's open in Playlists
-  let headForm = ""; // what the row under the search asks for: a new name ("rename") for a playlist, or whether to "delete" it
   const queries = { liked: "", lists: "", find: "" }; // what's typed in each tab, until the box closes
 
-  // Your playlists and when you last opened each song: { playlists: [{ id, name, songs }], opened: { tab id: time } }.
-  // store.js keeps them, and answers each change with the whole library as it is after it.
+  // When you last opened each song: { opened: { tab id: time } }, which store.js keeps.
   let library = null;
-  let libraryFailed = false;
   let libraryAsked = 0;
   const libraryWaiting = new Map();
 
@@ -2235,7 +2261,7 @@
     if (!w) return;
     libraryWaiting.delete(e.data.id);
     clearTimeout(w.timer);
-    if (e.data.ok && Array.isArray(e.data.value?.playlists)) w.ok((library = e.data.value));
+    if (e.data.ok && e.data.value?.opened) w.ok((library = e.data.value));
     else w.no(new Error(e.data.error || "no answer"));
   });
 
@@ -2249,46 +2275,21 @@
   }
 
   async function getLibrary() {
-    await askLibrary("get").then(() => { libraryFailed = false; }, () => { libraryFailed = !library; });
-    if ($("liked").hidden) return;
-    if (tab === "lists" && !headForm) drawHead();
-    if (tab === "lists" || prefs.likedOrder === "opened") drawSongs();
-    if (menu) drawMenu();
+    await askLibrary("get").catch(() => {});
+    if (!$("liked").hidden && tab === "liked" && prefs.likedOrder === "opened") drawSongs();
   }
 
-  const LIBRARY_ERRORS = {
-    "name-empty": "Type a name for the playlist.",
-    "name-taken": "You already have a playlist with that name.",
-    "lists-full": "You have 100 playlists, which is the most attunr keeps. Delete one to make another.",
-    "songs-full": "This playlist has 500 songs, which is the most it can hold.",
-    gone: "That playlist was deleted in another tab.",
-  };
-  // Makes one change and gives back what went wrong, or "" when it's saved.
-  async function changeLibrary(op, fields) {
-    try {
-      await askLibrary(op, fields);
-      return "";
-    } catch (err) {
-      if (err.message === "gone") getLibrary();
-      return LIBRARY_ERRORS[err.message] || "That change isn't saved. Reload the page and try again.";
-    }
-  }
-
-  const listById = (id) => library?.playlists.find((l) => l.id === id);
   const songCount = (n) => `${n} ${n === 1 ? "song" : "songs"}`;
 
-  // The song that's open now, as a playlist keeps it.
+  // The song that's open now, as your lists on UG give it.
   function songHere() {
     const t = window.UGAPP?.store?.page?.data?.tab;
     return { id: song.id, song: song.name, artist: song.artist, type: String(t?.type || ""), version: Number(t?.version) || 1, url: location.origin + location.pathname };
   }
 
-  // A line at the bottom of the box: what just happened, with an Undo when there is one.
-  function say(words, undo) {
-    const p = $("lkStatus");
-    if (!p) return;
-    p.innerHTML = words ? `<span>${esc(words)}</span>${undo ? `<button type="button" class="lk-btn">Undo</button>` : ""}` : "";
-    if (undo) p.querySelector("button").onclick = undo;
+  // A line at the bottom of the box: what just happened.
+  function say(words) {
+    if ($("lkStatus")) $("lkStatus").innerHTML = words ? `<span>${esc(words)}</span>` : "";
   }
 
   const TABS = [["liked", "Liked"], ["lists", "Playlists"], ["find", "Search songs"]];
@@ -2317,13 +2318,6 @@
       <ul class="lk-list" id="lkList"></ul>
       <p class="lk-status" id="lkStatus" role="status"></p></div>`;
     p.onclick = (e) => { if (e.target === p) showLiked(false, true); }; // a click outside the box closes it
-    // Escape puts away a form or a question in the box first.
-    p.onkeydown = (e) => {
-      if (e.key !== "Escape" || !headForm || !e.target.closest?.("#lkHead")) return;
-      e.preventDefault();
-      e.stopPropagation();
-      setHead("");
-    };
     $("lkClose").onclick = () => showLiked(false, true);
     for (const b of p.querySelectorAll("[data-tab]")) b.onclick = () => { setTab(b.dataset.tab); $("lkQ").focus(); };
     p.querySelector(".lk-tabs").onkeydown = (e) => {
@@ -2348,24 +2342,19 @@
         else showLiked(false, true);
       }
     };
-    // Up and down move through the list, and up from the first row goes back to the search. Right and left move
-    // between a song and its own buttons.
+    // Up and down move through the list, and up from the first row goes back to the search.
     $("lkList").onkeydown = (e) => {
       const li = e.target.closest?.("li");
       if (e.key === "Escape" && opening) { e.preventDefault(); e.stopPropagation(); stopOpening(true); return; }
       if (!li || !/^Arrow/.test(e.key)) return;
       e.preventDefault();
-      if (e.key === "ArrowRight") e.target.closest("a, button").nextElementSibling?.focus();
-      else if (e.key === "ArrowLeft") e.target.closest("a, button").previousElementSibling?.focus();
-      else (((e.key === "ArrowDown" ? li.nextElementSibling : li.previousElementSibling)?.querySelector(".lk-go")) || (e.key === "ArrowUp" ? q : e.target)).focus();
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") (((e.key === "ArrowDown" ? li.nextElementSibling : li.previousElementSibling)?.querySelector(".lk-go")) || (e.key === "ArrowUp" ? q : e.target)).focus();
     };
     // A plain click opens the song here, after any unsaved note is saved; Cmd/Ctrl-click opens a new tab as usual.
     $("lkList").onclick = (e) => {
       const el = e.target.closest?.("a, button");
       if (!el) return;
       if (el.dataset.list) return showList(el.dataset.list);
-      const id = el.closest("li").dataset.song;
-      if (el.classList.contains("drop")) return dropSong(id);
       if (el.target === "_blank" || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
       openLiked(el.href);
@@ -2393,7 +2382,6 @@
     $("lkQ").focus();
   }
   function showTab() {
-    headForm = "";
     hideMenu();
     say("");
     for (const b of root.querySelectorAll(".lk-tabs [data-tab]")) {
@@ -2428,7 +2416,6 @@
       const a = li.querySelector(".lk-go"), on = !!opening && a.href === opening;
       a.toggleAttribute("aria-busy", on);
       if (on) a.setAttribute("aria-busy", "true");
-      for (const b of li.querySelectorAll(".lk-act")) b.hidden = on;
       const w = li.querySelector(".lk-wait");
       if (on && !w) {
         li.insertAdjacentHTML("beforeend", `<span class="lk-wait" role="status"><i></i>Opening…</span>`);
@@ -2453,27 +2440,23 @@
     if (opening === url) location.href = url; // unless you pressed Escape while the note was saving
   }
 
-  // ---- changing playlists
-
-  function setHead(form) {
-    headForm = form;
-    drawHead();
-    if (!form) ($("plRename") || $("lkQ")).focus();
-  }
+  // ---- adding the open song to your lists on UG
 
   // The row under the search: what's listed and what you can do with it.
   function drawHead() {
     const h = $("lkHead");
     if (!h) return;
+    const addBtn = `<button type="button" class="lk-btn" id="plAdd" aria-haspopup="dialog" aria-expanded="false" title="Add the song that's open now to your liked songs or playlists on Ultimate Guitar">${icon("plus", 13)}Add this song</button>`;
     h.hidden = tab === "find";
-    const list = tab === "lists" && openList ? listById(openList) : null;
     const onUg = tab === "lists" ? ugById(openList) : null;
-    if (tab === "lists" && openList && !onUg && (isUg(openList) || (library && !list))) openList = null; // deleted in another tab, or on UG
+    if (openList && !onUg && ugLists) openList = null; // deleted on UG
     if (tab === "liked") {
       h.innerHTML = `<h2 id="lkCount"></h2>
         <span class="seg" role="group" aria-label="Order">${[["recent", "Last liked", "The songs you liked last come first"], ["opened", "Last opened", "The songs you opened last come first"], ["az", "A–Z", "By artist, then song"]].map(([v, label, t]) =>
           `<button type="button" data-order="${v}" aria-pressed="${(prefs.likedOrder || "recent") === v}" title="${t}">${label}</button>`).join("")}</span>
+        ${addBtn}
         <button type="button" class="close" id="lkFresh" aria-label="Load the list again" title="Load the list again">${icon("refresh-cw", 14)}</button>`;
+      $("plAdd").onclick = showMenu;
       $("lkFresh").onclick = () => { liked = null; getLiked(true); drawSongs(); };
       for (const b of h.querySelectorAll("[data-order]")) b.onclick = () => {
         prefs.likedOrder = b.dataset.order;
@@ -2482,164 +2465,292 @@
         drawSongs();
         $("lkList").scrollTop = 0;
       };
-    } else if (headForm === "rename" && list) {
-      h.innerHTML = `<form class="lk-name"><input id="plName" maxlength="60" autocomplete="off" aria-label="New name" placeholder="New name" value="${esc(list.name)}">
-        <button class="lk-btn">Save</button><button type="button" class="lk-btn" id="plCancel">Cancel</button></form>`;
-      const input = $("plName");
-      h.querySelector("form").onsubmit = async (e) => {
-        e.preventDefault();
-        const bad = await changeLibrary("rename", { list: openList, name: input.value });
-        if (bad) return say(bad);
-        say("");
-        setHead("");
-      };
-      $("plCancel").onclick = () => { say(""); setHead(""); };
-      input.focus();
-      input.select();
-    } else if (headForm === "delete" && list) {
-      h.innerHTML = `<p id="plAsk">Delete “${esc(list.name)}” with its ${songCount(list.songs.length)}? You can't undo this. Your songs stay on Ultimate Guitar.</p>
-        <button type="button" class="lk-btn" id="plKeep">Keep playlist</button><button type="button" class="lk-btn del" id="plDelete" aria-describedby="plAsk">Delete playlist</button>`;
-      $("plKeep").onclick = () => setHead("");
-      $("plDelete").onclick = deleteList;
-      $("plKeep").focus();
     } else if (onUg) {
       h.innerHTML = `<button type="button" class="close" id="plBack" aria-label="Back to your playlists" title="Back to your playlists">${icon("chevron-left", 16)}</button>
         <h2 title="${esc(onUg.name)}"><b>${esc(onUg.name)}</b><span id="lkCount"></span></h2>
+        ${addBtn}
         <button type="button" class="close" id="lkFresh" aria-label="Load the playlist again" title="Load the playlist again">${icon("refresh-cw", 14)}</button>`;
       $("plBack").onclick = () => { setTab("lists"); $("lkQ").focus(); };
+      $("plAdd").onclick = showMenu;
       $("lkFresh").onclick = () => { onUg.songs = null; getUgSongs(onUg, true); drawSongs(); };
-    } else if (list) {
-      const inIt = list.songs.some((t) => t.id === song?.id);
-      h.innerHTML = `<button type="button" class="close" id="plBack" aria-label="Back to your playlists" title="Back to your playlists">${icon("chevron-left", 16)}</button>
-        <h2 title="${esc(list.name)}"><b>${esc(list.name)}</b><span id="lkCount"></span></h2>
-        ${inIt ? "" : `<button type="button" class="lk-btn" id="plHere">${icon("plus", 13)}Add this song</button>`}
-        <button type="button" class="close" id="plRename" aria-label="Rename playlist" title="Rename playlist">${icon("pencil", 14)}</button>
-        <button type="button" class="close" id="plDel" aria-label="Delete playlist" title="Delete playlist">${icon("trash-2", 14)}</button>`;
-      $("plBack").onclick = () => { setTab("lists"); $("lkQ").focus(); };
-      if ($("plHere")) $("plHere").onclick = async () => {
-        const bad = await changeLibrary("add", { list: openList, song: songHere() });
-        say(bad || `Added “${song.name}”.`);
-        drawHead();
-        drawSongs();
-        $("lkQ").focus();
-      };
-      $("plRename").onclick = () => setHead("rename");
-      $("plDel").onclick = () => (list.songs.length ? setHead("delete") : deleteList());
     } else if (tab === "lists") {
-      h.innerHTML = `<h2 id="lkCount"></h2><button type="button" class="lk-btn" id="plHere" aria-haspopup="dialog" aria-expanded="false" title="Add the song that's open now to a playlist, or to a new one">${icon("plus", 13)}Add this song</button>
+      h.innerHTML = `<h2 id="lkCount"></h2>${addBtn}
         <button type="button" class="close" id="lkFresh" aria-label="Load your Ultimate Guitar playlists again" title="Load your Ultimate Guitar playlists again">${icon("refresh-cw", 14)}</button>`;
       $("lkFresh").onclick = () => { ugLists = null; getUgLists(true); drawSongs(); };
-      $("plHere").onclick = showMenu;
+      $("plAdd").onclick = showMenu;
     }
   }
 
-  async function deleteList() {
-    const name = listById(openList)?.name;
-    const bad = await changeLibrary("delete", { list: openList });
-    if (!bad) setTab("lists");
-    say(bad || `Deleted “${name}”.`);
-    $("lkQ")?.focus();
+  // UG has no other way in: attunr works the Save button on UG's own page, behind Reader view, as you would. Its menu lists
+  // your playlists as options, each with the playlist's id and whether the song is in it. On a song you haven't saved, the
+  // button first saves it to My tabs, your liked songs. It's found by its heart, so UG's language doesn't matter.
+  const ugHeart = (b) => b.querySelector("path")?.getAttribute("d") || "";
+  const ugSave = () => [...document.querySelectorAll("button[aria-expanded]")].find((b) => /^M(2\.61 9\.7|14 2c2\.485)/.test(ugHeart(b)));
+  const ugSaved = () => { const b = ugSave(); return !!b && ugHeart(b).startsWith("M2.61"); };
+  const ugOptions = () => [...document.querySelectorAll('[role="dialog"] [role="option"][data-key]')];
+  const ugOption = (key) => ugOptions().find((o) => o.dataset.key === key);
+  const ugOpen = () => ugSave()?.getAttribute("aria-expanded") === "true";
+  // UG's open menu: the dialog with a heart in it.
+  const ugMenu = () => [...document.querySelectorAll('[role="dialog"]')].find((d) => [...d.querySelectorAll("button")].some((b) => /^M(2\.61|14 2c2)/.test(ugHeart(b))));
+  const pause = (ms) => new Promise((ok) => setTimeout(ok, ms));
+  async function until(test) {
+    for (const end = Date.now() + 6000; !test(); await pause(50)) if (Date.now() > end) throw new Error("timeout");
   }
-
-  async function dropSong(id) {
-    const list = listById(openList), at = list?.songs.findIndex((t) => t.id === id);
-    if (!list || at < 0) return;
-    const t = list.songs[at], row = shownSongs.findIndex((x) => x.id === id), from = openList;
-    const bad = await changeLibrary("drop", { list: from, song: id });
-    drawHead();
-    drawSongs();
-    say(bad || `Removed “${t.song}”.`, bad ? null : async () => {
-      const no = await changeLibrary("add", { list: from, song: t, at });
-      say(no || `Added “${t.song}” back.`);
-      drawHead();
-      drawSongs();
-      $("lkQ")?.focus();
+  // One piece of work on UG's page at a time. UG's menu takes the focus when it opens and closes when it loses it, so
+  // until the work is done only attunr's own parts can take the focus: you keep typing here, and the menu stays open.
+  let ugTurn = Promise.resolve();
+  function onUgPage(work) {
+    const turn = ugTurn.then(async () => {
+      if (!ugSave()) throw new Error("no button");
+      const focus = HTMLElement.prototype.focus;
+      HTMLElement.prototype.focus = function (...how) { if (this === host || this.getRootNode() === root) focus.apply(this, how); };
+      try {
+        return await work();
+      } finally {
+        if (ugOpen()) ugSave().click();
+        await pause(300); // UG gives the focus back a moment after its menu closes
+        HTMLElement.prototype.focus = focus;
+      }
     });
-    const rows = $("lkList").querySelectorAll(".lk-go");
-    (rows[Math.min(row, rows.length - 1)] || $("lkQ")).focus();
+    ugTurn = turn.catch(() => {});
+    return turn;
   }
+  // Opens UG's menu and does the work in it. A press or a scroll can close the menu halfway: then it starts again, up to
+  // 3 times, so the work must look at what's there before it changes it.
+  const inUgMenu = (work) => onUgPage(async () => {
+    for (let go = 1; ; go++) {
+      try {
+        if (!ugOpen()) ugSave().click();
+        await until(ugOpen);
+        await until(() => still() && (ugLists?.length ? ugOptions().length : ugMenu()));
+        return await work();
+      } catch (err) {
+        if (err.message !== "closed" || go === 3) throw err;
+      }
+    }
+  });
+  function still() {
+    if (!ugOpen()) throw new Error("closed");
+    return true;
+  }
+  // Puts the open song in a playlist or takes it out.
+  const tickOnUg = (key, on) => inUgMenu(async () => {
+    const is = () => ugOption(key)?.getAttribute("aria-selected") === String(on);
+    await until(() => still() && ugOption(key));
+    await pause(100);
+    if (is()) return;
+    ugOption(key).click();
+    await until(() => is() || !still());
+    await pause(300);
+  });
+  // Fills in UG's Create playlist form. It's sent once: nothing here tries again.
+  const createOnUg = (name) => inUgMenu(async () => {
+    const buttons = [...ugMenu().querySelectorAll("button")];
+    (buttons.find((b) => ugHeart(b).startsWith("M10 18a8 8")) || buttons.at(-1)).click();
+    const field = () => document.querySelector('[role="dialog"] form input[name="name"]');
+    await until(field);
+    const box = field().closest('[role="dialog"]'), send = box.querySelector('[type="submit"]');
+    try {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(field(), name);
+      field().dispatchEvent(new Event("input", { bubbles: true }));
+      await until(() => !send.disabled);
+      send.click();
+      await until(() => !field());
+    } catch (err) {
+      if (field()) box.querySelector('button[type="button"]')?.click(); // closes the form
+      throw err;
+    }
+  });
 
-  // The menu of Add this song, the one button that puts the open song in playlists. A press on a playlist adds the song or
-  // takes it out, New playlist makes one with the song in it, and the menu stays open so the song can go in several.
-  // Escape or a press anywhere else closes it.
-  let menu = null; // { song, naming: a new playlist's name is being typed, error }
+  // The menu of Add this song: New playlist, your liked songs and your playlists on UG. They're the ones the box has already
+  // loaded, so they show at once; the ticks where the open song is in one come from UG's menu a moment later. A press on a
+  // playlist adds the song or takes it out, and the menu stays open so the song can go in several. Its field finds a
+  // playlist. Escape or a press anywhere else closes it.
+  let menu = null; // { song, reading: until the ticks are known, naming: a new playlist's name is being typed, busy: the row that's changing, error }
+  let ticks = null; // { song: its id, in: the ids of the playlists it's in }, as last read
+  const isIn = (id) => ticks?.song === song.id && ticks.in.has(id);
   function showMenu() {
     if (menu) return hideMenu();
-    const t = songHere();
+    const t = songHere(), mine = (menu = { song: t, reading: null, naming: false, busy: "", error: "" });
     const m = document.createElement("div");
     m.className = "lk-menu";
     m.id = "lkMenu";
     m.setAttribute("role", "dialog");
     m.setAttribute("aria-label", `Add ${t.song} to a playlist`);
-    menu = { song: t, naming: false, error: "" };
+    m.innerHTML = `<h3></h3>
+      <label class="find">${icon("search", 15)}<input autocomplete="off" spellcheck="false" aria-label="Find a playlist" placeholder="Find a playlist"></label>
+      <form class="lk-name" hidden><input maxlength="60" autocomplete="off" aria-label="Playlist name" placeholder="Playlist name"><button class="lk-btn">Create</button></form>
+      <div class="pls"></div><p class="err" role="alert" hidden></p>
+      <p class="note" hidden>Adding it to a playlist also saves it to your liked songs.</p>`;
     $("liked").append(m);
-    $("plHere").setAttribute("aria-expanded", "true");
+    const input = m.querySelector(".find input");
+    input.oninput = () => { drawMenu(); m.querySelector(".pls").scrollTop = 0; };
+    m.querySelector("form").onsubmit = (e) => { e.preventDefault(); if (!menu.busy) createList(m.querySelector("form input").value); };
     m.onkeydown = (e) => {
       if (e.key === "Escape") {
         e.preventDefault();
         e.stopPropagation();
-        hideMenu(true);
-      } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-        const all = [...m.querySelectorAll(".it")], i = all.indexOf(root.activeElement);
-        if (i < 0) return;
+        return menu.naming && !menu.busy ? nameList(false) : hideMenu(true);
+      }
+      if (menu.naming) return;
+      const all = [...m.querySelectorAll(".it:not(:disabled)")], i = all.indexOf(root.activeElement);
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        if (!all.length) return;
         e.preventDefault();
-        all[(i + (e.key === "ArrowDown" ? 1 : -1) + all.length) % all.length].focus();
+        if (e.key === "ArrowUp" && i <= 0) input.focus();
+        else all[Math.min(all.length - 1, i + (e.key === "ArrowDown" ? 1 : -1))].focus();
+      } else if (e.key === "Enter" && e.target === input && !e.isComposing) {
+        e.preventDefault();
+        if (!input.value.trim() || !all.length) return;
+        const first = all.find((b) => b.dataset.pl !== "new") || all[0]; // New playlist only when nothing matches
+        if (first.getAttribute("aria-pressed") === "true") first.focus(); // it's in there already: Enter doesn't take it out
+        else first.click();
       }
     };
+    // Opening UG's menu on a song that isn't saved would save it, so there it waits for your press.
+    if (ugSaved()) mine.reading = readTicks().finally(() => { mine.reading = null; if (menu === mine) drawMenu(); });
+    if (!ugLists) getUgLists();
     drawMenu();
-    (m.querySelector("input") || m.querySelector("button"))?.focus();
+    input.focus();
+  }
+  // Without an answer the lists still work: a press then adds the song.
+  const readTicks = () => inUgMenu(() => ugOptions().filter((o) => o.getAttribute("aria-selected") === "true").map((o) => `ug:${o.dataset.key}`))
+    .then((ids) => { ticks = { song: song.id, in: new Set(ids) }; }, () => {});
+  // Turns the list into the field for a new playlist's name, and back.
+  function nameList(on) {
+    const m = $("lkMenu"), [find, name] = m.querySelectorAll("input");
+    menu.naming = on;
+    menu.error = "";
+    if (on) name.value = find.value.trim();
+    drawMenu();
+    (on ? name : find).focus();
   }
   function hideMenu(back = false) {
     if (!menu) return;
-    const b = $("plHere");
-    b?.setAttribute("aria-expanded", "false");
     menu = null;
     $("lkMenu")?.remove();
-    if (back) (b || $("lkQ"))?.focus();
+    $("plAdd")?.setAttribute("aria-expanded", "false");
+    if (back) ($("plAdd") || $("lkQ"))?.focus();
   }
   function placeMenu() {
-    const m = $("lkMenu"), b = $("plHere")?.getBoundingClientRect();
+    const m = $("lkMenu"), b = $("plAdd")?.getBoundingClientRect();
     if (!m || !b) return;
     m.style.left = Math.max(8, Math.min(innerWidth - m.offsetWidth - 8, b.right - m.offsetWidth)) + "px";
     m.style.top = Math.max(8, b.bottom + 4 + m.offsetHeight > innerHeight - 8 ? b.top - m.offsetHeight - 4 : b.bottom + 4) + "px";
   }
-  const byName = () => library.playlists.slice().sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base", numeric: true }));
-  function drawMenu() {
-    const m = $("lkMenu");
-    const typed = m.querySelector("input")?.value || "", focused = root.activeElement?.dataset?.pl;
-    const naming = menu.naming || (library && !library.playlists.length);
-    m.innerHTML = `<h3>${library && !library.playlists.length ? `New playlist with “${esc(menu.song.song)}”` : `Add “${esc(menu.song.song)}” to`}</h3>${!library ? `<p class="lk-msg">${libraryFailed ? "Your playlists didn't load. Reload the page to try again." : "Loading your playlists…"}</p>` : `
-      ${library.playlists.length ? `<div class="pls">${byName().map((l) => `<button type="button" class="it" data-pl="${esc(l.id)}" aria-pressed="${l.songs.some((t) => t.id === menu.song.id)}"><span>${esc(l.name)}</span>${icon("check", 15)}</button>`).join("")}</div>` : ""}
-      ${naming ? `<form class="lk-name"><input maxlength="60" autocomplete="off" aria-label="Playlist name" placeholder="Playlist name" value="${esc(typed)}"><button class="lk-btn">Create</button></form>`
-        : `<button type="button" class="it new">${icon("plus", 15)}<span>New playlist</span></button>`}`}
-      ${menu.error ? `<p class="err" role="alert">${esc(menu.error)}</p>` : ""}`;
-    const change = async (op, fields, refocus) => {
-      const mine = menu;
-      const bad = await changeLibrary(op, fields);
-      if (tab === "lists" && !headForm && !$("liked").hidden) { drawHead(); drawSongs(); }
-      if (menu !== mine) return;
-      menu.error = bad;
-      if (!bad && op === "create") menu.naming = false;
-      drawMenu();
-      $("plHere")?.setAttribute("aria-expanded", "true");
-      (bad && m.querySelector("input") || refocus() || m.querySelector("button"))?.focus();
-    };
-    for (const b of m.querySelectorAll("[data-pl]")) b.onclick = () => {
-      const id = b.dataset.pl;
-      change(...(b.getAttribute("aria-pressed") === "true" ? ["drop", { list: id, song: menu.song.id }] : ["add", { list: id, song: menu.song }]),
-        () => m.querySelector(`[data-pl="${CSS.escape(id)}"]`));
-    };
-    if (m.querySelector(".new")) m.querySelector(".new").onclick = () => { menu.naming = true; menu.error = ""; drawMenu(); m.querySelector("input").focus(); };
-    if (m.querySelector("form")) m.querySelector("form").onsubmit = (e) => {
-      e.preventDefault();
-      change("create", { name: m.querySelector("input").value, song: menu.song }, () => m.querySelector(`[data-pl="${CSS.escape(library.playlists.at(-1).id)}"]`));
-    };
-    if (focused) m.querySelector(`[data-pl="${CSS.escape(focused)}"]`)?.focus();
+  const markIn = (id, on) => {
+    if (ticks?.song !== song.id) ticks = { song: song.id, in: new Set() };
+    ticks.in[on ? "add" : "delete"](id);
+  };
+  // Shows what came of a change in the menu, the list behind it and the line at the bottom of the box.
+  function changed(mine, wasSaved, bad, words, focus) {
+    mine.busy = "";
+    mine.error = bad;
+    if (!wasSaved && ugSaved()) { liked = null; getLiked(true); }
+    if ($("liked").hidden) return;
+    if (tab === "lists") { drawHead(); drawSongs(); }
+    if (words) say(words);
+    if (menu === mine) drawMenu(focus);
+  }
+  // Adds the open song to a playlist or takes it out, or saves it to your liked songs (id "liked").
+  async function changeUg(id) {
+    const mine = menu, t = mine.song, wasSaved = ugSaved(), l = ugById(id);
+    mine.busy = id;
+    mine.error = "";
+    drawMenu();
+    let add = !isIn(id);
+    if (mine.reading) { // pressed before the ticks came: it was a press to add
+      await mine.reading;
+      if (add && isIn(id)) return changed(mine, wasSaved, "", `“${t.song}” is already in “${l.name}”.`, id);
+    }
+    try {
+      if (l) await tickOnUg(id.slice(3), add);
+      else await onUgPage(async () => { // the press on Save is what saves it
+        if (!ugSaved()) ugSave().click();
+        await until(ugSaved);
+        await pause(300);
+      });
+    } catch {
+      return changed(mine, wasSaved, "Ultimate Guitar didn't take that change. Try again, or use Save on its page.", "", id);
+    }
+    if (l) {
+      markIn(id, add);
+      const now = ugById(id); // the lists may have loaded again meanwhile
+      if (now) {
+        now.count = Math.max(0, now.count + (add ? 1 : -1));
+        if (now.songs) now.songs = add ? [...now.songs.filter((x) => x.id !== t.id), t] : now.songs.filter((x) => x.id !== t.id);
+      }
+      askUg({ what: "lists", fresh: true }).catch(() => {}); // so the next song's page doesn't get the old lists
+    }
+    changed(mine, wasSaved, "", !l ? `Saved “${t.song}” to your liked songs.` : add ? `Added “${t.song}” to “${l.name}”.` : `Removed “${t.song}” from “${l.name}”.`, id);
+  }
+  // Makes a playlist on UG, then puts the open song in it.
+  async function createList(typed) {
+    const mine = menu, t = mine.song, wasSaved = ugSaved(), name = typed.replace(/\s+/g, " ").trim();
+    const wrong = !name ? "Type a name for the playlist." : ugLists.some((l) => l.name.toLowerCase() === name.toLowerCase()) ? "You already have a playlist with that name." : "";
+    mine.error = wrong;
+    if (!wrong) mine.busy = "new";
+    drawMenu();
+    if (wrong) return;
+    const before = new Set(ugLists.map((l) => l.id));
+    let made = null;
+    try {
+      await createOnUg(name);
+      for (let go = 0; !made && go < 4; go++) {
+        await pause(500);
+        const now = (await askUg({ what: "lists", fresh: true })).items;
+        ugLists = now.map((l) => ({ songs: null, loading: false, error: "", ...ugById(`ug:${l.id}`), ...l, id: `ug:${l.id}` }));
+        made = ugLists.find((l) => l.name === name && !before.has(l.id));
+      }
+      if (!made) throw new Error("not listed");
+      mine.naming = false;
+      await tickOnUg(made.id.slice(3), true);
+    } catch {
+      return changed(mine, wasSaved, made ? `Made “${name}”, but the song isn't in it yet. Press it to add the song.` : "Ultimate Guitar didn't confirm the new playlist. Check your playlists there before you try again.", "", made?.id);
+    }
+    markIn(made.id, true);
+    made.count = Math.max(1, made.count);
+    if (menu === mine) $("lkMenu").querySelector(".find input").value = "";
+    changed(mine, wasSaved, "", `Made “${name}” with “${t.song}” in it.`, made.id);
+  }
+  function drawMenu(focus = root.activeElement?.dataset?.pl) {
+    const m = $("lkMenu"), pls = m.querySelector(".pls"), err = m.querySelector(".err"), form = m.querySelector("form"), saved = ugSaved();
+    $("plAdd")?.setAttribute("aria-expanded", "true");
+    err.textContent = menu.error;
+    err.hidden = !menu.error;
+    m.querySelector("h3").textContent = menu.naming ? `New playlist with “${menu.song.song}”` : `Add “${menu.song.song}” to`;
+    const problem = !ugLists && ugError === "signed-out" ? "Sign in to Ultimate Guitar to add this song."
+      : !ugSave() ? "Ultimate Guitar's Save button isn't on this page, so attunr can't add this song."
+      : !ugLists && ugError ? `Your playlists didn't load: ${ugError}.`
+      : !ugLists ? "Loading your playlists…" : "";
+    m.querySelector(".note").hidden = saved || !!problem;
+    m.querySelector(".find").hidden = pls.hidden = menu.naming;
+    form.hidden = !menu.naming;
+    form.querySelector("button").disabled = menu.busy === "new";
+    form.querySelector("button").textContent = menu.busy === "new" ? "Creating…" : "Create";
+    if (problem) pls.innerHTML = `<p class="none">${esc(problem)}</p>`;
+    else if (!menu.naming) {
+      const words = fold(m.querySelector(".find input").value).split(/\s+/).filter(Boolean);
+      // The playlist that's open comes first.
+      const lists = [{ id: "liked", name: "Liked songs" }, ...ugLists.slice().sort((a, b) => (b.id === openList) - (a.id === openList))];
+      const shown = lists.filter((l) => words.every((w) => fold(l.name).includes(w)));
+      pls.innerHTML = `<button type="button" class="it new" data-pl="new">${icon("plus", 15)}<span>New playlist</span></button>` + (shown.map((l) => {
+        const on = l.id === "liked" ? saved : isIn(l.id);
+        return `<button type="button" class="it" data-pl="${esc(l.id)}" aria-pressed="${on}"${menu.busy === l.id ? ' aria-busy="true"' : ""}${
+          l.id === "liked" && on ? ' disabled title="To take it out, use Saved on Ultimate Guitar\'s page"' : ""}><span>${marked(l.name, words)}</span>${icon("check", 15)}</button>`;
+      }).join("") || `<p class="none">No playlist matches.</p>`);
+      for (const b of pls.querySelectorAll("[data-pl]")) b.onclick = () => {
+        if (menu.busy) return;
+        if (b.dataset.pl === "new") nameList(true);
+        else changeUg(b.dataset.pl);
+      };
+      if (focus) (pls.querySelector(`[data-pl="${CSS.escape(focus)}"]:not(:disabled)`) || m.querySelector(".find input")).focus();
+    }
     placeMenu();
   }
   // With the menu open, a press outside it only closes it.
   $("liked").addEventListener("click", (e) => {
-    if (!menu || e.target.closest?.("#lkMenu, #plHere") || !e.target.isConnected) return;
+    if (!menu || e.target.closest?.("#lkMenu, #plAdd") || !e.target.isConnected) return;
     e.preventDefault();
     e.stopPropagation();
     hideMenu(true);
@@ -2666,16 +2777,14 @@
     return out + (on ? "</mark>" : "");
   }
 
-  let shownSongs = []; // the songs in the list now
-
   // The box's list: your liked songs, your playlists, one playlist's songs, or the way to UG's search.
   function drawSongs() {
     const list = $("lkList");
     if (!list) return;
     const at = root.activeElement?.closest?.("#lkList li[data-song]")?.dataset.song; // the row with the focus keeps it
-    list.setAttribute("aria-label", tab === "liked" ? "Your liked songs" : tab === "find" ? "Search Ultimate Guitar" : (listById(openList) || ugById(openList))?.name || "Your playlists");
+    list.setAttribute("aria-label", tab === "liked" ? "Your liked songs" : tab === "find" ? "Search Ultimate Guitar" : ugById(openList)?.name || "Your playlists");
     const count = (t) => { if ($("lkCount")) $("lkCount").textContent = t; };
-    const msg = (html) => { shownSongs = []; list.innerHTML = `<li><p class="lk-msg">${html}</p></li>`; count(""); };
+    const msg = (html) => { list.innerHTML = `<li><p class="lk-msg">${html}</p></li>`; count(""); };
     const typed = queries[tab].trim();
     if (tab === "find") {
       // UG's own search page, in a new tab. attunr doesn't load it or read what it finds.
@@ -2687,28 +2796,25 @@
     }
     const words = fold(typed).split(/\s+/).filter(Boolean);
     const matching = (all, of) => (words.length ? all.filter((t) => { const h = fold(of(t)); return words.every((w) => h.includes(w)); }) : all.slice());
-    if (tab === "lists" && !library && !ugById(openList))
-      return msg(libraryFailed ? "Your playlists didn't load. Reload the page to try again." : "Loading your playlists…");
-    if (tab === "lists" && !listById(openList) && !ugById(openList)) {
-      const all = [...byName(), ...(ugLists || [])], shown = matching(all, (l) => l.name);
+    if (tab === "lists" && !ugById(openList)) {
+      const all = ugLists || [], shown = matching(all, (l) => l.name);
       const row = root.activeElement?.closest?.("#lkList [data-list]")?.dataset.list; // the row with the focus keeps it
       const note = ugLoading ? "Loading your Ultimate Guitar playlists…"
         : ugError === "signed-out" ? `Sign in to Ultimate Guitar to see your playlists there, then press ${icon("refresh-cw", 13)} above.`
         : ugError ? `Your Ultimate Guitar playlists didn't load: ${esc(ugError)}. Press ${icon("refresh-cw", 13)} above to try again.` : "";
       if (!all.length && note) return msg(note);
-      if (!all.length) return msg("You have no playlists yet. Press Add this song above to make one with the song that's open now. Playlists you make here stay on this computer.");
+      if (!all.length) return msg("You have no playlists on Ultimate Guitar yet. Make one there, under Save on a song's page.");
       if (!shown.length) msg(`No playlist matches “${esc(typed)}”.`);
       else list.innerHTML = shown.map((l) => `<li><button type="button" class="lk-go${words.length ? " first" : ""}" data-list="${esc(l.id)}"><span class="s">${marked(l.name, words)}</span>
-        <span class="a">${isUg(l.id) ? `${songCount(l.count)} · on Ultimate Guitar` : songCount(l.songs.length)}</span></button></li>`).join("") + (note ? `<li><p class="lk-msg">${note}</p></li>` : "");
+        <span class="a">${songCount(l.count)}</span></button></li>`).join("") + (note ? `<li><p class="lk-msg">${note}</p></li>` : "");
       if (row) list.querySelector(`[data-list="${CSS.escape(row)}"]`)?.focus();
       count(`${words.length ? `${shown.length} of ` : ""}${all.length} ${all.length === 1 ? "playlist" : "playlists"}`);
       return;
     }
-    const onUg = tab === "lists" ? ugById(openList) : null; // the UG playlist that's open
-    if (onUg && !onUg.songs) return msg(onUg.loading || !onUg.error ? "Loading this playlist…"
-      : onUg.error === "signed-out" ? `Sign in to Ultimate Guitar to see this playlist, then press ${icon("refresh-cw", 13)} above.`
-      : `This playlist didn't load: ${esc(onUg.error)}. Press ${icon("refresh-cw", 13)} above to try again.`);
-    const own = onUg || (tab === "lists" ? listById(openList) : null); // the playlist that's open
+    const own = tab === "lists" ? ugById(openList) : null; // the playlist that's open
+    if (own && !own.songs) return msg(own.loading || !own.error ? "Loading this playlist…"
+      : own.error === "signed-out" ? `Sign in to Ultimate Guitar to see this playlist, then press ${icon("refresh-cw", 13)} above.`
+      : `This playlist didn't load: ${esc(own.error)}. Press ${icon("refresh-cw", 13)} above to try again.`);
     if (!own && !liked) {
       if (likedLoading || !likedError) return msg("Loading your liked songs…");
       return msg(likedError === "signed-out"
@@ -2722,8 +2828,8 @@
     // Songs you haven't opened since attunr began to note it come after the others, the last liked first.
     if (!own && prefs.likedOrder === "opened") shown.sort((a, b) => (library?.opened?.[b.id] || 0) - (library?.opened?.[a.id] || 0));
     if (!all.length) {
-      msg(onUg ? "This playlist is empty. You can add songs to it on Ultimate Guitar." : own ? "This playlist is empty. Press Add this song above to add the song that's open now."
-        : "You haven't liked any songs on Ultimate Guitar yet. Press the heart on a song's page to add it here.");
+      msg(own ? "This playlist is empty. Press Add this song above to add the song that's open now."
+        : "You haven't liked any songs on Ultimate Guitar yet. Press Add this song above to save the song that's open now.");
       return count(songCount(0));
     }
     if (!shown.length) {
@@ -2731,13 +2837,11 @@
       return count(`0 of ${songCount(all.length)}`);
     }
     count(`${words.length ? `${shown.length} of ` : ""}${songCount(all.length)}`);
-    shownSongs = shown;
     list.innerHTML = shown.map((t) => {
       const here = t.id === song?.id;
       const kind = [t.type, t.version > 1 ? `ver ${t.version}` : ""].filter(Boolean).join(" · ");
       return `<li data-song="${esc(t.id)}"><a class="lk-go${words.length ? " first" : ""}" href="${esc(t.url)}"${here ? ' aria-current="page"' : ""}><span class="s">${marked(t.song, words)}</span>
-        <span class="a">${marked(t.artist, words)}${kind ? ` · ${esc(kind)}` : ""}</span></a>${
-        own && !onUg ? `<button type="button" class="lk-act drop" aria-label="Remove ${esc(t.song)} from this playlist" title="Remove from this playlist">${icon("x", 16)}</button>` : ""}</li>`;
+        <span class="a">${marked(t.artist, words)}${kind ? ` · ${esc(kind)}` : ""}</span></a></li>`;
     }).join("");
     if (opening) drawOpening();
     if (at) list.querySelector(`li[data-song="${CSS.escape(at)}"] .lk-go`)?.focus();
@@ -2798,74 +2902,27 @@
 
   // ---------------------------------------------------------------- metronome
 
-  // In the Reader view: a click on every beat, or the app's drum machine playing a groove, from Web Audio, scheduled
-  // a little ahead on a grid of 16th notes so the beat stays even when the page is busy. It starts at the tab's own
-  // tempo; a tab with none starts at the last tempo set. A groove is one bar of 4/4, so the drums count 4 to the bar.
-  let bpm = 90;
-  let audio = null;
-  let out = null; // what every sound goes through
-  let noise = null; // a second of white noise for the drums
-  let metroOn = false;
-  let nextStep = 0; // when the next 16th sounds, before swing
-  let stepNo = 0; // the next 16th's place in its beat, 0 to 3
-  let beatNo = 0; // the next beat's place in the bar, from 0
-  let lit = []; // the beats scheduled but not yet lit: { t, n }
-  let metroTimer = 0;
+  // In Reader view: attunr's click or a drum groove (metro.ts, in theory.js), scheduled a little ahead on the audio clock so
+  // the beat stays even when the page is busy. It starts at the tab's own tempo and beats in a bar; a tab with no tempo
+  // starts at the last one set.
+  const metro = new T.Metro(prefs, savePrefs);
+  let audio = null; // the metronome's and the recorder's, so takes sit on the beat
+  let out = null; // what the metronome plays into
 
   const metroLabel = (on) => `${icon(on ? "square" : "play", 13)}<span>${on ? "Stop" : "Start"}</span>`;
   const muteLabel = () => `${icon(prefs.muted ? "volume-x" : "volume-2", 14)}<span>Mute</span>`;
-  const namedGroove = () => T.GROOVES.find((g) => g.id === prefs.groove) || T.GROOVES[0];
-  const groove = () => (prefs.sound === "drums" ? (prefs.custom ? { ...namedGroove(), ...prefs.custom } : namedGroove()) : null);
-  const barBeats = () => (groove() ? 4 : song.beats);
-  const HIT = { X: 1, x: 0.6, o: 0.3 }; // a groove's accent, normal hit and ghost note
 
   function startAudio() {
-    audio = new AudioContext();
-    out = audio.createGain();
-    out.gain.value = prefs.muted ? 0 : 0.8;
-    out.connect(audio.destination);
-    noise = audio.createBuffer(1, audio.sampleRate, audio.sampleRate);
-    const d = noise.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  }
-
-  function clickAt(t, first) {
-    const o = audio.createOscillator();
-    const g = audio.createGain();
-    o.frequency.value = first ? 2000 : 1600;
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.6, t + 0.002);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
-    o.connect(g).connect(out);
-    o.start(t);
-    o.stop(t + 0.06);
-  }
-
-  function scheduleBeats() {
-    const g = groove();
-    const beatS = 60 / bpm;
-    while (nextStep < audio.currentTime + 0.12) {
-      const t = nextStep + (g && stepNo === 2 ? (g.swing / 6) * beatS : 0); // swing: the off-beat eighth sounds late
-      if (g) {
-        const at = (beatNo * 4 + stepNo) % 16;
-        T.DRUM_LANE_IDS.forEach((lane, i) => {
-          const v = HIT[g.drums[lane]?.[at]];
-          if (v) T.DRUMS.trigger(audio, out, i, t, v * prefs.drumVol, noise, 0);
-        });
-      }
-      if (stepNo === 0) {
-        if (!g) clickAt(t, beatNo === 0);
-        lit.push({ t, n: beatNo });
-      }
-      nextStep += beatS / 4;
-      if (++stepNo === 4) {
-        stepNo = 0;
-        beatNo = (beatNo + 1) % barBeats();
-      }
+    if (!audio) {
+      audio = new AudioContext();
+      out = audio.createGain();
+      out.gain.value = prefs.muted ? 0 : 0.8;
+      out.connect(audio.destination);
     }
+    audio.resume();
   }
 
-  // The drums' popover sits beside its cog, like the tuner's: to the right of a left toolbar, to the left of a right one, under a top one.
+  // The settings' popover sits beside its cog, like the tuner's: to the right of a left toolbar, to the left of a right one, under a top one.
   function placeCfg() {
     const pop = $("mcfg"), b = $("metroCfg").getBoundingClientRect();
     const w = pop.offsetWidth;
@@ -2896,58 +2953,21 @@
     $("metroCfg").setAttribute("aria-expanded", String(open));
   }
 
-  // The drums' step grid: six lanes of 16 steps. A click turns a step on, another makes it an accent, a third clears it.
-  // Any change makes the pattern the player's own ("Custom"); picking a groove puts the named one back.
-  const LANES = ["Kick", "Snare", "Clap", "Hat", "Open hat", "Tom"];
-  function drawGrid() {
-    const g = groove() || namedGroove();
-    $("pgrid").innerHTML = T.DRUM_LANE_IDS.map((lane, i) => `<span class="plane"><span class="pl">${LANES[i]}</span>${Array.from({ length: 16 }, (_, k) => {
-      const c = g.drums[lane]?.[k] || ".";
-      return `<button type="button" data-l="${lane}" data-k="${k}" data-v="${c === "X" ? "X" : c === "." ? "" : "x"}" aria-label="${LANES[i]}, step ${k + 1}" aria-pressed="${c !== "."}" ${prefs.sound === "drums" ? "" : "disabled"}></button>`;
-    }).join("")}</span>`).join("");
-    for (const b of $("pgrid").querySelectorAll("button")) b.onclick = () => editPattern((c) => {
-      const row = (c.drums[b.dataset.l] || ".".repeat(16)).split("");
-      const k = Number(b.dataset.k);
-      row[k] = row[k] === "x" || row[k] === "o" ? "X" : row[k] === "X" ? "." : "x";
-      c.drums[b.dataset.l] = row.join("");
-    });
-  }
-  function editPattern(change) {
-    const g = groove() || namedGroove();
-    const c = { drums: { ...g.drums }, swing: g.swing };
-    change(c);
-    setSound({ custom: c });
+  // The settings changed: the bar may have other beats, and Tap tempo another tempo.
+  function metroChanged() {
+    $("dots").innerHTML = T.metroDots(metro);
+    if (metro.bpm !== Number.parseInt($("bpm").textContent, 10)) setBpm(0, metro.bpm);
+    if (!$("mcfg").hidden) placeCfg(); // click and drums have panels of different heights
   }
 
-  // A new sound or groove: saved, and heard from the next beat, starting a new bar.
-  function setSound(change) {
-    Object.assign(prefs, change);
-    savePrefs();
-    for (const b of $("reader").querySelectorAll("[data-sound]")) b.setAttribute("aria-pressed", String(prefs.sound === b.dataset.sound));
-    for (const id of ["groove", "drumVol", "drumSwing", "pClear"]) $(id).disabled = prefs.sound !== "drums";
-    $("groove").innerHTML = T.GROOVES.map((g) => `<option value="${g.id}" ${!prefs.custom && prefs.groove === g.id ? "selected" : ""}>${esc(g.name)}</option>`).join("")
-      + (prefs.custom ? `<option value="" selected disabled>Custom</option>` : "");
-    $("drumSwing").value = groove()?.swing ?? namedGroove().swing;
-    drawGrid();
-    $("dots").innerHTML = "<i></i>".repeat(barBeats());
-    if (!metroOn) return;
-    lit = [];
-    beatNo = 0;
-    nextStep += ((4 - stepNo) % 4) * (60 / bpm / 4);
-    stepNo = 0;
-  }
-
-  // Light each dot when its click sounds: the clicks are scheduled ahead, so this waits for the audio clock.
   function drawDots() {
-    if (!metroOn) return;
-    let n = -1;
-    while (lit.length && lit[0].t <= audio.currentTime) n = lit.shift().n;
-    if (n >= 0) $("dots")?.querySelectorAll("i").forEach((d, i) => d.classList.toggle("on", i === n));
+    if (!metro.playing) return;
+    T.lightDots($("dots"), metro);
     requestAnimationFrame(drawDots);
   }
 
   function drawBpm() {
-    bpm = Math.max(BPM_MIN, Math.min(BPM_MAX, bpm));
+    const { bpm } = metro;
     $("bpm").textContent = `${bpm} bpm`;
     // Once the tempo is changed, the tab's own stays in sight in the section's bottom border.
     if ($("bpmHint")) $("bpmHint").hidden = bpm === song.bpm;
@@ -2956,24 +2976,19 @@
   }
 
   function setMetronome(on) {
-    metroOn = on;
-    clearInterval(metroTimer);
+    if (on) {
+      startAudio();
+      metro.start(audio, out, takeLine());
+      requestAnimationFrame(drawDots);
+    } else metro.stop();
     const b = $("metro");
     if (b) {
       b.innerHTML = metroLabel(on);
       b.setAttribute("aria-pressed", String(on));
     }
-    lit = [];
+    $("dots")?.classList.remove("rest");
     $("dots")?.querySelectorAll("i").forEach((d) => d.classList.remove("on"));
-    if (!on) return;
-    if (!audio) startAudio();
-    audio.resume();
-    beatNo = 0;
-    stepNo = 0;
-    nextStep = audio.currentTime + 0.05;
-    scheduleBeats();
-    metroTimer = setInterval(scheduleBeats, 25);
-    requestAnimationFrame(drawDots);
+    drawRec(); // it says how a take will start
   }
 
   // Mute: no sound, but the beat goes on, on the dots.
@@ -2989,7 +3004,7 @@
   function editBpm() {
     const o = $("bpm");
     if (o.querySelector("input")) return;
-    o.innerHTML = `<input type="number" class="bpmIn" min="${BPM_MIN}" max="${BPM_MAX}" value="${bpm}" aria-label="Tempo in bpm">`;
+    o.innerHTML = `<input type="number" class="bpmIn" min="${BPM_MIN}" max="${BPM_MAX}" value="${metro.bpm}" aria-label="Tempo in bpm">`;
     const i = o.querySelector("input");
     let done = false;
     const end = (keep) => {
@@ -3011,13 +3026,233 @@
 
   // One bpm up or down, or straight to `to` (typed in after a double-click on the tempo).
   function setBpm(d, to) {
-    bpm = Math.round(to ?? bpm + d);
+    metro.setBpm(to ?? metro.bpm + d);
     drawBpm();
     if (!song?.bpm) {
-      prefs.bpm = bpm;
+      prefs.bpm = metro.bpm;
       savePrefs();
     }
   }
+
+  // ---------------------------------------------------------------- recorder
+
+  // Takes from the microphone, played back once or round and round. Over the metronome a take starts on a bar line and is
+  // whole bars, so it loops in time. The takes stay in this page until you close or reload it: nothing is uploaded. The
+  // microphone is on only while a take is being made.
+  let takes = []; // { ...T.Take, name, saved }
+  let playingTake = null; // { take, source, at } while one plays
+  let recError = "";
+  let recTick = 0;
+  const recorder = new T.Recorder(
+    () => (metro.playing ? { line: metro.nextBar(audio.currentTime), bar: metro.barSeconds, bpm: metro.bpm, beats: metro.beats } : null),
+    () => {
+      clearInterval(recTick);
+      if (recorder.phase !== "idle") recTick = setInterval(drawRec, 250);
+      drawRec();
+    },
+    (t) => {
+      const silent = T.isSilent(t.samples), take = { ...t, name: `Take ${t.id}`, saved: false };
+      if (silent) recError = "This take is silent. Check the input, and that it isn't muted.";
+      takes.push(take);
+      listInputs(); // Chrome gives the inputs' names once the microphone is allowed
+      if (!$("reader").hidden && !prefs.barMin) {
+        if (silent) showTakes(true);
+        // Like a loop pedal: the loop carries on from where the take ended. Only where the toolbar's Stop loop is in sight.
+        else if (prefs.recLoop && !document.hidden) playTake(take, take.end);
+      }
+      drawRec();
+    },
+  );
+
+  // The inputs to record from. The one you choose is kept; if it is unplugged, it stays chosen and says so.
+  let inputs = []; // { id, name }
+  async function listInputs() {
+    try {
+      const all = await navigator.mediaDevices.enumerateDevices();
+      inputs = all.filter((d) => d.kind === "audioinput" && d.label && d.deviceId && d.deviceId !== "default" && d.deviceId !== "communications")
+        .map((d) => ({ id: d.deviceId, name: d.label }));
+    } catch { inputs = []; }
+    // Chrome can give an input a new id: then it's known by its name.
+    const mine = prefs.recInput;
+    const same = mine && !inputs.some((d) => d.id === mine.id) && inputs.find((d) => d.name === mine.name);
+    if (same) { prefs.recInput = same; savePrefs(); }
+    drawRec();
+  }
+  navigator.mediaDevices?.addEventListener("devicechange", () => { if ($("rpop").open) listInputs(); });
+  function inputOptions() {
+    const mine = prefs.recInput, gone = mine && !inputs.some((d) => d.id === mine.id);
+    return `<option value="">Default input</option>${inputs.map((d) => `<option value="${esc(d.id)}" ${d.id === mine?.id ? "selected" : ""}>${esc(d.name)}</option>`).join("")}${
+      gone ? `<option value="${esc(mine.id)}" selected>${esc(mine.name)}${inputs.length ? " (not connected)" : ""}</option>` : ""}`;
+  }
+  const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+
+  async function toggleRecord() {
+    if (recorder.phase !== "idle") return recorder.stop();
+    recError = "";
+    showTakes(false); // the song in sight while you play
+    stopTake(); // or the microphone would record it too
+    startAudio();
+    try {
+      if (prefs.recInput) await listInputs();
+      await recorder.start(audio, prefs.recInput?.id);
+    } catch (e) {
+      const refused = e?.name === "NotAllowedError" || e?.name === "SecurityError";
+      recError = refused && (await micGranted()) === "denied" ? "Chrome is blocking the microphone on this site. Press the icon to the left of the web address, turn Microphone on, then press Record."
+        : refused ? "Recording needs the microphone. Press Record, then choose Allow when Chrome asks."
+        : prefs.recInput ? `${prefs.recInput.name} could not be opened. Connect it or choose another input, then press Record.`
+        : "The microphone could not be opened. Check that one is connected, then press Record.";
+      showTakes(true);
+    }
+  }
+  document.addEventListener("visibilitychange", () => { if (document.hidden) recorder.stop(); }); // a hidden tab doesn't record
+
+  // While a take made at this tempo loops, the metronome starts on its next bar line.
+  function takeLine() {
+    const p = playingTake;
+    if (!p?.take.bars || p.take.bpm !== metro.bpm || p.take.beats !== metro.beats) return undefined;
+    const bar = p.take.seconds / p.take.bars, soon = audio.currentTime + 0.05;
+    return p.at + Math.max(0, Math.ceil((soon - p.at) / bar)) * bar;
+  }
+  function stopTake() {
+    const p = playingTake;
+    playingTake = null;
+    if (p) { p.source.onended = null; p.source.stop(); }
+    drawRec();
+  }
+  // `from`: the time its loop counts from, when it carries on from the end of its own recording.
+  function playTake(take, from) {
+    stopTake();
+    startAudio();
+    const buf = audio.createBuffer(1, take.samples.length, take.rate);
+    buf.copyToChannel(take.samples, 0);
+    const source = audio.createBufferSource();
+    source.buffer = buf;
+    source.loop = prefs.recLoop;
+    source.connect(audio.destination);
+    const soon = audio.currentTime + 0.05;
+    const at = from ?? (metro.playing && take.bars && take.bpm === metro.bpm && take.beats === metro.beats ? metro.nextBar(soon) : soon);
+    source.start(Math.max(at, soon), Math.max(0, soon - at) % buf.duration);
+    source.onended = () => { if (playingTake?.source === source) { playingTake = null; drawRec(); } };
+    playingTake = { take, source, at };
+    drawRec();
+  }
+  function saveTake(take) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([T.wavOf(take.samples, take.rate)], { type: "audio/wav" }));
+    a.download = `${[song?.name, take.name].filter(Boolean).join(" - ").replace(/[\\/:*?"<>|]+/g, " ")}.wav`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    take.saved = true;
+  }
+  // Chrome asks before the page goes while it holds a take you haven't downloaded.
+  addEventListener("beforeunload", (e) => { if (recorder.phase !== "idle" || takes.some((t) => !t.saved)) e.preventDefault(); });
+
+  function showTakes(open) {
+    const pop = $("rpop");
+    if (!open) return pop.close();
+    setTuner(false); // it has the microphone
+    drawTakes();
+    if (!pop.open) pop.showModal();
+    requestAnimationFrame(drawHead);
+    listInputs();
+  }
+
+  // The toolbar's Record button, and the popover while it's open.
+  let takesDrawn = "";
+  function drawRec() {
+    const b = $("rec");
+    if (!b) return;
+    const ph = recorder.phase, on = ph !== "idle";
+    b.innerHTML = `${icon(on ? "square" : "mic", 13)}<span>${{ idle: "Record", opening: "Starting…", waiting: "Get ready…", recording: `Stop ${clock(recorder.seconds)}`, ending: "To the bar's end…" }[ph]}</span>`;
+    b.classList.toggle("recOn", on);
+    b.title = on ? "Stop recording" : "Record from your microphone";
+    $("recTakes").textContent = takes.length ? `Takes (${takes.length})` : "Takes";
+    $("recStop").hidden = !playingTake;
+    if (playingTake) $("recStop").innerHTML = `${icon("square", 13)}<span>${prefs.recLoop ? "Stop loop" : "Stop take"}</span>`;
+    for (const x of [b, $("recTakes"), $("recStop")]) x.tabIndex = -1;
+    if ($("rpop").open && takesKey() !== takesDrawn) drawTakes();
+  }
+  const takesKey = () => JSON.stringify([takes.map((t) => t.id), playingTake?.take.id, prefs.recLoop, recError, recorder.phase, metro.playing, metro.bpm, recInfo, inputs, prefs.recInput]);
+  let recInfo = false; // the (i) is open
+  // A take's sound as bars, the loudest one full height.
+  function waveOf(take) {
+    if (take.wave) return take.wave;
+    const n = 100, size = take.samples.length / n, tops = [];
+    for (let i = 0; i < n; i++) {
+      let top = 0;
+      for (let k = Math.floor(i * size); k < Math.floor((i + 1) * size); k++) top = Math.max(top, Math.abs(take.samples[k]));
+      tops.push(top);
+    }
+    const max = Math.max(...tops, 0.001);
+    return (take.wave = `<svg viewBox="0 0 ${n * 3} 30" preserveAspectRatio="none" fill="currentColor" aria-hidden="true">${tops.map((t, i) => {
+      const h = Math.max(1.5, (t / max) * 30);
+      return `<rect x="${i * 3}" y="${((30 - h) / 2).toFixed(1)}" width="2" height="${h.toFixed(1)}"/>`;
+    }).join("")}</svg>`);
+  }
+  // The line that runs over the playing take.
+  function drawHead() {
+    if (!$("rpop").open) return;
+    const head = $("rpop").querySelector(".wave i"), p = playingTake;
+    if (head && p) head.style.left = `${(Math.max(0, audio.currentTime - (audio.outputLatency || 0) - p.at) / p.source.buffer.duration % 1) * 100}%`;
+    requestAnimationFrame(drawHead);
+  }
+  function drawTakes() {
+    const pop = $("rpop").firstElementChild, ph = recorder.phase, on = ph !== "idle", had = root.activeElement?.closest?.("#rpop") && root.activeElement.dataset.r;
+    takesDrawn = takesKey();
+    const hint = { idle: metro.playing ? "Starts on the next bar and ends on a whole bar." : "Starts right away. Turn the metronome on to get whole bars.",
+      opening: "Opening the input…", waiting: "Get ready: starts on the next bar", recording: prefs.recLoop ? "Recording. Stop to hear it loop" : "Recording", ending: "Recording to the end of the bar…" }[ph];
+    pop.innerHTML = `<div class="th"><h2 id="recTitle">Takes</h2><span class="thb">
+        <button type="button" data-r="info" aria-label="About the recorder" title="About the recorder" aria-expanded="${recInfo}" aria-controls="recInfo">${icon("info", 16)}</button>
+        <button type="button" data-r="x" aria-label="Close">${icon("x", 16)}</button></span></div>
+      <dl id="recInfo" ${recInfo ? "" : "hidden"}>
+        <dt>Loop</dt><dd>Press Stop and the take repeats straight away, until you press Stop loop in the toolbar. Untick Loop to play takes once.</dd>
+        <dt>In time</dt><dd>Turn the metronome on before you record, and the take is cut to whole bars. It stays in time with the metronome at the same tempo and beats.</dd>
+        <dt>Input</dt><dd>Every channel of the input is recorded, mixed into one. Use headphones, or a microphone picks up the metronome too.</dd>
+        <dt>Your takes</dt><dd>They are gone when you close or reload this page, so download the ones you want. Nothing is uploaded.</dd>
+        <dt>Layers</dt><dd>To play loops on top of each other, use the free <a href="https://looper.attunr.app" target="_blank" rel="noopener">attunr looper</a>.</dd>
+      </dl>
+      <div class="rgo"><button type="button" class="tgo" data-r="rec" aria-pressed="${on}">${{ idle: "Record", opening: "Cancel", waiting: "Cancel", recording: "Stop", ending: "Finishing…" }[ph]}</button>
+        <label><input type="checkbox" data-r="loop" ${prefs.recLoop ? "checked" : ""}> Loop</label>
+        <label><input type="checkbox" data-r="metro" ${metro.playing ? "checked" : ""}> Metronome (${metro.bpm} bpm)</label></div>
+      <p>${hint}</p>
+      <label class="rin"><span>Input</span><select data-r="input" ${on ? "disabled" : ""}>${inputOptions()}</select></label>
+      ${recError ? `<p class="terr" role="alert">${esc(recError)}</p>` : ""}
+      ${takes.length ? `<ul>${takes.map((t) => {
+        const playing = playingTake?.take === t;
+        return `<li class="${playing ? "on" : ""}"><button type="button" data-r="play:${t.id}" aria-label="${playing ? "Stop" : prefs.recLoop ? "Loop" : "Play"} ${t.name}" title="${playing ? "Stop" : prefs.recLoop ? "Loop" : "Play"}" ${on ? "disabled" : ""}>${icon(playing ? "square" : "play", 14)}</button>
+          <div class="tk"><b>${t.name}</b><small>${playing ? (prefs.recLoop ? "Looping · " : "Playing · ") : ""}${clock(t.seconds)}${t.bars ? ` · ${t.bars} ${t.bars === 1 ? "bar" : "bars"} at ${t.bpm} bpm` : ""}</small><span class="wave">${waveOf(t)}${playing ? "<i></i>" : ""}</span></div>
+          <button type="button" data-r="save:${t.id}" aria-label="Download ${t.name}" title="Download (WAV)">${icon("download", 14)}</button>
+          <button type="button" data-r="del:${t.id}" aria-label="Delete ${t.name}" title="Delete">${icon("trash-2", 14)}</button></li>`;
+      }).join("")}</ul>` : on ? "" : `<p class="empty">No takes yet. Press Record and play. This window closes so you can see the song, and Stop is in the toolbar.</p>`}`;
+    if (had) pop.querySelector(`[data-r="${had}"]`)?.focus();
+  }
+  $("rpop").addEventListener("click", (e) => {
+    if (e.target === $("rpop")) return showTakes(false); // beside the window
+    const [key, id] = (e.target.closest("button[data-r]")?.dataset.r || "").split(":");
+    const take = takes.find((t) => t.id === Number(id));
+    if (key === "x") showTakes(false);
+    else if (key === "info") { recInfo = !recInfo; drawTakes(); }
+    else if (key === "rec") toggleRecord();
+    else if (key === "play") (playingTake?.take === take ? stopTake() : playTake(take));
+    else if (key === "save") saveTake(take);
+    else if (key === "del") {
+      if (playingTake?.take === take) stopTake();
+      takes = takes.filter((t) => t !== take);
+      drawRec();
+    }
+  });
+  $("rpop").addEventListener("change", (e) => {
+    if (e.target.dataset.r === "input") {
+      prefs.recInput = inputs.find((d) => d.id === e.target.value) || (e.target.value ? prefs.recInput : null);
+      recError = "";
+    } else if (e.target.dataset.r === "metro") return setMetronome(e.target.checked);
+    else if (e.target.dataset.r === "loop") {
+      prefs.recLoop = e.target.checked;
+      if (playingTake) playingTake.source.loop = prefs.recLoop; // unticked, it plays to its end and stops
+    } else return;
+    savePrefs();
+    drawRec();
+  });
 
   // ---------------------------------------------------------------- notes as they play
 
@@ -3196,7 +3431,7 @@
 
   // UG sometimes opens a "Rate this tab" popup over the page, which covers the overlay and takes its clicks. It's
   // hidden as soon as it shows: the outermost fixed box around that text (its backdrop with it), or the modal dialog
-  // holding it. A page that makes everything but its popup inert doesn't reach the overlay either.
+  // holding it. UG's dialogs also make everything else inert: holdFocus takes that off the overlay.
   function guardUgPopups() {
     const RATE = /rate\s*this\s*tab/i; // textContent runs words of adjacent elements together
     const hide = (el) => {
@@ -3205,7 +3440,6 @@
     };
     const check = () => {
       queued = false;
-      for (let el = host; el; el = el.parentElement) if (el.inert) el.inert = false;
       for (const d of document.querySelectorAll("dialog[open]")) if (RATE.test(d.textContent)) { d.close(); hide(d); }
       // The text in the tab's own "Please, rate this tab" at the end of the page sits in no fixed box, so it stays.
       const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -3218,14 +3452,41 @@
     };
     let queued = false;
     new MutationObserver(() => { if (!queued) { queued = true; setTimeout(check, 200); } })
-      .observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["inert", "open", "class", "style"] });
+      .observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["open", "class", "style"] });
     check();
+  }
+
+  // While one of UG's dialogs is open it keeps the focus to itself: it makes the rest of the page inert, and takes the
+  // focus back when it goes elsewhere. Reader view covers the dialog, so the search looked fine and couldn't be typed in.
+  // The overlay stays usable, UG's dialogs don't hear of the focus moving into it, and the songs box, once open, keeps it.
+  function holdFocus() {
+    const keep = () => { // the focus went to the page behind the open songs box: back to its search, or its menu's
+      if (!$("liked").hidden && document.activeElement !== host) ([...($("lkMenu")?.querySelectorAll("input") || [])].find((i) => i.offsetWidth) || $("lkQ"))?.focus();
+    };
+    const usable = () => {
+      let was = false;
+      for (let el = host; el; el = el.parentElement) if (el.inert) { el.inert = false; was = true; }
+      if (was) keep();
+    };
+    const seen = new MutationObserver(usable);
+    for (let el = host; el; el = el.parentElement) seen.observe(el, { attributes: true, attributeFilter: ["inert"] });
+    usable();
+    addEventListener("focusout", (e) => { if (e.relatedTarget === host) e.stopImmediatePropagation(); }, { capture: true });
+    host.addEventListener("focusin", (e) => e.stopPropagation());
+    // A dialog that opens under the songs box takes the focus. Given back at most 5 times a second, in case UG insists.
+    let last = 0;
+    addEventListener("focusin", (e) => {
+      if (e.target === host || $("liked").hidden || e.timeStamp - last < 200) return;
+      last = e.timeStamp;
+      setTimeout(keep);
+    }, { capture: true });
   }
 
   function start() {
     if (!readSong()) return dropLoading(); // not a tab page
     document.head.append(badgeCss);
     document.body.append(host);
+    holdFocus();
     guardUgPopups();
     setTheme(prefs.theme);
     $("pill").onclick = toggle;
@@ -3243,6 +3504,7 @@
       if (!$("tunepop").hidden) { const el = tuneEl; if ($("tunepop").contains(root.activeElement)) el.focus(); hideTune(); }
       else if ($("tmenu") && !$("tmenu").hidden) { showThemes(false); $("themeMore").focus(); }
       else if (tunerOpen) setTuner(false);
+      else if ($("rpop").open) showTakes(false);
       else if (!$("liked").hidden) showLiked(false, true);
       else if ($("mcfg") && !$("mcfg").hidden) showCfg(false);
       else if (picking) setPicking(false);
@@ -3263,6 +3525,7 @@
         e.preventDefault();
         e.stopImmediatePropagation();
         if ($("reader").hidden) setReader(true);
+        showTakes(false);
         showLiked($("liked").hidden);
         return;
       }
@@ -3286,8 +3549,8 @@
     // In Reader view, Space starts and stops Autoscroll. It's caught before
     // UG's page sees it, where it would start UG's player on an official or Pro tab. Typing in a field is left alone.
     // + and - set Autoscroll's speed.
-    // In the songs box, Space presses the button that has the focus, as usual.
-    const inSongs = (e) => e.composedPath().includes($("liked"));
+    // In the songs box and the takes window, Space presses the button that has the focus, as usual.
+    const inSongs = (e) => e.composedPath().includes($("liked")) || $("rpop").open;
     const space = (e) => {
       const play = e.key === " " || e.code === "Space";
       const step = { "+": 1, "=": 1, "-": -1, "_": -1 }[e.key] || 0;
