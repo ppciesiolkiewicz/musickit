@@ -220,6 +220,7 @@ export default function SingingApp({ mode, initial, lead }: { mode: SingingMode;
     <HintProvider>
     <div className="flex flex-col gap-5">
       <SettingsPanel
+        foldOnPhone
         name={keyAndScaleName(tonicPc, scale)}
         summary={<ScaleFacts labels={false} pocket={pocket} />}
         settings={<>

@@ -27,7 +27,7 @@ export default function MetronomeDronePage() {
       intro="Practice to a click or a held note. Play a scale to the click, or hold one note and play a scale, a mode or an arpeggio against it: every mode sounds different over its own root. Add drums and a bass in the drone's key if you want a band."
     >
       {/* the tool keeps its own tempo, key and style: the panel holds the app's volume */}
-      <SettingsPanel settings={<SettingsSection first><VolumeRow /></SettingsSection>}>
+      <SettingsPanel foldOnPhone settings={<SettingsSection first><VolumeRow /></SettingsSection>}>
       <Lesson course="9/modes-over-drone" guide="scale-degree-feelings" why="A drone fixes the root so you can hear how every other note relates to it; it is the quickest way to feel the colour of a mode." tryThis="Start the drone on D and play D Dorian slowly. Stop on the 6th (B) and listen to how it brightens the minor sound." />
       <WireNam />
       <CoveredJamPage />

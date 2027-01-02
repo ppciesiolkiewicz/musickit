@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Icon from "@/components/Icon";
+import { useBringIntoView } from "@/components/practice/bringIntoView";
 import { useStepPart } from "@/components/practice/exerciseStep";
 import { useSpaceKey } from "@/components/practice/toolKeys";
 import { Button, HUE_TONES, Notice, type Hue } from "@/components/ui";
@@ -87,7 +88,14 @@ export function View({ keyPc, sections, form, style = "pop", bpm, repeat, parts,
   const { settings, playing, arrangement } = snap;
   const group = useStepPart({ kind: "band", on: playing, start: () => band.start(), stop: () => band.stop() });
   const focus = useAudioFocus(playing, () => band.stop(), group);
-  const { ref: spaceRef, armed: spaceArmed } = useSpaceKey(() => band.toggle(), focus);
+  // Play shows the chart, which a phone may have under the buttons
+  const bars = useRef<HTMLDivElement>(null);
+  const bringIntoView = useBringIntoView();
+  const toggle = () => {
+    if (!playing) bringIntoView(bars.current, "start");
+    band.toggle();
+  };
+  const { ref: spaceRef, armed: spaceArmed } = useSpaceKey(toggle, focus);
   const place = usePlace(band, playing);
   const [shown, setShown] = useState(!hide);
   const [wasHidden, setWasHidden] = useState(hide);
@@ -104,7 +112,7 @@ export function View({ keyPc, sections, form, style = "pop", bpm, repeat, parts,
     <div ref={spaceRef} className="flex min-w-0 flex-col gap-3">
       <PlayerCard>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-          <PlayButton playing={playing} onClick={() => band.toggle()} space={spaceArmed} data-tour="song-chart-play" />
+          <PlayButton playing={playing} onClick={toggle} space={spaceArmed} data-tour="song-chart-play" />
           <TempoControl bpm={settings.bpm} min={MIN_BPM} max={MAX_BPM} step={5} onChange={(next) => band.set({ bpm: next })} data-tour="song-chart-tempo" />
           <BeatMeter beats={arrangement.beatsPerBar} beat={place?.beat ?? null} />
           <span className="text-xs text-slate-400" aria-live="polite">
@@ -128,7 +136,7 @@ export function View({ keyPc, sections, form, style = "pop", bpm, repeat, parts,
           )}
         </div>
 
-        <div data-tour="song-chart-chart" className="flex flex-col gap-3">
+        <div ref={bars} data-tour="song-chart-chart" className="flex scroll-mt-44 flex-col gap-3 sm:scroll-mt-24">
           {chart.parts.map((part, pi) => {
             const here = partNow === part;
             return (

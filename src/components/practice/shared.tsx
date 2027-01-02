@@ -5,8 +5,8 @@ import Icon from "@/components/Icon";
 
 /** Small pieces both practice games use. */
 export const panel = "metal-panel rounded-2xl border border-slate-800 bg-slate-900/40 p-4";
-export const btn = "cursor-pointer rounded-lg border border-slate-600 bg-slate-800 px-3 py-1 text-sm text-slate-100 shadow-sm shadow-black/20 transition hover:border-slate-400 hover:bg-slate-700 active:scale-[0.97] disabled:opacity-40";
-export const btnPrimary = "cursor-pointer rounded-lg border border-sky-400/80 bg-sky-500/25 px-4 py-1 text-sm font-semibold text-sky-50 shadow-md shadow-sky-500/20 transition hover:bg-sky-500/40 active:scale-[0.97]";
+export const btn = "cursor-pointer rounded-lg border border-slate-600 bg-slate-800 px-3 py-1 text-sm text-slate-100 pointer-coarse:min-h-9 shadow-sm shadow-black/20 transition hover:border-slate-400 hover:bg-slate-700 active:scale-[0.97] disabled:opacity-40";
+export const btnPrimary = "cursor-pointer rounded-lg border border-sky-400/80 bg-sky-500/25 px-4 py-1 text-sm font-semibold text-sky-50 pointer-coarse:min-h-9 shadow-md shadow-sky-500/20 transition hover:bg-sky-500/40 active:scale-[0.97]";
 
 /** The hero panel a game plays in: a deeper card with a soft glow, so the question is what the eye lands on. */
 export function Stage({ tone = "sky", children }: { tone?: "sky" | "amber" | "violet"; children: ReactNode }) {
@@ -47,7 +47,7 @@ export function Stat({ label, value, tone = "text-slate-50" }: { label: string; 
   return (
     <div className="flex min-w-16 flex-col items-center rounded-xl border border-slate-700/60 bg-slate-950/40 px-3 py-1.5">
       <span className={`text-xl font-semibold tabular-nums leading-tight ${tone}`}>{value}</span>
-      <span className="text-[10px] font-medium uppercase tracking-widest text-slate-400">{label}</span>
+      <span className="text-[10px] font-medium uppercase tracking-widest text-slate-400 max-sm:text-[11px]">{label}</span>
     </div>
   );
 }

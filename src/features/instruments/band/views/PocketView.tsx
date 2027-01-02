@@ -272,7 +272,7 @@ export default function PocketView({ band, config, show, pocket = {} }: ViewProp
         {has("click") && show.tempoSlider && (
           <Tool label="Tempo">
             {show.tempo && tempoButtons}
-            <Slider min={MIN_BPM} max={MAX_BPM} step={1} value={snap.bpm} onChange={(bpm) => rig.setTempo(bpm)} size="sm" className="h-7 min-w-0 flex-1 px-1.5" aria-label="Tempo" title={`${snap.bpm} bpm`} />
+            <Slider min={MIN_BPM} max={MAX_BPM} step={1} value={snap.bpm} onChange={(bpm) => rig.setTempo(bpm)} size="sm" className="h-7 min-w-0 flex-1 pointer-coarse:h-9 px-1.5" aria-label="Tempo" title={`${snap.bpm} bpm`} />
           </Tool>
         )}
         {has("drone") && <>
@@ -287,7 +287,7 @@ export default function PocketView({ band, config, show, pocket = {} }: ViewProp
           <div role="separator" className="col-span-full border-t border-slate-800" />
           {/* one volume for all of it, click included */}
           <Tool label="Volume">
-            <Slider min={0} max={1} step={0.01} value={snap.master} onChange={(v) => rig.setMaster(v)} size="sm" className="h-7 min-w-0 flex-1 px-1.5" aria-label="Volume of the click, drone, drums and bass" title={`${Math.round(snap.master * 100)}%`} />
+            <Slider min={0} max={1} step={0.01} value={snap.master} onChange={(v) => rig.setMaster(v)} size="sm" className="h-7 min-w-0 flex-1 pointer-coarse:h-9 px-1.5" aria-label="Volume of the click, drone, drums and bass" title={`${Math.round(snap.master * 100)}%`} />
           </Tool>
         </>}
       </div>

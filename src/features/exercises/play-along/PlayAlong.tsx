@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { useBringIntoView } from "@/components/practice/bringIntoView";
 import { Hint } from "@/components/ui";
 import { useToolClock } from "@/components/practice/toolClock";
 import { useToolControlsShown } from "@/components/practice/toolControls";
@@ -68,7 +69,14 @@ export function PlayAlongTimeline({ timeline, view = "tab", others = "muted", ma
   const length = timeline.bars * BEATS_PER_BAR;
   const pos = player.beat < 0 ? -1 : player.beat % length;
   const { chordNow, solo, aim, cueText, hint } = nowAt(played, cues, pos, keyPc);
-  const playStop = () => (player.playing ? player.stop() : void player.start());
+  // Play shows the music, which a phone may have under the buttons
+  const music = useRef<HTMLDivElement>(null);
+  const bringIntoView = useBringIntoView();
+  const playStop = () => {
+    if (player.playing) return player.stop();
+    bringIntoView(music.current);
+    void player.start();
+  };
   const { ref: spaceRef, armed: spaceArmed } = useSpaceKey(player.starting ? undefined : playStop, focus);
   const changeTempo = (b: number) => {
     const v = Math.min(MAX_BPM, Math.max(MIN_BPM, b));
@@ -103,7 +111,7 @@ export function PlayAlongTimeline({ timeline, view = "tab", others = "muted", ma
         )}
       </div>
       <NowLine chordNow={chordNow} solo={solo} aim={aim} cueText={cueText} hint={hint} />
-      <div data-tour="play-along-music">
+      <div ref={music} data-tour="play-along-music">
         <Music shown={shown} solo={solo} cues={cues} pos={pos} length={length} keyPc={keyPc} others={others} marks={marks} />
       </div>
       {fellBack.map((n) => <p key={n} className="text-[11px] text-slate-500">{n}: open chord used, no barre shape.</p>)}

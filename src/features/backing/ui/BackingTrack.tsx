@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useBringIntoView } from "@/components/practice/bringIntoView";
 import { Scale } from "@tonaljs/tonal";
 import Icon, { type IconName } from "@/components/Icon";
 import { useAudioFocus } from "@/features/sound";
@@ -112,7 +113,14 @@ export function BackingPlayer({ band, snap, group, scale: showScale = true, part
   const focus = useAudioFocus(playing, () => band.stop(), group);
   const style = findStyle(settings.style);
   const pos = useBandPosition(band, playing);
-  const { ref: spaceRef, armed: spaceArmed } = useSpaceKey(() => band.toggle(), focus);
+  // Play shows the chords going by, which a phone has under the pickers
+  const chords = useRef<HTMLOListElement>(null);
+  const bringIntoView = useBringIntoView();
+  const toggle = () => {
+    if (!playing) bringIntoView(chords.current, "end");
+    band.toggle();
+  };
+  const { ref: spaceRef, armed: spaceArmed } = useSpaceKey(toggle, focus);
 
   const mode = MODES.find((m) => m.id === bandMode(settings))!;
   const groups = useMemo(
@@ -127,7 +135,7 @@ export function BackingPlayer({ band, snap, group, scale: showScale = true, part
       <section aria-label="Backing track" className="relative flex min-w-0 flex-col gap-5 overflow-hidden rounded-2xl border border-slate-700/70 bg-linear-to-b from-sky-500/[0.07] via-slate-900/70 to-slate-900/70 p-4 shadow-xl shadow-black/20 sm:p-6">
         <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-sky-400/60 to-transparent" />
         <div data-tour="backing-play" className="flex items-center gap-4 sm:gap-6">
-          <button type="button" onClick={() => band.toggle()} aria-pressed={playing} aria-label={playing ? "Stop" : "Play"} title={playing ? "Stop (Space)" : "Play (Space)"}
+          <button type="button" onClick={toggle} aria-pressed={playing} aria-label={playing ? "Stop" : "Play"} title={playing ? "Stop (Space)" : "Play (Space)"}
             className={`relative grid h-16 w-16 shrink-0 place-items-center rounded-full text-slate-950 shadow-lg transition active:scale-95 ${playing ? "bg-emerald-400 shadow-emerald-500/40 hover:bg-emerald-300" : "bg-sky-400 shadow-sky-500/40 hover:bg-sky-300"}`}>
             {playing && <span aria-hidden className="absolute inset-0 animate-ping rounded-full bg-emerald-400/30 [animation-duration:1.6s]" />}
             <Icon name={playing ? "square" : "play"} size={24} fill className={playing ? "" : "translate-x-0.5"} />
@@ -166,7 +174,7 @@ export function BackingPlayer({ band, snap, group, scale: showScale = true, part
           </Field>
         </div>
 
-        <ol data-tour="backing-chords" aria-label="Chords" className="grid grid-cols-4 gap-2">
+        <ol ref={chords} data-tour="backing-chords" aria-label="Chords" className="grid scroll-mb-20 max-sm:scroll-mb-28 grid-cols-4 gap-2">
           {arrangement.chords.map((c, i) => {
             const on = pos?.chord === i;
             const hue = numeralHue(c.numeral);

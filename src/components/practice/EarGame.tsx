@@ -251,5 +251,5 @@ export default function EarGame({ initial, syncUrl = true, bare = false, stages 
     </div>
   );
   // the settings in the page's panel; fixed by the host (an exercise in the plan): none
-  return bare ? game : <SettingsPanel side={syncUrl} settings={settings}>{game}</SettingsPanel>;
+  return bare ? game : <SettingsPanel foldOnPhone side={syncUrl} settings={settings}>{game}</SettingsPanel>;
 }

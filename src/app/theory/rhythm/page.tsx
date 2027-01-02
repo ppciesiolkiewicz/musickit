@@ -15,7 +15,7 @@ export default function RhythmPage() {
   return (
     <PageShell active="/theory/rhythm" full devices mic pageId="rhythm" tour={RHYTHM_TOUR} title="Rhythm" intro="Hit a rhythm in time. Pick a rhythm and a tempo, press Start, and after a bar of count-in hit each note as it reaches the line: with Space, a tap, or by strumming your guitar. Start slow, then speed up.">
       {/* the tool keeps its own tempo, key and style: the panel holds the app's volume */}
-      <SettingsPanel settings={<SettingsSection first><VolumeRow /></SettingsSection>}>
+      <SettingsPanel foldOnPhone settings={<SettingsSection first><VolumeRow /></SettingsSection>}>
         <RhythmGame />
       </SettingsPanel>
     </PageShell>

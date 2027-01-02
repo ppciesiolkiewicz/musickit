@@ -9,11 +9,12 @@ import { place, signatureGlyphs, type Clef } from "@/features/theory/piano/staff
  * neighbours, and each step's note names with their degrees underneath.
  */
 
-const W = 640;
+/** the staff's width, where the latest step sits and the space between steps; `NARROW` is for a phone, drawn near full size */
+interface Layout { W: number; NOW_X: number; SLOT: number }
+const WIDE: Layout = { W: 640, NOW_X: 460, SLOT: 100 };
+const NARROW: Layout = { W: 360, NOW_X: 226, SLOT: 62 };
 const HALF = 4; // px per staff step (a line to the next space)
 const BOTTOM: Record<Clef, number> = { treble: 128, treble8: 128, bass: 208 }; // room above for ledger notes up to B7; treble8 is never placed here
-const NOW_X = 460;
-const SLOT = 100; // px between steps
 const NAME_Y = 274;
 const DEGREE_Y = 290;
 const H = 302;
@@ -29,7 +30,7 @@ const ink = {
   degree: "var(--color-slate-400)",
 };
 
-function StaffLines() {
+function StaffLines({ W }: { W: number }) {
   return (
     <g stroke={ink.line} strokeWidth={1}>
       {(["treble", "bass"] as Clef[]).flatMap((c) => [0, 2, 4, 6, 8].map((s) => <line key={`${c}${s}`} x1={14} x2={W - 8} y1={yOf(c, s)} y2={yOf(c, s)} />))}
@@ -54,7 +55,7 @@ function Signature({ signature }: { signature: number }) {
 }
 
 /** One step: its noteheads (with ledger lines and accidentals), the interval line from the previous step, and its labels. */
-function StepColumn({ step, pos, signature }: { step: StaffStep; pos: number; signature: number }) {
+function StepColumn({ step, pos, signature, layout: { NOW_X, SLOT }, last }: { step: StaffStep; pos: number; signature: number; layout: Layout; /** the oldest step drawn: nothing to join it to */ last: boolean }) {
   const now = pos === 0;
   const notes = step.sounding.notes;
   const placed = notes.map((n) => place(n, signature));
@@ -65,7 +66,7 @@ function StepColumn({ step, pos, signature }: { step: StaffStep; pos: number; si
   let accidentals = 0;
   return (
     <g style={{ transform: `translateX(${now ? NOW_X : NOW_X - pos * SLOT}px)`, opacity: OPACITY[pos] ?? 0.25, transition: "transform 280ms ease, opacity 280ms ease" }}>
-      {step.interval && pos < TRAIL_LENGTH - 1 && (
+      {step.interval && !last && (
         <g>
           <line x1={-SLOT + 8} y1={step.prevLowY ?? lowY} x2={-8} y2={lowY} stroke={ink.interval} strokeWidth={1.2} strokeDasharray="3 3" />
           <text x={-SLOT / 2} y={Math.min(step.prevLowY ?? lowY, lowY) - 8} textAnchor="middle" fontSize={now ? 13 : 11} fontWeight={now ? 700 : 500} fill={ink.interval}>{step.interval}</text>
@@ -91,7 +92,11 @@ export interface StaffStep extends Step {
   prevLowY?: number;
 }
 
-export default function GrandStaff({ steps, signature, tonic, numerals }: { steps: Step[]; signature: number; tonic: string; numerals: boolean }) {
+export default function GrandStaff({ steps, signature, tonic, numerals, narrow = false }: { steps: Step[]; signature: number; tonic: string; numerals: boolean; /** a phone: fewer past steps, everything larger */ narrow?: boolean }) {
+  const layout = narrow ? NARROW : WIDE;
+  const { W, NOW_X, SLOT } = layout;
+  // as many past steps as there is room for right of the key signature
+  const room = Math.min(TRAIL_LENGTH, 1 + Math.floor((NOW_X - (62 + Math.abs(signature) * 9 + 14)) / SLOT));
   const withPrev: StaffStep[] = steps.map((s, i) => {
     const prev = steps[i - 1];
     if (!prev) return s;
@@ -103,10 +108,13 @@ export default function GrandStaff({ steps, signature, tonic, numerals }: { step
   return (
     <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={now ? `Now: ${now.sounding.notes.map((n) => n.name).join(", ")}${chord ? `, ${chord.symbol}` : ""}` : "Grand staff, nothing played yet"}>
       <rect x={NOW_X - 26} y={4} width={52} height={H - 8} rx={8} fill="var(--color-amber-400)" fillOpacity={0.06} stroke="var(--color-amber-400)" strokeOpacity={0.35} />
-      <text x={NOW_X} y={NAME_Y - 18} textAnchor="middle" fontSize={8} letterSpacing={1} fill="var(--color-amber-300)">NOW</text>
-      <StaffLines />
+      <text x={NOW_X} y={NAME_Y - 18} textAnchor="middle" fontSize={narrow ? 11 : 8} letterSpacing={1} fill="var(--color-amber-300)">NOW</text>
+      <StaffLines W={W} />
       <Signature signature={signature} />
-      {withPrev.map((s, i) => <StepColumn key={s.id} step={s} pos={steps.length - 1 - i} signature={signature} />)}
+      {withPrev.map((s, i) => {
+        const pos = steps.length - 1 - i;
+        return pos < room && <StepColumn key={s.id} step={s} pos={pos} signature={signature} layout={layout} last={pos === room - 1} />;
+      })}
       {!now && <text x={NOW_X} y={yOf("treble", 4) + 4} textAnchor="middle" fontSize={11} fill={ink.degree}>play a note</text>}
       {now && (chord || now.sounding.dyad) && (
         <g>

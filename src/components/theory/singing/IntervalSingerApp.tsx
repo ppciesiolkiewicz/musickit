@@ -83,7 +83,7 @@ export default function IntervalSingerApp({ lead }: { lead?: ReactNode }) {
   );
 
   return (
-    <SettingsPanel settings={bar}>
+    <SettingsPanel foldOnPhone settings={bar}>
       {lead}
       <section className={`${panel} mx-auto w-full max-w-3xl`}>
         <SingerVoiceProvider voice={singer.voice}><IntervalSinger key={singer.range?.label ?? voice} voice={voice} intervals={intervals} dir={dir} options={options} hostSettings /></SingerVoiceProvider>

@@ -14,6 +14,8 @@ const ROOM = 2;
 const TRAIL_MS = 4000;
 /** the tallest row full screen, so a short set of intervals doesn't turn into slabs */
 const MAX_ROW_H = 44;
+/** full screen on a phone turned on its side: the rows go this low so the whole roll shows */
+const MIN_FILL_ROW_H = 12;
 const BLACK = new Set([1, 3, 6, 8, 10]);
 
 /**
@@ -65,7 +67,7 @@ export default function IntervalRoll({ doMidi, low, high, target, found, doLabel
   const lo = Math.min(doMidi, low) - ROOM;
   const hi = Math.max(doMidi, high) + ROOM;
   const base = W < NARROW ? 20 : 18;
-  const ROW_H = fill && boxH > 0 ? Math.max(base, Math.min(MAX_ROW_H, Math.floor((boxH - 2) / (hi - lo + 1)))) : base;
+  const ROW_H = fill && boxH > 0 ? Math.max(MIN_FILL_ROW_H, Math.min(MAX_ROW_H, Math.floor((boxH - 2) / (hi - lo + 1)))) : base;
   /** the text grows with the rows, a little slower */
   const k = 1 + (ROW_H / base - 1) * 0.6;
   const mid = GUTTER + (W - GUTTER) / 2;

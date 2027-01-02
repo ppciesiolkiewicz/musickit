@@ -5,6 +5,7 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import Icon from "@/components/Icon";
 import InputChip, { micStatusMessage } from "@/components/InputChip";
 import SingingStaff from "@/components/theory/singing/SingingStaff";
+import { useBringIntoView } from "@/components/practice/bringIntoView";
 import { SetupTag, Stage, btn, btnBig } from "@/components/practice/shared";
 import { useToolKeys } from "@/components/practice/toolKeys";
 import { useMicPitch } from "@/components/practice/useMicPitch";
@@ -54,7 +55,11 @@ function Game({ clef, notes, mic: micFirst = false }: { clef: ReadingClef; notes
     });
   }, []);
 
+  // the staff and the letters under it, on a phone both below the Start button
+  const letters = useRef<HTMLDivElement>(null);
+  const bringIntoView = useBringIntoView();
   const start = () => {
+    bringIntoView(letters.current, "end");
     setTrail([]);
     setSaid(null);
     setAsked(nextNote(pool, Math.random));
@@ -108,7 +113,7 @@ function Game({ clef, notes, mic: micFirst = false }: { clef: ReadingClef; notes
   };
 
   const micText = micStatusMessage(status);
-  const hint = !asked ? "Press Start." : `Press its letter below${armed ? ", or its letter key" : ""}${mic ? ", or sing or play the note" : ""}.`;
+  const hint = !asked ? "Press Start." : <>Press its letter below{armed && <span className="pointer-coarse:hidden">, or its letter key</span>}{mic && ", or sing or play the note"}.</>;
 
   return (
     <div ref={keysRef}>
@@ -137,9 +142,9 @@ function Game({ clef, notes, mic: micFirst = false }: { clef: ReadingClef; notes
         <div data-tour="staff-reading-staff" className="min-w-0 rounded-2xl border border-slate-800 bg-slate-950/40 p-2">
           <SingingStaff ladder={ladder} clef={clef} pitch={pitch} played={played} onNote={tap} labels="note" unnamed={(i) => i === askedAt} />
         </div>
-        <div data-tour="staff-reading-answers" role="group" aria-label="The note's name" className="flex flex-wrap gap-2">
+        <div ref={letters} data-tour="staff-reading-answers" role="group" aria-label="The note's name" className="flex scroll-mb-4 flex-wrap gap-2 max-sm:scroll-mb-28 max-sm:gap-1.5">
           {LETTERS.map((l) => (
-            <button key={l} type="button" disabled={!asked} onClick={() => asked && answer(asked, l)} className="min-w-12 cursor-pointer rounded-xl border-2 border-slate-600 bg-slate-800 px-4 py-2 text-base font-semibold text-slate-50 transition hover:border-sky-400 hover:bg-slate-700 active:scale-[0.96] disabled:cursor-default disabled:opacity-40">{l}</button>
+            <button key={l} type="button" disabled={!asked} onClick={() => asked && answer(asked, l)} className="min-w-12 cursor-pointer rounded-xl border-2 border-slate-600 bg-slate-800 px-4 py-2 max-sm:h-12 max-sm:min-w-0 max-sm:flex-1 max-sm:px-0 text-base font-semibold text-slate-50 transition hover:border-sky-400 hover:bg-slate-700 active:scale-[0.96] disabled:cursor-default disabled:opacity-40">{l}</button>
           ))}
         </div>
         {showMic && <div data-tour="staff-reading-mic" className="flex flex-col gap-2">

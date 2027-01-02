@@ -72,7 +72,7 @@ export default function WarmUpsApp() {
     </SettingsSection>
   );
   return (
-    <SettingsPanel settings={bar}>
+    <SettingsPanel foldOnPhone settings={bar}>
       <div>
         <Lesson course="3/breath-and-holding-a-note" why={LESSON.why} tryThis={LESSON.tryThis} />
         <div data-tour="warm-ups-kind" className="mb-3"><GameChoice label="What to practice" options={KINDS} value={kind} onChange={setKind} tone="sky" /></div>

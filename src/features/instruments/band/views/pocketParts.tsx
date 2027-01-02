@@ -7,7 +7,7 @@ import usePhone from "@/components/usePhone";
 import { inSelectMenu } from "@/components/ui";
 
 /** the look of a pocket line's small square button, and of one switched on, for a host's own line (`lines`) */
-export const POCKET_BUTTON = "grid h-7 min-w-7 shrink-0 place-items-center rounded-md border border-slate-700 bg-slate-900 px-1 text-xs text-slate-200 transition hover:border-slate-500 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400";
+export const POCKET_BUTTON = "grid h-7 min-w-7 pointer-coarse:h-9 pointer-coarse:min-w-9 shrink-0 place-items-center rounded-md border border-slate-700 bg-slate-900 px-1 text-xs text-slate-200 transition hover:border-slate-500 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400";
 export const POCKET_LIT = "!border-emerald-400/70 !bg-emerald-500/20 !text-emerald-100";
 
 /**
@@ -33,9 +33,9 @@ export type PocketStatus = {
 /** One tool on one line: a small label, then its controls. Exported as `PocketLine` for a host's own lines. */
 export function PocketLine({ label, gap = "gap-1", children }: { label: string; gap?: string; children: ReactNode }) {
   return (
-    // the label sits level with the first row of controls (h-7, a button's height), also when a slider row follows under them
+    // the label sits level with the first row of controls (a button's height, taller on touch), also when a slider row follows under them
     <div role="group" aria-label={label} className={`flex min-w-0 items-start ${gap}`}>
-      <span className="flex h-7 w-14 shrink-0 items-center text-[11px] uppercase tracking-wider text-slate-500">{label}</span>
+      <span className="flex h-7 w-14 pointer-coarse:h-9 max-sm:w-12 shrink-0 items-center text-[11px] uppercase tracking-wider text-slate-500">{label}</span>
       {children}
     </div>
   );

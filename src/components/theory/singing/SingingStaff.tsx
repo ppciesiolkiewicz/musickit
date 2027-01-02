@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type PointerEvent, type RefObject } from "react";
 import { place, signatureGlyphs, type Clef } from "@/features/theory/piano/staff";
 import ClefGlyph from "./ClefGlyph";
 import { degreeColour } from "@/features/theory/scales";
@@ -12,7 +12,7 @@ import { useLabelSystem } from "@/features/theory/useLabelSystem";
  * One five-line staff with every note of the ladder on it, low to high, and a dot for the voice: it rides up and down
  * with the pitch and along between the two scale notes it sits between, leaving a short fading tail. When all the notes
  * fit the width the staff stays still; when they don't (a phone) the staff slides so the dot (or, in silence, the note
- * being played) stays in view. `pitch` holds the sung note as fractional MIDI, or null in silence; it is read every
+ * being played) stays in view, and a finger drags it along. `pitch` holds the sung note as fractional MIDI, or null in silence; it is read every
  * animation frame. Every note is a button (`onNote`); `played` is the ladder index of the note sounding, lit in sky.
  * Under each note its name and, unless the label setting is note names, its label in that setting (Do Re Mi, 1 2 3…),
  * counted from the ladder's root. A ladder may repeat a note (a line of cues); `marks` puts text (a chord name) above
@@ -22,7 +22,7 @@ import { useLabelSystem } from "@/features/theory/useLabelSystem";
  */
 
 const HALF = 5; // px per staff step
-const MIN_SLOT = 34; // px between notes before the staff has to scroll
+const MIN_SLOT = 28; // px between notes before the staff has to scroll: an octave under three flats still fits a phone
 const MAX_SLOT = 64;
 const LABELS_H = 36;
 const MARKS_H = 16;
@@ -74,6 +74,7 @@ export default function SingingStaff({ ladder, clef, pitch, played, onNote, cent
 }) {
   const [setting] = useLabelSystem();
   const system = labels ?? setting;
+  const id = useId().replace(/[^\w-]/g, "");
   const wrap = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   useLayoutEffect(() => {
@@ -160,10 +161,15 @@ export default function SingingStaff({ ladder, clef, pitch, played, onNote, cent
   const showDot = a.dot && now - a.lastHeard <= SILENCE_MS + 400;
   const dotOpacity = a.dot ? Math.max(0, Math.min(1, 1 - (now - a.lastHeard - SILENCE_MS) / 400)) : 0;
   const colour = DOT[a.fit];
-  const clip = `sing-clip-${clef}`;
+  // its own id: another staff on the page with the same one would be cut to this one's height
+  const clip = `sing-clip-${id}`;
+  /** drags the staff along while it is wider than its box */
+  const drag = (e: PointerEvent) => {
+    if (maxCam > 0 && e.buttons) anim.current.cam = Math.max(0, Math.min(maxCam, anim.current.cam - e.movementX));
+  };
 
   return (
-    <div ref={wrap} className="w-full">
+    <div ref={wrap} className={`w-full ${maxCam > 0 ? "touch-pan-y" : ""}`} onPointerMove={drag}>
       {width > 0 && (
         <svg viewBox={`0 0 ${width} ${H}`} width={width} height={H} role="img" aria-label={`${ladder.title} on the staff${a.nearest >= 0 ? `, singing ${notes[a.nearest].spelled.name}` : ""}`}>
           <defs>

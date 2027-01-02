@@ -23,8 +23,8 @@ export function StartCover({ show, title, children, onStart, label = "Start", ke
 }) {
   if (!show) return null;
   return (
-    <div className="absolute inset-0 z-10 flex items-center justify-center rounded-xl bg-slate-950/75 p-4 backdrop-blur-sm">
-      <div className="flex max-w-sm flex-col items-center gap-3 text-center">
+    <div className="absolute inset-0 z-10 flex items-center justify-center rounded-xl bg-slate-950/75 p-4 backdrop-blur-sm max-sm:p-2">
+      <div className="flex max-w-sm flex-col items-center gap-3 text-center max-sm:gap-2">
         <p className="text-lg font-semibold text-slate-50">{title}</p>
         <div className="text-sm text-slate-300">{children}</div>
         <button type="button" onClick={onStart}

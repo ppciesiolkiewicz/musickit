@@ -79,7 +79,7 @@ export default function PitchRoll() {
         <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-800 bg-slate-900/40 p-2">
           <MicButton on={on} onClick={toggle} />
           <div role="group" aria-label="Highlight scale" className="flex items-center gap-2">
-            <span className="text-sm text-slate-400">Highlight scale:</span>
+            <span className="hidden text-sm text-slate-400 desk:inline">Highlight scale:</span>
             <PianoSettings look="inline" tonicPc={tonicPc} scale={scale} onChange={changeKey} />
           </div>
           <ToolSettings accuracy />

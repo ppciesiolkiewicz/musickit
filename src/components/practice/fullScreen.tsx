@@ -45,7 +45,7 @@ export function FullScreenFrame({ full, onClose, label, className = "flex flex-c
 
   const view = (
     <div ref={frameRef} role={full ? "dialog" : undefined} aria-modal={full || undefined} aria-label={full ? label : undefined}
-      className={full ? "fixed inset-0 z-[70] flex flex-col gap-3 overflow-hidden bg-slate-950 p-4 sm:p-6" : className}>
+      className={full ? "fixed inset-0 z-[70] flex flex-col gap-3 overflow-hidden bg-slate-950 p-4 desk:p-6 max-sm:p-2 [@media(max-height:499px)]:gap-2 [@media(max-height:499px)]:py-2 [@media(max-height:499px)]:pr-12" : className}>
       {children}
     </div>
   );
@@ -57,7 +57,7 @@ export function FullScreenButton({ full, onClick, description }: { full: boolean
   return (
     <Hint title="Full screen" description={description}>
       <button type="button" onClick={onClick} title={full ? "Close full screen (Esc)" : "Full screen"} aria-label={full ? "Close full screen (Esc)" : "Full screen"} aria-pressed={full}
-        className={`flex h-8 min-w-8 items-center justify-center rounded-lg border px-1.5 transition ${full ? "border-sky-400/70 bg-sky-500/20 text-sky-100" : "border-slate-700 text-slate-300 hover:border-slate-500"}`}>
+        className={`flex h-8 min-w-8 items-center justify-center rounded-lg border px-1.5 pointer-coarse:h-9 pointer-coarse:min-w-9 transition ${full ? "border-sky-400/70 bg-sky-500/20 text-sky-100" : "border-slate-700 text-slate-300 hover:border-slate-500"}`}>
         <Icon name={full ? "minimize" : "maximize"} size={15} />
       </button>
     </Hint>

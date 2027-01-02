@@ -231,7 +231,7 @@ export function View({ shape = "down", speed: speedProp = "medium", play: playPr
         {micNote && <p className="text-xs text-amber-300">{micNote}</p>}
       </div>
 
-      <div data-tour="lip-roll-view" className="relative">
+      <div data-tour="lip-roll-view" className="relative max-sm:flex max-sm:min-h-56 max-sm:flex-col max-sm:justify-center">
         <StartCover show={status === "idle" && !now && trace.length === 0} title={TITLES[shape]} onStart={() => void start()} keyCap={armed ? "Space" : undefined} note="The mic starts with it.">
           {WHAT_PLAY[play]}
         </StartCover>

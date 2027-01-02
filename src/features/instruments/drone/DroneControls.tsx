@@ -5,7 +5,7 @@ import { DEFAULT_DRONE, DRONE_MAX_OCTAVE, DRONE_MAX_RATE, DRONE_MIN_OCTAVE, DRON
 import DroneScope from "./DroneScope";
 import { Select, hueAt, hueClass, type Hue } from "@/components/ui";
 import { useLevelAtLeast } from "@/features/guide/Tier";
-const ibtn = "grid h-8 min-w-8 place-items-center rounded-lg border border-slate-700 bg-slate-900 px-1.5 text-xs text-slate-200 transition hover:border-slate-500 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400";
+const ibtn = "grid h-8 min-w-8 pointer-coarse:h-9 pointer-coarse:min-w-9 place-items-center rounded-lg border border-slate-700 bg-slate-900 px-1.5 text-xs text-slate-200 transition hover:border-slate-500 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400";
 const on = "!border-sky-400 !bg-sky-500/20 !text-sky-100";
 
 type NumKey = "fifth" | "upper" | "sub" | "detune" | "tone" | "resonance" | "level" | "modDepth";
@@ -32,7 +32,7 @@ const NATURAL_INDEX = [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6];
 const noteHue = (pc: number) => LETTER_HUES[NATURAL_INDEX[pc]];
 const NOTE_DOT: Record<Hue, string> = { rose: "bg-rose-400", red: "bg-red-400", amber: "bg-amber-400", emerald: "bg-emerald-400", teal: "bg-teal-400", sky: "bg-sky-400", violet: "bg-violet-400", pink: "bg-pink-400" };
 const NOTE_CARD: Record<Hue, string> = { rose: "border-rose-500/25", red: "border-red-500/25", amber: "border-amber-500/25", emerald: "border-emerald-500/25", teal: "border-teal-500/25", sky: "border-sky-500/25", violet: "border-violet-500/25", pink: "border-pink-500/25" };
-const cbtn = "grid h-8 min-w-8 place-items-center rounded-lg border px-1.5 text-xs transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400";
+const cbtn = "grid h-8 min-w-8 pointer-coarse:h-9 pointer-coarse:min-w-9 place-items-center rounded-lg border px-1.5 text-xs transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400";
 
 const MOD_NAMES: Record<(typeof MOD_TARGETS)[number], string> = { off: "Off", filter: "Filter", pitch: "Pitch", volume: "Volume" };
 

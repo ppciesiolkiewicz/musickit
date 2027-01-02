@@ -5,6 +5,7 @@ import { getAudioContext, getOutputBus, wakeAudio } from "@/features/sound";
 import { Button, Chip, ChipRow, DropdownSection, NumberField, Slider } from "@/components/ui";
 import { ToolSettings } from "@/features/settings";
 import { useToolKeys } from "@/components/practice/toolKeys";
+import { useBringIntoView } from "@/components/practice/bringIntoView";
 import { MAX_BARS, MAX_BPM, MIN_BPM, PATTERNS, buildRound, patternById, type Round } from "./patterns";
 import { createJudge, type Grade, type Judge, type Judged, type Summary } from "./judge";
 import { DEFAULT_RISE_DB } from "./onset";
@@ -295,8 +296,11 @@ export default function RhythmGame({ bare = false, pattern: fixedPattern, bpm: f
 
   useEffect(() => () => { stop(); closeMic(); }, [stop, closeMic]);
 
+  const bringIntoView = useBringIntoView();
   const start = async () => {
     setError(null);
+    // the lane at the foot of the screen, its Stop over it
+    bringIntoView(canvas.current, "end");
     const ctx = getAudioContext();
     await wakeAudio();
     if (s.input === "mic" && !mic.current) {
@@ -408,7 +412,7 @@ export default function RhythmGame({ bare = false, pattern: fixedPattern, bpm: f
     <div ref={keysRef} className="flex flex-col gap-4">
       {!bare && <div data-tour="rhythm-pick"><GameChoice label="Rhythm" options={PATTERNS.map((p) => ({ id: p.id, title: p.name, about: p.hint }))} value={s.pattern} onChange={(pattern) => update({ pattern })} tone="violet" disabled={playing} /></div>}
       {!bare && (
-      <aside data-tour="rhythm-setup" aria-label="Setup" className="flex flex-col gap-3 metal-panel rounded-2xl border border-slate-800 bg-slate-900/40 p-4">
+      <aside data-tour="rhythm-setup" aria-label="Setup" className="flex flex-col max-sm:order-last gap-3 metal-panel rounded-2xl border border-slate-800 bg-slate-900/40 p-4">
         <h2 className="text-xs font-medium uppercase tracking-[0.2em] text-slate-400">Set up the round</h2>
         {playing && <p className="text-xs text-slate-400">These stay as they are until the round ends. Offset and sensitivity still change as you play.</p>}
         <div inert={playing} className={`flex flex-col gap-3 transition-opacity ${playing ? "opacity-50" : ""}`}>
@@ -451,7 +455,7 @@ export default function RhythmGame({ bare = false, pattern: fixedPattern, bpm: f
           </button>
           {s.input === "mic" && <InputChip status={micStatus} />}
           <span className="text-xs text-slate-400">
-            {s.input === "keys" ? "Press Space (or tap the lane) as each note reaches the line." : micOn ? "Listening. Clap or strum as each note reaches the line." : "Clap or strum as each note reaches the line. The mic opens on Start."}
+            {s.input === "keys" ? <><span className="pointer-coarse:hidden">Press Space (or tap the lane)</span><span className="hidden pointer-coarse:inline">Tap the lane</span> as each note reaches the line.</> : micOn ? "Listening. Clap or strum as each note reaches the line." : "Clap or strum as each note reaches the line. The mic opens on Start."}
           </span>
         </div>
         {bare && (
@@ -470,7 +474,7 @@ export default function RhythmGame({ bare = false, pattern: fixedPattern, bpm: f
           role="img"
           aria-label={s.input === "keys" ? "Rhythm lane: press Space or tap here on each note" : "Rhythm lane: clap or strum on each note"}
           onPointerDown={(e) => { if (settings.current.input === "keys") hit(heardAt(getAudioContext(), e.timeStamp)); }}
-          className="h-40 w-full touch-none select-none rounded-2xl border border-slate-800 bg-slate-950/60 sm:h-48"
+          className="h-40 w-full scroll-mb-4 max-sm:scroll-mb-28 touch-none select-none rounded-2xl border border-slate-800 bg-slate-950/60 sm:h-48"
         />
 
         {summary && phase === "done" && (

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExter
 import { createPortal } from "react-dom";
 import Icon from "@/components/Icon";
 import InputChip from "@/components/InputChip";
+import usePhone from "@/components/usePhone";
 import { ToolHeadphonesHint } from "@/components/practice/exerciseStep";
 import { DropdownSection, Hint, HintToggle, KeyCap } from "@/components/ui";
 import { useSpaceKey } from "@/components/practice/toolKeys";
@@ -27,8 +28,13 @@ import { useSingAlong, type Layer } from "./useSingAlong";
 
 /** full screen draws the view bigger for the screen's height, never under 1.2 times */
 const scaleFor = (h: number) => Math.max(1.2, Math.min(2.4, h / 380));
+/** on a phone also by its width, so a few beats show ahead of the bar upright and the rows stay readable on its side */
+const phoneScaleFor = (w: number, h: number) => Math.min(scaleFor(h), Math.max(1.15, Math.min(1.6, w / 330)));
 /** a sideways drag this long (px), more sideways than up or down, steps to the previous or next tune */
 const SWIPE_PX = 60;
+
+/** room a page's folded settings bar takes at the top of a phone (px), above and below a player centred on the screen */
+const UNDER_BAR = 140;
 
 const noSubscribe = () => () => {};
 
@@ -44,7 +50,7 @@ function MarginArrow({ side, onClick }: { side: "left" | "right"; onClick?: () =
   const title = side === "left" ? "Previous (←)" : "Next (→)";
   return (
     <button type="button" onClick={onClick} disabled={!onClick} title={title} aria-label={title}
-      className={`absolute top-1/2 z-10 grid h-16 w-10 -translate-y-1/2 place-items-center rounded-xl border border-slate-800 bg-slate-900/70 text-slate-300 transition hover:border-slate-500 hover:text-slate-100 disabled:opacity-25 sm:w-12 ${side === "left" ? "left-1 sm:left-2" : "right-1 sm:right-2"}`}>
+      className={`absolute top-1/2 z-10 grid h-16 w-10 -translate-y-1/2 place-items-center rounded-xl border border-slate-800 bg-slate-900/70 text-slate-300 transition hover:border-slate-500 hover:text-slate-100 disabled:opacity-25 max-sm:top-auto max-sm:bottom-3 max-sm:h-12 max-sm:w-14 max-sm:translate-y-0 sm:w-12 ${side === "left" ? "left-3 sm:left-2" : "left-20 sm:left-auto sm:right-2"}`}>
       <Icon name={side === "left" ? "chevron-left" : "chevron-right"} size={22} />
     </button>
   );
@@ -55,7 +61,7 @@ function IconButton({ on, lit: litProp, tone = "sky", big, title, onClick, disab
   const lit = { sky: "border-sky-400/70 bg-sky-500/20 text-sky-100", emerald: "border-emerald-400/70 bg-emerald-500/25 text-emerald-100", amber: "border-amber-400/60 bg-amber-500/15 text-amber-200" }[tone];
   return (
     <button type="button" onClick={onClick} disabled={disabled} title={title} aria-label={title} aria-pressed={on}
-      className={`flex items-center justify-center rounded-lg border transition ${big ? "h-11 min-w-14 gap-2 px-3" : "h-8 min-w-8 gap-1.5 px-1.5"} ${on || litProp ? lit : "border-slate-700 text-slate-300 hover:border-slate-500"} disabled:pointer-events-none disabled:opacity-40`}>
+      className={`flex items-center justify-center rounded-lg border transition ${big ? "h-11 min-w-14 gap-2 px-3" : "h-8 min-w-8 gap-1.5 px-1.5 pointer-coarse:h-9 pointer-coarse:min-w-9"} ${on || litProp ? lit : "border-slate-700 text-slate-300 hover:border-slate-500"} disabled:pointer-events-none disabled:opacity-40`}>
       {children}
     </button>
   );
@@ -152,10 +158,14 @@ export default function SingAlong({ notes, chords, ladder, clef, beatMs, click, 
     if (Math.abs(dx) < SWIPE_PX || Math.abs(dx) < Math.abs(dy) * 1.5) return;
     (dx > 0 ? nav?.prev : nav?.next)?.();
   };
+  const phone = usePhone();
+  // full screen on a phone keeps Play, Stop and the mic, the rest under a button, so the tune gets the screen
+  const [more, setMore] = useState(false);
+  const slim = full && phone && !more;
   const [scale, setScale] = useState(2);
   useEffect(() => {
     if (!full) return;
-    const fit = () => setScale(scaleFor(window.innerHeight));
+    const fit = () => setScale(phone ? phoneScaleFor(window.innerWidth, window.innerHeight) : scaleFor(window.innerHeight));
     const onKey = (e: KeyboardEvent) => {
       const { setFull, nav } = latest.current;
       if (e.key === "Escape") setFull(false);
@@ -172,7 +182,7 @@ export default function SingAlong({ notes, chords, ladder, clef, beatMs, click, 
       window.removeEventListener("resize", fit);
       window.removeEventListener("keydown", onKey);
     };
-  }, [full]);
+  }, [full, phone, more]);
   // full screen is drawn over the page from the body (out of any card's stacking), the same player so a tune plays on;
   // back in its place it is scrolled into view, so it doesn't stop for being off screen
   const mounted = useSyncExternalStore(noSubscribe, () => true, () => false);
@@ -187,7 +197,9 @@ export default function SingAlong({ notes, chords, ladder, clef, beatMs, click, 
   const play = () => {
     onPlay?.();
     void sa.play();
-    if (!full) bringIntoView(tune.current);
+    // the whole player on a phone when it fits, so Pause and Stop stay in reach
+    const all = root.current;
+    if (!full) bringIntoView(phone && all && all.offsetHeight < window.innerHeight - UNDER_BAR ? all : tune.current);
   };
   // Space presses the big button: Play, Pause while the tune plays, Resume while it is paused
   const main = !sa.playing ? play : sa.paused ? () => void sa.resume() : sa.pause;
@@ -203,7 +215,7 @@ export default function SingAlong({ notes, chords, ladder, clef, beatMs, click, 
   useLayoutEffect(() => {
     const el = body.current;
     if (full && el && el.scrollHeight > el.clientHeight + 1 && scale > 0.6) setScale(scale * 0.94);
-  }, [full, scale, look, notes, chords]);
+  }, [full, scale, look, notes, chords, more]);
   // the page behind stays put while full screen is up
   useEffect(() => {
     if (!full) return;
@@ -220,7 +232,7 @@ export default function SingAlong({ notes, chords, ladder, clef, beatMs, click, 
 
   const view = (
     <div ref={spaceRef} role={full ? "dialog" : undefined} aria-modal={full || undefined} aria-label={full ? "Sing along" : undefined}
-      className={full ? `fixed inset-0 z-[70] flex flex-col gap-4 overflow-hidden bg-slate-950 p-4 pb-2 sm:p-6 sm:pb-3 ${nav ? "px-12 sm:px-16" : ""}` : "flex flex-col gap-2"}>
+      className={full ? `fixed inset-0 z-[70] flex flex-col gap-4 overflow-hidden bg-slate-950 p-4 pb-2 max-sm:gap-2 max-sm:p-3 desk:p-6 desk:pb-3 [@media(max-height:499px)]:gap-2 ${nav ? "max-sm:pb-20 sm:px-16" : ""}` : "flex flex-col gap-2"}>
       {full && nav && <MarginArrow side="left" onClick={nav.prev} />}
       {full && nav && <MarginArrow side="right" onClick={nav.next} />}
       {/* a host may hide the controls (the record page, over the camera): Space still plays, pauses and plays on */}
@@ -236,7 +248,7 @@ export default function SingAlong({ notes, chords, ladder, clef, beatMs, click, 
           </IconButton>
         </Hint>}
       </div>
-      <div aria-hidden className="my-1 h-px w-1/3 bg-slate-700" />
+      {!slim && <div aria-hidden className="my-1 h-px w-1/3 bg-slate-700" />}
       {/* the controls' labels (Tune, Chords, Staff, Piano roll) repeat on every tool: kept out of search snippets */}
       <div data-nosnippet className="flex flex-wrap items-center gap-1.5 text-xs text-slate-400">
         <span data-tour="sing-play" data-space={spaceArmed || undefined} className="inline-flex items-center gap-1.5">
@@ -258,6 +270,10 @@ export default function SingAlong({ notes, chords, ladder, clef, beatMs, click, 
             <InputChip quiet status={sa.status} mic={{ on: sa.mic, onToggle: sa.toggleMic }} />
           </Hint>
         </span>
+        {full && phone && <IconButton on={more} title={more ? "Fewer controls" : "More controls"} onClick={() => setMore((m) => !m)}>
+          <Icon name="chevron-down" size={15} className={more ? "rotate-180" : ""} />
+        </IconButton>}
+        {!slim && <>
         <ToolHeadphonesHint />
         {/* what is heard, in one frame under a speaker badge */}
         <span role="group" aria-label="Sounds" className="relative ml-1 inline-flex items-center gap-1 rounded-xl border border-slate-800 p-1 pl-6">
@@ -279,7 +295,7 @@ export default function SingAlong({ notes, chords, ladder, clef, beatMs, click, 
           {VIEWS.map((v) => (
             <Hint key={v.id} title={v.label} description={v.what}>
               <button type="button" role="radio" aria-checked={look === v.id} title={v.label} onClick={() => setLook(v.id)}
-                className={`flex h-8 items-center gap-1.5 rounded-lg border px-1.5 transition ${look === v.id ? "border-sky-400/70 bg-sky-500/20 text-sky-100" : "border-slate-700 text-slate-300 hover:border-slate-500"}`}>
+                className={`flex h-8 items-center gap-1.5 rounded-lg border px-1.5 transition pointer-coarse:h-9 ${look === v.id ? "border-sky-400/70 bg-sky-500/20 text-sky-100" : "border-slate-700 text-slate-300 hover:border-slate-500"}`}>
                 <Icon name={v.icon} size={14} />
                 <span className="text-[11px]">{v.label}</span>
               </button>
@@ -289,20 +305,21 @@ export default function SingAlong({ notes, chords, ladder, clef, beatMs, click, 
         <Hint title="Volume" description="Sets every sound in the app, not just this tune.">
           <span className="ml-1 flex items-center border-l border-slate-800 pl-2"><Volume /></span>
         </Hint>
+        </>}
         {full && nav?.label && <span className="tabular-nums text-slate-300">{nav.label}</span>}
         <span className="ml-auto" />
-        {menu.length > 0 && <Hint title="Sound and view settings" description={`${menu.join(", ").replace(/^./, (c) => c.toUpperCase())}.`}>
+        {menu.length > 0 && !slim && <Hint title="Sound and view settings" description={`${menu.join(", ").replace(/^./, (c) => c.toUpperCase())}.`}>
           <ToolSettings volume={false} accuracy={menu.includes("accuracy")} more={menu.includes("play-ahead") || menu.includes("share") ? <>
             {menu.includes("play-ahead") && <PlayAheadRow look="menu" />}
             {menu.includes("share") && <DropdownSection title="Share">{tools}</DropdownSection>}
           </> : undefined} />
         </Hint>}
       </div>
-      {full && settings && <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-400">{settings}</div>}
+      {full && settings && !slim && <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-400">{settings}</div>}
       {/* wireless headphones: offers the play-ahead that puts the line back on the tune (every host passes the saved one) */}
       <LateOutputNotice listening={sa.mic} />
       {/* the loop control: Standard only (see `looping`) */}
-      {looping && <div data-tour="sing-loop" className="flex items-center gap-4">
+      {looping && !slim && <div data-tour="sing-loop" className="flex items-center gap-4">
         <Hint title="Loop" description="Repeats a part of the tune. Drag its markers on the strip.">
           <IconButton on={sa.loop} tone="sky" title={sa.loop ? "Stop looping" : "Loop a part of the tune"} onClick={() => sa.setLoop(!sa.loop)}>
             <Icon name="repeat" size={15} />

@@ -12,7 +12,7 @@ export default function BreathingApp({ lead }: { lead?: ReactNode }) {
   const [level, setLevel] = useState<ToolLevel>("beginner");
   const { from, to } = FARINELLI_LEVELS[level];
   return (
-    <SettingsPanel settings={<SettingsSection first><BreathingSettings level={level} onLevel={setLevel} /><VolumeRow /></SettingsSection>}>
+    <SettingsPanel foldOnPhone settings={<SettingsSection first><BreathingSettings level={level} onLevel={setLevel} /><VolumeRow /></SettingsSection>}>
       <div>
         {lead}
         <div className="mx-auto w-full max-w-xl">

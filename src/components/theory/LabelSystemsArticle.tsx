@@ -119,7 +119,7 @@ export default function LabelSystemsArticle() {
       <P>
         Notes outside the major scale change their vowel. A raised note ends in <b>-i</b> (Di, Ri, Fi, Si, Li); a lowered one ends in <b>-e</b>
         (Ra, Me, Se, Le, Te; Re lowered becomes Ra because Re is taken). So ♭3 is <b>Me</b> (&ldquo;may&rdquo;), ♭5 is <b>Se</b> (&ldquo;say&rdquo;) and ♯4 is <b>Fi</b> (&ldquo;fee&rdquo;):
-        the same key on the piano, named for the job it does. ♭5 is never Sol; Sol is always the perfect 5th. Click a row to hear the note against Do.
+        the same key on the piano, named for the job it does. ♭5 is never Sol; Sol is always the perfect 5th. Tap a row to hear the note against Do.
       </P>
       <div className="overflow-x-auto">
         <table className="w-full max-w-3xl text-left text-xs text-slate-300">

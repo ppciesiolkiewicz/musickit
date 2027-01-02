@@ -2,6 +2,7 @@
 
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { DOT_LAG_MS } from "@/components/theory/singing/MelodyStaff";
+import usePhone from "@/components/usePhone";
 import { midiToName } from "@/features/sound";
 import { degreeColour } from "@/features/theory/scales";
 import { solfege } from "@/features/theory/labels";
@@ -17,6 +18,10 @@ import { DOT, PLAYED, camera, inView, judge } from "./view";
 const BEAT_W = 56;
 const BEAT_W_16TH = 72;
 const ROW_H = 18;
+/** on a phone a wide tune gets lower rows, so the roll leaves room for its Play and Stop: never under this, the height of a name */
+const MIN_ROW_H = 12;
+/** the tallest a roll is drawn on a phone before its rows shrink */
+const PHONE_ROLL_H = 380;
 /** semitones of room above and below the tune */
 const ROOM = 3;
 const GUTTER = 44;
@@ -30,7 +35,7 @@ const LABEL_IN_H = 11;
  * A note's bar is as tall as the band the voice counts as on it (±`cents`), to the roll's scale: a row is a semitone,
  * so the line the voice leaves has to stay inside the bar. Easy draws a fat bar, Pro a thin one.
  */
-const barHeight = (cents: number) => Math.max(MIN_BAR_H, Math.min(ROW_H - 2, ((2 * cents) / 100) * ROW_H));
+const barHeight = (cents: number, rowH: number) => Math.max(MIN_BAR_H, Math.min(rowH - 2, ((2 * cents) / 100) * rowH));
 
 /**
  * The tune as a DAW's piano roll: a row a semitone (the scale's rows lighter, named in the gutter), each note a bar as
@@ -67,10 +72,12 @@ export default function PianoRoll({ frame, notes, chords, ladder, beatMs, tapped
   const midis = notes.map((n) => n.midi);
   const lo = Math.min(...midis) - ROOM;
   const hi = Math.max(...midis) + ROOM;
+  const phone = usePhone();
+  const rowH = phone && scale === 1 ? Math.max(MIN_ROW_H, Math.min(ROW_H, PHONE_ROLL_H / (hi - lo + 1))) : ROW_H;
   const chordsH = chords.length ? CHORDS_H : 0;
-  const yOf = (m: number) => (hi - Math.max(lo - 0.5, Math.min(hi + 0.5, m)) + 0.5) * ROW_H;
+  const yOf = (m: number) => (hi - Math.max(lo - 0.5, Math.min(hi + 0.5, m)) + 0.5) * rowH;
   // the rows end here; the chords' names run in a strip under them
-  const rollH = (hi - lo + 1) * ROW_H + 1;
+  const rollH = (hi - lo + 1) * rowH + 1;
   const H = rollH + chordsH;
   const W = width / scale;
   const beatW = notes.some((n) => n.beats < 0.5) ? BEAT_W_16TH : BEAT_W;
@@ -83,7 +90,7 @@ export default function PianoRoll({ frame, notes, chords, ladder, beatMs, tapped
   const colour = DOT[j.fit];
   const inScale = new Map(ladder.notes.map((n) => [((n.midi % 12) + 12) % 12, n]));
   const rows = Array.from({ length: hi - lo + 1 }, (_, k) => hi - k);
-  const barH = barHeight(cents ?? IN_TUNE_CENTS);
+  const barH = barHeight(cents ?? IN_TUNE_CENTS, rowH);
   const labelIn = barH >= LABEL_IN_H;
 
   // the voice's line, broken where it went quiet, kept to what is in view
@@ -110,13 +117,13 @@ export default function PianoRoll({ frame, notes, chords, ladder, beatMs, tapped
           </defs>
           {rows.map((m) => {
             const scaleNote = inScale.get(((m % 12) + 12) % 12);
-            const y = yOf(m) - ROW_H / 2;
+            const y = yOf(m) - rowH / 2;
             return (
               <g key={m}>
-                <rect x={GUTTER} y={y} width={W - GUTTER} height={ROW_H} fill={scaleNote ? "var(--color-slate-800)" : "var(--color-slate-900)"} fillOpacity={scaleNote ? 0.7 : 0.9} />
-                <line x1={GUTTER} x2={W} y1={y + ROW_H} y2={y + ROW_H} stroke="var(--color-slate-800)" strokeWidth={0.5} />
+                <rect x={GUTTER} y={y} width={W - GUTTER} height={rowH} fill={scaleNote ? "var(--color-slate-800)" : "var(--color-slate-900)"} fillOpacity={scaleNote ? 0.7 : 0.9} />
+                <line x1={GUTTER} x2={W} y1={y + rowH} y2={y + rowH} stroke="var(--color-slate-800)" strokeWidth={0.5} />
                 {scaleNote && (
-                  <text x={GUTTER - 4} y={y + ROW_H / 2 + 3.5} textAnchor="end" fontSize={10} fill={scaleNote.label === "R" ? "var(--color-slate-200)" : "var(--color-slate-500)"} fontWeight={scaleNote.label === "R" ? 700 : 400}>
+                  <text x={GUTTER - 4} y={y + rowH / 2 + 3.5} textAnchor="end" fontSize={10} fill={scaleNote.label === "R" ? "var(--color-slate-200)" : "var(--color-slate-500)"} fontWeight={scaleNote.label === "R" ? 700 : 400}>
                     {solfege(scaleNote.label)} {midiToName(m)}
                   </text>
                 )}
@@ -148,7 +155,7 @@ export default function PianoRoll({ frame, notes, chords, ladder, beatMs, tapped
                     return (
                       <g key={`n${c.i}`} role="button" aria-label={`Play ${n.spelled.name}`} className="cursor-pointer" onClick={() => onNote(c.i)}>
                         {/* the whole row stays clickable however thin the bar */}
-                        <rect x={x + 1} y={yOf(n.midi) - ROW_H / 2} width={w} height={ROW_H} fill="transparent" />
+                        <rect x={x + 1} y={yOf(n.midi) - rowH / 2} width={w} height={rowH} fill="transparent" />
                         <rect x={x + 1} y={yOf(n.midi) - barH / 2} width={w} height={barH} rx={Math.min(3, barH / 2)} fill={col} fillOpacity={on ? 0.95 : 0.55} stroke={on ? (j.hit ? DOT.in : "white") : "none"} strokeWidth={1.5} />
                         {w > 24 && (labelIn
                           ? <text x={x + 5} y={yOf(n.midi) + 4} fontSize={11} fontWeight={700} fill="var(--color-slate-950)">{solfege(n.label)}</text>

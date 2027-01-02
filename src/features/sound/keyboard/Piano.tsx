@@ -92,9 +92,11 @@ export interface PianoProps {
   /** every note started or stopped, from the computer keys, a click or tap, or MIDI */
   onNoteOn?: (midi: number) => void;
   onNoteOff?: (midi: number) => void;
+  /** one octave and the C over it, so each key is wide enough for a finger (a phone upright); the computer keys still reach two */
+  short?: boolean;
 }
 
-export default function Piano({ destination, voice, keyInfo, onNoteOn, onNoteOff }: PianoProps = {}) {
+export default function Piano({ destination, voice, keyInfo, onNoteOn, onNoteOff, short = false }: PianoProps = {}) {
   const instrumentOptions = useInstrumentOptions();
   const [pressedKeys, setPressedKeys] = useState<Set<string>>(new Set());
   const [viewOctave, setViewOctave] = useState(3);
@@ -199,17 +201,17 @@ export default function Piano({ destination, voice, keyInfo, onNoteOn, onNoteOff
   const displayedWhiteKeys = useMemo(
     () =>
       ALL_PIANO_KEYS.filter(
-        (k) => k.type === "white" && k.octave >= viewOctave && k.octave <= viewOctave + 1
+        (k) => k.type === "white" && k.octave >= viewOctave && (short ? k.octave === viewOctave || k.id === `C${viewOctave + 1}` : k.octave <= viewOctave + 1)
       ),
-    [viewOctave]
+    [viewOctave, short]
   );
 
   const displayedBlackKeys = useMemo(
     () =>
       ALL_PIANO_KEYS.filter(
-        (k) => k.type === "black" && k.octave >= viewOctave && k.octave <= viewOctave + 1
+        (k) => k.type === "black" && k.octave >= viewOctave && k.octave <= viewOctave + (short ? 0 : 1)
       ),
-    [viewOctave]
+    [viewOctave, short]
   );
 
   const handleKeyDown = useCallback(
@@ -318,7 +320,7 @@ export default function Piano({ destination, voice, keyInfo, onNoteOn, onNoteOff
           <button type="button" className={ibtn} onClick={() => setViewOctave((o) => Math.max(1, o - 1))} disabled={viewOctave <= 1} title="Octave down (←)" aria-label="Octave down">
             <Icon name="chevron-left" />
           </button>
-          <span className="w-16 text-center text-xs tabular-nums text-slate-300">C{viewOctave}–B{viewOctave + 1}</span>
+          <span className="w-16 text-center text-xs tabular-nums text-slate-300">C{viewOctave}–{short ? "C" : "B"}{viewOctave + 1}</span>
           <button type="button" className={ibtn} onClick={() => setViewOctave((o) => Math.min(6, o + 1))} disabled={viewOctave >= 6} title="Octave up (→)" aria-label="Octave up">
             <Icon name="chevron-right" />
           </button>
@@ -356,8 +358,8 @@ export default function Piano({ destination, voice, keyInfo, onNoteOn, onNoteOff
                   className="relative flex h-full flex-1 cursor-pointer flex-col items-center justify-end overflow-hidden rounded-b-md border border-neutral-400/70 bg-neutral-50 pb-1.5 first:rounded-bl-lg last:rounded-br-lg"
                 >
                   <span className={`absolute inset-0 transition-colors duration-75 ${overlay(key.id, inScale, isTonic(key.id), false)}`} aria-hidden />
-                  {inScale && degree && <span className="absolute top-[64%] text-[11px] font-semibold text-neutral-800 sm:text-xs">{degree}</span>}
-                  <span className="relative text-[9px] font-medium text-neutral-500 sm:text-[10px]">{key.note}{key.octave}</span>
+                  {inScale && degree && <span className="absolute top-[64%] text-[11px] max-sm:text-sm font-semibold text-neutral-800 sm:text-xs">{degree}</span>}
+                  <span className="relative text-[9px] max-sm:text-[11px] font-medium text-neutral-500 sm:text-[10px]">{key.note}{key.octave}</span>
                   {cap && <span className="relative mt-0.5 hidden rounded bg-neutral-200 px-1 text-[9px] font-medium text-neutral-600 sm:inline">{cap}</span>}
                 </div>
               );
@@ -376,7 +378,7 @@ export default function Piano({ destination, voice, keyInfo, onNoteOn, onNoteOff
                 style={{ left: `${left - ww * 0.3}%`, width: `${ww * 0.6}%` }}
               >
                 <span className={`absolute inset-0 transition-colors duration-75 ${overlay(key.id, inScale, isTonic(key.id), true)}`} aria-hidden />
-                {inScale && degree && <span className="relative mb-auto mt-2 text-[9px] font-semibold text-neutral-100 sm:text-[10px]">{degree}</span>}
+                {inScale && degree && <span className="relative mb-auto mt-2 text-[9px] max-sm:text-[11px] font-semibold text-neutral-100 sm:text-[10px]">{degree}</span>}
                 {cap && <span className="relative hidden rounded bg-neutral-700 px-0.5 text-[8px] font-medium text-neutral-200 sm:inline">{cap}</span>}
               </div>
             );

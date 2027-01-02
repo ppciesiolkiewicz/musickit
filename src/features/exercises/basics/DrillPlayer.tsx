@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Icon from "@/components/Icon";
 import { Hint, KeyCap } from "@/components/ui";
 import { useSpaceKey } from "@/components/practice/toolKeys";
+import { mostlyShown, useBringIntoView } from "@/components/practice/bringIntoView";
 import { useCoverage } from "@/features/guide/useCoverage";
 import { useLevelAtLeast } from "@/features/guide/Tier";
 import { clickAt } from "@/features/instruments/click/click";
@@ -58,7 +59,10 @@ function countClick(accent: boolean, heard: Record<Sound, boolean>) {
 }
 
 const STRING_NAMES = ["e", "B", "G", "D", "A", "E"];
-const LEFT = 54, COL = 36, ROW = 24;
+const ROW = 24;
+/** The column's width and the room left of the staff; a phone gets slightly narrower ones, so two groups of four fit a row. */
+const WIDE = { LEFT: 54, COL: 36 };
+const MIN_COL = 31, PHONE_LEFT = 50;
 /** The staff's top line: lower when a row of H and P marks sits above it. */
 const TOP_PLAIN = 16, TOP_LEGATO = 34;
 const LEGATO_WORD = { H: "hammer on", P: "pull off" } as const;
@@ -72,6 +76,8 @@ export type Under = "finger" | "pick";
  */
 function DrillTab({ steps, at, group, under }: { steps: DrillStep[]; at: number; group: number; under?: Under }) {
   const [ref, width] = useWidth<HTMLDivElement>();
+  const pair = Math.floor((width - PHONE_LEFT - 10) / (group * 2));
+  const { LEFT, COL } = width < WIDE.LEFT + 10 + group * 2 * WIDE.COL && pair >= MIN_COL ? { LEFT: PHONE_LEFT, COL: Math.min(WIDE.COL, pair) } : WIDE;
   const fit = Math.max(1, Math.floor((width - LEFT - 10) / COL));
   const perRow = fit >= group ? fit - (fit % group) : fit;
   const showFinger = under !== "pick" && steps.some((s) => s.finger);
@@ -84,6 +90,18 @@ function DrillTab({ steps, at, group, under }: { steps: DrillStep[]; at: number;
   const first = steps[0];
   const stringName = first ? ["high e", "B", "G", "D", "A", "low E"][first.string - 1] : "";
   const rows = Array.from({ length: Math.ceil(steps.length / perRow) }, (_, r) => r * perRow);
+  // the row playing comes into view as the drill reaches it, unless the player has scrolled away from the one before
+  const playingRow = at < 0 ? -1 : Math.floor(at / perRow);
+  const bringIntoView = useBringIntoView();
+  const lastRow = useRef(-1);
+  useEffect(() => {
+    const before = lastRow.current;
+    lastRow.current = playingRow;
+    const box = ref.current;
+    if (playingRow < 0 || before === playingRow || !box) return;
+    const drawn = box.querySelectorAll(":scope > svg");
+    if (before < 0 || (drawn[before] && mostlyShown(drawn[before]))) bringIntoView(drawn[playingRow]);
+  }, [playingRow, bringIntoView, ref]);
 
   return (
     <div ref={ref} className="flex w-full flex-col gap-4">
@@ -125,7 +143,7 @@ function DrillTab({ steps, at, group, under }: { steps: DrillStep[]; at: number;
             ))}
             {row.map((_, i) => ((first + i) % group === 0 ? <line key={`b${i}`} x1={LEFT + i * COL} x2={LEFT + i * COL} y1={TOP} y2={staffBottom} stroke="var(--color-slate-600)" /> : null))}
             <line x1={W - 10} x2={W - 10} y1={TOP} y2={staffBottom} stroke="var(--color-slate-600)" />
-            {showFinger && <text x={LEFT - 10} y={fingerY} textAnchor="end" dominantBaseline="central" fontSize={12} fill="var(--color-slate-400)">finger</text>}
+            {showFinger && <text x={LEFT - 10} y={fingerY} textAnchor="end" dominantBaseline="central" fontSize={LEFT === WIDE.LEFT ? 12 : 11} fill="var(--color-slate-400)">finger</text>}
             {showStroke && <text x={LEFT - 10} y={strokeY} textAnchor="end" dominantBaseline="central" fontSize={12} fill="var(--color-slate-400)">pick</text>}
             {row.map((s, i) => {
               const now = first + i === at;
@@ -156,7 +174,7 @@ function DrillTab({ steps, at, group, under }: { steps: DrillStep[]; at: number;
 
 /** A small switch of the player's bar: lit when `on`, sky for what is shown, amber for a sound that is muted. */
 const toggle = (on: boolean, tone: "sky" | "amber") =>
-  `flex h-8 min-w-8 items-center justify-center gap-1.5 rounded-lg border px-1.5 transition ${on ? (tone === "sky" ? "border-sky-400/70 bg-sky-500/20 text-sky-100" : "border-amber-400/60 bg-amber-500/15 text-amber-200") : "border-slate-700 text-slate-300 hover:border-slate-500"}`;
+  `flex h-8 min-w-8 pointer-coarse:h-9 items-center justify-center gap-1.5 rounded-lg border px-1.5 transition ${on ? (tone === "sky" ? "border-sky-400/70 bg-sky-500/20 text-sky-100" : "border-amber-400/60 bg-amber-500/15 text-amber-200") : "border-slate-700 text-slate-300 hover:border-slate-500"}`;
 
 /**
  * A drill as tab (fret on its string, the finger and pick stroke under it) with a play button: the notes sound one per beat at `bpm`,
@@ -223,10 +241,11 @@ function Player({ steps, bpm, hint, group = 4, show }: { steps: DrillStep[]; bpm
 
   return (
     <div ref={spaceRef} className="flex flex-col gap-3 rounded-xl border border-slate-800 bg-slate-900/40 p-3">
-      <div className="flex flex-wrap items-center gap-3">
+      {/* on a phone the tab is taller than the screen: the buttons stay at the top while it scrolls */}
+      <div className="flex flex-wrap items-center gap-3 max-sm:sticky max-sm:top-2 max-sm:z-10 max-sm:-mx-1 max-sm:rounded-lg max-sm:bg-slate-900/95 max-sm:p-1">
         <Hint title={playing ? "Stop" : "Play"} description="Starts the metronome with a bar of count-in, then sounds the drill with it, one note per beat, lighting the note playing.">
           <button type="button" data-tour="drill-play" onClick={playStop} aria-label={playing ? "Stop" : "Play"} title={playing ? "Stop" : "Play"}
-            className="rounded-lg border border-sky-400/70 bg-sky-500/20 p-2 text-sky-100">
+            className="rounded-lg border border-sky-400/70 bg-sky-500/20 p-2 text-sky-100 pointer-coarse:p-3">
             <Icon name={playing ? "square" : "play"} size={16} />
           </button>
         </Hint>
@@ -253,18 +272,19 @@ function Player({ steps, bpm, hint, group = 4, show }: { steps: DrillStep[]; bpm
           })}
         </span>}
         {counting > 0 && <span aria-live="polite" className="text-sm font-semibold text-sky-200">Count-in: {COUNT_IN - counting + 1}</span>}
-        <span className="text-sm text-slate-300">{bpm} bpm, one note per beat · {hint}</span>
+        <span className="text-sm text-slate-300 max-sm:hidden">{bpm} bpm, one note per beat · {hint}</span>
         {!show && both && showUnder && (
           <div role="group" aria-label="Under the tab" className="ml-auto flex overflow-hidden rounded-lg border border-slate-700 text-xs">
             {(["finger", "pick"] as const).map((u) => (
               <button key={u} type="button" aria-pressed={chosen === u} onClick={() => setChosen(u)}
-                className={chosen === u ? "bg-slate-700 px-2.5 py-1 text-slate-100" : "px-2.5 py-1 text-slate-400 hover:text-slate-200"}>
+                className={chosen === u ? "bg-slate-700 px-2.5 py-1 text-slate-100 pointer-coarse:min-h-9" : "px-2.5 py-1 text-slate-400 pointer-coarse:min-h-9 hover:text-slate-200"}>
                 {u === "finger" ? "Finger" : "Pick"}
               </button>
             ))}
           </div>
         )}
       </div>
+      <p className="text-sm text-slate-300 sm:hidden">{bpm} bpm, one note per beat · {hint}</p>
       <div data-tour="drill-tab"><DrillTab steps={steps} at={playing && follow && !counting ? at : -1} group={group} under={under} /></div>
     </div>
   );

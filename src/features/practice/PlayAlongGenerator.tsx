@@ -42,18 +42,22 @@ const PROGRESSIONS: Record<Level, number[][]> = {
 };
 const BPM: Record<Level, number> = { 0: 60, 1: 72, 2: 90 };
 
+/** A number from 0 up to 1: `Math.random`, or always 0 for the page's first exercise, which the server draws too. */
+type Random = () => number;
+const first: Random = () => 0;
+
 /** One of `xs` at random. Clamped: a random number at the very top of the range (seen in a build's prerender) would read past the end. */
-const pick = <T,>(xs: T[]): T => xs[Math.min(xs.length - 1, Math.max(0, Math.floor(Math.random() * xs.length)))];
+const pick = <T,>(xs: T[], random: Random): T => xs[Math.min(xs.length - 1, Math.max(0, Math.floor(random() * xs.length)))];
 const ascii = (s: string) => s.replace(/♯/g, "#").replace(/♭/g, "b");
 
 interface Made { label: string; props: Record<string, unknown> }
 
-function make(kind: Kind, level: Level, keyId: string | null): Made {
-  const key = KEYS.find((k) => k.id === (keyId ?? pick(level === 0 ? EASY_KEYS : KEYS.map((k) => k.id)))) ?? KEYS[0];
+function make(kind: Kind, level: Level, keyId: string | null, random: Random): Made {
+  const key = KEYS.find((k) => k.id === (keyId ?? pick(level === 0 ? EASY_KEYS : KEYS.map((k) => k.id), random))) ?? KEYS[0];
   const bpm = BPM[level];
   if (kind === "interval") {
-    const ivs = level === 2 ? [pick(INTERVALS[2]), pick(INTERVALS[1])] : [pick(INTERVALS[level])];
-    const strings = pick(ivs[0].strings);
+    const ivs = level === 2 ? [pick(INTERVALS[2], random), pick(INTERVALS[1], random)] : [pick(INTERVALS[level], random)];
+    const strings = pick(ivs[0].strings, random);
     const shape = {
       shape: "interval", key: key.id, intervals: [...new Set(ivs.map((i) => i.iv))], strings,
       direction: level === 0 ? "up" : "both", to: level === 0 ? 7 : 12,
@@ -62,11 +66,11 @@ function make(kind: Kind, level: Level, keyId: string | null): Made {
   }
   if (kind === "melody") {
     const tunes = BOOK.filter((t) => t.difficulty === level && !t.stage.title.toLowerCase().includes("run"));
-    const tune = pick(tunes.length ? tunes : BOOK);
+    const tune = pick(tunes.length ? tunes : BOOK, random);
     return { label: `Tune ${tune.n} in ${key.name}`, props: { shape: { shape: "melody", tune: tune.n, key: key.id }, bpm } };
   }
   const ctx = makeKeyContext(key.pc, 0, 0);
-  const degs = pick(PROGRESSIONS[level]);
+  const degs = pick(PROGRESSIONS[level], random);
   const chords = degs.map((d) => ascii(level === 2 ? ctx.chords[d].seventhName : ctx.chords[d].triadName));
   const degrees = level === 0 ? ["1", "3"] : level === 1 ? ["1", "3", "5"] : ["1", "3", "5", "7"];
   return {
@@ -76,9 +80,9 @@ function make(kind: Kind, level: Level, keyId: string | null): Made {
 }
 
 /** Tries a few times: a generated set-up that doesn't parse (an interval that doesn't fit its strings) is drawn again. */
-function generate(kind: Kind, level: Level, keyId: string | null): { label: string; tool: NonNullable<ReturnType<typeof parseTool>> } | null {
+function generate(kind: Kind, level: Level, keyId: string | null, random: Random): { label: string; tool: NonNullable<ReturnType<typeof parseTool>> } | null {
   for (let i = 0; i < 30; i++) {
-    const m = make(kind, level, keyId);
+    const m = make(kind, level, keyId, random);
     const tool = parseTool({ type: "guitar-play-along", ...m.props });
     if (tool) return { label: m.label, tool };
   }
@@ -97,7 +101,7 @@ function Chips<T extends string | number>({ label, items, value, onPick }: { lab
             role="radio"
             aria-checked={it.id === value}
             onClick={() => onPick(it.id)}
-            className={`rounded-full border px-3 py-1 text-sm transition ${it.id === value ? "border-sky-400 bg-sky-500/15 text-sky-100" : "border-slate-600 text-slate-300 hover:border-slate-400"}`}
+            className={`rounded-full border px-3 py-1 text-sm transition pointer-coarse:min-h-9 ${it.id === value ? "border-sky-400 bg-sky-500/15 text-sky-100" : "border-slate-600 text-slate-300 hover:border-slate-400"}`}
           >
             {it.label}
           </button>
@@ -117,9 +121,11 @@ export default function PlayAlongGenerator() {
   const [keyId, setKeyId] = useState<string>("any");
   const [seed, setSeed] = useState(0);
 
+  // the server and the browser have to draw the same first exercise, so it isn't a random one
+  const opening = kind === "interval" && level === 0 && keyId === "any" && seed === 0;
   // seed is in the deps so New exercise draws again
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const made = useMemo(() => generate(kind, level, keyId === "any" ? null : keyId), [kind, level, keyId, seed]);
+  const made = useMemo(() => generate(kind, level, keyId === "any" ? null : keyId, opening ? first : Math.random), [kind, level, keyId, seed]);
   const tool = made?.tool;
   const again = useCallback(() => setSeed((s) => s + 1), []);
 
@@ -130,7 +136,7 @@ export default function PlayAlongGenerator() {
         <Chips label="Level" items={LEVELS.map((l, i) => ({ id: i as Level, label: l }))} value={level} onPick={setLevel} />
         <Chips label="Key" items={[{ id: "any", label: "Any" }, ...KEYS.map((k) => ({ id: k.id, label: k.name }))]} value={keyId} onPick={setKeyId} />
         <div className="flex flex-wrap items-center gap-3 pt-1">
-          <button type="button" onClick={again} className="rounded-lg bg-sky-500 px-4 py-1.5 text-sm font-medium text-slate-950 hover:bg-sky-400">
+          <button type="button" onClick={again} className="rounded-lg bg-sky-500 px-4 py-1.5 text-sm pointer-coarse:min-h-10 font-medium text-slate-950 hover:bg-sky-400">
             New exercise
           </button>
           {made && <span className="text-sm text-slate-300">{made.label}</span>}
