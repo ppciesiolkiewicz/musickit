@@ -25,7 +25,7 @@ export const chordsInAKey: Article = {
     { type: "p", text: "To build a chord on a note of the key, take that note, skip the next one, take one, skip one, and take one more. In G major, start on G and you get G, B and D: the G chord." },
     { type: "p", text: "Start on A and you get A, C and E: the Am chord. Do the same on each of the seven notes and you have the seven chords of the key. Each uses only notes of the key, so they all fit together." },
     { type: "p", text: "Each chord is named by the note of the key it's built on. The G chord is the 1st chord of G major, built on the 1st note. The Am chord is the 2nd chord, built on the 2nd note. A capital numeral (I, IV, V) means a major chord, a small one (ii, iii, vi) a minor chord." },
-    { type: "p", text: "The chart below shows the chords of G major. Press a chord to hear it. Under the chart are the extensions of the chord you point at: more on those further down." },
+    { type: "p", text: "The chart below shows the chords of G major. Press a chord to hear it. Under the chart are the extensions of that chord: more on those further down." },
     { type: "key-chart", tonic: "G" },
     { type: "p", text: "Try another key in the chart. The chord names change, but the order stays the same in every major key: major, minor, minor, major, major, minor, and a diminished chord on the 7th note, which most songs leave out." },
 
@@ -51,7 +51,7 @@ export const chordsInAKey: Article = {
 
     { type: "h2", text: "Sus, add9 and 7th chords" },
     { type: "p", text: "Any chord of the key can take one more note of the key. The chord keeps its root and gets a new colour, and it still fits, because the new note is in the key." },
-    { type: "p", text: "Point at a chord in either chart above to see its extensions. The inner circles around it are the notes you can add, and the outer circles are the chords they make. Press a circle to hear it. A dashed circle clashes with the chord, so try it with care." },
+    { type: "p", text: "Press a chord in either chart above to see its extensions. The inner circles around it are the notes you can add, and the outer circles are the chords they make. Press a circle to hear it. A dashed circle clashes with the chord, so try it with care." },
 
     { type: "exercise", title: "3. Sus and add9 chords in G major", lines: [
       "Cadd9 is the C chord with a D added. Dsus4 is the D chord with its 3rd, F♯, swapped for a G. Both new notes are in G major.",

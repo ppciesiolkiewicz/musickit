@@ -79,12 +79,12 @@ export default function KeyChart({ tonic = "C", minor: startMinor = false }: { t
               >
                 <span className="text-[11px] font-medium text-slate-400 sm:text-xs">{c.roman}</span>
                 <span className={`max-w-full whitespace-nowrap font-semibold sm:text-lg ${c.triadName.length > 3 ? "text-[11px] tracking-tight" : "text-sm"}`} style={{ color: hue.line }}>{c.triadName}</span>
-                <span className="text-[10px] text-slate-500 sm:text-xs">{KIND[c.tri]}</span>
+                <span className="text-[11px] text-slate-500 sm:text-xs">{KIND[c.tri]}</span>
               </button>
             );
           })}
         </div>
-        <p className="mt-2 text-xs text-slate-500">Point at a chord to see its extensions. Press it to hear it.</p>
+        <p className="mt-2 text-xs text-slate-500">Press a chord to hear it and see its extensions.</p>
       </div>
 
       <div className="border-t border-slate-800 pt-3">

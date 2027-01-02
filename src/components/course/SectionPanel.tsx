@@ -7,13 +7,18 @@ import { noteKey } from "@/features/course/notes";
 import type { CourseStage } from "@/features/course/model";
 import Marks from "./Marks";
 
+/** The stages before and after this one. Found by slug: a stage passed from a server page is a copy, so `indexOf` never finds it. */
+const neighbours = (stage: CourseStage) => {
+  const i = COURSE.findIndex((s) => s.slug === stage.slug);
+  return { prev: COURSE[i - 1], next: COURSE[i + 1] };
+};
+
 /**
  * A stage's sections: a labelled panel floating on the left on wide screens, a sideways-scrolling bar fixed to the bottom on phones.
  * Each section is its own page, so picking one navigates.
  */
 export default function SectionPanel({ stage, current }: { stage: CourseStage; current: string }) {
-  const i = COURSE.indexOf(stage);
-  const prev = COURSE[i - 1], next = COURSE[i + 1];
+  const { prev, next } = neighbours(stage);
   const colour = stageColour(stage.slug);
   const barCurrent = useRef<HTMLAnchorElement>(null);
   useEffect(() => { barCurrent.current?.scrollIntoView({ inline: "center", block: "nearest" }); }, [current]);
@@ -49,7 +54,7 @@ export default function SectionPanel({ stage, current }: { stage: CourseStage; c
       </nav>
 
       <nav aria-label={`Stage ${stage.label} sections`} className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-700/70 bg-slate-950/90 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur lg:hidden">
-        <ol className="flex gap-1.5 overflow-x-auto [scrollbar-width:none]">
+        <ol className="flex gap-1.5 overflow-x-auto pr-10 [scrollbar-width:none]">
           {stage.sections.map((s) => {
             const on = s.slug === current;
             return (
@@ -58,11 +63,11 @@ export default function SectionPanel({ stage, current }: { stage: CourseStage; c
                   ref={on ? barCurrent : undefined}
                   href={sectionHref(stage.slug, s.slug)}
                   aria-current={on ? "page" : undefined}
-                  className={`flex flex-col items-center rounded-xl px-3 py-1.5 text-xs font-semibold whitespace-nowrap ${on ? "text-slate-950" : "bg-slate-800/70 text-slate-300"}`}
+                  className={`flex min-h-9 flex-col items-center justify-center rounded-xl px-3 py-1.5 text-xs font-semibold whitespace-nowrap ${on ? "text-slate-950" : "bg-slate-800/70 text-slate-300"}`}
                   style={on ? { background: colour } : undefined}
                 >
                   {s.title}
-                  <Marks noteKey={noteKey(stage.slug, s.slug)} className="max-w-[7rem] text-[10px] font-normal" />
+                  <Marks noteKey={noteKey(stage.slug, s.slug)} className="max-w-[7rem] text-[11px] font-normal" />
                 </Link>
               </li>
             );
@@ -73,15 +78,15 @@ export default function SectionPanel({ stage, current }: { stage: CourseStage; c
   );
 }
 
-/** The phone's stand-in for the panel's header: stage name with the neighbouring stages either side. */
+/** The phone's stand-in for the panel's header: the neighbouring stages with All stages between them (the page's title row names this stage). */
 export function StageLine({ stage }: { stage: CourseStage }) {
-  const i = COURSE.indexOf(stage);
-  const prev = COURSE[i - 1], next = COURSE[i + 1];
+  const { prev, next } = neighbours(stage);
+  const link = "flex min-h-9 items-center hover:text-slate-100";
   return (
     <div className="flex items-center justify-between gap-2 text-xs text-slate-400 lg:hidden">
-      {prev ? <Link href={sectionHref(prev.slug, prev.sections[0].slug)} className="hover:text-slate-100">‹ {prev.label}</Link> : <span />}
-      <Link href="/course" className="truncate uppercase tracking-[0.15em] hover:text-slate-100">Stage {stage.label} · {stage.title}</Link>
-      {next ? <Link href={sectionHref(next.slug, next.sections[0].slug)} className="hover:text-slate-100">{next.label} ›</Link> : <span />}
+      {prev ? <Link href={sectionHref(prev.slug, prev.sections[0].slug)} className={link}>‹ Stage {prev.label}</Link> : <span />}
+      <Link href="/course" className={link}>All stages</Link>
+      {next ? <Link href={sectionHref(next.slug, next.sections[0].slug)} className={link}>Stage {next.label} ›</Link> : <span />}
     </div>
   );
 }

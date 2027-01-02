@@ -9,7 +9,7 @@ import { TOPIC_STYLE, tagOf } from "./topicTags";
  */
 export default function LearnList({ groups, topic = null }: { /** the articles under their headings; a topic page has one list and no heading */ groups: { title?: string; articles: Article[] }[]; topic?: Topic | null }) {
   const chip = (on: boolean, t?: Topic) =>
-    `rounded-full border px-3.5 py-1.5 text-sm font-medium transition ${t ? TOPIC_STYLE[t][on ? "on" : "off"] : on ? "border-sky-400 bg-sky-500/20 text-sky-100" : "border-slate-700 bg-slate-950/40 text-slate-300 hover:border-slate-500"}`;
+    `rounded-full border px-3.5 py-1.5 pointer-coarse:py-2 text-sm font-medium transition ${t ? TOPIC_STYLE[t][on ? "on" : "off"] : on ? "border-sky-400 bg-sky-500/20 text-sky-100" : "border-slate-700 bg-slate-950/40 text-slate-300 hover:border-slate-500"}`;
   return (
     <>
       <nav aria-label="Guides by topic" className="mb-4 flex flex-wrap gap-2">

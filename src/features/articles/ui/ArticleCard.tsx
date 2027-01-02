@@ -8,9 +8,9 @@ import { articlePath } from "../model";
 
 /**
  * One article as a card linking to /learn/<slug>: its title, its intro, and what is on the page (how many exercises, or how
- * long it takes to read, and whether it listens to the mic), with its topic tags first (#Singing, each topic its own colour: `topicTags.ts`). On /learn and under each article's "More guides".
+ * long it takes to read, and whether it listens to the mic), with its topic tags first (#Singing, each topic its own colour: `topicTags.ts`). On /learn and under each article's "More guides". `compact`: inside an article a phone leaves the picture out, so the card doesn't break up the reading.
  */
-export default function ArticleCard({ article, heading: H = "h2" }: { article: Article; heading?: "h2" | "h3" }) {
+export default function ArticleCard({ article, heading: H = "h2", compact = false }: { article: Article; heading?: "h2" | "h3"; compact?: boolean }) {
   const { exercises, minutes } = articleStats(article);
   return (
     <Link
@@ -19,7 +19,7 @@ export default function ArticleCard({ article, heading: H = "h2" }: { article: A
     >
       <div className="grid grid-cols-1 items-start sm:grid-cols-[1fr_auto] gap-x-4 gap-y-3 sm:gap-x-6">
         <H className="min-w-0 text-lg leading-snug font-semibold text-slate-50 group-hover:text-sky-100">{article.title}</H>
-        <ArticleArt slug={article.slug} className="order-first aspect-5/2 w-full rounded-lg border border-slate-800 object-cover transition group-hover:border-sky-500/40 sm:order-none sm:row-span-2 sm:w-44" />
+        <ArticleArt slug={article.slug} className={`order-first aspect-5/2 w-full rounded-lg border border-slate-800 object-cover transition group-hover:border-sky-500/40 sm:order-none sm:row-span-2 sm:w-44 ${compact ? "max-sm:hidden" : ""}`} />
         <p className="text-sm leading-relaxed text-slate-400">{article.intro}</p>
       </div>
       <div className="mt-auto flex flex-wrap items-center gap-2 pt-1 text-xs text-slate-300">

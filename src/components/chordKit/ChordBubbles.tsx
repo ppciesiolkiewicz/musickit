@@ -243,12 +243,12 @@ function Bubble({ ctx, ch, items = [], onToggle }: { ctx: KeyContext; ch: Degree
         </div>
         {pop.parts && <NoteTags key={shown ?? "hub"} parts={pop.parts} inline />}
         {pop.warn && <p className="mt-1 text-rose-300">Clashes with the chord, use with care.</p>}
-        {pop.semis && pop.rootPc !== undefined && <Fingering key={shown ?? "hub"} rootPc={pop.rootPc} semis={pop.semis} ctx={ctx} />}
+        {pop.semis && pop.rootPc !== undefined && <Fingering key={`f-${shown ?? "hub"}`} rootPc={pop.rootPc} semis={pop.semis} ctx={ctx} />}
         {onToggle && <div className="mt-2 flex flex-wrap gap-1.5">
           {cur && <button type="button" onClick={() => onToggle(cur)} className="rounded-md border border-sky-500/60 px-2 py-1 text-xs text-sky-200 hover:bg-sky-500/10">{items.some((x) => x.key === cur.key) ? "✓ In comparison (remove)" : "+ Compare"}</button>}
           <button type="button" onClick={() => onToggle(...all.filter((a) => !items.some((x) => x.key === a.key)))} className="rounded-md border border-slate-700 px-2 py-1 text-xs text-slate-300 hover:border-slate-500">+ Compare all {ch.root} chords</button>
         </div>}
-        {!pin && <p className="mt-2 text-[10px] text-slate-500">Hover a bubble to see it here; click to hear it and keep it.</p>}
+        {!pin && <p className="mt-2 text-[10px] text-slate-500">Press a bubble to hear it and keep it here.</p>}
       </div>
     </div>
   );

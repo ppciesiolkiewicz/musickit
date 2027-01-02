@@ -18,7 +18,7 @@ export default function CourseShell({ header, children, ...rest }: Omit<Componen
       header={
         <div className="flex flex-col gap-5">
           <Notice tone="warn" icon={<Icon name="pencil" size={16} />}>
-            <strong className="font-semibold text-slate-100">This course is a work in progress.</strong> New sections are added often, and some are still being written.
+            <strong className="font-semibold text-slate-100">This course is a work in progress.</strong><span className="max-sm:hidden"> New sections are added often, and some are still being written.</span>
           </Notice>
           {header}
         </div>

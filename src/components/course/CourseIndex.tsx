@@ -21,8 +21,8 @@ function Row({ r, n, showStage }: { r: SectionRef; n: number; showStage: boolean
   const inner = (
     <>
       <span className="w-6 shrink-0 text-right text-xs tabular-nums text-slate-500">{showStage ? <span className="inline-block size-2 rounded-full" style={{ background: colour }} /> : n}</span>
-      <span className={`min-w-0 flex-1 ${planned(r) ? "" : "truncate"}`}>
-        <span className="block truncate">
+      <span className={`min-w-0 flex-1 ${planned(r) ? "" : "sm:truncate"}`}>
+        <span className="block sm:truncate">
           {r.section.title}
           {showStage && <span className="ml-2 text-xs" style={{ color: colour }}>{r.stage.label}</span>}
         </span>
@@ -31,11 +31,11 @@ function Row({ r, n, showStage }: { r: SectionRef; n: number; showStage: boolean
         <SectionVersions section={r.section} compact />
       </span>
       {planned(r)
-        ? <span className="shrink-0 rounded-full border border-slate-700 px-2 py-0.5 text-[10px] uppercase tracking-wider text-slate-500">soon</span>
+        ? <span className="shrink-0 rounded-full border border-slate-700 px-2 py-0.5 text-[10px] max-sm:text-[11px] uppercase tracking-wider text-slate-500">soon</span>
         : <Marks noteKey={noteKey(r.stage.slug, r.section.slug)} className="max-w-[40%] text-sm" />}
     </>
   );
-  const base = "flex items-center gap-3 rounded-xl px-2.5 py-2 text-sm transition hover:bg-slate-800/70 hover:text-white";
+  const base = "flex items-center gap-3 rounded-xl px-2.5 py-2 text-sm pointer-coarse:min-h-10 max-sm:px-0 transition hover:bg-slate-800/70 hover:text-white";
   return (
     <li>
       <Link href={sectionHref(r.stage.slug, r.section.slug)} className={`${base} group ${planned(r) ? "text-slate-400" : "text-slate-200"}`}>{inner}</Link>
@@ -47,7 +47,7 @@ function Toggle<T extends string>({ value, options, onChange, label }: { value: 
   return (
     <div role="group" aria-label={label} className="inline-flex overflow-hidden rounded-full border border-slate-600 text-sm">
       {options.map((o) => (
-        <button key={o.id} type="button" aria-pressed={value === o.id} onClick={() => onChange(o.id)} className={`px-3.5 py-1.5 transition ${value === o.id ? "bg-amber-400 font-semibold text-slate-950" : "text-slate-300 hover:bg-slate-800"}`}>
+        <button key={o.id} type="button" aria-pressed={value === o.id} onClick={() => onChange(o.id)} className={`px-3.5 py-1.5 pointer-coarse:min-h-9 transition ${value === o.id ? "bg-amber-400 font-semibold text-slate-950" : "text-slate-300 hover:bg-slate-800"}`}>
           {o.label}
         </button>
       ))}
@@ -62,6 +62,8 @@ export default function CourseIndex() {
   const [layout, setLayout] = useCourseLayout();
   const notes = useAllNotes();
   const [filter, setFilter] = useState<Filter>(null);
+  // on a phone each stage but the first starts with its sections folded, so the page is a list of stages to pick from
+  const [open, setOpen] = useState<Record<string, boolean>>({ [COURSE[0].slug]: true });
   const keep = (r: SectionRef) => {
     if (!filter) return true;
     const n = notes[noteKey(r.stage.slug, r.section.slug)];
@@ -79,7 +81,7 @@ export default function CourseIndex() {
           <p className="text-sm text-slate-400">
             <span className="text-slate-100">{COURSE.length} stages</span> · {READY} sections to play · {byTopic().length} topics
           </p>
-          <Link href={sectionHref(COURSE[0].slug, COURSE[0].sections[0].slug)} className="inline-flex items-center gap-1.5 rounded-xl bg-sky-400 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-sky-300">
+          <Link href={sectionHref(COURSE[0].slug, COURSE[0].sections[0].slug)} className="hidden items-center gap-1.5 rounded-xl bg-sky-400 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-sky-300 sm:inline-flex">
             Start at the beginning <Icon name="chevron-right" size={16} />
           </Link>
         </div>
@@ -87,7 +89,7 @@ export default function CourseIndex() {
           <Toggle label="Layout" value={layout} onChange={setLayout} options={[{ id: "stage", label: "By stage" }, { id: "topic", label: "By topic" }]} />
           <div className="flex flex-wrap gap-1.5">
             {([["work", "To work on"], ["solid", "Solid"]] as const).map(([id, label]) => (
-              <button key={id} type="button" aria-pressed={filter === id} onClick={() => setFilter(filter === id ? null : id)} className={`rounded-full border px-3 py-1.5 text-sm transition ${filter === id ? "border-amber-400 bg-amber-400/15 text-slate-50" : "border-slate-700 text-slate-300 hover:border-slate-500"}`}>
+              <button key={id} type="button" aria-pressed={filter === id} onClick={() => setFilter(filter === id ? null : id)} className={`rounded-full border px-3 py-1.5 text-sm pointer-coarse:min-h-9 transition ${filter === id ? "border-amber-400 bg-amber-400/15 text-slate-50" : "border-slate-700 text-slate-300 hover:border-slate-500"}`}>
                 {label}
               </button>
             ))}
@@ -96,8 +98,8 @@ export default function CourseIndex() {
         {layout === "stage" && !filter && (
           <nav aria-label="Jump to a stage" className="flex flex-wrap gap-1.5">
             {COURSE.map((s) => (
-              <a key={s.slug} href={`#stage-${s.slug}`} className="inline-flex shrink-0 items-center gap-2 rounded-full border border-slate-700 py-1 pl-1 pr-3 text-xs text-slate-300 transition hover:border-slate-500 hover:text-white">
-                <span className="grid h-5 min-w-5 place-items-center rounded-full px-1 text-[10px] font-bold text-slate-950" style={{ background: stageColour(s.slug) }}>{s.label}</span>
+              <a key={s.slug} href={`#stage-${s.slug}`} className="inline-flex shrink-0 items-center gap-2 rounded-full border border-slate-700 py-1 pl-1 pr-3 text-xs text-slate-300 pointer-coarse:min-h-9 pointer-coarse:pl-2 transition hover:border-slate-500 hover:text-white">
+                <span className="grid h-5 min-w-5 place-items-center rounded-full px-1 text-[10px] max-sm:text-[11px] font-bold text-slate-950" style={{ background: stageColour(s.slug) }}>{s.label}</span>
                 {s.title}
               </a>
             ))}
@@ -113,6 +115,7 @@ export default function CourseIndex() {
           {stages.map(({ stage, items }) => {
             const colour = stageColour(stage.slug);
             const first = stage.sections.find(isWritten);
+            const shown = !!filter || !!open[stage.slug];
             return (
               <li key={stage.slug} id={`stage-${stage.slug}`} data-tour={stage === stages[0].stage ? "course-stage" : undefined} className="relative flex scroll-mt-20 gap-3 sm:gap-5">
                 <span className="relative z-10 grid size-10 shrink-0 place-items-center rounded-full text-sm font-bold text-slate-950 ring-8 ring-slate-950/70 sm:size-12" style={{ background: colour }}>{stage.label}</span>
@@ -127,13 +130,20 @@ export default function CourseIndex() {
                       <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-400">{stage.intro}</p>
                       {stage.inProgress && <p className="mt-1.5 text-sm text-amber-300">{IN_PROGRESS}</p>}
                     </div>
-                    {first && (
-                      <Link href={sectionHref(stage.slug, first.slug)} className="pointer-events-auto inline-flex shrink-0 items-center gap-1 rounded-xl border border-slate-600 px-3 py-1.5 text-sm text-slate-100 transition hover:border-slate-400 hover:bg-slate-800/40">
-                        Open <Icon name="chevron-right" size={16} />
-                      </Link>
-                    )}
+                    <div className="flex shrink-0 gap-2">
+                      {first && (
+                        <Link href={sectionHref(stage.slug, first.slug)} className="pointer-events-auto inline-flex shrink-0 items-center gap-1 rounded-xl border border-slate-600 px-3 py-1.5 text-sm text-slate-100 transition pointer-coarse:min-h-10 hover:border-slate-400 hover:bg-slate-800/40">
+                          Open <Icon name="chevron-right" size={16} />
+                        </Link>
+                      )}
+                      {!filter && (
+                        <button type="button" aria-expanded={shown} onClick={() => setOpen((o) => ({ ...o, [stage.slug]: !shown }))} className="pointer-events-auto inline-flex min-h-10 items-center gap-1 rounded-xl px-3 text-sm text-slate-300 sm:hidden">
+                          {shown ? "Hide sections" : "Show sections"} <Icon name="chevron-down" size={16} className={`transition-transform ${shown ? "rotate-180" : ""}`} />
+                        </button>
+                      )}
+                    </div>
                   </div>
-                  <ol className="relative mt-4 grid gap-x-4 gap-y-0.5 border-t border-slate-800/80 pt-3 md:grid-cols-2">
+                  <ol className={`relative mt-4 grid gap-x-4 gap-y-0.5 border-t border-slate-800/80 pt-3 md:grid-cols-2 ${shown ? "" : "max-sm:hidden"}`}>
                     {items.map((r) => <Row key={r.section.slug} r={r} n={stage.sections.indexOf(r.section) + 1} showStage={false} />)}
                   </ol>
                 </section>

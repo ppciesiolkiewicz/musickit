@@ -13,7 +13,7 @@ export const movableChordShapes: Article = {
     { type: "p", text: "Once you know a chord shape, you know more chords than you think. Slide it up the neck and the same fingers play a new chord. That's a movable shape, and it saves you learning every chord from scratch." },
     { type: "p", text: "Here's the simplest one: this small F has no open strings. Keep your fingers as they are and slide your hand two frets up, and it's G. Press the Play button under each chord box below to hear both." },
     { type: "row", tools: [{ type: "chord-shapes", chords: ["F", "G"], frets: ["x x 3 2 1 x | x x 3 2 1 x", "x x 5 4 3 x | x x 3 2 1 x"] }] },
-    { type: "p", text: "Every chord has a root, {{1}}: the note it's named after. Press the Intervals button under both chord boxes to see the root marked R. Point at any note to see its name: the root of the F chord is the note F, and the root of the G chord is the note G." },
+    { type: "p", text: "Every chord has a root, {{1}}: the note it's named after. Press the Intervals button under both chord boxes to see the root marked R. The notes are named under each chord box: the root of the F chord is the note F, and the root of the G chord is the note G." },
     { type: "p", text: "Slide the shape and the root goes with it, so the root names the new chord." },
     { type: "p", text: "The [easy alternatives to barre chords](/learn/barre-chord-alternatives) lean on them all the time. Here's the idea on its own, so you can move any shape you know." },
 

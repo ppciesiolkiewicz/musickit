@@ -69,7 +69,7 @@ export default async function CourseSectionPage({ params }: { params: Promise<Pa
   );
   return (
     <CourseShell title={section.title} header={header}>
-      <div className="flex items-start gap-8 pb-24 lg:pb-0">
+      <div className="flex items-start gap-8 pb-6 lg:pb-0">
         <SectionPanel stage={stage} current={section.slug} />
         <div className="min-w-0 flex-1">
           <div className="mb-3"><SectionVersions section={section} /></div>

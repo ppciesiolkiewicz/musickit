@@ -55,7 +55,8 @@ function Hero() {
         {/* the hero replaces the title row, so the page's help sits here */}
         <div className="mt-5"><PageHelp pageId="course" tour={COURSE_TOUR} /></div>
       </div>
-      <div className="flex flex-col gap-3">
+      {/* a phone goes straight to the switch and filters below, which say the same */}
+      <div className="flex flex-col gap-3 max-sm:hidden">
         <p className="px-1 text-xs font-medium uppercase tracking-[0.2em] text-slate-400">Organise it your way</p>
         {WAYS.map((w) => (
           <div key={w.label} className="flex items-center gap-4 rounded-2xl border border-slate-700/70 bg-slate-900/50 p-4">

@@ -18,7 +18,7 @@ export default function TempoTool({ tool }: { tool: Sung }) {
       {/* "40 bpm, 60 bpm…" over every sung tool: kept out of search snippets */}
       <div data-nosnippet>
         <ChipRow label="Tempo">
-          {ARTICLE_TEMPOS.map((t) => <Chip key={t} on={t === bpm} onClick={() => setBpm(t)}>{t} bpm</Chip>)}
+          {ARTICLE_TEMPOS.map((t) => <Chip key={t} on={t === bpm} onClick={() => setBpm(t)}>{t}<span className="max-sm:sr-only"> bpm</span></Chip>)}
         </ChipRow>
       </div>
       <Tool key={bpm} tool={{ ...tool, bpm }} />

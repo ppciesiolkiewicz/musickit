@@ -79,7 +79,7 @@ function Block({ block, lines, root }: { block: ArticleBlock; /** the block's li
     case "jump":
       return (
         <p>
-          <a href={`#${headingId(block.to)}`} className="inline-flex items-center gap-1.5 rounded-full border border-sky-400/60 px-4 py-1.5 font-semibold text-sky-300 transition hover:bg-sky-400/10">
+          <a href={`#${headingId(block.to)}`} className="inline-flex items-center gap-1.5 rounded-full border border-sky-400/60 px-4 py-1.5 font-semibold text-sky-300 pointer-coarse:min-h-10 transition hover:bg-sky-400/10">
             {block.label}<Icon name="chevron-down" size={15} />
           </a>
         </p>
@@ -99,7 +99,7 @@ function Block({ block, lines, root }: { block: ArticleBlock; /** the block's li
       return (
         <div className="my-2 flex flex-col gap-3">
           <p className="max-w-3xl text-slate-300"><Inline runs={lines[0]} root={root} /></p>
-          {guide && <ArticleCard article={guide} heading="h3" />}
+          {guide && <ArticleCard article={guide} heading="h3" compact />}
         </div>
       );
     }
@@ -195,7 +195,7 @@ export function JoinCard({ about = true, join = true }: { about?: boolean; join?
             <p className="text-sm text-slate-400"><b className="text-base text-slate-100">Written by {AUTHOR.name}</b><br />{AUTHOR.role}</p>
           </div>
           {AUTHOR.note.map((t) => <p key={t} className="text-slate-300">{t}</p>)}
-          <p><Link href={AUTHOR.path} className="text-sky-300 underline-offset-2 hover:underline">More about me</Link></p>
+          <p><Link href={AUTHOR.path} className="text-sky-300 pointer-coarse:inline-block pointer-coarse:py-2 underline-offset-2 hover:underline">More about me</Link></p>
         </>
       )}
       {join && (
@@ -216,10 +216,10 @@ function MoreGuides({ current }: { current: string }) {
     <nav aria-label="More guides" className="mt-8 flex flex-col gap-3">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-xl font-semibold text-slate-50">More guides</h2>
-        <Link href="/learn" className="text-sm text-sky-300 underline-offset-2 hover:underline">All guides</Link>
+        <Link href="/learn" className="text-sm text-sky-300 pointer-coarse:py-2 underline-offset-2 hover:underline">All guides</Link>
       </div>
       <ul className="grid gap-3 sm:grid-cols-2">
-        {others.slice(0, 2).map((a) => <li key={a.slug}><ArticleCard article={a} heading="h3" /></li>)}
+        {others.slice(0, 2).map((a) => <li key={a.slug}><ArticleCard article={a} heading="h3" compact /></li>)}
       </ul>
     </nav>
   );

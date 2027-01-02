@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import ChordDiagram from "@/components/chordKit/ChordDiagram";
+import ChordDiagram, { ChordBoxSwitches } from "@/components/chordKit/ChordDiagram";
 import { Chip, ChipRow } from "@/components/ui";
 import { shapeFromFrets } from "@/features/exercises/cues/voicing";
 import { barreChord, cagedBoxes, islandChord } from "@/lib/chordKit/caged";
@@ -19,7 +19,8 @@ export function cagedLinks(chord: string, barre = false): ChainLink[] {
 
 /**
  * One chord through its shapes: chord boxes in a grid, every box with its exact frets (checked by `shapeFromFrets`, as
- * `chord-shapes` does) and a label above it, the chord's name then its caption ("C – A shape").
+ * `chord-shapes` does) and a label above it, the chord's name then its caption ("C – A shape"). On a phone the boxes share
+ * one Fingers/Intervals switch, under the last row.
  */
 export default function ChordChain({ chords }: { chords: ChainLink[] }) {
   const boxes = useMemo(() => chords.flatMap((c) => {
@@ -35,10 +36,11 @@ export default function ChordChain({ chords }: { chords: ChainLink[] }) {
             <span className="text-sm text-slate-400"> – {b.caption}</span>
           </figcaption>
           <div className="w-full *:w-full">
-            <ChordDiagram name={b.chord} shape={b.v.shape} rootFret={b.v.fret} rootName={b.chord.match(/^[A-G][♯♭#b]?/)?.[0]} onPlay={() => strumShape(b.v.shape, b.v.fret)} />
+            <ChordDiagram name={b.chord} shape={b.v.shape} rootFret={b.v.fret} rootName={b.chord.match(/^[A-G][♯♭#b]?/)?.[0]} onPlay={() => strumShape(b.v.shape, b.v.fret)} switches="shared" />
           </div>
         </figure>
       ))}
+      <ChordBoxSwitches fingers inKey={false} className="col-span-2 sm:hidden" />
     </div>
   );
 }

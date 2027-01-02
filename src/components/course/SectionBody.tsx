@@ -34,12 +34,15 @@ function ArticleSection({ article }: { article: CourseArticle }) {
   );
 }
 
+/** On a phone a melody's tab keeps the height it is drawn at, so its numbers can be read, and scrolls sideways in its own box. Its Play button takes a finger. */
+const PHONE_TAB = "max-sm:[&_figure>div]:overflow-x-auto max-sm:[&_svg]:h-[123px] max-sm:[&_svg]:w-auto max-sm:[&_svg]:max-w-none! pointer-coarse:[&_button]:min-h-9 pointer-coarse:[&_button]:px-3";
+
 const chordHref = (c: string) => `/theory/chords?q=${encodeURIComponent(c)}`;
 
 function ChordChips({ chords }: { chords: string[] }) {
   return (
-    <div className="flex flex-wrap gap-1">
-      {chords.map((c) => <Link key={c} href={chordHref(c)} className="rounded-lg bg-amber-500/15 px-2 py-0.5 text-xs font-semibold text-amber-300 transition hover:brightness-125">{c}</Link>)}
+    <div className="flex flex-wrap gap-1 pointer-coarse:gap-2">
+      {chords.map((c) => <Link key={c} href={chordHref(c)} className="rounded-lg bg-amber-500/15 px-2 py-0.5 text-xs font-semibold text-amber-300 pointer-coarse:inline-flex pointer-coarse:min-h-9 pointer-coarse:min-w-9 pointer-coarse:items-center pointer-coarse:justify-center transition hover:brightness-125">{c}</Link>)}
     </div>
   );
 }
@@ -108,7 +111,7 @@ function BlockView({ block }: { block: Block }) {
         </ul>
       );
     case "melody":
-      return <div className="flex flex-col gap-1"><DevName name="melody · Tab" params={block.melody} /><Tab {...block.melody} /></div>;
+      return <div className={`flex min-w-0 flex-col gap-1 ${PHONE_TAB}`}><DevName name="melody · Tab" params={block.melody} /><Tab {...block.melody} /></div>;
     case "task":
       return (
         <div className="max-w-3xl rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-4">
