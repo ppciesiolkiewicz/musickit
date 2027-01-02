@@ -70,7 +70,7 @@ export default function EarlyAccessForm({ source, compact = false, initial = ["b
                 type="button"
                 aria-pressed={on}
                 onClick={() => toggle(c.id)}
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs transition ${on ? "border-sky-400 bg-sky-500/20 text-sky-100" : "border-slate-700 text-slate-400 hover:border-slate-500 hover:text-slate-200"}`}
+                className={`inline-flex items-center gap-1.5 rounded-full border pointer-coarse:min-h-9 px-3 py-1 text-xs transition ${on ? "border-sky-400 bg-sky-500/20 text-sky-100" : "border-slate-700 text-slate-400 hover:border-slate-500 hover:text-slate-200"}`}
               >
                 {on && <Icon name="check" size={12} />}
                 {c.label}

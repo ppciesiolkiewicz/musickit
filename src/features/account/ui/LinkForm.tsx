@@ -104,7 +104,7 @@ export default function LinkForm({ google, next, error, bare = false }: {
         {secondsLeft > 0 ? (
           <p className="text-sm text-slate-500">You can send a new email in {secondsLeft} seconds.</p>
         ) : (
-          <button type="button" className={`${LINK} self-start text-sm`} onClick={() => setState({ kind: "idle" })}>Send a new email</button>
+          <button type="button" className={`${LINK} self-start text-sm pointer-coarse:min-h-9`} onClick={() => setState({ kind: "idle" })}>Send a new email</button>
         )}
       </Frame>
     );

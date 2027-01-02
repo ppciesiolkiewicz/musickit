@@ -128,7 +128,7 @@ const GROUPS: { title: string; items: QA[] }[] = [
     items: [
       { q: "Does attunr record or send my voice?", a: <>No. The tuner and the singing exercises listen in your browser to find the pitch. The sound is not sent anywhere.</> },
       { q: "Why should I use headphones?", a: <>The mic hears everything in the room. On speakers it also hears the drone, the click or the chords, and can take them for your voice or your guitar. With headphones it hears only you. No headphones? Turn the sound down and play or sing close to the mic.</> },
-      { q: "The mic doesn't hear me", a: <>Check that the browser may use the microphone: click the icon beside the address bar and allow it. Then open the devices menu (the cog with headphones) on the page and choose the right input.</> },
+      { q: "The mic doesn't hear me", a: <>Check that the browser may use the microphone: press the icon beside the address bar and allow it. Then open the devices menu (the cog with headphones) on the page and choose the right input.</> },
       { q: "The sound comes late", a: <>Bluetooth headphones and speakers add a short delay. For timing drills, wired headphones or your computer&apos;s speakers keep the sound in time with you.</> },
       { q: "Which browser works best?", a: <>Any up-to-date browser works for practice. A few extras need Chrome or Edge: choosing the output device in the <A href="/looper">looper</A>, MIDI keyboards, and the teachers&apos; video studio.</> },
     ],

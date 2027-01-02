@@ -96,7 +96,7 @@ function Countdown({ joined }: { joined: number }) {
   const toGo = Math.max(0, FOUNDING_PARTNERS_NEEDED - joined);
   return (
     <div
-      className="mt-10 flex flex-col items-center"
+      className="mt-7 flex flex-col items-center sm:mt-10"
       role="group"
       aria-label={`${joined} of ${FOUNDING_PARTNERS_NEEDED} founding partners have joined`}
     >
@@ -151,7 +151,7 @@ export default function FoundingHome({ joined }: { joined: number }) {
       {/* Hero: the count, over the ring of seats. It runs the full width of the page and starts under the glass bar. */}
       {/* the section clips the backdrop and fades it out through its bottom padding, so no seat lands on the next heading */}
       <section
-        className="relative isolate flex flex-col items-center overflow-hidden px-4 pb-14 pt-28 text-center sm:px-6 sm:pb-20 sm:pt-36"
+        className="relative isolate flex flex-col items-center overflow-hidden px-4 pb-14 pt-24 text-center sm:px-6 sm:pb-20 sm:pt-36"
         style={{ maskImage: HERO_FADE, WebkitMaskImage: HERO_FADE }}
       >
         <div className="landing-rise flex flex-col items-center">
@@ -168,13 +168,13 @@ export default function FoundingHome({ joined }: { joined: number }) {
             teachers and schools to use attunr early and decide what gets built.
           </p>
           <Countdown joined={joined} />
-          <div className="mt-10 flex flex-wrap justify-center gap-3">
+          <div className="mt-7 flex flex-wrap justify-center gap-3 sm:mt-10">
             <Link href={TEACHER_SIGNUP} className={SIGN_UP}>
               Become a founding partner <Icon name="chevron-right" size={16} />
             </Link>
           </div>
           {/* the guarantee sits right under the button, so nobody reads the price without it */}
-          <p className="mt-6 inline-flex items-center gap-2.5 rounded-2xl border border-emerald-400/40 bg-emerald-400/10 px-4 py-2.5 text-left text-sm text-emerald-100">
+          <p className="mt-6 inline-flex items-center gap-2.5 rounded-2xl border border-emerald-400/40 bg-emerald-400/10 px-4 py-2.5 max-sm:bg-emerald-950 text-left text-sm text-emerald-100">
             <Icon
               name="check"
               size={18}
@@ -241,11 +241,11 @@ export default function FoundingHome({ joined }: { joined: number }) {
               All your money back if it&apos;s a no.
             </span>
           </H2>
-          <ul className="mt-10 grid gap-4 lg:grid-cols-3">
+          <ul className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-3">
             {OFFER.filter((o) => early || !o.discount).map((o) => (
               <li key={o.big} className={`${CARD} items-center`}>
                 {o.discount ? (
-                  <DiscountBadge percent={EARLY_OFFER.percentOff} size="xl" />
+                  <DiscountBadge percent={EARLY_OFFER.percentOff} size="xl" className="max-sm:px-4! max-sm:text-2xl! max-[22.5rem]:text-xl!" />
                 ) : (
                   <span
                     className={`text-5xl leading-none ${o.tone}`}

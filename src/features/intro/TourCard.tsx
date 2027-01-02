@@ -33,13 +33,13 @@ export default function TourCard({ video }: { video: VideoId }) {
       className={cinema ? "fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/95 p-4 backdrop-blur-sm sm:p-8" : ""}
       onClick={cinema ? (e) => e.target === e.currentTarget && setCinema(false) : undefined}
     >
-      <div className={cinema ? "w-full max-w-[min(72rem,calc((100dvh-17rem)*16/9))]" : ""}>
+      <div className={cinema ? "w-full max-w-[min(72rem,calc((100dvh-17rem)*16/9))] [@media(max-height:31rem)]:my-auto [@media(max-height:31rem)]:max-w-[calc((100dvh-9.5rem)*16/9)]" : ""}>
         <div className="mb-3 flex items-center justify-between gap-3">
           <p className="text-xs font-medium uppercase tracking-[0.2em] text-sky-300">Quick tour</p>
           <button
             type="button"
             onClick={() => setCinema((c) => !c)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 px-2.5 py-1 text-xs text-slate-300 transition hover:border-slate-500 hover:text-slate-100"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 px-2.5 py-1 pointer-coarse:min-h-9 text-xs text-slate-300 transition hover:border-slate-500 hover:text-slate-100"
           >
             <Icon name={cinema ? "x" : "maximize"} size={13} /> {cinema ? "Close" : "Cinema mode"}
           </button>

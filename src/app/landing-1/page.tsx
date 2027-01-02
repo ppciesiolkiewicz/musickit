@@ -39,7 +39,7 @@ const JOBS = [
 
 type Tool = { href: string; label: string; icon: IconName; text: string; art?: "degrees" | "loops" | "needle" };
 const TOOLS: Tool[] = [
-  { href: "/theory/scales", label: "Scales and modes", icon: "sliders-horizontal", text: "All 21 modes plus exotic scales in any key, with positions, pentatonic boxes and a fresh sample melody every click.", art: "degrees" },
+  { href: "/theory/scales", label: "Scales and modes", icon: "sliders-horizontal", text: "All 21 modes plus exotic scales in any key, with positions, pentatonic boxes and a fresh sample melody every time.", art: "degrees" },
   { href: "/looper", label: "Looper", icon: "repeat", text: "Plug in, record a loop, stack takes over drums, then mix with effects.", art: "loops" },
   { href: "/theory/chords", label: "Chords", icon: "music", text: "Every chord of the key and mode, with shapes and loops to play along." },
   { href: "/theory/caged", label: "CAGED", icon: "guitar", text: "The five open shapes joined into one map of the neck." },
@@ -230,7 +230,7 @@ export default function LandingOne() {
           <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {TOOLS.map((t, i) => (
               <li key={t.href} className={i === 0 ? "sm:col-span-2 lg:row-span-2" : i === 1 || i === TOOLS.length - 1 ? "sm:col-span-2" : ""}>
-                <Link href={t.href} className="group flex h-full min-h-44 flex-col gap-2 metal-panel rounded-2xl border border-slate-800 bg-slate-900/50 p-5 transition hover:-translate-y-0.5 hover:border-sky-400/70 hover:bg-slate-900">
+                <Link href={t.href} className="group flex h-full flex-col sm:min-h-44 gap-2 metal-panel rounded-2xl border border-slate-800 bg-slate-900/50 p-5 transition hover:-translate-y-0.5 hover:border-sky-400/70 hover:bg-slate-900">
                   <span className="flex items-center gap-3">
                     <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-500/10 text-sky-300 transition group-hover:bg-sky-500/20"><Icon name={t.icon} size={20} /></span>
                     <span className={`text-slate-50 ${i === 0 ? "text-2xl" : "text-lg"}`} style={DISPLAY}>{t.label}</span>
@@ -239,7 +239,7 @@ export default function LandingOne() {
                   <span className={`text-slate-400 ${i === 0 ? "max-w-md text-base" : "text-sm"}`}>{t.text}</span>
                   {i === 0 && (
                     <span className="mt-4 grid gap-2 text-sm text-slate-300 sm:grid-cols-2">
-                      {["Positions and pentatonic boxes", "Modes side by side", "Sample melodies, new every click", "Search by name or alias"].map((f) => (
+                      {["Positions and pentatonic boxes", "Modes side by side", "Sample melodies, new every time", "Search by name or alias"].map((f) => (
                         <span key={f} className="flex items-center gap-2"><Icon name="check" size={14} className="text-emerald-400" />{f}</span>
                       ))}
                     </span>

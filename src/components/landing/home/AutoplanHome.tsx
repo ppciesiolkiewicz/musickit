@@ -127,7 +127,7 @@ const AUDIENCES: { audience: Audience; href: string; label: string; line: string
  */
 function AudienceSwitch({ current }: { current: Audience }) {
   return (
-    <nav aria-label="Who attunr is for" className="mb-8 w-full max-w-md">
+    <nav aria-label="Who attunr is for" className="mb-6 w-full max-w-md sm:mb-8">
       <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Who is it for?</p>
       <div className="grid grid-cols-2 gap-1 rounded-2xl border border-slate-700 bg-slate-900/70 p-1 backdrop-blur">
         {AUDIENCES.map((a) => {
@@ -142,7 +142,7 @@ function AudienceSwitch({ current }: { current: Audience }) {
               <Icon name={a.icon} size={20} className={`shrink-0 ${on ? "" : "text-sky-300"}`} />
               <span className="min-w-0">
                 <span className="block text-sm font-semibold leading-tight">{a.label}</span>
-                <span className={`block text-xs leading-tight ${on ? "text-slate-900/80" : "text-slate-400"}`}>{a.line}</span>
+                <span className={`block text-xs leading-tight max-sm:hidden ${on ? "text-slate-900/80" : "text-slate-400"}`}>{a.line}</span>
               </span>
             </Link>
           );
@@ -154,9 +154,9 @@ function AudienceSwitch({ current }: { current: Audience }) {
 
 function PlanButtons() {
   return (
-    <div className="mt-8 flex flex-wrap gap-3">
-      <PlanLink className={PRIMARY} />
-      <Link href="/demo" className={SECONDARY}><Icon name="play" size={16} /> See an example plan</Link>
+    <div className="mt-8 flex flex-wrap gap-3 max-sm:mt-6 max-sm:w-full max-sm:flex-col">
+      <PlanLink className={`${PRIMARY} max-sm:justify-center`} />
+      <Link href="/demo" className={`${SECONDARY} max-sm:justify-center`}><Icon name="play" size={16} /> See an example plan</Link>
     </div>
   );
 }
@@ -172,7 +172,7 @@ export default function AutoplanHome({ audience, plans, ending, payments = false
         </div>
 
         {/* Hero: the Practice plan */}
-        <section className="relative isolate grid grid-cols-[minmax(0,1fr)] items-center gap-12 py-12 sm:py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:py-20">
+        <section className="relative isolate grid grid-cols-[minmax(0,1fr)] items-center gap-12 pb-12 pt-6 sm:py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:py-20">
           <Glow spots={[
             { tone: "sky", at: { right: "-6rem", top: "-8rem" }, size: "46rem", strength: 0.26 },
             { tone: "violet", at: { left: "-14rem", top: "-4rem" }, size: "34rem", strength: 0.16 },
@@ -181,7 +181,7 @@ export default function AutoplanHome({ audience, plans, ending, payments = false
           <div className="landing-rise flex flex-col items-start">
             <AudienceSwitch current={audience} />
             <Eyebrow big>{c.eyebrow}</Eyebrow>
-            <h1 className="text-5xl leading-none tracking-tight text-slate-50 sm:text-7xl" style={DISPLAY}>{c.title}</h1>
+            <h1 className="text-5xl max-[22.5rem]:text-[2.6rem] leading-none tracking-tight text-slate-50 sm:text-7xl" style={DISPLAY}>{c.title}</h1>
             <p className="mt-6 max-w-md text-lg leading-relaxed text-slate-300">{c.lead}</p>
             <PlanButtons />
             {!payments && <span className="mt-5 inline-flex items-center gap-1.5 rounded-full border border-sky-400/40 bg-sky-400/10 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider text-sky-300">
@@ -192,7 +192,7 @@ export default function AutoplanHome({ audience, plans, ending, payments = false
           <div className="landing-rise relative" style={{ animationDelay: "120ms" }}>
             {audience === "schools" ? (
               <>
-                <Photo name="teacherTablet" className="ls-photo aspect-4/3 rounded-3xl border border-slate-800" sizes="(min-width: 1024px) 50vw, 100vw" priority />
+                <Photo name="teacherTablet" className="ls-photo aspect-4/3 rounded-3xl border border-slate-800 max-sm:[&_figcaption]:bottom-14" sizes="(min-width: 1024px) 50vw, 100vw" priority />
                 <div className="relative -mt-12 ml-auto w-[92%] sm:-mt-40 sm:-mr-4 sm:w-[64%]"><PlanDayCard /></div>
               </>
             ) : (
@@ -377,8 +377,8 @@ function Pricing({ audience, plans, payments }: { audience: Audience; plans: Pla
             {schools
               ? <a href="#contact" className={PRIMARY}>Talk to us <Icon name="chevron-right" size={16} /></a>
               : <PlanLink className={PRIMARY} />}
-            {schools && <Link href="/kickstarter" className="text-sm text-slate-400 underline decoration-slate-700 underline-offset-2 hover:text-slate-200">Founding partners</Link>}
-            <Link href="/terms" className="text-sm text-slate-400 underline decoration-slate-700 underline-offset-2 hover:text-slate-200">Terms of use</Link>
+            {schools && <Link href="/kickstarter" className="text-sm text-slate-400 underline decoration-slate-700 underline-offset-2 hover:text-slate-200 pointer-coarse:py-2">Founding partners</Link>}
+            <Link href="/terms" className="text-sm text-slate-400 underline decoration-slate-700 underline-offset-2 hover:text-slate-200 pointer-coarse:py-2">Terms of use</Link>
           </div>
         </div>
         <div className="ls-card flex flex-col justify-center gap-4 rounded-3xl border border-slate-800 bg-slate-900/40 p-6 sm:p-8">

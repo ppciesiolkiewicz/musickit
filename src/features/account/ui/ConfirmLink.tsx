@@ -32,7 +32,7 @@ export default function ConfirmLink({ token }: { token: string }) {
     <Card>
       {!error && <p role="status" className="text-sm text-slate-300">Logging you in…</p>}
       <ErrorLine>{error}</ErrorLine>
-      {error && <Link className={`${LINK} text-sm`} href="/login">Get a new link</Link>}
+      {error && <Link className={`${LINK} text-sm pointer-coarse:py-2`} href="/login">Get a new link</Link>}
     </Card>
   );
 }

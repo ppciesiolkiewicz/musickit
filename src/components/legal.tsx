@@ -40,9 +40,9 @@ export function LegalSections({ sections, about, source }: { sections: LegalSect
   return (
     <div className="flex max-w-3xl flex-col gap-10">
       <nav aria-label="On this page" className="rounded-xl border border-slate-800 bg-slate-900/40 p-4 text-sm">
-        <ol className="grid gap-1.5 sm:grid-cols-2">
+        <ol className="grid gap-1.5 pointer-coarse:gap-0 sm:grid-cols-2">
           {sections.map((s, i) => (
-            <li key={s.title}><a href={`#${slug(s.title)}`} className="text-slate-300 hover:text-slate-50"><span className="mr-2 tabular-nums text-slate-500">{i + 1}.</span>{s.title}</a></li>
+            <li key={s.title}><a href={`#${slug(s.title)}`} className="text-slate-300 hover:text-slate-50 pointer-coarse:flex pointer-coarse:min-h-9 pointer-coarse:items-center"><span className="mr-2 tabular-nums text-slate-500">{i + 1}.</span>{s.title}</a></li>
           ))}
         </ol>
       </nav>

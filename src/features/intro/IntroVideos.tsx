@@ -18,7 +18,7 @@ export default function IntroVideos({ first = "solo" }: { first?: VideoId }) {
               type="button"
               onClick={() => setVideo(v.id)}
               aria-pressed={v.id === video}
-              className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-sky-400 ${v.id === video ? "bg-sky-400 text-slate-950" : "text-slate-300 hover:text-slate-50"}`}
+              className={`rounded-full px-3.5 py-1.5 pointer-coarse:min-h-9 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-sky-400 ${v.id === video ? "bg-sky-400 text-slate-950" : "text-slate-300 hover:text-slate-50"}`}
             >
               {v.label}
             </button>

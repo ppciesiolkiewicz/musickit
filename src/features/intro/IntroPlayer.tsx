@@ -141,13 +141,14 @@ export default function IntroPlayer({ video, spaceKey = true, compact = false }:
         )}
       </div>
 
-      <div className="flex items-center gap-3">
+      {/* on a phone the subtitle has the whole width, above one row of controls (and takes no room before the tour starts) */}
+      <div className="flex items-center gap-3 max-sm:flex-wrap">
         <button type="button" onClick={toggle} aria-label={playing ? "Pause" : "Play"} title={spaceKey ? (playing ? "Pause (Space)" : "Play (Space)") : playing ? "Pause" : "Play"} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sky-500 text-white transition hover:bg-sky-400">
           <Icon name={playing ? "pause" : "play"} size={18} />
         </button>
-        <div className="grid min-w-0 flex-1 gap-1">
-          <p className={`flex items-end text-slate-200 ${compact ? "min-h-[2.5rem] text-sm leading-5" : "min-h-[3.5rem] text-lg leading-7"}`}>{started ? subtitleAt(scene, local) : ""}</p>
-          <div className="flex items-center gap-3">
+        <div className="grid min-w-0 flex-1 gap-1 max-sm:contents">
+          <p className={`flex items-end text-slate-200 max-sm:order-first max-sm:w-full ${started ? "" : "max-sm:hidden"} ${compact ? "min-h-[2.5rem] text-sm leading-5" : "min-h-[3.5rem] text-lg leading-7"}`}>{started ? subtitleAt(scene, local) : ""}</p>
+          <div className="flex items-center gap-3 max-sm:min-w-0 max-sm:flex-1">
             <input
               type="range"
               min={0}
@@ -156,7 +157,7 @@ export default function IntroPlayer({ video, spaceKey = true, compact = false }:
               value={t}
               onChange={(e) => seek(Number(e.target.value))}
               aria-label="Position in the tour"
-              className="min-w-0 flex-1 accent-sky-400"
+              className="min-w-0 flex-1 accent-sky-400 pointer-coarse:h-9"
             />
             <span className="w-24 shrink-0 text-right text-sm tabular-nums text-slate-400">{clock(t)} / {clock(total)}</span>
             {!silent && (
@@ -176,7 +177,7 @@ export default function IntroPlayer({ video, spaceKey = true, compact = false }:
             type="button"
             onClick={() => seek(s.start)}
             aria-current={i === index ? "step" : undefined}
-            className={`rounded-full border px-3 py-1 text-sm transition ${i === index ? "border-sky-400 bg-sky-500/20 text-sky-100" : "border-slate-700 text-slate-400 hover:text-slate-200"}`}
+            className={`rounded-full border px-3 py-1 text-sm transition pointer-coarse:min-h-9 ${i === index ? "border-sky-400 bg-sky-500/20 text-sky-100" : "border-slate-700 text-slate-400 hover:text-slate-200"}`}
           >
             {s.caption}
           </button>
