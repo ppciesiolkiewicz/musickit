@@ -7,8 +7,8 @@ import {
 } from "@/features/stage";
 
 const chip = (on: boolean) =>
-  `rounded-md px-2 py-0.5 text-xs ring-1 ${on ? "bg-sky-500/20 text-sky-100 ring-sky-400/70" : "text-slate-300 ring-slate-700 hover:ring-slate-500"}`;
-const field = "rounded-md border border-slate-700 bg-slate-950 px-2 py-1 font-mono text-xs text-slate-100 outline-none focus:border-sky-500";
+  `rounded-md px-2 py-0.5 text-xs ring-1 pointer-coarse:min-h-9 pointer-coarse:min-w-8 ${on ? "bg-sky-500/20 text-sky-100 ring-sky-400/70" : "text-slate-300 ring-slate-700 hover:ring-slate-500"}`;
+const field = "min-w-0 rounded-md pointer-coarse:min-h-10 border border-slate-700 bg-slate-950 px-2 py-1 font-mono text-xs text-slate-100 outline-none focus:border-sky-500";
 /** a pick of one with this many options or fewer is a row of chips; more is a select */
 const CHIP_CHOICES = 6;
 
@@ -42,7 +42,7 @@ export default function FamilyStep({ family, values, keepOne = false, idPrefix =
   );
 
   return (
-    <div className="flex flex-col gap-2.5 px-4 py-2">
+    <div className="flex flex-col gap-2.5 px-4 py-2 max-sm:px-3">
       {visibleControls(family, values).map((c) => {
         const id = `family-${idPrefix}${family.id}-${c.name}`;
         if (c.kind === "multi") {
@@ -50,7 +50,7 @@ export default function FamilyStep({ family, values, keepOne = false, idPrefix =
           const pick = (next: (string | number)[]) => (keepOne && next.length === 0 ? undefined : set(c, next as FamilyValue, true));
           return (
             <div key={c.name} role="group" aria-label={c.label} className="flex flex-wrap items-center gap-1.5">
-              <span className="w-24 shrink-0 text-xs text-slate-400">{c.label}</span>
+              <span className="w-24 shrink-0 text-xs text-slate-400 max-sm:w-16">{c.label}</span>
               {all && optionChip("all", isAll(c, values[c.name]), "All", () => pick(toggleAll(c, values[c.name])))}
               {c.options?.map((o) => {
                 const on = Array.isArray(values[c.name]) && (values[c.name] as (string | number)[]).includes(o.value);
@@ -63,7 +63,7 @@ export default function FamilyStep({ family, values, keepOne = false, idPrefix =
           const current = values[c.name] ?? c.default;
           return (
             <div key={c.name} role="radiogroup" aria-label={c.label} className="flex flex-wrap items-center gap-1.5">
-              <span className="w-24 shrink-0 text-xs text-slate-400">{c.label}</span>
+              <span className="w-24 shrink-0 text-xs text-slate-400 max-sm:w-16">{c.label}</span>
               {c.options?.map((o) => optionChip(String(o.value), o.value === current, o.label, () => set(c, o.value, true), "radio"))}
             </div>
           );
@@ -71,7 +71,7 @@ export default function FamilyStep({ family, values, keepOne = false, idPrefix =
         if (c.kind === "choice")
           return (
             <label key={c.name} htmlFor={id} className="flex items-center gap-1.5">
-              <span className="w-24 shrink-0 text-xs text-slate-400">{c.label}</span>
+              <span className="w-24 shrink-0 text-xs text-slate-400 max-sm:w-16">{c.label}</span>
               <select
                 id={id}
                 value={String(values[c.name] ?? c.default)}
@@ -90,7 +90,7 @@ export default function FamilyStep({ family, values, keepOne = false, idPrefix =
           );
         return (
           <label key={c.name} htmlFor={id} className="flex items-center gap-1.5">
-            <span className="w-24 shrink-0 text-xs text-slate-400">{c.label}</span>
+            <span className="w-24 shrink-0 text-xs text-slate-400 max-sm:w-16">{c.label}</span>
             <input id={id} value={String(values[c.name] ?? "")} onChange={(e) => set(c, e.target.value, false)} onKeyDown={enter} onBlur={onSettle} className={`${field} flex-1`} />
           </label>
         );

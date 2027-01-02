@@ -76,14 +76,14 @@ export default function WeekView({ plan, today, ended = false, day, onDay, onRat
               onClick={() => openDay(i)}
               disabled={editing !== null && i !== editing}
               title={`${nameOf(i).weekday} ${nameOf(i).full}${plan.config.days[i].theme ? `: ${ahead ? "coming up, " : ""}${plan.config.days[i].theme}` : ""}`}
-              className={`relative flex cursor-pointer flex-col items-center gap-0.5 overflow-hidden rounded-xl border px-1 py-2 text-xs transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400 ${on ? "border-sky-400 bg-sky-500/25 text-sky-50 shadow-md shadow-sky-500/20" : ahead ? "border-dashed border-slate-700 bg-transparent text-slate-500 hover:border-slate-500 hover:text-slate-300" : p === 1 || end ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-100 hover:border-emerald-400" : "border-slate-600 bg-slate-800/60 text-slate-200 hover:border-sky-500/60 hover:bg-slate-800"}`}
+              className={`relative flex cursor-pointer flex-col items-center gap-0.5 overflow-hidden rounded-xl border px-1 py-2 text-xs transition max-sm:px-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400 ${on ? "border-sky-400 bg-sky-500/25 text-sky-50 shadow-md shadow-sky-500/20" : ahead ? "border-dashed border-slate-700 bg-transparent text-slate-500 hover:border-slate-500 hover:text-slate-300" : p === 1 || end ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-100 hover:border-emerald-400" : "border-slate-600 bg-slate-800/60 text-slate-200 hover:border-sky-500/60 hover:bg-slate-800"}`}
             >
-              <span className={`text-[10px] font-medium uppercase tracking-wider ${i === today && !ended ? "text-amber-300" : on ? "text-sky-200" : "text-slate-500"}`}>
+              <span className={`text-[10px] font-medium uppercase tracking-wider max-sm:text-[11px] max-sm:tracking-normal ${i === today && !ended ? "text-amber-300" : on ? "text-sky-200" : "text-slate-500"}`}>
                 <span className="sm:hidden">{nameOf(i).short}</span>
                 <span className="hidden sm:inline">{nameOf(i).weekday}</span>
               </span>
-              <span className="text-sm font-semibold tabular-nums sm:text-base">{nameOf(i).date}</span>
-              {p === 1 || end ? <Icon name="check" size={12} className="text-emerald-300" /> : i === today && !ended ? <span className="text-[10px] font-medium uppercase leading-3 tracking-wider text-amber-300">Today</span> : <span className="h-3" />}
+              <span className="text-center text-sm font-semibold tabular-nums max-sm:w-min sm:text-base">{nameOf(i).date}</span>
+              {p === 1 || end ? <Icon name="check" size={12} className="text-emerald-300" /> : i === today && !ended ? <span className="text-[10px] font-medium uppercase leading-3 tracking-wider text-amber-300 max-sm:text-[11px] max-sm:normal-case max-sm:tracking-normal">Today</span> : <span className="h-3" />}
               <span aria-hidden className="absolute inset-x-0 bottom-0 h-1 bg-emerald-400/80" style={{ width: `${p * 100}%` }} />
             </button>
           );
@@ -256,7 +256,7 @@ export function DayPanel({ plan, day, heading, timerLabel, autoStart, onRate, ra
       {videos.failed && !editing && (
         <p role="alert" className="mt-2 flex flex-wrap items-center gap-x-2 text-xs text-slate-400">
           {VIDEOS_FAILED}
-          <button type="button" onClick={videos.retry} className="rounded-md border border-slate-700 px-2 py-0.5 text-slate-200 hover:border-slate-500">Try again</button>
+          <button type="button" onClick={videos.retry} className="rounded-md border border-slate-700 px-2 py-0.5 text-slate-200 hover:border-slate-500 pointer-coarse:min-h-9 pointer-coarse:px-3">Try again</button>
         </p>
       )}
 
@@ -270,10 +270,10 @@ export function DayPanel({ plan, day, heading, timerLabel, autoStart, onRate, ra
               const all = Array.from({ length: p.count }, (_, k) => p.start + k).every((i) => plan.done[doneKey(day, i)]);
               return (
                 <button key={n} type="button" aria-current={n === page ? "page" : undefined} onClick={() => setPage(n)}
-                  className={`inline-flex items-baseline gap-1.5 rounded-md border px-2.5 py-1 text-xs ${n === page ? "border-slate-400 bg-slate-800 text-slate-100" : "border-slate-700 text-slate-300 hover:border-slate-500"}`}>
+                  className={`inline-flex items-baseline gap-1.5 rounded-md border px-2.5 py-1 text-xs max-sm:grow max-sm:basis-[28%] max-sm:flex-wrap max-sm:justify-center max-sm:gap-y-0 max-sm:text-center max-sm:text-[13px] pointer-coarse:min-h-11 pointer-coarse:items-center pointer-coarse:px-1.5 ${n === page ? "border-slate-400 bg-slate-800 text-slate-100" : "border-slate-700 text-slate-300 hover:border-slate-500"}`}>
                   {all && <Icon name="check" size={11} />}
                   {p.label}
-                  <span className="text-slate-400">{p.minutes} min</span>
+                  <span className="text-slate-400 max-sm:basis-full max-sm:text-xs">{p.minutes} min</span>
                 </button>
               );
             })}
@@ -316,12 +316,12 @@ export function DayPanel({ plan, day, heading, timerLabel, autoStart, onRate, ra
         ) : (pages.length > 1 || finish) && (
           <div className="mt-6 flex items-center justify-between gap-3">
             {page > 0 ? (
-              <button type="button" onClick={() => turn(page - 1)} className="rounded-md border border-slate-700 px-3 py-1.5 text-sm text-slate-300 hover:border-slate-500">
+              <button type="button" onClick={() => turn(page - 1)} className="rounded-md border border-slate-700 px-3 py-1.5 text-left text-sm text-slate-300 hover:border-slate-500 pointer-coarse:min-h-11">
                 Back: {pages[page - 1].label}
               </button>
             ) : <span />}
             {page < pages.length - 1 ? (
-              <button type="button" onClick={next} className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-sky-400">
+              <button type="button" onClick={next} className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-sky-400 pointer-coarse:min-h-11">
                 Next: {pages[page + 1].label}
                 <Icon name="chevron-right" size={14} />
               </button>
@@ -331,7 +331,7 @@ export function DayPanel({ plan, day, heading, timerLabel, autoStart, onRate, ra
               </span>
             ) : (
               // the last page's Next: Finish day, in the same place
-              <button type="button" onClick={pressFinish} className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-sky-400">
+              <button type="button" onClick={pressFinish} className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-sky-400 pointer-coarse:min-h-11">
                 <Icon name="check" size={14} />Finish day
               </button>
             ))}
@@ -436,7 +436,7 @@ function RateFirst({ missing, where, goLabel, onRate, onGo, onClose, onMarkAll }
             <span className="mr-1 text-slate-400">{missing === 1 ? "Or mark it as:" : `Or mark all ${missing} as:`}</span>
             {STARS.map((s) => (
               <button key={s} type="button" onClick={() => onMarkAll(s)}
-                className="rounded-md border border-slate-700 px-2 py-1 text-xs text-slate-200 hover:border-amber-400/60 hover:bg-amber-400/10">
+                className="rounded-md border border-slate-700 px-2 py-1 text-xs text-slate-200 hover:border-amber-400/60 hover:bg-amber-400/10 pointer-coarse:min-h-10 pointer-coarse:px-3 pointer-coarse:text-sm">
                 {STAR_LABELS[s]}
               </button>
             ))}
@@ -466,7 +466,7 @@ function DayEnd({ left, unrated, finished, canFinish, onRateMissing }: { left: n
           {unrated.length > 0 && (
             <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
               <p>{unrated.length === 1 ? "1 exercise has no rating yet." : `${unrated.length} exercises have no rating yet.`}</p>
-              <button type="button" onClick={() => onRateMissing(unrated[0])} className="rounded-md border border-slate-700 px-2.5 py-1 text-xs text-slate-200 hover:border-slate-500">
+              <button type="button" onClick={() => onRateMissing(unrated[0])} className="rounded-md border border-slate-700 px-2.5 py-1 text-xs text-slate-200 hover:border-slate-500 pointer-coarse:min-h-10 pointer-coarse:px-3 pointer-coarse:text-sm">
                 Add missing ratings
               </button>
             </div>
@@ -477,12 +477,12 @@ function DayEnd({ left, unrated, finished, canFinish, onRateMissing }: { left: n
       {finished && unrated.length > 0 && (
         <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
           <p>{unrated.length === 1 ? "1 exercise has no rating yet." : `${unrated.length} exercises have no rating yet.`}</p>
-          <button type="button" onClick={() => onRateMissing(unrated[0])} className="rounded-md border border-slate-700 px-2.5 py-1 text-xs text-slate-200 hover:border-slate-500">
+          <button type="button" onClick={() => onRateMissing(unrated[0])} className="rounded-md border border-slate-700 px-2.5 py-1 text-xs text-slate-200 hover:border-slate-500 pointer-coarse:min-h-10 pointer-coarse:px-3 pointer-coarse:text-sm">
             Add missing ratings
           </button>
         </div>
       )}
-      <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "instant" })} className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-slate-200">
+      <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "instant" })} className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-slate-200 pointer-coarse:min-h-10 pointer-coarse:px-4 pointer-coarse:text-sm">
         Back to top
       </button>
     </div>

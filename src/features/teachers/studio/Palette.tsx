@@ -164,7 +164,7 @@ export default function Palette({ notes = false, pluginIds, stageKey, media, lay
           onSubmit={addOpen}
         />
         <div className="flex justify-end px-4 pb-2">
-          <button type="button" onClick={addOpen} className="rounded-md bg-sky-600 px-3 py-1 text-sm font-medium text-white hover:bg-sky-500">
+          <button type="button" onClick={addOpen} className="rounded-md bg-sky-600 px-3 py-1 text-sm font-medium text-white hover:bg-sky-500 pointer-coarse:min-h-10">
             Add to stage
           </button>
         </div>
@@ -201,7 +201,7 @@ export default function Palette({ notes = false, pluginIds, stageKey, media, lay
   };
 
   return createPortal(
-    <div data-chrome className="fixed inset-0 z-50 flex items-start justify-center bg-slate-950/40 pt-[10vh]" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div data-chrome className="fixed inset-0 z-50 flex items-start justify-center bg-slate-950/40 pt-[10vh] pointer-coarse:pt-2" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
       <div
         role="dialog"
         aria-label="Widgets on the stage"
@@ -244,7 +244,7 @@ export default function Palette({ notes = false, pluginIds, stageKey, media, lay
           className="w-full border-b border-slate-800 bg-transparent px-4 py-3 font-mono text-base text-slate-100 outline-none placeholder:text-slate-500"
           aria-label="Search"
         />
-        <div className="max-h-[64vh] overflow-auto">
+        <div className="max-h-[64vh] overflow-auto overscroll-contain pointer-coarse:max-h-[45dvh]">
           <ul ref={list} role="listbox" aria-multiselectable className="py-1">
             {flat.length === 0 && <li className="px-4 py-2 text-sm text-slate-500">Nothing for that. Try a widget name, a key (a dorian) or a command.</li>}
             {rows.flatMap((row, k) => {
@@ -283,7 +283,7 @@ export default function Palette({ notes = false, pluginIds, stageKey, media, lay
                       pick(r);
                     }}
                     title={r.action.type === "command" ? undefined : fam ? (expanded ? "Close its options" : "Click for its options and its widgets on the stage") : on ? "On the stage: click to take it off" : "Click to put it on the stage"}
-                    className={`flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-sm ring-1 ${on ? "ring-emerald-500/70" : "ring-transparent"} ${i === active ? "bg-sky-500/15 text-sky-100" : on ? "bg-emerald-500/5 text-slate-100" : "text-slate-200"}`}
+                    className={`flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-sm ring-1 pointer-coarse:min-h-10 ${on ? "ring-emerald-500/70" : "ring-transparent"} ${i === active ? "bg-sky-500/15 text-sky-100" : on ? "bg-emerald-500/5 text-slate-100" : "text-slate-200"}`}
                   >
                     {r.action.type === "add" ? (
                       <span aria-hidden className={`grid h-4 w-4 shrink-0 place-items-center rounded border ${on ? "border-emerald-400 bg-emerald-500 text-slate-950" : "border-slate-600"}`}>
@@ -311,7 +311,8 @@ export default function Palette({ notes = false, pluginIds, stageKey, media, lay
             })}
           </ul>
         </div>
-        <p className="border-t border-slate-800 px-4 py-1.5 text-[11px] text-slate-500">
+        {/* keys and clicks: nothing for a touch screen */}
+        <p className="border-t border-slate-800 px-4 py-1.5 text-[11px] text-slate-500 pointer-coarse:hidden">
           {open
             ? `Enter adds ${open.family.title} to the stage (in the search or on an option) · Space toggles an option · Esc closes its options`
             : "Click: a widget goes on or comes off · Enter adds · a family opens · Esc closes"}

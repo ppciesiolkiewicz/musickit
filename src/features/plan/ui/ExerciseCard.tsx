@@ -42,7 +42,7 @@ function LinkSlot({ title, hrefs }: { title: string; hrefs: string[] }) {
     <div className="flex flex-wrap items-center gap-1.5">
       <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">{title}</span>
       {hrefs.map((href) => (
-        <a key={href} href={href} target="_blank" rel="noopener" className="inline-flex w-fit items-center gap-1.5 rounded-lg border border-sky-500/40 bg-sky-500/10 px-2.5 py-1 text-xs font-medium text-sky-100 hover:border-sky-400 hover:bg-sky-500/20">
+        <a key={href} href={href} target="_blank" rel="noopener" className="inline-flex w-fit items-center gap-1.5 rounded-lg border border-sky-500/40 bg-sky-500/10 px-2.5 py-1 text-xs font-medium text-sky-100 pointer-coarse:min-h-9 pointer-coarse:px-3 pointer-coarse:text-sm hover:border-sky-400 hover:bg-sky-500/20">
           <Icon name="book-open" size={12} />
           <span className="sm:hidden">{linkLabel(href, (pages ??= catalogue()), true) ?? href}</span>
           <span className="max-sm:hidden">Learn {linkLabel(href, pages) ?? href}</span>

@@ -73,7 +73,7 @@ export function ViewOffer({ daysDone }: { daysDone: number }) {
       <div className="min-w-0 flex-1">
         <h2 className="text-base text-slate-100">Try the {LEVEL_LABEL[next]} view</h2>
         <p className="text-sm text-slate-400">
-          {next === "advanced" ? "The Advanced view shows every control on each page." : "The Standard view adds the everyday options to each page."} You can change the view at any time with the View selector above.
+          {next === "advanced" ? "The Advanced view shows every control on each page." : "The Standard view adds the everyday options to each page."} You can change the view at any time with the View selector in the settings.
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-2">

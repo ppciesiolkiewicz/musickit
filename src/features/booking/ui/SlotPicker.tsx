@@ -81,9 +81,9 @@ export function SlotPickerView({ starts, zone, chosen, onChoose }: { starts: str
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
-        <Button size="icon-md" aria-label={W.prevWeek} title={W.prevWeek} disabled={week <= firstWeek} onClick={() => setWeek(addDays(week, -7))}><Icon name="chevron-left" size={14} /></Button>
+        <Button size="icon-md" className="pointer-coarse:size-10!" aria-label={W.prevWeek} title={W.prevWeek} disabled={week <= firstWeek} onClick={() => setWeek(addDays(week, -7))}><Icon name="chevron-left" size={14} /></Button>
         <span className="text-sm font-medium text-slate-200" aria-live="polite">{`${dayMonth(dates[0])} – ${dayMonth(dates[6])}`}</span>
-        <Button size="icon-md" aria-label={W.nextWeek} title={W.nextWeek} disabled={week >= lastWeek} onClick={() => setWeek(addDays(week, 7))}><Icon name="chevron-right" size={14} /></Button>
+        <Button size="icon-md" className="pointer-coarse:size-10!" aria-label={W.nextWeek} title={W.nextWeek} disabled={week >= lastWeek} onClick={() => setWeek(addDays(week, 7))}><Icon name="chevron-right" size={14} /></Button>
       </div>
       <div role="group" aria-label={W.daysLabel} className="grid grid-cols-7 gap-1">
         {dates.map((date) => {

@@ -16,10 +16,10 @@ export function useEscape(active: boolean, onEscape: () => void) {
   }, [active]);
 }
 
-/** The small [Esc] label shown next to an open (i) or (?) to say Escape closes it. */
+/** The small [Esc] label shown next to an open (i) or (?) to say Escape closes it. Not on a touch screen, which has no such key. */
 export function EscKey() {
   return (
-    <kbd aria-hidden className="shrink-0 rounded border border-slate-600 px-1 text-[9px] font-medium normal-case tracking-normal text-slate-400">
+    <kbd aria-hidden className="shrink-0 rounded border border-slate-600 px-1 pointer-coarse:hidden text-[9px] font-medium normal-case tracking-normal text-slate-400">
       Esc
     </kbd>
   );

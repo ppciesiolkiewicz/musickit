@@ -30,8 +30,8 @@ export function SaveBar({ line, onSave, onDiscard, busy, error, canSave = true }
     };
   }, []);
   return (
-    <div ref={ref} role="region" aria-label={W.save} className="metal-panel sticky bottom-3 z-[70] flex flex-col gap-2 rounded-2xl border border-sky-500/40 bg-slate-950/95 p-3 shadow-2xl backdrop-blur sm:flex-row sm:items-center">
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
+    <div ref={ref} role="region" aria-label={W.save} className="metal-panel sticky bottom-3 z-[70] flex flex-wrap items-center justify-end gap-2 rounded-2xl border border-sky-500/40 bg-slate-950/95 p-3 shadow-2xl backdrop-blur sm:flex-nowrap">
+      <div className="flex min-w-[10rem] flex-1 flex-col gap-1 sm:min-w-0">
         <span className="text-sm text-slate-200">{line}</span>
         {error && <span role="alert" className={errorLine}>{error}</span>}
       </div>

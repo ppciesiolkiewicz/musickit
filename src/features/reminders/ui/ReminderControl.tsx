@@ -61,7 +61,7 @@ export default function ReminderControl() {
     // the error floats below the switch, so the header row keeps one height
     <div className="relative">
       {/* one line down to a 320 px phone: the label never wraps, and under 340 px the icon gives its room to it */}
-      <div className={`flex h-8 items-center gap-2 whitespace-nowrap rounded-lg border px-2.5 transition-colors sm:gap-2.5 sm:px-3 [&_[role=checkbox]]:text-sm ${tone}`}>
+      <div className={`flex h-8 items-center gap-2 pointer-coarse:h-10 whitespace-nowrap rounded-lg border px-2.5 transition-colors sm:gap-2.5 sm:px-3 [&_[role=checkbox]]:text-sm ${tone}`}>
         <Icon name={r.enabled ? "bell" : "bell-off"} size={16} className={`max-[339px]:hidden ${r.enabled ? "text-amber-300" : "text-slate-500"}`} />
         <Checkbox checked={r.enabled} onChange={(on) => void save({ ...r, enabled: on, zone: zoneHere() })} title="An email once a day at this time, while today's plan isn't done.">
           Email me at

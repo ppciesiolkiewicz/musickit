@@ -100,11 +100,12 @@ export default function PageShell({ title, eyebrow, intro, active, wide = false,
               )}
               {intro && <PageIntro centered={centered}>{intro}</PageIntro>}
               {(pageId || mic) && (
-                <div className="mt-4 flex max-w-3xl flex-col gap-2">
+                <div className={`mt-4 flex max-w-3xl flex-col gap-2 ${mic ? "" : "max-sm:hidden"}`}>
+                  {/* not on a phone: there the button it names sits right above it, and the tool should come sooner */}
                   {pageId && (
-                    <Notice icon={<TourIcon size={16} />}>
+                    <div className="max-sm:hidden"><Notice icon={<TourIcon size={16} />}>
                       <strong className="font-semibold text-slate-100">New here?</strong> Press the {TOUR_LABEL} button above for a guide to this page.
-                    </Notice>
+                    </Notice></div>
                   )}
                   {mic && (
                     <MicNotice />

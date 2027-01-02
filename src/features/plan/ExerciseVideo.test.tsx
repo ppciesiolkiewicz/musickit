@@ -29,7 +29,7 @@ test("no videos, no button", () => {
 
 test("the why line draws its chord and note tokens, never the braces", () => {
   const html = renderToStaticMarkup(<ExerciseCard exercise={{ ...exercise, why: "From {{chord:Em}} to {{chord:Am}}, two fingers move together." }} index={0} />);
-  const why = html.slice(html.indexOf("italic"));
+  const why = html.slice(html.indexOf(">Why<"));
   assert.doesNotMatch(why, /\{\{/);
   assert.match(why, /Em/);
   assert.match(why, /Am/);

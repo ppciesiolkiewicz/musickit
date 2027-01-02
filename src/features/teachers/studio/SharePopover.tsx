@@ -107,7 +107,7 @@ export default function SharePopover({ open, onClose, onView, kind, itemId = kin
                 </p>
               )}
             </div>
-            <button type="button" aria-label="Close" onClick={onClose} className="-mr-1 -mt-1 rounded-md p-1 text-slate-400 hover:text-slate-100">
+            <button type="button" aria-label="Close" onClick={onClose} className="-mr-1 -mt-1 grid place-items-center rounded-md p-1 text-slate-400 hover:text-slate-100 pointer-coarse:size-9">
               <Icon name="x" size={14} />
             </button>
           </div>
@@ -203,7 +203,7 @@ function Sharing({ kind, itemId, block, prepare }: { kind: "note" | "plan"; item
                 ) : (
                   <span className="min-w-0 truncate text-slate-300">Shared {when(l.createdAt)}</span>
                 )}
-                <button type="button" onClick={() => void stop(l.id)} className="shrink-0 rounded-md border border-slate-700 px-2 py-0.5 text-slate-300 hover:border-rose-400/60 hover:text-rose-200">Stop</button>
+                <button type="button" onClick={() => void stop(l.id)} className="shrink-0 rounded-md border border-slate-700 px-2 py-0.5 text-slate-300 pointer-coarse:min-h-9 pointer-coarse:px-3 hover:border-rose-400/60 hover:text-rose-200">Stop</button>
               </li>
             ))}
           </ul>
@@ -220,7 +220,7 @@ function NewLink({ href }: { href: string }) {
   return (
     <div className="flex flex-col gap-1.5">
       <input readOnly value={url} aria-label="The new link" onFocus={(e) => e.currentTarget.select()} className="w-full rounded-md border border-slate-700 bg-slate-950 px-2 py-1 font-mono text-[11px] text-slate-200" />
-      <button type="button" onClick={() => void navigator.clipboard?.writeText(url).then(() => setCopied(true), () => {})} className="flex items-center justify-center gap-1.5 rounded-md border border-sky-500/50 px-2 py-1 text-xs text-sky-100 hover:border-sky-400">
+      <button type="button" onClick={() => void navigator.clipboard?.writeText(url).then(() => setCopied(true), () => {})} className="flex items-center justify-center gap-1.5 rounded-md border border-sky-500/50 px-2 py-1 text-xs text-sky-100 pointer-coarse:min-h-10 hover:border-sky-400">
         <Icon name="copy" size={12} /> {copied ? "Copied" : "Copy link"}
       </button>
     </div>

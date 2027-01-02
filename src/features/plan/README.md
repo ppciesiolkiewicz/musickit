@@ -90,7 +90,7 @@ it). The nine demo plans, each three or four practice days, are at `/demo`. The 
    lifts that card a little (no tag: the timer is a guide), and while it runs adds each second to that exercise's spent time
    (by exercise id, `model/planTime.ts`). Each card shows that time
    of its planned time ("2:05 / 5:00", minutes and seconds, so the seconds tick while the timer counts it) over a thin bar: sky while it fills, green at the planned time, a brighter
-   glowing green past 1.5×, and a star at 2×; hovering or tapping it explains the numbers. The card repeats its bar, smaller and muted, in its bottom-right corner (`SpentBar`); while the timer counts an exercise, a glow behind its time and timer icon fades in, slowly breathes, and dims to half after 10 s. The card the timer is counting glows blue, fading in over 1.5 s and growing with the time spent; a card whose planned time is reached turns green with a soft glow, and flashes brighter when the timer reaches it. /admin/dev/data lists the spent times. On a phone it is one short row: ring,
+   glowing green past 1.5×, and a star at 2×; hovering or tapping it explains the numbers. The card repeats its bar, smaller and muted, in its bottom-right corner (`SpentBar`); while the timer counts an exercise, a glow behind its time and timer icon fades in, slowly breathes, and dims to half after 10 s. The card the timer is counting glows blue, fading in over 1.5 s and growing with the time spent; a card whose planned time is reached turns green with a soft glow, and flashes brighter when the timer reaches it. /admin/dev/data lists the spent times. On a phone (either way up, `desk:`) it is one short row: ring,
    time left, the exercise's own time and number, the buttons side by side. Its used seconds and the spent seconds are kept
    apart from the plan, one `DayTime` record per plan and day (`PlanStore.loadTimes` / `saveTime`, `usePlanTimes`; on the
    server the `plan_day_times` table, so a save is a few bytes), saved once a minute while it runs, on pause, when the tab hides, when the day
@@ -144,6 +144,11 @@ it). The nine demo plans, each three or four practice days, are at `/demo`. The 
 
 The header of today's plan, of a teacher's week and of a shared plan carries the View switch (`ViewSwitch`, `features/guide`:
 Simple, Standard, Advanced, one setting for the whole app; its rules are in `src/features/guide/CLAUDE.md`).
+
+**On a phone** the header is short, so today's practice comes soon: the settings (`PlanSettings`: Reminder, View, Labels)
+fold under a Settings button, which the tour's View step opens; Change my answers sits in them; the page's intro
+(`PlanIntro`) shows only to someone with no answers and no plan yet; a given plan's long summary shows two lines and Show
+more; and the pages of a day are wide buttons, their minutes under the name.
 
 - Saving the questions' answers (`onAnswers` in `PlanApp.tsx`) raises the view to the player's strongest area
   (`raiseLevelForSkills` with `levelOf` of each area), never lowers it, and leaves a view picked by hand alone.

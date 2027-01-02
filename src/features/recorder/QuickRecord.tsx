@@ -221,13 +221,14 @@ export default function QuickRecord() {
     latest.current.forEach((t) => URL.revokeObjectURL(t.url));
   }, []);
 
+  // on a phone the tab also goes while a modal is open (it would cover the modal's buttons), unless it is recording
   // a page that hides the tab still lets a running recording be stopped from it
   if (hiddenOn(path) && !recording && !open) return null;
 
   return (
     <>
       <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-controls="quick-record" title={recording ? "Recording: open the recorder" : "Quick record"}
-        className={`fixed right-0 bottom-[calc(1.5rem+var(--corner-stack,0px))] z-2400 flex w-10 flex-col items-center gap-2 rounded-l-xl border border-r-0 py-4 pr-0.5 text-xs max-sm:w-8 max-sm:gap-1.5 max-sm:py-3 font-medium uppercase tracking-wider shadow-lg shadow-black/40 backdrop-blur transition-all hover:w-12 focus-visible:outline-2 focus-visible:outline-sky-400 ${open ? "pointer-events-none translate-x-full opacity-0" : ""} ${recording ? "border-rose-500/70 bg-rose-500/20 text-rose-100" : "border-slate-700 bg-slate-900/85 text-slate-300 hover:border-slate-500 hover:text-slate-100"}`}>
+        className={`fixed right-0 bottom-[calc(1.5rem+var(--corner-stack,0px))] z-2400 flex w-10 flex-col items-center gap-2 rounded-l-xl border border-r-0 py-4 pr-0.5 text-xs max-sm:w-8 max-sm:gap-1.5 max-sm:py-3 ${recording ? "" : "max-sm:[body:has([aria-modal=true])_&]:hidden"} font-medium uppercase tracking-wider shadow-lg shadow-black/40 backdrop-blur transition-all hover:w-12 focus-visible:outline-2 focus-visible:outline-sky-400 ${open ? "pointer-events-none translate-x-full opacity-0" : ""} ${recording ? "border-rose-500/70 bg-rose-500/20 text-rose-100" : "border-slate-700 bg-slate-900/85 text-slate-300 hover:border-slate-500 hover:text-slate-100"}`}>
         <span aria-hidden ref={(el) => void (pulses.current[0] = el)} data-sound="false" className="h-3 w-3 rounded-full bg-rose-500 data-[sound=true]:animate-pulse" />
         <span className="[writing-mode:vertical-rl]">{recording ? clockTime(elapsed) : "Rec"}</span>
       </button>

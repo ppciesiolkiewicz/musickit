@@ -202,8 +202,9 @@ export default function PlanApp() {
 
   const controls = (<>
     <SharePlan planId={plan.id} />
-    {changeAnswers}
-    <PlanSettings><SettingsRow label="Reminder"><ReminderControl /></SettingsRow><ViewSwitch look="row" /></PlanSettings>
+    {/* on a phone it moves in with the settings, so the day's exercises come sooner */}
+    <span className="max-sm:hidden">{changeAnswers}</span>
+    <PlanSettings><SettingsRow label="Reminder"><ReminderControl /></SettingsRow><ViewSwitch look="row" /><div className="order-last pt-1 sm:hidden">{changeAnswers}</div></PlanSettings>
   </>);
   return (
     <FixedLabelRoot value="scale">

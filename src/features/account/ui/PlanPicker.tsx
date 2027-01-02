@@ -75,7 +75,7 @@ export const earlyOfferLine = (audience: Audience): string =>
     : `Early price on any teacher plan, of any size, for the first ${EARLY_OFFER.schools} schools, monthly or yearly. It's locked in, so it won't go up while you stay subscribed.`;
 
 export const EarlyOffer = ({ audience, open }: { audience: Audience; /** this side's places aren't all taken (`Loaded.early`) */ open: boolean }) => open && (
-  <p className="flex max-w-2xl items-center gap-2.5 rounded-lg border border-slate-700 bg-slate-950/60 px-3 py-2 text-sm text-slate-200">
+  <p className="flex max-w-2xl items-center gap-2.5 max-sm:flex-col max-sm:items-start max-sm:gap-1.5 rounded-lg border border-slate-700 bg-slate-950/60 px-3 py-2 text-sm text-slate-200">
     <DiscountBadge percent={EARLY_OFFER.percentOff} />
     <span>{earlyOfferLine(audience)}</span>
   </p>

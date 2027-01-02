@@ -154,13 +154,13 @@ export function GivenPlanView({ plan, date, day, onDay, onRate, ratedBy, times =
     <FixedLabelRoot value="scale">
       {/* necks keep the page's margins rather than bleeding to the window's edge */}
       <div className={`flex flex-col gap-4 ${onTime ? "pb-28" : ""} [&_.bleed]:mx-0`}>
-        <div className="mt-4 mb-2 flex flex-col gap-5 sm:mt-6">
+        <div className="mb-2 flex flex-col gap-5 max-sm:mb-0 max-sm:gap-4 sm:mt-6">
           <div className="min-w-0">
             <p className="text-xs font-medium uppercase tracking-wider text-amber-300/90">
               {over || one ? length : place < 0 ? `${length} · no practice planned today` : `Day ${place + 1} of ${shown.length}`} · started {dateLabel(plan.startedOn)}{sharedByLabel(plan) && ` · ${sharedByLabel(plan)}`}
             </p>
-            {givenTitle(plan) && <h2 className="mt-2 text-3xl text-slate-50" style={DISPLAY}>{givenTitle(plan)}</h2>}
-            {(plan.config.summary || (one && plan.config.days[0]?.theme)) && <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-400">{plan.config.summary || plan.config.days[0].theme}</p>}
+            {givenTitle(plan) && <h2 className="mt-2 text-3xl text-slate-50 max-sm:mt-1 max-sm:text-2xl" style={DISPLAY}>{givenTitle(plan)}</h2>}
+            {(plan.config.summary || (one && plan.config.days[0]?.theme)) && <Summary text={plan.config.summary || plan.config.days[0].theme} />}
           </div>
           {controls && <div className="flex flex-wrap items-center gap-2">{controls}</div>}
         </div>
@@ -170,6 +170,18 @@ export function GivenPlanView({ plan, date, day, onDay, onRate, ratedBy, times =
           : <WeekView plan={plan} today={today} ended={over} day={day ?? openDay(plan, today)} onDay={onDay} onRate={onRate as WeekRate} ratedBy={ratedBy} times={times} onTime={onTime} onFinish={onFinish} finishNoAsk={finishNoAsk} onEdit={onEdit} />}
       </div>
     </FixedLabelRoot>
+  );
+}
+
+/** What the plan is about. On a phone a long one shows its first two lines and Show more, so the days come sooner. */
+function Summary({ text }: { text: string }) {
+  const [all, setAll] = useState(false);
+  const long = text.length > 120;
+  return (
+    <div className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-400 max-sm:mt-2">
+      <p className={long && !all ? "max-sm:line-clamp-2" : ""}>{text}</p>
+      {long && <button type="button" aria-expanded={all} onClick={() => setAll((a) => !a)} className="h-9 cursor-pointer pr-4 text-sky-300 sm:hidden">{all ? "Show less" : "Show more"}</button>}
+    </div>
   );
 }
 

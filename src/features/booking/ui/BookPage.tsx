@@ -348,7 +348,7 @@ export function BookPageView(p: BookPageProps) {
             {buying && !page.own && <p className={help}>{W.buyNote(offer.lessons - 1)}</p>}
             {fromLessons && <p className={help}>{W.fromLessonsNote}</p>}
             {payHere && !page.own && <p className={help}>{W.payNote}</p>}
-            <Button type="submit" className={`${primary} self-start`} disabled={!canBook}>{p.paying ? W.toPayment : p.sending ? W.booking : W.book}</Button>
+            <Button type="submit" className={`${primary} self-start pointer-coarse:min-h-11 max-sm:w-full max-sm:justify-center`} disabled={!canBook}>{p.paying ? W.toPayment : p.sending ? W.booking : W.book}</Button>
             {page.own && <p className={help}>{BOOK_WORDS["own-page"]}</p>}
             {buttonError && (
               <p role="alert" className={errorLine}>

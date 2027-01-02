@@ -75,13 +75,13 @@ export default function DayPlan({ plan, streak, controls, notice, onAnother, ask
   const [first] = useState(attempt);
   return (
     <>
-      <div className="mt-4 mb-2 flex flex-col gap-5 sm:mt-6">
+      <div className="mb-2 flex flex-col gap-5 max-sm:mb-0 max-sm:gap-4 sm:mt-6">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <p className="text-xs font-medium uppercase tracking-wider text-amber-300/90">Today&apos;s plan</p>
             {streak}
           </div>
-          <h2 className="mt-2 text-3xl text-slate-50" style={DISPLAY}>{plan.config.title}</h2>
+          <h2 className="mt-2 text-3xl text-slate-50 max-sm:mt-1 max-sm:text-2xl" style={DISPLAY}>{plan.config.title}</h2>
           {theme && <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-400">{theme}</p>}
         </div>
         {/* the plan's main action first, then the host's controls (its own actions, then its settings pushed right) */}

@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import Icon from "@/components/Icon";
-import { Button, Chip, SettingsRow } from "@/components/ui";
+import { Button, Chip, SettingsRow, TOUR_REVEAL } from "@/components/ui";
 import SharePopover, { ShareRefused } from "@/features/teachers/studio/SharePopover";
 import { useAccount } from "@/features/account/useAccount";
 import { Tier } from "@/features/guide/Tier";
@@ -65,13 +65,30 @@ export function finishHandler(setPlan: (change: (p: StoredPlan) => StoredPlan) =
 /**
  * The header's settings: one panel on a row of its own under the plan's actions (`basis-full` in the header's row), so a
  * setting never reads as an action on the plan. One `SettingsRow` each, the host's first (Reminder, View), then Labels
- * (`PlanLabels`), every label in one column.
+ * (`PlanLabels`), every label in one column. On a phone the rows fold under a Settings button, so the day's exercises
+ * come sooner; the page tour's View step opens them.
  */
 export function PlanSettings({ children }: { children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const rows = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = rows.current;
+    if (!el) return;
+    const reveal = () => setOpen(true);
+    el.addEventListener(TOUR_REVEAL, reveal);
+    return () => el.removeEventListener(TOUR_REVEAL, reveal);
+  }, []);
   return (
-    <section aria-label="Settings" className="flex basis-full flex-col gap-1.5 rounded-xl border border-slate-800 bg-slate-900/60 px-3 py-2.5">
-      {children}
-      <PlanLabels />
+    <section aria-label="Settings" className="basis-full rounded-xl border border-slate-800 bg-slate-900/60">
+      <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="flex h-10 w-full cursor-pointer items-center gap-2 px-3 text-sm text-slate-200 desk:hidden">
+        <Icon name="settings" size={14} className="text-slate-400" />
+        Settings
+        <Icon name="chevron-down" size={14} className={`ml-auto text-slate-400 transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+      <div ref={rows} className={`flex-col gap-1.5 px-3 py-2.5 ${open ? "flex border-t border-slate-800 desk:border-t-0" : "hidden desk:flex"}`}>
+        {children}
+        <PlanLabels />
+      </div>
     </section>
   );
 }

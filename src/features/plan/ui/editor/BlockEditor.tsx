@@ -34,7 +34,7 @@ export interface BlockEditorProps {
   header?: boolean;
 }
 
-const gutterButton = "grid size-7 place-items-center rounded-md text-slate-500 hover:bg-slate-800 hover:text-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400 disabled:opacity-30";
+const gutterButton = "grid size-7 pointer-coarse:size-9 place-items-center rounded-md text-slate-500 hover:bg-slate-800 hover:text-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400 disabled:opacity-30";
 
 /**
  * A block written as a notebook: its title and key bar in the outer frame, then one column of cells in reading order, a section

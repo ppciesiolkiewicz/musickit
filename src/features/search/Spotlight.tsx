@@ -109,7 +109,7 @@ export default function Spotlight() {
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-start justify-center bg-slate-950/70 px-4 pt-[12vh] backdrop-blur-sm" onPointerDown={() => setOpen(false)}>
+    <div className="fixed inset-0 z-[100] flex items-start justify-center bg-slate-950/70 px-4 pt-[12vh] backdrop-blur-sm max-sm:px-2 max-sm:pt-2 pointer-coarse:pt-2" onPointerDown={() => setOpen(false)}>
       <div
         role="dialog"
         aria-modal="true"
@@ -133,11 +133,12 @@ export default function Spotlight() {
           />
           <kbd className="hidden rounded border border-slate-700 px-1.5 text-[0.65rem] text-slate-500 sm:inline">Esc</kbd>
         </div>
-        <ul ref={list} role="listbox" className="max-h-[60vh] overflow-y-auto p-2">
+        {/* on a touch screen it stops above the on-screen keyboard, which covers the lower half */}
+        <ul ref={list} role="listbox" className="max-h-[60vh] overflow-y-auto overscroll-contain p-2 pointer-coarse:max-h-[45dvh]">
           {index && results.length === 0 && <li className="px-3 py-6 text-center text-sm text-slate-500">Nothing matches “{query}”</li>}
           {results.map((r, i) => (
             <li key={r.href + r.label} data-i={i} role="option" aria-selected={i === at}>
-              {(i === 0 || results[i - 1].group !== r.group) && <div className="px-3 pb-1 pt-2 text-[0.65rem] uppercase tracking-wider text-slate-500">{r.group}</div>}
+              {(i === 0 || results[i - 1].group !== r.group) && <div className="px-3 pb-1 pt-2 text-[0.65rem] uppercase tracking-wider text-slate-500 pointer-coarse:text-[11px]">{r.group}</div>}
               <a
                 href={r.href}
                 onClick={(e) => {

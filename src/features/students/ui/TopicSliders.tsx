@@ -30,7 +30,7 @@ function TopicRow({ t, value, hue, onChange, disabled }: { t: TopicSlider; value
             />
           )}
         </div>
-        <div aria-hidden className="relative h-4 text-[10px] text-slate-500 sm:text-[11px]">
+        <div aria-hidden className="relative h-4 text-[11px] text-slate-500">
           {LEVEL_MARKS.map((w, i) => (
             <span key={w} className={`absolute top-0 whitespace-nowrap ${i === 0 ? "" : i === 3 ? "-translate-x-full" : "-translate-x-1/2"}`} style={{ left: i === 0 ? 0 : i === 3 ? "100%" : along(i) }}>{w}</span>
           ))}

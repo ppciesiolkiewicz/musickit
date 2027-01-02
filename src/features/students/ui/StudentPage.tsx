@@ -61,7 +61,7 @@ function AccessLine({ access, id }: { access: Exclude<Access, "teacher">; id: st
 }
 
 const backLink = (
-  <Link href="/students" className="inline-flex w-fit items-center gap-1 text-sm text-sky-300 hover:underline">
+  <Link href="/students" className="inline-flex w-fit items-center gap-1 text-sm text-sky-300 hover:underline pointer-coarse:-my-2 pointer-coarse:py-2">
     <Icon name="chevron-left" size={14} />Students
   </Link>
 );

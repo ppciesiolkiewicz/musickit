@@ -64,7 +64,7 @@ function StudentItem({ s, active, link, onSendLink }: { s: StudentRow; active: b
     <li className="flex flex-col gap-2 border-t border-slate-800 px-4 py-3 first:border-t-0 sm:flex-row sm:items-center sm:gap-4">
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="flex min-w-0 items-center gap-2">
-          <Link href={studentHref(s.id)} className="truncate text-sm font-medium text-sky-200 hover:underline">{s.name}</Link>
+          <Link href={studentHref(s.id)} className="truncate text-sm font-medium text-sky-200 hover:underline pointer-coarse:-my-2 pointer-coarse:py-2">{s.name}</Link>
           {active && <span className="shrink-0 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 text-xs text-emerald-200">{ACTIVE_TAG}</span>}
         </span>
         <span className="truncate text-sm text-slate-400">{s.email}</span>

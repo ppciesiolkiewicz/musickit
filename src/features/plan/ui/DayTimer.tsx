@@ -184,9 +184,9 @@ export default function DayTimer({ minutes, titles, label, elapsed: saved, spent
     <Corner>
     <aside
       aria-label="Day timer"
-      className="flex items-center gap-2 rounded-2xl border border-slate-700 bg-slate-950/90 p-2 shadow-2xl sm:w-[min(20rem,calc(100vw-1.5rem))] sm:gap-3 sm:p-3 shadow-black/50 backdrop-blur"
+      className="flex items-center gap-2 rounded-2xl border border-slate-700 bg-slate-950/90 p-2 shadow-2xl desk:w-[min(20rem,calc(100vw-1.5rem))] desk:gap-3 desk:p-3 shadow-black/50 backdrop-blur"
     >
-      <span className="relative grid size-10 shrink-0 place-items-center sm:size-14">
+      <span className="relative grid size-10 shrink-0 place-items-center desk:size-14">
         <svg viewBox="0 0 36 36" className="absolute inset-0 -rotate-90" aria-hidden>
           <circle cx="18" cy="18" r="15.5" fill="none" strokeWidth="3" className="stroke-slate-800" />
           <circle cx="18" cy="18" r="15.5" fill="none" strokeWidth="3" strokeLinecap="round" className={finished ? "stroke-emerald-400" : running ? "stroke-sky-400" : "stroke-amber-400"} strokeDasharray={`${p * 97.4} 97.4`} />
@@ -194,16 +194,16 @@ export default function DayTimer({ minutes, titles, label, elapsed: saved, spent
         <Icon name={finished ? "check" : "timer"} size={16} className={finished ? "text-emerald-300" : running ? "text-sky-300" : "text-amber-300"} />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="flex items-center max-sm:hidden gap-1.5 text-[10px] font-medium uppercase tracking-wider text-slate-400">
+        <p className="hidden items-center desk:flex gap-1.5 text-[10px] font-medium uppercase tracking-wider text-slate-400">
           {label}
           {!finished && !running && <span className="rounded-full bg-amber-500/15 px-1.5 text-amber-300">paused</span>}
         </p>
-        <p className={`text-lg font-semibold sm:text-2xl leading-tight tabular-nums ${finished ? "text-emerald-300" : "text-slate-50"}`} aria-live="off">{fmt(clock.left)}</p>
+        <p className={`text-lg font-semibold desk:text-2xl leading-tight tabular-nums ${finished ? "text-emerald-300" : "text-slate-50"}`} aria-live="off">{fmt(clock.left)}</p>
         <p className="truncate text-xs text-slate-400" title={exercise !== null ? titles[exercise] : undefined}>
-          {finished && !(running && exercise !== null) ? "Day's practice time done" : exercise !== null ? <><span className="tabular-nums text-slate-200">{fmt(leftInExercise)}</span>{exerciseDone && <Icon name="check" size={11} className="ml-0.5 inline-block align-[-1px] text-emerald-400/80" label="Exercise time done" />} · <span className="text-sky-300">{exercise + 1}.<span className="max-sm:hidden"> {titles[exercise]}</span></span></> : `${minutes.length} exercises · ${Math.round(clock.total / 60)} min`}
+          {finished && !(running && exercise !== null) ? "Day's practice time done" : exercise !== null ? <><span className="tabular-nums text-slate-200">{fmt(leftInExercise)}</span>{exerciseDone && <Icon name="check" size={11} className="ml-0.5 inline-block align-[-1px] text-emerald-400/80" label="Exercise time done" />} · <span className="text-sky-300">{exercise + 1}.<span className="hidden desk:inline"> {titles[exercise]}</span></span></> : `${minutes.length} exercises · ${Math.round(clock.total / 60)} min`}
         </p>
       </div>
-      <div className="flex items-center gap-1 sm:flex-col">
+      <div className="flex items-center gap-1 desk:flex-col">
         <Button size="icon-lg" onClick={running ? pause : start} aria-label={running ? "Pause" : elapsed > 0 ? "Resume" : "Start"} title={running ? "Pause" : elapsed > 0 ? "Resume" : "Start"} className="border-sky-400/70! bg-sky-500/25! text-sky-50! hover:bg-sky-500/40!">
           <Icon name={running ? "pause" : "play"} size={16} />
         </Button>

@@ -205,7 +205,7 @@ export default function NotesApp({ preset }: { preset?: string }) {
             Share as a note
           </button>
         </SharePopover>
-        <button type="button" onClick={() => setViewing(true)} data-tour="notes-view" className="flex items-center gap-2 rounded-md border border-slate-800 px-2 py-1 text-left text-xs text-slate-300 hover:border-slate-600">
+        <button type="button" onClick={() => setViewing(true)} data-tour="notes-view" className="flex items-center gap-2 rounded-md border border-slate-800 px-2 py-1 text-left text-xs text-slate-300 hover:border-slate-600 pointer-coarse:min-h-10 pointer-coarse:px-3 pointer-coarse:text-sm">
           <Icon name="eye" size={12} />
           View as a note
         </button>
@@ -217,14 +217,14 @@ export default function NotesApp({ preset }: { preset?: string }) {
         </DevOnly>
         <button type="button" onClick={() => setPalette(selected)} data-tour="notes-add" className="mt-2 flex items-center justify-between gap-2 rounded-lg border border-slate-700 px-3 py-2 text-sm text-slate-200 hover:border-slate-500">
           Add a widget
-          <span className="rounded border border-slate-700 px-1.5 font-mono text-[10px] text-slate-400">/ or ⌘K</span>
+          <span className="rounded border border-slate-700 px-1.5 font-mono text-[10px] text-slate-400 pointer-coarse:hidden">/ or ⌘K</span>
         </button>
       </aside>
 
       <main className="flex min-w-0 flex-col gap-4">
         {agent && <AgentLine />}
-        {/* the steps keep the title's column, so the note is the one thing that steps out */}
-        <ol className="grid gap-x-6 gap-y-1 text-sm text-slate-400 sm:grid-cols-3 xl:mx-auto xl:w-full xl:max-w-[51rem]">
+        {/* the steps keep the title's column, so the note is the one thing that steps out; on a phone they go once the note has something in it */}
+        <ol className={`grid gap-x-6 gap-y-1 text-sm text-slate-400 sm:grid-cols-3 xl:mx-auto xl:w-full xl:max-w-[51rem] ${block.cells.length ? "max-sm:hidden" : ""}`}>
           {NOTE_STEPS.map((t, i) => (
             <li key={i} className="flex gap-2">
               <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-sky-500/15 text-xs font-semibold text-sky-200">{i + 1}</span>

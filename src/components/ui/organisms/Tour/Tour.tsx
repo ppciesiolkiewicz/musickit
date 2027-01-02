@@ -32,7 +32,7 @@ const SPACE_DWELL = 700;
 /** The small [space] label on Next, saying the space bar does the same. */
 function SpaceKey() {
   return (
-    <kbd aria-hidden className="shrink-0 rounded border border-sky-400/50 px-1 text-[9px] font-medium normal-case tracking-normal text-sky-200">
+    <kbd aria-hidden className="shrink-0 rounded border border-sky-400/50 px-1 pointer-coarse:hidden text-[9px] font-medium normal-case tracking-normal text-sky-200">
       space
     </kbd>
   );
@@ -213,7 +213,7 @@ export function Tour({ steps, root, open, onClose }: { steps: TourStep[]; root?:
               <span key={s.target + n} className={`h-1.5 w-1.5 rounded-full ${n === i ? "bg-sky-400" : "bg-slate-700"}`} />
             ))}
           </div>
-          <button type="button" tabIndex={-1} onClick={() => close(false)} className="ml-auto flex items-center gap-1 text-[11px] text-slate-400 hover:text-slate-200">
+          <button type="button" tabIndex={-1} onClick={() => close(false)} className="ml-auto flex items-center gap-1 text-[11px] text-slate-400 hover:text-slate-200 pointer-coarse:-my-2 pointer-coarse:min-h-9 pointer-coarse:px-2 pointer-coarse:text-xs">
             Skip <EscKey />
           </button>
         </div>

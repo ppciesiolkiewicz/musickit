@@ -118,7 +118,7 @@ export default function InputChip({ status = "off", mic, quiet = false, align = 
         aria-expanded={open}
         aria-label={`Input: ${name}${message ? `. ${message}` : waiting ? ". Not listening yet" : ""}`}
         title={message ?? (mic ? (mic.on ? "Pick the input, or stop the microphone" : quiet ? "Not listening yet: Start switches the microphone on. Press to pick the input" : "Start the microphone and pick the input") : "The input the app listens to")}
-        className={`flex h-7 max-w-48 items-center gap-1.5 rounded-full border px-2.5 text-xs transition lg:h-9 lg:max-w-56 lg:px-3.5 lg:text-sm focus-visible:outline-2 focus-visible:outline-sky-400 ${tone}`}
+        className={`flex h-7 max-w-48 items-center pointer-coarse:h-9 gap-1.5 rounded-full border px-2.5 text-xs transition lg:h-9 lg:max-w-56 lg:px-3.5 lg:text-sm focus-visible:outline-2 focus-visible:outline-sky-400 ${tone}`}
       >
         {mic?.on && !blocked && <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-emerald-400 shadow-[0_0_6px] shadow-emerald-400/70" />}
         {waiting && <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-amber-400 shadow-[0_0_6px] shadow-amber-400/50" />}
