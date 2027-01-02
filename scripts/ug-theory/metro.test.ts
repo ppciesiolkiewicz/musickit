@@ -128,3 +128,35 @@ test("Metro: moving the drums' volume in the middle of a beat drops no hit", () 
     assert.deepEqual(ctx.starts.slice(0, 8), [0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75]);
   } finally { m.stop(); }
 });
+
+test("Metro: the count-in clicks every beat, then the bars start, silent beats and silent bars counted from there", () => {
+  const ctx = fakeAudio(), m = new Metro({ countIn: true });
+  m.setBpm(120);
+  m.setStyle({ beats: ["high", "silent"], subdivision: 2, playBars: 1, restBars: 1 });
+  m.start(ctx as never, ctx.createGain() as never, 0);
+  try {
+    assert.equal(m.nextBar(0), 1); // a take waits for the count to end
+    run(m, ctx, 3.5);
+    assert.deepEqual(ctx.starts, [0, 0.5, 1, 1.25, 3, 3.25]);
+    assert.equal(m.nextBar(3.2), 4);
+  } finally { m.stop(); }
+});
+
+test("Metro: changes in the count-in: drums leave the count as it is, other beats count again", () => {
+  const ctx = fakeAudio(), m = new Metro({ countIn: true });
+  m.setBpm(120);
+  m.start(ctx as never, ctx.createGain() as never, 0);
+  try {
+    run(m, ctx, 0.6);
+    m.set({ sound: "drums" });
+    assert.equal(m.nextBar(0.6), 2);
+    m.setBeats(3);
+    assert.equal(m.nextBar(0.6), 2.5); // a bar of 3 from the beat at 1 s
+    m.setBpm(60); // the beat due at 1 s stays
+    assert.equal(m.nextBar(0.6), 4);
+  } finally { m.stop(); }
+});
+
+test("Metro: a broken count-in is repaired", () => {
+  assert.deepEqual([undefined, "x", 1, true].map((countIn) => new Metro({ countIn } as never).prefs.countIn), [false, false, false, true]);
+});

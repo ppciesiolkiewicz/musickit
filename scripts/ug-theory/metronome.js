@@ -68,7 +68,7 @@
   $("mDown").onclick = () => setBpm(metro.bpm - 1);
   $("mUp").onclick = () => setBpm(metro.bpm + 1);
   $("mGo").onclick = () => {
-    if (metro.playing) { metro.stop(); drawDots(); $("mDots").classList.remove("rest"); }
+    if (metro.playing) { metro.stop(); drawDots(); $("mDots").classList.remove("rest", "count"); }
     else {
       ctx ??= new AudioContext();
       ctx.resume();

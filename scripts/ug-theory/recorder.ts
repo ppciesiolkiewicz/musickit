@@ -120,8 +120,11 @@ export class Recorder {
     return this.live ? Math.max(0, Math.min(this.live.ctx.currentTime, this.live.to) - this.live.from) : 0;
   }
 
-  /** Opens the microphone and records, from the next bar line while the metronome plays. Throws what getUserMedia throws. */
-  async start(ctx: AudioContext, deviceId?: string): Promise<void> {
+  /**
+   * Opens the microphone and records, from the next bar line while the metronome plays. `opened` runs once the microphone is on,
+   * so a count-in started there isn't over before it. Throws what getUserMedia throws.
+   */
+  async start(ctx: AudioContext, deviceId?: string, opened?: () => void): Promise<void> {
     if (this.live || this.opening) return;
     const n = ++this.attempt;
     this.opening = true;
@@ -137,9 +140,10 @@ export class Recorder {
       mute.gain.value = 0;
       source.connect(node).connect(mute).connect(ctx.destination);
       const track = stream.getAudioTracks()[0];
+      opened?.();
       const grid = this.grid();
       const soon = ctx.currentTime + 0.05;
-      const from = grid ? grid.line + Math.ceil((soon + 60 / grid.bpm - grid.line) / grid.bar) * grid.bar : soon; // at least a beat to get ready
+      const from = grid ? grid.line + Math.max(0, Math.ceil((soon + 60 / grid.bpm - grid.line) / grid.bar)) * grid.bar : soon; // at least a beat to get ready, and never in the metronome's count-in
       // What you play with the beat comes back late by the way out and the way in.
       const late = (ctx.outputLatency || 0) + ((track.getSettings() as { latency?: number }).latency || 0);
       this.chunks = [];

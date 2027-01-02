@@ -33,6 +33,8 @@ export interface MetroPrefs {
   groove3?: string;
   custom3?: OwnPattern | null;
   drumVol?: number;
+  /** a bar counted before the first one */
+  countIn?: boolean;
 }
 
 const unit = (v: unknown, fb: number) => (typeof v === "number" && Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : fb);
@@ -49,12 +51,12 @@ export class Metro {
   private out: AudioNode | null = null;
   private noise: AudioBuffer | null = null;
   private timer: ReturnType<typeof setInterval> | null = null;
-  /** beat 1 of the grid, and the click due next: beat `next` from it, and which of its parts */
+  /** beat 1 of the grid, and the click due next: beat `next` from it (below 0 in the count-in), and which of its parts */
   private anchor = 0;
   private next = 0;
   private part = 0;
   /** beats scheduled and not yet heard */
-  private lit: { t: number; beat: number; rest: boolean }[] = [];
+  private lit: { t: number; beat: number; rest: boolean; count: boolean }[] = [];
   private taps: number[] = [];
 
   constructor(readonly prefs: MetroPrefs, private save: () => void = () => {}) {
@@ -63,6 +65,7 @@ export class Metro {
     prefs.clickVol = unit(prefs.clickVol, 1);
     prefs.clickSwing = unit(prefs.clickSwing, 0);
     prefs.drumVol = unit(prefs.drumVol, 1);
+    prefs.countIn = prefs.countIn === true;
   }
 
   get style(): ClickStyle { return this.prefs.click!; }
@@ -86,7 +89,9 @@ export class Metro {
   get pattern(): OwnPattern { return this.own ?? { drums: this.named.drums, swing: this.named.swing }; }
   get swing(): number { return this.drumming ? unit(this.pattern.swing, 0) : this.prefs.clickSwing!; }
 
-  private offsets(): number[] { return clickOffsets(this.drumming ? 4 : this.style.subdivision, this.swing); }
+  /** The count-in is one click a beat, whatever plays after it. */
+  private get counting(): boolean { return this.next < 0; }
+  private offsets(): number[] { return this.counting ? [0] : clickOffsets(this.drumming ? 4 : this.style.subdivision, this.swing); }
 
   setBpm(bpm: number) {
     const to = Math.round(Math.min(METRO_MAX_BPM, Math.max(METRO_MIN_BPM, bpm)));
@@ -115,9 +120,16 @@ export class Metro {
     const newBar = this.beats !== beats || this.drumming !== drumming;
     if ((newBar || this.offsets().length !== parts) && this.part > 0) { this.part = 0; this.next++; }
     if (newBar) {
-      this.anchor += this.next * this.period;
-      this.next = 0;
+      const due = this.anchor + this.next * this.period;
+      if (this.counting && this.beats === beats) return; // click or drums: the count goes on
+      this.countFrom(due, this.counting); // other beats in the middle of the count: count again
     }
+  }
+  /** Puts beat 1 at context time `at`, or after a count-in that begins there. */
+  private countFrom(at: number, countIn: boolean) {
+    const beats = countIn && this.prefs.countIn ? this.beats : 0;
+    this.anchor = at + beats * this.period;
+    this.next = 0 - beats;
   }
   setStyle(change: Partial<ClickStyle>) { this.set({ click: { ...this.style, ...change } }); }
   setBeats(n: number) { if (n !== this.beats) this.setStyle({ beats: resizeBeats(this.style.beats, n) }); }
@@ -137,7 +149,7 @@ export class Metro {
     });
   }
 
-  /** Starts on beat 1, at context time `at` or in a moment. */
+  /** Starts at context time `at` or in a moment: on beat 1, or with the count-in when it's on. */
   start(ctx: AudioContext, out: AudioNode, at = ctx.currentTime + 0.05) {
     this.stop();
     if (this.ctx !== ctx) {
@@ -147,8 +159,8 @@ export class Metro {
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     }
     this.out = out;
-    this.anchor = at;
-    this.next = this.part = 0;
+    this.part = 0;
+    this.countFrom(at, true);
     this.timer = setInterval(() => this.schedule(), TICK_MS);
     this.schedule();
   }
@@ -159,13 +171,13 @@ export class Metro {
     this.lit = [];
   }
 
-  /** The first bar line at or after context time `t`. */
+  /** The first bar line at or after context time `t`. In the count-in, that's where the first bar starts. */
   nextBar(t: number): number {
-    return this.anchor + Math.ceil((t - this.anchor) / this.barSeconds - 1e-6) * this.barSeconds;
+    return this.anchor + Math.max(this.counting ? 0 : -Infinity, Math.ceil((t - this.anchor) / this.barSeconds - 1e-6)) * this.barSeconds;
   }
 
-  /** The beat that began since the last call, as heard: its place in the bar and whether its bar is a silent one. */
-  heard(): { beat: number; rest: boolean } | null {
+  /** The beat that began since the last call, as heard: its place in the bar, whether its bar is a silent one, and whether it's in the count-in. */
+  heard(): { beat: number; rest: boolean; count: boolean } | null {
     if (!this.ctx) return null;
     const now = this.ctx.currentTime - (this.ctx.outputLatency || 0);
     let last = null;
@@ -180,10 +192,13 @@ export class Metro {
       if (this.part >= offsets.length) { this.part = 0; this.next++; }
       const t = this.anchor + (this.next + offsets[this.part]) * this.period;
       if (t >= ctx.currentTime + LOOKAHEAD) return;
-      const rest = restsAt(this.style, this.next);
-      if (this.part === 0) this.lit.push({ t, beat: this.next % this.beats, rest });
+      const count = this.counting, beat = ((this.next % this.beats) + this.beats) % this.beats;
+      const rest = !count && restsAt(this.style, this.next);
+      if (this.part === 0) this.lit.push({ t, beat, rest, count });
       if (t >= ctx.currentTime - 0.05) { // later than that, the page was held up: leave it out
-        if (this.drumming) {
+        if (count) { // in another sound than the click's own, so you hear when the count ends
+          toneClickAt(ctx, this.clickOut(ctx, out), t, beat ? "normal" : "high", !this.drumming && this.style.sound === "wood" ? "click" : "wood");
+        } else if (this.drumming) {
           const at = (this.next % this.drumMeter!) * 4 + this.part;
           const { drums } = this.pattern;
           if (!rest) DRUM_LANE_IDS.forEach((lane, i) => {
@@ -205,7 +220,7 @@ export class Metro {
       this.clickGain = ctx.createGain();
       this.clickGain.connect(out);
     }
-    this.clickGain!.gain.value = this.prefs.clickVol!;
+    this.clickGain!.gain.value = this.drumming ? this.prefs.drumVol! : this.prefs.clickVol!; // drums have it for their count-in
     return this.clickGain!;
   }
 }
@@ -262,6 +277,9 @@ export const METRO_CSS = `
   .mdots i { opacity: .3; }
   .mdots i.on { opacity: 1; transform: scale(1.3); }
   .mdots.rest i { opacity: .15; }
+  .mdots.count i.on { background: none; border: 2px solid var(--ink); }
+  .mset .chk { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); font-weight: 600; cursor: pointer; }
+  .mset .chk input { margin: 0; accent-color: var(--sky); }
 `;
 
 /** One dot for each beat in its tone's colour; drums have their accent on beat 1. */
@@ -273,6 +291,7 @@ export function lightDots(el: HTMLElement | null, m: Metro) {
   const now = m.heard();
   if (!now || !el) return;
   el.classList.toggle("rest", now.rest);
+  el.classList.toggle("count", now.count);
   el.querySelectorAll("i").forEach((d, i) => d.classList.toggle("on", !now.rest && i === now.beat));
 }
 
@@ -321,6 +340,7 @@ export function mountMetroPanel(el: HTMLElement, m: Metro, { changed, noTab }: P
         slider("clickVol", "Volume", p.clickVol!),
         slider("swing", "Swing", m.swing, s.subdivision % 2 === 1), // only eighths and sixteenths have an off-beat eighth to move
       ]),
+      `<div class="r"><label class="chk"><input type="checkbox" data-m="count"${p.countIn ? " checked" : ""}> Count-in</label><p class="n">You hear one bar of clicks before the ${m.drumming ? "drums start" : "first bar"}.</p></div>`,
       row("Silent bars", stepper("rest", "Silent bars", s.restBars ? bars(s.restBars) : "Off", s.restBars > 0, s.restBars < MAX_REST_BARS)
         + (s.restBars ? `<span>after</span>${stepper("heard", "Bars you hear", bars(s.playBars), s.playBars > 1, s.playBars < MAX_PLAY_BARS)}` : "")
         + `<p class="n">It goes silent and you keep the beat.</p>`),
@@ -367,6 +387,7 @@ export function mountMetroPanel(el: HTMLElement, m: Metro, { changed, noTab }: P
   el.addEventListener("change", (e) => {
     const i = e.target as HTMLInputElement | HTMLSelectElement;
     if (i.dataset.m === "groove") m.setGroove(i.value);
+    else if (i.dataset.m === "count") m.set({ countIn: (i as HTMLInputElement).checked });
     redraw();
   });
   draw();
