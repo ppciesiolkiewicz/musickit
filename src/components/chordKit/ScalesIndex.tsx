@@ -18,6 +18,8 @@ import { useNotePlayer } from "./useNotePlayer";
 import TuneButton from "./TuneButton";
 import { keySlug, scaleHref } from "@/features/theory/keySlug";
 import { Section } from "@/components/ui";
+import { usePhoneFolds } from "./usePhoneFolds";
+import usePhone from "@/components/usePhone";
 import KeySignature from "@/components/theory/KeySignature";
 import PentatonicCard from "./PentatonicCard";
 import { PENTATONICS } from "@/features/theory/pentatonics";
@@ -43,13 +45,15 @@ const PART_IDS = Object.keys(PARTS) as PartId[];
 export default function ScalesIndex({ initialKey, syncUrl = true }: { initialKey: number; /** write ?key=f-sharp to the address bar (off when embedded in another page) */ syncUrl?: boolean }) {
   const [tonicPc, setTonicPc] = useState(initialKey);
   const [system] = useLabelSystem();
-  const [open, setOpen] = useState<Record<PartId, boolean>>({ compare: true, major: true, harm: true, mel: true, other: true, pent: true, pentMore: true });
+  const phone = usePhone();
+  // a phone opens on the scales most players want first, the rest folded to their titles
+  const folds = usePhoneFolds((id) => id === "pent" || id === "major");
   const [query, setQuery] = useState("");
-  const toggle = (id: PartId) => setOpen((o) => ({ ...o, [id]: !o[id] }));
-  const setAll = (v: boolean) => setOpen({ compare: v, major: v, harm: v, mel: v, other: v, pent: v, pentMore: v });
-  const allOpen = PART_IDS.every((id) => open[id]);
+  const toggle = (id: PartId) => folds.flip(id);
+  const setAll = (v: boolean) => folds.set(PART_IDS, v);
+  const allOpen = PART_IDS.every(folds.isOpen);
   const jump = (id: PartId) => {
-    setOpen((o) => ({ ...o, [id]: true }));
+    folds.set([id], true);
     requestAnimationFrame(() => document.getElementById(`part-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
   // one player for the page, so starting a scale on one card stops the light on another; keys are "<slug>:d<degree>"
@@ -121,12 +125,13 @@ export default function ScalesIndex({ initialKey, syncUrl = true }: { initialKey
     const total = PENTATONICS.filter((p) => !!p.basic === (id === "pent")).length;
     return (
       <div id={`part-${id}`} data-tour={id === "pent" ? "scales-pent" : undefined} className={UNDER_PANEL}>
-        <Section title={PARTS[id].label} meta={`${searching ? `${list.length} of ${total}` : list.length} scales in ${tonicName(tonicPc)}`} open={searching || open[id]} onToggle={() => toggle(id)} accent={PARTS[id].accent}>
+        <Section title={PARTS[id].label} meta={`${searching ? `${list.length} of ${total}` : list.length} scales in ${tonicName(tonicPc)}`} open={searching || folds.isOpen(id)} onToggle={() => toggle(id)} accent={PARTS[id].accent}>
           <p className="mb-3 text-xs text-slate-400">{PARTS[id].intro}</p>
           <div className="grid gap-3 xl:grid-cols-2">
             {list.map((p) => <PentatonicCard key={p.slug} scale={p} tonicPc={tonicPc} player={player} system={system} onOpen={openCard} />)}
           </div>
         </Section>
+        {!searching && !folds.isOpen(id) && <ul hidden>{list.map((p) => <li key={p.slug}><Link href={scaleHref(p.slug, tonicPc)}>{tonicName(tonicPc)} {p.name}</Link></li>)}</ul>}
       </div>
     );
   };
@@ -136,7 +141,7 @@ export default function ScalesIndex({ initialKey, syncUrl = true }: { initialKey
   // the play-along tools are a Standard part of the page; they stay while one of them plays or the mic listens
   const showPocket = useLevelAtLeast("standard", "Click, drone, drums and bass", !!pocket && (pocket.playing.length > 0 || pocket.heard));
   return (
-    <SettingsPanel side={syncUrl} name={keyAndScaleName(tonicPc)} summary={<ScaleFacts pocket={showPocket ? pocket : null} />}
+    <SettingsPanel side={syncUrl} foldOnPhone={syncUrl} name={keyAndScaleName(tonicPc)} summary={<ScaleFacts pocket={showPocket ? pocket : null} />}
       settings={<SettingsSection title="Settings" first><KeyRow tonicPc={tonicPc} onTonic={setTonicPc} scale={syncUrl ? {} : undefined} /><Tier min="standard" what="Labels row"><LabelsRow /></Tier></SettingsSection>}
       tools={showPocket ? <PocketSection keyPc={tonicPc} side={syncUrl} onStatus={onPocket} /> : undefined}>
 
@@ -148,7 +153,7 @@ export default function ScalesIndex({ initialKey, syncUrl = true }: { initialKey
         <input
           type="search" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => e.key === "Escape" && setQuery("")}
           placeholder="Search scales: dorian, minor, pentatonic…" aria-label="Search scales"
-          className="min-w-0 flex-1 rounded-full border border-slate-700 bg-slate-950/60 px-3 py-1 text-sm text-slate-100 placeholder:text-slate-500 focus:border-sky-400 focus:outline-none"
+          className="min-w-0 flex-1 rounded-full border border-slate-700 bg-slate-950/60 px-3 py-1 text-sm text-slate-100 placeholder:text-slate-500 focus:border-sky-400 focus:outline-none pointer-coarse:min-h-10"
         />
         {!searching && <Tier min="standard" what="Expand all button">
           <button type="button" onClick={() => setAll(!allOpen)} className="shrink-0 rounded-full px-2.5 py-0.5 text-xs text-sky-300 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400">
@@ -163,7 +168,7 @@ export default function ScalesIndex({ initialKey, syncUrl = true }: { initialKey
 
       {shown.map(({ fam, modes }) => (
         <div key={fam.id} id={`part-${fam.id}`} data-tour={fam.id === "major" ? "scales-modes" : undefined} className={UNDER_PANEL}>
-        <Section title={fam.label} meta={`${searching ? `${modes.length} of ${rows.find((r) => r.fam.id === fam.id)!.modes.length}` : modes.length} ${fam.scales ? "scales" : "modes"} in ${modes[0].ctx.names[0]}`} open={searching || open[fam.id]} onToggle={() => toggle(fam.id)} accent={PARTS[fam.id].accent}>
+        <Section title={fam.label} meta={`${searching ? `${modes.length} of ${rows.find((r) => r.fam.id === fam.id)!.modes.length}` : modes.length} ${fam.scales ? "scales" : "modes"} in ${modes[0].ctx.names[0]}`} open={searching || folds.isOpen(fam.id)} onToggle={() => toggle(fam.id)} accent={PARTS[fam.id].accent}>
           <p className="mb-3 text-xs text-slate-400">{PARTS[fam.id].intro}</p>
           <div className="grid gap-3 xl:grid-cols-2">
             {modes.map(({ page, ctx, rel, labels, line, cells }) => {
@@ -180,15 +185,15 @@ export default function ScalesIndex({ initialKey, syncUrl = true }: { initialKey
                   </Link>
                 </header>
 
-                <div className="flex flex-wrap items-end gap-1.5" aria-label={`Notes of ${ctx.names[0]} ${ctx.modeName}`}>
+                <div className="flex flex-wrap items-end gap-1.5 max-sm:gap-1" aria-label={`Notes of ${ctx.names[0]} ${ctx.modeName}`}>
                   {ctx.names.map((n, i) => (
                     <button key={i} type="button" onClick={() => player.tap(`${page.slug}:d${i}`, line[i])} title={`${n}: tap to hear it`} className="cursor-pointer flex flex-col items-center gap-0.5 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400">
                       <span className="text-xs tabular-nums text-slate-400">{scaleToneCaption(system, ctx, i)}</span>
-                      <span className={`flex h-10 w-10 items-center justify-center rounded-full text-sm font-semibold transition ${active === `d${i}` ? "scale-110 ring-[3px] ring-sky-400" : ""}`} style={{ background: degreeColour(i), color: DOT_INK }}>{scaleToneLabel(system, ctx, i)}</span>
+                      <span className={`flex h-10 w-10 max-sm:h-9 max-sm:w-9 items-center justify-center rounded-full text-sm font-semibold transition ${active === `d${i}` ? "scale-110 ring-[3px] ring-sky-400" : ""}`} style={{ background: degreeColour(i), color: DOT_INK }}>{scaleToneLabel(system, ctx, i)}</span>
                     </button>
                   ))}
-                  <button type="button" onClick={() => (player.running === page.slug ? player.stop() : playScale())} aria-pressed={player.running === page.slug} className="cursor-pointer mb-1 ml-1 rounded-full border border-emerald-500 bg-emerald-500/15 px-3 py-1 text-xs text-emerald-100 hover:bg-emerald-500/25">{player.running === page.slug ? "■ Stop" : "▶ Play"}</button>
-                  <Tier min="standard" what="Sample melody button"><TuneButton onPlay={playTune} title="A short tune made from this scale, new every time" className="mb-1 rounded-full border border-emerald-500 bg-emerald-500/15 px-3 py-1 text-xs text-emerald-100 hover:bg-emerald-500/25" /></Tier>
+                  <button type="button" onClick={() => (player.running === page.slug ? player.stop() : playScale())} aria-pressed={player.running === page.slug} className="cursor-pointer mb-1 ml-1 rounded-full border border-emerald-500 bg-emerald-500/15 px-3 py-1 text-xs text-emerald-100 hover:bg-emerald-500/25 pointer-coarse:min-h-9 pointer-coarse:px-3.5">{player.running === page.slug ? "■ Stop" : "▶ Play"}</button>
+                  <Tier min="standard" what="Sample melody button"><TuneButton onPlay={playTune} title="A short tune made from this scale, new every time" className="mb-1 rounded-full border border-emerald-500 bg-emerald-500/15 px-3 py-1 text-xs text-emerald-100 hover:bg-emerald-500/25 pointer-coarse:min-h-9 pointer-coarse:px-3.5" /></Tier>
                 </div>
 
                 <ScaleNeck
@@ -241,7 +246,7 @@ export default function ScalesIndex({ initialKey, syncUrl = true }: { initialKey
                 </Tier>
 
                 {songsInMode(page.familyIndex, page.modeIndex).length > 0 && (
-                  <Section level={2} defaultOpen title="Songs you know">
+                  <Section key={phone ? "phone" : "wide"} level={2} defaultOpen={!phone} title="Songs you know">
                     <ul className="flex flex-wrap gap-1.5 text-xs">
                       {songsInMode(page.familyIndex, page.modeIndex).map((x) => (
                         <li key={x.title} className="rounded-lg border border-slate-800 bg-slate-950/40 px-2 py-1 text-slate-200">
@@ -253,10 +258,10 @@ export default function ScalesIndex({ initialKey, syncUrl = true }: { initialKey
                 )}
 
                 <div className="mt-auto flex flex-wrap gap-2">
-                  <Link href={scaleHref(page.slug, tonicPc)} className="rounded-full border border-slate-700 px-3 py-1 text-xs text-slate-300 transition hover:border-sky-400 hover:text-sky-100">
+                  <Link href={scaleHref(page.slug, tonicPc)} className="rounded-full border border-slate-700 px-3 py-1 text-xs text-slate-300 transition hover:border-sky-400 hover:text-sky-100 pointer-coarse:py-2.5">
                     Every chord in {ctx.names[0]} {ctx.modeName} →
                   </Link>
-                  <Link href={scaleHref(page.slug, tonicPc, "#guitar")} className="rounded-full border border-slate-700 px-3 py-1 text-xs text-slate-300 transition hover:border-sky-400 hover:text-sky-100">
+                  <Link href={scaleHref(page.slug, tonicPc, "#guitar")} className="rounded-full border border-slate-700 px-3 py-1 text-xs text-slate-300 transition hover:border-sky-400 hover:text-sky-100 pointer-coarse:py-2.5">
                     Positions on the neck →
                   </Link>
                 </div>
@@ -265,6 +270,8 @@ export default function ScalesIndex({ initialKey, syncUrl = true }: { initialKey
             })}
           </div>
         </Section>
+        {/* folded, the section still links to each of its scales (a search engine reads the page as a phone does) */}
+        {!searching && !folds.isOpen(fam.id) && <ul hidden>{modes.map(({ page, ctx }) => <li key={page.slug}><Link href={scaleHref(page.slug, tonicPc)}>{ctx.names[0]} {ctx.modeName}</Link></li>)}</ul>}
         </div>
       ))}
 
@@ -272,7 +279,7 @@ export default function ScalesIndex({ initialKey, syncUrl = true }: { initialKey
 
       {!searching && <Tier min="advanced" what="Compare modes section">
         <div id="part-compare" data-tour="scales-compare" className={UNDER_PANEL}>
-          <ModeCompare tonicPc={tonicPc} open={open.compare} onToggle={() => toggle("compare")} accent={PARTS.compare.accent} />
+          <ModeCompare tonicPc={tonicPc} open={folds.isOpen("compare")} onToggle={() => toggle("compare")} accent={PARTS.compare.accent} />
         </div>
       </Tier>}
     </SettingsPanel>

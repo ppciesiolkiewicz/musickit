@@ -7,6 +7,7 @@ import type { KeyContext } from "@/features/theory/theory";
 import { chordMidi, modeChords, degreeColour, roleWithDegree, DOT_INK } from "@/features/theory/scales";
 import { strum } from "@/lib/chordKit/playback";
 import ChordShapeCarousel from "./ChordShapeCarousel";
+import { ChordBoxSwitches } from "./ChordDiagram";
 import ChordShapesModal from "./ChordShapesModal";
 import { Chip, Info } from "@/components/ui";
 import { Tier } from "@/features/guide/Tier";
@@ -40,6 +41,7 @@ export default function ScaleChords({ ctx, className = "" }: { ctx: KeyContext; 
           </Tier>
         </div>
 
+        <ChordBoxSwitches fingers inKey className="mb-3 !justify-start sm:hidden" />
         {/* two rows side by side on wide screens, so the shape sits next to its notes instead of across the page */}
         <ul className="grid gap-2 xl:grid-cols-2">
           {chords.map((c) => {

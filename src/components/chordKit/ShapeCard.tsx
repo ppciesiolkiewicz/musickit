@@ -56,16 +56,16 @@ export default function ShapeCard({ shape, placements, selectedTags, onToggleTag
   const fitsOpen = shape.fit.length;
 
   return (
-    <article className="flex min-w-0 flex-col gap-2 rounded-xl border border-slate-800 bg-slate-950/60 p-3">
+    <article className="flex min-w-0 flex-col gap-2 rounded-xl border border-slate-800 bg-slate-950/60 p-3 max-sm:p-2">
       <header className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
         <h4 className="text-sm font-medium text-slate-100">{fixed ? `${OPEN_ROOT_NAME[openRootPc(shape)!]}${shape.suf} · ` : ""}{shapeName(shape.suf)}</h4>
         {shape.v && <span className="rounded bg-slate-800 px-1.5 py-0.5 text-xs text-slate-300">{shape.v}</span>}
         {placements && <span className="ml-auto text-xs text-slate-500">{placed.length} chord{placed.length === 1 ? "" : "s"}</span>}
       </header>
 
-      <ChordDiagram shape={shape} rootFret={fret} onPlay={play} active={playing} ctx={ctx} />
+      <ChordDiagram shape={shape} rootFret={fret} onPlay={play} active={playing} ctx={ctx} switches="shared" />
 
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 max-sm:gap-1 max-sm:[&_[role=group]]:gap-1 max-sm:[&_[role=group]>span]:min-w-12">
         {fixed ? (
           <span className="text-xs text-slate-400">Open position<Info label="About open chords">An open chord uses open strings, so it is one chord in one place. It does not slide like the movable shapes below it.</Info></span>
         ) : (
@@ -112,7 +112,7 @@ export default function ShapeCard({ shape, placements, selectedTags, onToggleTag
 
       <div className="flex flex-wrap gap-1">
         <span className={`rounded-full border px-2 py-0.5 text-xs ${DIFF_CLASS[shape.diff]}`}>
-          <button type="button" onClick={() => onToggleTag("x:" + shape.diff)} aria-pressed={selectedTags.includes("x:" + shape.diff)}>
+          <button type="button" className="pointer-coarse:min-h-7" onClick={() => onToggleTag("x:" + shape.diff)} aria-pressed={selectedTags.includes("x:" + shape.diff)}>
             {shape.diff}
           </button>
         </span>

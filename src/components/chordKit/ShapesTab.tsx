@@ -39,7 +39,7 @@ export default function ShapesTab({ syncUrl = true, labels = true }: { syncUrl?:
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="A chord (C, F#m7, Bb maj7) or a word (shell, funk, open)"
-          className="rounded-lg border border-slate-700 bg-slate-950/60 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-sky-500 focus:outline-none"
+          className="rounded-lg border border-slate-700 bg-slate-950/60 px-3 py-2 pointer-coarse:min-h-10 text-sm text-slate-100 placeholder:text-slate-500 focus:border-sky-500 focus:outline-none"
         />
       </label>
       <div data-tour="chords-results" className="min-w-0">

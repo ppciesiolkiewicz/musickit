@@ -398,7 +398,7 @@ export default function TriadsExplorer({ initialTonic = DEFAULT_KEY_PC, initialQ
     </Tier>
   </>;
   return (
-    <SettingsPanel side={side} criteria={criteria} name={keyAndScaleName(tonicPc)} summary={<ScaleFacts pocket={showPocket ? pocket : null} />}
+    <SettingsPanel side={side} foldOnPhone={side} criteria={criteria} name={keyAndScaleName(tonicPc)} summary={<ScaleFacts pocket={showPocket ? pocket : null} />}
       settings={<SettingsSection title="Settings" first><KeyRow tonicPc={tonicPc} onTonic={setTonicPc} /><Tier min="standard" what="Labels row"><LabelsRow /></Tier></SettingsSection>}
       tools={showPocket ? <PocketSection keyPc={tonicPc} side={side} onStatus={onPocket} /> : undefined}>
         <p className="px-1 text-xs text-slate-400">

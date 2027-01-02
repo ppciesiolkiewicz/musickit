@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { Fragment, useMemo } from "react";
 import Link from "next/link";
 import { fmtDegree, type LabelSystem } from "@/features/theory/labels";
 import { DOT_INK, degreeColour } from "@/features/theory/scales";
@@ -43,15 +43,15 @@ export default function PentatonicCard({ scale, tonicPc, player, system, onOpen 
         </Link>
       </header>
 
-      <div className="flex flex-wrap items-end gap-1.5" aria-label={`Notes of ${p.title}`}>
+      <div className="flex flex-wrap items-end gap-1.5 max-sm:gap-1" aria-label={`Notes of ${p.title}`}>
         {p.tones.map((t, i) => (
           <button key={t.key} type="button" onClick={() => tap(i)} title={`${t.name}${t.blue ? " (the blue note)" : ""}: tap to hear it`} className="cursor-pointer flex flex-col items-center gap-0.5 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400">
             <span className="text-xs tabular-nums text-slate-400">{toneCaption(system, p, t)}</span>
-            <span className={`flex h-10 w-10 items-center justify-center rounded-full text-sm font-semibold transition ${active === t.key ? "scale-110 ring-[3px] ring-sky-400" : ""}`} style={{ background: degreeColour(t.degree), color: DOT_INK }}>{toneLabel(system, p, t)}</span>
+            <span className={`flex h-10 w-10 max-sm:h-9 max-sm:w-9 items-center justify-center rounded-full text-sm font-semibold transition ${active === t.key ? "scale-110 ring-[3px] ring-sky-400" : ""}`} style={{ background: degreeColour(t.degree), color: DOT_INK }}>{toneLabel(system, p, t)}</span>
           </button>
         ))}
-        <button type="button" onClick={playScale} aria-pressed={playing} className="cursor-pointer mb-1 ml-1 rounded-full border border-emerald-500 bg-emerald-500/15 px-3 py-1 text-xs text-emerald-100 hover:bg-emerald-500/25">{playing ? "■ Stop" : "▶ Play"}</button>
-        <Tier min="standard" what="Sample melody button"><TuneButton onPlay={playTune} title="A short tune made from this scale, new every time" className="mb-1 rounded-full border border-emerald-500 bg-emerald-500/15 px-3 py-1 text-xs text-emerald-100 hover:bg-emerald-500/25" /></Tier>
+        <button type="button" onClick={playScale} aria-pressed={playing} className="cursor-pointer mb-1 ml-1 rounded-full border border-emerald-500 bg-emerald-500/15 px-3 py-1 text-xs text-emerald-100 hover:bg-emerald-500/25 pointer-coarse:min-h-9 pointer-coarse:px-3.5">{playing ? "■ Stop" : "▶ Play"}</button>
+        <Tier min="standard" what="Sample melody button"><TuneButton onPlay={playTune} title="A short tune made from this scale, new every time" className="mb-1 rounded-full border border-emerald-500 bg-emerald-500/15 px-3 py-1 text-xs text-emerald-100 hover:bg-emerald-500/25 pointer-coarse:min-h-9 pointer-coarse:px-3.5" /></Tier>
       </div>
 
       <ScaleNeck
@@ -72,17 +72,17 @@ export default function PentatonicCard({ scale, tonicPc, player, system, onOpen 
           <li className="text-slate-400">
             Same notes as{" "}
             {same.map((s, i) => (
-              <span key={s.scale.slug} className="whitespace-nowrap">
-                <Link className="text-sky-300 hover:underline" href={scaleHref(s.scale.slug, s.tonicPc)}>{pentatonicContext(s.tonicPc, s.scale).title}</Link>
+              <Fragment key={s.scale.slug}>
+                <Link className="whitespace-nowrap text-sky-300 hover:underline" href={scaleHref(s.scale.slug, s.tonicPc)}>{pentatonicContext(s.tonicPc, s.scale).title}</Link>
                 {i < same.length - 1 ? ", " : ""}
-              </span>
+              </Fragment>
             ))}
           </li>
         )}
       </ul>
 
       <div className="mt-auto flex flex-wrap gap-2">
-        <Link href={scaleHref(scale.slug, tonicPc, "#guitar")} className="rounded-full border border-slate-700 px-3 py-1 text-xs text-slate-300 transition hover:border-sky-400 hover:text-sky-100">
+        <Link href={scaleHref(scale.slug, tonicPc, "#guitar")} className="rounded-full border border-slate-700 px-3 py-1 text-xs text-slate-300 transition hover:border-sky-400 hover:text-sky-100 pointer-coarse:py-2.5">
           Positions on the neck →
         </Link>
       </div>

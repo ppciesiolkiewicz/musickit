@@ -2,6 +2,8 @@
 
 import { useMemo, useState, type ReactNode } from "react";
 import ShapeCard, { type Placement } from "./ShapeCard";
+import { ChordBoxSwitches } from "./ChordDiagram";
+import { usePhoneFolds } from "./usePhoneFolds";
 import { LabelsRow } from "@/components/LabelsRow";
 import {
   FAMILY_LABEL, FAMILY_ORDER, STRING_NAMES, STRING_ORDER, STYLE_TAGS, groupByShape, matchesTags, placedDegrees, tagCount, tagText,
@@ -37,17 +39,9 @@ const ROW_HELP: Record<string, string> = {
 /** Tag filters + root-string / chord-type sections + one card per shape. Shared by the Shapes and In key tabs. */
 export default function ShapeBrowser({ entries, ctx, header, emptyHint, forcedTags = [], labels = true, cover = noCover }: Props) {
   const [selected, setSelected] = useState<string[]>(["x:easy", "x:medium"]);
-  const [closed, setClosed] = useState<Set<string>>(new Set());
   const active = useMemo(() => [...selected, ...forcedTags.filter((t) => !selected.includes(t))], [selected, forcedTags]);
 
   const toggle = (t: string) => setSelected((s) => (s.includes(t) ? s.filter((x) => x !== t) : [...s, t]));
-  const flip = (id: string) =>
-    setClosed((c) => {
-      const n = new Set(c);
-      if (n.has(id)) n.delete(id);
-      else n.add(id);
-      return n;
-    });
 
   const allTags = useMemo(() => [...new Set(entries.flatMap((e) => e.shape.tags))], [entries]);
   const styleTags = STYLE_TAGS.filter((t) => allTags.includes(t));
@@ -91,23 +85,26 @@ export default function ShapeBrowser({ entries, ctx, header, emptyHint, forcedTa
     />
   );
   const openGroups = groups.filter((g) => g.shape.at !== undefined);
-  const collapseAll = () => setClosed(new Set(allIds));
-  const expandAll = () => setClosed(new Set());
+  // a phone opens on the first section only, the rest folded to their titles (the chord types inside one stay open)
+  const first = openGroups.length ? "open" : `s${STRING_ORDER.find((rs) => groups.some((g) => g.shape.rs === rs))}`;
+  const { isOpen, flip, set } = usePhoneFolds((id) => id === first || !(id === "open" || STRING_ORDER.some((rs) => id === `s${rs}`)));
+  const collapseAll = () => set(allIds, false);
+  const expandAll = () => set(allIds, true);
 
   const rootSections = STRING_ORDER.map((rs) => {
     const list = groups.filter((g) => g.shape.rs === rs && g.shape.at === undefined);
     if (!list.length) return null;
     const id1 = `s${rs}`;
     return (
-      <Section key={rs} title={`Root on the ${STRING_NAMES[rs]}`} meta={`${list.length} shape${list.length === 1 ? "" : "s"}`} open={!closed.has(id1)} onToggle={() => flip(id1)}>
+      <Section key={rs} title={`Root on the ${STRING_NAMES[rs]}`} meta={`${list.length} shape${list.length === 1 ? "" : "s"}`} open={isOpen(id1)} onToggle={() => flip(id1)}>
         <div className="flex flex-col gap-3">
           {FAMILY_ORDER.map((fam) => {
             const sub = list.filter((g) => g.shape.fam === fam).sort((a, b) => a.firstDegree - b.firstDegree || a.shape.id - b.shape.id);
             if (!sub.length) return null;
             const id2 = `s${rs}${fam}`;
             return (
-              <Section key={fam} level={2} title={FAMILY_LABEL[fam]} meta={String(sub.length)} open={!closed.has(id2)} onToggle={() => flip(id2)}>
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <Section key={fam} level={2} title={FAMILY_LABEL[fam]} meta={String(sub.length)} open={isOpen(id2)} onToggle={() => flip(id2)}>
+                <div className="grid gap-3 max-sm:gap-2 min-[350px]:grid-cols-2 lg:grid-cols-3">
                   {sub.map(card)}
                 </div>
               </Section>
@@ -132,20 +129,22 @@ export default function ShapeBrowser({ entries, ctx, header, emptyHint, forcedTa
             <b className="text-slate-200">{groups.length}</b> shape{groups.length === 1 ? "" : "s"} match (of {total})
             {ctx && <>, playing <b className="text-slate-200">{shown.length}</b> chord{shown.length === 1 ? "" : "s"} in {ctx.names[0]} {ctx.modeName}</>}
           </span>
-          <button type="button" className="text-sky-300 hover:underline" onClick={() => setSelected([])}>Clear tags</button>
+          <button type="button" className="text-sky-300 hover:underline pointer-coarse:min-h-9" onClick={() => setSelected([])}>Clear tags</button>
           <Tier min="standard" what="Collapse all and Expand all">
-            <button type="button" className="text-sky-300 hover:underline" onClick={collapseAll}>Collapse all</button>
-            <button type="button" className="text-sky-300 hover:underline" onClick={expandAll}>Expand all</button>
+            <button type="button" className="text-sky-300 hover:underline pointer-coarse:min-h-9" onClick={collapseAll}>Collapse all</button>
+            <button type="button" className="text-sky-300 hover:underline pointer-coarse:min-h-9" onClick={expandAll}>Expand all</button>
           </Tier>
         </div>
+        {/* a phone has the switches of every chord box here once, not on each card */}
+        <ChordBoxSwitches fingers inKey={!!ctx} className="!justify-start sm:hidden" />
         {labels && <Tier min="standard" what="Labels row"><LabelsRow /></Tier>}
       </div>
 
       {groups.length === 0 && <p className="rounded-xl border border-dashed border-slate-700 p-6 text-center text-sm text-slate-400">{emptyHint ?? "No shapes match these tags. Deselect a tag to widen the search."}</p>}
 
       {openGroups.length > 0 && (
-        <Section title="Open chords" meta={`${openGroups.length} chord${openGroups.length === 1 ? "" : "s"}`} open={!closed.has("open")} onToggle={() => flip("open")}>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{openGroups.map(card)}</div>
+        <Section title="Open chords" meta={`${openGroups.length} chord${openGroups.length === 1 ? "" : "s"}`} open={isOpen("open")} onToggle={() => flip("open")}>
+          <div className="grid gap-3 max-sm:gap-2 min-[350px]:grid-cols-2 lg:grid-cols-3">{openGroups.map(card)}</div>
         </Section>
       )}
 

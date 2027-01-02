@@ -37,7 +37,7 @@ export default function BoxNeck({ cells, box, layers, labelSystem, badges = true
 
   return (
     <div>
-      <svg viewBox={`0 0 ${g.W} ${g.H}`} style={{ width: "100%", maxWidth: 280, height: "auto" }} className="mx-auto" role="img" aria-label={`${box.letter} shape box, frets ${box.from} to ${box.to}`}>
+      <svg viewBox={`0 0 ${g.W} ${g.H}`} style={{ width: "100%", maxWidth: 280, height: "auto" }} className="mx-auto overflow-visible" role="img" aria-label={`${box.letter} shape box, frets ${box.from} to ${box.to}`}>
         <VerticalBoard g={g} />
         {placed.map(({ c, t }) => {
           const x = g.sx(c.string), y = g.fy(c.fret), r = RADIUS[t];

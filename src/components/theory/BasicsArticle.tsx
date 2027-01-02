@@ -69,7 +69,7 @@ function IntervalViewer({ semis, setSemis }: { semis: number; setSemis: (n: numb
         </ChipRow>
         <div className="flex flex-wrap items-center gap-3">
           <Stepper label="Start fret" value={`fret ${fret} · ${NAMES[startMidi % 12]}`} onDec={() => setFret((f) => Math.max(0, f - 1))} onInc={() => setFret((f) => Math.min(7, f + 1))} decDisabled={fret <= 0} incDisabled={fret >= 7} />
-          <button type="button" onClick={play} className="cursor-pointer rounded-lg border border-sky-500/60 px-3 py-1 text-sm text-sky-200 hover:bg-sky-500/10">▶ Hear it</button>
+          <button type="button" onClick={play} className="cursor-pointer rounded-lg border border-sky-500/60 px-3 py-1 pointer-coarse:min-h-9 text-sm text-sky-200 hover:bg-sky-500/10">▶ Hear it</button>
         </div>
       </div>
       <p className="mt-3 text-sm text-slate-300">
@@ -81,7 +81,7 @@ function IntervalViewer({ semis, setSemis }: { semis: number; setSemis: (n: numb
       </div>
       <ul className="mt-2 space-y-0.5 text-sm text-slate-300">
         {pos.map((p) => (
-          <li key={`${p.string}-${p.fret}`} className="flex flex-wrap gap-x-3"><span className="w-36 shrink-0 whitespace-nowrap text-slate-500">{STRINGS[p.string] ?? "e"} string, fret {p.fret}</span><span>{describeMove(p)}</span></li>
+          <li key={`${p.string}-${p.fret}`} className="flex gap-x-3"><span className="w-36 max-sm:w-32 shrink-0 whitespace-nowrap text-slate-500">{STRINGS[p.string] ?? "e"} string, fret {p.fret}</span><span className="min-w-0">{describeMove(p)}</span></li>
         ))}
       </ul>
       {crossesGB && (
@@ -117,7 +117,7 @@ export default function BasicsArticle({ initialInterval = 7 }: { initialInterval
             <div key={j.semis} className="rounded-xl border border-slate-800 bg-slate-950/50 p-3 text-sm text-slate-300">
               <h3 className="mb-1 font-medium text-slate-100">{j.title}</h3>
               <p>{j.text}</p>
-              <button type="button" onClick={() => show(j.semis)} className="mt-2 text-xs text-sky-300 hover:underline">Show it on the neck →</button>
+              <button type="button" onClick={() => show(j.semis)} className="mt-2 pointer-coarse:min-h-9 text-xs text-sky-300 hover:underline">Show it on the neck →</button>
             </div>
           ))}
         </div>

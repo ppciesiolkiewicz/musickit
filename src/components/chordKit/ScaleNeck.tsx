@@ -1,6 +1,7 @@
 "use client";
 
 import { FretboardBase, fretGeometry } from "./Fretboard";
+import NeckScroll, { type NeckSpan } from "./NeckScroll";
 import usePhone from "@/components/usePhone";
 import { createContext, useContext, type ReactNode } from "react";
 import { VerticalBoard, vGeometry } from "./VerticalFretboard";
@@ -63,16 +64,25 @@ export function ScaleNeck({ cells, big, rings = true, focus = null, fadeOutside 
   const lit = (c: ScaleCell) => heard(c) || !!sounding?.has(cellKey(c));
   const page = useContext(PageFrets);
   const to = Math.min(last ?? (compact ? 12 : SCALE_NECK_FRETS), page ?? Infinity);
-  // a phone fits the whole neck on screen: narrower frets, so the dots come out bigger once it is scaled down
+  // a phone gets narrower frets, and a neck past the 7th fret keeps a size its labels can be read at and scrolls sideways
   const phone = usePhone();
-  const g = compact ? fretGeometry(0, to, 34, 22, 36) : phone ? fretGeometry(0, to, 28, 26, 36) : fretGeometry(0, to, 54, 36, 42);
-  const r = compact ? 8.5 : phone ? 11 : 14;
+  const g = phone ? fretGeometry(0, to, 28, 26, 36) : compact ? fretGeometry(0, to, 34, 22, 36) : fretGeometry(0, to, 54, 36, 42);
+  const r = phone ? 11 : compact ? 8.5 : 14;
+  const min = phone && to > 7 ? Math.round(g.W * 1.2) : undefined;
   const focusList: readonly ScalePosition[] = !focus ? [] : "notes" in focus ? [focus] : focus;
   const focused = focusList.length > 0;
   const inFocus = new Set(focusList.flatMap((p) => p.notes.map(cellKey)));
   const shown = cells.filter((c) => c.fret <= to && (!states || states(c) !== "hidden") && (rings || (big(c) && (!focused || inFocus.has(cellKey(c))))));
   // rings under the dots, the playing note last so its outline is on top
   shown.sort((a, b) => Number(big(a)) - Number(big(b)) || Number(lit(a)) - Number(lit(b)));
+  // the stretch of the neck the scrolled box opens on: the focused position, or the frets with filled dots; and the place sounding now
+  const spanOf = (list: readonly ScaleCell[]): NeckSpan => {
+    if (!list.length) return null;
+    const frets = list.map((c) => c.fret);
+    return [(g.fx(Math.min(...frets)) - r - 6) / g.W, (g.fx(Math.max(...frets)) + r + 6) / g.W];
+  };
+  const home = spanOf(focused ? focusList.flatMap((p) => p.notes) : shown.filter(big));
+  const follow = spanOf(shown.filter((c) => active === cellKey(c) || sounding?.has(cellKey(c))));
   const frames = groups.filter((cells) => cells.length).map((cells) => {
     const frets = cells.map((c) => c.fret), strings = cells.map((c) => c.string);
     const x = g.fx(Math.min(...frets)) - r - 4, y = g.sy(Math.max(...strings)) - r - 4;
@@ -81,8 +91,9 @@ export function ScaleNeck({ cells, big, rings = true, focus = null, fadeOutside 
   return (
     // every dot is a short label (a note, an interval): kept out of search snippets, the neck is named by its aria-label
     <div className="min-w-0" data-nosnippet>
+      <NeckScroll min={min} strings={{ W: g.W, H: g.H, y: g.sy }} home={home} follow={follow}>
       <svg viewBox={`0 0 ${g.W} ${g.H}`} width="100%" role="img" aria-label={title}>
-        <FretboardBase g={g} markerSize={compact ? 4 : 6} numbersTop />
+        <FretboardBase g={g} markerSize={compact || phone ? 4 : 6} numbersTop />
         {focusList.map((p, i) => {
           const frets = p.notes.map((c) => c.fret);
           if (!frets.length) return null;
@@ -117,6 +128,7 @@ export function ScaleNeck({ cells, big, rings = true, focus = null, fadeOutside 
           );
         })}
       </svg>
+      </NeckScroll>
     </div>
   );
 }

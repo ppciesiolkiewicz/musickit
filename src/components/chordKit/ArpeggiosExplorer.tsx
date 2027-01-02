@@ -7,6 +7,7 @@ import { SettingsPanel, SettingsRow, SettingsSection } from "@/components/ui";
 import { HeardNoteProvider, InputSection, KeyRow, LabelsRow, PocketSection, ScaleFacts, keyAndScaleName, usePocketStatus } from "@/features/settings";
 import { Badge, FretboardBase, fretGeometry } from "./Fretboard";
 import { DotLabel } from "./DotLabel";
+import NeckScroll from "./NeckScroll";
 import { useHeardNote } from "./heardNote";
 import { ARP_FRETS, ARP_QUALITIES, arpPositions, arpeggioMidi, stringNumber, buildArpeggio, neckCells, type Arpeggio, type ArpPosition, type NeckCell } from "@/lib/chordKit/arpeggios";
 import { FAMILIES, makeKeyContext, shortModeName, type KeyContext } from "@/features/theory/theory";
@@ -28,7 +29,7 @@ const KINDS = [
   { id: "ninth", label: "5 notes" },
 ];
 const GEO = fretGeometry(0, ARP_FRETS, 54, 36);
-// a phone fits the whole neck on screen: narrower frets, so the dots come out bigger once it is scaled down
+// a phone gets narrower frets, at a size the labels can be read at: the neck scrolls sideways in its box
 const PHONE_GEO = fretGeometry(0, ARP_FRETS, 32, 32);
 const OUT = "#f43f5e";
 /** the ring on the note the microphone hears (`HeardNote`), as on ScaleNeck */
@@ -76,7 +77,8 @@ function ArpDot({ x, y, c, fill, isRoot, lit }: { x: number; y: number; c: NeckC
 }
 
 export function ArpNeck({ cells, arp, overlay, labelSystem, badges, onNote, focus = null }: { cells: NeckCell[]; arp: Arpeggio; overlay: boolean; labelSystem: LabelSystem; badges: boolean; onNote: (c: NeckCell) => void; focus?: ArpPosition | null }) {
-  const g = usePhone() ? PHONE_GEO : GEO;
+  const phone = usePhone();
+  const g = phone ? PHONE_GEO : GEO;
   const heard = useHeardNote();
   const labelFor = (c: NeckCell) => noteLabel(labelSystem, { name: c.name, semi: c.semi, degreeText: c.degreeText, role: c.arp?.role });
   const showBadge = badges && labelSystem === "note";
@@ -88,7 +90,7 @@ export function ArpNeck({ cells, arp, overlay, labelSystem, badges, onNote, focu
   const op = (c: NeckCell) => (focus && !inFocus.has(key(c)) ? 0.25 : 1);
 
   return (
-    <div className="min-w-0">
+    <NeckScroll strings={{ W: g.W, H: g.H, y: g.sy }} min={phone ? Math.round(g.W * 1.15) : undefined} home={focus && [(g.fx(focus.from) - 24) / g.W, (g.fx(focus.to) + 24) / g.W]}>
       <svg viewBox={`0 0 ${g.W} ${g.H}`} width="100%" role="img" aria-label={`${arp.title} on the guitar neck`}>
         <FretboardBase g={g} />
         {focus && (
@@ -123,7 +125,7 @@ export function ArpNeck({ cells, arp, overlay, labelSystem, badges, onNote, focu
           </g>
         ))}
       </svg>
-    </div>
+    </NeckScroll>
   );
 }
 
@@ -147,7 +149,7 @@ function ArpBox({ cells, pos, overlay, labelSystem, badges, onNote, onPlay, on, 
         <span className="block text-xs font-normal text-slate-300">Do at fret {pos.rootFret} · frets {pos.from}–{pos.to}</span>
         <span className="block text-xs font-normal text-slate-500">{on ? "Tap to clear" : "Tap to show on the neck"}</span>
       </button>
-      <svg viewBox={`0 0 ${g.W} ${g.H}`} style={{ width: "100%", maxWidth: 280, height: "auto" }} className="mx-auto" role="img" aria-label={`Arpeggio with the ${posName(pos).toLowerCase()}`}>
+      <svg viewBox={`0 0 ${g.W} ${g.H}`} style={{ width: "100%", maxWidth: 280, height: "auto" }} className="mx-auto overflow-visible" role="img" aria-label={`Arpeggio with the ${posName(pos).toLowerCase()}`}>
         <VerticalBoard g={g} />
         {rings.map((c) => {
           const x = g.sx(c.string), y = g.fy(c.fret), col = colour(c);
@@ -171,7 +173,7 @@ function ArpBox({ cells, pos, overlay, labelSystem, badges, onNote, onPlay, on, 
         })}
         {badges && labelSystem === "note" && pos.notes.map((c) => <Badge key={`b${c.string}-${c.fret}`} x={g.sx(c.string)} y={g.fy(c.fret)} r={14} text={fmtDegree(againstMajor(c.degreeText, c.semi))} colour={colour(c)} />)}
       </svg>
-      <button type="button" onClick={onPlay} className="cursor-pointer self-start rounded-full border border-emerald-500 bg-emerald-500/15 px-2.5 py-0.5 text-xs text-emerald-100 hover:bg-emerald-500/25">▶ Play</button>
+      <button type="button" onClick={onPlay} className="cursor-pointer self-start rounded-full border border-emerald-500 bg-emerald-500/15 px-2.5 py-0.5 text-xs text-emerald-100 hover:bg-emerald-500/25 pointer-coarse:min-h-9 pointer-coarse:px-3.5">▶ Play</button>
     </div>
   );
 }
@@ -202,7 +204,7 @@ export function ArpeggioOnGuitar({ ctx, degree, type, neck, positions: showPosit
         <span className="ml-auto flex items-center gap-2">
           <Tier min="standard" what="Overlay the scale" force={!overlay}><Chip on={overlay} onClick={() => setOverlay((v) => !v)}>Overlay the scale</Chip></Tier>
           <Tier min="advanced" what="Degree badges"><Chip on={badges} onClick={() => setBadges((v) => !v)}>Degree badges</Chip></Tier>
-          <button type="button" onClick={() => strum(arpeggioMidi(arp), { gapMs: 230, holdMs: 700 })} className="cursor-pointer rounded-full border border-emerald-500 bg-emerald-500/15 px-3 py-1 text-xs text-emerald-100 hover:bg-emerald-500/25">▶ Play arpeggio</button>
+          <button type="button" onClick={() => strum(arpeggioMidi(arp), { gapMs: 230, holdMs: 700 })} className="cursor-pointer rounded-full border border-emerald-500 bg-emerald-500/15 px-3 py-1 text-xs text-emerald-100 hover:bg-emerald-500/25 pointer-coarse:min-h-9 pointer-coarse:px-3.5">▶ Play arpeggio</button>
         </span>
       </div>
       {outside.length > 0 && (
@@ -306,7 +308,7 @@ export default function ArpeggiosExplorer({ initialTonic = DEFAULT_KEY_PC, initi
   </>;
   return (
     <HeardNoteProvider>
-    <SettingsPanel side={side} criteria={criteria} name={keyAndScaleName(tonicPc, undefined, side ? ctx.modeName : undefined)} summary={<ScaleFacts pocket={showPocket ? pocket : null} />}
+    <SettingsPanel side={side} foldOnPhone={side} criteria={criteria} name={keyAndScaleName(tonicPc, undefined, side ? ctx.modeName : undefined)} summary={<ScaleFacts pocket={showPocket ? pocket : null} />}
       settings={<SettingsSection title="Settings" first>
         <KeyRow tonicPc={tonicPc} onTonic={setTonicPc} scale={side ? { picker: modeSelect } : undefined} />
         {!side && modeRows}
@@ -330,7 +332,7 @@ export default function ArpeggiosExplorer({ initialTonic = DEFAULT_KEY_PC, initi
               Octaves<Info label="About octaves">How far the played arpeggio climbs. One octave plays the notes up to the next root and back down. Two goes twice as far.</Info>
               <Select size="xs" value={chosenOctaves} onChange={setOctaves} aria-label="Octaves" options={[{ value: 1, label: "1" }, { value: 2, label: "2" }]} />
             </span>}
-            <button type="button" onClick={playArp} className="cursor-pointer rounded-full border border-emerald-500 bg-emerald-500/15 px-3 py-1 text-xs text-emerald-100 hover:bg-emerald-500/25">▶ Play arpeggio</button>
+            <button type="button" onClick={playArp} className="cursor-pointer rounded-full border border-emerald-500 bg-emerald-500/15 px-3 py-1 text-xs text-emerald-100 hover:bg-emerald-500/25 pointer-coarse:min-h-9 pointer-coarse:px-3.5">▶ Play arpeggio</button>
           </span>
         </div>
         {outside.length > 0 && (

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { CIRCLE, chordFunction, chordsInScaleOrder, circleChords, fifthsPosition, majorSignature, neighbours, relativeMajor, relativeMinor, signatureNotes, signatureText } from "./circle";
+import { CIRCLE, chordFunction, chordsInScaleOrder, circleChords, fifthsPosition, majorSignature, keyName, neighbours, relativeMajor, relativeMinor, signatureNotes, signatureText } from "./circle";
 
 test("circle order and signatures", () => {
   assert.deepEqual(CIRCLE.map((t) => t.name).slice(0, 4), ["C", "G", "D", "A"]);
@@ -39,4 +39,11 @@ test("chord functions", () => {
   assert.deepEqual(major, ["tonic", "predominant", "tonic", "predominant", "dominant", "tonic", "dominant"]);
   const minor = chordsInScaleOrder({ pc: 9, minor: true }).map((c) => chordFunction(c.roman));
   assert.deepEqual(minor, ["tonic", "predominant", "tonic", "predominant", "dominant", "tonic", "dominant"]);
+});
+
+test("chords take the spelling of the key signature", () => {
+  assert.deepEqual(chordsInScaleOrder({ pc: 4, minor: false }).map((c) => c.name), ["E", "F♯m", "G♯m", "A", "B", "C♯m", "D♯°"]);
+  assert.deepEqual(chordsInScaleOrder({ pc: 1, minor: true }).map((c) => c.name), ["C♯m", "D♯°", "E", "F♯m", "G♯m", "A", "B"]);
+  assert.deepEqual(chordsInScaleOrder({ pc: 8, minor: false }).map((c) => c.name), ["A♭", "B♭m", "Cm", "D♭", "E♭", "Fm", "G°"]);
+  assert.equal(keyName({ pc: 8, minor: true }), "G♯ minor");
 });

@@ -23,9 +23,9 @@ function TuningCard({ instrument, tuning }: { instrument: InstrumentId; tuning: 
       <div className="flex flex-wrap gap-1.5">
         {tuning.strings.map((s, i) => (
           <button key={i} type="button" onClick={() => strum([s.midi], { gapMs: 0, holdMs: 1500 })} title={`Hear ${s.name}${s.octave}`}
-            className="cursor-pointer flex min-w-12 flex-col items-center rounded-lg border border-slate-800 bg-slate-950/40 px-2 py-1 hover:border-slate-600">
-            <span className="text-sm text-slate-100">{s.name}<span className="text-[10px] text-slate-500">{s.octave}</span></span>
-            <span className="text-[10px] tabular-nums text-slate-500">{midiToHz(s.midi).toFixed(1)}</span>
+            className="cursor-pointer flex min-w-12 max-[359px]:min-w-10 max-[359px]:px-0.5 flex-col items-center rounded-lg border border-slate-800 bg-slate-950/40 px-2 py-1 hover:border-slate-600">
+            <span className="text-sm text-slate-100">{s.name}<span className="text-[10px] max-sm:text-[11px] text-slate-500">{s.octave}</span></span>
+            <span className="text-[10px] max-sm:text-[11px] tabular-nums text-slate-500">{midiToHz(s.midi).toFixed(1)}</span>
           </button>
         ))}
       </div>
@@ -71,7 +71,7 @@ export default function TuningsArticle() {
       </P>
       <P>
         Strings are named from the lowest (thickest) to the highest. The number after a note is its octave: A4 is the A above middle C (C4).
-        Click any string below to hear it, ▶ Hear to hear the whole tuning, or Tune to open the <Link href="/tuner" className="text-sky-300 hover:underline">tuner</Link> on it.
+        Press any string below to hear it, ▶ Hear to hear the whole tuning, or Tune to open the <Link href="/tuner" className="text-sky-300 hover:underline">tuner</Link> on it.
       </P>
 
       <H2 id="reference">The reference pitch: A4</H2>
@@ -88,7 +88,7 @@ export default function TuningsArticle() {
           <tbody>
             {A4_PRESETS.map((p) => (
               <tr key={p.hz} className="border-t border-slate-800">
-                <td className="py-1 pr-4 tabular-nums">{p.hz} Hz</td>
+                <td className="whitespace-nowrap py-1 pr-4 max-sm:pr-2 tabular-nums">{p.hz} Hz</td>
                 <td className="py-1 pr-4">{p.note}</td>
                 <td className="py-1 pr-4 tabular-nums">{midiToHz(40, p.hz).toFixed(2)} Hz</td>
                 <td className="py-1 tabular-nums">{p.hz === 440 ? "–" : `${p.hz > 440 ? "+" : ""}${Math.round(1200 * Math.log2(p.hz / 440))} cents`}</td>

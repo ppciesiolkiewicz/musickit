@@ -83,7 +83,7 @@ export default function ScalePage({ familyIndex, modeIndex, initialKey, syncUrl 
   const showPocket = useLevelAtLeast("standard", "Click, drone, drums and bass", !!pocket && (pocket.playing.length > 0 || pocket.heard));
   return (
     <HeardNoteProvider>
-    <SettingsPanel side={syncUrl} name={keyAndScaleName(tonicPc, syncUrl ? slug : undefined)} summary={<ScaleFacts pocket={showPocket ? pocket : null} />}
+    <SettingsPanel side={syncUrl} foldOnPhone={syncUrl} name={keyAndScaleName(tonicPc, syncUrl ? slug : undefined)} summary={<ScaleFacts pocket={showPocket ? pocket : null} />}
       settings={<SettingsSection title="Settings" first><KeyRow tonicPc={tonicPc} onTonic={setTonicPc} scale={syncUrl ? { slug } : undefined} /><Tier min="standard" what="Labels row"><LabelsRow /></Tier></SettingsSection>}
       tools={showPocket ? <PocketSection keyPc={tonicPc} side={syncUrl} onStatus={onPocket} lines={<InputSection />} /> : undefined}>
 
@@ -101,19 +101,19 @@ export default function ScalePage({ familyIndex, modeIndex, initialKey, syncUrl 
         <p className="text-sm text-slate-400">{info.char}</p>
         <p className="text-xs text-slate-400"><b className="text-slate-300">Where you hear it:</b> {info.use}</p>
 
-        <div className="flex flex-wrap items-center gap-2" aria-label="Scale notes">
+        <div className="flex flex-wrap items-center gap-2 max-sm:gap-1" aria-label="Scale notes">
           {ctx.names.map((n, i) => {
             const mark = compareMark(ctx.steps, i, cmp);
             return (
               <button key={i} type="button" onClick={() => player.tap(`d${i}`, line[i])} title={`${n}: tap to hear it`} className="group cursor-pointer relative flex flex-col items-center gap-0.5 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400">
-                <span className={`flex h-11 w-11 items-center justify-center rounded-full text-sm font-semibold transition ${player.active === `d${i}` ? "scale-110 ring-[3px] ring-sky-400" : ""} ${mark.shared ? SHARED_RING : ""}`} style={{ background: degreeColour(i), color: DOT_INK }}>{cmp ? <SwapText label={degrees[i]} hover={labels[i]} /> : <SwapText label={labels[i]} hover={hovers[i]} />}</span>
+                <span className={`flex h-11 w-11 max-sm:h-10 max-sm:w-10 items-center justify-center rounded-full text-sm font-semibold transition ${player.active === `d${i}` ? "scale-110 ring-[3px] ring-sky-400" : ""} ${mark.shared ? SHARED_RING : ""}`} style={{ background: degreeColour(i), color: DOT_INK }}>{cmp ? <SwapText label={degrees[i]} hover={labels[i]} /> : <SwapText label={labels[i]} hover={hovers[i]} />}</span>
                 <span className="text-xs tabular-nums text-slate-500">{scaleToneCaption(system, ctx, i)}</span>
                 {mark.theirs && <span className="pointer-events-none absolute -top-3 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-md border border-slate-700 bg-slate-900/95 px-1 text-[9px] leading-4 text-slate-300">vs {mark.theirs}</span>}
               </button>
             );
           })}
-          <button type="button" onClick={() => (player.running === "scale" ? player.stop() : playScale())} aria-pressed={player.running === "scale"} className="cursor-pointer ml-2 rounded-full border border-emerald-500 bg-emerald-500/15 px-3 py-1 text-xs text-emerald-100 hover:bg-emerald-500/25">{player.running === "scale" ? "■ Stop" : "▶ Play scale"}</button>
-          <Tier min="standard" what="Sample melody button"><TuneButton onPlay={playTune} title="A short tune made from this scale, new every time" className="rounded-full border border-emerald-500 bg-emerald-500/15 px-3 py-1 text-xs text-emerald-100 hover:bg-emerald-500/25" /></Tier>
+          <button type="button" onClick={() => (player.running === "scale" ? player.stop() : playScale())} aria-pressed={player.running === "scale"} className="cursor-pointer ml-2 rounded-full border border-emerald-500 bg-emerald-500/15 px-3 py-1 text-xs text-emerald-100 hover:bg-emerald-500/25 pointer-coarse:min-h-9 pointer-coarse:px-3.5">{player.running === "scale" ? "■ Stop" : "▶ Play scale"}</button>
+          <Tier min="standard" what="Sample melody button"><TuneButton onPlay={playTune} title="A short tune made from this scale, new every time" className="rounded-full border border-emerald-500 bg-emerald-500/15 px-3 py-1 text-xs text-emerald-100 hover:bg-emerald-500/25 pointer-coarse:min-h-9 pointer-coarse:px-3.5" /></Tier>
         </div>
         <KeySignature ctx={ctx} />
         <p className="text-xs text-slate-400">

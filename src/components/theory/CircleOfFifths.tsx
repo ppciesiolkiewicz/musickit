@@ -4,9 +4,10 @@ import { useMemo, useState, type ReactNode } from "react";
 import ViewSwitch from "@/features/guide/ViewSwitch";
 import { VolumeRow } from "@/features/settings";
 import Icon from "@/components/Icon";
+import usePhone from "@/components/usePhone";
 import {
-  CIRCLE, MAJOR, chordFunction, chordsInScaleOrder, circleChords, fifthsPosition, keyName, majorSignature, neighbours, relativeMajor, relativeMinor,
-  rotate, signatureNotes, signatureText, tonicName, type ChordFunction, type CircleChord, type CircleKey,
+  CIRCLE, MAJOR, chordFunction, chordsInScaleOrder, circleChords, fifthsPosition, innerChordNames, keyName, keyTonic, majorSignature, neighbours, relativeMajor, relativeMinor,
+  rotate, signatureNotes, signatureText, type ChordFunction, type CircleChord, type CircleKey,
 } from "@/features/theory";
 import { playMelody, strum } from "@/features/sound";
 import { DEFAULT_KEY_PC } from "@/features/theory/theory";
@@ -47,13 +48,16 @@ const FN: Record<ChordFunction, { scale: string; label: string; hint: string; ch
 };
 const shade = (fn: ChordFunction, n: number) => `var(--color-${FN[fn].scale}-${n})`;
 
-const btn = "rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-xs text-slate-200 transition hover:border-slate-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400";
+const btn = "rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 pointer-coarse:min-h-9 pointer-coarse:px-3 text-xs text-slate-200 transition hover:border-slate-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400";
 
 /**
  * The circle of fifths in full: majors outside with their key signatures, relative minors inside, diminished chords in the middle.
  * Choosing a key lights its seven chords and lists its signature, relatives and neighbours. Controlled: the caller keeps the key.
  */
 export default function CircleOfFifths({ value, onChange, aside }: { value: CircleKey | null; onChange: (k: CircleKey) => void; /** shown above the key's details (the page's volume) */ aside?: ReactNode }) {
+  // a phone draws the same wheel with bigger circles and letters, as large as the rings let them be
+  const phone = usePhone();
+  const size = phone ? { maj: 22, min: 20, dim: 16, majText: 14.5, minText: 12, dimText: 11, side: 11.5 } : { maj: 20, min: 17, dim: 12, majText: 13, minText: 10, dimText: 8, side: 10 };
   const chords = useMemo(() => (value ? circleChords(value) : []), [value]);
   const inKey = (ring: CircleChord["ring"], pos: number) => chords.find((c) => c.ring === ring && c.pos === pos);
   const majorPc = value ? (value.minor ? relativeMajor(value.pc) : value.pc) : null;
@@ -84,27 +88,27 @@ export default function CircleOfFifths({ value, onChange, aside }: { value: Circ
           {[R_MAJ + 22, R_MIN + 20, R_DIM + 16].map((r) => <circle key={r} cx={C} cy={C} r={r} fill="none" stroke="var(--color-slate-800)" />)}
           {centrePos !== null && <path d={slice(centrePos - 1.5, centrePos + 1.5, R_DIM - 16, R_MAJ + 22)} fill="var(--color-sky-500)" fillOpacity={0.08} stroke="var(--color-sky-500)" strokeOpacity={0.35} />}
           {CIRCLE.map((t, pos) => {
-            const minorPc = relativeMinor(t.pc), dimPc = (t.pc + 11) % 12;
+            const minorPc = relativeMinor(t.pc);
             const o = at(pos, R_MAJ), m = at(pos, R_MIN), d = at(pos, R_DIM), s = at(pos, R_SIG);
-            const n = majorSignature(t.pc);
+            const n = majorSignature(t.pc), inner = innerChordNames(t.pc);
             const cMaj = inKey("major", pos), cMin = inKey("minor", pos), cDim = inKey("dim", pos);
             return (
               <g key={t.pc}>
-                <text x={s.x} y={s.y} textAnchor="middle" dominantBaseline="central" fontSize="10" fill={n === sig && centrePos === pos ? "var(--color-sky-200)" : "var(--color-slate-500)"}>{n === 0 ? "–" : signatureText(n)}</text>
-                {node(`M${t.pc}`, o.x, o.y, 20, t.name, cMaj?.roman, cMaj, !!value && !value.minor && value.pc === t.pc, () => pick({ pc: t.pc, minor: false }), `${t.name} major`, 13)}
-                {node(`m${t.pc}`, m.x, m.y, 17, `${tonicName(minorPc)}m`, cMin?.roman, cMin, !!value && value.minor && value.pc === minorPc, () => pick({ pc: minorPc, minor: true }), `${tonicName(minorPc)} minor`, 10)}
-                {node(`d${t.pc}`, d.x, d.y, 12, `${tonicName(dimPc)}°`, undefined, cDim, false, null, `${tonicName(dimPc)} diminished${cDim ? `, ${cDim.roman}` : ""}`, 8)}
+                <text x={s.x} y={s.y} textAnchor="middle" dominantBaseline="central" fontSize={size.side} fill={n === sig && centrePos === pos ? "var(--color-sky-200)" : "var(--color-slate-500)"}>{n === 0 ? "–" : signatureText(n)}</text>
+                {node(`M${t.pc}`, o.x, o.y, size.maj, cMaj?.name ?? t.name, cMaj?.roman, cMaj, !!value && !value.minor && value.pc === t.pc, () => pick({ pc: t.pc, minor: false }), `${t.name} major`, size.majText)}
+                {node(`m${t.pc}`, m.x, m.y, size.min, cMin?.name ?? inner.minor, cMin?.roman, cMin, !!value && value.minor && value.pc === minorPc, () => pick({ pc: minorPc, minor: true }), keyName({ pc: minorPc, minor: true }), size.minText)}
+                {node(`d${t.pc}`, d.x, d.y, size.dim, cDim?.name ?? inner.dim, undefined, cDim, false, null, `${(cDim?.name ?? inner.dim).slice(0, -1)} diminished${cDim ? `, ${cDim.roman}` : ""}`, size.dimText)}
               </g>
             );
           })}
-          <text x={C} y={C - 8} textAnchor="middle" fontSize="15" fontWeight={600} fill="var(--color-slate-100)">{value ? `${tonicName(value.pc)}${value.minor ? "m" : ""}` : "Pick a key"}</text>
-          <text x={C} y={C + 12} textAnchor="middle" fontSize="10" fill="var(--color-slate-400)">{value ? signatureText(sig) : "majors outside, minors inside"}</text>
+          <text x={C} y={C - 8} textAnchor="middle" fontSize="15" fontWeight={600} fill="var(--color-slate-100)">{value ? `${keyTonic(value)}${value.minor ? "m" : ""}` : "Pick a key"}</text>
+          <text x={C} y={C + 12} textAnchor="middle" fontSize={size.side} fill="var(--color-slate-400)">{value ? signatureText(sig) : "majors outside, minors inside"}</text>
         </svg>
         </div>
 
         <div className="flex flex-col gap-3 text-sm text-slate-300">
           {aside}
-          {value ? <KeyDetails value={value} sig={sig} onChange={pick} /> : <p className="text-slate-400">Click a key on the circle: a major on the outer ring or a minor on the inner one.</p>}
+          {value ? <KeyDetails value={value} sig={sig} onChange={pick} /> : <p className="text-slate-400">Press a key on the circle: a major on the outer ring or a minor on the inner one.</p>}
           <section data-tour="circle-read" className="flex flex-col gap-1.5 rounded-xl border border-slate-800 bg-slate-900/40 p-3 text-xs leading-relaxed text-slate-400">
             <h3 className="text-sm font-medium text-slate-100">How to read it</h3>
             <p><b className="text-slate-200">Clockwise</b> each key is a fifth higher and adds one sharp (or drops a flat). <b className="text-slate-200">Anticlockwise</b> is a fourth higher and adds a flat.</p>
@@ -139,7 +143,7 @@ function KeyDetails({ value, sig, onChange }: { value: CircleKey; sig: number; o
         <Info label="Order of sharps and flats">Sharps are always added in the order F C G D A E B (each a fifth above the last); flats in the reverse order B E A D G C F. A key with three sharps has the first three: F♯ C♯ G♯.</Info>
       </p>
       <div>
-        <div className="mb-1 text-[11px] uppercase tracking-wider text-slate-500">Chords of the key · click to hear</div>
+        <div className="mb-1 text-[11px] uppercase tracking-wider text-slate-500">Chords of the key · press to hear</div>
         <ul className="grid grid-cols-4 gap-1 sm:grid-cols-7 @3xl:grid-cols-4">
           {chords.map((c) => {
             const home = c.roman === "I" || c.roman === "i";

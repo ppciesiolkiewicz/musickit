@@ -118,7 +118,7 @@ export default function PentatonicPage({ slug, initialKey, syncUrl = true, cover
   const showPocket = useLevelAtLeast("standard", "Click, drone, drums and bass", !!pocket && (pocket.playing.length > 0 || pocket.heard));
   return (
     <HeardNoteProvider>
-    <SettingsPanel side={syncUrl} name={keyAndScaleName(tonicPc, syncUrl ? slug : undefined)} summary={<ScaleFacts pocket={showPocket ? pocket : null} />}
+    <SettingsPanel side={syncUrl} foldOnPhone={syncUrl} name={keyAndScaleName(tonicPc, syncUrl ? slug : undefined)} summary={<ScaleFacts pocket={showPocket ? pocket : null} />}
       settings={<SettingsSection title="Settings" first><KeyRow tonicPc={tonicPc} onTonic={setTonicPc} scale={syncUrl ? { slug } : undefined} /><Tier min="standard" what="Labels row"><LabelsRow /></Tier></SettingsSection>}
       tools={showPocket ? <PocketSection keyPc={tonicPc} side={syncUrl} onStatus={onPocket} lines={<InputSection />} /> : undefined}>
       <ColourKey>
@@ -146,8 +146,8 @@ export default function PentatonicPage({ slug, initialKey, syncUrl = true, cover
                 </button>
               );
             })}
-            <button type="button" onClick={playScale} aria-pressed={playing} className="cursor-pointer ml-2 rounded-full border border-emerald-500 bg-emerald-500/15 px-3 py-1 text-xs text-emerald-100 hover:bg-emerald-500/25">{playing ? "■ Stop" : "▶ Play scale"}</button>
-            <Tier min="standard" what="Sample melody button"><TuneButton onPlay={playTune} title="A short tune made from this scale, new every time" className="rounded-full border border-emerald-500 bg-emerald-500/15 px-3 py-1 text-xs text-emerald-100 hover:bg-emerald-500/25" /></Tier>
+            <button type="button" onClick={playScale} aria-pressed={playing} className="cursor-pointer ml-2 rounded-full border border-emerald-500 bg-emerald-500/15 px-3 py-1 text-xs text-emerald-100 hover:bg-emerald-500/25 pointer-coarse:min-h-9 pointer-coarse:px-3.5">{playing ? "■ Stop" : "▶ Play scale"}</button>
+            <Tier min="standard" what="Sample melody button"><TuneButton onPlay={playTune} title="A short tune made from this scale, new every time" className="rounded-full border border-emerald-500 bg-emerald-500/15 px-3 py-1 text-xs text-emerald-100 hover:bg-emerald-500/25 pointer-coarse:min-h-9 pointer-coarse:px-3.5" /></Tier>
           </div>
           <KeySignature ctx={host} />
           <p className="text-xs text-slate-400">

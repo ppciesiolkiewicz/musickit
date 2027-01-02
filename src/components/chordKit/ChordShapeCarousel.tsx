@@ -24,13 +24,13 @@ export default function ChordShapeCarousel({ ctx, degree }: { ctx: KeyContext; d
     setPlaying(true);
     setTimeout(() => setPlaying(false), 600);
   };
-  const arrow = "h-7 w-7 shrink-0 rounded-full border border-slate-700 text-slate-300 hover:border-slate-500";
+  const arrow = "h-7 w-7 pointer-coarse:h-9 pointer-coarse:w-9 shrink-0 rounded-full border border-slate-700 text-slate-300 hover:border-slate-500";
 
   return (
     <div className="flex w-full flex-col gap-2 sm:w-56" aria-roledescription="carousel" aria-label={`Guitar shapes for ${ctx.chords[degree].seventhName}`}>
       <div className="flex items-center gap-1.5">
         <button type="button" className={arrow} onClick={() => go(-1)} aria-label="Previous shape">‹</button>
-        <div className="min-w-0 flex-1"><ChordDiagram shape={cur.shape} rootFret={cur.fret} onPlay={play} active={playing} ctx={ctx} /></div>
+        <div className="mx-auto min-w-0 max-w-[12rem] flex-1 sm:max-w-none"><ChordDiagram shape={cur.shape} rootFret={cur.fret} onPlay={play} active={playing} ctx={ctx} switches="shared" /></div>
         <button type="button" className={arrow} onClick={() => go(1)} aria-label="Next shape">›</button>
       </div>
       <div className="flex items-center justify-center gap-2">

@@ -15,7 +15,7 @@ import { useLevelAtLeast } from "@/features/guide/Tier";
 import { noCover, type Cover } from "@/components/cover";
 
 const DEGREE_ORD = ["root", "2nd", "3rd", "4th", "5th", "6th", "7th"];
-const playBtn = "rounded-full border border-emerald-500/70 bg-emerald-500/10 px-2.5 py-1 text-xs text-emerald-100 hover:bg-emerald-500/25";
+const playBtn = "rounded-full border border-emerald-500/70 bg-emerald-500/10 px-2.5 py-1 text-xs text-emerald-100 hover:bg-emerald-500/25 pointer-coarse:min-h-9 pointer-coarse:px-3.5";
 
 /** A pentatonic page shows just its five notes, in its own positions, with the rest of the mode it is cut from as rings. */
 export interface PentatonicOnly {

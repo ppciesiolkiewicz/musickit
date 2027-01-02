@@ -4,7 +4,8 @@ import { useMemo, useState, type ReactNode } from "react";
 import BoxNeck, { type Layers } from "./BoxNeck";
 import { LabelSelect, useLabelSystem } from "@/features/theory/useLabelSystem";
 import { hoverLabel, intervalName, noteLabel, type LabelSystem } from "@/features/theory/labels";
-import ChordDiagram from "./ChordDiagram";
+import ChordDiagram, { ChordBoxSwitches } from "./ChordDiagram";
+import { usePhoneFolds } from "./usePhoneFolds";
 import { fretWidthFactor } from "./Fretboard";
 import { DOT_INK, degreeColour } from "@/features/theory/scales";
 import {
@@ -29,7 +30,7 @@ import { noCover, type Cover } from "@/components/cover";
 
 // by box order up the neck: the first box (from the nut) blue, then red, purple, yellow, green
 const LANE_COLOURS = ["#3b82f6", "#ff2d55", "#b44dff", "#ffd400", "#22e36b"];
-const play = "rounded-full border border-emerald-500/70 bg-emerald-500/10 px-2.5 py-1 text-xs text-emerald-100 hover:bg-emerald-500/25";
+const play = "rounded-full border border-emerald-500/70 bg-emerald-500/10 px-2.5 py-1 text-xs text-emerald-100 hover:bg-emerald-500/25 pointer-coarse:min-h-9 pointer-coarse:px-3.5";
 
 /** The shape cards a `cover` leaves open, from the nut up. */
 const OPEN_SHAPES = 2;
@@ -74,12 +75,15 @@ export default function CagedExplorer({ initialRoot = DEFAULT_KEY_PC, initialQua
   // interval badges on the note-name dots are a labelling choice, so they stay with the labels
   const badgeChip = <Chip on={badges && labelSystem === "note"} onClick={() => setBadges((v) => !v)} title="With note names as labels, a badge on each dot gives its interval from the root">Interval badges</Chip>;
 
+  // a phone opens on the first shape, the other four folded to their titles
+  const { isOpen, flip } = usePhoneFolds((id) => id === "0");
+
   const card = (box: CagedBox, i: number) => (
-    <BoxCard key={box.letter} box={box} index={i} rootPc={rootPc} quality={quality} arpKind={arpKind} labelSystem={labelSystem} badges={badges} notes={notes} selected={selected === i} onSelect={() => setSelected((v) => (v === i ? null : i))} />
+    <BoxCard key={box.letter} open={isOpen(String(i))} onToggle={() => flip(String(i))} box={box} index={i} rootPc={rootPc} quality={quality} arpKind={arpKind} labelSystem={labelSystem} badges={badges} notes={notes} selected={selected === i} onSelect={() => setSelected((v) => (v === i ? null : i))} />
   );
 
   return (
-    <SettingsPanel side={side} criteria={criteria} name={keyAndScaleName(rootPc, undefined, quality === "major" ? "major" : "minor")} summary={<ScaleFacts pocket={showPocket ? pocket : null} />}
+    <SettingsPanel side={side} foldOnPhone={side} criteria={criteria} name={keyAndScaleName(rootPc, undefined, quality === "major" ? "major" : "minor")} summary={<ScaleFacts pocket={showPocket ? pocket : null} />}
       settings={<SettingsSection title="Settings" first><KeyRow tonicPc={rootPc} onTonic={setRootPc} scale={{ picker: qualityPicker }} /><Tier min="standard" what="Labels row"><LabelsRow extra={<Tier min="advanced" what="Interval badges">{badgeChip}</Tier>} /></Tier></SettingsSection>}
       tools={showPocket ? <PocketSection keyPc={rootPc} side={side} onStatus={onPocket} /> : undefined}>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 metal-panel rounded-2xl border border-slate-800 bg-slate-900/40 px-3 py-2.5">
@@ -145,13 +149,14 @@ function KeyChords({ rootPc, quality, keyName }: { rootPc: number; quality: Cage
         Chords in {keyName} {quality}
         <Info label="About these chords">The chord built on each note of the scale, with the simplest way to play it: an open chord when there is one, otherwise the first barre shape. The Roman numeral is the degree: capitals are major chords, lower case minor. Tap a diagram to hear it.</Info>
       </h2>
+      <ChordBoxSwitches fingers inKey className="mb-2 !justify-start sm:hidden" />
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-7">
         {items.map(({ c, d, pick }) => (
           <div key={d} className={`flex flex-col items-center gap-0.5 rounded-xl border p-2 ${d === 0 ? "border-sky-500/60 bg-sky-500/10" : "border-slate-800 bg-slate-950/50"}`}>
             <span className="text-xs text-slate-400">{c.roman}</span>
             <span className="text-base font-medium text-slate-100">{c.triadName}</span>
             {pick ? (
-              <div className="w-full max-w-[8rem]"><ChordDiagram shape={pick.shape} rootFret={pick.fret} onPlay={() => strumShape(pick.shape, pick.fret)} ctx={ctx} /></div>
+              <div className="w-full max-w-[8rem] max-sm:max-w-[9.5rem]"><ChordDiagram shape={pick.shape} rootFret={pick.fret} onPlay={() => strumShape(pick.shape, pick.fret)} ctx={ctx} switches="shared" /></div>
             ) : <span className="py-6 text-xs text-slate-500">no easy shape</span>}
           </div>
         ))}
@@ -167,7 +172,7 @@ function ChordCard({ name, shape, rootFret, ctx, caption, head }: { name: string
     <div className="flex flex-col items-center gap-0.5 rounded-xl border border-slate-800 bg-slate-950/50 p-2">
       <span className="flex min-h-6 items-center gap-1.5 text-xs text-slate-400">{head}</span>
       <span className="text-sm font-medium text-slate-100">{name}</span>
-      <div className="w-24"><ChordDiagram shape={shape} rootFret={rootFret} onPlay={() => strumShape(shape, rootFret)} ctx={ctx} /></div>
+      <div className="w-24"><ChordDiagram shape={shape} rootFret={rootFret} onPlay={() => strumShape(shape, rootFret)} ctx={ctx} switches="shared" /></div>
       <span className="text-xs text-slate-500">{caption}</span>
     </div>
   );
@@ -362,7 +367,8 @@ function Overview({ boxes, keyName, quality, rootPc, arpKind, labelSystem, selec
   );
 }
 
-function BoxCard({ box, index, rootPc, quality, arpKind, labelSystem, badges, notes, selected, onSelect }: {
+function BoxCard({ box, index, rootPc, quality, arpKind, labelSystem, badges, notes, selected, onSelect, open, onToggle }: {
+  open: boolean; onToggle: () => void;
   box: CagedBox; index: number; rootPc: number; quality: CagedQuality; arpKind: ArpKind; labelSystem: LabelSystem; badges: boolean; notes: ReturnType<typeof layerNotes>; selected: boolean; onSelect: () => void;
 }) {
   const ctx = useMemo(() => cagedContext(rootPc, quality), [rootPc, quality]);
@@ -385,6 +391,8 @@ function BoxCard({ box, index, rootPc, quality, arpKind, labelSystem, badges, no
         info={<>The {box.letter} shape is the open {box.letter} chord form moved up the neck as a barre chord. Here it gives {box.chordName}. The box of notes around it, frets {box.from} to {box.to}, holds the arpeggio, scale and pentatonic.</>}
         meta={fretText}
         accent={LANE_COLOURS[index % 5]}
+        open={open}
+        onToggle={onToggle}
       >
         <BoxPanels box={box} rootPc={rootPc} quality={quality} arpKind={arpKind} labelSystem={labelSystem} badges={badges} notes={notes} />
         {scaleChords.length > 0 && <Tier min="standard" what="Chords inside this box section">

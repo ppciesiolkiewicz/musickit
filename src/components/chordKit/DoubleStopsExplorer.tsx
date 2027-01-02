@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { SettingsPanel, SettingsRow, SettingsSection } from "@/components/ui";
 import { KeyRow, LabelsRow, PocketSection, ScaleFacts, keyAndScaleName, usePocketStatus } from "@/features/settings";
+import usePhone from "@/components/usePhone";
+import NeckScroll, { type NeckSpan } from "./NeckScroll";
 import { useHeardNote } from "./heardNote";
 import { strum } from "@/lib/chordKit/playback";
 import { DYAD_STEPS, dyadLadder, type Dyad, type DyadInterval } from "@/lib/chordKit/scaleChords";
@@ -56,11 +58,16 @@ export function OctaveNeck({ ctx, interval, strings, octave, lit, onPlay, label 
   const W = left + (SCALE_NECK_FRETS + 0.5) * fretW, H = top + 5 * gap + 30;
   const fx = (f: number) => (f === 0 ? left - 17 : left + (f - 0.5) * fretW);
   const sy = (s: number) => top + (5 - s) * gap;
+  const phone = usePhone();
+  const spanOf = (list: Dyad[]): NeckSpan => {
+    const frets = list.flatMap((d) => d.frets);
+    return frets.length ? [(fx(Math.min(...frets)) - 24) / W, (fx(Math.max(...frets)) + 24) / W] : null;
+  };
   const MARKS = [3, 5, 7, 9, 12, 15, 17];
   const cellOf = (s: number, f: number) => cells.get(`${s}-${f}`) as ScaleCell;
   return (
-    <div className="overflow-x-auto">
-      <svg viewBox={`0 0 ${W} ${H}`} className="min-w-[640px]" width="100%" role="img" aria-label={`${label} on the ${STRING_NAMES[strings[0]]} and ${STRING_NAMES[strings[1]]} strings`}>
+    <NeckScroll strings={{ W, H, y: sy }} min={phone ? 800 : 640} home={spanOf(octave)} follow={lit !== null && octave[lit] ? spanOf([octave[lit]]) : null}>
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={`${label} on the ${STRING_NAMES[strings[0]]} and ${STRING_NAMES[strings[1]]} strings`}>
         {Array.from({ length: SCALE_NECK_FRETS + 1 }, (_, f) => (
           <line key={f} x1={left + f * fretW} x2={left + f * fretW} y1={sy(5)} y2={sy(0)} stroke="var(--color-slate-700)" strokeWidth={f === 0 ? 3 : 1} />
         ))}
@@ -109,7 +116,7 @@ export function OctaveNeck({ ctx, interval, strings, octave, lit, onPlay, label 
           );
         })}
       </svg>
-    </div>
+    </NeckScroll>
   );
 }
 
@@ -194,7 +201,7 @@ export default function DoubleStopsExplorer({ initialTonic = DEFAULT_KEY_PC }: {
   const picker = <>{MODES.map((m) => <Chip key={m.id} on={m.id === modeId} onClick={() => { stop(); setModeId(m.id); }}>{m.label}</Chip>)}</>;
 
   return (
-    <SettingsPanel criteria={criteria} name={keyAndScaleName(tonicPc, undefined, mode.label.toLowerCase())} summary={<ScaleFacts pocket={showPocket ? pocket : null} />}
+    <SettingsPanel foldOnPhone criteria={criteria} name={keyAndScaleName(tonicPc, undefined, mode.label.toLowerCase())} summary={<ScaleFacts pocket={showPocket ? pocket : null} />}
       settings={<SettingsSection title="Settings" first><KeyRow tonicPc={tonicPc} onTonic={(pc) => { stop(); setTonicPc(pc); }} scale={{ picker }} /><Tier min="standard" what="Labels row"><LabelsRow extra={<Tier min="advanced" what="Count from selector"><RootSelect /></Tier>} /></Tier></SettingsSection>}
       tools={showPocket ? <PocketSection keyPc={tonicPc} side onStatus={onPocket} /> : undefined}>
       <p className="px-1 text-xs text-slate-400">
@@ -207,7 +214,7 @@ export default function DoubleStopsExplorer({ initialTonic = DEFAULT_KEY_PC }: {
       <section data-tour="double-stops-ladder" className="metal-panel rounded-2xl border border-slate-800 bg-slate-900/40 p-4">
         <div className="mb-1 flex items-center gap-2">
           <h3 className="text-sm font-medium text-slate-100">Up the scale</h3>
-          {octave.length > 0 && <button type="button" onClick={() => (running ? stop() : run())} title="Plays the octave up and back down" className="rounded border border-slate-700 px-2 py-0.5 text-[11px] text-slate-300 hover:border-slate-500">{running ? "■ Stop" : "▶ Play"}</button>}
+          {octave.length > 0 && <button type="button" onClick={() => (running ? stop() : run())} title="Plays the octave up and back down" className="rounded border border-slate-700 px-2 py-0.5 text-[11px] text-slate-300 hover:border-slate-500 pointer-coarse:min-h-9 pointer-coarse:px-3 pointer-coarse:text-xs">{running ? "■ Stop" : "▶ Play"}</button>}
         </div>
         <p className="mb-3 text-xs text-slate-400">{`One octave of ${keyName} on the ${lower} and ${STRING_NAMES[strings[1]]} strings. Each double stop is two notes of the chord named above it, joined in that chord's colour, and the ringed note is the chord's root. Tap one to hear it.`}</p>
         {octave.length

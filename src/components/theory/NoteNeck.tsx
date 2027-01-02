@@ -2,6 +2,7 @@
 
 import { useId } from "react";
 import { FretboardBase, fretGeometry } from "@/components/chordKit/Fretboard";
+import NeckScroll from "@/components/chordKit/NeckScroll";
 import usePhone from "@/components/usePhone";
 import { segment, type NeckPath } from "@/features/course/paths";
 
@@ -27,14 +28,15 @@ interface Props {
 
 /** A plain fretboard with labelled dots and optional tappable cells. Shared by the basics page, the practice games and the CAGED neighbours. */
 export default function NoteNeck({ from = 0, to, dots, onCell, cellFill, window, compact, paths, fill }: Props) {
-  // a phone fits the whole neck on screen: narrower frets, so the dots come out bigger once it is scaled down
+  // a phone gets narrower frets, and a neck longer than 7 frets keeps a size that can be read and tapped and scrolls sideways
   const phone = usePhone();
   // arrows between neighbouring strings need room to show, and dots with a second label are bigger;
   // a short neck can afford wide frets even on a phone
   const roomy = dots.some((d) => d.sub) || !!paths?.length;
   const short = to - from <= 6;
+  const scrolls = phone && to - from > 7;
   const g = compact || phone
-    ? fretGeometry(from, to, phone ? (short ? 44 : 26) : 36, roomy ? 46 : 24, 22)
+    ? fretGeometry(from, to, phone ? (short ? 44 : onCell ? 34 : 26) : 36, roomy ? 46 : phone && onCell ? 30 : 24, 22)
     : fretGeometry(from, to, 50, roomy ? 52 : 32, 22);
   const r = phone ? 10 : compact ? 9 : 12;
   const radius = (d: { big?: boolean; sub?: string }) => (d.big ? r + 2 : r) + (d.sub ? 4 : 0);
@@ -45,7 +47,11 @@ export default function NoteNeck({ from = 0, to, dots, onCell, cellFill, window,
   const pathColours = [...new Set((paths ?? []).map((p) => p.colour))];
   const colLeft = (f: number) => g.edge(f);
   const colW = (f: number) => g.edge(f + 1) - g.edge(f);
+  // the scrolled box opens on the window, or on the dots
+  const shown = window ? [window.from, window.to] : dots.map((d) => d.fret);
+  const home = shown.length ? [(g.fx(Math.max(from, Math.min(...shown))) - r - 6) / g.W, (g.fx(Math.min(to, Math.max(...shown))) + r + 6) / g.W] as const : null;
   return (
+    <NeckScroll strings={{ W: g.W, H: g.H, y: g.sy }} min={scrolls ? Math.round(g.W * 1.1) : undefined} home={home}>
     <svg viewBox={`0 0 ${g.W} ${g.H}`} width="100%" role="img" aria-label="Fretboard" style={fill ? { maxHeight: "56vh" } : { maxWidth: g.W * 1.1 }}>
       <FretboardBase g={g} markerSize={compact ? 4 : 6} />
       {window && (
@@ -90,5 +96,6 @@ export default function NoteNeck({ from = 0, to, dots, onCell, cellFill, window,
         );
       })}
     </svg>
+    </NeckScroll>
   );
 }

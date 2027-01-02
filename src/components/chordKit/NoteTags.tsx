@@ -25,10 +25,10 @@ export default function NoteTags({ parts, inline = false, at: atIn, onAt }: { pa
               onPointerLeave={(e) => e.pointerType === "mouse" && set(null)}
               onClick={(e) => { e.stopPropagation(); set(at === i ? null : i); }}
               aria-pressed={at === i}
-              className={`no-chrome inline-flex items-baseline gap-1 rounded-full border px-1.5 py-px transition ${inline ? "text-sm" : "text-[11px]"} ${at === i ? "border-sky-400 bg-sky-500/15" : "border-slate-700 hover:border-slate-500"}`}
+              className={`no-chrome relative inline-flex pointer-coarse:after:absolute pointer-coarse:after:-inset-x-0.5 pointer-coarse:after:-inset-y-2 items-baseline gap-1 rounded-full border px-1.5 py-px transition ${inline ? "text-sm" : "text-[11px]"} ${at === i ? "border-sky-400 bg-sky-500/15" : "border-slate-700 hover:border-slate-500"}`}
             >
               <span className="font-medium text-slate-100">{p.note}</span>
-              <span className={`${inline ? "text-[11px]" : "text-[10px]"} text-sky-300`}>{p.label}</span>
+              <span className={`${inline ? "text-[11px]" : "text-[10px] pointer-coarse:text-[11px]"} text-sky-300`}>{p.label}</span>
             </button>
           </li>
         ))}

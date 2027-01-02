@@ -39,7 +39,7 @@ export default function ChordKit({ initialTab = "shapes", initialKey, syncUrl = 
             role="tab"
             aria-selected={tab === t.id}
             onClick={() => setTab(t.id)}
-            className={`whitespace-nowrap rounded-lg px-3 py-1.5 sm:px-4 text-sm transition ${tab === t.id ? "bg-sky-500/20 text-sky-100" : "text-slate-400 hover:text-slate-200"}`}
+            className={`whitespace-nowrap rounded-lg px-3 py-1.5 pointer-coarse:min-h-9 sm:px-4 text-sm transition ${tab === t.id ? "bg-sky-500/20 text-sky-100" : "text-slate-400 hover:text-slate-200"}`}
           >
             {t.label}
           </button>
@@ -62,5 +62,5 @@ export default function ChordKit({ initialTab = "shapes", initialKey, syncUrl = 
       <VolumeRow />
     </SettingsSection>
   );
-  return <SettingsPanel settings={settings}>{lead}{body}</SettingsPanel>;
+  return <SettingsPanel foldOnPhone settings={settings}>{lead}{body}</SettingsPanel>;
 }

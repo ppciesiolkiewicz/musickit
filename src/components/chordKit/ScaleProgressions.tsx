@@ -51,7 +51,7 @@ export default function ScaleProgressions({ ctx, className = "" }: { ctx: KeyCon
             <li key={pi} className="flex flex-col gap-2 rounded-xl border border-slate-800 bg-slate-950/40 p-3">
               <div className="flex items-center gap-3">
                 <h3 className="min-w-0 flex-1 text-base font-light text-sky-300">{chords.map((c) => c.roman).join(" – ")}</h3>
-                <button type="button" onClick={() => (running ? stop() : playAll(pi))} aria-pressed={running} className="cursor-pointer shrink-0 rounded-full border border-emerald-500 bg-emerald-500/15 px-3 py-1 text-xs text-emerald-100 hover:bg-emerald-500/25">
+                <button type="button" onClick={() => (running ? stop() : playAll(pi))} aria-pressed={running} className="cursor-pointer shrink-0 rounded-full border border-emerald-500 bg-emerald-500/15 px-3 py-1 text-xs text-emerald-100 hover:bg-emerald-500/25 pointer-coarse:min-h-9 pointer-coarse:px-3.5">
                   {running ? "■ Stop" : "▶ Play"}
                 </button>
               </div>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PhoneFold from "@/components/theory/PhoneFold";
 
 const link = "text-sky-300 hover:underline";
 
@@ -8,8 +9,9 @@ const link = "text-sky-300 hover:underline";
  */
 export default function TriadsBefore() {
   return (
-    <section data-tour="triads-before" className="mb-4 metal-panel rounded-2xl border border-slate-800 bg-slate-900/40 p-4">
-      <h2 className="mb-2 text-base font-medium text-slate-100">Before you start</h2>
+    <section data-tour="triads-before" className="mb-4 metal-panel rounded-2xl border border-slate-800 bg-slate-900/40 p-4 max-sm:px-3 max-sm:py-3">
+      <PhoneFold title="Before you start">
+      <h2 className="mb-2 text-base font-medium text-slate-100 max-sm:hidden">Before you start</h2>
       <div className="max-w-3xl space-y-2 text-sm text-slate-300">
         <p>This page shows one chord in many small shapes, all over the neck. It reads much more easily once three ideas are in your hands, and each one has its own section in the course.</p>
         <ul className="list-disc space-y-1 pl-5">
@@ -19,6 +21,7 @@ export default function TriadsBefore() {
         </ul>
         <p>Here, every shape is still those three notes. Only which note sits lowest changes, and which three strings you play it on.</p>
       </div>
+      </PhoneFold>
     </section>
   );
 }

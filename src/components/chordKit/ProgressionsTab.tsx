@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import ChordDiagram from "./ChordDiagram";
+import ChordDiagram, { ChordBoxSwitches } from "./ChordDiagram";
 import NeckDiagram from "./NeckDiagram";
 import { LabelsRow } from "@/components/LabelsRow";
 import { DIFF_CLASS, HUES } from "./palette";
@@ -158,6 +158,7 @@ function Detail({ D }: { D: ResolvedProgression }) {
         <div>
           <h3 className="mb-1 text-sm font-medium text-slate-200">The form</h3>
           <p className="mb-3 text-xs text-slate-400">Sections in the order you play them. Tap a chord to hear it. Sections marked side trip are optional detours: play them as long as you like, then come back to the main tune.</p>
+          <ChordBoxSwitches fingers inKey={false} className="mb-3 !justify-start sm:hidden" />
           <div className="flex flex-col gap-3">
             {D.sections.map((sc, si) => (
               <div key={si} className={`rounded-xl border p-3 ${sc.loop ? "border-slate-800" : "border-dashed border-violet-500/40"}`}>
@@ -177,7 +178,7 @@ function Detail({ D }: { D: ResolvedProgression }) {
                         <div className="w-24 text-center">
                           <div className="text-sm font-medium text-slate-100">{c.name}{c.x > 1 && <span className="ml-1 text-xs text-slate-500">×{c.x}</span>}</div>
                           <div className="text-xs text-slate-500">{c.roman}{sh?.v ? ` · ${sh.v}` : ""}</div>
-                          {sh ? <ChordDiagram shape={sh} rootFret={r} onPlay={() => playChord(c)} active={playingKey === c.key} rootName={c.name.slice(0, c.name.length - c.suf.length)} /> : <div className="py-6 text-xs text-slate-600">no shape</div>}
+                          {sh ? <ChordDiagram shape={sh} rootFret={r} onPlay={() => playChord(c)} active={playingKey === c.key} rootName={c.name.slice(0, c.name.length - c.suf.length)} switches="shared" /> : <div className="py-6 text-xs text-slate-600">no shape</div>}
                           {sh && <div className="text-xs text-slate-500">{STRING_SHORT[sh.rs]} string · fret {r}</div>}
                         </div>
                       </div>
@@ -193,6 +194,7 @@ function Detail({ D }: { D: ResolvedProgression }) {
       <div>
         <h3 className="mb-1 text-sm font-medium text-slate-200">Shapes to use</h3>
         <p className="mb-3 text-xs text-slate-400">Every movable shape for each chord, easiest first, already placed at the right fret. The starred one is the voicing this progression asks for.</p>
+        <ChordBoxSwitches fingers inKey={false} className="mb-3 !justify-start sm:hidden" />
         <div className="flex flex-col gap-4">
           {on.map((u) => {
             const ci = D.uniq.indexOf(u);
@@ -216,7 +218,7 @@ function Detail({ D }: { D: ResolvedProgression }) {
                           <span className={`rounded-full border px-1.5 ${DIFF_CLASS[sh.diff]}`}>{sh.diff}</span>
                           {sh.v && <span className="text-slate-400">{sh.v}{pick ? " ★" : ""}</span>}
                         </div>
-                        <ChordDiagram shape={sh} rootFret={r} onPlay={() => strumShape(sh, r)} rootName={u.name.slice(0, u.name.length - u.suf.length)} />
+                        <ChordDiagram shape={sh} rootFret={r} onPlay={() => strumShape(sh, r)} rootName={u.name.slice(0, u.name.length - u.suf.length)} switches="shared" />
                         <div className="text-xs text-slate-500">{STRING_SHORT[sh.rs]} string root · fret {r}</div>
                       </div>
                     );

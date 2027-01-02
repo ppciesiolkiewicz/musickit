@@ -32,6 +32,39 @@ interface Props {
   name?: string;
   /** the row of note tags under the box (default on): off where the caller lists the notes itself */
   tags?: boolean;
+  /** "shared": on a phone the box leaves out its Fingers/Intervals and Chord/Key switches, for a grid of boxes with one `ChordBoxSwitches` over it */
+  switches?: "box" | "shared";
+}
+
+/** What the dots say (when a box has a fingering) and, in a key, what intervals count from: one setting for every chord box in the app. */
+export function ChordBoxSwitches({ fingers, inKey, className = "" }: { fingers: boolean; inKey: boolean; className?: string }) {
+  const [mode, setMode] = useChordLabels();
+  const [dots, setDots] = useChordDots();
+  const seg = (on: boolean) => `px-1.5 py-0.5 pointer-coarse:px-2 transition ${on ? "bg-slate-700 text-slate-100" : "text-slate-400 hover:text-slate-200"}`;
+  const group = "flex h-6 overflow-hidden rounded-md border border-slate-700 text-[10px] pointer-coarse:h-9 pointer-coarse:text-[11px]";
+  return (
+    <span className={`flex flex-wrap items-center justify-center gap-1.5 ${className}`}>
+      {fingers && (
+        <span role="group" aria-label="Write on the dots" className={group}>
+          <button type="button" aria-pressed={dots === "finger"} onClick={() => setDots("finger")} className={seg(dots === "finger")}>Fingers</button>
+          <button type="button" aria-pressed={dots === "interval"} onClick={() => setDots("interval")} className={seg(dots === "interval")}>Intervals</button>
+        </span>
+      )}
+      {inKey && (
+        <>
+          <span role="group" aria-label="Count intervals from" className={group}>
+            <button type="button" aria-pressed={mode === "chord"} onClick={() => setMode("chord")} className={seg(mode === "chord")}>Chord</button>
+            <button type="button" aria-pressed={mode === "key"} onClick={() => setMode("key")} className={seg(mode === "key")}>Key</button>
+          </span>
+          <InfoTip label="What do Chord and Key mean?">
+            <p><b>Chord</b> counts each note from the chord&apos;s own root: R, b3, p5, b7. It shows what the chord is made of.</p>
+            <p><b>Key</b> counts from the key&apos;s first note instead, so you see where the chord sits in the scale: the V chord in C reads p5, 7, 2, p4.</p>
+            <p>One switch for every chord box in the app.</p>
+          </InfoTip>
+        </>
+      )}
+    </span>
+  );
 }
 
 /**
@@ -40,9 +73,9 @@ interface Props {
  * as a barre. A dot under the pointer shows its note name instead. Clicking it or its play button strums it; the
  * switches under it are shared by every chord box.
  */
-export default function ChordDiagram({ shape, rootFret, onPlay, active, ctx, rootName, name, tags = true }: Props) {
-  const [mode, setMode] = useChordLabels();
-  const [dots, setDots] = useChordDots();
+export default function ChordDiagram({ shape, rootFret, onPlay, active, ctx, rootName, name, tags = true, switches = "box" }: Props) {
+  const [mode] = useChordLabels();
+  const [dots] = useChordDots();
   // the note the microphone hears, ringed on every string that plays it
   const heard = useHeardNote();
   // the string whose dot is under the pointer: its dot shows the note name
@@ -153,7 +186,6 @@ export default function ChordDiagram({ shape, rootFret, onPlay, active, ctx, roo
     </svg>
   );
 
-  const seg = (on: boolean) => `px-1.5 py-0.5 transition ${on ? "bg-slate-700 text-slate-100" : "text-slate-400 hover:text-slate-200"}`;
   // the box's dots and switches are many short labels: kept out of search snippets, the frets said once in words instead
   const said = `${name ?? "Chord box"}: ${abs.map((v) => (v === null ? "x" : v)).join("-")}`;
   return (
@@ -164,9 +196,9 @@ export default function ChordDiagram({ shape, rootFret, onPlay, active, ctx, roo
         <button
           type="button"
           onClick={onPlay}
-          title="Click to hear it"
+          title="Press to hear it"
           aria-label={`Play ${name ?? "this chord"}`}
-          className={`cursor-pointer block w-full rounded-lg p-2 transition hover:bg-slate-800/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400 ${active ? "bg-slate-800/80 ring-1 ring-sky-400" : ""}`}
+          className={`cursor-pointer block w-full rounded-lg p-2 max-sm:px-0 transition hover:bg-slate-800/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400 ${active ? "bg-slate-800/80 ring-1 ring-sky-400" : ""}`}
         >
           {svg}
         </button>
@@ -179,31 +211,13 @@ export default function ChordDiagram({ shape, rootFret, onPlay, active, ctx, roo
               type="button"
               onClick={onPlay}
               aria-label="Play this chord"
-              className={`cursor-pointer inline-flex h-6 shrink-0 items-center gap-1 rounded-full border pl-2 pr-2.5 text-[11px] font-medium transition ${active ? "border-emerald-400 bg-emerald-500/30 text-emerald-50" : "border-emerald-500/70 bg-emerald-500/10 text-emerald-100 hover:bg-emerald-500/25"}`}
+              className={`cursor-pointer inline-flex h-6 pointer-coarse:h-9 pointer-coarse:px-3.5 shrink-0 items-center gap-1 rounded-full border pl-2 pr-2.5 text-[11px] font-medium transition ${active ? "border-emerald-400 bg-emerald-500/30 text-emerald-50" : "border-emerald-500/70 bg-emerald-500/10 text-emerald-100 hover:bg-emerald-500/25"}`}
             >
               <Icon name="play" size={10} fill />
               Play
             </button>
           )}
-          {fingers && (
-            <span role="group" aria-label="Write on the dots" className="flex h-6 overflow-hidden rounded-md border border-slate-700 text-[10px]">
-              <button type="button" aria-pressed={dots === "finger"} onClick={() => setDots("finger")} className={seg(dots === "finger")}>Fingers</button>
-              <button type="button" aria-pressed={dots === "interval"} onClick={() => setDots("interval")} className={seg(dots === "interval")}>Intervals</button>
-            </span>
-          )}
-          {ctx && (
-            <>
-              <span role="group" aria-label="Count intervals from" className="flex h-6 overflow-hidden rounded-md border border-slate-700 text-[10px]">
-                <button type="button" aria-pressed={mode === "chord"} onClick={() => setMode("chord")} className={seg(mode === "chord")}>Chord</button>
-                <button type="button" aria-pressed={mode === "key"} onClick={() => setMode("key")} className={seg(mode === "key")}>Key</button>
-              </span>
-              <InfoTip label="What do Chord and Key mean?">
-                <p><b>Chord</b> counts each note from the chord&apos;s own root: R, b3, p5, b7. It shows what the chord is made of.</p>
-                <p><b>Key</b> counts from the key&apos;s first note instead, so you see where the chord sits in the scale: the V chord in C reads p5, 7, 2, p4.</p>
-                <p>One switch for every chord box in the app.</p>
-              </InfoTip>
-            </>
-          )}
+          {(fingers || ctx) && <ChordBoxSwitches fingers={!!fingers} inKey={!!ctx} className={switches === "shared" ? "max-sm:hidden" : ""} />}
         </div>
       )}
       </div>

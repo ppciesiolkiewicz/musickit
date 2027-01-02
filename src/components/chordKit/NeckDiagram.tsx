@@ -2,6 +2,8 @@
 
 import { fretWidthFactor } from "./Fretboard";
 import { HUES } from "./palette";
+import NeckScroll from "./NeckScroll";
+import usePhone from "@/components/usePhone";
 import { toneLabel } from "@/features/theory/labels";
 import { useLabelSystem } from "@/features/theory/useLabelSystem";
 import { intervalLabel, OPEN_PITCH } from "@/lib/chordKit/shapeTools";
@@ -22,6 +24,7 @@ const colW = 48, left = 62, top = 92, rowH = 28;
 /** The whole neck (frets 0-17) with every position of every chord, plus lanes showing how the root moves between them. */
 export default function NeckDiagram({ title, specs, moves, scalePcs, focus = null }: Props) {
   const [system] = useLabelSystem();
+  const phone = usePhone();
   // fret lines are spaced like a real neck: wider at the nut, narrower up the neck
   const edge = (f: number) => left + Array.from({ length: f }, (_, k) => colW * fretWidthFactor(k + 1)).reduce((a, b) => a + b, 0);
   const W = edge(NECK_FRETS) + 30;
@@ -52,7 +55,8 @@ export default function NeckDiagram({ title, specs, moves, scalePcs, focus = nul
   const dots = [3, 5, 7, 9, 15, 17];
 
   return (
-    <div className="min-w-0">
+    // on a phone the neck keeps its own size and scrolls sideways
+    <NeckScroll min={phone ? Math.round(W) : undefined} strings={{ W, H, y: (s) => sy(5 - s) }}>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={title}>
         <defs>
           <marker id="neck-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
@@ -139,6 +143,6 @@ export default function NeckDiagram({ title, specs, moves, scalePcs, focus = nul
           );
         })}
       </svg>
-    </div>
+    </NeckScroll>
   );
 }
