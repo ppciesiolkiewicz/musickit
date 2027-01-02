@@ -246,7 +246,9 @@ function noteIcon(n: Subdivision): string {
 
 /** The panel's and the dots' looks, on the host's own colours (--ink, --soft, --line, --btn, --btn-line, --bg, --sky). */
 export const METRO_CSS = `
-  .mset { display: grid; gap: 10px; font: 13px/1.4 system-ui, -apple-system, sans-serif; color: var(--soft); text-align: left; }
+  .mset, .mset .half { display: grid; gap: 10px; align-content: start; }
+  .mset.two { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; } /* half the height, where one column would scroll */
+  .mset { font: 13px/1.4 system-ui, -apple-system, sans-serif; color: var(--soft); text-align: left; }
   .mset .r { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
   .mset .l { flex: 0 0 76px; }
   .mset .n { flex: 1 0 100%; margin: 0; font-size: 12px; }
@@ -255,7 +257,15 @@ export const METRO_CSS = `
   .mset .b:hover { border-color: var(--soft); }
   .mset .b[aria-pressed="true"] { border-color: var(--sky); background: color-mix(in oklab, var(--sky) 20%, var(--btn)); }
   .mset .b:disabled { opacity: .45; cursor: default; }
-  .mset .wide { width: 100%; }
+  .mset .fill { flex: 1; }
+  .mset.two .both { grid-column: 1 / -1; grid-template-columns: subgrid; }
+  .mset .t { flex: 1; color: var(--ink); font-weight: 600; }
+  .mset .both { display: grid; gap: 10px 24px; align-items: start; padding-top: 10px; border-top: 1px solid var(--line); }
+  /* Metronome or Drums: what plays, and whose settings are below */
+  .mset .seg { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; border: 1px solid var(--btn-line); border-radius: 10px; background: var(--bg); }
+  .mset .seg .b { height: 32px; border-color: transparent; border-radius: 7px; background: none; color: var(--soft); font-size: 13px; }
+  .mset .seg .b:hover { color: var(--ink); }
+  .mset .seg .b[aria-pressed="true"] { border-color: var(--sky); background: color-mix(in oklab, var(--sky) 20%, var(--btn)); color: var(--ink); }
   .mset input[type="range"] { flex: 1; min-width: 90px; margin: 0; accent-color: var(--sky); }
   .mset input[type="range"]:disabled { opacity: .45; }
   .mset .v { width: 38px; text-align: right; font-variant-numeric: tabular-nums; }
@@ -316,34 +326,39 @@ export function mountMetroPanel(el: HTMLElement, m: Metro, { changed, noTab }: P
   function html(): string {
     const s = m.style, p = m.prefs, drums = p.sound === "drums";
     const steps = (m.drumMeter ?? 4) * 4;
+    const nextHalf = `</div><div class="half">`; // the second column of .two
     return [
-      `<button type="button" class="b wide" data-m="tap" title="Tap a few times in time to set the tempo">Tap tempo</button>`,
-      row("Play", chip("play:click", !drums, "Click") + chip("play:drums", drums, "Drums")),
+      `<div class="seg" role="group" aria-label="Play">${chip("play:click", !drums, "Metronome")}${chip("play:drums", drums, "Drums")}</div>`,
+      `<div class="half">`,
+      row("Tempo", `<button type="button" class="b fill" data-m="tap" title="Tap a few times in time to set the tempo">Tap tempo</button>`),
       row("Beats", Array.from({ length: MAX_BAR_BEATS - MIN_BAR_BEATS + 1 }, (_, i) => i + MIN_BAR_BEATS).map((n) => chip(`beats:${n}`, m.beats === n, String(n), `${n} beats in a bar`)).join("")
         + (drums && !m.drumming ? `<p class="n">Drums don't play in 5 or 7 beats, so you hear the click.</p>` : "")),
       ...(m.drumming ? [
         row("Groove", `<select data-m="groove" aria-label="Groove">${m.grooves.map((g) => `<option value="${g.id}"${!m.own && g.id === m.named.id ? " selected" : ""}>${g.name}</option>`).join("")}${m.own ? `<option value="" selected disabled>Custom</option>` : ""}</select>`),
         slider("drumVol", "Volume", p.drumVol!),
         slider("swing", "Swing", m.swing),
+        nextHalf,
+        `<div class="r"><span class="t">Pattern</span><button type="button" class="b" data-m="clear" aria-label="Clear pattern">Clear</button></div>`,
         `<div class="grid" role="group" aria-label="Drum pattern: press a step for on, again for an accent">${DRUM_LANE_IDS.map((lane, i) => `<div class="lane"><span>${LANES[i]}</span>${Array.from({ length: steps }, (_, k) => {
           const c = m.pattern.drums[lane]?.[k] ?? ".";
           const v = c === "X" ? "X" : HIT[c] ? "x" : "";
           return `<button type="button" data-m="step:${lane}:${k}" data-v="${v}" aria-label="${LANES[i]}, step ${k + 1}${v === "X" ? ", accent" : ""}" aria-pressed="${!!v}"></button>`;
         }).join("")}</div>`).join("")}</div>`,
-        `<div class="r"><button type="button" class="b" data-m="clear">Clear pattern</button></div>`,
       ] : [
         row("First beat", FIRST.map(([t, label]) => chip(`first:${t}`, s.beats[0] === t, label)).join("")),
         row("Notes", SUBDIVISIONS.map((n) => chip(`notes:${n}`, s.subdivision === n, noteIcon(n), NOTES[n])).join("")),
+        nextHalf,
         row("Each beat", s.beats.map((t, i) => `<button type="button" class="b" data-m="beat:${i}" title="Beat ${i + 1}: ${TONES[t]}. Press to change it." aria-label="Beat ${i + 1}: ${TONES[t]}"><i class="tone" data-t="${t}"></i>${i + 1}</button>`).join("")
           + `<p class="n">Press a beat to make it high, a bell, silent or normal.</p>`),
         row("Sound", CLICK_SOUNDS.map((x) => chip(`sound:${x}`, s.sound === x, SOUNDS[x])).join("")),
         slider("clickVol", "Volume", p.clickVol!),
         slider("swing", "Swing", m.swing, s.subdivision % 2 === 1), // only eighths and sixteenths have an off-beat eighth to move
       ]),
-      `<div class="r"><label class="chk"><input type="checkbox" data-m="count"${p.countIn ? " checked" : ""}> Count-in</label><p class="n">You hear one bar of clicks before the ${m.drumming ? "drums start" : "first bar"}.</p></div>`,
+      `</div><div class="both"><div class="r"><label class="chk"><input type="checkbox" data-m="count"${p.countIn ? " checked" : ""}> Count-in</label><p class="n">You hear one bar of clicks before the ${m.drumming ? "drums start" : "first bar"}.</p></div><div class="half">`,
       row("Silent bars", stepper("rest", "Silent bars", s.restBars ? bars(s.restBars) : "Off", s.restBars > 0, s.restBars < MAX_REST_BARS)
-        + (s.restBars ? `<span>after</span>${stepper("heard", "Bars you hear", bars(s.playBars), s.playBars > 1, s.playBars < MAX_PLAY_BARS)}` : "")
-        + `<p class="n">It goes silent and you keep the beat.</p>`),
+        + (s.restBars ? "" : `<p class="n">It goes silent and you keep the beat.</p>`)),
+      s.restBars ? row("After", stepper("heard", "Bars you hear", bars(s.playBars), s.playBars > 1, s.playBars < MAX_PLAY_BARS)) : "",
+      `</div></div>`,
     ].join("");
   }
 

@@ -21,6 +21,7 @@
       $(b.getAttribute("aria-controls")).hidden = !on;
       if (on && focus) b.focus();
     }
+    document.documentElement.classList.toggle("metro", tab === "metronome"); // wide enough for its settings in two columns
     document.title = tab === "tuner" ? "Tuner · attunr" : "Metronome · attunr";
     dispatchEvent(new CustomEvent("attunr-tab", { detail: tab })); // tuner.js turns the microphone off and on with its tab
   }
@@ -52,7 +53,7 @@
     $("mSlide").value = metro.bpm;
     $("mDown").disabled = metro.bpm === T.METRO_MIN_BPM;
     $("mUp").disabled = metro.bpm === T.METRO_MAX_BPM;
-    $("mGo").textContent = metro.playing ? "Stop" : "Start metronome";
+    $("mGo").textContent = metro.playing ? "Stop" : metro.drumming ? "Start drums" : "Start metronome";
     $("mGo").setAttribute("aria-pressed", String(metro.playing));
   }
   const drawDots = () => { $("mDots").innerHTML = T.metroDots(metro); };

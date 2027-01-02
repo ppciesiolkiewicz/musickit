@@ -61,6 +61,17 @@
   .popup main { width: 100%; padding: 14px 16px; gap: 8px; border: 0; border-radius: 0; background: transparent; }
   .popup .tstr { flex-wrap: nowrap; gap: 6px; }
   .popup .tstr button { width: 42px; height: 42px; }
+  /* The metronome is wide, with its settings in two columns: in one they are over 800px high. */
+  .popup.metro body { width: 680px; }
+  .popup.metro main { padding-block: 8px; }
+  .popup.metro .more { margin-top: 0; }
+  .metro #pMetro { display: grid; grid-template-columns: 1fr 1fr; justify-items: center; align-items: center; column-gap: 24px; }
+  .metro :is(#mSlide, #mSet, .mclose) { grid-column: 1 / -1; justify-self: stretch; }
+  .metro .mstart { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .metro:not(.popup) main { width: min(700px, calc(100vw - 24px)); }
+  @media (max-width: 699px) {
+    .metro:not(.popup) #pMetro, .metro:not(.popup) .mset.two { grid-template-columns: minmax(0, 1fr); }
+  }
   .popup .tnote { height: 50px; } .popup .tnote b { font-size: 50px; }
   .terr.note { color: var(--soft); }
   .tallow { min-width: 180px; height: 36px; border-radius: 999px; border: 1px solid var(--btn-line); cursor: pointer; background: var(--btn); color: var(--ink); font: 600 14px/1 system-ui, sans-serif; }
@@ -76,7 +87,7 @@
   <h1><a class="mark" href="https://attunr.app" target="_blank" rel="noopener">attunr<i aria-hidden="true"><b style="background:#ef4444"></b><b style="background:#f97316"></b><b style="background:#eab308"></b><b style="background:#22c55e"></b><b style="background:#3b82f6"></b><b style="background:#6366f1"></b><b style="background:#a855f7"></b></i></a></h1>
   <div class="tabs" role="tablist" aria-label="Tools">
     <button type="button" role="tab" id="tabTuner" data-tab="tuner" aria-controls="pTuner" aria-selected="true">Tuner</button>
-    <button type="button" role="tab" id="tabMetro" data-tab="metronome" aria-controls="pMetro" aria-selected="false">Metronome</button>
+    <button type="button" role="tab" id="tabMetro" data-tab="metronome" aria-controls="pMetro" aria-selected="false">Metronome / drums</button>
   </div>
   <section id="pTuner" role="tabpanel" aria-labelledby="tabTuner">
   <div class="tsel"><select id="tInst" aria-label="Instrument"></select><select id="tTun" aria-label="Tuning"></select></div>
@@ -96,11 +107,11 @@
   <div class="mtempo"><button type="button" id="mDown" aria-label="Slower">−</button>
     <label><input type="number" id="mBpm" aria-label="Tempo in bpm"> bpm</label>
     <button type="button" id="mUp" aria-label="Faster">+</button></div>
+  <div class="mstart"><div class="mdots" id="mDots" aria-hidden="true"></div>
+    <button type="button" class="tgo" id="mGo" aria-pressed="false">Start metronome</button></div>
   <input type="range" id="mSlide" aria-label="Tempo">
-  <div class="mdots" id="mDots" aria-hidden="true"></div>
-  <button type="button" class="tgo" id="mGo" aria-pressed="false">Start metronome</button>
   <p class="tpriv mclose">It stops when this window closes. <button type="button" id="mTab">Open it in a tab</button> to keep it playing.</p>
-  <div id="mSet"></div>
+  <div id="mSet" class="two"></div>
   </section>
   <p class="more">More tools, lessons and practice plans at <a href="https://attunr.app/tuner" target="_blank" rel="noopener">attunr.app</a></p>
 </main>

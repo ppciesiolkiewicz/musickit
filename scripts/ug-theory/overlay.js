@@ -602,6 +602,7 @@
     .ctl button.cog[aria-expanded="true"], .ctl button.cog:hover { color: var(--ink); }
     .mcfg { position: fixed; z-index: 2147483200; width: 420px; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); overflow-y: auto; box-sizing: border-box; display: grid; gap: 12px;
       background: var(--tool); border: 1px solid var(--line); border-radius: 12px; padding: 16px; box-shadow: 0 8px 28px rgb(0 0 0 / .25); }
+    .mcfg.wide { width: 720px; }
     .pop i { font-style: normal; color: var(--soft); font-size: 11px; }
     /* A note's number when the note is outside the key: rose, and pointing at it (or focusing it) says why. */
     :is(td.notes, .pop) i.off { color: var(--out); text-decoration: underline dotted; text-underline-offset: 2px; cursor: help; }
@@ -2926,13 +2927,21 @@
   // The settings' popover sits beside its cog, like the tuner's: to the right of a left toolbar, to the left of a right one, under a top one.
   function placeCfg() {
     const pop = $("mcfg"), b = $("metroCfg").getBoundingClientRect();
-    const w = pop.offsetWidth;
-    let left = prefs.bar === "right" ? b.left - w - 8 : prefs.bar === "left" ? b.right + 8 : b.left;
-    left = Math.max(8, Math.min(innerWidth - w - 8, left));
-    // Above the page's bar at the bottom (Reader view, Autoscroll, Theory), which sits over Reader view.
     const bar = $("readerBtn")?.closest(".bar")?.getBoundingClientRect();
-    const floor = bar?.height && bar.left < left + w && bar.right > left ? bar.top : innerHeight;
-    pop.style.maxHeight = Math.max(120, floor - 16) + "px";
+    let left, floor;
+    const fit = (wide) => {
+      pop.classList.toggle("wide", wide);
+      $("metroSet").classList.toggle("two", wide);
+      const w = pop.offsetWidth;
+      left = prefs.bar === "right" ? b.left - w - 8 : prefs.bar === "left" ? b.right + 8 : b.left;
+      left = Math.max(8, Math.min(innerWidth - w - 8, left));
+      // Above the page's bar at the bottom (Reader view, Autoscroll, Theory), which sits over Reader view.
+      floor = bar?.height && bar.left < left + w && bar.right > left ? bar.top : innerHeight;
+      pop.style.maxHeight = Math.max(120, floor - 16) + "px";
+      return pop.scrollHeight <= pop.clientHeight;
+    };
+    // Two columns where one would scroll, if the window has the width for them.
+    if (!fit(false) && innerWidth >= 640) fit(true);
     const h = pop.offsetHeight;
     const top = prefs.bar === "top" ? b.bottom + 8 : b.top;
     pop.style.left = left + "px";
