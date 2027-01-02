@@ -31,7 +31,7 @@ export function PageHeadingRow({ heading, corner }: { heading: ReactNode; corner
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
       <div>{heading}</div>
-      <div className="flex items-center gap-2">{corner}</div>
+      <div className="flex flex-wrap items-center gap-2">{corner}</div>
     </div>
   );
 }

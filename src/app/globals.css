@@ -24,6 +24,12 @@
   }
 }
 
+/* Safari on a phone zooms the page in when a field under 16 px takes the focus, and doesn't zoom back: on a touch
+   screen every field that opens a keyboard or the system picker is 16 px */
+@media (pointer: coarse) {
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), select, textarea { font-size: max(16px, 1em); }
+}
+
 /* with the settings above the page, a full-width page with a settings column takes the normal page width again */
 :root[data-settings="top"] .page-full:has([data-with-settings]) {
   max-width: 80rem;

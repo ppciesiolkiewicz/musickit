@@ -56,9 +56,9 @@ export default function SiteFooter() {
         {columns.map((c) => (
           <nav key={c.title} aria-label={c.title}>
             <Heading>{c.title}</Heading>
-            <ul className="flex flex-col gap-2.5">
+            <ul className="flex flex-col gap-2.5 pointer-coarse:gap-0">
               {c.links.map((l) => (
-                <li key={l.label}><Link href={l.href} className="text-slate-400 transition hover:text-slate-100">{l.label}</Link></li>
+                <li key={l.label}><Link href={l.href} className="text-slate-400 transition hover:text-slate-100 pointer-coarse:flex pointer-coarse:min-h-10 pointer-coarse:items-center">{l.label}</Link></li>
               ))}
             </ul>
           </nav>

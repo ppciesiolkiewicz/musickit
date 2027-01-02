@@ -47,7 +47,7 @@ export default function MessagesLink({ className = "" }: { className?: string })
       aria-label={unread ? "Messages, new reply" : "Messages"}
       title="Messages"
       aria-current={here ? "page" : undefined}
-      className={`relative flex h-8 w-8 items-center justify-center rounded-full border bg-slate-900/70 text-sky-400 backdrop-blur transition hover:border-sky-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400 ${here ? "border-sky-400 bg-sky-500/20" : "border-sky-500/45"} ${className}`}
+      className={`relative flex h-8 w-8 after:absolute after:-inset-1 after:content-[''] items-center justify-center rounded-full border bg-slate-900/70 text-sky-400 backdrop-blur transition hover:border-sky-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400 ${here ? "border-sky-400 bg-sky-500/20" : "border-sky-500/45"} ${className}`}
     >
       <Icon name="message-circle" size={16} />
       {unread > 0 && !here && <span aria-hidden className="absolute right-0.5 top-0.5 h-2.5 w-2.5 rounded-full border-2 border-slate-900 bg-amber-400" />}

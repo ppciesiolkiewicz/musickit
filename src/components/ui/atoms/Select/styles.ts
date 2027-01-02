@@ -5,11 +5,11 @@ const base =
   "inline-flex min-w-0 items-center justify-between gap-1.5 border border-slate-700/80 bg-slate-900 text-slate-100 shadow-sm shadow-black/10 transition-colors hover:border-slate-600 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sky-400 disabled:pointer-events-none disabled:opacity-40 data-[disabled]:pointer-events-none data-[disabled]:opacity-40";
 
 const sizes: Record<SelectSize, string> = {
-  "2xs": "h-4 rounded pl-1 pr-0.5 text-[10px]",
-  xs: "h-6 rounded-md pl-1.5 pr-1 text-[11px] lg:h-7 lg:text-xs",
-  sm: "h-7 rounded-md pl-2 pr-1.5 text-xs lg:h-8 lg:rounded-lg lg:pl-2.5 lg:text-sm",
-  md: "h-8 rounded-lg pl-2.5 pr-2 text-xs lg:h-9 lg:text-sm",
-  lg: "h-9 rounded-lg pl-3 pr-2.5 text-sm",
+  "2xs": "h-4 rounded pl-1 pr-0.5 text-[10px] pointer-coarse:h-8",
+  xs: "h-6 rounded-md pl-1.5 pr-1 text-[11px] pointer-coarse:h-9 lg:h-7 lg:text-xs",
+  sm: "h-7 rounded-md pl-2 pr-1.5 text-xs pointer-coarse:h-9 lg:h-8 lg:rounded-lg lg:pl-2.5 lg:text-sm",
+  md: "h-8 rounded-lg pl-2.5 pr-2 text-xs pointer-coarse:h-10 lg:h-9 lg:text-sm",
+  lg: "h-9 rounded-lg pl-3 pr-2.5 text-sm pointer-coarse:h-10",
 };
 
 export const triggerClass = (size: SelectSize, highlighted = false, pill = false) => `${base} ${sizes[size]} ${highlighted ? "!border-sky-400" : ""} ${pill ? "!rounded-full" : ""}`;

@@ -8,13 +8,13 @@ import { InfoButton } from "../../atoms/InfoButton";
 export function SettingsRow({ label, info, children }: { label: string; info?: ReactNode; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
-    // the label sits level with the first line of chips (h-8: a chip and the row's py-0.5), also when they wrap
+    // the label sits level with the first line of chips (h-8: a chip and the row's py-0.5; h-10 on a touch screen, where a chip is 36 px), also when they wrap
     <div className="flex flex-wrap items-start gap-x-2 gap-y-1">
-      <span className="flex h-8 w-20 shrink-0 items-center gap-1 text-[11px] uppercase tracking-wider text-slate-500">
+      <span className="flex h-8 w-20 pointer-coarse:h-10 shrink-0 items-center gap-1 text-[11px] uppercase tracking-wider text-slate-500">
         {label}
         {info && <InfoButton open={open} onClick={() => setOpen((v) => !v)} label={`About ${label.toLowerCase()}`} />}
       </span>
-      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1 py-0.5">{children}</div>
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1 py-0.5 pointer-coarse:gap-1.5">{children}</div>
       {open && info && <InfoBox>{info}</InfoBox>}
     </div>
   );

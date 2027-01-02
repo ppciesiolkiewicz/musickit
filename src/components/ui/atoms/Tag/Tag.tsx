@@ -13,7 +13,7 @@ export function Tag({ children, on, onClick, tone = "form" }: { children: ReactN
       type="button"
       onClick={onClick}
       aria-pressed={on}
-      className={`rounded-full border px-2 py-0.5 text-xs transition hover:bg-slate-800 ${tones[tone]} ${on ? "bg-sky-500/20 !text-sky-100 !border-sky-400" : ""}`}
+      className={`rounded-full border px-2 py-0.5 text-xs pointer-coarse:min-h-8 pointer-coarse:px-2.5 transition hover:bg-slate-800 ${tones[tone]} ${on ? "bg-sky-500/20 !text-sky-100 !border-sky-400" : ""}`}
     >
       {children}
     </button>

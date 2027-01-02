@@ -114,7 +114,7 @@ function Panel({ settings, tools, name, summary, side, tour, foldOnPhone }: { se
           type="button"
           onClick={toggle}
           aria-expanded={open}
-          className={`group flex min-w-0 flex-1 items-center gap-2 rounded-md text-left text-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400 ${side ? "side:pointer-events-none" : ""}`}
+          className={`group flex min-w-0 flex-1 items-center gap-2 pointer-coarse:min-h-9 rounded-md text-left text-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400 ${side ? "side:pointer-events-none" : ""}`}
         >
           <span className="text-[11px] font-bold uppercase tracking-wider text-slate-100">Settings</span>
           {name && <span className="shrink-0 truncate text-sm font-medium text-slate-100">{name}</span>}

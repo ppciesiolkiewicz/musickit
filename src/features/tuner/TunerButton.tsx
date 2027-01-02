@@ -91,7 +91,7 @@ export default function TunerButton({ className = "" }: { className?: string }) 
         aria-expanded={open}
         aria-label="Tuner"
         title="Tuner"
-        className="flex h-8 w-8 items-center justify-center rounded-full border border-sky-500/45 bg-slate-900/70 text-slate-100 backdrop-blur transition hover:border-sky-400"
+        className="relative flex h-8 w-8 after:absolute after:-inset-1 after:content-[''] items-center justify-center rounded-full border border-sky-500/45 bg-slate-900/70 text-slate-100 backdrop-blur transition hover:border-sky-400"
       >
         <span className={running ? "text-emerald-400" : "text-sky-400"}><Fork /></span>
       </button>

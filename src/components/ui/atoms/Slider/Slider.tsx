@@ -50,7 +50,7 @@ export default function Slider({
       step={step}
       disabled={disabled}
       title={title}
-      className={`group relative flex touch-none select-none items-center data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 ${sm ? "h-4 min-w-10" : "h-5 min-w-16"} ${className}`}
+      className={`group relative flex before:absolute before:inset-x-0 before:-inset-y-2.5 before:hidden before:content-[''] pointer-coarse:before:block touch-none select-none items-center data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 ${sm ? "h-4 min-w-10" : "h-5 min-w-16"} ${className}`}
     >
       <RSlider.Track className={`relative grow overflow-hidden rounded-full bg-slate-700/70 ${sm ? "h-1" : "h-1.5"}`}>
         <RSlider.Range className={`absolute h-full rounded-full ${FILL[hue]}`} />
@@ -58,7 +58,7 @@ export default function Slider({
       <RSlider.Thumb
         aria-label={ariaLabel}
         tabIndex={-1}
-        className={`block cursor-grab rounded-full ${FILL[hue]} shadow-md shadow-black/30 ring-2 ring-slate-950 transition-transform hover:scale-110 active:scale-125 active:cursor-grabbing focus:outline-none focus-visible:ring-sky-200 group-data-[disabled]:pointer-events-none ${sm ? "h-3 w-3" : "h-4 w-4"}`}
+        className={`block cursor-grab rounded-full ${FILL[hue]} shadow-md shadow-black/30 ring-2 ring-slate-950 transition-transform hover:scale-110 active:scale-125 active:cursor-grabbing focus:outline-none focus-visible:ring-sky-200 group-data-[disabled]:pointer-events-none ${sm ? "h-3 w-3 pointer-coarse:h-5 pointer-coarse:w-5" : "h-4 w-4 pointer-coarse:h-6 pointer-coarse:w-6"}`}
       />
     </RSlider.Root>
   );

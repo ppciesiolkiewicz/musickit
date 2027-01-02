@@ -103,7 +103,7 @@ export default function ThemeSwitcher({ className = "", autoOpen = false }: { cl
         aria-expanded={open}
         aria-label={`Style: ${current.label}`}
         title="Pick a style"
-        className="flex h-8 w-8 items-center justify-center rounded-full border border-sky-500/45 bg-slate-900/70 text-slate-100 backdrop-blur transition hover:border-sky-400"
+        className="relative flex h-8 w-8 after:absolute after:-inset-1 after:content-[''] items-center justify-center rounded-full border border-sky-500/45 bg-slate-900/70 text-slate-100 backdrop-blur transition hover:border-sky-400"
       >
         <Icon name="palette" size={15} className="text-sky-400" />
       </button>
